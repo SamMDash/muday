@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/screens/tabs/home_screen.dart';
+import 'package:zemen/screens/tabs/wishlist_screen.dart';
+import 'package:zemen/screens/tabs/cart_screen.dart';
+import 'package:zemen/screens/tabs/history_screen.dart';
+import 'package:zemen/screens/tabs/profile_screen.dart';
+import 'package:zemen/providers/cart_provider.dart';
+import 'package:zemen/constants/theme.dart';
+
+final cartProvider = ChangeNotifierProvider<CartProvider>((ref) => CartProvider());
+
+class TabsScreen extends ConsumerStatefulWidget {
+  const TabsScreen({Key? key}) : super(key: key);
+
+  @override
+  ConsumerState<TabsScreen> createState() => _TabsScreenState();
+}
+
+class _TabsScreenState extends ConsumerState<TabsScreen> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _screens = [
+    const HomeScreen(),
+    const WishlistScreen(),
+    const CartScreen(),
+    const HistoryScreen(),
+    const ProfileScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cartState = ref.watch(cartProvider);
+    final totalItems = cartState.itemCount;
+    final isDarkMode = ref.watch(themeProvider);
+
+    return Scaffold(
+      body: _screens[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+        selectedItemColor: Theme.of(context).primaryColor,
+        unselectedItemColor: isDarkMode ? darkSecondaryTextColor : secondaryTextColor,
+        backgroundColor: isDarkMode ? darkBackgroundColor : Colors.white,
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.favorite),
+            label: 'Wishlist',
+          ),
+          BottomNavigationBarItem(
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.shopping_cart),
+                if (totalItems > 0)
+                  Positioned(
+                    right: -8,
+                    top: -8,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                        maxWidth: 32, // Add maximum constraints
+                        maxHeight: 32,
+                      ),
+                      child: Text(
+                        totalItems.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            label: 'Cart',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
