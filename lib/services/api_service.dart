@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:zemen/models/product.dart';
 
 class ApiService {
-  static const String _baseUrl = 'http://localhost:5000/api/products/';
+  static const String _baseUrl = 'https://backend-production-a887.up.railway.app/api/products/';
 
   static Future<List<Product>> getProducts({int page = 1, int limit = 10, String keyword = ''}) async {
     final response = await http.get(Uri.parse('$_baseUrl?page=$page&limit=$limit&keyword=$keyword'));

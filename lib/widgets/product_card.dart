@@ -160,23 +160,37 @@ class _ProductCardState extends State<ProductCard> {
                     ],
                   ),
                 ),
-                // Wishlist Button
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    icon: Icon(
-                      isInWishlist ? Icons.favorite : Icons.favorite_border,
-                      color: isInWishlist ? Colors.red : Colors.grey,
+                // Wishlist and Add to Cart Icons on the Same Line
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Wishlist Icon
+                    IconButton(
+                      icon: Icon(
+                        isInWishlist ? Icons.favorite : Icons.favorite_border,
+                        color: isInWishlist ? Colors.red : Colors.grey,
+                      ),
+                      onPressed: () {
+                        final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                        if (isInWishlist) {
+                          wishlistNotifier.removeFromWishlist(widget.id);
+                        } else {
+                          wishlistNotifier.addToWishlist(widget.id);
+                        }
+                      },
                     ),
-                    onPressed: () {
-                      final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                      if (isInWishlist) {
-                        wishlistNotifier.removeFromWishlist(widget.id);
-                      } else {
-                        wishlistNotifier.addToWishlist(widget.id);
-                      }
-                    },
-                  ),
+                    // Add to Cart Icon
+                    IconButton(
+                      onPressed: () {
+                        final cartNotifier = ref.read(cartProvider.notifier);
+                        cartNotifier.addToCart(widget.id);
+                      },
+                      icon: Icon(
+                        Icons.shopping_cart,
+                        color: theme.primaryColor,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
