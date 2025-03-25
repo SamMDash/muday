@@ -164,7 +164,7 @@ class _ProductCardState extends State<ProductCard> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Wishlist Icon
+                    // Wishlist Icon with Snackbar Feedback
                     IconButton(
                       icon: Icon(
                         isInWishlist ? Icons.favorite : Icons.favorite_border,
@@ -174,16 +174,25 @@ class _ProductCardState extends State<ProductCard> {
                         final wishlistNotifier = ref.read(wishlistProvider.notifier);
                         if (isInWishlist) {
                           wishlistNotifier.removeFromWishlist(widget.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Removed from wishlist')),
+                          );
                         } else {
                           wishlistNotifier.addToWishlist(widget.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Added to wishlist')),
+                          );
                         }
                       },
                     ),
-                    // Add to Cart Icon
+                    // Add to Cart Icon with Snackbar Feedback
                     IconButton(
                       onPressed: () {
                         final cartNotifier = ref.read(cartProvider.notifier);
                         cartNotifier.addToCart(widget.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Added to cart')),
+                        );
                       },
                       icon: Icon(
                         Icons.shopping_cart,

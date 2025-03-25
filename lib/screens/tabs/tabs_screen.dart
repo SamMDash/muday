@@ -6,6 +6,7 @@ import 'package:zemen/screens/tabs/cart_screen.dart';
 import 'package:zemen/screens/tabs/history_screen.dart';
 import 'package:zemen/screens/tabs/profile_screen.dart';
 import 'package:zemen/providers/cart_provider.dart';
+import 'package:zemen/providers/wishlist_provider.dart' as wishlist;
 import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to resolve themeProvider conflict
 
 final cartProvider = StateNotifierProvider<CartNotifier, CartState>((ref) => CartNotifier());
@@ -37,7 +38,9 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
   @override
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProvider);
-    final totalItems = cartState.itemCount;
+    final wishlistState = ref.watch(wishlist.wishlistProvider);
+    final totalCartItems = cartState.itemCount;
+    final totalWishlistItems = wishlistState.items.length;
     final isDarkMode = ref.watch(theme_constants.themeProvider);
 
     return Scaffold(
@@ -54,16 +57,12 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
             icon: Icon(Icons.home),
             label: 'Home',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.favorite),
-            label: 'Wishlist',
-          ),
           BottomNavigationBarItem(
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(Icons.shopping_cart),
-                if (totalItems > 0)
+                const Icon(Icons.favorite),
+                if (totalWishlistItems > 0)
                   Positioned(
                     right: -8,
                     top: -8,
@@ -76,11 +75,43 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
                       constraints: const BoxConstraints(
                         minWidth: 16,
                         minHeight: 16,
-                        maxWidth: 32, // Add maximum constraints
-                        maxHeight: 32,
                       ),
                       child: Text(
-                        totalItems.toString(),
+                        totalWishlistItems.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            label: 'Wishlist',
+          ),
+          BottomNavigationBarItem(
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.shopping_cart),
+                if (totalCartItems > 0)
+                  Positioned(
+                    right: -8,
+                    top: -8,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
+                      child: Text(
+                        totalCartItems.toString(),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10,

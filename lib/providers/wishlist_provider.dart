@@ -8,20 +8,48 @@ class WishlistItem {
   final String name;
   final double price;
   final String imageUrl;
+  final String description;
+  final String category;
+  final List<String> color;
+  final List<String> images;
+  final String brand;
+  final int countInStock;
+  final int numReviews;
+  final double rating;
+  final String material;
 
   WishlistItem({
     required this.id,
     required this.name,
     required this.price,
     required this.imageUrl,
+    required this.description,
+    required this.category,
+    required this.color,
+    required this.images,
+    required this.brand,
+    required this.countInStock,
+    required this.numReviews,
+    required this.rating,
+    required this.material,
   });
 
+  @override
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
       'price': price,
       'imageUrl': imageUrl,
+      'description': description,
+      'category': category,
+      'color': color,
+      'images': images,
+      'brand': brand,
+      'countInStock': countInStock,
+      'numReviews': numReviews,
+      'rating': rating,
+      'material': material,
     };
   }
 
@@ -31,6 +59,15 @@ class WishlistItem {
       name: json['name'],
       price: json['price'].toDouble(),
       imageUrl: json['imageUrl'],
+      description: json['description'],
+      category: json['category'],
+      color: List<String>.from(json['color']),
+      images: List<String>.from(json['images']),
+      brand: json['brand'],
+      countInStock: json['countInStock'],
+      numReviews: json['numReviews'],
+      rating: json['rating'].toDouble(),
+      material: json['material'],
     );
   }
 }
