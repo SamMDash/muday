@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'category_bar.dart';
-import 'subcategory_bar.dart';
+import 'section_bar.dart';
 
-// Updated the HeaderWidget to use CategoryBar for categories.
+// Updated the HeaderWidget to use SectionBar for categories.
 class HeaderWidget extends StatelessWidget {
   final Function(bool) onSearchFocus;
 
@@ -65,17 +64,31 @@ class HeaderWidget extends StatelessWidget {
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CategoryBar(
+                      SectionBar(
                         categories: ['WOMEN', 'CURVE', 'MEN', 'KIDS', 'BEAUTY'],
                         selectedCategory: 'WOMEN',
                         onCategorySelected: (category) {},
                       ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search...',
+                              prefixIcon: Icon(Icons.search),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.0),
+                                borderSide: BorderSide(color: Colors.grey.shade300),
+                              ),
+                              filled: true,
+                              fillColor: Colors.grey.shade200,
+                            ),
+                            onTap: () => onSearchFocus(true),
+                          ),
+                        ),
+                      ),
                       Row(
                         children: [
-                          IconButton(
-                            icon: Icon(Icons.search),
-                            onPressed: () => onSearchFocus(true),
-                          ),
                           IconButton(
                             icon: Icon(Icons.person_outline),
                             onPressed: () {},
@@ -93,8 +106,9 @@ class HeaderWidget extends StatelessWidget {
                     ],
                   ),
           ),
-          SubcategoryBar(
-            subcategories: ['Dresses', 'Shoes', 'Accessories'],
+          SectionBar(
+            categories: ['WOMEN', 'CURVE', 'MEN', 'KIDS', 'BEAUTY'],
+            selectedCategory: 'WOMEN',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,

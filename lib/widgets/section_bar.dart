@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-class CategoryBar extends StatelessWidget {
+class SectionBar extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
   final void Function(String)? onCategorySelected;
+  final TextStyle? style; // Added optional style parameter
 
-  const CategoryBar({
+  const SectionBar({
     required this.categories,
     required this.selectedCategory,
     this.onCategorySelected,
+    this.style, // Initialize the style parameter
     Key? key,
   }) : super(key: key);
 
@@ -32,11 +34,14 @@ class CategoryBar extends StatelessWidget {
             onPressed: () => onCategorySelected?.call(category),
             child: Text(
               category,
-              style: TextStyle(
-                color: isSelected ? theme.primaryColor : theme.textTheme.bodyLarge?.color,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                fontSize: 12,
-              ),
+              style: style?.copyWith( // Apply the custom style if provided
+                    color: isSelected ? theme.primaryColor : theme.textTheme.bodyLarge?.color,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  ) ?? TextStyle(
+                    color: isSelected ? theme.primaryColor : theme.textTheme.bodyLarge?.color,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontSize: 12,
+                  ),
             ),
           );
         }).toList(),

@@ -1,14 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class SubcategoryBar extends StatelessWidget {
-  final List<String> subcategories;
-  final TextStyle? style; // Added a style parameter to customize text style
+class CategoryFilterBar extends StatefulWidget {
+  final TextStyle? style;
 
-  const SubcategoryBar({
-    required this.subcategories,
-    this.style, // Added style to the constructor
+  const CategoryFilterBar({
+    this.style,
     Key? key,
   }) : super(key: key);
+
+  @override
+  _CategoryFilterBarState createState() => _CategoryFilterBarState();
+}
+
+class _CategoryFilterBarState extends State<CategoryFilterBar> {
+  List<String> categories = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchCategories();
+  }
+
+  Future<void> fetchCategories() async {
+    try {
+      final response = await http.get(Uri.parse('https://example.com/api/categories'));
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        setState(() {
+          categories = List<String>.from(data['categories']);
+        });
+      } else {
+        throw Exception('Failed to load categories');
+      }
+    } catch (e) {
+      print('Error fetching categories: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +65,12 @@ class SubcategoryBar extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width),
                 child: Row(
-                  children: subcategories.map((subcategory) {
+                  children: categories.map((category) {
                     return Padding(
                       padding: const EdgeInsets.only(right: 10, bottom: 5),
                       child: Text(
-                        subcategory,
-                        style: style ?? TextStyle( // Use the provided style or fallback to default
+                        category,
+                        style: widget.style ?? TextStyle(
                           fontSize: 10,
                           color: theme.textTheme.bodyLarge?.color,
                         ),

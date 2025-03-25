@@ -68,11 +68,12 @@ class _ProductCardState extends State<ProductCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isSmallScreen = MediaQuery.of(context).size.width < 768;
+    final screenSize = MediaQuery.of(context).size;
+    final isSmallScreen = screenSize.width < 768;
     final cardWidth = isSmallScreen
-        ? MediaQuery.of(context).size.width / 2 - 20
-        : MediaQuery.of(context).size.width / 4 - 20;
-    final fixedCardHeight = 300.0;
+        ? screenSize.width / 2 - 20
+        : screenSize.width / 4 - 20;
+    final fixedCardHeight = isSmallScreen ? 250.0 : 300.0; // Adjusted for smaller screens
 
     return GestureDetector(
       onTap: () {
@@ -98,7 +99,7 @@ class _ProductCardState extends State<ProductCard> {
           children: [
             // Image Section
             Container(
-              height: 120,
+              height: isSmallScreen ? 100 : 120, // Adjusted for smaller screens
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
@@ -155,7 +156,7 @@ class _ProductCardState extends State<ProductCard> {
                   Text(
                     widget.description,
                     style: theme.textTheme.bodyMedium,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
@@ -176,30 +177,39 @@ class _ProductCardState extends State<ProductCard> {
                   ),
                   const SizedBox(height: 8),
                   Row(
-                    children: widget.color.asMap().entries.map((entry) {
-                      int index = entry.key;
-                      String colorName = entry.value;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            selectedColorIndex = index;
-                          });
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: _mapColorNameToColor(colorName),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selectedColorIndex == index ? Colors.blue : Colors.black,
-                              width: 2,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: widget.color.asMap().entries.map((entry) {
+                          int index = entry.key;
+                          String colorName = entry.value;
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                selectedColorIndex = index;
+                              });
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                color: _mapColorNameToColor(colorName),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selectedColorIndex == index ? Colors.blue : Colors.black,
+                                  width: 2,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                          );
+                        }).toList(),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.favorite_border),
+                        onPressed: widget.onRemove,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -207,13 +217,6 @@ class _ProductCardState extends State<ProductCard> {
 
             // Action Section
             Spacer(),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: IconButton(
-                icon: const Icon(Icons.favorite_border),
-                onPressed: widget.onRemove,
-              ),
-            ),
           ],
         ),
       ),

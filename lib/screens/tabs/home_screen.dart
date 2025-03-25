@@ -5,7 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/constants/theme.dart';
 import 'package:zemen/widgets/product_card.dart';
-import 'package:zemen/widgets/category_bar.dart';
+import 'package:zemen/widgets/section_bar.dart';
 import 'package:zemen/providers/product_provider.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
