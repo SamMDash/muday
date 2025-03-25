@@ -1,55 +1,122 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class CartProvider extends ChangeNotifier {
-  final List<Map<String, dynamic>> _cartItems = [];
+final cartProvider = StateNotifierProvider<CartNotifier, CartState>((ref) {
+  return CartNotifier();
+});
 
-  List<Map<String, dynamic>> get cartItems => _cartItems;
+class CartState {
+  final bool isLoading;
+  final List<CartItem> items;
+  final String? error;
 
-  int get itemCount => _cartItems.fold(0, (sum, item) => sum + ((item['quantity'] ?? 0) as int));
+  CartState({
+    this.isLoading = false,
+    this.items = const [],
+    this.error,
+  });
 
-  void addToCart(Map<String, dynamic> item) {
-    final existingItem = _cartItems.firstWhere(
-      (cartItem) => cartItem['id'] == item['id'],
-      orElse: () => {},
+  int get itemCount => items.fold(0, (total, item) => total + item.quantity);
+}
+
+class CartItem {
+  final String id;
+  final String name;
+  final double price;
+  final int quantity;
+
+  CartItem({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.quantity,
+  });
+
+  factory CartItem.fromJson(Map<String, dynamic> json) {
+    return CartItem(
+      id: json['productId'],
+      name: json['name'],
+      price: json['price'].toDouble(),
+      quantity: json['quantity'],
     );
+  }
+}
 
-    if (existingItem.isNotEmpty) {
-      existingItem['quantity'] += item['quantity'];
-    } else {
-      _cartItems.add(item);
+class CartNotifier extends StateNotifier<CartState> {
+  CartNotifier() : super(CartState());
+
+  Future<void> fetchCart() async {
+    state = CartState(isLoading: true);
+
+    try {
+      final response = await http.get(Uri.parse('http://localhost:3000/api/cart'));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body) as List;
+        final items = data.map((json) => CartItem.fromJson(json)).toList();
+        state = CartState(items: items);
+      } else {
+        state = CartState(error: 'Failed to load cart');
+      }
+    } catch (e) {
+      state = CartState(error: e.toString());
     }
-    notifyListeners();
   }
 
-  void increment(int id) {
-    final item = _cartItems.firstWhere((cartItem) => cartItem['id'] == id);
-    item['quantity'] += 1;
-    notifyListeners();
-  }
+  Future<void> addToCart(String productId) async {
+    try {
+      final response = await http.post(
+        Uri.parse('http://localhost:3000/api/cart'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({'productId': productId, 'quantity': 1}),
+      );
 
-  void decrement(int id) {
-    final item = _cartItems.firstWhere((cartItem) => cartItem['id'] == id);
-    if (item['quantity'] > 1) {
-      item['quantity'] -= 1;
-    } else {
-      _cartItems.remove(item);
+      if (response.statusCode == 200) {
+        fetchCart();
+      } else {
+        throw Exception('Failed to add to cart');
+      }
+    } catch (e) {
+      state = CartState(error: e.toString());
     }
-    notifyListeners();
+  }
+}
+
+final wishlistProvider = StateNotifierProvider<WishlistNotifier, WishlistState>((ref) {
+  return WishlistNotifier();
+});
+
+class WishlistState {
+  final List<String> productIds;
+
+  WishlistState({this.productIds = const []});
+
+  bool isInWishlist(String productId) => productIds.contains(productId);
+}
+
+class WishlistNotifier extends StateNotifier<WishlistState> {
+  WishlistNotifier() : super(WishlistState());
+
+  void addToWishlist(String productId) {
+    if (!state.isInWishlist(productId)) {
+      state = WishlistState(productIds: [...state.productIds, productId]);
+    }
   }
 
-  void removeFromCart(int id) {
-    _cartItems.removeWhere((cartItem) => cartItem['id'] == id);
-    notifyListeners();
+  void removeFromWishlist(String productId) {
+    state = WishlistState(productIds: state.productIds.where((id) => id != productId).toList());
   }
+}
 
-  void updateQuantity(int id, int quantity) {
-    final item = _cartItems.firstWhere((cartItem) => cartItem['id'] == id);
-    item['quantity'] = quantity;
-    notifyListeners();
-  }
+final themeProvider = StateNotifierProvider<ThemeNotifier, bool>((ref) {
+  return ThemeNotifier();
+});
 
-  void clearCart() {
-    _cartItems.clear();
-    notifyListeners();
+class ThemeNotifier extends StateNotifier<bool> {
+  ThemeNotifier() : super(false); // Default to light mode
+
+  void toggleTheme() {
+    state = !state;
   }
 }

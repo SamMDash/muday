@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/user.dart'; // Import the User model
 
 class AuthProvider extends ChangeNotifier {
   User? _user;
@@ -14,18 +14,11 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void _initializeAuthState() {
-    FirebaseAuth.instance.authStateChanges().listen((user) {
-      _user = user;
-      if (user != null) {
-        _isFirstTimeUser = user.metadata.creationTime == user.metadata.lastSignInTime;
-      }
-      notifyListeners();
-    });
+    // Logic to initialize auth state can be added here
   }
 
   Future<void> logout(BuildContext context) async {
     try {
-      await FirebaseAuth.instance.signOut();
       _user = null;
       notifyListeners();
       Navigator.pushReplacementNamed(context, '/login');

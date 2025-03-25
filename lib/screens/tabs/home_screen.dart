@@ -5,13 +5,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/constants/theme.dart';
 import 'package:zemen/widgets/product_card.dart';
-import 'package:zemen/widgets/section_bar.dart';
 import 'package:zemen/providers/product_provider.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:zemen/widgets/header_widget.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/widgets/section_header.dart';
+import 'package:zemen/screens/shared/product_detail_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -67,7 +67,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               rating: product.rating,
               material: product.material,
               onPress: () {
-                // Navigate to product details
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ProductDetailScreen(productId: product.id),
+                  ),
+                );
               },
             ),
           );
@@ -102,23 +107,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionHeader(context, 'Featured Products', isDarkMode, '/products?type=featured'),
+              _buildSectionHeader(context, 'Featured Products', isDarkMode, 'featured'),
               _buildProductList(productState),
               const SizedBox(height: 20),
 
-              _buildSectionHeader(context, 'Recommended for You', isDarkMode, '/products?type=recommended'),
+              _buildSectionHeader(context, 'Recommended for You', isDarkMode, 'recommended'),
               _buildProductList(productState),
               const SizedBox(height: 20),
 
-              _buildSectionHeader(context, 'Trending Now', isDarkMode, '/products?type=trending'),
+              _buildSectionHeader(context, 'Trending Now', isDarkMode, 'trending'),
               _buildProductList(productState),
               const SizedBox(height: 20),
 
-              _buildSectionHeader(context, 'New Arrivals', isDarkMode, '/products?type=new-arrivals'),
+              _buildSectionHeader(context, 'New Arrivals', isDarkMode, 'new-arrivals'),
               _buildProductList(productState),
               const SizedBox(height: 20),
 
-              _buildSectionHeader(context, 'Flash Sales', isDarkMode, '/products?type=flash-sales'),
+              _buildSectionHeader(context, 'Flash Sales', isDarkMode, 'flash-sales'),
               _buildProductList(productState),
               const SizedBox(height: 20),
             ],
@@ -128,11 +133,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title, bool isDarkMode, String route) {
+  Widget _buildSectionHeader(BuildContext context, String title, bool isDarkMode, String type) {
     return SectionHeader(
       title: title,
       isDarkMode: isDarkMode,
-      route: route,
+      route: '/products/$type',
     );
   }
 }

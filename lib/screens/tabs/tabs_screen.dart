@@ -6,9 +6,9 @@ import 'package:zemen/screens/tabs/cart_screen.dart';
 import 'package:zemen/screens/tabs/history_screen.dart';
 import 'package:zemen/screens/tabs/profile_screen.dart';
 import 'package:zemen/providers/cart_provider.dart';
-import 'package:zemen/constants/theme.dart';
+import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to resolve themeProvider conflict
 
-final cartProvider = ChangeNotifierProvider<CartProvider>((ref) => CartProvider());
+final cartProvider = StateNotifierProvider<CartNotifier, CartState>((ref) => CartNotifier());
 
 class TabsScreen extends ConsumerStatefulWidget {
   const TabsScreen({Key? key}) : super(key: key);
@@ -21,7 +21,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = [
-    const HomeScreen(),
+    HomeScreen(),
     const WishlistScreen(),
     const CartScreen(),
     const HistoryScreen(),
@@ -38,7 +38,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProvider);
     final totalItems = cartState.itemCount;
-    final isDarkMode = ref.watch(themeProvider);
+    final isDarkMode = ref.watch(theme_constants.themeProvider);
 
     return Scaffold(
       body: _screens[_selectedIndex],
@@ -47,8 +47,8 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         selectedItemColor: Theme.of(context).primaryColor,
-        unselectedItemColor: isDarkMode ? darkSecondaryTextColor : secondaryTextColor,
-        backgroundColor: isDarkMode ? darkBackgroundColor : Colors.white,
+        unselectedItemColor: isDarkMode ? theme_constants.darkSecondaryTextColor : theme_constants.secondaryTextColor,
+        backgroundColor: isDarkMode ? theme_constants.darkBackgroundColor : Colors.white,
         items: [
           const BottomNavigationBarItem(
             icon: Icon(Icons.home),

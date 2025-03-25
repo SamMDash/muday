@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'category_filter_bar.dart';
 import 'section_bar.dart';
 
 // Updated the HeaderWidget to use SectionBar for categories.
@@ -14,11 +15,12 @@ class HeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isSmallScreen = MediaQuery.of(context).size.width < 768;
 
-    return SingleChildScrollView( // Wrap the Column in SingleChildScrollView to prevent overflow
+    return SingleChildScrollView(
       child: Column(
-        mainAxisSize: MainAxisSize.min, // Fixes the overflow issue by limiting the size
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
@@ -35,29 +37,9 @@ class HeaderWidget extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.search),
-                            onPressed: () => onSearchFocus(true),
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.person_outline),
-                            onPressed: () {},
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.favorite_border),
-                            onPressed: () {},
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.shopping_bag),
-                            onPressed: () {},
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.menu),
-                            onPressed: () {},
-                          ),
-                        ],
+                      IconButton(
+                        icon: Icon(Icons.menu),
+                        onPressed: () {},
                       ),
                     ],
                   )
@@ -87,28 +69,10 @@ class HeaderWidget extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.person_outline),
-                            onPressed: () {},
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.favorite_border),
-                            onPressed: () {},
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.shopping_bag),
-                            onPressed: () {},
-                          ),
-                        ],
-                      ),
                     ],
                   ),
           ),
-          SectionBar(
-            categories: ['WOMEN', 'CURVE', 'MEN', 'KIDS', 'BEAUTY'],
-            selectedCategory: 'WOMEN',
+          CategoryFilterBar(
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,

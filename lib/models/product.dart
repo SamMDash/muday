@@ -11,12 +11,9 @@ class Product {
   final double rating;
   final int numReviews;
   final String material;
-  final List<String> size;
-  final bool featured;
-  final bool isOnSale;
-  final double salePrice;
-  final int discount;
-  final String createdAt;
+  final double? discount;
+
+  String get imageUrl => images.isNotEmpty ? images[0] : '';
 
   Product({
     required this.id,
@@ -31,34 +28,24 @@ class Product {
     required this.rating,
     required this.numReviews,
     required this.material,
-    required this.size,
-    required this.featured,
-    required this.isOnSale,
-    required this.salePrice,
-    required this.discount,
-    required this.createdAt,
+    this.discount,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
-      id: json['_id'] ?? '',
-      name: json['name'] ?? '',
-      description: json['description'] ?? '',
-      price: (json['price'] ?? 0).toDouble(),
-      category: json['category'] ?? '',
-      color: List<String>.from(json['color'] ?? []),
-      images: List<String>.from(json['images'] ?? []),
-      brand: json['brand'] ?? '',
-      countInStock: json['countInStock'] ?? 0,
-      rating: (json['rating'] ?? 0).toDouble(),
-      numReviews: json['numReviews'] ?? 0,
-      material: json['material'] ?? '',
-      size: List<String>.from(json['size'] ?? []),
-      featured: json['featured'] ?? false,
-      isOnSale: json['isOnSale'] ?? false,
-      salePrice: (json['salePrice'] ?? 0).toDouble(),
-      discount: json['discount'] ?? 0,
-      createdAt: json['createdAt'] ?? '',
+      id: json['_id'],
+      name: json['name'],
+      description: json['description'],
+      price: json['price'].toDouble(),
+      category: json['category'],
+      color: List<String>.from(json['color']),
+      images: List<String>.from(json['images']),
+      brand: json['brand'],
+      countInStock: json['countInStock'],
+      rating: json['rating'].toDouble(),
+      numReviews: json['numReviews'],
+      material: json['material'],
+      discount: json['discount'] != null ? json['discount'].toDouble() : null,
     );
   }
 }

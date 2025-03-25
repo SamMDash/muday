@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -7,156 +8,72 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  final _auth = FirebaseAuth.instance;
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
   bool _isLoading = false;
-  bool _showPassword = false;
-  String? _error;
-  String? _emailError;
-  String? _passwordError;
-  String? _confirmPasswordError;
 
-  void _handleRegister() async {
+  Future<void> _register() async {
     setState(() {
       _isLoading = true;
-      _error = null;
-      _emailError = null;
-      _passwordError = null;
-      _confirmPasswordError = null;
     });
 
-    final name = _nameController.text;
-    final email = _emailController.text;
-    final password = _passwordController.text;
-    final confirmPassword = _confirmPasswordController.text;
+    final response = await http.post(
+      Uri.parse('http://localhost:3000/api/auth/register'),
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'name': _nameController.text,
+        'email': _emailController.text,
+        'password': _passwordController.text,
+      }),
+    );
 
-    if (name.isEmpty) {
-      setState(() {
-        _error = 'Name is required';
-        _isLoading = false;
-      });
-      return;
-    }
+    setState(() {
+      _isLoading = false;
+    });
 
-    if (!email.contains('@')) {
-      setState(() {
-        _emailError = 'Please enter a valid email address';
-        _isLoading = false;
-      });
-      return;
-    }
-
-    if (password.length < 6) {
-      setState(() {
-        _passwordError = 'Password must be at least 6 characters long';
-        _isLoading = false;
-      });
-      return;
-    }
-
-    if (password != confirmPassword) {
-      setState(() {
-        _confirmPasswordError = 'Passwords do not match';
-        _isLoading = false;
-      });
-      return;
-    }
-
-    try {
-      final userCredential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      await userCredential.user?.updateDisplayName(name);
-      Navigator.pushReplacementNamed(context, '/home');
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        if (e.code == 'email-already-in-use') {
-          _error = 'Email address is already in use';
-        } else if (e.code == 'invalid-email') {
-          _error = 'Invalid email address';
-        } else {
-          _error = 'An error occurred. Please try again.';
-        }
-        _isLoading = false;
-      });
+    if (response.statusCode == 201) {
+      final data = json.decode(response.body);
+      // Handle successful registration (e.g., navigate to login screen)
+      print('Registration successful: ${data['message']}');
+    } else {
+      // Handle registration error
+      print('Registration failed: ${response.body}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Register')),
-      body: SingleChildScrollView(
+      appBar: AppBar(
+        title: Text('Register'),
+      ),
+      body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Colors.red),
-                textAlign: TextAlign.center,
-              ),
-            const SizedBox(height: 12),
             TextField(
               controller: _nameController,
               decoration: InputDecoration(labelText: 'Name'),
             ),
-            const SizedBox(height: 12),
             TextField(
               controller: _emailController,
-              decoration: InputDecoration(
-                labelText: 'Email',
-                errorText: _emailError,
-              ),
+              decoration: InputDecoration(labelText: 'Email'),
               keyboardType: TextInputType.emailAddress,
             ),
-            const SizedBox(height: 12),
             TextField(
               controller: _passwordController,
-              decoration: InputDecoration(
-                labelText: 'Password',
-                errorText: _passwordError,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _showPassword ? Icons.visibility_off : Icons.visibility,
+              decoration: InputDecoration(labelText: 'Password'),
+              obscureText: true,
+            ),
+            SizedBox(height: 20),
+            _isLoading
+                ? Center(child: CircularProgressIndicator())
+                : ElevatedButton(
+                    onPressed: _register,
+                    child: Text('Register'),
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _showPassword = !_showPassword;
-                    });
-                  },
-                ),
-              ),
-              obscureText: !_showPassword,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _confirmPasswordController,
-              decoration: InputDecoration(
-                labelText: 'Confirm Password',
-                errorText: _confirmPasswordError,
-              ),
-              obscureText: !_showPassword,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _isLoading ? null : _handleRegister,
-              child: _isLoading
-                  ? CircularProgressIndicator(color: Colors.white)
-                  : Text('Register'),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/login');
-              },
-              child: Text('Already have an account? Login'),
-            ),
           ],
         ),
       ),

@@ -1,5 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/cart_provider.dart';
 
 class ProductCard extends StatefulWidget {
   final String id;
@@ -73,153 +75,114 @@ class _ProductCardState extends State<ProductCard> {
     final cardWidth = isSmallScreen
         ? screenSize.width / 2 - 20
         : screenSize.width / 4 - 20;
-    final fixedCardHeight = isSmallScreen ? 250.0 : 300.0; // Adjusted for smaller screens
+    final fixedCardHeight = isSmallScreen ? 250.0 : 300.0;
 
-    return GestureDetector(
-      onTap: () {
-        context.go('/product/${widget.id}');
-      },
-      child: Container(
-        width: cardWidth,
-        height: fixedCardHeight,
-        margin: EdgeInsets.only(bottom: isSmallScreen ? 10 : 20),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              offset: Offset(0, 4),
-              blurRadius: 5,
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image Section
-            Container(
-              height: isSmallScreen ? 100 : 120, // Adjusted for smaller screens
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
-                image: DecorationImage(
-                  image: NetworkImage(
-                    widget.images.isNotEmpty ? widget.images[selectedColorIndex] : widget.imageUrl,
-                  ),
-                  fit: BoxFit.cover,
+    return Consumer(
+      builder: (context, ref, child) {
+        final wishlistState = ref.watch(wishlistProvider);
+        final isInWishlist = wishlistState.isInWishlist(widget.id);
+
+        return GestureDetector(
+          onTap: widget.onPress,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            width: cardWidth,
+            height: fixedCardHeight,
+            margin: EdgeInsets.only(bottom: isSmallScreen ? 10 : 20),
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  offset: Offset(0, 4),
+                  blurRadius: 5,
                 ),
-              ),
-              child: GestureDetector(
-                onTap: () {
-                  context.go('/product/${widget.id}');
-                },
-                child: widget.discount != null && widget.discount! > 0
-                    ? Align(
-                        alignment: Alignment.topRight,
-                        child: Container(
-                          margin: const EdgeInsets.all(8),
-                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.red,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '${widget.discount!.toInt()}% OFF',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
+              ],
             ),
-
-            // Content Section
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.name,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Image Section
+                GestureDetector(
+                  onTap: widget.onPress, // Navigate to detail screen
+                  child: Container(
+                    height: isSmallScreen ? 100 : 120,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    child: CachedNetworkImage(
+                      imageUrl: widget.images.isNotEmpty ? widget.images[selectedColorIndex] : widget.imageUrl,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Center(child: CircularProgressIndicator()),
+                      errorWidget: (context, url, error) => Icon(Icons.error),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.description,
-                    style: theme.textTheme.bodyMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                ),
+                // Content Section
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Price: \$${widget.price.toStringAsFixed(2)}',
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                      Text(
-                        '${widget.rating} ★ (${widget.numReviews})',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.grey[600],
+                        widget.name,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.description,
+                        style: theme.textTheme.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
                       Row(
-                        children: widget.color.asMap().entries.map((entry) {
-                          int index = entry.key;
-                          String colorName = entry.value;
-                          return GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                selectedColorIndex = index;
-                              });
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                color: _mapColorNameToColor(colorName),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selectedColorIndex == index ? Colors.blue : Colors.black,
-                                  width: 2,
-                                ),
-                              ),
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Price: \$${widget.price.toStringAsFixed(2)}',
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          Text(
+                            '${widget.rating} ★ (${widget.numReviews})',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.grey[600],
                             ),
-                          );
-                        }).toList(),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.favorite_border),
-                        onPressed: widget.onRemove,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                // Wishlist Button
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    icon: Icon(
+                      isInWishlist ? Icons.favorite : Icons.favorite_border,
+                      color: isInWishlist ? Colors.red : Colors.grey,
+                    ),
+                    onPressed: () {
+                      final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                      if (isInWishlist) {
+                        wishlistNotifier.removeFromWishlist(widget.id);
+                      } else {
+                        wishlistNotifier.addToWishlist(widget.id);
+                      }
+                    },
+                  ),
+                ),
+              ],
             ),
-
-            // Action Section
-            Spacer(),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

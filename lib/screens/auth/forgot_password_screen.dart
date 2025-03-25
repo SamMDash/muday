@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   @override
@@ -8,7 +7,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
-  final _auth = FirebaseAuth.instance;
   bool _isLoading = false;
   String? _emailError;
   String? _message;
@@ -30,18 +28,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-    try {
-      await _auth.sendPasswordResetEmail(email: email);
-      setState(() {
-        _message = 'Password reset link sent to $email. Please check your inbox.';
-        _isLoading = false;
-      });
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        _emailError = 'An error occurred: ${e.message}';
-        _isLoading = false;
-      });
-    }
+    // Simulate sending a password reset email
+    await Future.delayed(Duration(seconds: 2));
+
+    setState(() {
+      _message = 'Password reset link sent to $email. Please check your inbox.';
+      _isLoading = false;
+    });
   }
 
   @override

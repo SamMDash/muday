@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:http/http.dart' as http;
 
 class CategoryFilterBar extends StatefulWidget {
   final TextStyle? style;
@@ -25,11 +26,11 @@ class _CategoryFilterBarState extends State<CategoryFilterBar> {
 
   Future<void> fetchCategories() async {
     try {
-      final response = await http.get(Uri.parse('https://example.com/api/categories'));
+      final response = await http.get(Uri.parse('http://localhost:5000/api/products/categories'));
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         setState(() {
-          categories = List<String>.from(data['categories']);
+          categories = List<String>.from(data);
         });
       } else {
         throw Exception('Failed to load categories');
