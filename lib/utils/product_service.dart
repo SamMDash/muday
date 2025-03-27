@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/product.dart';
 
 class ProductService {
-  static const String _apiUrl = 'https://backend-production-a887.up.railway.app/api/products';
+  static const String _apiUrl = 'http://localhost:5000/api/products';
 
   static Future<Map<String, dynamic>> getProducts({int page = 1, int limit = 10, String keyword = ''}) async {
     try {

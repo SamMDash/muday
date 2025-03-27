@@ -34,23 +34,109 @@ class CartItem {
   });
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
+    // Handle when the product is a full object instead of just an ID
+    dynamic productData = json['product'];
+    String productId;
+    String name = '';
+    double price = 0.0;
+    String description = '';
+    String category = '';
+    List<String> color = [];
+    List<String> images = [];
+    String brand = '';
+    int countInStock = 0;
+    int numReviews = 0;
+    double rating = 0.0;
+    String material = '';
+    String imageUrl = '';
+    
+    // If product is a Map (full object), extract all the data from it
+    if (productData is Map<String, dynamic>) {
+      productId = productData['_id'] ?? '';
+      name = productData['name'] ?? '';
+      price = _toDouble(productData['price']);
+      description = productData['description'] ?? '';
+      category = productData['category'] ?? '';
+      
+      // Handle color array
+      if (productData['color'] is List) {
+        color = List<String>.from(productData['color'].map((c) => c?.toString() ?? ''));
+      }
+      
+      // Handle images array
+      if (productData['images'] is List) {
+        images = List<String>.from(productData['images'].map((img) => img?.toString() ?? ''));
+      }
+      
+      brand = productData['brand'] ?? '';
+      countInStock = _toInt(productData['countInStock']);
+      numReviews = _toInt(productData['numReviews']);
+      rating = _toDouble(productData['rating']);
+      material = productData['material'] ?? '';
+      
+      // Set imageUrl from the first image if available
+      if (images.isNotEmpty) {
+        imageUrl = images[0];
+      }
+    } else {
+      // If product is just an ID string
+      productId = productData?.toString() ?? '';
+      
+      // Use other fields directly from the json if available
+      name = json['name'] ?? '';
+      price = _toDouble(json['price']);
+      description = json['description'] ?? '';
+      category = json['category'] ?? '';
+      
+      // Handle possible null for arrays
+      if (json['color'] is List) {
+        color = List<String>.from(json['color'].map((c) => c?.toString() ?? ''));
+      }
+      
+      if (json['images'] is List) {
+        images = List<String>.from(json['images'].map((img) => img?.toString() ?? ''));
+      }
+      
+      brand = json['brand'] ?? '';
+      countInStock = _toInt(json['countInStock']);
+      numReviews = _toInt(json['numReviews']);
+      rating = _toDouble(json['rating']);
+      material = json['material'] ?? '';
+      imageUrl = json['image'] ?? '';
+    }
+
     return CartItem(
-      id: json['_id'],
-      productId: json['product'],
-      name: json['name'],
-      price: json['price'].toDouble(),
-      quantity: json['qty'],
-      imageUrl: json['image'],
-      description: json['description'],
-      category: json['category'],
-      color: List<String>.from(json['color']),
-      images: List<String>.from(json['images']),
-      brand: json['brand'],
-      countInStock: json['countInStock'],
-      numReviews: json['numReviews'],
-      rating: json['rating'].toDouble(),
-      material: json['material'],
+      id: json['_id'] ?? '',
+      productId: productId,
+      name: name,
+      price: price,
+      quantity: _toInt(json['qty']),
+      imageUrl: imageUrl,
+      description: description,
+      category: category,
+      color: color,
+      images: images,
+      brand: brand,
+      countInStock: countInStock,
+      numReviews: numReviews,
+      rating: rating,
+      material: material,
     );
+  }
+
+  // Helper methods to safely convert values
+  static int _toInt(dynamic value) {
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value) ?? 0;
+    if (value is double) return value.toInt();
+    return 0;
+  }
+  
+  static double _toDouble(dynamic value) {
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
   }
 
   Map<String, dynamic> toJson() {

@@ -32,20 +32,50 @@ class Product {
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
-    return Product(
-      id: json['_id'],
-      name: json['name'],
-      description: json['description'],
-      price: json['price'].toDouble(),
-      category: json['category'],
-      color: List<String>.from(json['color']),
-      images: List<String>.from(json['images']),
-      brand: json['brand'],
-      countInStock: json['countInStock'],
-      rating: json['rating'].toDouble(),
-      numReviews: json['numReviews'],
-      material: json['material'],
-      discount: json['discount'] != null ? json['discount'].toDouble() : null,
-    );
+    try {
+      return Product(
+        id: json['_id']?.toString() ?? '',
+        name: json['name']?.toString() ?? '',
+        description: json['description']?.toString() ?? '',
+        price: _toDouble(json['price']),
+        category: json['category']?.toString() ?? '',
+        color: _toStringList(json['color']),
+        images: _toStringList(json['images']),
+        brand: json['brand']?.toString() ?? '',
+        countInStock: _toInt(json['countInStock']),
+        rating: _toDouble(json['rating']),
+        numReviews: _toInt(json['numReviews']),
+        material: json['material']?.toString() ?? '',
+        discount: json['discount'] != null ? _toDouble(json['discount']) : null,
+      );
+    } catch (e) {
+      print('Error parsing Product from JSON: $e');
+      print('Problematic JSON: $json');
+      rethrow;
+    }
+  }
+  
+  // Helper methods to safely convert values
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value) ?? 0;
+    if (value is double) return value.toInt();
+    return 0;
+  }
+  
+  static double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+  
+  static List<String> _toStringList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value.map((item) => item?.toString() ?? '').toList();
+    if (value is String) return [value];
+    return [];
   }
 }
