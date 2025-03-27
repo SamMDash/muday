@@ -127,7 +127,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }
   }
 
-  Future<void> removeFromCart(String productId) async {
+  Future<void> removeFromCart(String itemId) async {
     try {
       final token = await TokenStorage.getToken();
       
@@ -136,7 +136,19 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
       
-      print('Removing from cart: $productId');
+      print('Removing from cart: $itemId');
+      
+      // Find the product ID for this item ID
+      String productId = itemId;
+      
+      // Check if this is a cart item ID or already a product ID
+      final itemIndex = state.items.indexWhere((item) => item.id == itemId);
+      if (itemIndex != -1) {
+        // It's a cart item ID, so we need to get its product ID
+        productId = state.items[itemIndex].productId;
+      }
+      
+      print('Using product ID for removal: $productId');
       
       final response = await http.delete(
         Uri.parse('http://localhost:5000/api/cart/$productId'),
@@ -148,6 +160,15 @@ class CartNotifier extends StateNotifier<CartState> {
       print('Remove from cart response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 200) {
+        // Optimistically update the state
+        if (itemIndex != -1) {
+          final updatedItems = List<CartItem>.from(state.items);
+          updatedItems.removeAt(itemIndex);
+          state = CartState(items: updatedItems);
+        }
+        
+        // Then fetch the updated cart
+        await Future.delayed(const Duration(milliseconds: 300));
         fetchCart();
       } else {
         throw Exception('Failed to remove item from cart: ${response.body}');

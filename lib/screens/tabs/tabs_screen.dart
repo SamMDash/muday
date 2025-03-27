@@ -9,8 +9,6 @@ import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart' as wishlist;
 import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to resolve themeProvider conflict
 
-final cartProvider = StateNotifierProvider<CartNotifier, CartState>((ref) => CartNotifier());
-
 class TabsScreen extends ConsumerStatefulWidget {
   const TabsScreen({Key? key}) : super(key: key);
 
@@ -28,6 +26,16 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
     const HistoryScreen(),
     const ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch cart data when TabsScreen initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(cartProvider.notifier).fetchCart();
+      ref.read(wishlist.wishlistProvider.notifier).fetchWishlist();
+    });
+  }
 
   void _onItemTapped(int index) {
     setState(() {
