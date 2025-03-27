@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/screens/tabs/home_screen.dart';
-import 'package:zemen/screens/tabs/wishlist_screen.dart';
-import 'package:zemen/screens/tabs/cart_screen.dart';
-import 'package:zemen/screens/tabs/history_screen.dart';
-import 'package:zemen/screens/tabs/profile_screen.dart';
+import 'package:zemen/screens/tabs/wishlist/wishlist_screen.dart';
+import 'package:zemen/screens/tabs/cart/cart_screen.dart';
+import 'package:zemen/screens/tabs/history/history_screen.dart';
+import 'package:zemen/screens/tabs/profile/profile_screen.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart' as wishlist;
 import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to resolve themeProvider conflict
@@ -24,7 +24,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
   final List<Widget> _screens = [
     HomeScreen(),
     const WishlistScreen(),
-    const CartScreen(),
+    CartScreen(), // Removed `const` keyword to fix the error
     const HistoryScreen(),
     const ProfileScreen(),
   ];

@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/cart_item.dart'; // Ensure CartItem is imported
 import '../providers/cart_provider.dart';
+import '../providers/wishlist_provider.dart'; // Ensure wishlistProvider is imported
 
 class ProductCard extends StatefulWidget {
   final String id;
@@ -80,6 +82,7 @@ class _ProductCardState extends State<ProductCard> {
     return Consumer(
       builder: (context, ref, child) {
         final wishlistState = ref.watch(wishlistProvider);
+        final wishlistNotifier = ref.read(wishlistProvider.notifier);
         final isInWishlist = wishlistState.isInWishlist(widget.id);
 
         return GestureDetector(
@@ -171,14 +174,29 @@ class _ProductCardState extends State<ProductCard> {
                         color: isInWishlist ? Colors.red : Colors.grey,
                       ),
                       onPressed: () {
-                        final wishlistNotifier = ref.read(wishlistProvider.notifier);
                         if (isInWishlist) {
                           wishlistNotifier.removeFromWishlist(widget.id);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Removed from wishlist')),
                           );
                         } else {
-                          wishlistNotifier.addToWishlist(widget.id);
+                          wishlistNotifier.addToWishlist(CartItem(
+                            id: widget.id,
+                            productId: widget.id,
+                            name: widget.name,
+                            price: widget.price,
+                            quantity: 1,
+                            imageUrl: widget.imageUrl,
+                            description: widget.description,
+                            category: widget.category,
+                            color: widget.color,
+                            images: widget.images,
+                            brand: widget.brand,
+                            countInStock: widget.countInStock,
+                            numReviews: widget.numReviews,
+                            rating: widget.rating,
+                            material: widget.material,
+                          )); // Updated to pass a `CartItem` object
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Added to wishlist')),
                           );
@@ -189,7 +207,23 @@ class _ProductCardState extends State<ProductCard> {
                     IconButton(
                       onPressed: () {
                         final cartNotifier = ref.read(cartProvider.notifier);
-                        cartNotifier.addToCart(widget.id);
+                        cartNotifier.addToCart(CartItem(
+                          id: widget.id,
+                          productId: widget.id,
+                          name: widget.name,
+                          price: widget.price,
+                          quantity: 1,
+                          imageUrl: widget.imageUrl,
+                          description: widget.description,
+                          category: widget.category,
+                          color: widget.color,
+                          images: widget.images,
+                          brand: widget.brand,
+                          countInStock: widget.countInStock,
+                          numReviews: widget.numReviews,
+                          rating: widget.rating,
+                          material: widget.material,
+                        ));
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Added to cart')),
                         );

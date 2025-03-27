@@ -2,23 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 
-class CartScreen extends ConsumerWidget {
+class CartScreen extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  _CartScreenState createState() => _CartScreenState();
+}
+
+class _CartScreenState extends ConsumerState<CartScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final cartNotifier = ref.read(cartProvider.notifier);
+      cartNotifier.fetchCart();
+    });
+  }
+
+  double calculateSubtotal() {
     final cartState = ref.watch(cartProvider);
-    final cartNotifier = ref.read(cartProvider.notifier);
+    return cartState.items.fold(0, (sum, item) => sum + (item.price * item.quantity));
+  }
 
-    double calculateSubtotal() {
-      return cartState.items.fold(0, (sum, item) => sum + (item.price * item.quantity));
-    }
+  double calculateTax(double subtotal) {
+    return subtotal * 0.1; // Example: 10% tax
+  }
 
-    double calculateTax(double subtotal) {
-      return subtotal * 0.1; // Example: 10% tax
-    }
+  double calculateTotal(double subtotal, double tax) {
+    return subtotal + tax;
+  }
 
-    double calculateTotal(double subtotal, double tax) {
-      return subtotal + tax;
-    }
+  @override
+  Widget build(BuildContext context) {
+    final cartState = ref.watch(cartProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -45,7 +59,7 @@ class CartScreen extends ConsumerWidget {
                                       icon: Icon(Icons.remove_circle_outline),
                                       onPressed: () {
                                         if (item.quantity > 1) {
-                                          cartNotifier.updateQuantity(item.id, item.quantity - 1);
+                                          ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity - 1);
                                         }
                                       },
                                     ),
@@ -53,7 +67,7 @@ class CartScreen extends ConsumerWidget {
                                     IconButton(
                                       icon: Icon(Icons.add_circle_outline),
                                       onPressed: () {
-                                        cartNotifier.updateQuantity(item.id, item.quantity + 1);
+                                        ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity + 1);
                                       },
                                     ),
                                   ],
@@ -65,18 +79,9 @@ class CartScreen extends ConsumerWidget {
                                     IconButton(
                                       icon: Icon(Icons.delete, color: Colors.red),
                                       onPressed: () {
-                                        cartNotifier.removeFromCart(item.id);
+                                        ref.read(cartProvider.notifier).removeFromCart(item.id);
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(content: Text('Removed from cart')),
-                                        );
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: Icon(Icons.favorite_border),
-                                      onPressed: () {
-                                        cartNotifier.moveToWishlist(item.id);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('Moved to wishlist')),
                                         );
                                       },
                                     ),

@@ -8,6 +8,7 @@ import 'screens/tabs/flash_sales_screen.dart';
 import 'screens/tabs/featured_products_screen.dart';
 import 'screens/tabs/recommended_products_screen.dart';
 import 'screens/tabs/trending_products_screen.dart';
+import 'providers/theme_provider.dart'; // Ensure themeProvider is imported
 
 void main() {
   final GoRouter _router = GoRouter(
