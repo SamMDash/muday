@@ -12,8 +12,21 @@ import 'screens/tabs/trending_products_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'providers/theme_provider.dart';
+import 'dart:developer';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Try to initialize Firebase, but continue if it fails
+  try {
+    await Firebase.initializeApp();
+    log('Firebase initialized successfully');
+  } catch (e) {
+    log('Error initializing Firebase: $e');
+    log('Continuing without Firebase initialization');
+  }
+  
   runApp(ProviderScope(child: MyApp()));
 }
 

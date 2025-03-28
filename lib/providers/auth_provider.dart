@@ -73,8 +73,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<bool> _validateToken(String token) async {
     try {
       // Make an API call to validate the token
+      // Updated endpoint from /api/users/profile to /api/auth/profile to match backend
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/users/profile'),
+        Uri.parse('http://localhost:5000/api/auth/profile'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -106,6 +107,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         return false;
       }
     } catch (e) {
+      print('Token validation error: $e');
       state = state.copyWith(
         isAuthenticated: false,
         isLoading: false,
@@ -143,7 +145,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
       
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        final token = data['token'];
+        // Updated to use accessToken instead of token to match backend response
+        final token = data['accessToken'];
+        
+        if (token == null) {
+          throw Exception('No access token found in response');
+        }
         
         // Save token to shared preferences
         await TokenStorage.saveToken(token);
@@ -156,16 +163,27 @@ class AuthNotifier extends StateNotifier<AuthState> {
           data['role'] ?? 'user'
         );
       } else {
-        final errorData = json.decode(response.body);
+        // Enhanced error handling
+        String errorMessage;
+        try {
+          final errorData = json.decode(response.body);
+          errorMessage = errorData['message'] ?? 'Login failed';
+        } catch (e) {
+          // If response body can't be parsed as JSON
+          errorMessage = 'Login failed with status ${response.statusCode}. Response: ${response.body}';
+        }
+        
         state = state.copyWith(
-          error: errorData['message'] ?? 'Login failed',
+          error: errorMessage,
           isLoading: false,
           isAuthenticated: false,
         );
+        print('Login error: $errorMessage');
       }
     } catch (e) {
+      print('Network error during login: $e');
       state = state.copyWith(
-        error: 'Network error. Please check your connection.',
+        error: 'Network error: ${e.toString()}. Please check your connection.',
         isLoading: false,
         isAuthenticated: false,
       );

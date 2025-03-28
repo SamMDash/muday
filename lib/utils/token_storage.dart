@@ -1,30 +1,25 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import "package:shared_preferences/shared_preferences.dart";
+import "dart:convert";
 
 /// A utility class to manage authentication tokens
 class TokenStorage {
-  static const String _tokenKey = 'auth_token';
-
-  /// Stores an authentication token
+  static const String TOKEN_KEY = "auth_token";
+  
+  /// Save authentication token to SharedPreferences
   static Future<void> saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, token);
+    await prefs.setString(TOKEN_KEY, token);
   }
 
-  /// Retrieves the stored authentication token
+  /// Retrieve authentication token from SharedPreferences
   static Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_tokenKey);
+    return prefs.getString(TOKEN_KEY);
   }
 
-  /// Removes the stored authentication token
+  /// Delete authentication token from SharedPreferences
   static Future<void> deleteToken() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_tokenKey);
-  }
-
-  /// Checks if a token exists
-  static Future<bool> hasToken() async {
-    final token = await getToken();
-    return token != null && token.isNotEmpty;
+    await prefs.remove(TOKEN_KEY);
   }
 }

@@ -4,11 +4,12 @@ import 'package:zemen/utils/product_service.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final String productId;
+  final ProductService _productService = ProductService();
 
-  const ProductDetailScreen({Key? key, required this.productId}) : super(key: key);
+  ProductDetailScreen({Key? key, required this.productId}) : super(key: key);
 
   Future<Product> _fetchProductDetails() async {
-    return await ProductService.getProductById(productId);
+    return await _productService.fetchProductById(productId);
   }
 
   @override

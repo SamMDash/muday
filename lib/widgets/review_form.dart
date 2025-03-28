@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:zemen/models/review.dart';
+import 'package:zemen/services/review_service.dart';
+
+/// A form for submitting or editing product reviews
+class ReviewForm extends StatefulWidget {
+  /// Product ID being reviewed
+  final String productId;
+  
+  /// Current user's authentication token
+  final String authToken;
+  
+  /// Optional existing review to edit (null for new review)
+  final Review? existingReview;
+  
+  /// Callback when review is submitted
+  final Function(Review) onReviewSubmitted;
+  
+  /// Constructor
+  const ReviewForm({
+    Key? key,
+    required this.productId,
+    required this.authToken,
+    required this.onReviewSubmitted,
+    this.existingReview,
+  }) : super(key: key);
+
+  @override
+  _ReviewFormState createState() => _ReviewFormState();
+}
+
+class _ReviewFormState extends State<ReviewForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _commentController = TextEditingController();
+  
+  final ReviewService _reviewService = ReviewService();
+  
+  double _rating = 0.0;
+  bool _isSubmitting = false;
+  
+  bool get _isEditing => widget.existingReview != null;
+  
+  @override
+  void initState() {
+    super.initState();
+    
+    // Pre-populate form if editing an existing review
+    if (_isEditing) {
+      _titleController.text = widget.existingReview!.title;
+      _commentController.text = widget.existingReview!.comment;
+      _rating = widget.existingReview!.rating;
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _commentController.dispose();
+    super.dispose();
+  }
+  
+  /// Submit the form
+  Future<void> _submitForm() async {
+    // Validate form
+    if (_formKey.currentState?.validate() != true) return;
+    
+    // Ensure rating is selected
+    if (_rating == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a rating'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    
+    setState(() {
+      _isSubmitting = true;
+    });
+    
+    try {
+      Review review;
+      
+      // Either edit existing review or submit new one
+      if (_isEditing) {
+        review = await _reviewService.editReview(
+          reviewId: widget.existingReview!.id,
+          title: _titleController.text,
+          comment: _commentController.text,
+          rating: _rating,
+          token: widget.authToken,
+        );
+      } else {
+        review = await _reviewService.submitReview(
+          productId: widget.productId,
+          title: _titleController.text,
+          comment: _commentController.text,
+          rating: _rating,
+          token: widget.authToken,
+        );
+      }
+      
+      // Reset form if not editing
+      if (!_isEditing) {
+        _titleController.clear();
+        _commentController.clear();
+        _rating = 0.0;
+      }
+      
+      setState(() {
+        _isSubmitting = false;
+      });
+      
+      // Notify parent with new review
+      widget.onReviewSubmitted(review);
+      
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_isEditing 
+              ? 'Your review has been updated!' 
+              : 'Thank you for your review!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      
+      // Close the form if editing (likely in a dialog/bottom sheet)
+      if (_isEditing) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      setState(() {
+        _isSubmitting = false;
+      });
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to submit review: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Form title
+          Text(
+            _isEditing ? 'Edit Your Review' : 'Write a Review',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          
+          const SizedBox(height: 24.0),
+          
+          // Rating stars
+          Text(
+            'Your Rating',
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8.0),
+          _buildRatingSelector(theme),
+          
+          const SizedBox(height: 24.0),
+          
+          // Review title field
+          TextFormField(
+            controller: _titleController,
+            decoration: const InputDecoration(
+              labelText: 'Review Title',
+              hintText: 'Summarize your experience',
+              border: OutlineInputBorder(),
+            ),
+            textCapitalization: TextCapitalization.sentences,
+            maxLength: 100,
+            enabled: !_isSubmitting,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter a title';
+              }
+              if (value.trim().length < 3) {
+                return 'Title must be at least 3 characters';
+              }
+              return null;
+            },
+          ),
+          
+          const SizedBox(height: 16.0),
+          
+          // Review comment field
+          TextFormField(
+            controller: _commentController,
+            decoration: const InputDecoration(
+              labelText: 'Your Review',
+              hintText: 'Share your experience with this product',
+              border: OutlineInputBorder(),
+              alignLabelWithHint: true,
+            ),
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: 5,
+            maxLength: 1000,
+            enabled: !_isSubmitting,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter your review';
+              }
+              if (value.trim().length < 10) {
+                return 'Review must be at least 10 characters';
+              }
+              return null;
+            },
+          ),
+          
+          const SizedBox(height: 24.0),
+          
+          // Submit button
+          Center(
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _isSubmitting ? null : _submitForm,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        height: 20.0,
+                        width: 20.0,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.0,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : Text(
+                        _isEditing ? 'Update Review' : 'Submit Review',
+                        style: const TextStyle(fontSize: 16.0),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  /// Build the star rating selector
+  Widget _buildRatingSelector(ThemeData theme) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(5, (index) {
+        final starPosition = index + 1;
+        return GestureDetector(
+          onTap: _isSubmitting 
+              ? null 
+              : () => setState(() => _rating = starPosition.toDouble()),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(
+              _rating >= starPosition ? Icons.star : Icons.star_border,
+              color: _rating >= starPosition ? Colors.amber : theme.disabledColor,
+              size: 36.0,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
