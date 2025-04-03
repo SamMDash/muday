@@ -40,25 +40,25 @@ class MyApp extends ConsumerWidget {
 
     final router = GoRouter(
       initialLocation: '/',
-      redirect: (context, state) {
-        // Check if the user is authenticated for protected routes
-        final isAuthenticated = authState.isAuthenticated;
-        final isLoginRoute = state.matchedLocation == '/login';
-        final isRegisterRoute = state.matchedLocation == '/register';
+      // redirect: (context, state) {
+      //   // Check if the user is authenticated for protected routes
+      //   final isAuthenticated = authState.isAuthenticated;
+      //   final isLoginRoute = state.matchedLocation == '/login';
+      //   final isRegisterRoute = state.matchedLocation == '/register';
 
-        // If not authenticated and not on auth routes, redirect to login
-        if (!isAuthenticated && !isLoginRoute && !isRegisterRoute) {
-          return '/login';
-        }
+      //   // If not authenticated and not on auth routes, redirect to login
+      //   if (!isAuthenticated && !isLoginRoute && !isRegisterRoute) {
+      //     return '/login';
+      //   }
 
-        // If authenticated and on auth routes, redirect to home
-        if (isAuthenticated && (isLoginRoute || isRegisterRoute)) {
-          return '/';
-        }
+      //   // If authenticated and on auth routes, redirect to home
+      //   if (isAuthenticated && (isLoginRoute || isRegisterRoute)) {
+      //     return '/';
+      //   }
 
-        // No redirect needed
-        return null;
-      },
+      //   // No redirect needed
+      //   return null;
+      // },
       routes: [
         GoRoute(
           path: '/',
