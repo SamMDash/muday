@@ -144,7 +144,9 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                               width: double.infinity,
                               color: Colors.grey.shade100,
                               child: CachedNetworkImage(
-                                imageUrl: widget.images.isNotEmpty ? widget.images[selectedColorIndex] : widget.imageUrl,
+                                imageUrl: widget.images.isNotEmpty && selectedColorIndex < widget.images.length
+                                    ? widget.images[selectedColorIndex]
+                                    : widget.imageUrl,
                                 fit: BoxFit.cover,
                                 placeholder: (context, url) => const Center(
                                   child: SizedBox(
@@ -362,61 +364,33 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      // Color options - limit displayed colors
-                                      SizedBox(
-                                        height: 22,
-                                        width: 90,
-                                        child: ListView.builder(
-                                          scrollDirection: Axis.horizontal,
-                                          shrinkWrap: true,
-                                          itemCount: widget.color.length > 3 ? 3 : widget.color.length,
-                                          itemBuilder: (context, index) {
-                                            final colorName = widget.color[index];
-                                            return GestureDetector(
-                                              onTap: () {
-                                                setState(() {
-                                                  selectedColorIndex = index;
-                                                });
-                                              },
-                                              child: AnimatedContainer(
-                                                duration: const Duration(milliseconds: 200),
-                                                margin: const EdgeInsets.only(right: 6),
-                                                width: 22,
-                                                height: 22,
-                                                decoration: BoxDecoration(
-                                                  color: _mapColorNameToColor(colorName),
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: selectedColorIndex == index 
-                                                        ? theme.colorScheme.primary 
-                                                        : Colors.transparent,
-                                                    width: 2,
-                                                  ),
-                                                  boxShadow: selectedColorIndex == index
-                                                      ? [
-                                                          BoxShadow(
-                                                            color: theme.colorScheme.primary.withOpacity(0.3),
-                                                            spreadRadius: 1,
-                                                            blurRadius: 3,
-                                                          )
-                                                        ]
-                                                      : null,
+                                      // Color options - display as circular buttons
+                                      Row(
+                                        children: widget.color.map((colorName) {
+                                          final color = _mapColorNameToColor(colorName);
+                                          final isSelected = widget.color.indexOf(colorName) == selectedColorIndex;
+
+                                          return GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                selectedColorIndex = widget.color.indexOf(colorName);
+                                              });
+                                            },
+                                            child: Container(
+                                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                                              width: 24,
+                                              height: 24,
+                                              decoration: BoxDecoration(
+                                                color: color,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: isSelected ? theme.colorScheme.primary : Colors.grey,
+                                                  width: 2,
                                                 ),
-                                                child: selectedColorIndex == index
-                                                    ? Center(
-                                                        child: Icon(
-                                                          Icons.check,
-                                                          size: 12,
-                                                          color: _mapColorNameToColor(colorName) == Colors.white
-                                                              ? Colors.black
-                                                              : Colors.white,
-                                                        ),
-                                                      )
-                                                    : null,
                                               ),
-                                            );
-                                          },
-                                        ),
+                                            ),
+                                          );
+                                        }).toList(),
                                       ),
                                       
                                       // Add to cart button
