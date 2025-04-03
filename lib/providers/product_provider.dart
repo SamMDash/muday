@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/models/product.dart';
-import 'package:zemen/services/api_service.dart';
+import 'package:zemen/services/api/api_service.dart';
 
 class ProductState {
   final bool isLoading;

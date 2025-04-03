@@ -163,75 +163,104 @@ class _ProductCardState extends State<ProductCard> {
                     ],
                   ),
                 ),
-                // Wishlist and Add to Cart Icons on the Same Line
+                // Color Choice Dropdown and Wishlist/Add to Cart Icons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Wishlist Icon with Snackbar Feedback
-                    IconButton(
-                      icon: Icon(
-                        isInWishlist ? Icons.favorite : Icons.favorite_border,
-                        color: isInWishlist ? Colors.red : Colors.grey,
-                      ),
-                      onPressed: () {
-                        if (isInWishlist) {
-                          wishlistNotifier.removeFromWishlist(widget.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Removed from wishlist')),
-                          );
-                        } else {
-                          wishlistNotifier.addToWishlist(CartItem(
-                            id: widget.id,
-                            productId: widget.id,
-                            name: widget.name,
-                            price: widget.price,
-                            quantity: 1,
-                            imageUrl: widget.imageUrl,
-                            description: widget.description,
-                            category: widget.category,
-                            color: widget.color,
-                            images: widget.images,
-                            brand: widget.brand,
-                            countInStock: widget.countInStock,
-                            numReviews: widget.numReviews,
-                            rating: widget.rating,
-                            material: widget.material,
-                          )); // Updated to pass a `CartItem` object
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Added to wishlist')),
-                          );
-                        }
-                      },
-                    ),
-                    // Add to Cart Icon with Snackbar Feedback
-                    IconButton(
-                      onPressed: () {
-                        final cartNotifier = ref.read(cartProvider.notifier);
-                        cartNotifier.addToCart(CartItem(
-                          id: widget.id,
-                          productId: widget.id,
-                          name: widget.name,
-                          price: widget.price,
-                          quantity: 1,
-                          imageUrl: widget.imageUrl,
-                          description: widget.description,
-                          category: widget.category,
-                          color: widget.color,
-                          images: widget.images,
-                          brand: widget.brand,
-                          countInStock: widget.countInStock,
-                          numReviews: widget.numReviews,
-                          rating: widget.rating,
-                          material: widget.material,
-                        ));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Added to cart')),
+                    // Replace the dropdown menu with clickable circular color options
+                    Row(
+                      children: widget.color.map((colorName) {
+                        int index = widget.color.indexOf(colorName);
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedColorIndex = index;
+                            });
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: _mapColorNameToColor(colorName),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selectedColorIndex == index ? Colors.black : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                          ),
                         );
-                      },
-                      icon: Icon(
-                        Icons.shopping_cart,
-                        color: theme.primaryColor,
-                      ),
+                      }).toList(),
+                    ),
+                    // Wishlist and Add to Cart Icons
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            isInWishlist ? Icons.favorite : Icons.favorite_border,
+                            color: isInWishlist ? Colors.red : Colors.grey,
+                          ),
+                          onPressed: () {
+                            if (isInWishlist) {
+                              wishlistNotifier.removeFromWishlist(widget.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Removed from wishlist')),
+                              );
+                            } else {
+                              wishlistNotifier.addToWishlist(CartItem(
+                                id: widget.id,
+                                productId: widget.id,
+                                name: widget.name,
+                                price: widget.price,
+                                quantity: 1,
+                                imageUrl: widget.imageUrl,
+                                description: widget.description,
+                                category: widget.category,
+                                color: widget.color,
+                                images: widget.images,
+                                brand: widget.brand,
+                                countInStock: widget.countInStock,
+                                numReviews: widget.numReviews,
+                                rating: widget.rating,
+                                material: widget.material,
+                              ));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Added to wishlist')),
+                              );
+                            }
+                          },
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            final cartNotifier = ref.read(cartProvider.notifier);
+                            cartNotifier.addToCart(CartItem(
+                              id: widget.id,
+                              productId: widget.id,
+                              name: widget.name,
+                              price: widget.price,
+                              quantity: 1,
+                              imageUrl: widget.imageUrl,
+                              description: widget.description,
+                              category: widget.category,
+                              color: widget.color,
+                              images: widget.images,
+                              brand: widget.brand,
+                              countInStock: widget.countInStock,
+                              numReviews: widget.numReviews,
+                              rating: widget.rating,
+                              material: widget.material,
+                            ));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Added to cart')),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.shopping_cart,
+                            color: theme.primaryColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

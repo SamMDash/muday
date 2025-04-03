@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
-import '../utils/product_filter.dart';
-import '../models/product.dart';
+import 'package:zemen/models/product.dart';
+import 'package:zemen/utils/product_filter.dart';
 
 /// Unified ProductService for managing product-related operations
 class ProductService {

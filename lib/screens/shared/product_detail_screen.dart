@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:zemen/models/product.dart';
-import 'package:zemen/services/product_service.dart';
-import 'package:zemen/services/auth_service.dart';
+import 'package:zemen/services/products/product_service.dart';
+import 'package:zemen/services/authentication/auth_service.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final String productId;
