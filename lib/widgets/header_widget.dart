@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/providers/theme_provider.dart';
 
-class HeaderWidget extends StatelessWidget {
+class HeaderWidget extends ConsumerWidget {
   final Function(bool) onSearchFocus;
   final ValueChanged<String>? onCategorySelected;
 
@@ -11,22 +13,28 @@ class HeaderWidget extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isDarkMode = ref.watch(themeProvider);
     final isSmallScreen = MediaQuery.of(context).size.width < 768;
 
     return Material(
-      elevation: 4,
+      color: Colors.transparent,
+      elevation: 0,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             decoration: BoxDecoration(
               color: theme.scaffoldBackgroundColor,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 8,
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
               ],
@@ -37,11 +45,11 @@ class HeaderWidget extends StatelessWidget {
                 duration: const Duration(milliseconds: 300),
                 padding: EdgeInsets.symmetric(
                   horizontal: isSmallScreen ? 16 : 24,
-                  vertical: 8,
+                  vertical: 12,
                 ),
                 child: isSmallScreen
-                    ? _buildMobileHeader(theme)
-                    : _buildDesktopHeader(theme),
+                    ? _buildMobileHeader(theme, isDarkMode)
+                    : _buildDesktopHeader(theme, isDarkMode),
               ),
             ),
           ),
@@ -50,81 +58,223 @@ class HeaderWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileHeader(ThemeData theme) {
+  Widget _buildMobileHeader(ThemeData theme, bool isDarkMode) {
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Zemen',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                letterSpacing: -0.5,
-              ),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.shopping_bag,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Zemen',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ],
             ),
             Row(
               children: [
-                IconButton(
-                  icon: Icon(Icons.notifications, color: theme.colorScheme.onBackground),
-                  onPressed: () {},
-                  splashRadius: 20,
+                _buildIconButton(
+                  icon: Icons.dark_mode,
+                  theme: theme,
+                  onPressed: () {
+                    // Theme toggle will be handled by Riverpod
+                  },
                 ),
-                IconButton(
-                  icon: Icon(Icons.account_circle, color: theme.colorScheme.onBackground),
+                _buildIconButton(
+                  icon: Icons.notifications_outlined,
+                  theme: theme,
                   onPressed: () {},
-                  splashRadius: 20,
+                ),
+                _buildIconButton(
+                  icon: Icons.person_outline,
+                  theme: theme,
+                  onPressed: () {},
                 ),
               ],
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        _buildSearchField(theme, isMobile: true),
+        const SizedBox(height: 12),
+        _buildSearchField(theme, isDarkMode, isMobile: true),
       ],
     );
   }
 
-  Widget _buildDesktopHeader(ThemeData theme) {
+  Widget _buildDesktopHeader(ThemeData theme, bool isDarkMode) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          'Zemen',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            letterSpacing: -1,
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.shopping_bag,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Zemen',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ],
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: _buildSearchField(theme, isDarkMode),
           ),
         ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: _buildSearchField(theme),
+        Row(
+          children: [
+            _buildIconButton(
+              icon: Icons.dark_mode,
+              theme: theme,
+              onPressed: () {
+                // Theme toggle will be handled by Riverpod
+              },
+            ),
+            _buildIconButton(
+              icon: Icons.notifications_outlined,
+              theme: theme,
+              onPressed: () {},
+            ),
+            _buildIconButton(
+              icon: Icons.person_outline,
+              theme: theme,
+              onPressed: () {},
+              showIndicator: true,
+            ),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildSearchField(ThemeData theme, {bool isMobile = false}) {
-    return TextField(
-      decoration: InputDecoration(
-        hintText: 'Search products...',
-        prefixIcon: Icon(Icons.search, color: theme.colorScheme.onSurface.withOpacity(0.5)),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        filled: true,
-        fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.5),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        suffixIcon: isMobile
-            ? null
-            : IconButton(
-                icon: Icon(Icons.tune, color: theme.colorScheme.onSurface),
-                onPressed: () {},
-              ),
+  Widget _buildSearchField(ThemeData theme, bool isDarkMode, {bool isMobile = false}) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            spreadRadius: 0,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      onTap: () => onSearchFocus(true),
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: 'Search products...',
+          hintStyle: TextStyle(
+            color: isDarkMode
+                ? Colors.grey.shade400
+                : Colors.grey.shade600,
+            fontSize: 14,
+          ),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            color: theme.colorScheme.onSurface.withOpacity(0.6),
+            size: 20,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+          filled: true,
+          fillColor: isDarkMode
+              ? Colors.grey.shade800
+              : theme.colorScheme.surfaceVariant.withOpacity(0.5),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          suffixIcon: isMobile
+              ? null
+              : IconButton(
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    color: theme.colorScheme.onSurface.withOpacity(0.7),
+                    size: 20,
+                  ),
+                  onPressed: () {},
+                ),
+        ),
+        style: TextStyle(
+          fontSize: 14,
+        ),
+        onTap: () => onSearchFocus(true),
+      ),
+    );
+  }
+
+  Widget _buildIconButton({
+    required IconData icon,
+    required ThemeData theme,
+    required VoidCallback onPressed,
+    bool showIndicator = false,
+  }) {
+    return Stack(
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceVariant.withOpacity(0.5),
+            shape: BoxShape.circle,
+          ),
+          child: IconButton(
+            icon: Icon(icon, size: 22),
+            color: theme.colorScheme.onSurface,
+            splashRadius: 24,
+            onPressed: onPressed,
+          ),
+        ),
+        if (showIndicator)
+          Positioned(
+            top: 6,
+            right: 6,
+            child: Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: theme.scaffoldBackgroundColor,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

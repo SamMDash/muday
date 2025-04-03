@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/constants/theme.dart' show darkBackgroundColor, backgroundColor;
 
 class SectionBar extends StatelessWidget {
   final List<String> categories;
@@ -14,10 +15,15 @@ class SectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 50,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    return Container(
+      height: 60,
+      margin: const EdgeInsets.symmetric(vertical: 16),
       child: Stack(
         children: [
+          // Horizontal scrolling categories
           ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             scrollDirection: Axis.horizontal,
@@ -28,51 +34,101 @@ class SectionBar extends StatelessWidget {
               final isSelected = selectedCategory == category;
 
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.blue : Colors.grey[200],
-                  borderRadius: BorderRadius.circular(25),
+                  color: isSelected 
+                      ? theme.colorScheme.primary 
+                      : isDark ? Colors.grey[800] : Colors.grey[200],
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: isSelected ? [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withOpacity(0.4),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ] : null,
                 ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(25),
-                  onTap: () => onCategorySelected(category),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _getCategoryIcon(category),
-                          color: isSelected ? Colors.white : Colors.grey[600],
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          category,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.grey[800],
-                            fontWeight: FontWeight.w500,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(30),
+                    onTap: () => onCategorySelected(category),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _getCategoryIcon(category),
+                            color: isSelected 
+                                ? Colors.white 
+                                : theme.colorScheme.primary,
+                            size: 20,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            category,
+                            style: TextStyle(
+                              color: isSelected 
+                                  ? Colors.white 
+                                  : isDark ? Colors.white : Colors.grey[800],
+                              fontWeight: isSelected 
+                                  ? FontWeight.bold 
+                                  : FontWeight.w500,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               );
             },
           ),
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Icon(Icons.arrow_back_ios, size: 16, color: Colors.grey),
-          ),
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            child: Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
-          ),
+          
+          // Gradient shadows for scrolling indication
+          if (categories.length > 3) ...[
+            // Left shadow
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 40,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerRight,
+                    end: Alignment.centerLeft,
+                    colors: [
+                      isDark ? darkBackgroundColor.withOpacity(0) : backgroundColor.withOpacity(0),
+                      isDark ? darkBackgroundColor : backgroundColor,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            
+            // Right shadow
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: 40,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      isDark ? darkBackgroundColor.withOpacity(0) : backgroundColor.withOpacity(0),
+                      isDark ? darkBackgroundColor : backgroundColor,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
