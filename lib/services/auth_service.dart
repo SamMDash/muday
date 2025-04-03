@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zemen/utils/token_storage.dart';
 
 class AuthService with ChangeNotifier {
   // Keys for storing authentication data
@@ -25,7 +26,7 @@ class AuthService with ChangeNotifier {
   final http.Client _client;
 
   AuthService({
-    this.baseUrl = 'https://api.zemen.com/api/v1',
+    this.baseUrl = 'http://localhost:5000',
     http.Client? client,
   }) : _client = client ?? http.Client();
 

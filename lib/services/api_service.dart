@@ -5,7 +5,7 @@ import 'package:zemen/models/product.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  static const String _baseUrl = 'http://localhost:5000/api/products/';
+  static const String _baseUrl = 'http://localhost:5000/api/v1/products/';
   static const String _cacheKeyPrefix = 'product_cache_';
   
   // Cache expiration time - 1 hour

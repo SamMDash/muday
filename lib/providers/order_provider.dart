@@ -48,7 +48,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
     state = OrderState(isLoading: true);
 
     try {
-      final response = await http.get(Uri.parse('http://localhost:3000/api/orders'));
+      final response = await http.get(Uri.parse('http://localhost:3000/api/v1/orders'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as List;
@@ -65,7 +65,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<void> placeOrder(double total) async {
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:3000/api/orders'),
+        Uri.parse('http://localhost:3000/api/v1/orders'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'total': total}),
       );

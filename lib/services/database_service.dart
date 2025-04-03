@@ -206,7 +206,7 @@ class DatabaseService {
     
     // Add sync operation to queue
     await addToSyncQueue(
-      endpoint: '/api/cart',
+      endpoint: '/api/v1/cart',
       method: 'POST',
       data: {'productId': productId, 'quantity': quantity},
     );

@@ -75,7 +75,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // Make an API call to validate the token
       // Updated endpoint from /api/users/profile to /api/auth/profile to match backend
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/auth/profile'),
+        Uri.parse('http://localhost:5000/api/v1/auth/profile'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -138,7 +138,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/auth/login'),
+        Uri.parse('http://localhost:5000/api/v1/auth/login'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'email': email, 'password': password}),
       );

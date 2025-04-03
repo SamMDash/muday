@@ -21,7 +21,7 @@ class ReviewService {
     http.Client? client,
     OfflineStorageService? offlineStorageService,
   }) : 
-    _baseUrl = baseUrl ?? 'https://api.zemen.com/api/v1',
+    _baseUrl = baseUrl ?? 'http://localhost:5000',
     _client = client ?? http.Client(),
     _offlineStorageService = offlineStorageService ?? OfflineStorageService._();
   

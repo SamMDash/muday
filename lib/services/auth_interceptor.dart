@@ -72,7 +72,7 @@ class AuthInterceptor extends Interceptor {
   Future<String> _refreshToken(String refreshToken) async {
     try {
       final response = await dio.post(
-        '$baseUrl/api/auth/refresh',
+        '$baseUrl/api/v1/auth/refresh',
         data: {'refreshToken': refreshToken},
       );
 

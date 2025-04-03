@@ -43,7 +43,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       
       print('fetchWishlist: Fetching wishlist data...');
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/wishlist'),
+        Uri.parse('http://localhost:5000/api/v1/wishlist'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -109,7 +109,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       };
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/wishlist'),
+        Uri.parse('http://localhost:5000/api/v1/wishlist'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -168,7 +168,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       }
       
       final response = await http.delete(
-        Uri.parse('http://localhost:5000/api/wishlist/${item.productId}'),
+        Uri.parse('http://localhost:5000/api/v1/wishlist/${item.productId}'),
         headers: {
           'Authorization': 'Bearer $token'
         },
@@ -206,7 +206,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       };
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/cart'),
+        Uri.parse('http://localhost:5000/api/v1/cart'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'

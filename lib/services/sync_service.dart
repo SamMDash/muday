@@ -135,7 +135,7 @@ class SyncService {
     try {
       // Get products
       final productsResponse = await http.get(
-        Uri.parse('$_baseUrl/api/products?limit=50'),
+        Uri.parse('$_baseUrl/api/v1/products?limit=50'),
       );
       
       if (productsResponse.statusCode == 200) {

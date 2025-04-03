@@ -12,8 +12,12 @@ class Product {
   final int numReviews;
   final String material;
   final double? discount;
+  final List<String> specifications;
+  final List<Review> reviews;
 
   String get imageUrl => images.isNotEmpty ? images[0] : '';
+  int get reviewsCount => numReviews;
+  int get stock => countInStock;
 
   Product({
     required this.id,
@@ -29,6 +33,8 @@ class Product {
     required this.numReviews,
     required this.material,
     this.discount,
+    required this.specifications,
+    required this.reviews,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -47,6 +53,8 @@ class Product {
         numReviews: _toInt(json['numReviews']),
         material: json['material']?.toString() ?? '',
         discount: json['discount'] != null ? _toDouble(json['discount']) : null,
+        specifications: _toStringList(json['specifications']),
+        reviews: (json['reviews'] as List<dynamic>?)?.map((reviewJson) => Review.fromJson(reviewJson)).toList() ?? [],
       );
     } catch (e) {
       print('Error parsing Product from JSON: $e');
@@ -77,5 +85,25 @@ class Product {
     if (value is List) return value.map((item) => item?.toString() ?? '').toList();
     if (value is String) return [value];
     return [];
+  }
+}
+
+class Review {
+  final String userName;
+  final String comment;
+  final int rating;
+
+  Review({
+    required this.userName,
+    required this.comment,
+    required this.rating,
+  });
+
+  factory Review.fromJson(Map<String, dynamic> json) {
+    return Review(
+      userName: json['userName']?.toString() ?? 'Anonymous',
+      comment: json['comment']?.toString() ?? '',
+      rating: json['rating'] != null ? Product._toInt(json['rating']) : 0,
+    );
   }
 }

@@ -3,49 +3,93 @@ import 'package:flutter/material.dart';
 class SectionBar extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
-  final void Function(String)? onCategorySelected;
-  final TextStyle? style; // Added optional style parameter
+  final ValueChanged<String> onCategorySelected;
 
   const SectionBar({
     required this.categories,
     required this.selectedCategory,
-    this.onCategorySelected,
-    this.style, // Initialize the style parameter
+    required this.onCategorySelected,
     Key? key,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    return SizedBox(
+      height: 50,
+      child: Stack(
+        children: [
+          ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            itemCount: categories.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final category = categories[index];
+              final isSelected = selectedCategory == category;
 
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(bottom: 5),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: theme.dividerColor, width: 1),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: categories.map((category) {
-          final isSelected = category == selectedCategory;
-          return TextButton(
-            onPressed: () => onCategorySelected?.call(category),
-            child: Text(
-              category,
-              style: style?.copyWith( // Apply the custom style if provided
-                    color: isSelected ? theme.primaryColor : theme.textTheme.bodyLarge?.color,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  ) ?? TextStyle(
-                    color: isSelected ? theme.primaryColor : theme.textTheme.bodyLarge?.color,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    fontSize: 12,
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.blue : Colors.grey[200],
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(25),
+                  onTap: () => onCategorySelected(category),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _getCategoryIcon(category),
+                          color: isSelected ? Colors.white : Colors.grey[600],
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          category,
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : Colors.grey[800],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-            ),
-          );
-        }).toList(),
+                ),
+              );
+            },
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: Icon(Icons.arrow_back_ios, size: 16, color: Colors.grey),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            child: Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+          ),
+        ],
       ),
     );
+  }
+
+  IconData _getCategoryIcon(String category) {
+    switch (category) {
+      case 'Women':
+        return Icons.woman;
+      case 'Men':
+        return Icons.man;
+      case 'Kids':
+        return Icons.child_care;
+      case 'Accessories':
+        return Icons.watch;
+      default:
+        return Icons.all_inclusive;
+    }
   }
 }

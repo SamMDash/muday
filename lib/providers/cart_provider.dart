@@ -39,7 +39,7 @@ class CartNotifier extends StateNotifier<CartState> {
       
       print('fetchCart: Fetching cart data...');
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/cart'),
+        Uri.parse('http://localhost:5000/api/v1/cart'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -106,7 +106,7 @@ class CartNotifier extends StateNotifier<CartState> {
       };
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/cart'),
+        Uri.parse('http://localhost:5000/api/v1/cart'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -151,7 +151,7 @@ class CartNotifier extends StateNotifier<CartState> {
       print('Using product ID for removal: $productId');
       
       final response = await http.delete(
-        Uri.parse('http://localhost:5000/api/cart/$productId'),
+        Uri.parse('http://localhost:5000/api/v1/cart/$productId'),
         headers: {
           'Authorization': 'Bearer $token'
         },
@@ -189,7 +189,7 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       final response = await http.put(
-        Uri.parse('http://localhost:5000/api/cart/$itemId'),
+        Uri.parse('http://localhost:5000/api/v1/cart/$itemId'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -216,7 +216,7 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/cart'),
+        Uri.parse('http://localhost:5000/api/v1/cart'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
