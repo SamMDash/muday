@@ -4,16 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'providers/cart_provider.dart';
 import 'providers/auth_provider.dart';
 import 'screens/tabs/tabs_screen.dart';
-import 'screens/tabs/new_arrivals_screen.dart';
-import 'screens/tabs/flash_sales_screen.dart';
-import 'screens/tabs/featured_products_screen.dart';
-import 'screens/tabs/recommended_products_screen.dart';
-import 'screens/tabs/trending_products_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'providers/theme_provider.dart';
 import 'dart:developer';
 import 'package:firebase_core/firebase_core.dart';
+import 'screens/products/trending_products_screen.dart';
+import 'screens/products/recommended_products_screen.dart';
+import 'screens/products/new_arrivals_screen.dart';
+import 'screens/products/flash_sales_screen.dart';
+import 'screens/products/featured_products_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
