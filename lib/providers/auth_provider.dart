@@ -1,258 +1,266 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/user.dart';
 import '../utils/token_storage.dart';
 import 'package:logger/logger.dart';
 import '../constants/config.dart';
 
 final logger = Logger();
 
-class User {
-  final String id;
-  final String name;
-  final String email;
-  final String role;
-
-  User({
-    required this.id,
-    required this.name,
-    required this.email,
-    required this.role,
-  });
-}
-
 class AuthState {
-  final User? user;
   final bool isLoading;
+  final User? user;
   final String? error;
   final bool isAuthenticated;
 
   AuthState({
-    this.user,
     this.isLoading = false,
+    this.user,
     this.error,
     this.isAuthenticated = false,
   });
-
-  AuthState copyWith({
-    User? user,
-    bool? isLoading,
-    String? error,
-    bool? isAuthenticated,
-  }) {
-    return AuthState(
-      user: user ?? this.user,
-      isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
-      isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-    );
-  }
 }
+
+final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
+  return AuthNotifier();
+});
 
 class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier() : super(AuthState()) {
-    _initializeAuthState();
+    // Initialize authentication state
+    _initAuth();
   }
 
-  Future<void> _initializeAuthState() async {
-    state = state.copyWith(isLoading: true);
-    
+  Future<void> _initAuth() async {
+    state = AuthState(isLoading: true);
     try {
       final token = await TokenStorage.getToken();
       if (token != null) {
-        await _validateToken(token);
-      } else {
-        state = state.copyWith(isAuthenticated: false, isLoading: false);
+        // Verify token and get user data
+        final userData = await _getUserData(token);
+        if (userData != null) {
+          state = AuthState(
+            isAuthenticated: true,
+            user: User(
+              id: userData['_id'] ?? userData['id'],
+              name: userData['name'],
+              email: userData['email'],
+              displayName: userData['name'],
+              role: userData['role'] ?? 'buyer',
+            ),
+          );
+          return;
+        }
       }
+      state = AuthState();
     } catch (e) {
-      state = state.copyWith(
-        error: 'Failed to initialize authentication state',
-        isLoading: false,
-        isAuthenticated: false,
-      );
+      logger.e('Auth initialization error: $e');
+      state = AuthState(error: 'Failed to initialize authentication');
     }
   }
 
-  Future<bool> _validateToken(String token) async {
+  Future<Map<String, dynamic>?> _getUserData(String token) async {
     try {
-      // Make an API call to validate the token
       final response = await http.get(
-        Uri.parse('${ApiConfig.authUrl}/profile'),
-        headers: {'Authorization': 'Bearer $token'},
+        Uri.parse('${ApiConfig.authUrl}/me'),
+        headers: {
+          'Authorization': 'Bearer $token'
+        },
       );
-
+      
       if (response.statusCode == 200) {
-        final userData = json.decode(response.body);
-        
-        final user = User(
-          id: userData['_id'],
-          name: userData['name'],
-          email: userData['email'],
-          role: userData['role'] ?? 'user',
-        );
-        
-        state = state.copyWith(
-          user: user,
-          isAuthenticated: true,
-          isLoading: false,
-          error: null,
-        );
-        return true;
-      } else {
-        // Token is invalid, remove it
-        await TokenStorage.deleteToken();
-        state = state.copyWith(
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-        );
-        return false;
+        return json.decode(response.body);
       }
+      return null;
     } catch (e) {
-      logger.e('Token validation error: $e');
-      state = state.copyWith(
-        isAuthenticated: false,
-        isLoading: false,
-        error: 'Failed to validate authentication token',
-      );
-      return false;
+      logger.e('Error getting user data: $e');
+      return null;
     }
-  }
-
-  void setUser(String id, String name, String email, String role) {
-    final user = User(
-      id: id,
-      name: name,
-      email: email,
-      role: role,
-    );
-    
-    state = state.copyWith(
-      user: user,
-      isAuthenticated: true,
-      isLoading: false,
-      error: null,
-    );
   }
 
   Future<void> login(String email, String password) async {
-    state = state.copyWith(isLoading: true, error: null);
-    
+    state = AuthState(isLoading: true);
     try {
       final response = await http.post(
         Uri.parse('${ApiConfig.authUrl}/login'),
         headers: {'Content-Type': 'application/json'},
-        body: json.encode({'email': email, 'password': password}),
+        body: json.encode({
+          'email': email,
+          'password': password,
+        }),
       );
       
+      logger.d('Login response status: ${response.statusCode}');
+      logger.d('Login response body: ${response.body}');
+      
+      final data = json.decode(response.body);
+      
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        // Updated to use accessToken instead of token to match backend response
-        final token = data['accessToken'];
+        // Save token - use accessToken instead of token
+        await TokenStorage.saveToken(data['accessToken']);
         
-        if (token == null) {
-          throw Exception('No access token found in response');
+        // Save refresh token if available
+        if (data['refreshToken'] != null) {
+          await TokenStorage.saveRefreshToken(data['refreshToken']);
         }
         
-        // Save token to shared preferences
-        await TokenStorage.saveToken(token);
-        
-        // Set user data
+        // Set user state
         setUser(
           data['_id'], 
           data['name'], 
           data['email'], 
-          data['role'] ?? 'user'
+          data['role'] ?? 'buyer'
         );
       } else {
-        // Enhanced error handling
-        String errorMessage;
-        try {
-          final errorData = json.decode(response.body);
-          errorMessage = errorData['message'] ?? 'Login failed';
-        } catch (e) {
-          // If response body can't be parsed as JSON
-          errorMessage = 'Login failed with status ${response.statusCode}. Response: ${response.body}';
-        }
-        
-        state = state.copyWith(
-          error: errorMessage,
-          isLoading: false,
-          isAuthenticated: false,
-        );
-        logger.e('Login error: $errorMessage');
+        state = AuthState(error: data['message'] ?? 'Login failed');
       }
     } catch (e) {
-      logger.e('Network error during login: $e');
-      state = state.copyWith(
-        error: 'Network error: ${e.toString()}. Please check your connection.',
-        isLoading: false,
-        isAuthenticated: false,
-      );
+      logger.e('Login error: $e');
+      state = AuthState(error: 'Network error. Please check your connection.');
     }
   }
-
+  
+  void setUser(String id, String name, String email, String role) {
+    state = AuthState(
+      isAuthenticated: true,
+      user: User(
+        id: id,
+        name: name,
+        email: email,
+        displayName: name,
+        role: role,
+      ),
+    );
+  }
+  
   Future<void> logout() async {
-    state = state.copyWith(isLoading: true);
+    await TokenStorage.deleteToken();
+    state = AuthState();
+  }
+  
+  Future<void> updateProfile({required String name, required String email}) async {
+    if (state.user == null) {
+      state = AuthState(error: 'Not authenticated');
+      return;
+    }
+    
+    state = AuthState(isLoading: true, isAuthenticated: true, user: state.user);
     
     try {
-      await TokenStorage.deleteToken();
-      
-      state = state.copyWith(
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: null,
+      final token = await TokenStorage.getToken();
+      final response = await http.patch(
+        Uri.parse('${ApiConfig.authUrl}/users/${state.user!.id}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+        body: json.encode({
+          'name': name,
+          'email': email,
+        }),
       );
+      
+      final data = json.decode(response.body);
+      
+      if (response.statusCode == 200) {
+        setUser(
+          state.user!.id,
+          name,
+          email,
+          state.user!.role,
+        );
+      } else {
+        state = AuthState(
+          error: data['message'] ?? 'Failed to update profile',
+          isAuthenticated: true,
+          user: state.user,
+        );
+      }
     } catch (e) {
-      state = state.copyWith(
-        error: 'Failed to logout',
-        isLoading: false,
+      logger.e('Update profile error: $e');
+      state = AuthState(
+        error: 'Network error. Please check your connection.',
+        isAuthenticated: true,
+        user: state.user,
       );
     }
   }
-
-  Future<void> updateProfile({required String name, required String email}) async {
-    state = state.copyWith(isLoading: true);
-
+  
+  // Admin-only methods
+  Future<List<User>> getAllUsers() async {
+    if (state.user == null || !state.user!.isAdmin) {
+      throw Exception('Unauthorized access');
+    }
+    
     try {
       final token = await TokenStorage.getToken();
-      if (token == null) {
-        throw Exception('No authentication token found');
-      }
-
-      final response = await http.put(
-        Uri.parse('${ApiConfig.authUrl}/profile'),
+      final response = await http.get(
+        Uri.parse('${ApiConfig.authUrl}/users'),
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
+          'Authorization': 'Bearer $token'
         },
-        body: json.encode({'name': name, 'email': email}),
       );
-
+      
       if (response.statusCode == 200) {
-        final updatedUser = json.decode(response.body);
-        state = state.copyWith(
-          user: User(
-            id: updatedUser['_id'],
-            name: updatedUser['name'],
-            email: updatedUser['email'],
-            role: updatedUser['role'] ?? 'user',
-          ),
-          isLoading: false,
-          error: null,
-        );
+        final List<dynamic> usersData = json.decode(response.body);
+        return usersData.map((userData) => User.fromJson(userData)).toList();
       } else {
-        throw Exception('Failed to update profile: ${response.body}');
+        throw Exception('Failed to fetch users');
       }
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
+      logger.e('Get all users error: $e');
+      throw Exception('Error fetching users: $e');
+    }
+  }
+  
+  Future<void> updateUserRole(String userId, String role) async {
+    if (state.user == null || !state.user!.isAdmin) {
+      throw Exception('Unauthorized access');
+    }
+    
+    try {
+      final token = await TokenStorage.getToken();
+      final response = await http.patch(
+        Uri.parse('${ApiConfig.authUrl}/users/$userId/role'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+        body: json.encode({'role': role}),
       );
-      rethrow;
+      
+      if (response.statusCode != 200) {
+        final data = json.decode(response.body);
+        throw Exception(data['message'] ?? 'Failed to update user role');
+      }
+    } catch (e) {
+      logger.e('Update user role error: $e');
+      throw Exception('Error updating user role: $e');
+    }
+  }
+  
+  Future<void> deleteUser(String userId) async {
+    if (state.user == null || !state.user!.isAdmin) {
+      throw Exception('Unauthorized access');
+    }
+    
+    try {
+      final token = await TokenStorage.getToken();
+      final response = await http.delete(
+        Uri.parse('${ApiConfig.authUrl}/users/$userId'),
+        headers: {
+          'Authorization': 'Bearer $token'
+        },
+      );
+      
+      if (response.statusCode != 200) {
+        final data = json.decode(response.body);
+        throw Exception(data['message'] ?? 'Failed to delete user');
+      }
+    } catch (e) {
+      logger.e('Delete user error: $e');
+      throw Exception('Error deleting user: $e');
     }
   }
 }
-
-final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) => AuthNotifier());

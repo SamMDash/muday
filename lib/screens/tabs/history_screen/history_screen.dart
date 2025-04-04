@@ -201,7 +201,7 @@ class OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withAlpha(25), // Using withAlpha instead of deprecated withOpacity
         border: Border.all(color: color),
         borderRadius: BorderRadius.circular(12),
       ),

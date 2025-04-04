@@ -5,6 +5,7 @@ import 'package:zemen/providers/order_history_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:zemen/widgets/list_display.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/screens/auth/login_signup_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -12,105 +13,275 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
+    
+    // If no user is logged in, show the login/signup screen
+    if (authState.user == null) {
+      return const LoginSignupScreen(
+        message: 'Sign in to view your profile, track orders, and access your wishlist',
+      );
+    }
+    
     final orderHistory = ref.watch(orderHistoryProvider);
     final wishlist = ref.watch(wishlistProvider);
-
+    final theme = Theme.of(context);
+    final userName = authState.user?.name ?? 'User';
+    final userEmail = authState.user?.email ?? 'Not available';
+    
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-            onPressed: () {
-              ref.read(authProvider.notifier).logout();
-              context.go('/login');
-            },
+      body: CustomScrollView(
+        slivers: [
+          // App Bar with Profile Info
+          SliverAppBar(
+            expandedHeight: 200.0,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [theme.primaryColor, theme.primaryColorLight],
+                  ),
+                ),
+                child: SafeArea(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 16),
+                      CircleAvatar(
+                        radius: 50,
+                        backgroundColor: Colors.white,
+                        child: Text(
+                          userName.isNotEmpty ? userName[0].toUpperCase() : '?',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            color: theme.primaryColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        userName,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        userEmail,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.logout),
+                tooltip: 'Logout',
+                onPressed: () {
+                  ref.read(authProvider.notifier).logout();
+                  context.go('/login');
+                },
+              ),
+            ],
+          ),
+          
+          // Content
+          SliverPadding(
+            padding: const EdgeInsets.all(16.0),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                // Profile Actions
+                _buildActionCard(
+                  context: context,
+                  title: 'Account',
+                  actions: [
+                    _buildActionTile(
+                      icon: Icons.edit,
+                      title: 'Edit Profile',
+                      onTap: () => context.push('/edit-profile'),
+                    ),
+                    _buildActionTile(
+                      icon: Icons.settings,
+                      title: 'Settings',
+                      onTap: () => context.push('/settings'),
+                    ),
+                    // Show admin dashboard option only for admin users
+                    if (authState.user?.isAdmin == true)
+                      _buildActionTile(
+                        icon: Icons.admin_panel_settings,
+                        title: 'Admin Dashboard',
+                        onTap: () => context.push('/admin/dashboard'),
+                      ),
+                    _buildActionTile(
+                      icon: Icons.logout,
+                      title: 'Logout',
+                      onTap: () {
+                        ref.read(authProvider.notifier).logout();
+                        context.go('/login');
+                      },
+                      color: Colors.red,
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 16),
+                
+                // Order History Card
+                _buildSection(
+                  context: context,
+                  title: 'Order History',
+                  content: ListDisplay(
+                    items: orderHistory.orders,
+                    emptyMessage: 'No orders found.',
+                    itemBuilder: (context, order) => Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          backgroundColor: Colors.amber,
+                          child: Icon(Icons.shopping_bag, color: Colors.white),
+                        ),
+                        title: Text(
+                          'Order #${order.id}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text('Total: ${order.total} • Date: ${order.date}'),
+                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                        onTap: () {
+                          // Navigate to order details
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                
+                const SizedBox(height: 16),
+                
+                // Wishlist Card
+                _buildSection(
+                  context: context,
+                  title: 'Wishlist',
+                  content: ListDisplay(
+                    items: wishlist.items,
+                    emptyMessage: 'Your wishlist is empty.',
+                    itemBuilder: (context, item) => Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          backgroundColor: Colors.red,
+                          child: Icon(Icons.favorite, color: Colors.white),
+                        ),
+                        title: Text(
+                          item.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text('Price: ${item.price}'),
+                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                        onTap: () {
+                          // Navigate to product details
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                
+                const SizedBox(height: 24),
+              ]),
+            ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
+    );
+  }
+  
+  Widget _buildSection({
+    required BuildContext context,
+    required String title,
+    required Widget content,
+  }) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // User Info Section
             Text(
-              'Hello, ${authState.user?.name ?? 'User'}',
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text('Email: ${authState.user?.email ?? 'Not available'}'),
-            const SizedBox(height: 16),
-
-            // Order History Section
-            const Text(
-              'Order History',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            ListDisplay(
-              items: orderHistory.orders,
-              emptyMessage: 'No orders found.',
-              itemBuilder: (context, order) => ListTile(
-                title: Text('Order #${order.id}'),
-                subtitle: Text('Total: ${order.total} - Date: ${order.date}'),
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 16),
-
-            // Wishlist Section
-            const Text(
-              'Wishlist',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            ListDisplay(
-              items: wishlist.items,
-              emptyMessage: 'Your wishlist is empty.',
-              itemBuilder: (context, item) => ListTile(
-                title: Text(item.name),
-                subtitle: Text('Price: ${item.price}'),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Profile Actions
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () {
-                    context.push('/edit-profile');
-                  },
-                  icon: const Icon(Icons.edit),
-                  label: const Text('Edit Profile'),
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    context.push('/settings');
-                  },
-                  icon: const Icon(Icons.settings),
-                  label: const Text('Settings'),
-                ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    ref.read(authProvider.notifier).logout();
-                    context.go('/login');
-                  },
-                  icon: const Icon(Icons.logout, color: Colors.red),
-                  label: const Text('Logout', style: TextStyle(color: Colors.red)),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.red),
-                  ),
-                ),
-              ],
-            ),
+            content,
           ],
         ),
       ),
+    );
+  }
+  
+  Widget _buildActionCard({
+    required BuildContext context,
+    required String title,
+    required List<Widget> actions,
+  }) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ...actions,
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildActionTile({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: CircleAvatar(
+        backgroundColor: color?.withValues(alpha: 0.1 * 255) ?? Colors.blue.withValues(alpha: 0.1 * 255),
+        child: Icon(icon, color: color ?? Colors.blue),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontWeight: FontWeight.w500,
+          color: color,
+        ),
+      ),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: onTap,
     );
   }
 }

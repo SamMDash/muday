@@ -11,6 +11,7 @@ import 'screens/products/recommended_products_screen.dart';
 import 'screens/products/new_arrivals_screen.dart';
 import 'screens/products/flash_sales_screen.dart';
 import 'screens/products/featured_products_screen.dart';
+import 'screens/admin/admin_dashboard_screen.dart'; // Import Admin Dashboard
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
 // Import Firebase conditionally to allow for lazy loading
@@ -85,6 +86,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/register',
         name: 'register',
         builder: (context, state) => RegisterScreen(),
+      ),
+      // Admin routes
+      GoRoute(
+        path: '/admin/dashboard',
+        name: 'adminDashboard',
+        builder: (context, state) => AdminDashboardScreen(),
       ),
       GoRoute(
         path: '/products/:type',

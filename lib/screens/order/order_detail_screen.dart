@@ -350,7 +350,7 @@ class OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            _buildSummaryRow('Items Price', '${_calculateItemsTotal(order.orderItems).toStringAsFixed(2)}'),
+            _buildSummaryRow('Items Price', '\$${_calculateItemsTotal(order.orderItems).toStringAsFixed(2)}'),
             const SizedBox(height: 8),
             _buildSummaryRow('Shipping', '\$${order.shippingPrice.toStringAsFixed(2)}'),
             const SizedBox(height: 8),

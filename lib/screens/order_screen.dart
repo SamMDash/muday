@@ -23,8 +23,8 @@ class OrderScreen extends ConsumerWidget {
                     final order = orderState.orders[index];
                     return ListTile(
                       title: Text('Order ID: ${order.id}'),
-                      subtitle: Text('Status: ${order.status}\nDate: ${order.date.toLocal()}'),
-                      trailing: Text('Total: \n${order.total.toStringAsFixed(2)}'),
+                      subtitle: Text('Status: ${order.status}\nDate: ${order.createdAt.toLocal()}'),
+                      trailing: Text('Total: \n${order.totalPrice.toStringAsFixed(2)}'),
                     );
                   },
                 ),
