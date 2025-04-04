@@ -5,6 +5,8 @@ import 'screens/tabs/tabs_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'providers/theme_provider.dart';
+import 'providers/auth_provider.dart'; // Import auth provider
+import 'services/authentication/auth_service.dart'; // Import auth service
 import 'package:firebase_core/firebase_core.dart';
 import 'screens/products/trending_products_screen.dart';
 import 'screens/products/recommended_products_screen.dart';
@@ -19,6 +21,9 @@ import 'firebase_options.dart';
 
 // Forward declare Firebase imports to be loaded lazily
 import 'package:firebase_core/firebase_core.dart' deferred as firebase_core;
+
+// Create a global ProviderContainer to persist state during hot reloads
+final providerContainer = ProviderContainer();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +43,32 @@ void main() async {
     log('Running on web - Firebase will be initialized when needed');
   }
   
-  runApp(ProviderScope(child: MyApp()));
+  // Initialize authentication state explicitly before rendering the app
+  await _preloadAuthState();
+  
+  runApp(UncontrolledProviderScope(
+    container: providerContainer,
+    child: MyApp()
+  ));
+}
+
+// Function to preload authentication state
+Future<void> _preloadAuthState() async {
+  log('Preloading authentication state...');
+  
+  try {
+    // Initialize auth service
+    final authService = AuthService();
+    await authService.initAuthFromStorage();
+    
+    // Read the auth provider once to trigger its initialization
+    providerContainer.read(authProvider.notifier);
+    
+    // No need to wait for this as it's handled asynchronously
+    log('Authentication state initialized');
+  } catch (e) {
+    log('Error initializing authentication: $e');
+  }
 }
 
 // Function to initialize Firebase that can be called lazily

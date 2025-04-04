@@ -5,8 +5,13 @@ import '../models/user.dart';
 import '../utils/token_storage.dart';
 import 'package:logger/logger.dart';
 import '../constants/config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final logger = Logger();
+
+// Keys for storing auth state in SharedPreferences
+const String _isAuthenticatedKey = 'is_authenticated';
+const String _userDataKey = 'user_data';
 
 class AuthState {
   final bool isLoading;
@@ -20,6 +25,39 @@ class AuthState {
     this.error,
     this.isAuthenticated = false,
   });
+
+  // Add method to save state to SharedPreferences
+  Future<void> saveToPrefs() async {
+    if (!isAuthenticated || user == null) return;
+    
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_isAuthenticatedKey, isAuthenticated);
+    await prefs.setString(_userDataKey, json.encode(user!.toJson()));
+    
+    logger.d('Auth state saved to SharedPreferences');
+  }
+
+  // Create from SharedPreferences
+  static Future<AuthState> fromPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final isAuthenticated = prefs.getBool(_isAuthenticatedKey) ?? false;
+    final userData = prefs.getString(_userDataKey);
+    
+    if (!isAuthenticated || userData == null) {
+      return AuthState();
+    }
+    
+    try {
+      final userMap = json.decode(userData);
+      return AuthState(
+        isAuthenticated: true,
+        user: User.fromJson(userMap),
+      );
+    } catch (e) {
+      logger.e('Error parsing user data: $e');
+      return AuthState();
+    }
+  }
 }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
@@ -35,12 +73,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> _initAuth() async {
     state = AuthState(isLoading: true);
     try {
+      // First try to load from SharedPreferences for quick restoration
+      final savedState = await AuthState.fromPrefs();
+      if (savedState.isAuthenticated) {
+        state = savedState;
+        // Verify the token in the background
+        _verifyTokenAndUpdate();
+        return;
+      }
+      
+      // If no saved state, try token-based authentication
       final token = await TokenStorage.getToken();
       if (token != null) {
         // Verify token and get user data
         final userData = await _getUserData(token);
         if (userData != null) {
-          state = AuthState(
+          final newState = AuthState(
             isAuthenticated: true,
             user: User(
               id: userData['_id'] ?? userData['id'],
@@ -50,6 +98,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
               role: userData['role'] ?? 'buyer',
             ),
           );
+          state = newState;
+          // Save the state to preferences for faster reload
+          await newState.saveToPrefs();
           return;
         }
       }
@@ -57,6 +108,48 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       logger.e('Auth initialization error: $e');
       state = AuthState(error: 'Failed to initialize authentication');
+    }
+  }
+  
+  // Verify token in the background and update if needed
+  Future<void> _verifyTokenAndUpdate() async {
+    try {
+      final token = await TokenStorage.getToken();
+      if (token != null) {
+        final userData = await _getUserData(token);
+        if (userData != null) {
+          // Token is valid, update state if needed
+          final newUser = User(
+            id: userData['_id'] ?? userData['id'],
+            name: userData['name'],
+            email: userData['email'],
+            displayName: userData['name'],
+            role: userData['role'] ?? 'buyer',
+          );
+          
+          // Only update if there are actual changes
+          if (state.user?.id != newUser.id || 
+              state.user?.email != newUser.email ||
+              state.user?.name != newUser.name ||
+              state.user?.role != newUser.role) {
+            final newState = AuthState(
+              isAuthenticated: true,
+              user: newUser,
+            );
+            state = newState;
+            await newState.saveToPrefs();
+          }
+        } else {
+          // Token is invalid, clear authentication
+          await _clearAuth();
+        }
+      } else {
+        // No token, clear authentication
+        await _clearAuth();
+      }
+    } catch (e) {
+      logger.e('Error verifying token: $e');
+      // Don't clear auth on network errors to prevent bad UX
     }
   }
 
@@ -106,7 +199,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         }
         
         // Set user state
-        setUser(
+        await setUser(
           data['_id'], 
           data['name'], 
           data['email'], 
@@ -121,8 +214,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
   
-  void setUser(String id, String name, String email, String role) {
-    state = AuthState(
+  Future<void> setUser(String id, String name, String email, String role) async {
+    final newState = AuthState(
       isAuthenticated: true,
       user: User(
         id: id,
@@ -132,10 +225,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
         role: role,
       ),
     );
+    state = newState;
+    // Save to SharedPreferences for persistence
+    await newState.saveToPrefs();
   }
   
   Future<void> logout() async {
+    await _clearAuth();
+  }
+  
+  Future<void> _clearAuth() async {
     await TokenStorage.deleteToken();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_isAuthenticatedKey);
+    await prefs.remove(_userDataKey);
     state = AuthState();
   }
   
@@ -164,7 +267,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final data = json.decode(response.body);
       
       if (response.statusCode == 200) {
-        setUser(
+        await setUser(
           state.user!.id,
           name,
           email,

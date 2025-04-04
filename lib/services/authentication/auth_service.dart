@@ -4,14 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/constants/config.dart';
+import 'package:zemen/utils/token_storage.dart';
+import 'package:logger/logger.dart';
 
 class AuthService with ChangeNotifier {
-  // Keys for storing authentication data
-  static const String tokenKey = 'auth_token';
-  static const String refreshTokenKey = 'refresh_token';
+  // Keys for storing user data and token expiry
   static const String userDataKey = 'user_data';
   static const String tokenExpiryKey = 'token_expiry';
 
+  // Logger instance
+  final logger = Logger();
+  
   // Base API URL
   final String baseUrl;
   
@@ -58,14 +61,16 @@ class AuthService with ChangeNotifier {
   Future<void> initAuthFromStorage() async {
     final prefs = await SharedPreferences.getInstance();
     
-    final storedToken = prefs.getString(tokenKey);
-    final storedRefreshToken = prefs.getString(refreshTokenKey);
+    // Use TokenStorage to get tokens
+    final storedToken = await TokenStorage.getToken();
+    final storedRefreshToken = await TokenStorage.getRefreshToken();
     final storedExpiryTimestamp = prefs.getInt(tokenExpiryKey);
     final storedUserDataString = prefs.getString(userDataKey);
 
     if (storedToken == null || 
         storedRefreshToken == null || 
         storedExpiryTimestamp == null) {
+      logger.d('Missing tokens or expiry time');
       return;
     }
 
@@ -73,6 +78,7 @@ class AuthService with ChangeNotifier {
     
     if (expiryDate.isBefore(DateTime.now())) {
       // Token is expired, try to refresh
+      logger.d('Token expired, attempting refresh');
       await refreshTokens();
       return;
     }
@@ -86,6 +92,7 @@ class AuthService with ChangeNotifier {
     }
     
     _autoRefresh();
+    logger.d('Auth initialized from storage');
     notifyListeners();
   }
 
@@ -109,6 +116,7 @@ class AuthService with ChangeNotifier {
         throw Exception(errorData['message'] ?? 'Authentication failed');
       }
     } catch (error) {
+      logger.e('Login error: $error');
       rethrow;
     }
   }
@@ -134,6 +142,7 @@ class AuthService with ChangeNotifier {
         throw Exception(errorData['message'] ?? 'Registration failed');
       }
     } catch (error) {
+      logger.e('Registration error: $error');
       rethrow;
     }
   }
@@ -159,10 +168,12 @@ class AuthService with ChangeNotifier {
         return true;
       } else {
         // If refresh fails, log out
+        logger.w('Token refresh failed');
         logout();
         return false;
       }
     } catch (error) {
+      logger.e('Token refresh error: $error');
       logout();
       return false;
     }
@@ -180,18 +191,20 @@ class AuthService with ChangeNotifier {
       _authTimer = null;
     }
 
+    // Use TokenStorage to delete tokens
+    await TokenStorage.deleteToken();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(tokenKey);
-    await prefs.remove(refreshTokenKey);
     await prefs.remove(tokenExpiryKey);
     await prefs.remove(userDataKey);
     
+    logger.d('User logged out');
     notifyListeners();
   }
 
   // Handle authentication response, store tokens and user data
   void _handleAuthResponse(Map<String, dynamic> responseData) async {
-    final token = responseData['token'];
+    // Access token can be under 'token' or 'accessToken' depending on the API response
+    final token = responseData['token'] ?? responseData['accessToken'];
     final refreshToken = responseData['refreshToken'];
     final userData = responseData['user'];
     final expiresIn = responseData['expiresIn'] ?? 3600; // Default to 1 hour
@@ -207,15 +220,18 @@ class AuthService with ChangeNotifier {
     
     _autoRefresh();
     
+    // Use TokenStorage to save tokens
+    await TokenStorage.saveToken(token);
+    await TokenStorage.saveRefreshToken(refreshToken);
+    
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(tokenKey, token);
-    await prefs.setString(refreshTokenKey, refreshToken);
     await prefs.setInt(tokenExpiryKey, _expiryDate!.millisecondsSinceEpoch);
     
     if (userData != null) {
       await prefs.setString(userDataKey, json.encode(userData));
     }
     
+    logger.d('Authentication response handled successfully');
     notifyListeners();
   }
 
@@ -240,6 +256,7 @@ class AuthService with ChangeNotifier {
       return;
     }
     
+    logger.d('Token refresh scheduled in ${refreshTime.inMinutes} minutes');
     _authTimer = Timer(refreshTime, refreshTokens);
   }
   
