@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/order_provider.dart';
 
 class OrderScreen extends ConsumerWidget {
+  const OrderScreen({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orderState = ref.watch(orderProvider);

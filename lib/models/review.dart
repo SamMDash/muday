@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 
 /// Model class representing a product review
 class Review {

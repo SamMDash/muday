@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:zemen/utils/product_service.dart';
 import 'package:zemen/utils/product_filter.dart';
 import 'package:zemen/models/product.dart';
-import 'package:zemen/services/analytics_service.dart';
+import 'package:zemen/services/analytics/analytics_service.dart';
 import 'package:zemen/widgets/product_card.dart';
-import 'package:zemen/services/offline_storage_service.dart';
+import 'package:zemen/services/database/offline_storage_service.dart';
 
 class ProductSearchScreen extends StatefulWidget {
   final String? initialQuery;
   final String? categoryId;
   
   const ProductSearchScreen({
-    Key? key, 
+    super.key, 
     this.initialQuery, 
     this.categoryId,
-  }) : super(key: key);
+  });
 
   @override
   State<ProductSearchScreen> createState() => _ProductSearchScreenState();
@@ -24,7 +22,6 @@ class ProductSearchScreen extends StatefulWidget {
 class _ProductSearchScreenState extends State<ProductSearchScreen> {
   // Controllers and services
   final TextEditingController _searchController = TextEditingController();
-  late ProductService _productService;
   late OfflineStorageService _offlineStorage;
   late AnalyticsService _analyticsService;
   
@@ -36,7 +33,6 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
   final int _pageSize = 20;
   
   // Filter and sort variables
-  ProductFilter _filter = ProductFilter.empty();
   String _sortOption = 'newest';
   RangeValues _priceRange = const RangeValues(0, 1000);
   double _minRating = 0;
@@ -63,7 +59,6 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
     }
     
     // Initialize services
-    _productService = ProductService();
     _initOfflineStorage();
     _initAnalyticsService();
     
@@ -105,29 +100,14 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
     });
     
     try {
-      // Build filter based on current state
-      final newFilter = _buildFilter();
-      
       // Get products from service or offline storage
       final List<Product> newProducts;
       
-      if (_offlineStorage != null) {
-        newProducts = await _offlineStorage.getProducts(
-          categoryId: _selectedCategory,
-          page: _currentPage,
-          limit: _pageSize,
-        );
-      } else {
-        // Fallback to direct API call
-        final result = await _productService.fetchProducts(
-          filter: newFilter,
-          page: _currentPage,
-          limit: _pageSize,
-        );
-        
-        final List<dynamic> productsJson = result['products'];
-        newProducts = productsJson.map((json) => Product.fromJson(json)).toList();
-      }
+      newProducts = await _offlineStorage.getProducts(
+        categoryId: _selectedCategory,
+        page: _currentPage,
+        limit: _pageSize,
+      );
       
       // Apply client-side filtering and sorting if needed
       final filteredProducts = _applyClientSideFilters(newProducts);
@@ -160,18 +140,6 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
     }
   }
   
-  // Build filter based on current state
-  ProductFilter _buildFilter() {
-    return ProductFilter(
-      searchQuery: _searchController.text.isNotEmpty ? _searchController.text : null,
-      priceRange: _priceRange.start > 0 || _priceRange.end < 1000 ? _priceRange : null,
-      categoryIds: _selectedCategory != null ? [_selectedCategory!] : null,
-      minRating: _minRating > 0 ? _minRating : null,
-      sortBy: _sortOption,
-      inStockOnly: _onlyInStock ? true : null,
-      onSaleOnly: _onlyOnSale ? true : null,
-    );
-  }
   
   // Apply additional client-side filters/sorting if needed
   List<Product> _applyClientSideFilters(List<Product> products) {
@@ -455,8 +423,20 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
         itemBuilder: (context, index) {
           if (index < _products.length) {
             return ProductCard(
-              product: _products[index],
-              onTap: () {
+              id: _products[index].id,
+              name: _products[index].name,
+              description: _products[index].description,
+              price: _products[index].price,
+              imageUrl: _products[index].imageUrl,
+              category: _products[index].category,
+              color: _products[index].color,
+              images: _products[index].images,
+              brand: _products[index].brand,
+              countInStock: _products[index].countInStock,
+              rating: _products[index].rating,
+              numReviews: _products[index].numReviews,
+              material: _products[index].material,
+              onPress: () {
                 // Navigate to product details
                 // Navigator.push(...);
                 

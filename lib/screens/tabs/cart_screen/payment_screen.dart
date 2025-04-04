@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class PaymentScreen extends StatelessWidget {
   final double amount;
 
-  const PaymentScreen({Key? key, required this.amount}) : super(key: key);
+  const PaymentScreen({super.key, required this.amount});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class PaymentScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Total Amount: \\$${amount.toStringAsFixed(2)}',
+              'Total Amount: \$${amount.toStringAsFixed(2)}',
               style: TextStyle(fontSize: 18, color: Theme.of(context).textTheme.bodyLarge?.color),
             ),
             const SizedBox(height: 24),

@@ -4,13 +4,18 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../utils/token_storage.dart';
 import '../../providers/auth_provider.dart';
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 class RegisterScreen extends ConsumerStatefulWidget {
+  const RegisterScreen({super.key});
+
   @override
-  _RegisterScreenState createState() => _RegisterScreenState();
+  RegisterScreenState createState() => RegisterScreenState();
 }
 
-class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+class RegisterScreenState extends ConsumerState<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -69,13 +74,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             data['email'], 
             data['role'] ?? 'user'
           );
-          Navigator.of(context).pushReplacementNamed('/');
+          if (mounted) {
+            Navigator.of(context).pushReplacementNamed('/');
+          }
         } else {
           // If registration is successful but doesn't return a token, redirect to login
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Registration successful! Please login')),
-          );
-          Navigator.of(context).pushReplacementNamed('/login');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Registration successful! Please login')),
+            );
+            Navigator.of(context).pushReplacementNamed('/login');
+          }
         }
       } else {
         // Handle registration error
@@ -88,7 +97,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       setState(() {
         _errorMessage = "Network error. Please check your connection.";
       });
-      print('Registration error: $e');
+      logger.e('Registration error: $e');
     } finally {
       setState(() {
         _isLoading = false;

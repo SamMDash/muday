@@ -10,7 +10,7 @@ import 'package:zemen/providers/wishlist_provider.dart' as wishlist;
 import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to resolve themeProvider conflict
 
 class TabsScreen extends ConsumerStatefulWidget {
-  const TabsScreen({Key? key}) : super(key: key);
+  const TabsScreen({super.key});
 
   @override
   ConsumerState<TabsScreen> createState() => _TabsScreenState();

@@ -1,8 +1,10 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:zemen/models/review.dart';
-import 'package:zemen/services/offline_storage_service.dart';
+import 'package:zemen/services/database/offline_storage_service.dart';
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 /// Service for managing product reviews
 class ReviewService {
@@ -15,15 +17,28 @@ class ReviewService {
   /// Offline storage service
   final OfflineStorageService _offlineStorageService;
   
-  /// Constructor
-  ReviewService({
+  /// Factory constructor to handle async initialization
+  static Future<ReviewService> create({
     String? baseUrl,
     http.Client? client,
     OfflineStorageService? offlineStorageService,
-  }) : 
-    _baseUrl = baseUrl ?? 'http://localhost:5000',
-    _client = client ?? http.Client(),
-    _offlineStorageService = offlineStorageService ?? OfflineStorageService._();
+  }) async {
+    final service = ReviewService._internal(
+      baseUrl: baseUrl,
+      client: client,
+      offlineStorageService: offlineStorageService ?? await OfflineStorageService.getInstance(),
+    );
+    return service;
+  }
+
+  /// Private internal constructor
+  ReviewService._internal({
+    required String? baseUrl,
+    required http.Client? client,
+    required OfflineStorageService offlineStorageService,
+  })  : _baseUrl = baseUrl ?? 'http://localhost:5000',
+        _client = client ?? http.Client(),
+        _offlineStorageService = offlineStorageService;
   
   /// Get reviews for a specific product
   Future<List<Review>> getProductReviews(String productId, {int page = 1, int limit = 10}) async {
@@ -55,7 +70,7 @@ class ReviewService {
         return await _getOfflineReviews(productId);
       }
     } catch (e) {
-      debugPrint('Error fetching product reviews: $e');
+      logger.e('Error fetching product reviews: $e');
       // Try to get from offline storage as fallback
       return await _getOfflineReviews(productId);
     }
@@ -89,7 +104,7 @@ class ReviewService {
         return await _getOfflineReviewStats(productId);
       }
     } catch (e) {
-      debugPrint('Error fetching review statistics: $e');
+      logger.e('Error fetching review statistics: $e');
       // Try to get from offline storage as fallback
       return await _getOfflineReviewStats(productId);
     }
@@ -165,7 +180,7 @@ class ReviewService {
         );
       }
     } catch (e) {
-      debugPrint('Error submitting review: $e');
+      logger.e('Error submitting review: $e');
       throw Exception('Failed to submit review: $e');
     }
   }
@@ -220,3 +235,87 @@ class ReviewService {
           entityType: 'review',
           entityId: reviewId,
           operation: 'update',
+          data: reviewData,
+        );
+        
+        // Return a pending review object
+        return Review(
+          id: reviewId,
+          userId: 'pending_user',
+          userName: 'You (Pending)',
+          productId: 'pending_product',
+          rating: rating,
+          title: title,
+          comment: comment,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+          helpfulCount: 0,
+          isHelpful: false,
+        );
+      }
+    } catch (e) {
+      logger.e('Error editing review: $e');
+      throw Exception('Failed to edit review: $e');
+    }
+  }
+  
+  /// Mark a review as helpful or not
+  Future<void> markReviewHelpful(String reviewId, bool isHelpful, String token) async {
+    try {
+      final response = await _client.post(
+        Uri.parse('$_baseUrl/reviews/$reviewId/helpful'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'isHelpful': isHelpful}),
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to mark review as helpful: ${response.statusCode}');
+      }
+    } catch (e) {
+      logger.e('Error marking review as helpful: $e');
+      throw Exception('Failed to mark review as helpful: $e');
+    }
+  }
+
+  /// Delete a review
+  Future<void> deleteReview(String reviewId, String token) async {
+    try {
+      final response = await _client.delete(
+        Uri.parse('$_baseUrl/reviews/$reviewId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to delete review: ${response.statusCode}');
+      }
+    } catch (e) {
+      logger.e('Error deleting review: $e');
+      throw Exception('Failed to delete review: $e');
+    }
+  }
+  
+  // Define missing methods for offline storage operations
+  Future<void> _saveReviewsOffline(List<Review> reviews) async {
+    // Implementation for saving reviews offline
+  }
+
+  Future<List<Review>> _getOfflineReviews(String productId) async {
+    // Implementation for retrieving offline reviews
+    return [];
+  }
+
+  Future<void> _saveReviewStatsOffline(String productId, Map<String, dynamic> stats) async {
+    // Implementation for saving review stats offline
+  }
+
+  Future<Map<String, dynamic>> _getOfflineReviewStats(String productId) async {
+    // Implementation for retrieving offline review stats
+    return {};
+  }
+}

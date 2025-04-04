@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
-import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/constants/theme.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
-  const WishlistScreen({Key? key}) : super(key: key);
+  const WishlistScreen({super.key});
 
   @override
   _WishlistScreenState createState() => _WishlistScreenState();

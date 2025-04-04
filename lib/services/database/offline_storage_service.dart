@@ -5,7 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as path;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:zemen/models/product.dart';
-import 'package:zemen/utils/product_service.dart';
+import 'package:zemen/services/products/product_service.dart';
 
 /// Service for managing offline data storage and synchronization
 class OfflineStorageService {
@@ -204,7 +204,7 @@ class OfflineStorageService {
         return null;
       }
       
-      final productData = jsonDecode(results.first['data']) as Map<String, dynamic>;
+      final productData = jsonDecode(results.first['data'] as String) as Map<String, dynamic>;
       return Product.fromJson(productData);
       
     } catch (e) {

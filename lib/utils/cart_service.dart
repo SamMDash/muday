@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 class CartService {
   static const String _apiUrl = 'https://fakestoreapi.com/carts';
@@ -13,7 +16,7 @@ class CartService {
         throw Exception('Error fetching cart: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error fetching cart: $e');
+      logger.e('Error fetching cart: $e');
       throw Exception('Error fetching cart');
     }
   }
@@ -31,7 +34,7 @@ class CartService {
         throw Exception('Error adding to cart: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error adding to cart: $e');
+      logger.e('Error adding to cart: $e');
       throw Exception('Error adding to cart');
     }
   }
@@ -45,7 +48,7 @@ class CartService {
         throw Exception('Error removing from cart: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error removing from cart: $e');
+      logger.e('Error removing from cart: $e');
       throw Exception('Error removing from cart');
     }
   }

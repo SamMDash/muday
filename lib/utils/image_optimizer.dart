@@ -69,15 +69,16 @@ class ImageOptimizer {
       File? result;
       
       if (extension == '.jpg' || extension == '.jpeg') {
-        result = await FlutterImageCompress.compressAndGetFile(
+        final compressedFile = await FlutterImageCompress.compressAndGetFile(
           file.path,
           targetPath,
           quality: quality,
           minWidth: targetWidth ?? 1080, // Default to 1080px if not specified
           minHeight: targetHeight ?? 0, // Keep aspect ratio if height not specified
         );
+        result = compressedFile != null ? File(compressedFile.path) : null;
       } else if (extension == '.png') {
-        result = await FlutterImageCompress.compressAndGetFile(
+        final compressedFile = await FlutterImageCompress.compressAndGetFile(
           file.path,
           targetPath,
           quality: quality,
@@ -85,6 +86,7 @@ class ImageOptimizer {
           minWidth: targetWidth ?? 1080,
           minHeight: targetHeight ?? 0,
         );
+        result = compressedFile != null ? File(compressedFile.path) : null;
       }
       
       return result;
@@ -142,9 +144,6 @@ class ImageOptimizer {
     int? height,
     int quality = 85,
   }) {
-    // Parse the URL
-    final uri = Uri.parse(url);
-    
     // Check if the URL already has transformation parameters
     if (url.contains('/upload/')) {
       // Extract the base URL and path

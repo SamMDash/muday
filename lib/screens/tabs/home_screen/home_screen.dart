@@ -10,12 +10,11 @@ import 'package:zemen/widgets/product_card.dart';
 import 'package:zemen/widgets/header_widget.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:go_router/go_router.dart';
-import 'package:badges/badges.dart' as custom_badges;
 import 'package:zemen/widgets/section_bar.dart';
 import 'package:zemen/providers/cart_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -49,7 +48,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withAlpha((0.1 * 255).toInt()),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -84,7 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black.withOpacity(0.7)],
+          colors: [Colors.transparent, Colors.black.withAlpha((0.7 * 255).toInt())],
         ),
       ),
       child: Stack(
@@ -114,7 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black.withOpacity(0.7)],
+                  colors: [Colors.transparent, Colors.black.withAlpha((0.7 * 255).toInt())],
                 ),
               ),
               child: Column(
@@ -128,7 +127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       fontWeight: FontWeight.bold,
                       shadows: [
                         Shadow(
-                          color: Colors.black.withOpacity(0.5),
+                          color: Colors.black.withAlpha((0.5 * 255).toInt()),
                           offset: const Offset(0, 1),
                           blurRadius: 4,
                         ),
@@ -139,11 +138,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Text(
                     'Discover the latest trends',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withAlpha((0.9 * 255).toInt()),
                       fontSize: 16,
                       shadows: [
                         Shadow(
-                          color: Colors.black.withOpacity(0.5),
+                          color: Colors.black.withAlpha((0.5 * 255).toInt()),
                           offset: const Offset(0, 1),
                           blurRadius: 2,
                         ),
@@ -185,7 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             shape: BoxShape.circle,
             color: _currentBannerIndex == entry.key
                 ? Colors.blue
-                : Colors.grey.withOpacity(0.4),
+                : Colors.grey.withAlpha((0.4 * 255).toInt()),
           ),
         );
       }).toList(),
@@ -280,7 +279,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withAlpha((0.05 * 255).toInt()),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -348,7 +347,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: theme.colorScheme.primary.withOpacity(0.4),
+              color: theme.colorScheme.primary.withAlpha((0.4 * 255).toInt()),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -461,7 +460,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           TextButton(
             onPressed: () => context.push('/products/$type'),
             style: TextButton.styleFrom(
-              backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.3),
+              backgroundColor: theme.colorScheme.primaryContainer.withAlpha((0.3 * 255).toInt()),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -501,8 +500,8 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     this.actionText,
     this.onActionPressed,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

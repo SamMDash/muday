@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/models/review.dart';
-import 'package:zemen/services/review_service.dart';
+import 'package:zemen/services/products/review_service.dart';
 
 /// A widget to display an individual product review
 class ReviewCard extends StatefulWidget {
@@ -25,14 +25,14 @@ class ReviewCard extends StatefulWidget {
 
   /// Constructor
   const ReviewCard({
-    Key? key,
+    super.key,
     required this.review,
     this.canEdit = false,
     this.isAuthenticated = false,
     this.authToken,
     this.onReviewEdited,
     this.onReviewDeleted,
-  }) : super(key: key);
+  });
 
   @override
   _ReviewCardState createState() => _ReviewCardState();
@@ -41,12 +41,13 @@ class ReviewCard extends StatefulWidget {
 class _ReviewCardState extends State<ReviewCard> {
   late Review _review;
   bool _isLoading = false;
-  final ReviewService _reviewService = ReviewService();
+  late Future<ReviewService> _reviewServiceFuture;
   
   @override
   void initState() {
     super.initState();
     _review = widget.review;
+    _reviewServiceFuture = ReviewService.create();
   }
   
   @override
@@ -98,7 +99,8 @@ class _ReviewCardState extends State<ReviewCard> {
     });
     
     try {
-      await _reviewService.markReviewHelpful(
+      final reviewService = await _reviewServiceFuture;
+      await reviewService.markReviewHelpful(
         _review.id,
         !_review.isHelpful,
         widget.authToken!,
@@ -162,7 +164,8 @@ class _ReviewCardState extends State<ReviewCard> {
     });
     
     try {
-      await _reviewService.deleteReview(_review.id, widget.authToken!);
+      final reviewService = await _reviewServiceFuture;
+      await reviewService.deleteReview(_review.id, widget.authToken!);
       
       // Notify parent that review was deleted
       if (widget.onReviewDeleted != null) {
@@ -240,7 +243,7 @@ class _ReviewCardState extends State<ReviewCard> {
                 Text(
                   _formatDate(_review.updatedAt),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.6),
+                    color: theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
                   ),
                 ),
               ],
@@ -256,7 +259,7 @@ class _ReviewCardState extends State<ReviewCard> {
                     i <= _review.rating ? Icons.star : Icons.star_border,
                     color: i <= _review.rating 
                         ? Colors.amber 
-                        : theme.colorScheme.onSurface.withOpacity(0.3),
+                        : theme.colorScheme.onSurface.withAlpha((0.3 * 255).toInt()),
                     size: 18.0,
                   ),
                 const SizedBox(width: 8.0),
@@ -301,14 +304,14 @@ class _ReviewCardState extends State<ReviewCard> {
                       size: 16.0,
                       color: _review.isHelpful 
                           ? theme.colorScheme.primary 
-                          : theme.colorScheme.onSurface.withOpacity(0.6),
+                          : theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
                     ),
                     label: Text(
                       'Helpful (${_review.helpfulCount})',
                       style: TextStyle(
                         color: _review.isHelpful 
                             ? theme.colorScheme.primary 
-                            : theme.colorScheme.onSurface.withOpacity(0.6),
+                            : theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
                       ),
                     ),
                   ),

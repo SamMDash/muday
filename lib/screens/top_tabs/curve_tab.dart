@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class CurveTab extends StatelessWidget {
+  const CurveTab({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

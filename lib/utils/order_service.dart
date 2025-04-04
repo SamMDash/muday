@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:logger/logger.dart';
 
 class OrderService {
   static const String _apiUrl = 'https://api.example.com/orders';
+  final logger = Logger();
 
   static Future<List<dynamic>> getOrderHistory() async {
     try {

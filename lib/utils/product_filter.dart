@@ -1,5 +1,4 @@
 import 'package:zemen/models/product.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart'; // Added for RangeValues
 
 /// Represents filter options for product queries

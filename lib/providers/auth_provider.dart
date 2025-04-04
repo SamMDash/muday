@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 import '../utils/token_storage.dart';
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 class User {
   final String id;
@@ -107,7 +109,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         return false;
       }
     } catch (e) {
-      print('Token validation error: $e');
+      logger.e('Token validation error: $e');
       state = state.copyWith(
         isAuthenticated: false,
         isLoading: false,
@@ -178,10 +180,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
           isLoading: false,
           isAuthenticated: false,
         );
-        print('Login error: $errorMessage');
+        logger.e('Login error: $errorMessage');
       }
     } catch (e) {
-      print('Network error during login: $e');
+      logger.e('Network error during login: $e');
       state = state.copyWith(
         error: 'Network error: ${e.toString()}. Please check your connection.',
         isLoading: false,
@@ -207,6 +209,48 @@ class AuthNotifier extends StateNotifier<AuthState> {
         error: 'Failed to logout',
         isLoading: false,
       );
+    }
+  }
+
+  Future<void> updateProfile({required String name, required String email}) async {
+    state = state.copyWith(isLoading: true);
+
+    try {
+      final token = await TokenStorage.getToken();
+      if (token == null) {
+        throw Exception('No authentication token found');
+      }
+
+      final response = await http.put(
+        Uri.parse('http://localhost:5000/api/v1/auth/profile'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: json.encode({'name': name, 'email': email}),
+      );
+
+      if (response.statusCode == 200) {
+        final updatedUser = json.decode(response.body);
+        state = state.copyWith(
+          user: User(
+            id: updatedUser['_id'],
+            name: updatedUser['name'],
+            email: updatedUser['email'],
+            role: updatedUser['role'] ?? 'user',
+          ),
+          isLoading: false,
+          error: null,
+        );
+      } else {
+        throw Exception('Failed to update profile: ${response.body}');
+      }
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+      rethrow;
     }
   }
 }

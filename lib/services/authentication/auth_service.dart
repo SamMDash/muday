@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:zemen/utils/token_storage.dart';
 
 class AuthService with ChangeNotifier {
   // Keys for storing authentication data
@@ -107,7 +106,7 @@ class AuthService with ChangeNotifier {
         throw Exception(errorData['message'] ?? 'Authentication failed');
       }
     } catch (error) {
-      throw error;
+      rethrow;
     }
   }
 
@@ -132,7 +131,7 @@ class AuthService with ChangeNotifier {
         throw Exception(errorData['message'] ?? 'Registration failed');
       }
     } catch (error) {
-      throw error;
+      rethrow;
     }
   }
 
@@ -260,6 +259,7 @@ class AuthService with ChangeNotifier {
   }
   
   // Clean up resources when service is disposed
+  @override
   void dispose() {
     if (_authTimer != null) {
       _authTimer!.cancel();

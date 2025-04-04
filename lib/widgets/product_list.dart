@@ -9,10 +9,10 @@ class ProductListScreen extends ConsumerWidget {
   final String productType;
 
   const ProductListScreen({
-    Key? key,
+    super.key,
     required this.title,
     required this.productType,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

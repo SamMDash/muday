@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shimmer/shimmer.dart';
-import '../utils/image_optimizer.dart';
 
 /// A widget that displays images with optimization and lazy loading
 class OptimizedImage extends StatelessWidget {
@@ -22,7 +20,7 @@ class OptimizedImage extends StatelessWidget {
   final int memCacheHeight;
 
   const OptimizedImage({
-    Key? key,
+    super.key,
     required this.imageUrl,
     this.width,
     this.height,
@@ -37,7 +35,7 @@ class OptimizedImage extends StatelessWidget {
     this.aspectRatio,
     this.memCacheWidth = 400,
     this.memCacheHeight = 400,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -123,13 +121,13 @@ class LazyLoadImageGrid extends StatelessWidget {
   final void Function(int index)? onTap;
 
   const LazyLoadImageGrid({
-    Key? key,
+    super.key,
     required this.imageUrls,
     this.crossAxisCount = 2,
     this.aspectRatio = 1.0,
     this.padding = const EdgeInsets.all(8.0),
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +175,7 @@ class LazyLoadImageGrid extends StatelessWidget {
 class VisibilityDetector extends StatefulWidget {
   final Widget child;
   final Function(VisibilityInfo) onVisibilityChanged;
+  @override
   final Key key;
 
   const VisibilityDetector({

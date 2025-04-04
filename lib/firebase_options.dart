@@ -14,9 +14,39 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       default:
-        return android;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions are not supported for this platform.',
+        );
     }
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyD
+    apiKey: 'AIzaSyD...existing key...',
+    authDomain: 'your-project-id.firebaseapp.com',
+    projectId: 'your-project-id',
+    storageBucket: 'your-project-id.appspot.com',
+    messagingSenderId: 'your-messaging-sender-id',
+    appId: 'your-app-id',
+    measurementId: 'your-measurement-id',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyD...existing key...',
+    authDomain: 'your-project-id.firebaseapp.com',
+    projectId: 'your-project-id',
+    storageBucket: 'your-project-id.appspot.com',
+    messagingSenderId: 'your-messaging-sender-id',
+    appId: 'your-app-id',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyD...existing key...',
+    authDomain: 'your-project-id.firebaseapp.com',
+    projectId: 'your-project-id',
+    storageBucket: 'your-project-id.appspot.com',
+    messagingSenderId: 'your-messaging-sender-id',
+    appId: 'your-app-id',
+    iosClientId: 'your-ios-client-id',
+    iosBundleId: 'your-ios-bundle-id',
+  );
+}

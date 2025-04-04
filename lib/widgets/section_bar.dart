@@ -10,8 +10,8 @@ class SectionBar extends StatelessWidget {
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +43,7 @@ class SectionBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: isSelected ? [
                     BoxShadow(
-                      color: theme.colorScheme.primary.withOpacity(0.4),
+                      color: theme.colorScheme.primary.withAlpha((0.4 * 255).toInt()),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -101,7 +101,7 @@ class SectionBar extends StatelessWidget {
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      isDark ? darkBackgroundColor.withOpacity(0) : backgroundColor.withOpacity(0),
+                      isDark ? darkBackgroundColor.withAlpha((0 * 255).toInt()) : backgroundColor.withAlpha((0 * 255).toInt()),
                       isDark ? darkBackgroundColor : backgroundColor,
                     ],
                   ),
@@ -121,7 +121,7 @@ class SectionBar extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      isDark ? darkBackgroundColor.withOpacity(0) : backgroundColor.withOpacity(0),
+                      isDark ? darkBackgroundColor.withAlpha((0 * 255).toInt()) : backgroundColor.withAlpha((0 * 255).toInt()),
                       isDark ? darkBackgroundColor : backgroundColor,
                     ],
                   ),

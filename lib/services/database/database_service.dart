@@ -196,7 +196,7 @@ class DatabaseService {
     await db.insert(
       'cart',
       {
-        'id': '${productId}_${now}',
+        'id': '${productId}_$now',
         'productId': productId,
         'quantity': quantity,
         'lastUpdated': now,

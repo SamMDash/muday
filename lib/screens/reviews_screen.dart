@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/models/review.dart';
-import 'package:zemen/services/review_service.dart';
+import 'package:zemen/services/products/review_service.dart';
 import 'package:zemen/widgets/rating_summary.dart';
 import 'package:zemen/widgets/review_card.dart';
 import 'package:zemen/widgets/review_form.dart';
@@ -21,22 +21,21 @@ class ReviewsScreen extends StatefulWidget {
 
   /// Constructor
   const ReviewsScreen({
-    Key? key,
+    super.key,
     required this.productId,
     required this.productName,
     this.authToken,
     this.userId,
-  }) : super(key: key);
+  });
 
   @override
   _ReviewsScreenState createState() => _ReviewsScreenState();
 }
 
 class _ReviewsScreenState extends State<ReviewsScreen> {
-  final ReviewService _reviewService = ReviewService();
+  late final ReviewService _reviewService;
   
   bool _isLoading = true;
-  bool _isSubmittingForm = false;
   bool _hasError = false;
   String _errorMessage = '';
   
@@ -51,6 +50,11 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   @override
   void initState() {
     super.initState();
+    _initializeReviewService();
+  }
+  
+  Future<void> _initializeReviewService() async {
+    _reviewService = await ReviewService.create();
     _loadReviews();
   }
   
@@ -79,7 +83,17 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       if (_isAuthenticated) {
         userReview = reviews.firstWhere(
           (review) => review.userId == widget.userId, 
-          orElse: () => null as Review,
+          orElse: () => Review(
+            id: '',
+            userId: '',
+            productId: widget.productId,
+            rating: 0,
+            comment: '',
+            userName: 'Anonymous',
+            title: 'No Title',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
         );
       }
       
@@ -154,7 +168,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
         int count = 0;
         ratingCounts.forEach((key, value) {
           sum += int.parse(key) * (value as int);
-          count += value as int;
+          count += value;
         });
         _reviewStats['averageRating'] = count > 0 ? sum / count : 0.0;
       } 
@@ -197,7 +211,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       int count = 0;
       ratingCounts.forEach((key, value) {
         sum += int.parse(key) * (value as int);
-        count += value as int;
+        count += value;
       });
       _reviewStats['averageRating'] = count > 0 ? sum / count : 0.0;
     });
@@ -312,7 +326,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           Icon(
             Icons.rate_review_outlined,
             size: 72.0,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+            color: Theme.of(context).colorScheme.onSurface.withAlpha((0.3 * 255).toInt()),
           ),
           const SizedBox(height: 16.0),
           Text(
@@ -325,7 +339,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           Text(
             'Be the first to review this product',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
             ),
           ),
           if (_isAuthenticated && _userReview == null) ...[
@@ -383,7 +397,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             isAuthenticated: _isAuthenticated,
             authToken: widget.authToken,
             canEdit: isUserReview,
-            onReviewEdited: _showReviewForm,
+            onReviewEdited: (review) => _showReviewForm(),
             onReviewDeleted: () => _handleReviewDeleted(review),
           ),
         );

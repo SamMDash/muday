@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 /// A service to handle push notifications in the app
 class NotificationService {
@@ -155,14 +157,14 @@ class NotificationService {
         );
         _notificationStreamController.add(data);
       } catch (e) {
-        debugPrint('Error parsing notification payload: $e');
+        logger.e('Error parsing notification payload: $e');
       }
     }
   }
   
   /// Handle iOS local notification tap
   void _onDidReceiveLocalNotification(int id, String? title, String? body, String? payload) {
-    debugPrint('Received iOS local notification: $title');
+    logger.i('Received iOS local notification: $title');
     
     // Forward to stream if payload exists
     if (payload != null) {
@@ -172,7 +174,7 @@ class NotificationService {
         );
         _notificationStreamController.add(data);
       } catch (e) {
-        debugPrint('Error parsing iOS notification payload: $e');
+        logger.e('Error parsing iOS notification payload: $e');
       }
     }
   }
@@ -343,7 +345,7 @@ class NotificationService {
 Future<void> _backgroundMessageHandler(RemoteMessage message) async {
   // This function works even when app is closed
   // Keep it simple and avoid complex operations
-  debugPrint("Handling background message: ${message.messageId}");
+  logger.i("Handling background message: ${message.messageId}");
   
   // You can store the message in shared preferences or a database
   // to process it when the app is opened next time

@@ -1,13 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:http/http.dart' as http;
-import 'package:zemen/services/database_service.dart';
+import 'package:zemen/models/product.dart';
+import 'package:zemen/services/database/database_service.dart';
+import 'package:logger/logger.dart';
 
 class SyncService {
   static final SyncService _instance = SyncService._internal();
   static SyncService get instance => _instance;
+
+  final logger = Logger();
+
+  // Log method to print messages
+  void log(String message) {
+    logger.i('[SyncService] $message');
+  }
   
   SyncService._internal();
   

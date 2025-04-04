@@ -44,7 +44,7 @@ final ThemeData lightTheme = ThemeData(
   colorScheme: ColorScheme.light(
     primary: primaryColor,
     secondary: accentColor,
-    background: backgroundColor,
+    surface: backgroundColor,
     error: errorColor,
   ),
   scaffoldBackgroundColor: backgroundColor,
@@ -87,7 +87,7 @@ final ThemeData darkTheme = ThemeData(
   colorScheme: ColorScheme.dark(
     primary: darkPrimaryColor,
     secondary: darkAccentColor,
-    background: darkBackgroundColor,
+    surface: darkBackgroundColor,
     error: errorColor,
   ),
   scaffoldBackgroundColor: darkBackgroundColor,

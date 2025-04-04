@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
 class CategoryFilterBar extends StatefulWidget {
@@ -12,8 +11,8 @@ class CategoryFilterBar extends StatefulWidget {
     this.selectedStyle,
     this.unselectedStyle,
     this.onCategorySelected,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   _CategoryFilterBarState createState() => _CategoryFilterBarState();
@@ -96,7 +95,7 @@ class _CategoryFilterBarState extends State<CategoryFilterBar> {
           side: BorderSide(
             color: isSelected
                 ? theme.primaryColor
-                : theme.dividerColor.withOpacity(0.5),
+                : theme.dividerColor.withAlpha((0.5 * 255).toInt()),
           ),
         ),
       ),

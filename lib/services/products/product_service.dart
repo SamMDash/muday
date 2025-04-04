@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/foundation.dart';
 import 'package:zemen/models/product.dart';
 import 'package:zemen/utils/product_filter.dart';
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 /// Unified ProductService for managing product-related operations
 class ProductService {
@@ -29,7 +31,7 @@ class ProductService {
         'page': page.toString(),
         'limit': limit.toString(),
         if (filter != null) ...filter.toQueryParameters(),
-      } as Map<String, dynamic>;
+      };
 
       final uri = Uri.parse('$baseUrl/products').replace(queryParameters: queryParams);
 
@@ -52,7 +54,7 @@ class ProductService {
         throw Exception('Failed to load products: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint('Error fetching products: $e');
+      logger.e('Error fetching products: $e');
       rethrow;
     }
   }
@@ -81,7 +83,7 @@ class ProductService {
         throw Exception('Failed to load product: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint('Error fetching product: $e');
+      logger.e('Error fetching product: $e');
       rethrow;
     }
   }
@@ -100,6 +102,13 @@ class ProductService {
     return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
   }
 
+  /// Fetch products by category
+  Future<List<Product>> fetchProductsByCategory(String categoryId, {int page = 1, int limit = 20}) async {
+    final filter = ProductFilter(categoryIds: [categoryId]);
+    final result = await fetchProducts(filter: filter, page: page, limit: limit);
+    return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
+  }
+
   /// Post a review for a product
   Future<void> postReview(String productId, String reviewText, int rating) async {
     try {
@@ -114,7 +123,7 @@ class ProductService {
         throw Exception('Failed to post review: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint('Error posting review: $e');
+      logger.e('Error posting review: $e');
       rethrow;
     }
   }
@@ -129,7 +138,7 @@ class ProductService {
       };
       await prefs.setString('product_cache_${url.hashCode}', json.encode(cacheEntry));
     } catch (e) {
-      debugPrint('Error caching data: $e');
+      logger.e('Error caching data: $e');
     }
   }
 
@@ -154,7 +163,7 @@ class ProductService {
         return null;
       }
     } catch (e) {
-      debugPrint('Error retrieving cached data: $e');
+      logger.e('Error retrieving cached data: $e');
       return null;
     }
   }

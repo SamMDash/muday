@@ -7,11 +7,11 @@ class SectionHeader extends StatelessWidget {
   final String route;
 
   const SectionHeader({
-    Key? key,
+    super.key,
     required this.title,
     required this.isDarkMode,
     required this.route,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

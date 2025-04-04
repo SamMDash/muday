@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/providers/auth_provider.dart';
+import '../../../providers/auth_provider.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
+  const EditProfileScreen({super.key});
+
   @override
   _EditProfileScreenState createState() => _EditProfileScreenState();
 }
@@ -15,9 +17,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final authProvider = ref.read(authProvider);
-    _nameController.text = authProvider.user?.displayName ?? '';
-    _emailController.text = authProvider.user?.email ?? '';
+    final authState = ref.read(authProvider);
+    _nameController.text = authState.user?.name ?? '';
+    _emailController.text = authState.user?.email ?? '';
   }
 
   void _saveProfile() async {
@@ -29,8 +31,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final email = _emailController.text;
 
     try {
-      final authProvider = ref.read(authProvider);
-      await authProvider.updateProfile(name: name, email: email);
+      final authNotifier = ref.read(authProvider.notifier);
+      await authNotifier.updateProfile(name: name, email: email);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Profile updated successfully!')),
       );

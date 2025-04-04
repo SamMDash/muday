@@ -115,13 +115,13 @@ class AnimateOnLoad extends StatefulWidget {
   final AnimationType animationType;
 
   const AnimateOnLoad({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 300),
     this.delay = Duration.zero,
     this.curve = Curves.easeInOut,
     this.animationType = AnimationType.fadeIn,
-  }) : super(key: key);
+  });
   
   @override
   _AnimateOnLoadState createState() => _AnimateOnLoadState();
@@ -221,7 +221,7 @@ class StaggeredList extends StatelessWidget {
   final bool shrinkWrap;
 
   const StaggeredList({
-    Key? key,
+    super.key,
     required this.children,
     this.itemDelay = const Duration(milliseconds: 50),
     this.itemDuration = const Duration(milliseconds: 300),
@@ -231,7 +231,7 @@ class StaggeredList extends StatelessWidget {
     this.physics,
     this.padding,
     this.shrinkWrap = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +279,7 @@ class StaggeredGrid extends StatelessWidget {
   final ScrollPhysics? physics;
 
   const StaggeredGrid({
-    Key? key,
+    super.key,
     required this.children,
     this.itemDelay = const Duration(milliseconds: 50),
     this.itemDuration = const Duration(milliseconds: 300),
@@ -293,7 +293,7 @@ class StaggeredGrid extends StatelessWidget {
     this.padding,
     this.shrinkWrap = false,
     this.physics,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -344,12 +344,11 @@ class CustomPageRoute<T> extends PageRouteBuilder<T> {
     this.transitionType = PageTransitionType.fade,
     this.duration = const Duration(milliseconds: 300),
     this.curve = Curves.easeInOut,
-    RouteSettings? settings,
+    super.settings,
   }) : super(
           pageBuilder: (context, animation, secondaryAnimation) => child,
           transitionDuration: duration,
           reverseTransitionDuration: duration,
-          settings: settings,
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             final curvedAnimation = CurvedAnimation(
               parent: animation,

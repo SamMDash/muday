@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/models/review.dart';
-import 'package:zemen/services/review_service.dart';
+import 'package:zemen/services/products/review_service.dart';
 
 /// A form for submitting or editing product reviews
 class ReviewForm extends StatefulWidget {
@@ -18,12 +18,12 @@ class ReviewForm extends StatefulWidget {
   
   /// Constructor
   const ReviewForm({
-    Key? key,
+    super.key,
     required this.productId,
     required this.authToken,
     required this.onReviewSubmitted,
     this.existingReview,
-  }) : super(key: key);
+  });
 
   @override
   _ReviewFormState createState() => _ReviewFormState();
@@ -34,7 +34,7 @@ class _ReviewFormState extends State<ReviewForm> {
   final _titleController = TextEditingController();
   final _commentController = TextEditingController();
   
-  final ReviewService _reviewService = ReviewService();
+  late final ReviewService _reviewService;
   
   double _rating = 0.0;
   bool _isSubmitting = false;
@@ -44,7 +44,14 @@ class _ReviewFormState extends State<ReviewForm> {
   @override
   void initState() {
     super.initState();
-    
+
+    // Initialize the ReviewService asynchronously
+    ReviewService.create().then((service) {
+      setState(() {
+        _reviewService = service;
+      });
+    });
+
     // Pre-populate form if editing an existing review
     if (_isEditing) {
       _titleController.text = widget.existingReview!.title;

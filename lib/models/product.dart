@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 class Product {
   final String id;
   final String name;
@@ -14,6 +16,8 @@ class Product {
   final double? discount;
   final List<String> specifications;
   final List<Review> reviews;
+  final String? thumbnailUrl;
+  final bool isFeatured;
 
   String get imageUrl => images.isNotEmpty ? images[0] : '';
   int get reviewsCount => numReviews;
@@ -35,6 +39,8 @@ class Product {
     this.discount,
     required this.specifications,
     required this.reviews,
+    this.thumbnailUrl,
+    required this.isFeatured,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -55,12 +61,36 @@ class Product {
         discount: json['discount'] != null ? _toDouble(json['discount']) : null,
         specifications: _toStringList(json['specifications']),
         reviews: (json['reviews'] as List<dynamic>?)?.map((reviewJson) => Review.fromJson(reviewJson)).toList() ?? [],
+        thumbnailUrl: json['thumbnailUrl']?.toString(),
+        isFeatured: json['isFeatured'] ?? false,
       );
     } catch (e) {
-      print('Error parsing Product from JSON: $e');
-      print('Problematic JSON: $json');
+      log('Error parsing Product from JSON: $e');
+      log('Problematic JSON: $json');
       rethrow;
     }
+  }
+  
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'price': price,
+      'category': category,
+      'color': color,
+      'images': images,
+      'brand': brand,
+      'countInStock': countInStock,
+      'rating': rating,
+      'numReviews': numReviews,
+      'material': material,
+      'discount': discount,
+      'specifications': specifications,
+      'reviews': reviews.map((review) => review.toJson()).toList(),
+      'thumbnailUrl': thumbnailUrl,
+      'isFeatured': isFeatured,
+    };
   }
   
   // Helper methods to safely convert values
@@ -105,5 +135,13 @@ class Review {
       comment: json['comment']?.toString() ?? '',
       rating: json['rating'] != null ? Product._toInt(json['rating']) : 0,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'userName': userName,
+      'comment': comment,
+      'rating': rating,
+    };
   }
 }

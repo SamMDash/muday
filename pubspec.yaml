@@ -61,6 +61,12 @@ dependencies:
   # Badges
   badges: ^2.0.3
 
+  firebase_analytics: any
+  firebase_crashlytics: any
+  path: any
+  google_fonts: any
+  flutter_cache_manager: any
+  logger: ^2.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -76,8 +82,6 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/icons/
-    - assets/onboarding/
 
   fonts:
     - family: Inter

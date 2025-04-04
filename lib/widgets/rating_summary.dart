@@ -19,13 +19,13 @@ class RatingSummary extends StatelessWidget {
 
   /// Constructor
   const RatingSummary({
-    Key? key,
+    super.key,
     required this.averageRating,
     required this.reviewCount,
     required this.ratingCounts,
     this.barHeight = 10.0,
     this.barColor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +44,7 @@ class RatingSummary extends StatelessWidget {
         borderRadius: BorderRadius.circular(12.0),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha((0.05 * 255).toInt()),
             blurRadius: 8.0,
             offset: const Offset(0, 2),
           ),
@@ -75,7 +75,7 @@ class RatingSummary extends StatelessWidget {
                           i <= averageRating ? Icons.star : Icons.star_border,
                           color: i <= averageRating 
                               ? Colors.amber 
-                              : theme.colorScheme.onSurface.withOpacity(0.3),
+                              : theme.colorScheme.onSurface.withAlpha((0.3 * 255).toInt()),
                           size: 16.0,
                         ),
                     ],
@@ -89,7 +89,7 @@ class RatingSummary extends StatelessWidget {
               Text(
                 '$reviewCount ${reviewCount == 1 ? 'review' : 'reviews'}',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
                 ),
               ),
             ],
@@ -132,7 +132,7 @@ class RatingSummary extends StatelessWidget {
                                 Container(
                                   height: barHeight,
                                   decoration: BoxDecoration(
-                                    color: theme.colorScheme.onSurface.withOpacity(0.1),
+                                    color: theme.colorScheme.onSurface.withAlpha((0.1 * 255).toInt()),
                                     borderRadius: BorderRadius.circular(barHeight / 2),
                                   ),
                                 ),
@@ -160,7 +160,7 @@ class RatingSummary extends StatelessWidget {
                           '${ratingCounts['$rating'] ?? 0}',
                           textAlign: TextAlign.end,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
                           ),
                         ),
                       ),

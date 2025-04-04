@@ -40,8 +40,8 @@ class ProductCard extends StatefulWidget {
     this.discount,
     required this.onPress,
     this.onRemove,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   _ProductCardState createState() => _ProductCardState();
@@ -122,7 +122,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
+                      color: Colors.black.withAlpha((0.08 * 255).toInt()),
                       offset: const Offset(0, 2),
                       blurRadius: 8,
                       spreadRadius: 0,
@@ -166,7 +166,7 @@ class _ProductCardState extends State<ProductCard> with SingleTickerProviderStat
                             right: 8,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: theme.cardColor.withOpacity(0.8),
+                                color: theme.cardColor.withAlpha((0.8 * 255).toInt()),
                                 shape: BoxShape.circle,
                               ),
                               child: IconButton(

@@ -20,7 +20,7 @@ class ApiService {
     String sortBy = '',
     bool useCache = true
   }) async {
-    final cacheKey = '${_cacheKeyPrefix}page=${page}_limit=${limit}_keyword=${keyword}_category=${category}_sortBy=${sortBy}';
+    final cacheKey = '${_cacheKeyPrefix}page=${page}_limit=${limit}_keyword=${keyword}_category=${category}_sortBy=$sortBy';
     
     // Try to get data from cache if useCache is true
     if (useCache) {

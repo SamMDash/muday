@@ -6,11 +6,11 @@ class ListDisplay<T> extends StatelessWidget {
   final Widget Function(BuildContext, T) itemBuilder;
 
   const ListDisplay({
-    Key? key,
+    super.key,
     required this.items,
     required this.emptyMessage,
     required this.itemBuilder,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

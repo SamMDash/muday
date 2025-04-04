@@ -9,7 +9,7 @@ class ProductDetailScreen extends StatelessWidget {
   final ProductService _productService = ProductService();
   final AuthService _authService = AuthService();
 
-  ProductDetailScreen({Key? key, required this.productId}) : super(key: key);
+  ProductDetailScreen({super.key, required this.productId});
 
   Future<Product> _fetchProductDetails() async {
     return await _productService.fetchProductById(productId);
@@ -412,7 +412,7 @@ class ProductDetailScreen extends StatelessWidget {
 class ReviewForm extends StatefulWidget {
   final void Function(BuildContext context, String reviewText, int rating) onSubmit;
 
-  const ReviewForm({Key? key, required this.onSubmit}) : super(key: key);
+  const ReviewForm({super.key, required this.onSubmit});
 
   @override
   _ReviewFormState createState() => _ReviewFormState();

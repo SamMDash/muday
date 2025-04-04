@@ -32,8 +32,7 @@ class AnalyticsService {
   /// Whether crash reporting is enabled by user preference
   bool _crashReportingEnabled = true;
   
-  /// User ID for tracking (when logged in)
-  String? _userId;
+  // Removed unused _userId field
   
   /// App version info
   late String _appVersion;
@@ -200,25 +199,7 @@ class AnalyticsService {
   }
   
   /// Set the user ID for analytics
-  Future<void> setUserId(String userId) async {
-    _userId = userId;
-    
-    if (_analyticsEnabled) {
-      await _analytics.setUserId(id: userId);
-      _crashlytics.setUserIdentifier(userId);
-    }
-  }
-  
-  /// Clear user ID (for logout)
-  Future<void> clearUserId() async {
-    _userId = null;
-    
-    if (_analyticsEnabled) {
-      await _analytics.setUserId(id: null);
-      _crashlytics.setUserIdentifier('');
-    }
-  }
-  
+  // Removed methods related to _userId as it is no longer used
   /// Track a screen view
   Future<void> logScreenView(String screenName, {String? screenClass}) async {
     if (!_analyticsEnabled) return;

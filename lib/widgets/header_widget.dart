@@ -9,8 +9,8 @@ class HeaderWidget extends ConsumerWidget {
   const HeaderWidget({
     required this.onSearchFocus,
     this.onCategorySelected,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,7 +33,7 @@ class HeaderWidget extends ConsumerWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withAlpha((0.05 * 255).toInt()),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -184,7 +184,7 @@ class HeaderWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha((0.05 * 255).toInt()),
             blurRadius: 10,
             spreadRadius: 0,
             offset: const Offset(0, 2),
@@ -202,7 +202,7 @@ class HeaderWidget extends ConsumerWidget {
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
-            color: theme.colorScheme.onSurface.withOpacity(0.6),
+            color: theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
             size: 20,
           ),
           border: OutlineInputBorder(
@@ -212,7 +212,7 @@ class HeaderWidget extends ConsumerWidget {
           filled: true,
           fillColor: isDarkMode
               ? Colors.grey.shade800
-              : theme.colorScheme.surfaceVariant.withOpacity(0.5),
+              : theme.colorScheme.surfaceContainerHighest.withAlpha((0.5 * 255).toInt()),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 12,
@@ -222,7 +222,7 @@ class HeaderWidget extends ConsumerWidget {
               : IconButton(
                   icon: Icon(
                     Icons.tune_rounded,
-                    color: theme.colorScheme.onSurface.withOpacity(0.7),
+                    color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
                     size: 20,
                   ),
                   onPressed: () {},
@@ -247,7 +247,7 @@ class HeaderWidget extends ConsumerWidget {
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceVariant.withOpacity(0.5),
+            color: theme.colorScheme.surfaceContainerHighest.withAlpha((0.5 * 255).toInt()),
             shape: BoxShape.circle,
           ),
           child: IconButton(

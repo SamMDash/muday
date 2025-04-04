@@ -3,6 +3,9 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../models/cart_item.dart';
 import '../utils/token_storage.dart'; // Import token storage utility
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 class CartState {
   final bool isLoading;
@@ -32,12 +35,12 @@ class CartNotifier extends StateNotifier<CartState> {
       final token = await TokenStorage.getToken();
       
       if (token == null) {
-        print('fetchCart: No authentication token found');
+        logger.w('fetchCart: No authentication token found');
         state = CartState(error: 'Authentication required');
         return;
       }
       
-      print('fetchCart: Fetching cart data...');
+      logger.i('fetchCart: Fetching cart data...');
       final response = await http.get(
         Uri.parse('http://localhost:5000/api/v1/cart'),
         headers: {
@@ -46,43 +49,43 @@ class CartNotifier extends StateNotifier<CartState> {
         },
       );
       
-      print('fetchCart response: ${response.statusCode} - ${response.body}');
+      logger.d('fetchCart response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        print('Cart data structure: ${data.keys}');
+        logger.d('Cart data structure: ${data.keys}');
         
         // Check the structure of the response
         if (data['cartItems'] != null) {
           final cartItems = data['cartItems'] as List;
-          print('Cart items count: ${cartItems.length}');
+          logger.i('Cart items count: ${cartItems.length}');
           
           if (cartItems.isNotEmpty) {
-            print('First cart item: ${cartItems.first}');
+            logger.d('First cart item: ${cartItems.first}');
           }
           
           final items = cartItems.map((json) {
             try {
               return CartItem.fromJson(json);
             } catch (e) {
-              print('Error parsing cart item: $e');
-              print('Problematic JSON: $json');
+              logger.e('Error parsing cart item: $e');
+              logger.d('Problematic JSON: $json');
               return null;
             }
           }).whereType<CartItem>().toList();
           
           state = CartState(items: items);
-          print('Cart loaded: ${items.length} items');
+          logger.i('Cart loaded: ${items.length} items');
         } else {
-          print('No cartItems found in response');
+          logger.w('No cartItems found in response');
           state = CartState(items: []);
         }
       } else {
-        print('Failed to load cart: ${response.statusCode} - ${response.body}');
+        logger.e('Failed to load cart: ${response.statusCode} - ${response.body}');
         state = CartState(error: 'Failed to load cart: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error fetching cart: $e');
+      logger.e('Error fetching cart: $e');
       state = CartState(error: 'Error loading cart: ${e.toString()}');
     }
   }
@@ -97,7 +100,7 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       // Add debug logging
-      print('Adding to cart: ${item.productId}, qty: ${item.quantity}');
+      logger.i('Adding to cart: ${item.productId}, qty: ${item.quantity}');
       
       // Modify the request to match what the backend expects
       final requestBody = {
@@ -114,7 +117,7 @@ class CartNotifier extends StateNotifier<CartState> {
         body: json.encode(requestBody),
       );
       
-      print('Add to cart response: ${response.statusCode} - ${response.body}');
+      logger.d('Add to cart response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 201) {
         fetchCart();  // Refresh the cart after adding
@@ -122,7 +125,7 @@ class CartNotifier extends StateNotifier<CartState> {
         throw Exception('Failed to add item to cart: ${response.body}');
       }
     } catch (e) {
-      print('Add to cart error: $e');
+      logger.e('Add to cart error: $e');
       state = CartState(error: e.toString());
     }
   }
@@ -136,7 +139,7 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
       
-      print('Removing from cart: $itemId');
+      logger.i('Removing from cart: $itemId');
       
       // Find the product ID for this item ID
       String productId = itemId;
@@ -148,7 +151,7 @@ class CartNotifier extends StateNotifier<CartState> {
         productId = state.items[itemIndex].productId;
       }
       
-      print('Using product ID for removal: $productId');
+      logger.d('Using product ID for removal: $productId');
       
       final response = await http.delete(
         Uri.parse('http://localhost:5000/api/v1/cart/$productId'),
@@ -157,7 +160,7 @@ class CartNotifier extends StateNotifier<CartState> {
         },
       );
       
-      print('Remove from cart response: ${response.statusCode} - ${response.body}');
+      logger.d('Remove from cart response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 200) {
         // Optimistically update the state
@@ -174,7 +177,7 @@ class CartNotifier extends StateNotifier<CartState> {
         throw Exception('Failed to remove item from cart: ${response.body}');
       }
     } catch (e) {
-      print('Remove from cart error: $e');
+      logger.e('Remove from cart error: $e');
       state = CartState(error: e.toString());
     }
   }
@@ -202,6 +205,7 @@ class CartNotifier extends StateNotifier<CartState> {
         throw Exception('Failed to update quantity');
       }
     } catch (e) {
+      logger.e('Update quantity error: $e');
       state = CartState(error: e.toString());
     }
   }
@@ -229,6 +233,7 @@ class CartNotifier extends StateNotifier<CartState> {
         throw Exception('Failed to move item to wishlist');
       }
     } catch (e) {
+      logger.e('Move to wishlist error: $e');
       state = CartState(error: e.toString());
     }
   }

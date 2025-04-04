@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class BeautyTab extends StatelessWidget {
+  const BeautyTab({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
