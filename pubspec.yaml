@@ -48,7 +48,7 @@ dependencies:
   # Firebase messaging for push notifications
   firebase_core: ^2.25.4
   firebase_messaging: ^14.6.10
-  flutter_local_notifications: ^16.3.2
+  flutter_local_notifications: ^16.3.3
 
   # Navigation
   go_router: ^7.0.0
