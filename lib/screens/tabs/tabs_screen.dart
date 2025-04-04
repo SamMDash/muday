@@ -31,7 +31,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
     HomeScreen(),
     const WishlistScreen(),
     CartScreen(), // Removed `const` keyword to fix the error
-    const HistoryScreen(),
+    const OrderHistoryScreen(),
     const ProfileScreen(),
   ];
 

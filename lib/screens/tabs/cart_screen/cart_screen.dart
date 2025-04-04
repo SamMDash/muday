@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
+import 'package:zemen/widgets/auth_gate.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -34,6 +35,14 @@ class CartScreenState extends ConsumerState<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Wrap the entire cart screen content with AuthGate
+    return AuthGate(
+      message: 'Please login or create an account to view your cart',
+      child: _buildCartScreen(),
+    );
+  }
+
+  Widget _buildCartScreen() {
     final cartState = ref.watch(cartProvider);
 
     return Scaffold(
