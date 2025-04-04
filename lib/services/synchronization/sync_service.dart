@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:zemen/models/product.dart';
 import 'package:zemen/services/database/database_service.dart';
 import 'package:logger/logger.dart';
+import 'package:zemen/constants/config.dart';
 
 class SyncService {
   static final SyncService _instance = SyncService._internal();
@@ -21,7 +22,7 @@ class SyncService {
   
   final _connectivity = Connectivity();
   StreamSubscription? _connectivitySubscription;
-  final _baseUrl = 'http://localhost:5000';
+  final _baseUrl = ApiConfig.baseUrl;
   
   bool _isSyncing = false;
   final _maxRetries = 3;

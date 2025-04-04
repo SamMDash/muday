@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../models/cart_item.dart';
 import '../utils/token_storage.dart';
 import 'package:logger/logger.dart';
+import '../constants/config.dart';
 
 final logger = Logger();
 
@@ -46,7 +47,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       
       logger.i('fetchWishlist: Fetching wishlist data...');
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/v1/wishlist'),
+        Uri.parse('${ApiConfig.wishlistUrl}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -112,7 +113,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       };
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/v1/wishlist'),
+        Uri.parse('${ApiConfig.wishlistUrl}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -171,7 +172,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       }
       
       final response = await http.delete(
-        Uri.parse('http://localhost:5000/api/v1/wishlist/${item.productId}'),
+        Uri.parse('${ApiConfig.wishlistUrl}/${item.productId}'),
         headers: {
           'Authorization': 'Bearer $token'
         },
@@ -209,7 +210,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       };
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/v1/cart'),
+        Uri.parse('${ApiConfig.cartUrl}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'

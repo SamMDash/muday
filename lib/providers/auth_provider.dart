@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../utils/token_storage.dart';
 import 'package:logger/logger.dart';
+import '../constants/config.dart';
 
 final logger = Logger();
 
@@ -75,9 +76,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<bool> _validateToken(String token) async {
     try {
       // Make an API call to validate the token
-      // Updated endpoint from /api/users/profile to /api/auth/profile to match backend
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/v1/auth/profile'),
+        Uri.parse('${ApiConfig.authUrl}/profile'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -140,7 +140,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/v1/auth/login'),
+        Uri.parse('${ApiConfig.authUrl}/login'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'email': email, 'password': password}),
       );
@@ -222,7 +222,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
 
       final response = await http.put(
-        Uri.parse('http://localhost:5000/api/v1/auth/profile'),
+        Uri.parse('${ApiConfig.authUrl}/profile'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

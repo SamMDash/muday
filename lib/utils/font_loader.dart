@@ -1,8 +1,9 @@
-import 'package:google_fonts/google_fonts.dart';
+// No need to import Google Fonts when using local fonts
+// import 'package:flutter/material.dart';
 
 class FontLoader {
   static Future<void> loadFonts() async {
-    // Preload any custom fonts if necessary
-    await GoogleFonts.getFont('Space Mono');
+    // No need to preload fonts when using local font files
+    // They're already available in the assets and declared in pubspec.yaml
   }
 }

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/models/product.dart';
 import 'package:zemen/utils/product_filter.dart';
 import 'package:logger/logger.dart';
+import 'package:zemen/constants/config.dart';
 
 final logger = Logger();
 
@@ -14,10 +15,12 @@ class ProductService {
   final http.Client _client;
 
   ProductService({
-    this.baseUrl = 'http://localhost:5000/api/v1',
+    String? baseUrl,
     this.cacheExpiryMinutes = 15,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  }) : 
+    baseUrl = baseUrl ?? ApiConfig.apiUrl,
+    _client = client ?? http.Client();
 
   /// Fetch products with filtering, pagination, and caching
   Future<Map<String, dynamic>> fetchProducts({

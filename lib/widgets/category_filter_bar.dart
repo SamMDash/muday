@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../constants/config.dart';
 
 class CategoryFilterBar extends StatefulWidget {
   final TextStyle? selectedStyle;
@@ -39,7 +40,7 @@ class _CategoryFilterBarState extends State<CategoryFilterBar> {
 
     try {
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/v1/products/categories'),
+        Uri.parse('${ApiConfig.productsUrl}/categories'),
       );
 
       if (response.statusCode == 200) {

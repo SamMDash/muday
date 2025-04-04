@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:zemen/models/review.dart';
 import 'package:zemen/services/database/offline_storage_service.dart';
 import 'package:logger/logger.dart';
+import 'package:zemen/constants/config.dart';
 
 final logger = Logger();
 
@@ -36,7 +37,7 @@ class ReviewService {
     required String? baseUrl,
     required http.Client? client,
     required OfflineStorageService offlineStorageService,
-  })  : _baseUrl = baseUrl ?? 'http://localhost:5000',
+  })  : _baseUrl = baseUrl ?? ApiConfig.baseUrl,
         _client = client ?? http.Client(),
         _offlineStorageService = offlineStorageService;
   

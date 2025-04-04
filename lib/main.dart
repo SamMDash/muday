@@ -12,20 +12,58 @@ import 'screens/products/new_arrivals_screen.dart';
 import 'screens/products/flash_sales_screen.dart';
 import 'screens/products/featured_products_screen.dart';
 import 'dart:developer';
+import 'package:flutter/foundation.dart' show kIsWeb;
+// Import Firebase conditionally to allow for lazy loading
+import 'firebase_options.dart';
+
+// Forward declare Firebase imports to be loaded lazily
+import 'package:firebase_core/firebase_core.dart' deferred as firebase_core;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Try to initialize Firebase, but continue if it fails
-  try {
-    await Firebase.initializeApp();
-    log('Firebase initialized successfully');
-  } catch (e) {
-    log('Error initializing Firebase: $e');
-    log('Continuing without Firebase initialization');
+  // Initialize Firebase only when needed, with lazy loading for web
+  if (!kIsWeb) {
+    // For mobile platforms, initialize immediately
+    try {
+      await _initializeFirebase();
+      log('Firebase initialized successfully');
+    } catch (e) {
+      log('Error initializing Firebase: $e');
+      log('Continuing without Firebase initialization');
+    }
+  } else {
+    // For web, we'll initialize later when needed
+    log('Running on web - Firebase will be initialized when needed');
   }
   
   runApp(ProviderScope(child: MyApp()));
+}
+
+// Function to initialize Firebase that can be called lazily
+Future<void> _initializeFirebase() async {
+  if (kIsWeb) {
+    // Load the deferred library first
+    await firebase_core.loadLibrary();
+    await firebase_core.Firebase.initializeApp(
+      options: DefaultFirebaseOptions.web,
+    );
+  } else {
+    // For non-web platforms
+    await Firebase.initializeApp();
+  }
+}
+
+// Function to be called when Firebase services are needed
+Future<void> initializeFirebaseIfNeeded() async {
+  if (kIsWeb) {
+    try {
+      await _initializeFirebase();
+      log('Firebase lazily initialized for web');
+    } catch (e) {
+      log('Error lazily initializing Firebase: $e');
+    }
+  }
 }
 
 class MyApp extends ConsumerWidget {

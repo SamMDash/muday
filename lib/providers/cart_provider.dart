@@ -4,6 +4,7 @@ import 'dart:convert';
 import '../models/cart_item.dart';
 import '../utils/token_storage.dart'; // Import token storage utility
 import 'package:logger/logger.dart';
+import '../constants/config.dart';
 
 final logger = Logger();
 
@@ -42,7 +43,7 @@ class CartNotifier extends StateNotifier<CartState> {
       
       logger.i('fetchCart: Fetching cart data...');
       final response = await http.get(
-        Uri.parse('http://localhost:5000/api/v1/cart'),
+        Uri.parse('${ApiConfig.cartUrl}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -109,7 +110,7 @@ class CartNotifier extends StateNotifier<CartState> {
       };
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/v1/cart'),
+        Uri.parse('${ApiConfig.cartUrl}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -154,7 +155,7 @@ class CartNotifier extends StateNotifier<CartState> {
       logger.d('Using product ID for removal: $productId');
       
       final response = await http.delete(
-        Uri.parse('http://localhost:5000/api/v1/cart/$productId'),
+        Uri.parse('${ApiConfig.cartUrl}/$productId'),
         headers: {
           'Authorization': 'Bearer $token'
         },
@@ -192,7 +193,7 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       final response = await http.put(
-        Uri.parse('http://localhost:5000/api/v1/cart/$itemId'),
+        Uri.parse('${ApiConfig.cartUrl}/$itemId'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -220,7 +221,7 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/v1/cart'),
+        Uri.parse('${ApiConfig.cartUrl}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'

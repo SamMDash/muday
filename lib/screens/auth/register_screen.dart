@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../utils/token_storage.dart';
 import '../../providers/auth_provider.dart';
 import 'package:logger/logger.dart';
+import '../../constants/config.dart';
 
 final logger = Logger();
 
@@ -53,7 +54,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:5000/api/v1/auth/register'),
+        Uri.parse('${ApiConfig.authUrl}/register'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'name': _nameController.text,

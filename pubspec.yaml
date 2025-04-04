@@ -64,7 +64,7 @@ dependencies:
   firebase_analytics: any
   firebase_crashlytics: any
   path: any
-  google_fonts: any
+  # google_fonts: any  # Commented out to improve web performance
   flutter_cache_manager: any
   logger: ^2.5.0
 dev_dependencies:
@@ -91,3 +91,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf

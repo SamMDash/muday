@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import '../constants/config.dart';
 
 final orderProvider = StateNotifierProvider<OrderNotifier, OrderState>((ref) {
   return OrderNotifier();
@@ -48,7 +49,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
     state = OrderState(isLoading: true);
 
     try {
-      final response = await http.get(Uri.parse('http://localhost:3000/api/v1/orders'));
+      final response = await http.get(Uri.parse('${ApiConfig.ordersUrl}'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as List;
@@ -65,7 +66,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<void> placeOrder(double total) async {
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:3000/api/v1/orders'),
+        Uri.parse('${ApiConfig.ordersUrl}'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'total': total}),
       );

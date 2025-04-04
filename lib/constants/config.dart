@@ -9,10 +9,18 @@ class ApiConfig {
   );
   
   // API version path component
-  static const String apiVersion = '/api';
+  static const String apiVersion = '/api/v1';
   
   // Full API URL to use for requests
   static String get apiUrl => '$baseUrl$apiVersion';
+  
+  // Specific endpoint URLs
+  static String get productsUrl => '$apiUrl/products';
+  static String get authUrl => '$apiUrl/auth';
+  static String get cartUrl => '$apiUrl/cart';
+  static String get wishlistUrl => '$apiUrl/wishlist';
+  static String get ordersUrl => '$apiUrl/orders';
+  static String get paymentsUrl => '$apiUrl/payment';
   
   // Timeout duration for API requests in seconds
   static const int timeoutSeconds = 30;
