@@ -41,7 +41,6 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
       
-      logger.i('fetchCart: Fetching cart data...');
       final response = await http.get(
         Uri.parse(ApiConfig.cartUrl),
         headers: {
@@ -50,39 +49,28 @@ class CartNotifier extends StateNotifier<CartState> {
         },
       );
       
-      logger.d('fetchCart response: ${response.statusCode} - ${response.body}');
-      
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        logger.d('Cart data structure: ${data.keys}');
         
         // Check the structure of the response
         if (data['cartItems'] != null) {
           final cartItems = data['cartItems'] as List;
-          logger.i('Cart items count: ${cartItems.length}');
-          
-          if (cartItems.isNotEmpty) {
-            logger.d('First cart item: ${cartItems.first}');
-          }
           
           final items = cartItems.map((json) {
             try {
               return CartItem.fromJson(json);
             } catch (e) {
               logger.e('Error parsing cart item: $e');
-              logger.d('Problematic JSON: $json');
               return null;
             }
           }).whereType<CartItem>().toList();
           
           state = CartState(items: items);
-          logger.i('Cart loaded: ${items.length} items');
         } else {
-          logger.w('No cartItems found in response');
           state = CartState(items: []);
         }
       } else {
-        logger.e('Failed to load cart: ${response.statusCode} - ${response.body}');
+        logger.e('Failed to load cart: ${response.statusCode}');
         state = CartState(error: 'Failed to load cart: ${response.statusCode}');
       }
     } catch (e) {
@@ -100,9 +88,6 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
       
-      // Add debug logging
-      logger.i('Adding to cart: ${item.productId}, qty: ${item.quantity}');
-      
       // Modify the request to match what the backend expects
       final requestBody = {
         'productId': item.productId, 
@@ -117,8 +102,6 @@ class CartNotifier extends StateNotifier<CartState> {
         },
         body: json.encode(requestBody),
       );
-      
-      logger.d('Add to cart response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 201) {
         fetchCart();  // Refresh the cart after adding
@@ -140,8 +123,6 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
       
-      logger.i('Removing from cart: $itemId');
-      
       // Find the product ID for this item ID
       String productId = itemId;
       
@@ -152,16 +133,12 @@ class CartNotifier extends StateNotifier<CartState> {
         productId = state.items[itemIndex].productId;
       }
       
-      logger.d('Using product ID for removal: $productId');
-      
       final response = await http.delete(
         Uri.parse('${ApiConfig.cartUrl}/$productId'),
         headers: {
           'Authorization': 'Bearer $token'
         },
       );
-      
-      logger.d('Remove from cart response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 200) {
         // Optimistically update the state

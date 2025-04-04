@@ -45,7 +45,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         return;
       }
       
-      logger.i('fetchWishlist: Fetching wishlist data...');
       final response = await http.get(
         Uri.parse(ApiConfig.wishlistUrl),
         headers: {
@@ -54,39 +53,28 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         },
       );
       
-      logger.d('fetchWishlist response: ${response.statusCode} - ${response.body}');
-      
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        logger.d('Wishlist data structure: ${data.keys}');
         
         // Check the structure of the response
         if (data['wishlistItems'] != null) {
           final wishlistItems = data['wishlistItems'] as List;
-          logger.i('Wishlist items count: ${wishlistItems.length}');
-          
-          if (wishlistItems.isNotEmpty) {
-            logger.d('First wishlist item: ${wishlistItems.first}');
-          }
           
           final items = wishlistItems.map((json) {
             try {
               return CartItem.fromJson(json);
             } catch (e) {
               logger.e('Error parsing wishlist item: $e');
-              logger.d('Problematic JSON: $json');
               return null;
             }
           }).whereType<CartItem>().toList();
           
           state = WishlistState(items: items);
-          logger.i('Wishlist loaded: ${items.length} items');
         } else {
-          logger.w('No wishlistItems found in response');
           state = WishlistState(items: []);
         }
       } else {
-        logger.e('Failed to load wishlist: ${response.statusCode} - ${response.body}');
+        logger.e('Failed to load wishlist: ${response.statusCode}');
         state = WishlistState(error: 'Failed to load wishlist: ${response.statusCode}');
       }
     } catch (e) {
@@ -104,9 +92,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         return;
       }
       
-      // Add debug logging
-      logger.i('Adding to wishlist: ${item.productId}, qty: ${item.quantity}');
-      
       // Create request body similar to the cart
       final requestBody = {
         'productId': item.productId
@@ -120,8 +105,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         },
         body: json.encode(requestBody),
       );
-      
-      logger.d('Add to wishlist response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 201 || response.statusCode == 200) {
         fetchWishlist();  // Refresh the wishlist after adding
@@ -142,8 +125,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         state = WishlistState(error: 'Authentication required');
         return;
       }
-      
-      logger.i('Removing from wishlist: $itemId');
       
       // Find the product ID from the item ID
       final item = state.items.firstWhere(
@@ -177,8 +158,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           'Authorization': 'Bearer $token'
         },
       );
-      
-      logger.d('Remove from wishlist response: ${response.statusCode} - ${response.body}');
       
       if (response.statusCode == 200) {
         fetchWishlist();
