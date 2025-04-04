@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/order_provider.dart';
+import 'package:zemen/screens/order/order_detail_screen.dart';
 import 'package:zemen/widgets/auth_gate.dart';
 import 'package:intl/intl.dart';
+import 'dart:math' as math; // Import math library
+import 'package:zemen/screens/tabs/tabs_screen.dart'; // Import TabsScreen for navigation
 
 class OrderHistoryScreen extends ConsumerStatefulWidget {
   const OrderHistoryScreen({super.key});
@@ -15,6 +18,10 @@ class OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   @override
   void initState() {
     super.initState();
+    _fetchOrders();
+  }
+
+  Future<void> _fetchOrders() async {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(orderProvider.notifier).fetchOrders();
     });
@@ -34,97 +41,141 @@ class OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     
     return Scaffold(
       appBar: AppBar(
-        title: Text('Order History'),
+        title: const Text('Order History'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _fetchOrders,
+            tooltip: 'Refresh orders',
+          ),
+        ],
       ),
-      body: orderState.isLoading
-          ? Center(child: CircularProgressIndicator())
-          : orderState.error != null
-              ? Center(child: Text('Error: ${orderState.error}'))
-              : orderState.orders.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.shopping_bag_outlined,
-                            size: 80,
-                            color: Colors.grey[400],
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            'No orders yet',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Your order history will appear here',
-                            style: TextStyle(
-                              color: Colors.grey[500],
-                            ),
-                          ),
-                          SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: () {
-                              // Navigate to products or home screen
-                              Navigator.of(context).pop();
-                            },
-                            child: Text('Start Shopping'),
-                          ),
-                        ],
+      body: RefreshIndicator(
+        onRefresh: () async => _fetchOrders(),
+        child: orderState.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : orderState.error != null
+                ? Center(child: Text('Error: ${orderState.error}'))
+                : orderState.orders.isEmpty
+                    ? _buildEmptyState()
+                    : _buildOrdersList(orderState),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.shopping_bag_outlined,
+            size: 80,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No orders yet',
+            style: TextStyle(
+              fontSize: 18,
+              color: Colors.grey[600],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Your order history will appear here',
+            style: TextStyle(
+              color: Colors.grey[500],
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () {
+              // Navigate to the Home tab (index 0)
+              TabsScreen.navigateToTab(context, 0);
+            },
+            child: const Text('Start Shopping'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrdersList(OrderState orderState) {
+    return ListView.builder(
+      itemCount: orderState.orders.length,
+      padding: const EdgeInsets.only(bottom: 16),
+      itemBuilder: (context, index) {
+        final order = orderState.orders[index];
+        final formattedDate = DateFormat.yMMMd().format(order.createdAt);
+        
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          elevation: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Order #${order.id.substring(0, math.min(8, order.id.length))}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
-                    )
-                  : ListView.builder(
-                      itemCount: orderState.orders.length,
-                      itemBuilder: (context, index) {
-                        final order = orderState.orders[index];
-                        final formattedDate = DateFormat.yMMMd().format(order.date);
-                        
-                        return Card(
-                          margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Order #${order.id.substring(0, 8)}',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    _buildStatusBadge(order.status),
-                                  ],
-                                ),
-                                SizedBox(height: 8),
-                                Text('Date: $formattedDate'),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Total: \$${order.total.toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(context).colorScheme.primary,
-                                  ),
-                                ),
-                                SizedBox(height: 16),
-                                OutlinedButton(
-                                  onPressed: () {
-                                    // Navigate to order details
-                                  },
-                                  child: Text('View Order Details'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
                     ),
+                    _buildStatusBadge(order.status),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('Date: $formattedDate'),
+                const SizedBox(height: 4),
+                if (order.orderItems.isNotEmpty) ...[
+                  Text(
+                    'Items: ${order.orderItems.length}',
+                    style: const TextStyle(
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                Text(
+                  'Total: \$${order.totalPrice.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.visibility),
+                        label: const Text('View Order Details'),
+                        onPressed: () {
+                          // Navigate to order details
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => OrderDetailScreen(
+                                orderId: order.id,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -148,9 +199,9 @@ class OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     }
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withOpacity(0.1),
         border: Border.all(color: color),
         borderRadius: BorderRadius.circular(12),
       ),

@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../constants/config.dart';
+import '../models/order.dart';
+import '../utils/token_storage.dart';
+import 'package:logger/logger.dart';
+
+final logger = Logger();
 
 final orderProvider = StateNotifierProvider<OrderNotifier, OrderState>((ref) {
   return OrderNotifier();
@@ -19,29 +24,6 @@ class OrderState {
   });
 }
 
-class Order {
-  final String id;
-  final double total;
-  final String status;
-  final DateTime date;
-
-  Order({
-    required this.id,
-    required this.total,
-    required this.status,
-    required this.date,
-  });
-
-  factory Order.fromJson(Map<String, dynamic> json) {
-    return Order(
-      id: json['_id'],
-      total: json['total'].toDouble(),
-      status: json['status'],
-      date: DateTime.parse(json['createdAt']),
-    );
-  }
-}
-
 class OrderNotifier extends StateNotifier<OrderState> {
   OrderNotifier() : super(OrderState());
 
@@ -49,34 +31,125 @@ class OrderNotifier extends StateNotifier<OrderState> {
     state = OrderState(isLoading: true);
 
     try {
-      final response = await http.get(Uri.parse(ApiConfig.ordersUrl));
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        state = OrderState(error: 'Authentication required');
+        return;
+      }
+      
+      logger.i('fetchOrders: Fetching order data...');
+      final response = await http.get(
+        Uri.parse('${ApiConfig.ordersUrl}/my/orders'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+      );
+      
+      logger.d('fetchOrders response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as List;
         final orders = data.map((json) => Order.fromJson(json)).toList();
         state = OrderState(orders: orders);
+        logger.i('Orders loaded: ${orders.length} orders');
       } else {
-        state = OrderState(error: 'Failed to load orders');
+        logger.e('Failed to load orders: ${response.statusCode} - ${response.body}');
+        state = OrderState(error: 'Failed to load orders: ${response.statusCode}');
       }
     } catch (e) {
+      logger.e('Error fetching orders: $e');
       state = OrderState(error: e.toString());
     }
   }
 
-  Future<void> placeOrder(double total) async {
+  Future<Order?> getOrderById(String orderId) async {
     try {
-      final response = await http.post(
-        Uri.parse(ApiConfig.ordersUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({'total': total}),
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        throw Exception('Authentication required');
+      }
+      
+      logger.i('getOrderById: Fetching order $orderId');
+      final response = await http.get(
+        Uri.parse('${ApiConfig.ordersUrl}/$orderId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
       );
-
-      if (response.statusCode == 201) {
-        fetchOrders();
+      
+      logger.d('getOrderById response: ${response.statusCode} - ${response.body}');
+      
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return Order.fromJson(data);
       } else {
-        throw Exception('Failed to place order');
+        throw Exception('Failed to load order: ${response.statusCode}');
       }
     } catch (e) {
+      logger.e('Error fetching order details: $e');
+      return null;
+    }
+  }
+
+  Future<void> placeOrder({
+    required List<OrderItem> items,
+    required ShippingAddress shippingAddress,
+    required String paymentMethod,
+    required double taxPrice,
+    required double shippingPrice,
+    required double totalPrice,
+  }) async {
+    try {
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        state = OrderState(error: 'Authentication required');
+        return;
+      }
+      
+      final requestBody = {
+        'orderItems': items.map((item) => {
+          'product': item.productId,
+          'name': item.name,
+          'qty': item.quantity,
+          'price': item.price,
+          'image': item.imageUrl,
+        }).toList(),
+        'shippingAddress': {
+          'address': shippingAddress.address,
+          'city': shippingAddress.city,
+          'postalCode': shippingAddress.postalCode,
+          'country': shippingAddress.country,
+        },
+        'paymentMethod': paymentMethod,
+        'taxPrice': taxPrice,
+        'shippingPrice': shippingPrice,
+        'totalPrice': totalPrice,
+      };
+      
+      logger.i('placeOrder: Creating new order');
+      final response = await http.post(
+        Uri.parse(ApiConfig.ordersUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+        body: json.encode(requestBody),
+      );
+      
+      logger.d('placeOrder response: ${response.statusCode} - ${response.body}');
+      
+      if (response.statusCode == 201) {
+        fetchOrders();  // Refresh the orders after adding
+      } else {
+        throw Exception('Failed to place order: ${response.body}');
+      }
+    } catch (e) {
+      logger.e('Place order error: $e');
       state = OrderState(error: e.toString());
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
+import 'package:zemen/providers/cart_provider.dart';  // Added cart provider import
 import 'package:zemen/widgets/auth_gate.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
@@ -120,6 +121,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                                       label: Text('Add to Cart'),
                                       onPressed: () {
                                         // Add to cart functionality
+                                        ref.read(cartProvider.notifier).addToCart(item);
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(content: Text('Added to cart')),
                                         );
