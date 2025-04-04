@@ -7,7 +7,7 @@ class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
 
   @override
-  _WishlistScreenState createState() => _WishlistScreenState();
+  ConsumerState<WishlistScreen> createState() => _WishlistScreenState();
 }
 
 class _WishlistScreenState extends ConsumerState<WishlistScreen> {

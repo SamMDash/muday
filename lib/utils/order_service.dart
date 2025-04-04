@@ -15,7 +15,8 @@ class OrderService {
         throw Exception('Failed to fetch order history: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error fetching order history: $e');
+      // Replace print with logger
+      Logger().e('Error fetching order history: $e');
       throw Exception('Failed to fetch order history.');
     }
   }

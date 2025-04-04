@@ -26,13 +26,17 @@ class ProductDetailScreen extends StatelessWidget {
 
     try {
       await _productService.postReview(productId, reviewText, rating);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Review posted successfully!')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Review posted successfully!')),
+        );
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to post review: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to post review: $e')),
+        );
+      }
     }
   }
 
@@ -415,7 +419,7 @@ class ReviewForm extends StatefulWidget {
   const ReviewForm({super.key, required this.onSubmit});
 
   @override
-  _ReviewFormState createState() => _ReviewFormState();
+  State<ReviewForm> createState() => _ReviewFormState();
 }
 
 class _ReviewFormState extends State<ReviewForm> {

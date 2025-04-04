@@ -26,10 +26,10 @@ class ReviewForm extends StatefulWidget {
   });
 
   @override
-  _ReviewFormState createState() => _ReviewFormState();
+  ReviewFormState createState() => ReviewFormState();
 }
 
-class _ReviewFormState extends State<ReviewForm> {
+class ReviewFormState extends State<ReviewForm> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _commentController = TextEditingController();
@@ -116,6 +116,9 @@ class _ReviewFormState extends State<ReviewForm> {
         _rating = 0.0;
       }
       
+      // Check if widget is still mounted before updating state or using context
+      if (!mounted) return;
+      
       setState(() {
         _isSubmitting = false;
       });
@@ -135,9 +138,12 @@ class _ReviewFormState extends State<ReviewForm> {
       
       // Close the form if editing (likely in a dialog/bottom sheet)
       if (_isEditing) {
+        if (!mounted) return;
         Navigator.of(context).pop();
       }
     } catch (e) {
+      if (!mounted) return;
+      
       setState(() {
         _isSubmitting = false;
       });

@@ -44,10 +44,10 @@ class ProductCard extends StatefulWidget {
   });
 
   @override
-  _ProductCardState createState() => _ProductCardState();
+  ProductCardState createState() => ProductCardState();
 }
 
-class _ProductCardState extends State<ProductCard> with SingleTickerProviderStateMixin {
+class ProductCardState extends State<ProductCard> with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;

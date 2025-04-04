@@ -43,7 +43,7 @@ class CartNotifier extends StateNotifier<CartState> {
       
       logger.i('fetchCart: Fetching cart data...');
       final response = await http.get(
-        Uri.parse('${ApiConfig.cartUrl}'),
+        Uri.parse(ApiConfig.cartUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -110,7 +110,7 @@ class CartNotifier extends StateNotifier<CartState> {
       };
       
       final response = await http.post(
-        Uri.parse('${ApiConfig.cartUrl}'),
+        Uri.parse(ApiConfig.cartUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -221,7 +221,7 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       final response = await http.post(
-        Uri.parse('${ApiConfig.cartUrl}'),
+        Uri.parse(ApiConfig.cartUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'

@@ -112,31 +112,35 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
       // Apply client-side filtering and sorting if needed
       final filteredProducts = _applyClientSideFilters(newProducts);
       
-      setState(() {
-        if (refresh) {
-          _products = filteredProducts;
-        } else {
-          _products.addAll(filteredProducts);
-        }
+      if (mounted) {
+        setState(() {
+          if (refresh) {
+            _products = filteredProducts;
+          } else {
+            _products.addAll(filteredProducts);
+          }
+          
+          _currentPage++;
+          _hasMore = filteredProducts.length >= _pageSize;
+          _isLoading = false;
+        });
         
-        _currentPage++;
-        _hasMore = filteredProducts.length >= _pageSize;
-        _isLoading = false;
-      });
-      
-      // Log search event
-      if (_searchController.text.isNotEmpty) {
-        _analyticsService.logSearch(_searchController.text);
+        // Log search event
+        if (_searchController.text.isNotEmpty) {
+          _analyticsService.logSearch(_searchController.text);
+        }
       }
       
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load products. Please try again.'))
-      );
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to load products. Please try again.'))
+        );
+      }
     }
   }
   

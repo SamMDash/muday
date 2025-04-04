@@ -29,7 +29,7 @@ class ReviewsScreen extends StatefulWidget {
   });
 
   @override
-  _ReviewsScreenState createState() => _ReviewsScreenState();
+  State<ReviewsScreen> createState() => _ReviewsScreenState();
 }
 
 class _ReviewsScreenState extends State<ReviewsScreen> {

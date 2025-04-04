@@ -47,7 +47,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       
       logger.i('fetchWishlist: Fetching wishlist data...');
       final response = await http.get(
-        Uri.parse('${ApiConfig.wishlistUrl}'),
+        Uri.parse(ApiConfig.wishlistUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -113,7 +113,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       };
       
       final response = await http.post(
-        Uri.parse('${ApiConfig.wishlistUrl}'),
+        Uri.parse(ApiConfig.wishlistUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
@@ -210,7 +210,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       };
       
       final response = await http.post(
-        Uri.parse('${ApiConfig.cartUrl}'),
+        Uri.parse(ApiConfig.cartUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'

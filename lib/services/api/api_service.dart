@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/constants/config.dart';
 
 class ApiService {
-  static final String _baseUrl = ApiConfig.productsUrl + '/';
+  static final String _baseUrl = '${ApiConfig.productsUrl}/';
   static const String _cacheKeyPrefix = 'product_cache_';
   
   // Cache expiration time - 1 hour

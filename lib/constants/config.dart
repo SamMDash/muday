@@ -5,7 +5,7 @@ class ApiConfig {
   // Base URL for API requests that can be overridden at build time
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:5000',
+    defaultValue: 'https://zemen.up.railway.app',
   );
   
   // API version path component

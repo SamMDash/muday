@@ -6,10 +6,10 @@ class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
   @override
-  _CartScreenState createState() => _CartScreenState();
+  CartScreenState createState() => CartScreenState();
 }
 
-class _CartScreenState extends ConsumerState<CartScreen> {
+class CartScreenState extends ConsumerState<CartScreen> {
   @override
   void initState() {
     super.initState();

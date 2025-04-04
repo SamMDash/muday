@@ -35,7 +35,7 @@ class ReviewCard extends StatefulWidget {
   });
 
   @override
-  _ReviewCardState createState() => _ReviewCardState();
+  State<ReviewCard> createState() => _ReviewCardState();
 }
 
 class _ReviewCardState extends State<ReviewCard> {
@@ -106,6 +106,8 @@ class _ReviewCardState extends State<ReviewCard> {
         widget.authToken!,
       );
       
+      if (!mounted) return;
+      
       setState(() {
         _review = _review.copyWith(
           isHelpful: !_review.isHelpful,
@@ -116,6 +118,8 @@ class _ReviewCardState extends State<ReviewCard> {
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
+      
       setState(() {
         _isLoading = false;
       });
@@ -167,11 +171,15 @@ class _ReviewCardState extends State<ReviewCard> {
       final reviewService = await _reviewServiceFuture;
       await reviewService.deleteReview(_review.id, widget.authToken!);
       
+      if (!mounted) return;
+      
       // Notify parent that review was deleted
       if (widget.onReviewDeleted != null) {
         widget.onReviewDeleted!();
       }
     } catch (e) {
+      if (!mounted) return;
+      
       setState(() {
         _isLoading = false;
       });

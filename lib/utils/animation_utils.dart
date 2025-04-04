@@ -124,10 +124,10 @@ class AnimateOnLoad extends StatefulWidget {
   });
   
   @override
-  _AnimateOnLoadState createState() => _AnimateOnLoadState();
+  AnimateOnLoadState createState() => AnimateOnLoadState();
 }
 
-class _AnimateOnLoadState extends State<AnimateOnLoad> with SingleTickerProviderStateMixin {
+class AnimateOnLoadState extends State<AnimateOnLoad> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
   

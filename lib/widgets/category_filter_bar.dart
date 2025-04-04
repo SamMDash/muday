@@ -16,10 +16,10 @@ class CategoryFilterBar extends StatefulWidget {
   });
 
   @override
-  _CategoryFilterBarState createState() => _CategoryFilterBarState();
+  CategoryFilterBarState createState() => CategoryFilterBarState();
 }
 
-class _CategoryFilterBarState extends State<CategoryFilterBar> {
+class CategoryFilterBarState extends State<CategoryFilterBar> {
   List<String> categories = [];
   String? _selectedCategory;
   bool _isLoading = false;

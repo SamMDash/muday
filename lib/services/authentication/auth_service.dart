@@ -7,10 +7,10 @@ import 'package:zemen/constants/config.dart';
 
 class AuthService with ChangeNotifier {
   // Keys for storing authentication data
-  static const String TOKEN_KEY = 'auth_token';
-  static const String REFRESH_TOKEN_KEY = 'refresh_token';
-  static const String USER_DATA_KEY = 'user_data';
-  static const String TOKEN_EXPIRY_KEY = 'token_expiry';
+  static const String tokenKey = 'auth_token';
+  static const String refreshTokenKey = 'refresh_token';
+  static const String userDataKey = 'user_data';
+  static const String tokenExpiryKey = 'token_expiry';
 
   // Base API URL
   final String baseUrl;
@@ -58,10 +58,10 @@ class AuthService with ChangeNotifier {
   Future<void> initAuthFromStorage() async {
     final prefs = await SharedPreferences.getInstance();
     
-    final storedToken = prefs.getString(TOKEN_KEY);
-    final storedRefreshToken = prefs.getString(REFRESH_TOKEN_KEY);
-    final storedExpiryTimestamp = prefs.getInt(TOKEN_EXPIRY_KEY);
-    final storedUserDataString = prefs.getString(USER_DATA_KEY);
+    final storedToken = prefs.getString(tokenKey);
+    final storedRefreshToken = prefs.getString(refreshTokenKey);
+    final storedExpiryTimestamp = prefs.getInt(tokenExpiryKey);
+    final storedUserDataString = prefs.getString(userDataKey);
 
     if (storedToken == null || 
         storedRefreshToken == null || 
@@ -181,10 +181,10 @@ class AuthService with ChangeNotifier {
     }
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(TOKEN_KEY);
-    await prefs.remove(REFRESH_TOKEN_KEY);
-    await prefs.remove(TOKEN_EXPIRY_KEY);
-    await prefs.remove(USER_DATA_KEY);
+    await prefs.remove(tokenKey);
+    await prefs.remove(refreshTokenKey);
+    await prefs.remove(tokenExpiryKey);
+    await prefs.remove(userDataKey);
     
     notifyListeners();
   }
@@ -208,12 +208,12 @@ class AuthService with ChangeNotifier {
     _autoRefresh();
     
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(TOKEN_KEY, token);
-    await prefs.setString(REFRESH_TOKEN_KEY, refreshToken);
-    await prefs.setInt(TOKEN_EXPIRY_KEY, _expiryDate!.millisecondsSinceEpoch);
+    await prefs.setString(tokenKey, token);
+    await prefs.setString(refreshTokenKey, refreshToken);
+    await prefs.setInt(tokenExpiryKey, _expiryDate!.millisecondsSinceEpoch);
     
     if (userData != null) {
-      await prefs.setString(USER_DATA_KEY, json.encode(userData));
+      await prefs.setString(userDataKey, json.encode(userData));
     }
     
     notifyListeners();

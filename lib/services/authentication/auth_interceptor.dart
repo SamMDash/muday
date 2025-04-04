@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:zemen/utils/token_storage.dart';
+import 'package:zemen/utils/logger.dart';
 
 /// Dio interceptor to handle token refreshing
 class AuthInterceptor extends Interceptor {
@@ -56,12 +57,12 @@ class AuthInterceptor extends Interceptor {
         } catch (refreshError) {
           // Refresh token expired or failed, redirect to login
           // You might want to dispatch an event or use a navigation service here
-          print('Refresh token expired or invalid, redirecting to login');
+          AppLogger.warning('Refresh token expired or invalid, redirecting to login');
           // Example: Navigator.pushReplacementNamed(context, '/login');
         }
       } else {
         // No refresh token available, redirect to login
-        print('No refresh token available, redirecting to login');
+        AppLogger.warning('No refresh token available, redirecting to login');
         // Example: Navigator.pushReplacementNamed(context, '/login');
       }
     }
@@ -89,7 +90,7 @@ class AuthInterceptor extends Interceptor {
         throw Exception('Failed to refresh token: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error refreshing token: $e');
+      AppLogger.error('Error refreshing token', e);
       rethrow;
     }
   }

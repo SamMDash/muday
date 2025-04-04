@@ -9,8 +9,8 @@ import 'package:zemen/services/products/product_service.dart';
 
 /// Service for managing offline data storage and synchronization
 class OfflineStorageService {
-  static const String DB_NAME = 'zemen_offline.db';
-  static const int DB_VERSION = 1;
+  static const String dbName = 'zemen_offline.db';
+  static const int dbVersion = 1;
   
   /// Singleton instance
   static OfflineStorageService? _instance;
@@ -47,11 +47,11 @@ class OfflineStorageService {
     
     try {
       final documentsDirectory = await getApplicationDocumentsDirectory();
-      final dbPath = path.join(documentsDirectory.path, DB_NAME);
+      final dbPath = path.join(documentsDirectory.path, dbName);
       
       _database = await openDatabase(
         dbPath,
-        version: DB_VERSION,
+        version: dbVersion,
         onCreate: (db, version) async {
           // Create products table
           await db.execute('''

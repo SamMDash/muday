@@ -175,14 +175,12 @@ class LazyLoadImageGrid extends StatelessWidget {
 class VisibilityDetector extends StatefulWidget {
   final Widget child;
   final Function(VisibilityInfo) onVisibilityChanged;
-  @override
-  final Key key;
 
   const VisibilityDetector({
-    required this.key,
+    required super.key,
     required this.child,
     required this.onVisibilityChanged,
-  }) : super(key: key);
+  });
 
   @override
   State<VisibilityDetector> createState() => _VisibilityDetectorState();
