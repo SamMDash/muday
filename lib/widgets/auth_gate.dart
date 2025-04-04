@@ -13,10 +13,10 @@ class AuthGate extends ConsumerWidget {
   final String? message;
 
   const AuthGate({
-    Key? key,
+    super.key,
     required this.child,
     this.message,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

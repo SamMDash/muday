@@ -7,10 +7,10 @@ class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
 
   @override
-  _WishlistScreenState createState() => _WishlistScreenState();
+  ConsumerState<WishlistScreen> createState() => WishlistScreenState();
 }
 
-class _WishlistScreenState extends ConsumerState<WishlistScreen> {
+class WishlistScreenState extends ConsumerState<WishlistScreen> {
   @override
   void initState() {
     super.initState();
@@ -83,11 +83,10 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                           margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           child: ListTile(
                             contentPadding: EdgeInsets.all(16),
-                            leading: item.imageUrl != null
-                                ? ClipRRect(
+                            leading: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      item.imageUrl!,
+                                      item.imageUrl,
                                       width: 60,
                                       height: 60,
                                       fit: BoxFit.cover,
@@ -99,12 +98,6 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                                             child: Icon(Icons.image_not_supported, color: Colors.grey[400]),
                                           ),
                                     ),
-                                  )
-                                : Container(
-                                    width: 60,
-                                    height: 60,
-                                    color: Colors.grey[200],
-                                    child: Icon(Icons.image_not_supported, color: Colors.grey[400]),
                                   ),
                             title: Text(
                               item.name,
