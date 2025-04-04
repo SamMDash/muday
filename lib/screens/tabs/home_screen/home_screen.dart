@@ -12,6 +12,7 @@ import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/widgets/section_bar.dart';
 import 'package:zemen/providers/cart_provider.dart';
+import 'package:zemen/screens/tabs/tabs_screen.dart'; // Added import for TabsScreen
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -211,46 +212,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       // Increase height to accommodate the content and prevent overflow
       height: 350,
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero, // Removed rounded corners
       ),
       child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 2), // Reduced horizontal padding
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: productState.products.length,
         itemBuilder: (context, index) {
           final product = productState.products[index];
-          return Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Hero(
-                tag: 'product-${product.id}',
-                child: ProductCard(
-                  id: product.id,
-                  name: product.name,
-                  description: product.description,
-                  price: product.price,
-                  imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-                  category: product.category,
-                  color: product.color,
-                  images: product.images,
-                  brand: product.brand,
-                  countInStock: product.countInStock,
-                  rating: product.rating,
-                  numReviews: product.numReviews,
-                  material: product.material,
-                  onPress: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProductDetailScreen(productId: product.id),
-                      ),
-                    );
-                  },
-                ),
+          return Material(
+            type: MaterialType.transparency,
+            child: Hero(
+              tag: 'product-${product.id}',
+              child: ProductCard(
+                id: product.id,
+                name: product.name,
+                description: product.description,
+                price: product.price,
+                imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+                category: product.category,
+                color: product.color,
+                images: product.images,
+                brand: product.brand,
+                countInStock: product.countInStock,
+                rating: product.rating,
+                numReviews: product.numReviews,
+                material: product.material,
+                onPress: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProductDetailScreen(productId: product.id),
+                    ),
+                  );
+                },
               ),
             ),
           );
@@ -362,13 +360,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               const Icon(Icons.shopping_cart, color: Colors.white),
               const SizedBox(width: 8),
-              Text(
-                'Cart',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
               if (cartState.itemCount > 0) ...[
                 const SizedBox(width: 8),
                 Container(
@@ -389,7 +380,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ],
           ),
-          onPressed: () => context.push('/cart'),
+          onPressed: () {
+            // Use the static method to navigate to the cart tab (index 2)
+            TabsScreen.navigateToTab(context, 2);
+          },
         ),
       ),
       body: RefreshIndicator(

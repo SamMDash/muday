@@ -12,6 +12,14 @@ import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to reso
 class TabsScreen extends ConsumerStatefulWidget {
   const TabsScreen({super.key});
 
+  // Static method to navigate to a specific tab
+  static void navigateToTab(BuildContext context, int tabIndex) {
+    final tabsState = context.findAncestorStateOfType<_TabsScreenState>();
+    if (tabsState != null) {
+      tabsState._onItemTapped(tabIndex);
+    }
+  }
+
   @override
   ConsumerState<TabsScreen> createState() => _TabsScreenState();
 }

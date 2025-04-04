@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/widgets/product_card.dart';
 import 'package:zemen/providers/product_provider.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:zemen/screens/shared/product_detail_screen.dart';
 
 class ProductListScreen extends ConsumerWidget {
   final String title;
@@ -74,6 +75,14 @@ class ProductListScreen extends ConsumerWidget {
                           material: product.material,
                           onPress: () {
                             // Navigate to product details
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ProductDetailScreen(
+                                  productId: product.id,
+                                ),
+                              ),
+                            );
                           },
                         );
                       },

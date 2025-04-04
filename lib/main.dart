@@ -66,59 +66,81 @@ Future<void> initializeFirebaseIfNeeded() async {
   }
 }
 
+// Create a router provider to make the router accessible throughout the app
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        name: 'home',
+        builder: (context, state) => TabsScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        name: 'register',
+        builder: (context, state) => RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/products/:type',
+        name: 'products',
+        builder: (context, state) {
+          final type = state.pathParameters['type'];
+          switch (type) {
+            case 'featured':
+              return FeaturedProductsScreen();
+            case 'recommended':
+              return RecommendedProductsScreen();
+            case 'trending':
+              return TrendingProductsScreen();
+            case 'new-arrivals':
+              return NewArrivalsScreen();
+            case 'flash-sales':
+              return FlashSalesScreen();
+            default:
+              return Scaffold(
+                body: Center(child: Text('Unknown product type: $type')),
+              );
+          }
+        },
+      ),
+    ],
+  );
+});
+
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDarkMode = ref.watch(themeProvider);
-
-    final router = GoRouter(
-      initialLocation: '/',
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => TabsScreen(),
-        ),
-        GoRoute(
-          path: '/login',
-          builder: (context, state) => LoginScreen(),
-        ),
-        GoRoute(
-          path: '/register',
-          builder: (context, state) => RegisterScreen(),
-        ),
-        GoRoute(
-          path: '/products/:type',
-          builder: (context, state) {
-            final type = state.pathParameters['type'];
-            switch (type) {
-              case 'featured':
-                return FeaturedProductsScreen();
-              case 'recommended':
-                return RecommendedProductsScreen();
-              case 'trending':
-                return TrendingProductsScreen();
-              case 'new-arrivals':
-                return NewArrivalsScreen();
-              case 'flash-sales':
-                return FlashSalesScreen();
-              default:
-                return Scaffold(
-                  body: Center(child: Text('Unknown product type: $type')),
-                );
-            }
-          },
-        ),
-      ],
-    );
+    final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
       title: 'Zemen',
       theme: ThemeData(
         brightness: isDarkMode ? Brightness.dark : Brightness.light,
         primarySwatch: Colors.blue,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue,
+          brightness: isDarkMode ? Brightness.dark : Brightness.light,
+        ),
+        useMaterial3: true,
       ),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      ),
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       routerConfig: router,
     );
   }
