@@ -211,7 +211,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Container(
       // Increase height to accommodate the content and prevent overflow
-      height: 350,
+      height: 300,
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.zero, // Removed rounded corners
