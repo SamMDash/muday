@@ -155,10 +155,9 @@ class SocialAuthService {
           await TokenStorage.saveRefreshToken(responseData['refreshToken']);
         }
         
-        // Call the auth service to handle the response
+        // Use _authService to update user state
         if (responseData['user'] != null) {
-          // This will trigger the auth state update through the service
-          // We don't need to manually update user state anymore
+          await _authService.updateUserState(responseData['user']);
         }
       } else {
         final errorData = json.decode(response.body);

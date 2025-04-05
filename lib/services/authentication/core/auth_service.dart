@@ -493,6 +493,33 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
   
+  // Method to update user state from external auth providers
+  Future<void> updateUserState(Map<String, dynamic> userData) async {
+    try {
+      if (userData.isEmpty) {
+        throw Exception('User data is empty');
+      }
+
+      final user = User.fromJson(userData);
+      
+      state = state.copyWith(
+        isAuthenticated: true,
+        user: user,
+        isLoading: false,
+        errorMessage: null,
+      );
+      
+      _logger.i('User state updated: ${user.email}');
+    } catch (e) {
+      _logger.e('Error updating user state: $e');
+      state = state.copyWith(
+        errorMessage: 'Failed to update user data',
+        isLoading: false,
+      );
+      throw Exception('Failed to update user state: $e');
+    }
+  }
+
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
