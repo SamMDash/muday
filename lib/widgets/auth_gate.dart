@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/auth_provider.dart';
+import '../services/authentication/core/auth_service.dart';
 import '../screens/auth/login_signup_screen.dart';
 
 /// A widget that checks if the user is authenticated and shows the auth screen if not.
@@ -20,7 +20,8 @@ class AuthGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
+    // Use the new unified auth service instead of the old auth provider
+    final authState = ref.watch(authServiceProvider);
     
     // If authenticated, show the child content
     if (authState.isAuthenticated) {

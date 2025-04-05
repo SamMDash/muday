@@ -4,10 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../providers/auth_provider.dart';
 import 'package:logger/logger.dart';
 import 'package:flutter_signin_button/flutter_signin_button.dart';
-import '../../services/authentication/auth_service.dart';
+import '../../services/authentication/core/auth_service.dart';
 import '../../utils/token_storage.dart';
 import '../../constants/config.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -16,24 +15,19 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 
 final logger = Logger();
 
-// Provider for AuthService
-final authServiceProvider = Provider<AuthService>((ref) {
-  return AuthService();
-});
-
 // Provider for social authentication services
 final socialAuthServiceProvider = Provider<SocialAuthService>((ref) {
-  final authNotifier = ref.read(authProvider.notifier);
-  return SocialAuthService(authNotifier);
+  final authService = ref.read(authServiceProvider.notifier);
+  return SocialAuthService(authService);
 });
 
 // Class to handle social authentication
 class SocialAuthService {
-  final AuthNotifier _authNotifier;
+  final AuthService _authService;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
   final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
   
-  SocialAuthService(this._authNotifier);
+  SocialAuthService(this._authService);
 
   Future<void> signInWithGoogle() async {
     try {
@@ -139,7 +133,7 @@ class SocialAuthService {
   }) async {
     try {
       final response = await http.post(
-        Uri.parse('${ApiConfig.authUrl}/auth/social-login'),
+        Uri.parse('${ApiConfig.authUrl}/social-login'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'idToken': idToken,
@@ -152,22 +146,19 @@ class SocialAuthService {
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
         
-        // Set user in auth provider
-        _authNotifier.setUser(
-          responseData['user']['_id'] ?? responseData['user']['id'],
-          responseData['user']['name'],
-          responseData['user']['email'],
-          responseData['user']['role'] ?? 'user'
-        );
-        
-        // Save tokens
+        // Save tokens using the TokenService
         if (responseData['accessToken'] != null) {
-          await TokenStorage.saveToken(responseData['accessToken']);
           await TokenStorage.saveAccessToken(responseData['accessToken']);
         }
         
         if (responseData['refreshToken'] != null) {
           await TokenStorage.saveRefreshToken(responseData['refreshToken']);
+        }
+        
+        // Call the auth service to handle the response
+        if (responseData['user'] != null) {
+          // This will trigger the auth state update through the service
+          // We don't need to manually update user state anymore
         }
       } else {
         final errorData = json.decode(response.body);
@@ -223,36 +214,31 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      // Use AuthService instead of direct HTTP calls
-      final authService = ref.read(authServiceProvider);
-      await authService.register(
-        _nameController.text,
-        _emailController.text,
-        _passwordController.text,
+      // Use the new consolidated auth service
+      final authService = ref.read(authServiceProvider.notifier);
+      final success = await authService.register(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
       );
       
-      // User has been registered and tokens saved by AuthService
-      // Set user in auth provider
-      if (!mounted) return;
-      
-      final userData = authService.userData;
-      if (userData != null) {
-        ref.read(authProvider.notifier).setUser(
-          userData['_id'] ?? userData['id'], 
-          userData['name'], 
-          userData['email'], 
-          userData['role'] ?? 'user'
-        );
+      if (success) {
         if (mounted) {
           GoRouter.of(context).goNamed('home');
         }
       } else {
-        // If registration is successful but doesn't return user data, redirect to login
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registration successful! Please login')),
-          );
-          GoRouter.of(context).goNamed('login');
+          // Check for error in the auth state
+          final error = ref.read(authServiceProvider).errorMessage;
+          if (error != null) {
+            setState(() {
+              _errorMessage = error;
+            });
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Registration failed. Please try again.')),
+            );
+          }
         }
       }
     } catch (e) {
@@ -338,9 +324,19 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Use the new auth service provider
+    final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
+    
+    // Redirect to home if already authenticated
+    if (authState.isAuthenticated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        GoRouter.of(context).goNamed('home');
+      });
+    }
 
     return Scaffold(
+      // ...existing code...
       appBar: AppBar(
         title: const Text('Create Account'),
         elevation: 0,
@@ -511,7 +507,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   return null;
                 },
               ),
-              if (_errorMessage != null)
+              if (_errorMessage != null || authState.errorMessage != null)
                 Container(
                   margin: const EdgeInsets.symmetric(vertical: 12.0),
                   padding: const EdgeInsets.all(10.0),
@@ -526,7 +522,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          _errorMessage!,
+                          _errorMessage ?? authState.errorMessage ?? 'An error occurred',
                           style: TextStyle(color: Colors.red[700]),
                         ),
                       ),
@@ -537,7 +533,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
               // Register Button
               SizedBox(
                 height: 55,
-                child: _isLoading
+                child: _isLoading || authState.isLoading
                     ? Center(child: CircularProgressIndicator())
                     : ElevatedButton(
                         onPressed: _register,

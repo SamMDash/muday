@@ -5,19 +5,13 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_signin_button/button_list.dart';
 import 'package:flutter_signin_button/button_view.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/authentication/auth_service.dart';
+import '../../services/authentication/core/auth_service.dart';
 import 'package:logger/logger.dart';
 
 // Import SocialAuthService from register_screen or create it here if needed
 import 'register_screen.dart';
 
 final logger = Logger();
-
-// Provider for AuthService
-final authServiceProvider = Provider<AuthService>((ref) {
-  return AuthService();
-});
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -47,12 +41,21 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     try {
-      await ref.read(authProvider.notifier).login(
-        _emailController.text,
-        _passwordController.text
+      // Use the new consolidated auth service
+      final success = await ref.read(authServiceProvider.notifier).login(
+        email: _emailController.text,
+        password: _passwordController.text
       );
       
-      // Error handling is managed by authProvider state
+      if (!success && mounted) {
+        // If login failed but no exception was thrown, the error is in the state
+        final error = ref.read(authServiceProvider).errorMessage;
+        if (error != null) {
+          setState(() {
+            _errorMessage = error;
+          });
+        }
+      }
     } catch (e) {
       if (!mounted) return;
       
@@ -130,7 +133,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
+    // Use the new auth service provider instead of the old one
+    final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
     
     // Redirect to home if already authenticated
@@ -259,7 +263,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
               // Show custom error message if available, otherwise show authState error
-              if (_errorMessage != null || authState.error != null)
+              if (_errorMessage != null || authState.errorMessage != null)
                 Container(
                   margin: const EdgeInsets.symmetric(vertical: 12.0),
                   padding: const EdgeInsets.all(10.0),
@@ -274,7 +278,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          _errorMessage ?? authState.error ?? 'An error occurred',
+                          _errorMessage ?? authState.errorMessage ?? 'An error occurred',
                           style: TextStyle(color: Colors.red[700]),
                         ),
                       ),

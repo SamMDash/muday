@@ -1,16 +1,19 @@
-import 'dart:convert';
-import 'dart:developer';
-import 'package:http/http.dart' as http;
+import 'package:logger/logger.dart';
 import 'package:zemen/models/product.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/constants/config.dart';
+import 'package:zemen/services/http/default_http_client.dart';
+import 'package:zemen/services/cache/cache_service.dart';
 
 class ApiService {
-  static final String _baseUrl = '${ApiConfig.productsUrl}/';
+  static final String _productsUrl = ApiConfig.productsUrl;
   static const String _cacheKeyPrefix = 'product_cache_';
+  static final Logger _logger = Logger();
   
-  // Cache expiration time - 1 hour
-  static const int _cacheExpirationMinutes = 60;
+  // Cache expiration time - 1 hour (using CacheService default)
+  static const Duration _cacheExpiration = CacheService.defaultExpiration;
+  
+  // HTTP client instance
+  static final _httpClient = DefaultHttpClient.instance;
   
   // Method to get products with pagination and caching
   static Future<List<Product>> getProducts({
@@ -25,9 +28,15 @@ class ApiService {
     
     // Try to get data from cache if useCache is true
     if (useCache) {
-      final cachedProducts = await _getCachedProducts(cacheKey);
+      final cachedProducts = await CacheService.get<List<Product>>(
+        cacheKey,
+        fromJson: (json) => (json['products'] as List)
+            .map((item) => Product.fromJson(item))
+            .toList(),
+      );
+      
       if (cachedProducts != null) {
-        log('Retrieved products from cache for key: $cacheKey');
+        _logger.d('Retrieved products from cache for key: $cacheKey');
         return cachedProducts;
       }
     }
@@ -41,46 +50,46 @@ class ApiService {
       if (sortBy.isNotEmpty) 'sortBy': sortBy,
     };
     
-    final uri = Uri.parse(_baseUrl).replace(queryParameters: queryParams);
-    log('API URL: $uri');
+    _logger.d('Fetching products with params: $queryParams from URL: $_productsUrl');
     
-    final response = await http.get(uri);
-    log('Status code: ${response.statusCode}');
-
-    if (response.statusCode == 200) {
-      final jsonResponse = json.decode(response.body);
-      log('Raw API Response: ${response.body}');
+    try {
+      // Using our unified HTTP client with the FULL products URL
+      final response = await _httpClient.get(_productsUrl, queryParameters: queryParams);
       
       // Handle both formats of API response (with or without a 'products' wrapper)
       List<dynamic> productsList;
-      if (jsonResponse is List) {
-        log('Response is a direct List of ${jsonResponse.length} products');
-        productsList = jsonResponse;
-      } else if (jsonResponse is Map && jsonResponse.containsKey('products')) {
-        log('Response is a Map with a products key');
-        productsList = jsonResponse['products'] as List;
+      if (response.data is List) {
+        _logger.d('Response is a direct List of ${response.data.length} products');
+        productsList = response.data;
+      } else if (response.data is Map && response.data.containsKey('products')) {
+        _logger.d('Response is a Map with a products key');
+        productsList = response.data['products'] as List;
       } else {
-        log('ERROR: Unexpected response format: ${jsonResponse.runtimeType}');
+        _logger.e('Unexpected response format: ${response.data.runtimeType}');
         throw Exception('Unexpected API response format');
       }
       
       try {
         final products = productsList.map((product) => Product.fromJson(product)).toList();
-        log('Successfully parsed ${products.length} products');
+        _logger.d('Successfully parsed ${products.length} products');
         
-        // Save to cache
+        // Save to cache using the unified CacheService
         if (useCache) {
-          await _cacheProducts(cacheKey, productsList);
+          await CacheService.set(
+            cacheKey,
+            {'products': productsList},
+            expiration: _cacheExpiration,
+          );
         }
         
         return products;
       } catch (e) {
-        log('Error parsing products: $e');
+        _logger.e('Error parsing products: $e');
         throw Exception('Failed to parse products: $e');
       }
-    } else {
-      log('Failed to load products: ${response.statusCode} - ${response.body}');
-      throw Exception('Failed to load products: ${response.statusCode}');
+    } catch (e) {
+      _logger.e('Failed to load products: $e');
+      throw Exception('Failed to load products: $e');
     }
   }
   
@@ -88,155 +97,56 @@ class ApiService {
   static Future<Product> getProductById(String id, {bool useCache = true}) async {
     final cacheKey = '${_cacheKeyPrefix}product_$id';
     
-    // Try to get data from cache
+    // Try to get data from cache using the unified CacheService
     if (useCache) {
-      final cachedProduct = await _getCachedProduct(cacheKey);
+      final cachedProduct = await CacheService.get<Product>(
+        cacheKey,
+        fromJson: Product.fromJson,
+      );
+      
       if (cachedProduct != null) {
-        log('Retrieved product from cache for ID: $id');
+        _logger.d('Retrieved product from cache for ID: $id');
         return cachedProduct;
       }
     }
     
-    final response = await http.get(Uri.parse('$_baseUrl$id'));
-    log('API URL: $_baseUrl$id');
-    log('Status code: ${response.statusCode}');
+    final productUrl = '$_productsUrl/$id';
+    _logger.d('Fetching product with ID: $id from URL: $productUrl');
     
-    if (response.statusCode == 200) {
-      final jsonResponse = json.decode(response.body);
-      log('Raw API Response: ${response.body}');
+    try {
+      // Using our unified HTTP client with the FULL product URL
+      final response = await _httpClient.get(productUrl);
       
       try {
-        final product = Product.fromJson(jsonResponse);
+        final product = Product.fromJson(response.data);
         
-        // Save to cache
+        // Save to cache using the unified CacheService
         if (useCache) {
-          await _cacheProduct(cacheKey, jsonResponse);
+          await CacheService.set(
+            cacheKey,
+            response.data,
+            expiration: _cacheExpiration,
+          );
         }
         
         return product;
       } catch (e) {
-        log('Error parsing product: $e');
+        _logger.e('Error parsing product: $e');
         throw Exception('Failed to parse product: $e');
       }
-    } else {
-      log('Failed to load product: ${response.statusCode} - ${response.body}');
-      throw Exception('Failed to load product: ${response.statusCode}');
-    }
-  }
-  
-  // Cache products list
-  static Future<void> _cacheProducts(String key, List<dynamic> products) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final now = DateTime.now();
-      
-      // Store the data along with timestamp
-      final cacheData = {
-        'timestamp': now.millisecondsSinceEpoch,
-        'products': products,
-      };
-      
-      await prefs.setString(key, json.encode(cacheData));
-      log('Products cached with key: $key');
     } catch (e) {
-      log('Error caching products: $e');
+      _logger.e('Failed to load product: $e');
+      throw Exception('Failed to load product: $e');
     }
   }
   
-  // Cache a single product
-  static Future<void> _cacheProduct(String key, Map<String, dynamic> product) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final now = DateTime.now();
-      
-      // Store the data along with timestamp
-      final cacheData = {
-        'timestamp': now.millisecondsSinceEpoch,
-        'product': product,
-      };
-      
-      await prefs.setString(key, json.encode(cacheData));
-      log('Product cached with key: $key');
-    } catch (e) {
-      log('Error caching product: $e');
-    }
-  }
-  
-  // Get cached products
-  static Future<List<Product>?> _getCachedProducts(String key) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final cachedData = prefs.getString(key);
-      
-      if (cachedData != null) {
-        final decodedData = json.decode(cachedData);
-        final timestamp = decodedData['timestamp'] as int;
-        final cachedTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
-        
-        // Check if cache is expired
-        final now = DateTime.now();
-        if (now.difference(cachedTime).inMinutes < _cacheExpirationMinutes) {
-          log('Cache hit for key: $key');
-          
-          final productsList = decodedData['products'] as List;
-          return productsList.map((product) => Product.fromJson(product)).toList();
-        } else {
-          log('Cache expired for key: $key');
-          return null;
-        }
-      }
-    } catch (e) {
-      log('Error retrieving cached products: $e');
-    }
-    
-    return null;
-  }
-  
-  // Get cached single product
-  static Future<Product?> _getCachedProduct(String key) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final cachedData = prefs.getString(key);
-      
-      if (cachedData != null) {
-        final decodedData = json.decode(cachedData);
-        final timestamp = decodedData['timestamp'] as int;
-        final cachedTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
-        
-        // Check if cache is expired
-        final now = DateTime.now();
-        if (now.difference(cachedTime).inMinutes < _cacheExpirationMinutes) {
-          log('Cache hit for key: $key');
-          
-          final productData = decodedData['product'] as Map<String, dynamic>;
-          return Product.fromJson(productData);
-        } else {
-          log('Cache expired for key: $key');
-          return null;
-        }
-      }
-    } catch (e) {
-      log('Error retrieving cached product: $e');
-    }
-    
-    return null;
-  }
-  
-  // Clear cache
+  // Clear product cache
   static Future<void> clearCache() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final keys = prefs.getKeys();
-      
-      for (final key in keys) {
-        if (key.startsWith(_cacheKeyPrefix)) {
-          await prefs.remove(key);
-        }
-      }
-      
-      log('Product cache cleared');
+      await CacheService.clearWithPrefix(_cacheKeyPrefix);
+      _logger.d('Product cache cleared');
     } catch (e) {
-      log('Error clearing cache: $e');
+      _logger.e('Error clearing product cache: $e');
     }
   }
 }
