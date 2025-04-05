@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/widgets/auth_gate.dart';
+import 'package:zemen/screens/shared/product_detail_screen.dart'; // Import product detail screen
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -62,41 +63,124 @@ class CartScreenState extends ConsumerState<CartScreen> {
                             itemCount: cartState.items.length,
                             itemBuilder: (context, index) {
                               final item = cartState.items[index];
-                              return ListTile(
-                                title: Text(item.name),
-                                subtitle: Row(
-                                  children: [
-                                    IconButton(
-                                      icon: Icon(Icons.remove_circle_outline),
-                                      onPressed: () {
-                                        if (item.quantity > 1) {
-                                          ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity - 1);
-                                        }
-                                      },
+                              return Card(
+                                margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                                child: InkWell(
+                                  // Make the card clickable to navigate to product detail
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ProductDetailScreen(
+                                          productId: item.productId,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Row(
+                                      children: [
+                                        // Product image
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Image.network(
+                                            item.imageUrl,
+                                            width: 80,
+                                            height: 80,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) =>
+                                                Container(
+                                                  width: 80,
+                                                  height: 80,
+                                                  color: Colors.grey[200],
+                                                  child: Icon(Icons.image_not_supported, color: Colors.grey[400]),
+                                                ),
+                                          ),
+                                        ),
+                                        SizedBox(width: 16),
+                                        // Product details
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                item.name,
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                              SizedBox(height: 4),
+                                              Text(
+                                                '\$${item.price.toStringAsFixed(2)}',
+                                                style: TextStyle(
+                                                  color: Theme.of(context).colorScheme.primary,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              SizedBox(height: 8),
+                                              // Quantity controls
+                                              Row(
+                                                children: [
+                                                  IconButton(
+                                                    icon: Icon(Icons.remove_circle_outline),
+                                                    onPressed: () {
+                                                      if (item.quantity > 1) {
+                                                        ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity - 1);
+                                                      }
+                                                    },
+                                                    iconSize: 20,
+                                                    padding: EdgeInsets.zero,
+                                                    constraints: BoxConstraints(),
+                                                  ),
+                                                  Container(
+                                                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      border: Border.all(color: Colors.grey.shade300),
+                                                      borderRadius: BorderRadius.circular(4),
+                                                    ),
+                                                    child: Text(
+                                                      '${item.quantity}',
+                                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                  IconButton(
+                                                    icon: Icon(Icons.add_circle_outline),
+                                                    onPressed: () {
+                                                      ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity + 1);
+                                                    },
+                                                    iconSize: 20,
+                                                    padding: EdgeInsets.zero,
+                                                    constraints: BoxConstraints(),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        // Total price and delete button
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              'Total: \$${(item.price * item.quantity).toStringAsFixed(2)}',
+                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                            ),
+                                            IconButton(
+                                              icon: Icon(Icons.delete, color: Colors.red),
+                                              onPressed: () {
+                                                ref.read(cartProvider.notifier).removeFromCart(item.id);
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  SnackBar(content: Text('Removed from cart')),
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                    Text('Quantity: ${item.quantity}'),
-                                    IconButton(
-                                      icon: Icon(Icons.add_circle_outline),
-                                      onPressed: () {
-                                        ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity + 1);
-                                      },
-                                    ),
-                                  ],
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('Total: \$${(item.price * item.quantity).toStringAsFixed(2)}'),
-                                    IconButton(
-                                      icon: Icon(Icons.delete, color: Colors.red),
-                                      onPressed: () {
-                                        ref.read(cartProvider.notifier).removeFromCart(item.id);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('Removed from cart')),
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               );
                             },

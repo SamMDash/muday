@@ -33,6 +33,43 @@ class CartItem {
     required this.material,
   });
 
+  // Add copyWith method to allow creating a new instance with modified properties
+  CartItem copyWith({
+    String? id,
+    String? productId,
+    String? name,
+    double? price,
+    int? quantity,
+    String? imageUrl,
+    String? description,
+    String? category,
+    List<String>? color,
+    List<String>? images,
+    String? brand,
+    int? countInStock,
+    int? numReviews,
+    double? rating,
+    String? material,
+  }) {
+    return CartItem(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      quantity: quantity ?? this.quantity,
+      imageUrl: imageUrl ?? this.imageUrl,
+      description: description ?? this.description,
+      category: category ?? this.category,
+      color: color ?? this.color,
+      images: images ?? this.images,
+      brand: brand ?? this.brand,
+      countInStock: countInStock ?? this.countInStock,
+      numReviews: numReviews ?? this.numReviews,
+      rating: rating ?? this.rating,
+      material: material ?? this.material,
+    );
+  }
+
   factory CartItem.fromJson(Map<String, dynamic> json) {
     // Handle when the product is a full object instead of just an ID
     dynamic productData = json['product'];

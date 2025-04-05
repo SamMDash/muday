@@ -62,7 +62,7 @@ class AuthService with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     
     // Use TokenStorage to get tokens
-    final storedToken = await TokenStorage.getToken();
+    final storedToken = await TokenStorage.getAccessToken() ?? await TokenStorage.getToken();
     final storedRefreshToken = await TokenStorage.getRefreshToken();
     final storedExpiryTimestamp = prefs.getInt(tokenExpiryKey);
     final storedUserDataString = prefs.getString(userDataKey);

@@ -6,6 +6,7 @@ import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:zemen/widgets/list_display.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/screens/auth/login_signup_screen.dart';
+import 'package:zemen/screens/shared/product_detail_screen.dart'; // Import product detail screen
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -186,6 +187,14 @@ class ProfileScreen extends ConsumerWidget {
                         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                         onTap: () {
                           // Navigate to product details
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailScreen(
+                                productId: item.productId,
+                              ),
+                            ),
+                          );
                         },
                       ),
                     ),

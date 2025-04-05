@@ -169,22 +169,68 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
       
-      final response = await http.put(
-        Uri.parse('${ApiConfig.cartUrl}/$itemId'),
+      // Find the cart item
+      final itemIndex = state.items.indexWhere((item) => item.id == itemId);
+      if (itemIndex == -1) {
+        throw Exception('Item not found in cart');
+      }
+      
+      final cartItem = state.items[itemIndex];
+      final productId = cartItem.productId;
+      
+      // Log the request for debugging
+      logger.d('Updating quantity for product $productId to $newQuantity');
+      
+      // Create a copy of the current items
+      final currentItems = List<CartItem>.from(state.items);
+      
+      // Apply the update optimistically to the UI first
+      final updatedItems = List<CartItem>.from(state.items);
+      updatedItems[itemIndex] = updatedItems[itemIndex].copyWith(quantity: newQuantity);
+      state = CartState(items: updatedItems);
+      
+      // First remove the item from the cart
+      final removeResponse = await http.delete(
+        Uri.parse('${ApiConfig.cartUrl}/$productId'),
+        headers: {
+          'Authorization': 'Bearer $token'
+        },
+      );
+      
+      if (removeResponse.statusCode != 200) {
+        // If removal fails, revert the optimistic update
+        state = CartState(items: currentItems, error: 'Failed to update quantity');
+        return;
+      }
+      
+      // Then add it back with the new quantity
+      final addResponse = await http.post(
+        Uri.parse(ApiConfig.cartUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
         },
-        body: json.encode({'qty': newQuantity}),
+        body: json.encode({
+          'productId': productId,
+          'qty': newQuantity
+        }),
       );
-      if (response.statusCode == 200) {
-        fetchCart();
-      } else {
-        throw Exception('Failed to update quantity');
+      
+      if (addResponse.statusCode != 201) {
+        // If adding back fails, revert the optimistic update
+        state = CartState(items: currentItems, error: 'Failed to update quantity');
+        return;
       }
+      
+      // Keep the optimistically updated state, don't fetch the cart again
+      // This prevents the page refresh
     } catch (e) {
       logger.e('Update quantity error: $e');
-      state = CartState(error: e.toString());
+      // Keep the current items in state even when there's an error
+      state = CartState(
+        items: state.items,
+        error: e.toString()
+      );
     }
   }
 

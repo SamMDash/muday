@@ -137,18 +137,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           const SizedBox(height: 24),
                           _ProductActionsWidget(
                             product: product,
-                            selectedColorIndex: selectedColorIndex,
-                            quantity: quantity,
-                            onColorChanged: (index) {
-                              setState(() {
-                                selectedColorIndex = index;
-                              });
-                            },
-                            onQuantityChanged: (newQuantity) {
-                              setState(() {
-                                quantity = newQuantity;
-                              });
-                            },
                           ),
                           const SizedBox(height: 24),
                           _buildSectionTitle('Description', theme),
@@ -599,23 +587,23 @@ class _ReviewFormState extends State<ReviewForm> {
 }
 
 // Helper widgets for product detail actions
-class _ProductActionsWidget extends ConsumerWidget {
+class _ProductActionsWidget extends ConsumerStatefulWidget {
   final Product product;
-  final int selectedColorIndex;
-  final int quantity;
-  final Function(int) onColorChanged;
-  final Function(int) onQuantityChanged;
 
   const _ProductActionsWidget({
     required this.product,
-    required this.selectedColorIndex,
-    required this.quantity,
-    required this.onColorChanged,
-    required this.onQuantityChanged,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ProductActionsWidget> createState() => _ProductActionsWidgetState();
+}
+
+class _ProductActionsWidgetState extends ConsumerState<_ProductActionsWidget> {
+  int selectedColorIndex = 0;
+  int quantity = 1;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cartNotifier = ref.read(cartProvider.notifier);
     final screenWidth = MediaQuery.of(context).size.width;
@@ -623,21 +611,21 @@ class _ProductActionsWidget extends ConsumerWidget {
     // Create CartItem from Product
     CartItem createCartItem() {
       return CartItem(
-        id: product.id,
-        productId: product.id,
-        name: product.name,
-        price: product.price,
+        id: widget.product.id,
+        productId: widget.product.id,
+        name: widget.product.name,
+        price: widget.product.price,
         quantity: quantity,
-        imageUrl: product.imageUrl,
-        description: product.description,
-        category: product.category,
-        color: product.color,
-        images: product.images,
-        brand: product.brand,
-        countInStock: product.countInStock,
-        numReviews: product.numReviews,
-        rating: product.rating,
-        material: product.material,
+        imageUrl: widget.product.imageUrl,
+        description: widget.product.description,
+        category: widget.product.category,
+        color: widget.product.color,
+        images: widget.product.images,
+        brand: widget.product.brand,
+        countInStock: widget.product.countInStock,
+        numReviews: widget.product.numReviews,
+        rating: widget.product.rating,
+        material: widget.product.material,
       );
     }
 
@@ -668,14 +656,16 @@ class _ProductActionsWidget extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Row(
-                  children: product.color.asMap().entries.map((entry) {
+                  children: widget.product.color.asMap().entries.map((entry) {
                     final index = entry.key;
                     final colorName = entry.value;
                     final color = _mapColorNameToColor(colorName);
                     final isSelected = index == selectedColorIndex;
 
                     return GestureDetector(
-                      onTap: () => onColorChanged(index),
+                      onTap: () => setState(() {
+                        selectedColorIndex = index;
+                      }),
                       child: Container(
                         margin: const EdgeInsets.only(right: 12),
                         width: 32,
@@ -719,7 +709,9 @@ class _ProductActionsWidget extends ConsumerWidget {
                     IconButton(
                       icon: const Icon(Icons.remove_circle_outline),
                       onPressed: quantity > 1
-                          ? () => onQuantityChanged(quantity - 1)
+                          ? () => setState(() {
+                              quantity -= 1;
+                            })
                           : null,
                       color: theme.colorScheme.primary,
                     ),
@@ -736,8 +728,10 @@ class _ProductActionsWidget extends ConsumerWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline),
-                      onPressed: quantity < product.countInStock
-                          ? () => onQuantityChanged(quantity + 1)
+                      onPressed: quantity < widget.product.countInStock
+                          ? () => setState(() {
+                              quantity += 1;
+                            })
                           : null,
                       color: theme.colorScheme.primary,
                     ),
@@ -766,14 +760,16 @@ class _ProductActionsWidget extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Row(
-                    children: product.color.asMap().entries.map((entry) {
+                    children: widget.product.color.asMap().entries.map((entry) {
                       final index = entry.key;
                       final colorName = entry.value;
                       final color = _mapColorNameToColor(colorName);
                       final isSelected = index == selectedColorIndex;
 
                       return GestureDetector(
-                        onTap: () => onColorChanged(index),
+                        onTap: () => setState(() {
+                          selectedColorIndex = index;
+                        }),
                         child: Container(
                           margin: const EdgeInsets.only(right: 8),
                           width: 28,
@@ -818,7 +814,9 @@ class _ProductActionsWidget extends ConsumerWidget {
                       IconButton(
                         icon: const Icon(Icons.remove_circle_outline),
                         onPressed: quantity > 1
-                            ? () => onQuantityChanged(quantity - 1)
+                            ? () => setState(() {
+                                quantity -= 1;
+                              })
                             : null,
                         color: theme.colorScheme.primary,
                         iconSize: 24,
@@ -838,8 +836,10 @@ class _ProductActionsWidget extends ConsumerWidget {
                       ),
                       IconButton(
                         icon: const Icon(Icons.add_circle_outline),
-                        onPressed: quantity < product.countInStock
-                            ? () => onQuantityChanged(quantity + 1)
+                        onPressed: quantity < widget.product.countInStock
+                            ? () => setState(() {
+                                quantity += 1;
+                              })
                             : null,
                         color: theme.colorScheme.primary,
                         iconSize: 24,
@@ -875,7 +875,7 @@ class _ProductActionsWidget extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.shopping_cart),
                 label: const Text('Add to Cart'),
-                onPressed: product.countInStock > 0 ? addToCart : null,
+                onPressed: widget.product.countInStock > 0 ? addToCart : null,
               ),
             ),
             const SizedBox(width: 16),
@@ -889,7 +889,7 @@ class _ProductActionsWidget extends ConsumerWidget {
                 label: const Text('Buy Now'),
                 onPressed: () {
                   // Add buy now functionality
-                  if (product.countInStock > 0) {
+                  if (widget.product.countInStock > 0) {
                     cartNotifier.addToCart(createCartItem());
                     // Navigate to checkout
                     // Navigator.pushNamed(context, '/checkout');

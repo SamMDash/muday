@@ -12,6 +12,7 @@ final logger = Logger();
 // Keys for storing auth state in SharedPreferences
 const String _isAuthenticatedKey = 'is_authenticated';
 const String _userDataKey = 'user_data';
+const String _tokenExpiryKey = 'token_expiry';
 
 class AuthState {
   final bool isLoading;
@@ -156,7 +157,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<Map<String, dynamic>?> _getUserData(String token) async {
     try {
       final response = await http.get(
-        Uri.parse('${ApiConfig.authUrl}/me'),
+        Uri.parse('${ApiConfig.authUrl}/profile'),
         headers: {
           'Authorization': 'Bearer $token'
         },
@@ -190,12 +191,33 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final data = json.decode(response.body);
       
       if (response.statusCode == 200) {
-        // Save token - use accessToken instead of token
-        await TokenStorage.saveToken(data['accessToken']);
+        // Get tokens from response
+        final accessToken = data['accessToken'];
+        final refreshToken = data['refreshToken'];
+        
+        if (accessToken == null) {
+          state = AuthState(error: 'Invalid response: missing access token');
+          return;
+        }
+        
+        // Save both tokens
+        await TokenStorage.saveToken(accessToken);
+        await TokenStorage.saveAccessToken(accessToken);
         
         // Save refresh token if available
-        if (data['refreshToken'] != null) {
-          await TokenStorage.saveRefreshToken(data['refreshToken']);
+        if (refreshToken != null) {
+          await TokenStorage.saveRefreshToken(refreshToken);
+        }
+        
+        // Parse JWT to get expiry time
+        try {
+          final expiryTime = _getTokenExpiry(accessToken);
+          if (expiryTime != null) {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setInt(_tokenExpiryKey, expiryTime.millisecondsSinceEpoch);
+          }
+        } catch (e) {
+          logger.w('Error saving token expiry: $e');
         }
         
         // Set user state
@@ -211,6 +233,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       logger.e('Login error: $e');
       state = AuthState(error: 'Network error. Please check your connection.');
+    }
+  }
+  
+  // Helper method to parse JWT token and get expiry date
+  DateTime? _getTokenExpiry(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      
+      // Decode the payload (middle part)
+      String normalizedPayload = parts[1];
+      // Add padding if needed
+      while (normalizedPayload.length % 4 != 0) {
+        normalizedPayload += '=';
+      }
+      
+      final payloadJson = utf8.decode(base64Url.decode(normalizedPayload));
+      final payload = json.decode(payloadJson);
+      
+      // Get expiry time
+      if (payload.containsKey('exp')) {
+        final expSeconds = payload['exp'];
+        if (expSeconds is int) {
+          return DateTime.fromMillisecondsSinceEpoch(expSeconds * 1000);
+        }
+      }
+      return null;
+    } catch (e) {
+      logger.e('Error parsing JWT token: $e');
+      return null;
     }
   }
   
@@ -235,11 +287,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
   
   Future<void> _clearAuth() async {
+    // Remove all saved tokens
     await TokenStorage.deleteToken();
+    await TokenStorage.saveAccessToken('');  // Clear access token
+    await TokenStorage.saveRefreshToken(''); // Clear refresh token
+    
+    // Remove all auth-related preferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_isAuthenticatedKey);
     await prefs.remove(_userDataKey);
+    await prefs.remove(_tokenExpiryKey);
+    
+    // Reset auth state
     state = AuthState();
+    logger.d('Authentication cleared');
   }
   
   Future<void> updateProfile({required String name, required String email}) async {
