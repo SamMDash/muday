@@ -11,8 +11,9 @@ import 'package:zemen/widgets/header_widget.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/widgets/section_bar.dart';
-import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart'; // Added import for TabsScreen
+import 'package:zemen/providers/auth_provider.dart'; // Added import for auth provider
+import 'package:zemen/screens/auth/login_signup_screen.dart'; // Added import for login/signup screen
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -325,7 +326,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeProvider);
     final productState = ref.watch(productProvider);
-    final cartState = ref.watch(cartProvider); // Watch cartProvider to get the cart state
+    final authState = ref.watch(authProvider); // Watch authProvider to get the auth state
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -342,47 +343,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       floatingActionButton: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(24), // Decreased from 30
           boxShadow: [
             BoxShadow(
-              color: theme.colorScheme.primary.withAlpha((0.4 * 255).toInt()),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+              color: theme.colorScheme.primary.withAlpha((0.3 * 255).toInt()), // Reduced shadow opacity
+              blurRadius: 6, // Reduced blur radius
+              offset: const Offset(0, 2), // Smaller offset
             ),
           ],
         ),
         child: FloatingActionButton.extended(
-          tooltip: 'View Cart',
+          tooltip: authState.isAuthenticated ? 'View Cart' : 'Login',
           backgroundColor: theme.colorScheme.primary,
           elevation: 0,
           highlightElevation: 0,
-          label: Row(
-            children: [
-              const Icon(Icons.shopping_cart, color: Colors.white),
-              const SizedBox(width: 8),
-              if (cartState.itemCount > 0) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    cartState.itemCount.toString(),
-                    style: TextStyle(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ],
-            ],
+          isExtended: !authState.isAuthenticated,
+          icon: Icon(
+            authState.isAuthenticated ? Icons.shopping_cart : Icons.person, // Changed login icon to person
+            color: Colors.white,
+            size: authState.isAuthenticated ? 24 : 20, // Smaller icon for login button
           ),
+          label: authState.isAuthenticated 
+              ? const SizedBox.shrink() 
+              : const Text('Login', style: TextStyle(color: Colors.white)),
           onPressed: () {
-            // Use the static method to navigate to the cart tab (index 2)
-            TabsScreen.navigateToTab(context, 2);
+            if (authState.isAuthenticated) {
+              // Use the static method to navigate to the cart tab (index 2)
+              TabsScreen.navigateToTab(context, 2);
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const LoginSignupScreen()),
+              );
+            }
           },
         ),
       ),

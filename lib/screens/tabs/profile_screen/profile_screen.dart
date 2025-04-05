@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:math' as math; // Added this import for math.min
 import 'package:zemen/providers/auth_provider.dart';
 import 'package:zemen/providers/order_history_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
@@ -139,25 +140,30 @@ class ProfileScreen extends ConsumerWidget {
                 _buildSection(
                   context: context,
                   title: 'Order History',
-                  content: ListDisplay(
-                    items: orderHistory.orders,
-                    emptyMessage: 'No orders found.',
-                    itemBuilder: (context, order) => Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Colors.amber,
-                          child: Icon(Icons.shopping_bag, color: Colors.white),
+                  content: SizedBox(
+                    // Set a fixed height to ensure scrollability
+                    height: orderHistory.orders.isEmpty ? 50 : math.min(300, orderHistory.orders.length * 80.0),
+                    child: ListDisplay(
+                      items: orderHistory.orders,
+                      emptyMessage: 'No orders found.',
+                      scrollable: true, // Enable scrolling
+                      itemBuilder: (context, order) => Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: Colors.amber,
+                            child: Icon(Icons.shopping_bag, color: Colors.white),
+                          ),
+                          title: Text(
+                            'Order #${order.id}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text('Total: ${order.total} • Date: ${order.date}'),
+                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                          onTap: () {
+                            // Navigate to order details
+                          },
                         ),
-                        title: Text(
-                          'Order #${order.id}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text('Total: ${order.total} • Date: ${order.date}'),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                        onTap: () {
-                          // Navigate to order details
-                        },
                       ),
                     ),
                   ),
@@ -169,33 +175,38 @@ class ProfileScreen extends ConsumerWidget {
                 _buildSection(
                   context: context,
                   title: 'Wishlist',
-                  content: ListDisplay(
-                    items: wishlist.items,
-                    emptyMessage: 'Your wishlist is empty.',
-                    itemBuilder: (context, item) => Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Colors.red,
-                          child: Icon(Icons.favorite, color: Colors.white),
-                        ),
-                        title: Text(
-                          item.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text('Price: ${item.price}'),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                        onTap: () {
-                          // Navigate to product details
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProductDetailScreen(
-                                productId: item.productId,
+                  content: SizedBox(
+                    // Set a fixed height to ensure scrollability
+                    height: wishlist.items.isEmpty ? 50 : math.min(300, wishlist.items.length * 80.0),
+                    child: ListDisplay(
+                      items: wishlist.items,
+                      emptyMessage: 'Your wishlist is empty.',
+                      scrollable: true, // Enable scrolling
+                      itemBuilder: (context, item) => Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: Colors.red,
+                            child: Icon(Icons.favorite, color: Colors.white),
+                          ),
+                          title: Text(
+                            item.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text('Price: ${item.price}'),
+                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                          onTap: () {
+                            // Navigate to product details
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ProductDetailScreen(
+                                  productId: item.productId,
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -279,7 +290,7 @@ class ProfileScreen extends ConsumerWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
-        backgroundColor: color?.withValues(alpha: 0.1 * 255) ?? Colors.blue.withValues(alpha: 0.1 * 255),
+        backgroundColor: color != null ? color.withValues(alpha: 26) : Colors.blue.withValues(alpha: 26),
         child: Icon(icon, color: color ?? Colors.blue),
       ),
       title: Text(

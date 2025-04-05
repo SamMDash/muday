@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 
 class ListDisplay<T> extends StatelessWidget {
   final List<T> items;
-  final String emptyMessage;
   final Widget Function(BuildContext, T) itemBuilder;
+  final String emptyMessage;
+  final bool scrollable;
+  final int? maxItems; // Made optional
 
   const ListDisplay({
     super.key,
     required this.items,
-    required this.emptyMessage,
     required this.itemBuilder,
+    this.emptyMessage = 'No items available',
+    this.scrollable = false,
+    this.maxItems, // Optional parameter
   });
 
   @override
@@ -18,19 +22,30 @@ class ListDisplay<T> extends StatelessWidget {
       return Center(
         child: Text(
           emptyMessage,
-          style: const TextStyle(fontSize: 16, fontStyle: FontStyle.italic),
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey[600],
+            fontStyle: FontStyle.italic,
+          ),
         ),
       );
     }
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 200),
-      child: ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: items.length,
-        itemBuilder: (context, index) => itemBuilder(context, items[index]),
-      ),
-    );
+    // Apply maxItems limit only if specified
+    final displayItems = maxItems != null ? items.take(maxItems!).toList() : items;
+
+    // Create appropriate list based on scrollability
+    return scrollable
+        ? ListView.builder(
+            shrinkWrap: true,
+            physics: const ClampingScrollPhysics(),
+            itemCount: displayItems.length,
+            itemBuilder: (context, index) => itemBuilder(context, displayItems[index]),
+          )
+        : Column(
+            children: displayItems
+                .map((item) => itemBuilder(context, item))
+                .toList(),
+          );
   }
 }
