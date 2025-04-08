@@ -261,4 +261,39 @@ class CartNotifier extends StateNotifier<CartState> {
       state = CartState(error: e.toString());
     }
   }
+  
+  /// Clears all items from the cart
+  Future<void> clearCart() async {
+    try {
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        state = CartState(error: 'Authentication required');
+        return;
+      }
+      
+      final response = await http.delete(
+        Uri.parse('${ApiConfig.cartUrl}/clear'),
+        headers: {
+          'Authorization': 'Bearer $token'
+        },
+      );
+      
+      if (response.statusCode == 200) {
+        // Immediately update the state to an empty cart
+        state = CartState(items: []);
+        logger.i('Cart cleared successfully');
+      } else {
+        // If the server doesn't support the clear endpoint, manually clear each item
+        logger.w('Clear cart endpoint not available, clearing items individually');
+        final items = List<CartItem>.from(state.items);
+        for (final item in items) {
+          await removeFromCart(item.id);
+        }
+      }
+    } catch (e) {
+      logger.e('Clear cart error: $e');
+      state = CartState(error: e.toString());
+    }
+  }
 }

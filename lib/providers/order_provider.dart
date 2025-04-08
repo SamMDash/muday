@@ -91,11 +91,11 @@ class OrderNotifier extends StateNotifier<OrderState> {
       }
     } catch (e) {
       logger.e('Error fetching order details: $e');
-      return null;
+      throw e; // Rethrow the exception instead of returning null
     }
   }
 
-  Future<void> placeOrder({
+  Future<String?> placeOrder({
     required List<OrderItem> items,
     required ShippingAddress shippingAddress,
     required String paymentMethod,
@@ -108,7 +108,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
       
       if (token == null) {
         state = OrderState(error: 'Authentication required');
-        return;
+        return null;
       }
       
       final requestBody = {
@@ -145,12 +145,17 @@ class OrderNotifier extends StateNotifier<OrderState> {
       
       if (response.statusCode == 201) {
         fetchOrders();  // Refresh the orders after adding
+        
+        // Extract and return the order ID from the response
+        final data = json.decode(response.body);
+        return data['_id']; // Assuming the server returns the ID as '_id'
       } else {
         throw Exception('Failed to place order: ${response.body}');
       }
     } catch (e) {
       logger.e('Place order error: $e');
       state = OrderState(error: e.toString());
+      return null;
     }
   }
 }

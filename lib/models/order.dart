@@ -1,3 +1,4 @@
+import 'package:zemen/models/cart_item.dart';
 
 class OrderItem {
   final String id;
@@ -60,8 +61,8 @@ class PaymentResult {
   PaymentResult({
     required this.id,
     required this.status,
-    required this.updateTime,
     required this.emailAddress,
+    this.updateTime = '',
   });
 
   factory PaymentResult.fromJson(Map<String, dynamic> json) {

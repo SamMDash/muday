@@ -8,6 +8,7 @@ import 'package:zemen/services/authentication/core/auth_service.dart'; // Using 
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:logger/logger.dart';
+import 'package:zemen/screens/tabs/cart_screen/payment_screen.dart'; // Import payment screen
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -891,11 +892,23 @@ class _ProductActionsWidgetState extends ConsumerState<_ProductActionsWidget> {
                 icon: const Icon(Icons.credit_card),
                 label: const Text('Buy Now'),
                 onPressed: () {
-                  // Add buy now functionality
+                  // Add to cart and navigate directly to payment
                   if (widget.product.countInStock > 0) {
-                    cartNotifier.addToCart(createCartItem());
-                    // Navigate to checkout
-                    // Navigator.pushNamed(context, '/checkout');
+                    // Create the cart item
+                    final item = createCartItem();
+                    
+                    // Add to cart
+                    cartNotifier.addToCart(item);
+                    
+                    // Navigate directly to payment screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PaymentScreen(
+                          amount: widget.product.price * quantity,
+                        ),
+                      ),
+                    );
                   }
                 },
               ),

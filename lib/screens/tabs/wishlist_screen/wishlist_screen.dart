@@ -4,6 +4,7 @@ import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:zemen/providers/cart_provider.dart';  // Added cart provider import
 import 'package:zemen/widgets/auth_gate.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart'; // Added import for product detail screen
+import 'package:zemen/screens/tabs/tabs_screen.dart'; // Import TabsScreen for navigation
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -70,7 +71,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           ElevatedButton(
                             onPressed: () {
                               // Navigate to products or home screen
-                              Navigator.of(context).pop();
+                              TabsScreen.navigateToTab(context, 0); // Use TabsScreen.navigateToTab
                             },
                             child: Text('Continue Shopping'),
                           ),

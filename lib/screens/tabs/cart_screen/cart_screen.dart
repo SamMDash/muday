@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/widgets/auth_gate.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart'; // Import product detail screen
+import 'package:zemen/screens/tabs/tabs_screen.dart'; // Import TabsScreen for navigation
+import 'payment_screen.dart'; // Import the payment screen
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -55,7 +57,41 @@ class CartScreenState extends ConsumerState<CartScreen> {
           : cartState.error != null
               ? Center(child: Text('Error: ${cartState.error}'))
               : cartState.items.isEmpty
-                  ? Center(child: Text('Your cart is empty'))
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.shopping_cart_outlined,
+                            size: 80,
+                            color: Colors.grey[400],
+                          ),
+                          SizedBox(height: 16),
+                          Text(
+                            'Your cart is empty',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Add items to your cart to checkout',
+                            style: TextStyle(
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                          SizedBox(height: 24),
+                          ElevatedButton(
+                            onPressed: () {
+                              // Navigate to products or home screen
+                              TabsScreen.navigateToTab(context, 0);
+                            },
+                            child: Text('Continue Shopping'),
+                          ),
+                        ],
+                      ),
+                    )
                   : Column(
                       children: [
                         Expanded(
@@ -197,7 +233,17 @@ class CartScreenState extends ConsumerState<CartScreen> {
                               SizedBox(height: 16),
                               ElevatedButton(
                                 onPressed: () {
-                                  // Navigate to checkout screen
+                                  // Navigate to payment screen with the total amount
+                                  double subtotal = calculateSubtotal();
+                                  double tax = calculateTax(subtotal);
+                                  double total = calculateTotal(subtotal, tax);
+                                  
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => PaymentScreen(amount: total),
+                                    ),
+                                  );
                                 },
                                 child: Text('Proceed to Checkout'),
                               ),
