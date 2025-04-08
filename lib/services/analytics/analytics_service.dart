@@ -377,14 +377,49 @@ class AnalyticsService {
     if (!_crashReportingEnabled) return;
     
     try {
-      await _crashlytics.recordError(
-        exception,
-        stack,
-        reason: reason,
-        fatal: fatal,
-      );
+      // Convert Firebase exceptions to a safe format
+      if (exception.toString().contains('FirebaseException')) {
+        // Extract meaningful data from the exception
+        final exceptionString = exception.toString();
+        final safeException = {
+          'message': exceptionString,
+          'type': 'FirebaseException',
+          'code': exception.code ?? 'unknown_code',
+        };
+        
+        // Log as a custom error with the extracted data
+        await _crashlytics.recordError(
+          'Firebase Error: ${safeException['code']} - ${safeException['message']}',
+          stack,
+          reason: reason,
+          fatal: fatal,
+        );
+        
+        // Also log as a custom event for analytics
+        await logEvent('firebase_error', parameters: {
+          'error_type': 'FirebaseException',
+          'error_code': safeException['code'],
+          'fatal': fatal,
+        });
+      } else {
+        // Handle normal exceptions
+        await _crashlytics.recordError(
+          exception,
+          stack,
+          reason: reason,
+          fatal: fatal,
+        );
+      }
     } catch (e) {
       debugPrint('Error recording error to crashlytics: $e');
+      
+      // Fallback to a simpler error reporting if the above fails
+      try {
+        await _crashlytics.log('Failed to report error: ${exception.toString()}');
+      } catch (_) {
+        // Last resort - print to console
+        debugPrint('Fatal error in error reporting: $exception');
+      }
     }
   }
   

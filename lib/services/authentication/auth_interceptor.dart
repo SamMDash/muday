@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:zemen/services/authentication/core/token_service.dart';
 import 'package:zemen/services/authentication/core/auth_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/utils/logger.dart';
+import 'package:zemen/utils/token_storage.dart';
 
 /// Dio interceptor to handle token refreshing
 class AuthInterceptor extends Interceptor {
@@ -19,8 +19,8 @@ class AuthInterceptor extends Interceptor {
   @override
   Future<void> onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
-    // Get access token from TokenService
-    final accessToken = await TokenService.getAccessToken();
+    // Get access token from TokenStorage
+    final accessToken = await TokenStorage.getAccessToken();
 
     // Add access token to the request header
     if (accessToken != null) {
@@ -35,7 +35,7 @@ class AuthInterceptor extends Interceptor {
       DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
       // Access token expired, try to refresh
-      final refreshToken = await TokenService.getRefreshToken();
+      final refreshToken = await TokenStorage.getRefreshToken();
 
       if (refreshToken != null) {
         try {
@@ -45,7 +45,7 @@ class AuthInterceptor extends Interceptor {
           
           if (refreshed) {
             // Get the new access token
-            final newAccessToken = await TokenService.getAccessToken();
+            final newAccessToken = await TokenStorage.getAccessToken();
             
             if (newAccessToken != null) {
               // Update the request header with the new access token

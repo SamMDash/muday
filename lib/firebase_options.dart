@@ -1,6 +1,7 @@
 // Simplified Firebase options file
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
 /// Default FirebaseOptions for use with your Firebase apps.
 class DefaultFirebaseOptions {
@@ -21,32 +22,32 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyD...existing key...',
-    authDomain: 'your-project-id.firebaseapp.com',
-    projectId: 'your-project-id',
-    storageBucket: 'your-project-id.appspot.com',
-    messagingSenderId: 'your-messaging-sender-id',
-    appId: 'your-app-id',
-    measurementId: 'your-measurement-id',
+    apiKey: "AIzaSyBCWECZ_Bky2-kTdeiSRhMUu9Q92tubTVU",
+    authDomain: "zemen-pro.firebaseapp.com",
+    projectId: "zemen-pro",
+    storageBucket: "zemen-pro.firebasestorage.app",
+    messagingSenderId: "981941409293",
+    appId: "1:981941409293:web:b35ba06167614d33346744",
+    measurementId: "G-V2BP2WRFGK",
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyD...existing key...',
-    authDomain: 'your-project-id.firebaseapp.com',
-    projectId: 'your-project-id',
-    storageBucket: 'your-project-id.appspot.com',
-    messagingSenderId: 'your-messaging-sender-id',
-    appId: 'your-app-id',
+    apiKey: "AIzaSyBCWECZ_Bky2-kTdeiSRhMUu9Q92tubTVU",
+    authDomain: "zemen-pro.firebaseapp.com",
+    projectId: "zemen-pro",
+    storageBucket: "zemen-pro.firebasestorage.app",
+    messagingSenderId: "981941409293",
+    appId: "1:981941409293:web:b35ba06167614d33346744",
+    measurementId: "G-V2BP2WRFGK",
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD...existing key...',
-    authDomain: 'your-project-id.firebaseapp.com',
-    projectId: 'your-project-id',
-    storageBucket: 'your-project-id.appspot.com',
-    messagingSenderId: 'your-messaging-sender-id',
-    appId: 'your-app-id',
-    iosClientId: 'your-ios-client-id',
-    iosBundleId: 'your-ios-bundle-id',
+    apiKey: "AIzaSyBCWECZ_Bky2-kTdeiSRhMUu9Q92tubTVU",
+    authDomain: "zemen-pro.firebaseapp.com",
+    projectId: "zemen-pro",
+    storageBucket: "zemen-pro.firebasestorage.app",
+    messagingSenderId: "981941409293",
+    appId: "1:981941409293:web:b35ba06167614d33346744",
+    measurementId: "G-V2BP2WRFGK",
   );
 }

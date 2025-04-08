@@ -31,9 +31,8 @@ class DefaultHttpClient {
       sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
       contentType: 'application/json',
       responseType: ResponseType.json,
-      validateStatus: (status) {
-        return status != null && status >= 200 && status < 300;
-      },
+      // Allow all status codes to pass through and handle them in request methods
+      validateStatus: (status) => true,
     ));
   }
   

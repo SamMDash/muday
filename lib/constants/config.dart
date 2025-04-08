@@ -5,8 +5,8 @@ class ApiConfig {
   // Base URL for API requests that can be overridden at build time
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://zemen.up.railway.app',
-    // defaultValue: 'http://localhost:5000',
+    // defaultValue: 'https://zemen.up.railway.app',
+    defaultValue: 'http://localhost:5000',
   );
   
   // API version path component
@@ -28,6 +28,31 @@ class ApiConfig {
   
   // Set to true to enable API request/response logging
   static const bool enableLogging = true;
+}
+
+// OAuth configuration for social authentication
+class OAuthConfig {
+  // Google OAuth client IDs for different platforms
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: 'YOUR_WEB_CLIENT_ID_HERE.apps.googleusercontent.com',
+  );
+  
+  static const String googleAndroidClientId = String.fromEnvironment(
+    'GOOGLE_ANDROID_CLIENT_ID',
+    defaultValue: 'YOUR_ANDROID_CLIENT_ID_HERE.apps.googleusercontent.com',
+  );
+  
+  static const String googleIOSClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+    defaultValue: 'YOUR_IOS_CLIENT_ID_HERE.apps.googleusercontent.com',
+  );
+  
+  // Facebook App ID
+  static const String facebookAppId = String.fromEnvironment(
+    'FACEBOOK_APP_ID',
+    defaultValue: 'YOUR_FACEBOOK_APP_ID',
+  );
 }
 
 // Additional environment-specific configuration sections can be added here

@@ -24,7 +24,11 @@ final socialAuthServiceProvider = Provider<SocialAuthService>((ref) {
 // Class to handle social authentication
 class SocialAuthService {
   final AuthService _authService;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    // Configure with client ID for web platform (will be ignored on other platforms)
+    clientId: OAuthConfig.googleWebClientId,
+    scopes: ['email', 'profile'],
+  );
   final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
   
   SocialAuthService(this._authService);

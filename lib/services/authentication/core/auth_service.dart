@@ -244,22 +244,54 @@ class AuthService extends StateNotifier<AuthState> {
         });
         return true;
       } else {
-        final errorMsg = response.data['message'] ?? 'Login failed';
+        // Handle specific status codes with better error messages
+        String errorMsg;
+        if (response.statusCode == 500) {
+          _logger.e('Server error during login: ${response.data}');
+          errorMsg = 'Server error occurred. Please try again later or contact support.';
+        } else if (response.statusCode == 401 || response.statusCode == 403) {
+          errorMsg = response.data['message'] ?? 'Invalid email or password';
+        } else {
+          errorMsg = response.data['message'] ?? 'Login failed. Please try again.';
+        }
+        
         state = AuthState.withError(errorMsg);
         _logAnalyticsEvent('login', {
           'method': 'email', 
           'success': false,
-          'error': errorMsg
+          'error': errorMsg,
+          'status_code': response.statusCode
         });
         return false;
       }
     } catch (e) {
-      _logger.e('Login error: $e');
-      state = AuthState.withError('Network error. Please check your connection.');
+      String errorMessage = 'Network error. Please check your connection.';
+      
+      // Provide more specific error messages based on the exception
+      if (e is DioException) {
+        _logger.e('Login DioException: ${e.type} - ${e.message}');
+        
+        if (e.type == DioExceptionType.connectionTimeout || 
+            e.type == DioExceptionType.receiveTimeout ||
+            e.type == DioExceptionType.sendTimeout) {
+          errorMessage = 'Connection timeout. Please check your internet connection.';
+        } else if (e.response != null) {
+          // Log the full response for debugging
+          _logger.e('Login server response: ${e.response?.statusCode} - ${e.response?.data}');
+          
+          if (e.response?.statusCode == 500) {
+            errorMessage = 'Server error occurred. Please try again later.';
+          }
+        }
+      } else {
+        _logger.e('Login error: $e');
+      }
+      
+      state = AuthState.withError(errorMessage);
       _logAnalyticsEvent('login', {
         'method': 'email', 
         'success': false,
-        'error': 'network_error'
+        'error': errorMessage
       });
       return false;
     }
