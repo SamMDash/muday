@@ -12,7 +12,7 @@ import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/widgets/section_bar.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart'; // Added import for TabsScreen
-import 'package:zemen/providers/auth_provider.dart'; // Added import for auth provider
+import 'package:zemen/services/authentication/core/auth_service.dart'; // Updated import for auth service
 import 'package:zemen/screens/auth/login_signup_screen.dart'; // Added import for login/signup screen
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -326,7 +326,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeProvider);
     final productState = ref.watch(productProvider);
-    final authState = ref.watch(authProvider); // Watch authProvider to get the auth state
+    final authState = ref.watch(authServiceProvider); // Updated to use consolidated auth service
     final theme = Theme.of(context);
 
     return Scaffold(

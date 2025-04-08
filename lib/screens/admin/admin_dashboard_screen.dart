@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/user.dart';
-import '../../providers/auth_provider.dart';
+import '../../services/authentication/core/auth_service.dart'; // Updated import
 import '../../widgets/auth_gate.dart';
 import 'package:logger/logger.dart';
 
@@ -33,8 +33,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     });
 
     try {
-      final authNotifier = ref.read(authProvider.notifier);
-      final users = await authNotifier.getAllUsers();
+      final authService = ref.read(authServiceProvider.notifier);
+      final users = await authService.getAllUsers();
       
       if (mounted) {
         setState(() {
@@ -55,7 +55,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
+    final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
     
     // Check if user is admin, redirect to auth gate if not
@@ -139,7 +139,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   Widget _buildUserCard(User user, ThemeData theme) {
     // Determine if this is the current logged in user
-    final currentUser = ref.read(authProvider).user;
+    final currentUser = ref.read(authServiceProvider).user;
     final isCurrentUser = currentUser?.id == user.id;
     
     Color roleColor;
@@ -331,8 +331,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     });
 
     try {
-      final authNotifier = ref.read(authProvider.notifier);
-      await authNotifier.updateUserRole(userId, role);
+      final authService = ref.read(authServiceProvider.notifier);
+      await authService.updateUserRole(userId, role);
       
       // Refresh the user list
       await _loadUsers();
@@ -364,8 +364,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     });
 
     try {
-      final authNotifier = ref.read(authProvider.notifier);
-      await authNotifier.deleteUser(userId);
+      final authService = ref.read(authServiceProvider.notifier);
+      await authService.deleteUser(userId);
       
       // Refresh the user list
       await _loadUsers();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math' as math; // Added this import for math.min
-import 'package:zemen/providers/auth_provider.dart';
+import 'package:zemen/services/authentication/core/auth_service.dart'; // Updated import
 import 'package:zemen/providers/order_history_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:zemen/widgets/list_display.dart';
@@ -14,7 +14,7 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
+    final authState = ref.watch(authServiceProvider);
     
     // If no user is logged in, show the login/signup screen
     if (authState.user == null) {
@@ -88,7 +88,7 @@ class ProfileScreen extends ConsumerWidget {
                 icon: const Icon(Icons.logout),
                 tooltip: 'Logout',
                 onPressed: () {
-                  ref.read(authProvider.notifier).logout();
+                  ref.read(authServiceProvider.notifier).logout();
                   context.go('/login');
                 },
               ),
@@ -126,7 +126,7 @@ class ProfileScreen extends ConsumerWidget {
                       icon: Icons.logout,
                       title: 'Logout',
                       onTap: () {
-                        ref.read(authProvider.notifier).logout();
+                        ref.read(authServiceProvider.notifier).logout();
                         context.go('/login');
                       },
                       color: Colors.red,
@@ -290,7 +290,7 @@ class ProfileScreen extends ConsumerWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
-        backgroundColor: color != null ? color.withValues(alpha: 26) : Colors.blue.withValues(alpha: 26),
+        backgroundColor: color != null ? color.withAlpha(26) : Colors.blue.withAlpha(26),
         child: Icon(icon, color: color ?? Colors.blue),
       ),
       title: Text(

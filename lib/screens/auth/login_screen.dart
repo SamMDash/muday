@@ -27,6 +27,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _isGoogleLoading = false;
   bool _isFacebookLoading = false;
+  bool _isLoading = false;
   String? _errorMessage;
   
   Future<void> _login() async {
@@ -40,6 +41,11 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
 
+    // Show loading state
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
       // Use the new consolidated auth service
       final success = await ref.read(authServiceProvider.notifier).login(
@@ -47,12 +53,19 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         password: _passwordController.text
       );
       
-      if (!success && mounted) {
+      if (success && mounted) {
+        // Navigate to home screen on success
+        GoRouter.of(context).goNamed('home');
+      } else if (!success && mounted) {
         // If login failed but no exception was thrown, the error is in the state
         final error = ref.read(authServiceProvider).errorMessage;
         if (error != null) {
           setState(() {
             _errorMessage = error;
+          });
+        } else {
+          setState(() {
+            _errorMessage = "Login failed. Please check your credentials and try again.";
           });
         }
       }
@@ -76,6 +89,12 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         }
       });
       logger.e('Login error: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -289,7 +308,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
               // Login Button
               SizedBox(
                 height: 55,
-                child: authState.isLoading
+                child: authState.isLoading || _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : ElevatedButton(
                         onPressed: _login,

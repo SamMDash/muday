@@ -413,4 +413,65 @@ class AnalyticsService {
   NavigatorObserver getNavigationObserver() {
     return FirebaseAnalyticsObserver(analytics: _analytics);
   }
+
+  /// Log authentication events
+  Future<void> logAuthEvent(String eventType, {Map<String, dynamic>? parameters}) async {
+    final params = {
+      'auth_type': eventType,
+      'timestamp': DateTime.now().millisecondsSinceEpoch,
+      ...?parameters,
+    };
+    await logEvent('auth_event', parameters: params);
+  }
+  
+  /// Log login attempt
+  Future<void> logLogin({
+    required String method,
+    required bool success,
+    String? errorMessage,
+  }) async {
+    await logAuthEvent('login', parameters: {
+      'method': method,
+      'success': success,
+      'error': errorMessage ?? '',
+    });
+  }
+  
+  /// Log logout event
+  Future<void> logLogout({String? reason}) async {
+    await logAuthEvent('logout', parameters: {
+      'reason': reason ?? 'user_initiated',
+    });
+  }
+  
+  /// Log registration attempt
+  Future<void> logSignUp({
+    required String method,
+    required bool success,
+    String? errorMessage,
+  }) async {
+    await logAuthEvent('sign_up', parameters: {
+      'method': method,
+      'success': success,
+      'error': errorMessage ?? '',
+    });
+  }
+  
+  /// Log token refresh event
+  Future<void> logTokenRefresh({
+    required bool success,
+    String? errorMessage,
+  }) async {
+    await logAuthEvent('token_refresh', parameters: {
+      'success': success,
+      'error': errorMessage ?? '',
+    });
+  }
+  
+  /// Log when user is automatically logged out due to token expiration
+  Future<void> logAutoLogout({String reason = 'token_expired'}) async {
+    await logAuthEvent('auto_logout', parameters: {
+      'reason': reason,
+    });
+  }
 }

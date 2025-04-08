@@ -146,18 +146,31 @@ class SocialAuthService {
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
         
-        // Save tokens using the TokenService
-        if (responseData['accessToken'] != null) {
-          await TokenStorage.saveAccessToken(responseData['accessToken']);
+        // Get tokens from response
+        final accessToken = responseData['accessToken'] ?? responseData['token'];
+        final refreshToken = responseData['refreshToken'];
+        
+        if (accessToken == null) {
+          throw Exception('Invalid social login response: missing access token');
         }
         
-        if (responseData['refreshToken'] != null) {
-          await TokenStorage.saveRefreshToken(responseData['refreshToken']);
+        // Save tokens using the improved TokenStorage
+        await TokenStorage.saveAccessToken(accessToken);
+        if (refreshToken != null) {
+          await TokenStorage.saveRefreshToken(refreshToken);
         }
         
         // Use _authService to update user state
         if (responseData['user'] != null) {
           await _authService.updateUserState(responseData['user']);
+        } else {
+          // Create basic user object if server doesn't return user data
+          await _authService.updateUserState({
+            'name': name,
+            'email': email,
+            'role': 'buyer',
+            'id': responseData['_id'] ?? responseData['userId'] ?? 'unknown',
+          });
         }
       } else {
         final errorData = json.decode(response.body);

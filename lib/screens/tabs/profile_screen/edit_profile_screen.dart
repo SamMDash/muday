@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../providers/auth_provider.dart';
+import '../../../services/authentication/core/auth_service.dart'; // Updated import path
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -17,7 +17,7 @@ class EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final authState = ref.read(authProvider);
+    final authState = ref.read(authServiceProvider);
     _nameController.text = authState.user?.name ?? '';
     _emailController.text = authState.user?.email ?? '';
   }
@@ -31,7 +31,7 @@ class EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final email = _emailController.text;
 
     try {
-      final authNotifier = ref.read(authProvider.notifier);
+      final authNotifier = ref.read(authServiceProvider.notifier);
       await authNotifier.updateProfile(name: name, email: email);
       
       if (!mounted) return;

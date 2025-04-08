@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/models/product.dart';
 import 'package:zemen/models/cart_item.dart';
 import 'package:zemen/services/products/product_service.dart';
-import 'package:zemen/services/authentication/auth_service.dart';
+import 'package:zemen/services/authentication/core/auth_service.dart'; // Using the new auth service
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:logger/logger.dart';
@@ -20,7 +20,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   final ProductService _productService = ProductService();
-  final AuthService _authService = AuthService();
+  // Remove direct instance creation and use Riverpod provider instead
   int selectedColorIndex = 0;
   int quantity = 1;
   late Future<Product> _productFuture;
@@ -59,7 +59,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   void _postReview(BuildContext context, String reviewText, int rating) async {
-    final isLoggedIn = _authService.isAuth;
+    // Use Riverpod to check authentication state
+    final authState = ref.read(authServiceProvider);
+    final isLoggedIn = authState.isAuthenticated;
+    
     if (!isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You need to log in to post a review.')),

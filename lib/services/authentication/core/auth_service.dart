@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/constants/config.dart';
 import 'package:zemen/models/user.dart';
 import 'package:zemen/services/authentication/core/auth_state.dart';
-import 'package:zemen/services/authentication/core/token_service.dart';
+import 'package:zemen/utils/token_storage.dart';
 import 'package:zemen/services/http/default_http_client.dart';
+import 'package:zemen/services/analytics/analytics_service.dart';
 
 /// Provider for the authentication service
 final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) {
@@ -37,7 +39,7 @@ class AuthService extends StateNotifier<AuthState> {
       // First try to restore from SharedPreferences for quick startup
       final prefs = await SharedPreferences.getInstance();
       final userDataString = prefs.getString(_userDataKey);
-      final tokenExpiry = await TokenService.getStoredTokenExpiry();
+      final tokenExpiry = await TokenStorage.getStoredTokenExpiry();
       
       if (userDataString != null) {
         final userData = json.decode(userDataString);
@@ -53,7 +55,7 @@ class AuthService extends StateNotifier<AuthState> {
         _verifyTokenAndUpdateUser();
       } else {
         // Check if we have a token but no saved user data
-        final token = await TokenService.getAccessToken();
+        final token = await TokenStorage.getAccessToken();
         if (token != null) {
           await _fetchUserProfile(token);
         } else {
@@ -70,7 +72,7 @@ class AuthService extends StateNotifier<AuthState> {
   Future<void> _verifyTokenAndUpdateUser() async {
     try {
       // Check if token is expired
-      if (await TokenService.isTokenExpired()) {
+      if (await TokenStorage.isTokenExpired()) {
         // Try to refresh the token
         final refreshed = await refreshToken();
         if (!refreshed) {
@@ -81,7 +83,7 @@ class AuthService extends StateNotifier<AuthState> {
       }
       
       // Get the token and fetch user profile
-      final token = await TokenService.getAccessToken();
+      final token = await TokenStorage.getAccessToken();
       if (token != null) {
         await _fetchUserProfile(token);
       } else {
@@ -116,7 +118,7 @@ class AuthService extends StateNotifier<AuthState> {
         await prefs.setString(_userDataKey, json.encode(user.toJson()));
         
         // Get token expiry
-        final tokenExpiry = await TokenService.getStoredTokenExpiry();
+        final tokenExpiry = await TokenStorage.getStoredTokenExpiry();
         
         // Update state
         state = AuthState(
@@ -127,12 +129,19 @@ class AuthService extends StateNotifier<AuthState> {
         
         // Setup token refresh
         _setupAutoRefresh();
+        
+        // Log successful profile fetch
+        _logAnalyticsEvent('profile_fetched', {'success': true});
       } else {
         // Invalid token
+        _logAnalyticsEvent('profile_fetch_failed', {
+          'status_code': response.statusCode,
+        });
         await logout();
       }
     } catch (e) {
       _logger.e('Error fetching user profile: $e');
+      _logAnalyticsEvent('profile_fetch_error', {'error': e.toString()});
       // Don't log out automatically on network errors
     }
   }
@@ -159,11 +168,9 @@ class AuthService extends StateNotifier<AuthState> {
   }
   
   /// Get options with auth headers
-  Future<dynamic> _getAuthOptions() async {
-    final headers = await TokenService.getAuthHeaders();
-    return {
-      'headers': headers,
-    };
+  Future<Options> _getAuthOptions() async {
+    final headers = await TokenStorage.getAuthHeaders();
+    return Options(headers: headers);
   }
   
   /// Register a new user
@@ -186,14 +193,29 @@ class AuthService extends StateNotifier<AuthState> {
       
       if (response.statusCode == 201) {
         await _handleAuthResponse(response.data);
+        _logAnalyticsEvent('sign_up', {
+          'method': 'email', 
+          'success': true
+        });
         return true;
       } else {
-        state = AuthState.withError(response.data['message'] ?? 'Registration failed');
+        final errorMsg = response.data['message'] ?? 'Registration failed';
+        state = AuthState.withError(errorMsg);
+        _logAnalyticsEvent('sign_up', {
+          'method': 'email', 
+          'success': false,
+          'error': errorMsg
+        });
         return false;
       }
     } catch (e) {
       _logger.e('Registration error: $e');
       state = AuthState.withError('Network error. Please check your connection.');
+      _logAnalyticsEvent('sign_up', {
+        'method': 'email', 
+        'success': false,
+        'error': 'network_error'
+      });
       return false;
     }
   }
@@ -216,14 +238,29 @@ class AuthService extends StateNotifier<AuthState> {
       
       if (response.statusCode == 200) {
         await _handleAuthResponse(response.data);
+        _logAnalyticsEvent('login', {
+          'method': 'email', 
+          'success': true
+        });
         return true;
       } else {
-        state = AuthState.withError(response.data['message'] ?? 'Login failed');
+        final errorMsg = response.data['message'] ?? 'Login failed';
+        state = AuthState.withError(errorMsg);
+        _logAnalyticsEvent('login', {
+          'method': 'email', 
+          'success': false,
+          'error': errorMsg
+        });
         return false;
       }
     } catch (e) {
       _logger.e('Login error: $e');
       state = AuthState.withError('Network error. Please check your connection.');
+      _logAnalyticsEvent('login', {
+        'method': 'email', 
+        'success': false,
+        'error': 'network_error'
+      });
       return false;
     }
   }
@@ -240,9 +277,9 @@ class AuthService extends StateNotifier<AuthState> {
     }
     
     // Save tokens
-    await TokenService.saveAccessToken(accessToken);
+    await TokenStorage.saveAccessToken(accessToken);
     if (refreshToken != null) {
-      await TokenService.saveRefreshToken(refreshToken);
+      await TokenStorage.saveRefreshToken(refreshToken);
     }
     
     // Create user object
@@ -259,7 +296,7 @@ class AuthService extends StateNotifier<AuthState> {
     await prefs.setString(_userDataKey, json.encode(user.toJson()));
     
     // Get token expiry
-    final tokenExpiry = TokenService.getTokenExpiry(accessToken) ?? 
+    final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ?? 
                         DateTime.now().add(const Duration(minutes: 15));
     
     // Update state
@@ -276,53 +313,114 @@ class AuthService extends StateNotifier<AuthState> {
   /// Refresh the authentication token
   Future<bool> refreshToken() async {
     try {
-      final refreshToken = await TokenService.getRefreshToken();
+      final refreshToken = await TokenStorage.getRefreshToken();
       
       if (refreshToken == null) {
         _logger.w('No refresh token available');
         return false;
       }
       
-      final response = await _httpClient.post(
-        '$_baseUrl/refresh-token',
-        data: {
-          'refreshToken': refreshToken,
-        },
-      );
+      // Check if we can attempt a refresh (rate limiting)
+      if (!await TokenStorage.canAttemptTokenRefresh()) {
+        _logger.w('Token refresh rate limited');
+        _logAnalyticsEvent('token_refresh', {
+          'success': false,
+          'error': 'rate_limited'
+        });
+        return false;
+      }
       
-      if (response.statusCode == 200) {
-        // Get new tokens
-        final accessToken = response.data['accessToken'] ?? response.data['token'];
-        final newRefreshToken = response.data['refreshToken'];
+      // Don't refresh if we're already refreshing (debounce)
+      if (state.isLoading) {
+        _logger.d('Token refresh already in progress, skipping');
+        return true;
+      }
+      
+      // Update state to indicate refresh is in progress, but keep current auth state
+      state = state.copyWith(isLoading: true);
+      
+      try {
+        final response = await _httpClient.post(
+          '$_baseUrl/refresh-token',
+          data: {
+            'refreshToken': refreshToken,
+          },
+        );
         
-        if (accessToken == null) {
-          _logger.e('Invalid refresh response: missing access token');
+        if (response.statusCode == 200) {
+          // Get new tokens
+          final accessToken = response.data['accessToken'] ?? response.data['token'];
+          final newRefreshToken = response.data['refreshToken'];
+          
+          if (accessToken == null) {
+            _logger.e('Invalid refresh response: missing access token');
+            state = state.copyWith(isLoading: false);
+            _logAnalyticsEvent('token_refresh', {
+              'success': false,
+              'error': 'missing_token'
+            });
+            return false;
+          }
+          
+          // Save new tokens
+          await TokenStorage.saveAccessToken(accessToken);
+          if (newRefreshToken != null) {
+            await TokenStorage.saveRefreshToken(newRefreshToken);
+          }
+          
+          // Update token expiry in state
+          final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ?? 
+                            DateTime.now().add(const Duration(minutes: 15));
+          
+          // Update state but keep user data
+          state = state.copyWith(
+            tokenExpiry: tokenExpiry,
+            isLoading: false,
+            // Clear any previous error messages since refresh succeeded
+            errorMessage: null,
+          );
+          
+          // Setup token refresh
+          _setupAutoRefresh();
+          
+          _logAnalyticsEvent('token_refresh', {'success': true});
+          return true;
+        } else {
+          _logger.w('Token refresh failed: ${response.statusCode}');
+          final errorMsg = response.data['message'] ?? 'Token refresh failed';
+          state = state.copyWith(
+            isLoading: false,
+            errorMessage: errorMsg
+          );
+          
+          _logAnalyticsEvent('token_refresh', {
+            'success': false,
+            'error': errorMsg,
+            'status_code': response.statusCode
+          });
           return false;
         }
+      } catch (e) {
+        _logger.e('Network error refreshing token: $e');
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: 'Network error during token refresh'
+        );
         
-        // Save new tokens
-        await TokenService.saveAccessToken(accessToken);
-        if (newRefreshToken != null) {
-          await TokenService.saveRefreshToken(newRefreshToken);
-        }
-        
-        // Update token expiry in state
-        final tokenExpiry = TokenService.getTokenExpiry(accessToken) ?? 
-                          DateTime.now().add(const Duration(minutes: 15));
-        
-        // Update state but keep user data
-        state = state.copyWith(tokenExpiry: tokenExpiry);
-        
-        // Setup token refresh
-        _setupAutoRefresh();
-        
-        return true;
-      } else {
-        _logger.w('Token refresh failed: ${response.statusCode}');
+        _logAnalyticsEvent('token_refresh', {
+          'success': false,
+          'error': 'network_error'
+        });
         return false;
       }
     } catch (e) {
       _logger.e('Error refreshing token: $e');
+      state = state.copyWith(isLoading: false);
+      
+      _logAnalyticsEvent('token_refresh', {
+        'success': false,
+        'error': e.toString()
+      });
       return false;
     }
   }
@@ -334,7 +432,7 @@ class AuthService extends StateNotifier<AuthState> {
     
     // Try to tell the server (but continue even if it fails)
     try {
-      final refreshToken = await TokenService.getRefreshToken();
+      final refreshToken = await TokenStorage.getRefreshToken();
       if (refreshToken != null) {
         await _httpClient.post(
           '$_baseUrl/logout',
@@ -347,7 +445,7 @@ class AuthService extends StateNotifier<AuthState> {
     }
     
     // Clear tokens and user data
-    await TokenService.deleteTokens();
+    await TokenStorage.deleteTokens();
     
     // Clear user data from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
@@ -355,6 +453,9 @@ class AuthService extends StateNotifier<AuthState> {
     
     // Reset state
     state = AuthState.initial;
+    
+    // Log analytics event
+    _logAnalyticsEvent('logout', {'reason': 'user_initiated'});
   }
   
   /// Update user profile
@@ -400,14 +501,20 @@ class AuthService extends StateNotifier<AuthState> {
           user: updatedUser,
         );
         
+        _logAnalyticsEvent('profile_updated', {'success': true});
         return true;
       } else {
         // Set error but keep authentication status and user data
+        final errorMsg = response.data['message'] ?? 'Failed to update profile';
         state = state.copyWith(
           isLoading: false,
-          errorMessage: response.data['message'] ?? 'Failed to update profile',
+          errorMessage: errorMsg,
         );
         
+        _logAnalyticsEvent('profile_update_failed', {
+          'error': errorMsg,
+          'status_code': response.statusCode
+        });
         return false;
       }
     } catch (e) {
@@ -419,6 +526,7 @@ class AuthService extends StateNotifier<AuthState> {
         errorMessage: 'Network error. Please check your connection.',
       );
       
+      _logAnalyticsEvent('profile_update_error', {'error': 'network_error'});
       return false;
     }
   }
@@ -517,6 +625,41 @@ class AuthService extends StateNotifier<AuthState> {
         isLoading: false,
       );
       throw Exception('Failed to update user state: $e');
+    }
+  }
+  
+  /// Log analytics event
+  void _logAnalyticsEvent(String eventName, Map<String, dynamic> parameters) async {
+    try {
+      final analytics = await AnalyticsService.getInstance();
+      if (eventName.startsWith('login')) {
+        analytics.logLogin(
+          method: parameters['method'] ?? 'email',
+          success: parameters['success'] ?? false,
+          errorMessage: parameters['error'],
+        );
+      } else if (eventName.startsWith('sign_up')) {
+        analytics.logSignUp(
+          method: parameters['method'] ?? 'email',
+          success: parameters['success'] ?? false,
+          errorMessage: parameters['error'],
+        );
+      } else if (eventName.startsWith('token_refresh')) {
+        analytics.logTokenRefresh(
+          success: parameters['success'] ?? false,
+          errorMessage: parameters['error'],
+        );
+      } else if (eventName.startsWith('logout')) {
+        analytics.logLogout(
+          reason: parameters['reason'],
+        );
+      } else {
+        // General events
+        analytics.logEvent('auth_$eventName', parameters: parameters);
+      }
+    } catch (e) {
+      // Silently fail if analytics fails
+      _logger.d('Analytics error: $e');
     }
   }
 
