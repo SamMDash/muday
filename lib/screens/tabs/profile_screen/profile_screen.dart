@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math' as math; // Added this import for math.min
 import 'package:zemen/services/authentication/core/auth_service.dart'; // Updated import
-import 'package:zemen/providers/order_history_provider.dart';
+import 'package:zemen/providers/order_provider.dart'; // Updated to use order_provider
 import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:zemen/widgets/list_display.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/screens/auth/login_signup_screen.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart'; // Import product detail screen
+import 'package:intl/intl.dart'; // For date formatting
+import 'package:zemen/screens/order/order_detail_screen.dart'; // Add import for OrderDetailScreen
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -23,11 +25,18 @@ class ProfileScreen extends ConsumerWidget {
       );
     }
     
-    final orderHistory = ref.watch(orderHistoryProvider);
+    // Use orderProvider instead of orderHistoryProvider
+    final orderState = ref.watch(orderProvider);
     final wishlist = ref.watch(wishlistProvider);
     final theme = Theme.of(context);
     final userName = authState.user?.name ?? 'User';
     final userEmail = authState.user?.email ?? 'Not available';
+    
+    // Fetch orders when the screen loads if they haven't been loaded
+    if (orderState.orders.isEmpty && !orderState.isLoading && orderState.error == null) {
+      // Use Future.microtask to avoid calling setState during build
+      Future.microtask(() => ref.read(orderProvider.notifier).fetchOrders());
+    }
     
     return Scaffold(
       body: CustomScrollView(
@@ -136,37 +145,62 @@ class ProfileScreen extends ConsumerWidget {
                 
                 const SizedBox(height: 16),
                 
-                // Order History Card
+                // Order History Card - Updated to use orderProvider
                 _buildSection(
                   context: context,
                   title: 'Order History',
-                  content: SizedBox(
-                    // Set a fixed height to ensure scrollability
-                    height: orderHistory.orders.isEmpty ? 50 : math.min(300, orderHistory.orders.length * 80.0),
-                    child: ListDisplay(
-                      items: orderHistory.orders,
-                      emptyMessage: 'No orders found.',
-                      scrollable: true, // Enable scrolling
-                      itemBuilder: (context, order) => Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: const CircleAvatar(
-                            backgroundColor: Colors.amber,
-                            child: Icon(Icons.shopping_bag, color: Colors.white),
+                  content: orderState.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : orderState.error != null
+                      ? Column(
+                          children: [
+                            Text('Error: ${orderState.error}', style: TextStyle(color: Colors.red)),
+                            ElevatedButton(
+                              onPressed: () => ref.read(orderProvider.notifier).fetchOrders(),
+                              child: Text('Retry'),
+                            ),
+                          ],
+                        )
+                      : orderState.orders.isEmpty
+                        ? const Center(child: Text('No orders found.', style: TextStyle(fontStyle: FontStyle.italic)))
+                        : SizedBox(
+                            // Set a fixed height to ensure scrollability
+                            height: math.min(300, orderState.orders.length * 80.0),
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: orderState.orders.length,
+                              itemBuilder: (context, index) {
+                                final order = orderState.orders[index];
+                                final formattedDate = DateFormat('MMM dd, yyyy').format(order.createdAt);
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  child: ListTile(
+                                    leading: CircleAvatar(
+                                      backgroundColor: _getStatusColor(order.status),
+                                      child: Icon(Icons.shopping_bag, color: Colors.white),
+                                    ),
+                                    title: Text(
+                                      'Order #${order.id.substring(0, 6)}',
+                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                    subtitle: Text('Total: \$${order.totalPrice.toStringAsFixed(2)} • Date: $formattedDate'),
+                                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                                    onTap: () {
+                                      // Navigate to order details
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => OrderDetailScreen(
+                                            orderId: order.id,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                          title: Text(
-                            'Order #${order.id}',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text('Total: ${order.total} • Date: ${order.date}'),
-                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                          onTap: () {
-                            // Navigate to order details
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
                 
                 const SizedBox(height: 16),
@@ -219,6 +253,22 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+  
+  // Helper method to get color based on order status
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'delivered':
+        return Colors.green;
+      case 'shipped':
+        return Colors.blue;
+      case 'processing':
+        return Colors.orange;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
   
   Widget _buildSection({

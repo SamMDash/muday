@@ -91,7 +91,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
       }
     } catch (e) {
       logger.e('Error fetching order details: $e');
-      throw e; // Rethrow the exception instead of returning null
+      rethrow; // Use rethrow instead of throw e to preserve stack trace
     }
   }
 

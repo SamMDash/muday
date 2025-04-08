@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/order_provider.dart';
 import 'package:zemen/models/order.dart';
-import 'package:intl/intl.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart';
 import 'package:zemen/screens/order/order_detail_screen.dart';
 
@@ -75,13 +74,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       final shippingPrice = 5.0; // Fixed shipping cost
       final totalPrice = widget.amount;
 
-      // Create payment result
-      final paymentResult = PaymentResult(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        status: 'COMPLETED',
-        emailAddress: 'customer@example.com',
-      );
-
       // Place the order using the OrderNotifier
       final orderId = await ref
           .read(orderProvider.notifier)
@@ -106,18 +98,20 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         // Fetch orders to refresh the list
         await ref.read(orderProvider.notifier).fetchOrders();
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder:
-                (context) => PaymentSuccessPage(
-                  amount: widget.amount,
-                  paymentMethod: _selectedPaymentMethod,
-                  // Use the server-generated order ID or fallback to a timestamp if null
-                  orderId: orderId ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                ),
-          ),
-        );
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) => PaymentSuccessPage(
+                    amount: widget.amount,
+                    paymentMethod: _selectedPaymentMethod,
+                    // Use the server-generated order ID or fallback to a timestamp if null
+                    orderId: orderId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                  ),
+            ),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

@@ -1,4 +1,3 @@
-import 'package:zemen/models/cart_item.dart';
 
 class OrderItem {
   final String id;
