@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:sqflite/sqflite.dart';
 import 'package:zemen/models/review.dart';
 import 'package:zemen/services/database/offline_storage_service.dart';
 import 'package:logger/logger.dart';
@@ -9,8 +10,6 @@ final logger = Logger();
 
 /// Service for managing product reviews
 class ReviewService {
-  /// Base API URL
-  final String _baseUrl;
   
   /// HTTP client
   final http.Client _client;
@@ -37,8 +36,7 @@ class ReviewService {
     required String? baseUrl,
     required http.Client? client,
     required OfflineStorageService offlineStorageService,
-  })  : _baseUrl = baseUrl ?? ApiConfig.baseUrl,
-        _client = client ?? http.Client(),
+  })  : _client = client ?? http.Client(),
         _offlineStorageService = offlineStorageService;
   
   /// Get reviews for a specific product
@@ -49,7 +47,7 @@ class ReviewService {
       
       if (isOnline) {
         final response = await _client.get(
-          Uri.parse('$_baseUrl/products/$productId/reviews?page=$page&limit=$limit'),
+          Uri.parse('${ApiConfig.apiUrl}/products/$productId/reviews?page=$page&limit=$limit'),
           headers: {'Content-Type': 'application/json'},
         );
         
@@ -85,7 +83,7 @@ class ReviewService {
       
       if (isOnline) {
         final response = await _client.get(
-          Uri.parse('$_baseUrl/products/$productId/reviews/stats'),
+          Uri.parse('${ApiConfig.apiUrl}/products/$productId/reviews/stats'),
           headers: {'Content-Type': 'application/json'},
         );
         
@@ -125,7 +123,7 @@ class ReviewService {
       
       if (isOnline) {
         final response = await _client.post(
-          Uri.parse('$_baseUrl/reviews'),
+          Uri.parse('${ApiConfig.apiUrl}/reviews'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -200,7 +198,7 @@ class ReviewService {
       
       if (isOnline) {
         final response = await _client.put(
-          Uri.parse('$_baseUrl/reviews/$reviewId'),
+          Uri.parse('${ApiConfig.apiUrl}/reviews/$reviewId'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -264,7 +262,7 @@ class ReviewService {
   Future<void> markReviewHelpful(String reviewId, bool isHelpful, String token) async {
     try {
       final response = await _client.post(
-        Uri.parse('$_baseUrl/reviews/$reviewId/helpful'),
+        Uri.parse('${ApiConfig.apiUrl}/reviews/$reviewId/helpful'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -285,7 +283,7 @@ class ReviewService {
   Future<void> deleteReview(String reviewId, String token) async {
     try {
       final response = await _client.delete(
-        Uri.parse('$_baseUrl/reviews/$reviewId'),
+        Uri.parse('${ApiConfig.apiUrl}/reviews/$reviewId'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -303,20 +301,316 @@ class ReviewService {
   
   // Define missing methods for offline storage operations
   Future<void> _saveReviewsOffline(List<Review> reviews) async {
-    // Implementation for saving reviews offline
+    try {
+      // Create review tables if they don't exist
+      await _offlineStorageService.executeQuery('''
+        CREATE TABLE IF NOT EXISTS reviews(
+          id TEXT PRIMARY KEY,
+          userId TEXT NOT NULL,
+          userName TEXT NOT NULL,
+          productId TEXT NOT NULL,
+          rating REAL NOT NULL,
+          title TEXT NOT NULL,
+          comment TEXT NOT NULL,
+          userImage TEXT,
+          createdAt TEXT NOT NULL,
+          updatedAt TEXT NOT NULL,
+          helpfulCount INTEGER NOT NULL,
+          isHelpful INTEGER NOT NULL,
+          isVerifiedPurchase INTEGER NOT NULL,
+          data TEXT NOT NULL,
+          lastUpdated INTEGER NOT NULL
+        )
+      ''');
+      
+      // Create mapping table for product reviews
+      await _offlineStorageService.executeQuery('''
+        CREATE TABLE IF NOT EXISTS product_reviews(
+          productId TEXT NOT NULL,
+          reviewId TEXT NOT NULL,
+          PRIMARY KEY (productId, reviewId)
+        )
+      ''');
+      
+      final now = DateTime.now().millisecondsSinceEpoch;
+      
+      // Get a batch (may be null if database isn't ready)
+      final batch = await _offlineStorageService.batch();
+      if (batch == null) return;
+      
+      for (final review in reviews) {
+        // Insert or replace the review in database
+        batch.insert(
+          'reviews',
+          {
+            'id': review.id,
+            'userId': review.userId,
+            'userName': review.userName,
+            'productId': review.productId,
+            'rating': review.rating,
+            'title': review.title,
+            'comment': review.comment,
+            'userImage': review.userImage,
+            'createdAt': review.createdAt.toIso8601String(),
+            'updatedAt': review.updatedAt.toIso8601String(),
+            'helpfulCount': review.helpfulCount,
+            'isHelpful': review.isHelpful ? 1 : 0,
+            'isVerifiedPurchase': review.isVerifiedPurchase ? 1 : 0,
+            'data': jsonEncode(review.toJson()),
+            'lastUpdated': now,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        
+        // Add this review to the product_reviews mapping table
+        batch.insert(
+          'product_reviews',
+          {
+            'productId': review.productId,
+            'reviewId': review.id,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      
+      await batch.commit(noResult: true);
+    } catch (e) {
+      logger.e('Error saving reviews offline: $e');
+    }
   }
 
   Future<List<Review>> _getOfflineReviews(String productId) async {
-    // Implementation for retrieving offline reviews
-    return [];
+    try {
+      // Query reviews for this product using the mapping table
+      final List<Map<String, dynamic>> reviewIds = await _offlineStorageService.query(
+        'product_reviews',
+        columns: ['reviewId'],
+        where: 'productId = ?',
+        whereArgs: [productId],
+      );
+      
+      if (reviewIds.isEmpty) return [];
+      
+      // Get all review IDs for this product
+      final List<String> ids = reviewIds.map((row) => row['reviewId'] as String).toList();
+      
+      // Get the actual reviews
+      final reviews = <Review>[];
+      
+      for (final id in ids) {
+        final List<Map<String, dynamic>> results = await _offlineStorageService.query(
+          'reviews',
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        
+        if (results.isNotEmpty) {
+          final reviewData = jsonDecode(results.first['data'] as String) as Map<String, dynamic>;
+          reviews.add(Review.fromJson(reviewData));
+        }
+      }
+      
+      return reviews;
+    } catch (e) {
+      logger.e('Error retrieving offline reviews: $e');
+      return [];
+    }
   }
 
+
   Future<void> _saveReviewStatsOffline(String productId, Map<String, dynamic> stats) async {
-    // Implementation for saving review stats offline
+    try {
+      // Create review_stats table if it doesn't exist
+      await _offlineStorageService.executeQuery('''
+        CREATE TABLE IF NOT EXISTS review_stats(
+          productId TEXT PRIMARY KEY,
+          averageRating REAL NOT NULL,
+          totalReviews INTEGER NOT NULL,
+          ratingCounts TEXT NOT NULL,
+          lastUpdated INTEGER NOT NULL
+        )
+      ''');
+      
+      // Save review stats
+      await _offlineStorageService.insert(
+        'review_stats',
+        {
+          'productId': productId,
+          'averageRating': stats['averageRating'] ?? 0.0,
+          'totalReviews': stats['totalReviews'] ?? 0,
+          'ratingCounts': jsonEncode(stats['ratingCounts'] ?? {}),
+          'lastUpdated': DateTime.now().millisecondsSinceEpoch,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (e) {
+      logger.e('Error saving review stats offline: $e');
+    }
   }
 
   Future<Map<String, dynamic>> _getOfflineReviewStats(String productId) async {
-    // Implementation for retrieving offline review stats
-    return {};
+    try {
+      // Make sure the table exists
+      await _offlineStorageService.executeQuery('''
+        CREATE TABLE IF NOT EXISTS review_stats(
+          productId TEXT PRIMARY KEY,
+          averageRating REAL NOT NULL,
+          totalReviews INTEGER NOT NULL,
+          ratingCounts TEXT NOT NULL,
+          lastUpdated INTEGER NOT NULL
+        )
+      ''');
+      
+      final List<Map<String, dynamic>> results = await _offlineStorageService.query(
+        'review_stats',
+        where: 'productId = ?',
+        whereArgs: [productId],
+      );
+      
+      if (results.isEmpty) {
+        return _getDefaultStats();
+      }
+      
+      final row = results.first;
+      final Map<String, dynamic> ratingCounts = 
+          jsonDecode(row['ratingCounts'] as String) as Map<String, dynamic>;
+      
+      return {
+        'averageRating': row['averageRating'] as double,
+        'totalReviews': row['totalReviews'] as int,
+        'ratingCounts': ratingCounts,
+      };
+    } catch (e) {
+      logger.e('Error retrieving offline review stats: $e');
+      return _getDefaultStats();
+    }
+  }
+  
+  Map<String, dynamic> _getDefaultStats() {
+    return {
+      'averageRating': 0.0,
+      'totalReviews': 0,
+      'ratingCounts': {
+        '5': 0,
+        '4': 0,
+        '3': 0,
+        '2': 0,
+        '1': 0,
+      }
+    };
+  }
+
+  /// Check if the user has purchased the product
+  Future<bool> hasUserPurchasedProduct(String productId, String token) async {
+    try {
+      final response = await _client.get(
+        Uri.parse('${ApiConfig.apiUrl}/users/purchases/verify/$productId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+      
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return data['hasPurchased'] ?? false;
+      }
+      return false;
+    } catch (e) {
+      logger.e('Error verifying purchase: $e');
+      return false;
+    }
+  }
+
+  /// Get reviews sorted by options
+  Future<List<Review>> getProductReviewsSorted(String productId, {
+    String sortBy = 'newest', // 'newest', 'highest', 'lowest', 'helpful'
+    bool verifiedOnly = false,
+    int? starFilter,
+    int page = 1, 
+    int limit = 10
+  }) async {
+    try {
+      // Check if we're online
+      bool isOnline = await _offlineStorageService.isOnline();
+      
+      if (isOnline) {
+        final queryParams = {
+          'page': page.toString(),
+          'limit': limit.toString(),
+          'sort': sortBy,
+          if (verifiedOnly) 'verifiedOnly': 'true',
+          if (starFilter != null) 'rating': starFilter.toString(),
+        };
+        
+        final uri = Uri.parse('${ApiConfig.apiUrl}/products/$productId/reviews')
+            .replace(queryParameters: queryParams);
+        
+        final response = await _client.get(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+        );
+        
+        if (response.statusCode == 200) {
+          final Map<String, dynamic> data = jsonDecode(response.body);
+          final List<dynamic> reviewsJson = data['reviews'];
+          final List<Review> reviews = reviewsJson.map((json) => Review.fromJson(json)).toList();
+          
+          // Save reviews to offline storage
+          await _saveReviewsOffline(reviews);
+          
+          return reviews;
+        } else {
+          // If API request fails, try to get data from offline storage and sort manually
+          final reviews = await _getOfflineReviews(productId);
+          return _sortOfflineReviews(reviews, sortBy, verifiedOnly, starFilter);
+        }
+      } else {
+        // If offline, get data from local storage and sort manually
+        final reviews = await _getOfflineReviews(productId);
+        return _sortOfflineReviews(reviews, sortBy, verifiedOnly, starFilter);
+      }
+    } catch (e) {
+      logger.e('Error fetching sorted product reviews: $e');
+      // Try to get from offline storage as fallback
+      final reviews = await _getOfflineReviews(productId);
+      return _sortOfflineReviews(reviews, sortBy, verifiedOnly, starFilter);
+    }
+  }
+  
+  /// Sort offline reviews based on the provided criteria
+  List<Review> _sortOfflineReviews(
+    List<Review> reviews,
+    String sortBy,
+    bool verifiedOnly,
+    int? starFilter
+  ) {
+    // Filter by verification status if requested
+    if (verifiedOnly) {
+      reviews = reviews.where((review) => review.isVerifiedPurchase).toList();
+    }
+    
+    // Filter by star rating if requested
+    if (starFilter != null) {
+      reviews = reviews.where((review) => review.rating == starFilter).toList();
+    }
+    
+    // Sort the reviews
+    switch (sortBy) {
+      case 'newest':
+        reviews.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        break;
+      case 'highest':
+        reviews.sort((a, b) => b.rating.compareTo(a.rating));
+        break;
+      case 'lowest':
+        reviews.sort((a, b) => a.rating.compareTo(b.rating));
+        break;
+      case 'helpful':
+        reviews.sort((a, b) => b.helpfulCount.compareTo(a.helpfulCount));
+        break;
+    }
+    
+    return reviews;
   }
 }

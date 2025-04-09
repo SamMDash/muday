@@ -1,4 +1,3 @@
-
 /// Model class representing a product review
 class Review {
   /// Unique identifier for the review
@@ -36,6 +35,9 @@ class Review {
   
   /// Whether the current user marked this review as helpful
   final bool isHelpful;
+  
+  /// Whether the reviewer has purchased the product (verified purchase)
+  final bool isVerifiedPurchase;
 
   /// Constructor
   Review({
@@ -51,6 +53,7 @@ class Review {
     required this.updatedAt,
     this.helpfulCount = 0,
     this.isHelpful = false,
+    this.isVerifiedPurchase = false,
   });
 
   /// Create a Review from JSON
@@ -70,6 +73,7 @@ class Review {
       updatedAt: DateTime.parse(json['updatedAt']),
       helpfulCount: json['helpfulCount'] ?? 0,
       isHelpful: json['isHelpful'] ?? false,
+      isVerifiedPurchase: json['isVerifiedPurchase'] ?? false,
     );
   }
 
@@ -88,6 +92,7 @@ class Review {
       'updatedAt': updatedAt.toIso8601String(),
       'helpfulCount': helpfulCount,
       'isHelpful': isHelpful,
+      'isVerifiedPurchase': isVerifiedPurchase,
     };
   }
   
@@ -105,6 +110,7 @@ class Review {
     DateTime? updatedAt,
     int? helpfulCount,
     bool? isHelpful,
+    bool? isVerifiedPurchase,
   }) {
     return Review(
       id: id ?? this.id,
@@ -119,6 +125,7 @@ class Review {
       updatedAt: updatedAt ?? this.updatedAt,
       helpfulCount: helpfulCount ?? this.helpfulCount,
       isHelpful: isHelpful ?? this.isHelpful,
+      isVerifiedPurchase: isVerifiedPurchase ?? this.isVerifiedPurchase,
     );
   }
 }

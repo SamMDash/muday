@@ -32,8 +32,8 @@ class ProfileScreen extends ConsumerWidget {
     final userName = authState.user?.name ?? 'User';
     final userEmail = authState.user?.email ?? 'Not available';
     
-    // Fetch orders when the screen loads if they haven't been loaded
-    if (orderState.orders.isEmpty && !orderState.isLoading && orderState.error == null) {
+    // Only fetch orders if the user is authenticated
+    if (authState.isAuthenticated && orderState.orders.isEmpty && !orderState.isLoading && orderState.error == null) {
       // Use Future.microtask to avoid calling setState during build
       Future.microtask(() => ref.read(orderProvider.notifier).fetchOrders());
     }

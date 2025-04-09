@@ -7,6 +7,7 @@ class AuthState {
   final User? user;
   final String? errorMessage;
   final DateTime? tokenExpiry;
+  final String? token;  // Adding token field
   
   const AuthState({
     this.isLoading = false,
@@ -14,6 +15,7 @@ class AuthState {
     this.user,
     this.errorMessage,
     this.tokenExpiry,
+    this.token,
   });
   
   /// Creates a copy of this state with the given fields replaced
@@ -23,6 +25,7 @@ class AuthState {
     User? user,
     String? errorMessage,
     DateTime? tokenExpiry,
+    String? token,
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
@@ -30,6 +33,7 @@ class AuthState {
       user: user ?? this.user,
       errorMessage: errorMessage ?? this.errorMessage,
       tokenExpiry: tokenExpiry ?? this.tokenExpiry,
+      token: token ?? this.token,
     );
   }
   
@@ -57,6 +61,7 @@ class AuthState {
   @override
   String toString() {
     return 'AuthState(isLoading: $isLoading, isAuthenticated: $isAuthenticated, '
-           'user: ${user?.email}, errorMessage: $errorMessage, tokenExpiry: $tokenExpiry)';
+           'user: ${user?.email}, errorMessage: $errorMessage, tokenExpiry: $tokenExpiry, '
+           'hasToken: ${token != null})';
   }
 }

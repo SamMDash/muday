@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/models/product.dart';
 import 'package:zemen/models/cart_item.dart';
 import 'package:zemen/services/products/product_service.dart';
-import 'package:zemen/services/authentication/core/auth_service.dart'; // Using the new auth service
+import 'package:zemen/services/products/review_service.dart';
+import 'package:zemen/services/authentication/core/auth_service.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
+import 'package:zemen/widgets/reviews/reviews_section.dart';
 import 'package:logger/logger.dart';
-import 'package:zemen/screens/tabs/cart_screen/payment_screen.dart'; // Import payment screen
+import 'package:zemen/screens/tabs/cart_screen/payment_screen.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -72,7 +74,31 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
 
     try {
-      await _productService.postReview(widget.productId, reviewText, rating);
+      // Get a review service instance
+      final reviewService = await ReviewService.create();
+      
+      // Check if user has purchased the product
+      final token = authState.token;
+      
+      // Submit the review with title derived from the first line of the comment
+      final title = reviewText.split('\n').first;
+      final comment = reviewText;
+      
+      await reviewService.submitReview(
+        productId: widget.productId, 
+        title: title, 
+        comment: comment, 
+        rating: rating.toDouble(),
+        token: token ?? '',
+      );
+      
+      // Refresh the product details to show the new review
+      if (mounted) {
+        setState(() {
+          _productFuture = _fetchProductDetails();
+        });
+      }
+      
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Review posted successfully!')),
@@ -316,54 +342,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('Customer Reviews (${product.reviewsCount})', theme),
-        const SizedBox(height: 12),
-        ...product.reviews.map((review) => Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      child: Text(review.userName[0]),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(review.userName),
-                        Text(
-                          '2 days ago',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: List.generate(
-                    5,
-                    (index) => Icon(
-                      index < review.rating 
-                          ? Icons.star 
-                          : Icons.star_border,
-                      color: Colors.amber,
-                      size: 20,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(review.comment),
-              ],
-            ),
-          ),
-        )),
+        ReviewsSection(productId: product.id),
       ],
     );
   }

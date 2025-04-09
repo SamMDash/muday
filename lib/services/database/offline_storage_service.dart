@@ -366,6 +366,68 @@ class OfflineStorageService {
     return true;
   }
   
+  /// Execute a raw SQL query
+  Future<void> executeQuery(String sql) async {
+    final db = _database;
+    if (db == null) return;
+    
+    try {
+      await db.execute(sql);
+    } catch (e) {
+      debugPrint('Error executing SQL query: $e');
+    }
+  }
+  
+  /// Execute database insert
+  Future<int> insert(String table, Map<String, dynamic> data, {ConflictAlgorithm? conflictAlgorithm}) async {
+    final db = _database;
+    if (db == null) return -1;
+    
+    try {
+      return await db.insert(
+        table, 
+        data, 
+        conflictAlgorithm: conflictAlgorithm
+      );
+    } catch (e) {
+      debugPrint('Error inserting data: $e');
+      return -1;
+    }
+  }
+  
+  /// Execute database query
+  Future<List<Map<String, dynamic>>> query(
+    String table, {
+    List<String>? columns,
+    String? where,
+    List<dynamic>? whereArgs,
+    String? orderBy,
+    int? limit
+  }) async {
+    final db = _database;
+    if (db == null) return [];
+    
+    try {
+      return await db.query(
+        table,
+        columns: columns,
+        where: where,
+        whereArgs: whereArgs,
+        orderBy: orderBy,
+        limit: limit
+      );
+    } catch (e) {
+      debugPrint('Error querying data: $e');
+      return [];
+    }
+  }
+  
+  /// Create a database batch
+  Future<Batch?> batch() async {
+    final db = _database;
+    return db?.batch();
+  }
+  
   /// Clear all cached data
   Future<void> clearCache() async {
     final db = _database;
