@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart'; // Added for debugPrint
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/constants/config.dart';
@@ -692,6 +693,26 @@ class AuthService extends StateNotifier<AuthState> {
     } catch (e) {
       // Silently fail if analytics fails
       _logger.d('Analytics error: $e');
+    }
+  }
+
+  /// Get the authentication token
+  Future<String?> getToken() async {
+    // Get the current auth state
+    final currentUser = state.user;
+    
+    if (currentUser == null) {
+      return null;
+    }
+    
+    // In a real implementation, you would fetch the token from secure storage
+    // or other persistent storage mechanism
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('auth_token');
+    } catch (e) {
+      debugPrint('Error retrieving auth token: $e');
+      return null;
     }
   }
 

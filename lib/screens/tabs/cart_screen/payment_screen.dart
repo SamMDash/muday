@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/order_provider.dart';
-import 'package:zemen/models/order.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart';
 import 'package:zemen/screens/order/order_detail_screen.dart';
 
@@ -43,31 +42,26 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       await Future.delayed(const Duration(seconds: 2));
 
       // Get cart items
-      final cartState = ref.read(cartProvider);
+      final cartState = ref.read(cartProviderNotifier);
       final cartItems = cartState.items;
 
-      // Convert CartItems to OrderItems
-      final orderItems =
-          cartItems
-              .map(
-                (item) => OrderItem(
-                  id: item.id,
-                  productId: item.productId,
-                  name: item.name,
-                  quantity: item.quantity,
-                  price: item.price,
-                  imageUrl: item.imageUrl,
-                ),
-              )
-              .toList();
+      // Convert CartItems to OrderItems for the API
+      final orderItems = cartItems.map((item) => {
+        'id': item.id,
+        'productId': item.productId,
+        'name': item.name,
+        'qty': item.quantity,
+        'price': item.price,
+        'image': item.imageUrl,
+      }).toList();
 
-      // Create shipping address (using default values for now)
-      final shippingAddress = ShippingAddress(
-        address: '123 Main St',
-        city: 'Anytown',
-        postalCode: '12345',
-        country: 'USA',
-      );
+      // Create shipping address as Map (using default values for now)
+      final shippingAddressMap = {
+        'address': '123 Main St',
+        'city': 'Anytown',
+        'postalCode': '12345',
+        'country': 'USA',
+      };
 
       // Calculate prices (these should match values from cart)
       final taxPrice = widget.amount * 0.1; // 10% tax
@@ -78,8 +72,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       final orderId = await ref
           .read(orderProvider.notifier)
           .placeOrder(
-            items: orderItems,
-            shippingAddress: shippingAddress,
+            orderItems: orderItems,
+            shippingAddress: shippingAddressMap,
             paymentMethod: _selectedPaymentMethod,
             taxPrice: taxPrice,
             shippingPrice: shippingPrice,
@@ -87,7 +81,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           );
 
       // Clear the cart after successful order
-      await ref.read(cartProvider.notifier).clearCart();
+      ref.read(cartProviderNotifier.notifier).clearCart();
 
       // Show success page
       if (mounted) {
@@ -107,7 +101,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     amount: widget.amount,
                     paymentMethod: _selectedPaymentMethod,
                     // Use the server-generated order ID or fallback to a timestamp if null
-                    orderId: orderId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                    orderId: orderId?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
                   ),
             ),
           );

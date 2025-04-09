@@ -5,18 +5,24 @@ import 'screens/tabs/tabs_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'providers/theme_provider.dart';
-import 'services/authentication/core/auth_service.dart'; // Use the consolidated auth service
+import 'services/authentication/core/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'screens/products/trending_products_screen.dart';
 import 'screens/products/recommended_products_screen.dart';
 import 'screens/products/new_arrivals_screen.dart';
 import 'screens/products/flash_sales_screen.dart';
 import 'screens/products/featured_products_screen.dart';
-import 'screens/products/search_screen.dart'; // Import the search screen
-import 'screens/admin/admin_dashboard_screen.dart'; // Import Admin Dashboard
+import 'screens/products/search_screen.dart';
+import 'screens/admin/admin_dashboard_screen.dart';
+import 'screens/checkout/shipping_address_screen.dart';
+import 'screens/checkout/payment_method_screen.dart';
+import 'screens/checkout/order_review_screen.dart';
+import 'screens/checkout/order_success_screen.dart';
+import 'screens/order/order_detail_screen.dart';
+import 'screens/tabs/history_screen/order_history_screen.dart';
+import 'screens/orders/order_tracking_screen.dart';
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
-// Import Firebase conditionally to allow for lazy loading
 import 'firebase_options.dart';
 
 // Forward declare Firebase imports to be loaded lazily
@@ -46,10 +52,11 @@ void main() async {
   // Initialize authentication state explicitly before rendering the app
   await _preloadAuthState();
   
-  runApp(UncontrolledProviderScope(
-    container: providerContainer,
-    child: MyApp()
-  ));
+  runApp(
+    ProviderScope(
+      child: MyApp(),
+    ),
+  );
 }
 
 // Function to preload authentication state
@@ -150,6 +157,53 @@ final routerProvider = Provider<GoRouter>((ref) {
                 body: Center(child: Text('Unknown product type: $type')),
               );
           }
+        },
+      ),
+      // Order Management Routes
+      GoRoute(
+        path: '/orders',
+        name: 'orders',
+        builder: (context, state) => const OrderHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/orders/:id',
+        name: 'orderDetails',
+        builder: (context, state) {
+          final orderId = state.pathParameters['id']!;
+          return OrderDetailScreen(orderId: orderId); // Provide the required orderId parameter
+        },
+      ),
+      // Order Tracking Route
+      GoRoute(
+        path: '/orders/:id/track',
+        name: 'orderTracking',
+        builder: (context, state) {
+          final orderId = state.pathParameters['id']!;
+          return OrderTrackingScreen(orderId: orderId);
+        },
+      ),
+      // Checkout Flow Routes
+      GoRoute(
+        path: '/checkout/shipping',
+        name: 'shipping',
+        builder: (context, state) => const ShippingAddressScreen(),
+      ),
+      GoRoute(
+        path: '/checkout/payment',
+        name: 'payment',
+        builder: (context, state) => const PaymentMethodScreen(),
+      ),
+      GoRoute(
+        path: '/checkout/review',
+        name: 'review',
+        builder: (context, state) => const OrderReviewScreen(),
+      ),
+      GoRoute(
+        path: '/checkout/success',
+        name: 'orderSuccess',
+        builder: (context, state) {
+          final orderId = state.queryParameters['orderId'];
+          return OrderSuccessScreen(key: ValueKey(orderId));
         },
       ),
     ],

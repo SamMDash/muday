@@ -1,299 +1,215 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
+import 'package:zemen/models/cart_item.dart';
+import 'package:zemen/models/product.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../models/cart_item.dart';
-import '../utils/token_storage.dart'; // Import token storage utility
-import 'package:logger/logger.dart';
-import '../constants/config.dart';
+import 'package:uuid/uuid.dart';
 
-final logger = Logger();
-
+// Define cart state
 class CartState {
-  final bool isLoading;
   final List<CartItem> items;
+  final bool isLoading;
   final String? error;
 
   CartState({
-    this.isLoading = false,
     this.items = const [],
+    this.isLoading = false,
     this.error,
   });
 
-  int get itemCount => items.length; // Added itemCount getter
+  CartState copyWith({
+    List<CartItem>? items,
+    bool? isLoading,
+    String? error,
+  }) {
+    return CartState(
+      items: items ?? this.items,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+    );
+  }
+
+  double get total => items.fold(
+        0,
+        (sum, item) => sum + (item.price * item.quantity),
+      );
 }
 
-final cartProvider = StateNotifierProvider<CartNotifier, CartState>((ref) {
+// Creating the provider
+final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((ref) {
   return CartNotifier();
 });
 
 class CartNotifier extends StateNotifier<CartState> {
-  CartNotifier() : super(CartState());
-
-  Future<void> fetchCart() async {
-    state = CartState(isLoading: true);
-    try {
-      // Get authentication token
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        logger.w('fetchCart: No authentication token found');
-        state = CartState(error: 'Authentication required');
-        return;
-      }
-      
-      final response = await http.get(
-        Uri.parse(ApiConfig.cartUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        
-        // Check the structure of the response
-        if (data['cartItems'] != null) {
-          final cartItems = data['cartItems'] as List;
-          
-          final items = cartItems.map((json) {
-            try {
-              return CartItem.fromJson(json);
-            } catch (e) {
-              logger.e('Error parsing cart item: $e');
-              return null;
-            }
-          }).whereType<CartItem>().toList();
-          
-          state = CartState(items: items);
-        } else {
-          state = CartState(items: []);
-        }
-      } else {
-        logger.e('Failed to load cart: ${response.statusCode}');
-        state = CartState(error: 'Failed to load cart: ${response.statusCode}');
-      }
-    } catch (e) {
-      logger.e('Error fetching cart: $e');
-      state = CartState(error: 'Error loading cart: ${e.toString()}');
-    }
-  }
-
-  Future<void> addToCart(CartItem item) async {
-    try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = CartState(error: 'Authentication required');
-        return;
-      }
-      
-      // Modify the request to match what the backend expects
-      final requestBody = {
-        'productId': item.productId, 
-        'qty': item.quantity
-      };
-      
-      final response = await http.post(
-        Uri.parse(ApiConfig.cartUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-        body: json.encode(requestBody),
-      );
-      
-      if (response.statusCode == 201) {
-        fetchCart();  // Refresh the cart after adding
-      } else {
-        throw Exception('Failed to add item to cart: ${response.body}');
-      }
-    } catch (e) {
-      logger.e('Add to cart error: $e');
-      state = CartState(error: e.toString());
-    }
-  }
-
-  Future<void> removeFromCart(String itemId) async {
-    try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = CartState(error: 'Authentication required');
-        return;
-      }
-      
-      // Find the product ID for this item ID
-      String productId = itemId;
-      
-      // Check if this is a cart item ID or already a product ID
-      final itemIndex = state.items.indexWhere((item) => item.id == itemId);
-      if (itemIndex != -1) {
-        // It's a cart item ID, so we need to get its product ID
-        productId = state.items[itemIndex].productId;
-      }
-      
-      final response = await http.delete(
-        Uri.parse('${ApiConfig.cartUrl}/$productId'),
-        headers: {
-          'Authorization': 'Bearer $token'
-        },
-      );
-      
-      if (response.statusCode == 200) {
-        // Optimistically update the state
-        if (itemIndex != -1) {
-          final updatedItems = List<CartItem>.from(state.items);
-          updatedItems.removeAt(itemIndex);
-          state = CartState(items: updatedItems);
-        }
-        
-        // Then fetch the updated cart
-        await Future.delayed(const Duration(milliseconds: 300));
-        fetchCart();
-      } else {
-        throw Exception('Failed to remove item from cart: ${response.body}');
-      }
-    } catch (e) {
-      logger.e('Remove from cart error: $e');
-      state = CartState(error: e.toString());
-    }
-  }
-
-  Future<void> updateQuantity(String itemId, int newQuantity) async {
-    try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = CartState(error: 'Authentication required');
-        return;
-      }
-      
-      // Find the cart item
-      final itemIndex = state.items.indexWhere((item) => item.id == itemId);
-      if (itemIndex == -1) {
-        throw Exception('Item not found in cart');
-      }
-      
-      final cartItem = state.items[itemIndex];
-      final productId = cartItem.productId;
-      
-      // Log the request for debugging
-      logger.d('Updating quantity for product $productId to $newQuantity');
-      
-      // Create a copy of the current items
-      final currentItems = List<CartItem>.from(state.items);
-      
-      // Apply the update optimistically to the UI first
-      final updatedItems = List<CartItem>.from(state.items);
-      updatedItems[itemIndex] = updatedItems[itemIndex].copyWith(quantity: newQuantity);
-      state = CartState(items: updatedItems);
-      
-      // First remove the item from the cart
-      final removeResponse = await http.delete(
-        Uri.parse('${ApiConfig.cartUrl}/$productId'),
-        headers: {
-          'Authorization': 'Bearer $token'
-        },
-      );
-      
-      if (removeResponse.statusCode != 200) {
-        // If removal fails, revert the optimistic update
-        state = CartState(items: currentItems, error: 'Failed to update quantity');
-        return;
-      }
-      
-      // Then add it back with the new quantity
-      final addResponse = await http.post(
-        Uri.parse(ApiConfig.cartUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-        body: json.encode({
-          'productId': productId,
-          'qty': newQuantity
-        }),
-      );
-      
-      if (addResponse.statusCode != 201) {
-        // If adding back fails, revert the optimistic update
-        state = CartState(items: currentItems, error: 'Failed to update quantity');
-        return;
-      }
-      
-      // Keep the optimistically updated state, don't fetch the cart again
-      // This prevents the page refresh
-    } catch (e) {
-      logger.e('Update quantity error: $e');
-      // Keep the current items in state even when there's an error
-      state = CartState(
-        items: state.items,
-        error: e.toString()
-      );
-    }
-  }
-
-  Future<void> moveToWishlist(String itemId) async {
-    try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = CartState(error: 'Authentication required');
-        return;
-      }
-      
-      final response = await http.post(
-        Uri.parse(ApiConfig.cartUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-        body: json.encode({'itemId': itemId}),
-      );
-      if (response.statusCode == 200) {
-        removeFromCart(itemId);
-      } else {
-        throw Exception('Failed to move item to wishlist');
-      }
-    } catch (e) {
-      logger.e('Move to wishlist error: $e');
-      state = CartState(error: e.toString());
-    }
+  CartNotifier() : super(CartState()) {
+    _loadCartFromPrefs();
   }
   
-  /// Clears all items from the cart
-  Future<void> clearCart() async {
-    try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = CartState(error: 'Authentication required');
-        return;
-      }
-      
-      final response = await http.delete(
-        Uri.parse('${ApiConfig.cartUrl}/clear'),
-        headers: {
-          'Authorization': 'Bearer $token'
-        },
+  // UUID for generating unique cart item IDs
+  final _uuid = Uuid();
+
+  // Get cart items
+  List<CartItem> get cartItems => state.items;
+
+  // Get cart total
+  double get cartTotal => state.total;
+  
+  // Fetch cart data - added method to fix error
+  Future<void> fetchCart() async {
+    await _loadCartFromPrefs();
+  }
+  
+  // Add item to cart with CartItem directly - added method to fix error
+  void addToCart(CartItem item) {
+    final currentItems = [...state.items];
+    final existingIndex = currentItems.indexWhere(
+      (existingItem) => existingItem.productId == item.productId,
+    );
+
+    if (existingIndex >= 0) {
+      // Update quantity if item already exists
+      final existingItem = currentItems[existingIndex];
+      currentItems[existingIndex] = existingItem.copyWith(
+        quantity: existingItem.quantity + item.quantity,
       );
-      
-      if (response.statusCode == 200) {
-        // Immediately update the state to an empty cart
-        state = CartState(items: []);
-        logger.i('Cart cleared successfully');
+    } else {
+      // Add new item
+      currentItems.add(item);
+    }
+
+    state = state.copyWith(items: currentItems);
+    _saveCartToPrefs();
+  }
+  
+  // Remove item from cart by id - added method to fix error
+  void removeFromCart(String id) {
+    final currentItems = [...state.items];
+    currentItems.removeWhere((item) => item.id == id);
+
+    state = state.copyWith(items: currentItems);
+    _saveCartToPrefs();
+  }
+
+  // Add item to cart
+  void addItem(Product product, int quantity) {
+    final currentItems = [...state.items];
+    final existingIndex = currentItems.indexWhere(
+      (item) => item.productId == product.id,
+    );
+
+    if (existingIndex >= 0) {
+      // Update quantity if item already exists
+      final existingItem = currentItems[existingIndex];
+      currentItems[existingIndex] = existingItem.copyWith(
+        quantity: existingItem.quantity + quantity,
+      );
+    } else {
+      // Add new item
+      currentItems.add(CartItem(
+        id: _uuid.v4(),
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        imageUrl: product.imageUrl,
+        quantity: quantity,
+        description: product.description,
+        category: product.category,
+        color: product.color,
+        images: product.images,
+        brand: product.brand,
+        countInStock: product.countInStock,
+        numReviews: product.numReviews,
+        rating: product.rating,
+        material: product.material,
+      ));
+    }
+
+    state = state.copyWith(items: currentItems);
+    _saveCartToPrefs();
+  }
+
+  // Update item quantity
+  void updateQuantity(String productId, int quantity) {
+    final currentItems = [...state.items];
+    final itemIndex = currentItems.indexWhere(
+      (item) => item.productId == productId,
+    );
+
+    if (itemIndex >= 0) {
+      if (quantity <= 0) {
+        // Remove item if quantity is 0 or less
+        currentItems.removeAt(itemIndex);
       } else {
-        // If the server doesn't support the clear endpoint, manually clear each item
-        logger.w('Clear cart endpoint not available, clearing items individually');
-        final items = List<CartItem>.from(state.items);
-        for (final item in items) {
-          await removeFromCart(item.id);
+        // Update quantity
+        currentItems[itemIndex] = currentItems[itemIndex].copyWith(
+          quantity: quantity,
+        );
+      }
+
+      state = state.copyWith(items: currentItems);
+      _saveCartToPrefs();
+    }
+  }
+
+  // Remove item from cart
+  void removeItem(String productId) {
+    final currentItems = [...state.items];
+    currentItems.removeWhere((item) => item.productId == productId);
+
+    state = state.copyWith(items: currentItems);
+    _saveCartToPrefs();
+  }
+
+  // Clear cart
+  void clearCart() {
+    state = state.copyWith(items: []);
+    _saveCartToPrefs();
+  }
+
+  // Load cart from SharedPreferences
+  Future<void> _loadCartFromPrefs() async {
+    state = state.copyWith(isLoading: true);
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cartJson = prefs.getString('cart');
+
+      if (cartJson != null) {
+        final List<dynamic> decodedItems = jsonDecode(cartJson);
+        final List<CartItem> items = [];
+
+        for (final item in decodedItems) {
+          try {
+            final cartItem = CartItem.fromJson(item);
+            items.add(cartItem);
+          } catch (e) {
+            // Skip invalid items
+          }
         }
+
+        state = state.copyWith(items: items, isLoading: false);
+      } else {
+        state = state.copyWith(isLoading: false);
       }
     } catch (e) {
-      logger.e('Clear cart error: $e');
-      state = CartState(error: e.toString());
+      state = state.copyWith(
+        isLoading: false, 
+        error: 'Failed to load cart: ${e.toString()}',
+      );
+    }
+  }
+
+  // Save cart to SharedPreferences
+  Future<void> _saveCartToPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cartJson = jsonEncode(
+        state.items.map((item) => item.toJson()).toList(),
+      );
+
+      await prefs.setString('cart', cartJson);
+    } catch (e) {
+      state = state.copyWith(error: 'Failed to save cart');
     }
   }
 }

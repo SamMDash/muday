@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/screens/tabs/home_screen/home_screen.dart';
 import 'package:zemen/screens/tabs/wishlist_screen/wishlist_screen.dart';
 import 'package:zemen/screens/tabs/cart_screen/cart_screen.dart';
-import 'package:zemen/screens/tabs/history_screen/history_screen.dart';
+import 'package:zemen/screens/tabs/history_screen/order_history_screen.dart'; // Updated import path
 import 'package:zemen/screens/tabs/profile_screen/profile_screen.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart' as wishlist;
@@ -30,8 +30,8 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
   final List<Widget> _screens = [
     HomeScreen(),
     const WishlistScreen(),
-    CartScreen(), // Removed `const` keyword to fix the error
-    const OrderHistoryScreen(),
+    CartScreen(),
+    const OrderHistoryScreen(), // Now using the OrderHistoryScreen from orders directory
     const ProfileScreen(),
   ];
 
@@ -40,7 +40,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
     super.initState();
     // Fetch cart data when TabsScreen initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(cartProvider.notifier).fetchCart();
+      ref.read(cartProviderNotifier.notifier).fetchCart();
       ref.read(wishlist.wishlistProvider.notifier).fetchWishlist();
     });
   }
@@ -53,9 +53,9 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cartState = ref.watch(cartProvider);
+    final cartState = ref.watch(cartProviderNotifier);
     final wishlistState = ref.watch(wishlist.wishlistProvider);
-    final totalCartItems = cartState.itemCount;
+    final totalCartItems = cartState.items.length;
     final totalWishlistItems = wishlistState.items.length;
     final isDarkMode = ref.watch(theme_constants.themeProvider);
 

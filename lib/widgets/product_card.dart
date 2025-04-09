@@ -399,7 +399,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                               InkWell(
                                 borderRadius: BorderRadius.circular(12),
                                 onTap: () {
-                                  final cartNotifier = ref.read(cartProvider.notifier);
+                                  final cartNotifier = ref.read(cartProviderNotifier.notifier);
                                   cartNotifier.addToCart(CartItem(
                                     id: widget.id,
                                     productId: widget.id,

@@ -67,6 +67,11 @@ dependencies:
   # Badges
   badges: ^2.0.3
 
+  # Order tracking and timeline
+  timeline_tile: ^2.0.0
+  flutter_map: ^6.0.1
+  latlong2: ^0.9.0
+
   firebase_analytics: any
   firebase_crashlytics: any
   path: any
@@ -75,6 +80,7 @@ dependencies:
   logger: ^2.5.0
   flutter_secure_storage: ^9.2.4
   flutter_stripe: ^9.4.0  # Added Stripe package
+  uuid: ^3.0.7  # Add uuid package dependency
 
 dev_dependencies:
   flutter_test:

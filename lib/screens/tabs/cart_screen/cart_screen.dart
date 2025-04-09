@@ -18,13 +18,13 @@ class CartScreenState extends ConsumerState<CartScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final cartNotifier = ref.read(cartProvider.notifier);
+      final cartNotifier = ref.read(cartProviderNotifier.notifier);
       cartNotifier.fetchCart();
     });
   }
 
   double calculateSubtotal() {
-    final cartState = ref.watch(cartProvider);
+    final cartState = ref.watch(cartProviderNotifier);
     return cartState.items.fold(0, (sum, item) => sum + (item.price * item.quantity));
   }
 
@@ -46,7 +46,7 @@ class CartScreenState extends ConsumerState<CartScreen> {
   }
 
   Widget _buildCartScreen() {
-    final cartState = ref.watch(cartProvider);
+    final cartState = ref.watch(cartProviderNotifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -163,7 +163,7 @@ class CartScreenState extends ConsumerState<CartScreen> {
                                                     icon: Icon(Icons.remove_circle_outline),
                                                     onPressed: () {
                                                       if (item.quantity > 1) {
-                                                        ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity - 1);
+                                                        ref.read(cartProviderNotifier.notifier).updateQuantity(item.id, item.quantity - 1);
                                                       }
                                                     },
                                                     iconSize: 20,
@@ -184,7 +184,7 @@ class CartScreenState extends ConsumerState<CartScreen> {
                                                   IconButton(
                                                     icon: Icon(Icons.add_circle_outline),
                                                     onPressed: () {
-                                                      ref.read(cartProvider.notifier).updateQuantity(item.id, item.quantity + 1);
+                                                      ref.read(cartProviderNotifier.notifier).updateQuantity(item.id, item.quantity + 1);
                                                     },
                                                     iconSize: 20,
                                                     padding: EdgeInsets.zero,
@@ -206,7 +206,7 @@ class CartScreenState extends ConsumerState<CartScreen> {
                                             IconButton(
                                               icon: Icon(Icons.delete, color: Colors.red),
                                               onPressed: () {
-                                                ref.read(cartProvider.notifier).removeFromCart(item.id);
+                                                ref.read(cartProviderNotifier.notifier).removeFromCart(item.id);
                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(content: Text('Removed from cart')),
                                                 );

@@ -405,7 +405,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         builder: (context, ref, child) {
           final wishlistState = ref.watch(wishlistProvider);
           final wishlistNotifier = ref.read(wishlistProvider.notifier);
-          final cartNotifier = ref.read(cartProvider.notifier);
+          final cartNotifier = ref.read(cartProviderNotifier.notifier);
           final isInWishlist = wishlistState.isInWishlist(widget.productId);
           
           return Container(
@@ -609,7 +609,7 @@ class _ProductActionsWidgetState extends ConsumerState<_ProductActionsWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cartNotifier = ref.read(cartProvider.notifier);
+    final cartNotifier = ref.read(cartProviderNotifier.notifier);
     final screenWidth = MediaQuery.of(context).size.width;
 
     // Create CartItem from Product
@@ -975,6 +975,9 @@ class _RelatedProductsWidget extends StatelessWidget {
             itemCount: products.length,
             itemBuilder: (context, index) {
               final product = products[index];
+              // Generate a unique hero tag for each related product
+              final String heroTag = 'related_product_${product.id}_$index';
+              
               return SizedBox(
                 width: 180,
                 child: Card(
@@ -987,6 +990,8 @@ class _RelatedProductsWidget extends StatelessWidget {
                         MaterialPageRoute(
                           builder: (context) => ProductDetailScreen(
                             productId: product.id,
+                            // Pass the unique hero tag if needed by ProductDetailScreen
+                            // key: ValueKey(heroTag),
                           ),
                         ),
                       );
@@ -994,19 +999,22 @@ class _RelatedProductsWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Product Image
+                        // Product Image with unique hero tag
                         SizedBox(
                           height: 180,
                           width: double.infinity,
-                          child: Image.network(
-                            product.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.grey.shade200,
-                                child: const Icon(Icons.error_outline, size: 40),
-                              );
-                            },
+                          child: Hero(
+                            tag: heroTag,
+                            child: Image.network(
+                              product.imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: Colors.grey.shade200,
+                                  child: const Icon(Icons.error_outline, size: 40),
+                                );
+                              },
+                            ),
                           ),
                         ),
                         // Product Info

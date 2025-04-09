@@ -135,7 +135,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                                         label: Text('Add to Cart'),
                                         onPressed: () {
                                           // Add to cart functionality
-                                          ref.read(cartProvider.notifier).addToCart(item);
+                                          ref.read(cartProviderNotifier.notifier).addToCart(item);
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(content: Text('Added to cart')),
                                           );

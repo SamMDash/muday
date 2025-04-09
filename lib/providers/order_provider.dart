@@ -1,161 +1,249 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
+import 'package:zemen/models/order_model.dart';
+import 'package:zemen/services/order_service.dart';
+import 'package:zemen/utils/api_exception.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../constants/config.dart';
-import '../models/order.dart';
-import '../utils/token_storage.dart';
-import 'package:logger/logger.dart';
 
-final logger = Logger();
+// Define a provider for the OrderService
+final orderServiceProvider = Provider<OrderService>((ref) {
+  return OrderService();
+});
 
+// Define the order provider using StateNotifier
 final orderProvider = StateNotifierProvider<OrderNotifier, OrderState>((ref) {
-  return OrderNotifier();
+  final orderService = ref.watch(orderServiceProvider);
+  return OrderNotifier(orderService);
 });
 
 class OrderState {
+  final List<OrderModel> orders;
+  final OrderModel? currentOrder;
   final bool isLoading;
-  final List<Order> orders;
   final String? error;
 
   OrderState({
-    this.isLoading = false,
     this.orders = const [],
+    this.currentOrder,
+    this.isLoading = false,
     this.error,
   });
+
+  OrderState copyWith({
+    List<OrderModel>? orders,
+    OrderModel? currentOrder,
+    bool? isLoading,
+    String? error,
+  }) {
+    return OrderState(
+      orders: orders ?? this.orders,
+      currentOrder: currentOrder ?? this.currentOrder,
+      isLoading: isLoading ?? this.isLoading,
+      error: error ?? this.error,
+    );
+  }
 }
 
 class OrderNotifier extends StateNotifier<OrderState> {
-  OrderNotifier() : super(OrderState());
+  final OrderService _orderService;
+  List<OrderModel> _localOrders = [];
 
+  OrderNotifier(this._orderService) : super(OrderState()) {
+    _loadLocalOrders();
+  }
+
+  // Fetch all orders
   Future<void> fetchOrders() async {
-    state = OrderState(isLoading: true);
-
+    state = state.copyWith(isLoading: true, error: null);
+    
     try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = OrderState(error: 'Authentication required');
-        return;
-      }
-      
-      logger.i('fetchOrders: Fetching order data...');
-      final response = await http.get(
-        Uri.parse('${ApiConfig.ordersUrl}/my/orders'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-      );
-      
-      logger.d('fetchOrders response: ${response.statusCode} - ${response.body}');
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body) as List;
-        final orders = data.map((json) => Order.fromJson(json)).toList();
-        state = OrderState(orders: orders);
-        logger.i('Orders loaded: ${orders.length} orders');
-      } else {
-        logger.e('Failed to load orders: ${response.statusCode} - ${response.body}');
-        state = OrderState(error: 'Failed to load orders: ${response.statusCode}');
-      }
+      final orders = await _orderService.getMyOrders();
+      state = state.copyWith(orders: orders, isLoading: false);
     } catch (e) {
-      logger.e('Error fetching orders: $e');
-      state = OrderState(error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to fetch orders',
+      );
     }
   }
 
-  Future<Order?> getOrderById(String orderId) async {
+  // Get order details
+  Future<OrderModel?> getOrderDetails(String orderId) async {
+    // Using Future.microtask to ensure state is modified after the widget tree is built
+    OrderModel? result;
+    
     try {
-      final token = await TokenStorage.getToken();
+      // Set loading state outside of microtask
+      Future.microtask(() {
+        state = state.copyWith(isLoading: true, error: null);
+      });
       
-      if (token == null) {
-        throw Exception('Authentication required');
-      }
+      // Fetch the order data
+      final order = await _orderService.getOrderById(orderId);
       
-      logger.i('getOrderById: Fetching order $orderId');
-      final response = await http.get(
-        Uri.parse('${ApiConfig.ordersUrl}/$orderId'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-      );
+      // Update state after fetching
+      Future.microtask(() {
+        state = state.copyWith(
+          currentOrder: order,
+          isLoading: false,
+        );
+      });
       
-      logger.d('getOrderById response: ${response.statusCode} - ${response.body}');
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return Order.fromJson(data);
-      } else {
-        throw Exception('Failed to load order: ${response.statusCode}');
-      }
+      result = order;
     } catch (e) {
-      logger.e('Error fetching order details: $e');
-      rethrow; // Use rethrow instead of throw e to preserve stack trace
+      // Handle error
+      Future.microtask(() {
+        state = state.copyWith(
+          isLoading: false,
+          error: e is ApiException ? e.message : 'Failed to fetch order details',
+        );
+      });
     }
+    
+    return result;
   }
 
-  Future<String?> placeOrder({
-    required List<OrderItem> items,
-    required ShippingAddress shippingAddress,
+  // Create a new order
+  Future<OrderModel?> createOrder({
+    required List<Map<String, dynamic>> orderItems,
+    required Map<String, dynamic> shippingAddress,
     required String paymentMethod,
     required double taxPrice,
     required double shippingPrice,
     required double totalPrice,
   }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
     try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        state = OrderState(error: 'Authentication required');
-        return null;
-      }
-      
-      final requestBody = {
-        'orderItems': items.map((item) => {
-          'product': item.productId,
-          'name': item.name,
-          'qty': item.quantity,
-          'price': item.price,
-          'image': item.imageUrl,
-        }).toList(),
-        'shippingAddress': {
-          'address': shippingAddress.address,
-          'city': shippingAddress.city,
-          'postalCode': shippingAddress.postalCode,
-          'country': shippingAddress.country,
-        },
-        'paymentMethod': paymentMethod,
-        'taxPrice': taxPrice,
-        'shippingPrice': shippingPrice,
-        'totalPrice': totalPrice,
-      };
-      
-      logger.i('placeOrder: Creating new order');
-      final response = await http.post(
-        Uri.parse(ApiConfig.ordersUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-        body: json.encode(requestBody),
+      final order = await _orderService.createOrder(
+        orderItems: orderItems,
+        shippingAddress: shippingAddress,
+        paymentMethod: paymentMethod,
+        taxPrice: taxPrice,
+        shippingPrice: shippingPrice,
+        totalPrice: totalPrice,
       );
       
-      logger.d('placeOrder response: ${response.statusCode} - ${response.body}');
+      // Add to orders list
+      state = state.copyWith(
+        orders: [order, ...state.orders],
+        currentOrder: order,
+        isLoading: false,
+      );
       
-      if (response.statusCode == 201) {
-        fetchOrders();  // Refresh the orders after adding
-        
-        // Extract and return the order ID from the response
-        final data = json.decode(response.body);
-        return data['_id']; // Assuming the server returns the ID as '_id'
-      } else {
-        throw Exception('Failed to place order: ${response.body}');
+      // Save to local history
+      await addToLocalOrderHistory(order);
+      
+      return order;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to create order',
+      );
+      return null;
+    }
+  }
+
+  // Create order (alias to placeOrder for backward compatibility)
+  Future<OrderModel?> placeOrder({
+    required List<Map<String, dynamic>> orderItems,
+    required Map<String, dynamic> shippingAddress,
+    required String paymentMethod,
+    required double taxPrice,
+    required double shippingPrice,
+    required double totalPrice,
+  }) {
+    // Simply call the existing createOrder method
+    return createOrder(
+      orderItems: orderItems,
+      shippingAddress: shippingAddress,
+      paymentMethod: paymentMethod,
+      taxPrice: taxPrice,
+      shippingPrice: shippingPrice,
+      totalPrice: totalPrice,
+    );
+  }
+
+  // Update order to paid status
+  Future<bool> updateOrderToPaid(String orderId, Map<String, dynamic> paymentResult) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final updatedOrder = await _orderService.updateOrderToPaid(orderId, paymentResult);
+      
+      // Update current order if it's the same one
+      if (state.currentOrder != null && state.currentOrder!.id == orderId) {
+        state = state.copyWith(currentOrder: updatedOrder);
+      }
+      
+      // Update order in the list
+      final updatedOrders = state.orders.map((order) {
+        if (order.id == orderId) {
+          return updatedOrder;
+        }
+        return order;
+      }).toList();
+      
+      state = state.copyWith(orders: updatedOrders, isLoading: false);
+      
+      // Update in local history
+      await updateLocalOrder(updatedOrder);
+      
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to update payment status',
+      );
+      return false;
+    }
+  }
+
+  // Load local orders from SharedPreferences
+  Future<void> _loadLocalOrders() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final orderHistory = prefs.getString('orderHistory');
+      if (orderHistory != null) {
+        final List<dynamic> decodedOrders = jsonDecode(orderHistory);
+        _localOrders = decodedOrders.map((orderJson) {
+          return OrderModel.fromJson(orderJson);
+        }).toList();
       }
     } catch (e) {
-      logger.e('Place order error: $e');
-      state = OrderState(error: e.toString());
-      return null;
+      // Handle error silently
+    }
+  }
+  
+  // Add an order to local history
+  Future<void> addToLocalOrderHistory(OrderModel order) async {
+    // Only add if not already present
+    if (!_localOrders.any((localOrder) => localOrder.id == order.id)) {
+      _localOrders.add(order);
+      await _saveLocalOrders();
+    }
+  }
+  
+  // Update an order in local history
+  Future<void> updateLocalOrder(OrderModel updatedOrder) async {
+    int index = _localOrders.indexWhere((order) => order.id == updatedOrder.id);
+    if (index >= 0) {
+      _localOrders[index] = updatedOrder;
+      await _saveLocalOrders();
+    } else {
+      // If not found, add it
+      await addToLocalOrderHistory(updatedOrder);
+    }
+  }
+
+  // Save local orders to SharedPreferences
+  Future<void> _saveLocalOrders() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final orderHistory = jsonEncode(_localOrders.map((order) => order.toJson()).toList());
+      await prefs.setString('orderHistory', orderHistory);
+    } catch (e) {
+      // Handle error silently
     }
   }
 }

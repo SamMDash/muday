@@ -1,34 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math' as math; // Added this import for math.min
-import 'package:zemen/services/authentication/core/auth_service.dart'; // Updated import
-import 'package:zemen/providers/order_provider.dart'; // Updated to use order_provider
+import 'package:zemen/services/authentication/core/auth_service.dart';
+import 'package:zemen/providers/order_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
 import 'package:zemen/widgets/list_display.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zemen/screens/auth/login_signup_screen.dart';
-import 'package:zemen/screens/shared/product_detail_screen.dart'; // Import product detail screen
-import 'package:intl/intl.dart'; // For date formatting
-import 'package:zemen/screens/order/order_detail_screen.dart'; // Add import for OrderDetailScreen
+import 'package:zemen/widgets/auth_gate.dart'; // Added import for AuthGate
+import 'package:zemen/screens/shared/product_detail_screen.dart';
+import 'package:intl/intl.dart';
+import 'package:zemen/screens/order/order_detail_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Wrap the entire profile screen with AuthGate for consistent auth handling
+    return AuthGate(
+      message: 'Sign in to view your profile, track orders, and access your wishlist',
+      child: _buildProfileScreen(context, ref),
+    );
+  }
+
+  Widget _buildProfileScreen(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authServiceProvider);
-    
-    // If no user is logged in, show the login/signup screen
-    if (authState.user == null) {
-      return const LoginSignupScreen(
-        message: 'Sign in to view your profile, track orders, and access your wishlist',
-      );
-    }
-    
-    // Use orderProvider instead of orderHistoryProvider
     final orderState = ref.watch(orderProvider);
     final wishlist = ref.watch(wishlistProvider);
     final theme = Theme.of(context);
+    
     final userName = authState.user?.name ?? 'User';
     final userEmail = authState.user?.email ?? 'Not available';
     
@@ -151,7 +151,7 @@ class ProfileScreen extends ConsumerWidget {
                   title: 'Order History',
                   content: orderState.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : orderState.error != null
+                    : orderState.error != null 
                       ? Column(
                           children: [
                             Text('Error: ${orderState.error}', style: TextStyle(color: Colors.red)),

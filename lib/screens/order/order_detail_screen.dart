@@ -1,191 +1,388 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/models/order.dart';
+import 'package:zemen/models/order_model.dart';
 import 'package:zemen/providers/order_provider.dart';
+import 'package:zemen/screens/orders/order_tracking_screen.dart'; // Fixed import path
+import 'package:zemen/widgets/app_bar_widget.dart';
 import 'package:intl/intl.dart';
+import 'package:timeline_tile/timeline_tile.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   final String orderId;
-  
-  const OrderDetailScreen({super.key, required this.orderId});
+
+  const OrderDetailScreen({
+    super.key,
+    required this.orderId,
+  });
 
   @override
-  OrderDetailScreenState createState() => OrderDetailScreenState();
+  ConsumerState<OrderDetailScreen> createState() => _OrderDetailScreenState();
 }
 
-class OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
-  Order? _order;
+class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   bool _isLoading = true;
-  String? _error;
+  OrderModel? _order;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _loadOrderDetails();
+    _fetchOrderDetails();
   }
 
-  Future<void> _loadOrderDetails() async {
+  Future<void> _fetchOrderDetails() async {
     setState(() {
       _isLoading = true;
-      _error = null;
+      _errorMessage = null;
     });
 
     try {
-      final orderNotifier = ref.read(orderProvider.notifier);
-      final order = await orderNotifier.getOrderById(widget.orderId);
-      
-      setState(() {
-        _order = order;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = 'Failed to load order details: $e';
-        _isLoading = false;
-      });
+      final order = await ref.read(orderProvider.notifier).getOrderDetails(widget.orderId);
+      if (mounted) {
+        setState(() {
+          _order = order;
+          _isLoading = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = error.toString();
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Order #${widget.orderId.substring(0, 6)}'),
-      ),
-      body: _buildBody(),
-    );
-  }
-
-  Widget _buildBody() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    
-    if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 48),
-            const SizedBox(height: 16),
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadOrderDetails,
-              child: const Text('Try Again'),
+      appBar: CustomAppBar(
+        title: 'Order Details',
+        actions: [
+          if (_order != null && !_order!.isDelivered)
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: 'Refresh',
+              onPressed: _fetchOrderDetails,
             ),
-          ],
-        ),
-      );
-    }
-    
-    if (_order == null) {
-      return const Center(child: Text('Order not found'));
-    }
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _errorMessage != null
+              ? _buildErrorView()
+              : _order != null
+                  ? _buildOrderDetails()
+                  : const Center(child: Text('Order not found')),
+      bottomNavigationBar: _order != null ? _buildBottomBar() : null,
+    );
+  }
 
-    return RefreshIndicator(
-      onRefresh: _loadOrderDetails,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildOrderStatusCard(),
-            const SizedBox(height: 16),
-            _buildOrderItemsList(),
-            const SizedBox(height: 16),
-            _buildShippingCard(),
-            const SizedBox(height: 16),
-            _buildPaymentCard(),
-            const SizedBox(height: 16),
-            _buildOrderSummary(),
-          ],
-        ),
+  Widget _buildErrorView() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.error_outline,
+            color: Colors.red,
+            size: 60,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Error: $_errorMessage',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.red),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: _fetchOrderDetails,
+            child: const Text('Try Again'),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildOrderStatusCard() {
-    final order = _order!;
-    final theme = Theme.of(context);
-    
-    Color statusColor;
-    IconData statusIcon;
-    
-    switch (order.status.toLowerCase()) {
-      case 'delivered':
-        statusColor = Colors.green;
-        statusIcon = Icons.check_circle;
-        break;
-      case 'shipped':
-        statusColor = Colors.blue;
-        statusIcon = Icons.local_shipping;
-        break;
-      case 'processing':
-        statusColor = Colors.orange;
-        statusIcon = Icons.hourglass_bottom;
-        break;
-      case 'cancelled':
-        statusColor = Colors.red;
-        statusIcon = Icons.cancel;
-        break;
-      default:
-        statusColor = Colors.grey;
-        statusIcon = Icons.help;
-    }
+  Widget _buildOrderDetails() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildOrderHeader(),
+          const SizedBox(height: 16),
+          _buildOrderStatus(),
+          const SizedBox(height: 24),
+          _buildOrderItems(),
+          const SizedBox(height: 24),
+          _buildShippingInfo(),
+          const SizedBox(height: 24),
+          _buildPaymentInfo(),
+          const SizedBox(height: 24),
+          _buildOrderSummary(),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderHeader() {
+    final formattedDate = DateFormat.yMMMd().format(_order!.createdAt);
     
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(statusIcon, color: statusColor, size: 24),
-                const SizedBox(width: 12),
-                Text(
-                  order.status,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Order ID',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      SelectableText(
+                        widget.orderId,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(_order!.status).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: _getStatusColor(_order!.status)),
+                  ),
+                  child: Text(
+                    _order!.status.toUpperCase(),
+                    style: TextStyle(
+                      color: _getStatusColor(_order!.status),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Divider(),
-            const SizedBox(height: 8),
-            Text('Order Date: ${DateFormat('MMM dd, yyyy').format(order.createdAt)}'),
-            if (order.isPaid) ...[
-              const SizedBox(height: 4),
-              Text('Payment Date: ${DateFormat('MMM dd, yyyy').format(order.paidAt!)}'),
-            ],
-            if (order.isDelivered) ...[
-              const SizedBox(height: 4),
-              Text('Delivery Date: ${DateFormat('MMM dd, yyyy').format(order.deliveredAt!)}'),
-            ],
+            const Divider(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Date Placed',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(formattedDate),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Items',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text('${_order!.orderItems.length}'),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Total',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '\$${_order!.totalPrice.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildOrderItemsList() {
-    final order = _order!;
-    final theme = Theme.of(context);
-    
+  Widget _buildOrderStatus() {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Order Status',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildTimeline(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimeline() {
+    return Column(
+      children: [
+        _buildTimelineTile(
+          title: 'Order Placed',
+          subtitle: DateFormat.yMMMd().add_jm().format(_order!.createdAt),
+          isFirst: true,
+          isComplete: true,
+          icon: Icons.shopping_bag_outlined,
+        ),
+        _buildTimelineTile(
+          title: 'Payment Confirmed',
+          subtitle: _order!.isPaid
+              ? DateFormat.yMMMd().add_jm().format(_order!.paidAt!)
+              : 'Pending',
+          isComplete: _order!.isPaid,
+          icon: Icons.payment,
+        ),
+        _buildTimelineTile(
+          title: 'Processing',
+          subtitle: _order!.isPaid ? 'Your order is being processed' : 'Waiting for payment',
+          isComplete: _order!.isPaid,
+          icon: Icons.inventory_2_outlined,
+        ),
+        _buildTimelineTile(
+          title: 'Shipped',
+          subtitle: _order!.trackingNumber != null
+              ? 'Tracking: ${_order!.trackingNumber}'
+              : _order!.isPaid ? 'Preparing for shipment' : 'Waiting for processing',
+          isComplete: _order!.trackingNumber != null,
+          icon: Icons.local_shipping_outlined,
+        ),
+        _buildTimelineTile(
+          title: 'Delivered',
+          subtitle: _order!.isDelivered
+              ? DateFormat.yMMMd().add_jm().format(_order!.deliveredAt!)
+              : 'Estimated delivery in 3-5 days',
+          isLast: true,
+          isComplete: _order!.isDelivered,
+          icon: Icons.check_circle_outline,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTimelineTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    bool isFirst = false,
+    bool isLast = false,
+    bool isComplete = false,
+  }) {
+
+    return TimelineTile(
+      alignment: TimelineAlign.start,
+      isFirst: isFirst,
+      isLast: isLast,
+      indicatorStyle: IndicatorStyle(
+        width: 30,
+        height: 30,
+        indicator: Container(
+          decoration: BoxDecoration(
+            color: isComplete ? Colors.green : Colors.grey.shade200,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            color: isComplete ? Colors.white : Colors.grey,
+            size: 16,
+          ),
+        ),
+      ),
+      beforeLineStyle: LineStyle(
+        color: isComplete ? Colors.green : Colors.grey.shade300,
+      ),
+      endChild: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Order Items',
-              style: theme.textTheme.titleLarge?.copyWith(
+              title,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: isComplete ? Colors.black : Colors.grey,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 12,
+                color: isComplete ? Colors.black87 : Colors.grey,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderItems() {
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Items',
+              style: TextStyle(
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -193,39 +390,74 @@ class OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: order.orderItems.length,
-              separatorBuilder: (context, index) => const Divider(),
+              itemCount: _order!.orderItems.length,
+              separatorBuilder: (context, index) => const Divider(height: 24),
               itemBuilder: (context, index) {
-                final item = order.orderItems[index];
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: item.imageUrl.isNotEmpty
-                      ? Image.network(
-                          item.imageUrl,
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
+                final item = _order!.orderItems[index];
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: item.image.isNotEmpty
+                          ? Image.network(
+                              item.image,
                               width: 60,
                               height: 60,
-                              color: Colors.grey[300],
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                width: 60,
+                                height: 60,
+                                color: Colors.grey[200],
+                                child: const Icon(Icons.image_not_supported),
+                              ),
+                            )
+                          : Container(
+                              width: 60,
+                              height: 60,
+                              color: Colors.grey[200],
                               child: const Icon(Icons.image_not_supported),
-                            );
-                          },
-                        )
-                      : Container(
-                          width: 60,
-                          height: 60,
-                          color: Colors.grey[300],
-                          child: const Icon(Icons.image),
+                            ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.name,
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Qty: ${item.qty}',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '\$${item.price.toStringAsFixed(2)}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                  title: Text(item.name),
-                  subtitle: Text('Qty: ${item.quantity}'),
-                  trailing: Text(
-                    '\$${(item.price * item.quantity).toStringAsFixed(2)}',
-                    style: theme.textTheme.titleMedium,
-                  ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Total: \$${(item.price * item.qty).toStringAsFixed(2)}',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 );
               },
             ),
@@ -235,97 +467,111 @@ class OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     );
   }
 
-  Widget _buildShippingCard() {
-    final order = _order!;
-    final theme = Theme.of(context);
-    final shipping = order.shippingAddress;
-    
+  Widget _buildShippingInfo() {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Shipping Information',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.location_on),
-              title: Text('Shipping Address'),
-              subtitle: Text(
-                '${shipping.address}, ${shipping.city}, ${shipping.postalCode}, ${shipping.country}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-            const SizedBox(height: 8),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Icon(Icons.local_shipping, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  order.isDelivered
-                      ? 'Delivered on ${DateFormat('MMM dd, yyyy').format(order.deliveredAt!)}'
-                      : 'Not delivered yet',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: order.isDelivered ? Colors.green : Colors.orange,
+                const Text(
+                  'Shipping Information',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
+                if (_order!.trackingNumber != null)
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OrderTrackingScreen(
+                            orderId: widget.orderId,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.location_on, size: 18),
+                    label: const Text('Track'),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 0),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
               ],
             ),
+            const SizedBox(height: 16),
+            _buildInfoRow(
+              title: 'Address',
+              value: _order!.shippingAddress.fullAddress,
+            ),
+            if (_order!.trackingNumber != null) ...[
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                title: 'Tracking Number',
+                value: _order!.trackingNumber!,
+              ),
+            ],
+            if (_order!.deliveredAt != null) ...[
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                title: 'Delivered On',
+                value: DateFormat.yMMMd().add_jm().format(_order!.deliveredAt!),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildPaymentCard() {
-    final order = _order!;
-    final theme = Theme.of(context);
-    
+  Widget _buildPaymentInfo() {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Payment Information',
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: TextStyle(
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
+            const SizedBox(height: 16),
+            _buildInfoRow(
+              title: 'Payment Method',
+              value: _order!.paymentMethod,
+            ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.payment),
-              title: Text('Payment Method'),
-              subtitle: Text(
-                order.paymentMethod,
-                style: theme.textTheme.bodyMedium,
+            _buildInfoRow(
+              title: 'Payment Status',
+              value: _order!.isPaid ? 'Paid' : 'Pending',
+              valueColor: _order!.isPaid ? Colors.green : Colors.orange,
+            ),
+            if (_order!.isPaid && _order!.paidAt != null) ...[
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                title: 'Paid On',
+                value: DateFormat.yMMMd().add_jm().format(_order!.paidAt!),
               ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.check_circle, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  order.isPaid
-                      ? 'Paid on ${DateFormat('MMM dd, yyyy').format(order.paidAt!)}'
-                      : 'Not paid yet',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: order.isPaid ? Colors.green : Colors.red,
-                  ),
-                ),
-              ],
-            ),
+            ],
+            if (_order!.paymentResult != null) ...[
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                title: 'Transaction ID',
+                value: _order!.paymentResult!.id,
+              ),
+            ],
           ],
         ),
       ),
@@ -333,32 +579,35 @@ class OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   }
 
   Widget _buildOrderSummary() {
-    final order = _order!;
-    final theme = Theme.of(context);
-    
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Order Summary',
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: TextStyle(
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 16),
-            _buildSummaryRow('Items Price', '\$${_calculateItemsTotal(order.orderItems).toStringAsFixed(2)}'),
+            _buildSummaryRow('Items Total', '\$${_calculateItemsTotal().toStringAsFixed(2)}'),
             const SizedBox(height: 8),
-            _buildSummaryRow('Shipping', '\$${order.shippingPrice.toStringAsFixed(2)}'),
+            _buildSummaryRow('Tax', '\$${_order!.taxPrice.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
-            _buildSummaryRow('Tax', '\$${order.taxPrice.toStringAsFixed(2)}'),
+            _buildSummaryRow(
+              'Shipping', 
+              _order!.shippingPrice > 0
+                ? '\$${_order!.shippingPrice.toStringAsFixed(2)}'
+                : 'Free'
+            ),
             const Divider(height: 24),
             _buildSummaryRow(
               'Total',
-              '\$${order.totalPrice.toStringAsFixed(2)}',
+              '\$${_order!.totalPrice.toStringAsFixed(2)}',
               isBold: true,
             ),
           ],
@@ -367,26 +616,158 @@ class OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     );
   }
 
-  Widget _buildSummaryRow(String label, String value, {bool isBold = false}) {
-    final theme = Theme.of(context);
-    
-    final textStyle = isBold
-        ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)
-        : theme.textTheme.bodyLarge;
-    
+  Widget _buildInfoRow({
+    required String title,
+    required String value,
+    Color? valueColor,
+  }) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: textStyle),
-        Text(value, style: textStyle),
+        SizedBox(
+          width: 120,
+          child: Text(
+            title,
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              color: valueColor,
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  double _calculateItemsTotal(List<OrderItem> items) {
-    return items.fold<double>(
+  Widget _buildSummaryRow(String title, String value, {bool isBold = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: isBold ? Colors.black : Colors.grey[600],
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            fontSize: isBold ? 16 : 14,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+            fontSize: isBold ? 16 : 14,
+            color: isBold ? Theme.of(context).primaryColor : null,
+          ),
+        ),
+      ],
+    );
+  }
+
+  double _calculateItemsTotal() {
+    return _order!.orderItems.fold(
       0,
-      (total, item) => total + (item.price * item.quantity),
+      (sum, item) => sum + (item.price * item.qty),
+    );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'delivered':
+        return Colors.green;
+      case 'shipped':
+        return Colors.blue;
+      case 'processing':
+        return Colors.orange;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  Widget _buildBottomBar() {
+    // Don't show action buttons for delivered orders
+    if (_order!.isDelivered) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          if (_order!.trackingNumber != null)
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => OrderTrackingScreen(
+                        orderId: widget.orderId,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.location_on),
+                label: const Text('Track Package'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+          if (!_order!.isPaid)
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  // Logic to handle payment would go here
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Payment functionality not implemented'),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.payment),
+                label: const Text('Pay Now'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+          if (_order!.isPaid && _order!.trackingNumber == null)
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _fetchOrderDetails,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Check Status'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
