@@ -12,6 +12,7 @@ import 'screens/products/recommended_products_screen.dart';
 import 'screens/products/new_arrivals_screen.dart';
 import 'screens/products/flash_sales_screen.dart';
 import 'screens/products/featured_products_screen.dart';
+import 'screens/products/search_screen.dart'; // Import the search screen
 import 'screens/admin/admin_dashboard_screen.dart'; // Import Admin Dashboard
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -111,6 +112,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/register',
         name: 'register',
         builder: (context, state) => RegisterScreen(),
+      ),
+      // Search route
+      GoRoute(
+        path: '/search',
+        name: 'search',
+        builder: (context, state) {
+          // Updated to access query parameters correctly
+          final query = state.queryParameters['q'];
+          return SearchScreen(initialQuery: query);
+        },
       ),
       // Admin routes
       GoRoute(

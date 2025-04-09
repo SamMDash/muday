@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/providers/theme_provider.dart';
 
 class HeaderWidget extends ConsumerWidget {
   final Function(bool) onSearchFocus;
   final ValueChanged<String>? onCategorySelected;
+  final TextEditingController searchController;
 
-  const HeaderWidget({
+  HeaderWidget({
     required this.onSearchFocus,
     this.onCategorySelected,
+    TextEditingController? searchController,
     super.key,
-  });
+  }) : searchController = searchController ?? TextEditingController();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,8 +51,8 @@ class HeaderWidget extends ConsumerWidget {
                   vertical: 12,
                 ),
                 child: isSmallScreen
-                    ? _buildMobileHeader(theme, isDarkMode)
-                    : _buildDesktopHeader(theme, isDarkMode),
+                    ? _buildMobileHeader(theme, isDarkMode, context)
+                    : _buildDesktopHeader(theme, isDarkMode, context),
               ),
             ),
           ),
@@ -58,7 +61,7 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildMobileHeader(ThemeData theme, bool isDarkMode) {
+  Widget _buildMobileHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
     return Column(
       children: [
         Row(
@@ -91,6 +94,14 @@ class HeaderWidget extends ConsumerWidget {
             Row(
               children: [
                 _buildIconButton(
+                  icon: Icons.search,
+                  theme: theme,
+                  onPressed: () {
+                    // Navigate to search screen
+                    context.push('/search');
+                  },
+                ),
+                _buildIconButton(
                   icon: Icons.dark_mode,
                   theme: theme,
                   onPressed: () {
@@ -111,13 +122,11 @@ class HeaderWidget extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        _buildSearchField(theme, isDarkMode, isMobile: true),
       ],
     );
   }
 
-  Widget _buildDesktopHeader(ThemeData theme, bool isDarkMode) {
+  Widget _buildDesktopHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -149,7 +158,7 @@ class HeaderWidget extends ConsumerWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: _buildSearchField(theme, isDarkMode),
+            child: _buildSearchField(theme, isDarkMode, context: context),
           ),
         ),
         Row(
@@ -178,7 +187,7 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSearchField(ThemeData theme, bool isDarkMode, {bool isMobile = false}) {
+  Widget _buildSearchField(ThemeData theme, bool isDarkMode, {bool isMobile = false, required BuildContext context}) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
@@ -192,6 +201,7 @@ class HeaderWidget extends ConsumerWidget {
         ],
       ),
       child: TextField(
+        controller: searchController,
         decoration: InputDecoration(
           hintText: 'Search products...',
           hintStyle: TextStyle(
@@ -225,13 +235,25 @@ class HeaderWidget extends ConsumerWidget {
                     color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
                     size: 20,
                   ),
-                  onPressed: () {},
+                  onPressed: () {
+                    // Navigate to search screen with filters
+                    context.push('/search');
+                  },
                 ),
         ),
         style: TextStyle(
           fontSize: 14,
         ),
         onTap: () => onSearchFocus(true),
+        onSubmitted: (value) {
+          if (value.isNotEmpty) {
+            // Navigate to search screen with query
+            context.push('/search?q=$value');
+          } else {
+            // Navigate to search screen without query
+            context.push('/search');
+          }
+        },
       ),
     );
   }

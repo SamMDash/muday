@@ -23,6 +23,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
   final List<String> _bannerImages = [
     'https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5',
     'https://images.unsplash.com/photo-1483985988355-763728e1935b',
@@ -39,6 +40,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(productProvider.notifier).fetchProducts();
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Widget _buildBannerSlider() {
@@ -334,10 +341,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(100),
         child: HeaderWidget(
-          onSearchFocus: (isFocused) {
-            if (isFocused) {
-              Navigator.pushNamed(context, '/search');
-            }
+          searchController: _searchController,
+          onSearchFocus: (_) {
+            // We no longer need this for mobile as we're using a search icon button
           },
         ),
       ),

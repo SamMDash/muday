@@ -22,6 +22,33 @@ class ProductService {
     baseUrl = baseUrl ?? ApiConfig.apiUrl,
     _client = client ?? http.Client();
 
+  /// Fetch all products from the API
+  /// Optional [page] and [limit] parameters for pagination
+  Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products').replace(
+        queryParameters: {
+          'page': page.toString(),
+          'limit': limit.toString(),
+        },
+      );
+      
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        final List<dynamic> productList = data['products'] ?? [];
+        return productList.map((json) => Product.fromJson(json)).toList();
+      } else {
+        logger.e('Failed to load products: ${response.statusCode}');
+        throw Exception('Failed to load products');
+      }
+    } catch (e) {
+      logger.e('Exception in getProducts: $e');
+      throw Exception('Failed to load products: $e');
+    }
+  }
+
   /// Fetch products with filtering, pagination, and caching
   Future<Map<String, dynamic>> fetchProducts({
     ProductFilter? filter,
@@ -112,6 +139,117 @@ class ProductService {
     return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
   }
 
+  /// Search products with the given query
+  Future<List<Product>> searchProducts(String query, {bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/search').replace(
+        queryParameters: {'q': query}
+      );
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((json) => Product.fromJson(json)).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((json) => Product.fromJson(json)).toList();
+      } else {
+        logger.e('Failed to search products: ${response.statusCode}');
+        throw Exception('Failed to search products');
+      }
+    } catch (e) {
+      logger.e('Error searching products: $e');
+      rethrow;
+    }
+  }
+
+  /// Get product search suggestions based on partial query
+  Future<List<String>> getSearchSuggestions(String query, {bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/search-suggestions').replace(
+        queryParameters: {'q': query}
+      );
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item is String ? item : item['name'] as String).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        
+        // Handle both formats: list of strings or list of objects with 'name' property
+        return (data as List).map<String>((item) {
+          if (item is String) {
+            return item;
+          } else if (item is Map) {
+            return item['name']?.toString() ?? '';
+          } else {
+            logger.w('Unexpected search suggestion format: $item');
+            return item.toString();
+          }
+        }).toList();
+      } else {
+        logger.e('Failed to get search suggestions: ${response.statusCode}');
+        throw Exception('Failed to get search suggestions');
+      }
+    } catch (e) {
+      logger.e('Error getting search suggestions: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available categories
+  Future<List<String>> getCategories({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/categories');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load categories: ${response.statusCode}');
+        throw Exception('Failed to load categories');
+      }
+    } catch (e) {
+      logger.e('Error fetching categories: $e');
+      rethrow;
+    }
+  }
+
+  /// Get products with the given filter - convenience method
+  Future<List<Product>> getProductsWithFilter(ProductFilter filter, {int page = 1, int limit = 20}) async {
+    final result = await fetchProducts(filter: filter, page: page, limit: limit);
+    return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
+  }
+
   /// Post a review for a product
   Future<void> postReview(String productId, String reviewText, int rating) async {
     try {
@@ -132,7 +270,7 @@ class ProductService {
   }
 
   /// Cache API response data
-  Future<void> _cacheData(String url, Map<String, dynamic> data) async {
+  Future<void> _cacheData(String url, dynamic data) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cacheEntry = {
@@ -146,7 +284,7 @@ class ProductService {
   }
 
   /// Retrieve cached API response data
-  Future<Map<String, dynamic>?> _getCachedData(String url) async {
+  Future<dynamic> _getCachedData(String url) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cacheKey = 'product_cache_${url.hashCode}';
