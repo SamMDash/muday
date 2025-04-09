@@ -24,6 +24,7 @@ import 'screens/orders/order_tracking_screen.dart';
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';
+import 'package:path_provider/path_provider.dart' as path_provider;
 
 // Forward declare Firebase imports to be loaded lazily
 import 'package:firebase_core/firebase_core.dart' deferred as firebase_core;
@@ -33,6 +34,16 @@ final providerContainer = ProviderContainer();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize path_provider for persistent storage
+  if (!kIsWeb) {
+    try {
+      await path_provider.getApplicationDocumentsDirectory();
+      log('Path provider initialized successfully');
+    } catch (e) {
+      log('Error initializing path_provider: $e');
+    }
+  }
   
   // Initialize Firebase only when needed, with lazy loading for web
   if (!kIsWeb) {

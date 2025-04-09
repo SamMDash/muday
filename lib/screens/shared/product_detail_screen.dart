@@ -65,8 +65,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     // Use Riverpod to check authentication state
     final authState = ref.read(authServiceProvider);
     final isLoggedIn = authState.isAuthenticated;
+    final token = authState.token;
     
-    if (!isLoggedIn) {
+    // Check if user is logged in
+    if (!isLoggedIn || token == null || token.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You need to log in to post a review.')),
       );
@@ -77,9 +79,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       // Get a review service instance
       final reviewService = await ReviewService.create();
       
-      // Check if user has purchased the product
-      final token = authState.token;
-      
       // Submit the review with title derived from the first line of the comment
       final title = reviewText.split('\n').first;
       final comment = reviewText;
@@ -89,7 +88,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         title: title, 
         comment: comment, 
         rating: rating.toDouble(),
-        token: token ?? '',
+        token: token,
       );
       
       // Refresh the product details to show the new review
@@ -107,7 +106,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to post review: $e')),
+          SnackBar(content: Text('Error submitting review: $e')),
         );
       }
     }
@@ -227,10 +226,44 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            image: DecorationImage(
-              image: NetworkImage(product.images[index]),
-              fit: BoxFit.contain,
-            ),
+          ),
+          child: Image.network(
+            product.images[index],
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              // Local fallback when image loading fails
+              return Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.image_not_supported_outlined, 
+                      size: 50, 
+                      color: Colors.grey.shade400
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Image not available',
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
+                  ],
+                ),
+              );
+            },
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Center(
+                child: CircularProgressIndicator(
+                  value: loadingProgress.expectedTotalBytes != null
+                      ? loadingProgress.cumulativeBytesLoaded / 
+                        loadingProgress.expectedTotalBytes!
+                      : null,
+                ),
+              );
+            },
           ),
         );
       },

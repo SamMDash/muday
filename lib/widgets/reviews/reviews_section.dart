@@ -23,8 +23,14 @@ class ReviewsSection extends ConsumerStatefulWidget {
 
 class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
   late Future<ReviewService> _reviewServiceFuture;
-  late Future<Map<String, dynamic>> _reviewStatsFuture;
-  late Future<List<Review>> _reviewsFuture;
+  // Initialize with empty data to avoid LateInitializationError
+  late Future<Map<String, dynamic>> _reviewStatsFuture = Future.value({
+    'averageRating': 0.0,
+    'totalReviews': 0,
+    'ratingCounts': {'5': 0, '4': 0, '3': 0, '2': 0, '1': 0}
+  });
+  // Initialize with empty list to avoid LateInitializationError
+  late Future<List<Review>> _reviewsFuture = Future.value([]);
   
   String _sortBy = 'newest';
   bool _verifiedOnly = false;
