@@ -6,14 +6,16 @@ import 'package:shimmer/shimmer.dart';
 import 'package:zemen/constants/theme.dart' show darkBackgroundColor, backgroundColor;
 import 'package:zemen/providers/product_provider.dart';
 import 'package:zemen/providers/theme_provider.dart';
+import 'package:zemen/providers/recommendation_provider.dart'; // Added import for recommendations
 import 'package:zemen/widgets/product_card.dart';
 import 'package:zemen/widgets/header_widget.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/widgets/section_bar.dart';
-import 'package:zemen/screens/tabs/tabs_screen.dart'; // Added import for TabsScreen
-import 'package:zemen/services/authentication/core/auth_service.dart'; // Updated import for auth service
-import 'package:zemen/screens/auth/login_signup_screen.dart'; // Added import for login/signup screen
+import 'package:zemen/screens/tabs/tabs_screen.dart';
+import 'package:zemen/services/authentication/core/auth_service.dart';
+import 'package:zemen/screens/auth/login_signup_screen.dart';
+// Added import for recommended products screen
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -39,6 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(productProvider.notifier).fetchProducts();
+      ref.read(recommendationProvider.notifier).fetchRecommendations(limit: 10);
     });
   }
 
@@ -217,8 +220,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (productState.error != null) return _buildErrorState(productState.error!);
     if (productState.products.isEmpty) return _buildEmptyState();
 
+    // Check if products list is valid for display
+    final products = productState.products.isNotEmpty ? productState.products : [];
+    
     return Container(
-      // Increase height to accommodate the content and prevent overflow
       height: 300,
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
@@ -228,9 +233,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 2), // Reduced horizontal padding
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
-        itemCount: productState.products.length,
+        itemCount: products.length,
         itemBuilder: (context, index) {
-          final product = productState.products[index];
+          final product = products[index];
           return Material(
             type: MaterialType.transparency,
             child: Hero(
@@ -329,6 +334,159 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Widget _buildRecommendationsSection() {
+    final recommendationState = ref.watch(recommendationProvider);
+    final theme = Theme.of(context);
+
+    if (recommendationState.isLoading) {
+      return _buildShimmerLoading();
+    }
+
+    if (recommendationState.error != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Text('Unable to load recommendations: ${recommendationState.error}',
+            style: TextStyle(color: Colors.red)),
+      );
+    }
+
+    if (recommendationState.products.isEmpty) {
+      return SizedBox(
+        height: 120,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.recommend, color: Colors.grey[400], size: 32),
+              const SizedBox(height: 8),
+              Text(
+                'Browse more to get recommendations',
+                style: TextStyle(color: Colors.grey[600]),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Group products by recommendation reason
+    final groupedProducts = <String, List<dynamic>>{};
+    for (final product in recommendationState.products) {
+      final reason = product.recommendationReason;
+      if (!groupedProducts.containsKey(reason)) {
+        groupedProducts[reason] = [];
+      }
+      groupedProducts[reason]!.add(product);
+    }
+
+    // Priority order for recommendation types
+    final priorityOrder = [
+      'wishlisted',
+      'purchased',
+      'categoryInterest',
+      'viewed',
+      'similar',
+      'trending'
+    ];
+
+    // Find the first available group based on priority
+    String? selectedReason;
+    for (final reason in priorityOrder) {
+      if (groupedProducts.containsKey(reason) && 
+          groupedProducts[reason]!.isNotEmpty) {
+        selectedReason = reason;
+        break;
+      }
+    }
+
+    // If no priority group found, use any available group
+    selectedReason ??= groupedProducts.keys.first;
+    
+    final recommendedProducts = groupedProducts[selectedReason]!;
+    
+    // Get user-friendly description
+    String reasonTitle = 'Recommended for you';
+    if (recommendedProducts.isNotEmpty) {
+      // Use the getReasonDescription method if available
+      if (recommendedProducts.first.getReasonDescription != null) {
+        reasonTitle = recommendedProducts.first.getReasonDescription();
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              children: [
+                Icon(Icons.auto_awesome, color: Colors.amber, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  reasonTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 300,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              physics: const BouncingScrollPhysics(),
+              itemCount: recommendedProducts.length.clamp(0, 10), // Limit to 10 items
+              itemBuilder: (context, index) {
+                final product = recommendedProducts[index];
+                return SizedBox(
+                  width: 180,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: ProductCard(
+                      id: product.id,
+                      name: product.name,
+                      description: product.description,
+                      price: product.price,
+                      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+                      category: product.category,
+                      color: product.color,
+                      images: product.images,
+                      brand: product.brand,
+                      countInStock: product.countInStock,
+                      rating: product.rating,
+                      numReviews: product.numReviews,
+                      material: product.material,
+                      discount: product.discount,
+                      onPress: () {
+                        // Record product view for recommendation engine
+                        ref.read(recommendationProvider.notifier)
+                            .recordProductView(product.id);
+                            
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ProductDetailScreen(
+                              productId: product.id,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeProvider);
@@ -399,7 +557,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 20),
 
               _buildSectionHeader(context, 'Recommended for You', 'recommended'),
-              _buildProductList(productState),
+              _buildRecommendationsSection(),
               const SizedBox(height: 20),
 
               _buildSectionHeader(context, 'Trending Now', 'trending'),

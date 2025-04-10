@@ -31,7 +31,7 @@ class OfflineStorageService {
   }) : 
     _productService = productService ?? ProductService(),
     _connectivity = connectivity ?? Connectivity();
-  
+
   /// Get singleton instance of the service
   static Future<OfflineStorageService> getInstance() async {
     if (_instance == null) {
@@ -39,6 +39,16 @@ class OfflineStorageService {
       await _instance!._initDatabase();
     }
     return _instance!;
+  }
+
+  /// Constructor for use in dependency injection
+  OfflineStorageService({
+    ProductService? productService,
+    Connectivity? connectivity,
+  }) : 
+    _productService = productService ?? ProductService(),
+    _connectivity = connectivity ?? Connectivity() {
+    _initDatabase();
   }
   
   /// Initialize the SQLite database
@@ -96,6 +106,15 @@ class OfflineStorageService {
               operation TEXT NOT NULL,
               data TEXT NOT NULL,
               createdAt INTEGER NOT NULL
+            )
+          ''');
+
+          // Add key-value store table for general data storage
+          await db.execute('''
+            CREATE TABLE key_value_store(
+              key TEXT PRIMARY KEY,
+              value TEXT NOT NULL,
+              lastUpdated INTEGER NOT NULL
             )
           ''');
         },
@@ -435,6 +454,70 @@ class OfflineStorageService {
     
     await db.delete('products');
     await db.delete('categories');
+  }
+  
+  /// Save general data to key-value store
+  Future<bool> saveData(String key, String value) async {
+    final db = _database;
+    if (db == null) return false;
+    
+    try {
+      await db.insert(
+        'key_value_store',
+        {
+          'key': key,
+          'value': value,
+          'lastUpdated': DateTime.now().millisecondsSinceEpoch,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Error saving data: $e');
+      return false;
+    }
+  }
+  
+  /// Get data from key-value store
+  Future<String?> getData(String key) async {
+    final db = _database;
+    if (db == null) return null;
+    
+    try {
+      final results = await db.query(
+        'key_value_store',
+        columns: ['value'],
+        where: 'key = ?',
+        whereArgs: [key],
+      );
+      
+      if (results.isEmpty) {
+        return null;
+      }
+      
+      return results.first['value'] as String;
+    } catch (e) {
+      debugPrint('Error getting data: $e');
+      return null;
+    }
+  }
+
+  /// Delete data from key-value store
+  Future<bool> removeData(String key) async {
+    final db = _database;
+    if (db == null) return false;
+    
+    try {
+      await db.delete(
+        'key_value_store',
+        where: 'key = ?',
+        whereArgs: [key],
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Error removing data: $e');
+      return false;
+    }
   }
   
   /// Close database when done
