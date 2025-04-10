@@ -9,7 +9,6 @@ import 'package:zemen/utils/product_filter.dart';
 import 'package:zemen/widgets/filters/filter_bottom_sheet.dart';
 import 'package:zemen/widgets/filters/sort_options_widget.dart';
 import 'package:zemen/widgets/filters/toggle_filter_widget.dart';
-import 'package:zemen/widgets/header_widget.dart';
 import 'package:zemen/widgets/product_card.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 
@@ -206,139 +205,120 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     
     return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                decoration: InputDecoration(
+                  hintText: 'Search products...',
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 0,
+                    horizontal: 16,
+                  ),
+                  filled: true,
+                  fillColor: theme.colorScheme.surfaceContainerHighest.withAlpha((0.3 * 255).round()),
+                ),
+                onSubmitted: _onSearchSubmitted,
+              ),
+            ),
+            AppSizes.gapW8,
+            InkWell(
+              onTap: _openFilterBottomSheet,
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Badge(
+                  isLabelVisible: _getActiveFilterCount(searchState) > 0,
+                  label: Text(_getActiveFilterCount(searchState).toString()),
+                  child: const Icon(Icons.tune),
+                ),
+              ),
+            ),
+          ],
+        ),
+        automaticallyImplyLeading: true,
+      ),
       body: Column(
         children: [
-          // Custom header with search field
-          HeaderWidget(
-            onSearchFocus: (isFocused) {
-              setState(() {
-                _isSearchFocused = isFocused;
-              });
-            },
-          ),
-          
-          // Main content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Enhanced Search Field
-                Padding(
-                  padding: AppSizes.padding16.copyWith(bottom: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          decoration: InputDecoration(
-                            hintText: 'Search products...',
-                            prefixIcon: const Icon(Icons.search),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 0,
-                              horizontal: 16,
-                            ),
-                            filled: true,
-                            fillColor: theme.colorScheme.surfaceContainerHighest.withAlpha((0.3 * 255).round()),
-                          ),
-                          onSubmitted: _onSearchSubmitted,
-                        ),
-                      ),
-                      AppSizes.gapW8,
-                      InkWell(
-                        onTap: _openFilterBottomSheet,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Badge(
-                            isLabelVisible: _getActiveFilterCount(searchState) > 0,
-                            label: Text(_getActiveFilterCount(searchState).toString()),
-                            child: const Icon(Icons.tune),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                
-                // Quick Filters - Horizontal scrolling chips
-                if (!_isSearchFocused)
-                  Padding(
-                    padding: AppSizes.paddingH16,
-                    child: QuickFilterChips(
-                      options: quickFilterOptions,
-                      currentValues: currentToggleValues,
-                      onToggleChanged: (optionId, isActive) {
-                        final searchNotifier = ref.read(searchProvider.notifier);
-                        ProductFilter updatedFilter;
-                        
-                        switch (optionId) {
-                          case 'inStockOnly':
-                            updatedFilter = searchState.activeFilters.copyWith(
-                              inStockOnly: isActive,
-                            );
-                            break;
-                          case 'onSaleOnly':
-                            updatedFilter = searchState.activeFilters.copyWith(
-                              onSaleOnly: isActive,
-                            );
-                            break;
-                          case 'featuredOnly':
-                            updatedFilter = searchState.activeFilters.copyWith(
-                              featuredOnly: isActive,
-                            );
-                            break;
-                          default:
-                            return;
-                        }
-                        
-                        searchNotifier.updateFilters(updatedFilter);
-                      },
-                    ),
-                  ),
-                
-                AppSizes.gapH8,
-                
-                // Sort and Active Filter Count
-                if (!_isSearchFocused && searchState.searchResults.isNotEmpty)
-                  Padding(
-                    padding: AppSizes.paddingH16.copyWith(bottom: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '${searchState.searchResults.length} Products',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SortOptionsWidget(
-                          showAsPopup: true,
-                          onSortOptionSelected: (sortOption) {
-                            final searchNotifier = ref.read(searchProvider.notifier);
-                            final updatedFilter = searchState.activeFilters.copyWith(
-                              sortBy: sortOption,
-                            );
-                            searchNotifier.updateFilters(updatedFilter);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                
-                // Main content - Either product grid or suggestions
-                Expanded(
-                  child: buildSearchContent(),
-                ),
-              ],
+          // Quick Filters - Horizontal scrolling chips
+          if (!_isSearchFocused)
+            Padding(
+              padding: AppSizes.paddingH16,
+              child: QuickFilterChips(
+                options: quickFilterOptions,
+                currentValues: currentToggleValues,
+                onToggleChanged: (optionId, isActive) {
+                  final searchNotifier = ref.read(searchProvider.notifier);
+                  ProductFilter updatedFilter;
+                  
+                  switch (optionId) {
+                    case 'inStockOnly':
+                      updatedFilter = searchState.activeFilters.copyWith(
+                        inStockOnly: isActive,
+                      );
+                      break;
+                    case 'onSaleOnly':
+                      updatedFilter = searchState.activeFilters.copyWith(
+                        onSaleOnly: isActive,
+                      );
+                      break;
+                    case 'featuredOnly':
+                      updatedFilter = searchState.activeFilters.copyWith(
+                        featuredOnly: isActive,
+                      );
+                      break;
+                    default:
+                      return;
+                  }
+                  
+                  searchNotifier.updateFilters(updatedFilter);
+                },
+              ),
             ),
+          
+          AppSizes.gapH8,
+          
+          // Sort and Active Filter Count
+          if (!_isSearchFocused && searchState.searchResults.isNotEmpty)
+            Padding(
+              padding: AppSizes.paddingH16.copyWith(bottom: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${searchState.searchResults.length} Products',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SortOptionsWidget(
+                    showAsPopup: true,
+                    onSortOptionSelected: (sortOption) {
+                      final searchNotifier = ref.read(searchProvider.notifier);
+                      final updatedFilter = searchState.activeFilters.copyWith(
+                        sortBy: sortOption,
+                      );
+                      searchNotifier.updateFilters(updatedFilter);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          
+          // Main content - Either product grid or suggestions
+          Expanded(
+            child: buildSearchContent(),
           ),
         ],
       ),

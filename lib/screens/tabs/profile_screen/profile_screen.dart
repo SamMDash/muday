@@ -4,12 +4,14 @@ import 'dart:math' as math; // Added this import for math.min
 import 'package:zemen/services/authentication/core/auth_service.dart';
 import 'package:zemen/providers/order_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
+import 'package:zemen/providers/recently_viewed_provider.dart'; // Added import for recently viewed products
 import 'package:zemen/widgets/list_display.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zemen/widgets/auth_gate.dart'; // Added import for AuthGate
+import 'package:zemen/widgets/auth_gate.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/screens/order/order_detail_screen.dart';
+import 'package:zemen/widgets/product_card.dart'; // Added for product cards
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -27,6 +29,7 @@ class ProfileScreen extends ConsumerWidget {
     final authState = ref.watch(authServiceProvider);
     final orderState = ref.watch(orderProvider);
     final wishlist = ref.watch(wishlistProvider);
+    final recentlyViewedState = ref.watch(recentlyViewedProvider);
     final theme = Theme.of(context);
     
     final userName = authState.user?.name ?? 'User';
@@ -72,12 +75,28 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        userName,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                      // Add personalized greeting based on time of day
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '${_getGreeting()}, ',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white70,
+                              ),
+                            ),
+                            TextSpan(
+                              text: userName,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Text(
@@ -144,6 +163,12 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 
                 const SizedBox(height: 16),
+                
+                // Recently Viewed Products
+                if (recentlyViewedState.products.isNotEmpty) ...[
+                  _buildRecentlyViewedProducts(context, ref, recentlyViewedState, theme),
+                  const SizedBox(height: 16),
+                ],
                 
                 // Order History Card - Updated to use orderProvider
                 _buildSection(
@@ -254,6 +279,76 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+
+  // Helper method to get greeting based on time of day
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) {
+      return 'Good morning';
+    } else if (hour < 17) {
+      return 'Good afternoon';
+    } else {
+      return 'Good evening';
+    }
+  }
+  
+  // Widget for Recently Viewed Products section
+  Widget _buildRecentlyViewedProducts(BuildContext context, WidgetRef ref, RecentlyViewedState state, ThemeData theme) {
+    return _buildSection(
+      context: context,
+      title: 'Recently Viewed',
+      content: SizedBox(
+        height: 220, // Fixed height for horizontal scrolling
+        child: state.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : state.products.isEmpty
+            ? const Center(child: Text('No recently viewed products.'))
+            : ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: state.products.length,
+                itemBuilder: (context, index) {
+                  final product = state.products[index];
+                  return SizedBox(
+                    width: 160,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: ProductCard(
+                        id: product.id,
+                        name: product.name,
+                        description: product.description,
+                        price: product.price,
+                        imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+                        category: product.category,
+                        color: product.color,
+                        images: product.images,
+                        brand: product.brand,
+                        countInStock: product.countInStock,
+                        rating: product.rating,
+                        numReviews: product.numReviews,
+                        material: product.material,
+                        discount: product.discount,
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailScreen(
+                                productId: product.id,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+      ),
+      actionText: 'Clear All',
+      onAction: state.products.isNotEmpty
+        ? () => ref.read(recentlyViewedProvider.notifier).clearRecentlyViewed()
+        : null,
+    );
+  }
   
   // Helper method to get color based on order status
   Color _getStatusColor(String status) {
@@ -275,6 +370,8 @@ class ProfileScreen extends ConsumerWidget {
     required BuildContext context,
     required String title,
     required Widget content,
+    String? actionText,
+    VoidCallback? onAction,
   }) {
     return Card(
       elevation: 2,
@@ -286,12 +383,22 @@ class ProfileScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (actionText != null && onAction != null)
+                  TextButton(
+                    onPressed: onAction,
+                    child: Text(actionText),
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
             content,

@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:badges/badges.dart' as badges;
 import 'package:zemen/providers/theme_provider.dart';
+import 'package:zemen/services/authentication/core/auth_service.dart';
+import 'package:zemen/screens/tabs/profile_screen/profile_screen.dart';
+import 'package:zemen/providers/cart_provider.dart';
+import 'package:zemen/providers/wishlist_provider.dart';
+import 'package:zemen/screens/tabs/tabs_screen.dart'; // Added import for TabsScreen navigation
 
 class HeaderWidget extends ConsumerWidget {
   final Function(bool) onSearchFocus;
@@ -62,64 +68,56 @@ class HeaderWidget extends ConsumerWidget {
   }
 
   Widget _buildMobileHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
-    return Column(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+        // Brand and logo section
+        _buildBrandLogo(theme),
+        
+        // Action buttons
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.shopping_bag,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Zemen',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ],
+            _buildActionButton(
+              icon: Icons.search,
+              theme: theme,
+              onPressed: () => context.push('/search'),
             ),
-            Row(
-              children: [
-                _buildIconButton(
-                  icon: Icons.search,
+            const SizedBox(width: 4),
+            Consumer(
+              builder: (context, ref, _) {
+                final wishlistState = ref.watch(wishlistProvider);
+                final totalWishlistItems = wishlistState.items.length;
+                
+                return _buildActionButton(
+                  icon: Icons.favorite_border_outlined,
+                  badgeCount: totalWishlistItems,
                   theme: theme,
                   onPressed: () {
-                    // Navigate to search screen
-                    context.push('/search');
+                    // Navigate to wishlist tab (index 1)
+                    TabsScreen.navigateToTab(context, 1);
                   },
-                ),
-                _buildIconButton(
-                  icon: Icons.dark_mode,
+                );
+              },
+            ),
+            const SizedBox(width: 4),
+            Consumer(
+              builder: (context, ref, _) {
+                final cartState = ref.watch(cartProviderNotifier);
+                final totalCartItems = cartState.items.length;
+                
+                return _buildActionButton(
+                  icon: Icons.shopping_cart_outlined,
+                  badgeCount: totalCartItems,
                   theme: theme,
                   onPressed: () {
-                    // Theme toggle will be handled by Riverpod
+                    // Navigate to cart tab (index 2)
+                    TabsScreen.navigateToTab(context, 2);
                   },
-                ),
-                _buildIconButton(
-                  icon: Icons.notifications_outlined,
-                  theme: theme,
-                  onPressed: () {},
-                ),
-                _buildIconButton(
-                  icon: Icons.person_outline,
-                  theme: theme,
-                  onPressed: () {},
-                ),
-              ],
+                );
+              },
             ),
+            const SizedBox(width: 4),
+            _buildUserAvatar(context, theme),
           ],
         ),
       ],
@@ -131,172 +129,359 @@ class HeaderWidget extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.shopping_bag,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Zemen',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                letterSpacing: -0.5,
-              ),
-            ),
-          ],
-        ),
+        // Brand logo
+        _buildBrandLogo(theme),
+        
+        // Search field - expanded in the middle
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: _buildSearchField(theme, isDarkMode, context: context),
           ),
         ),
+        
+        // Action buttons
         Row(
           children: [
-            _buildIconButton(
-              icon: Icons.dark_mode,
-              theme: theme,
-              onPressed: () {
-                // Theme toggle will be handled by Riverpod
+            // Wishlist
+            Consumer(
+              builder: (context, ref, _) {
+                final wishlistState = ref.watch(wishlistProvider);
+                final totalWishlistItems = wishlistState.items.length;
+                
+                return _buildActionButton(
+                  icon: Icons.favorite_border_outlined,
+                  theme: theme,
+                  badgeCount: totalWishlistItems,
+                  onPressed: () {
+                    // Navigate to wishlist tab (index 1)
+                    TabsScreen.navigateToTab(context, 1);
+                  },
+                  showLabel: false,
+                  label: 'Wishlist',
+                );
               },
             ),
-            _buildIconButton(
+            const SizedBox(width: 8),
+            
+            // Notifications
+            _buildActionButton(
               icon: Icons.notifications_outlined,
               theme: theme,
-              onPressed: () {},
+              onPressed: () => context.push('/notifications'),
+              badgeCount: 0, // Replace with actual count when available
+              showLabel: false,
+              label: 'Notifications',
             ),
-            _buildIconButton(
-              icon: Icons.person_outline,
-              theme: theme,
-              onPressed: () {},
-              showIndicator: true,
+            const SizedBox(width: 8),
+            
+            // Cart
+            Consumer(
+              builder: (context, ref, _) {
+                final cartState = ref.watch(cartProviderNotifier);
+                final totalCartItems = cartState.items.length;
+                
+                return _buildActionButton(
+                  icon: Icons.shopping_cart_outlined,
+                  theme: theme,
+                  badgeCount: totalCartItems,
+                  onPressed: () {
+                    // Navigate to cart tab (index 2)
+                    TabsScreen.navigateToTab(context, 2);
+                  },
+                  showLabel: false,
+                  label: 'Cart',
+                );
+              },
             ),
+            const SizedBox(width: 8),
+            
+            // User profile
+            _buildUserAvatar(context, theme),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildBrandLogo(ThemeData theme) {
+    return GestureDetector(
+      onTap: () {
+        // Navigate to home tab (index 0) when logo is clicked
+        Builder(
+          builder: (context) {
+            TabsScreen.navigateToTab(context, 0);
+            return const SizedBox.shrink();
+          },
+        );
+      },
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.shopping_bag_outlined,
+              color: theme.colorScheme.primary,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Zemen',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              letterSpacing: -0.5,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUserAvatar(BuildContext context, ThemeData theme) {
+    return Consumer(
+      builder: (context, ref, _) {
+        final authState = ref.watch(authServiceProvider);
+        
+        // Get first letter of user name for avatar, if available
+        final String avatarText = authState.isAuthenticated && authState.user?.name != null
+            ? authState.user!.name[0].toUpperCase()
+            : '';
+            
+        return Hero(
+          tag: 'profileAvatar',
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                PageRouteBuilder(
+                  pageBuilder: (context, animation, secondaryAnimation) => const ProfileScreen(),
+                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                    const begin = Offset(0.0, 1.0);
+                    const end = Offset.zero;
+                    const curve = Curves.easeOutQuint;
+                    
+                    var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                    var offsetAnimation = animation.drive(tween);
+                    
+                    return SlideTransition(
+                      position: offsetAnimation,
+                      child: FadeTransition(
+                        opacity: animation,
+                        child: child,
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                gradient: authState.isAuthenticated 
+                    ? LinearGradient(
+                        colors: [
+                          theme.colorScheme.primary.withOpacity(0.7),
+                          theme.colorScheme.secondary.withOpacity(0.7),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ) 
+                    : null,
+                color: authState.isAuthenticated 
+                    ? null 
+                    : theme.colorScheme.surface,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.colorScheme.shadow.withOpacity(0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              width: 40,
+              height: 40,
+              child: Center(
+                child: authState.isAuthenticated
+                    ? Text(
+                        avatarText,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Icon(
+                        Icons.person_outline,
+                        size: 20,
+                        color: theme.colorScheme.onSurface,
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildSearchField(ThemeData theme, bool isDarkMode, {bool isMobile = false, required BuildContext context}) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.05 * 255).toInt()),
-            blurRadius: 10,
-            spreadRadius: 0,
-            offset: const Offset(0, 2),
+    return GestureDetector(
+      onTap: () => context.push('/search'),
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          color: isDarkMode
+              ? theme.colorScheme.surface
+              : theme.colorScheme.surface.withOpacity(0.9),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha((0.03 * 255).toInt()),
+              blurRadius: 8,
+              spreadRadius: 0,
+              offset: const Offset(0, 2),
+            ),
+          ],
+          border: Border.all(
+            color: theme.colorScheme.outline.withOpacity(0.2),
+            width: 1.0,
           ),
-        ],
-      ),
-      child: TextField(
-        controller: searchController,
-        decoration: InputDecoration(
-          hintText: 'Search products...',
-          hintStyle: TextStyle(
-            color: isDarkMode
-                ? Colors.grey.shade400
-                : Colors.grey.shade600,
+        ),
+        child: TextField(
+          controller: searchController,
+          decoration: InputDecoration(
+            hintText: 'Search products, brands, categories...',
+            hintStyle: TextStyle(
+              color: theme.colorScheme.onSurface.withOpacity(0.5),
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 16.0, right: 8.0),
+              child: Icon(
+                Icons.search_rounded,
+                color: theme.colorScheme.onSurface.withOpacity(0.6),
+                size: 20,
+              ),
+            ),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 48,
+              minHeight: 48,
+            ),
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            suffixIcon: isMobile
+                ? null
+                : _buildSearchSuffixButton(theme, context),
+          ),
+          style: TextStyle(
             fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: theme.colorScheme.onSurface,
           ),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            color: theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
-            size: 20,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          filled: true,
-          fillColor: isDarkMode
-              ? Colors.grey.shade800
-              : theme.colorScheme.surfaceContainerHighest.withAlpha((0.5 * 255).toInt()),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-          suffixIcon: isMobile
-              ? null
-              : IconButton(
-                  icon: Icon(
-                    Icons.tune_rounded,
-                    color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    // Navigate to search screen with filters
-                    context.push('/search');
-                  },
-                ),
-        ),
-        style: TextStyle(
-          fontSize: 14,
-        ),
-        onTap: () => onSearchFocus(true),
-        onSubmitted: (value) {
-          if (value.isNotEmpty) {
-            // Navigate to search screen with query
-            context.push('/search?q=$value');
-          } else {
-            // Navigate to search screen without query
+          onTap: () {
+            onSearchFocus(true);
             context.push('/search');
-          }
-        },
+          },
+          readOnly: true,
+          enableInteractiveSelection: false,
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildSearchSuffixButton(ThemeData theme, BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: IconButton(
+        icon: const Icon(
+          Icons.tune_rounded,
+          size: 18,
+          color: Colors.white,
+        ),
+        onPressed: () => context.push('/search'),
+        tooltip: 'Advanced Search',
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(
+          minWidth: 36,
+          minHeight: 36,
+        ),
       ),
     );
   }
 
-  Widget _buildIconButton({
+  Widget _buildActionButton({
     required IconData icon,
     required ThemeData theme,
     required VoidCallback onPressed,
-    bool showIndicator = false,
+    int badgeCount = 0,
+    bool showLabel = false,
+    String? label,
   }) {
-    return Stack(
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 6),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest.withAlpha((0.5 * 255).toInt()),
-            shape: BoxShape.circle,
+    return badges.Badge(
+      showBadge: badgeCount > 0,
+      position: badges.BadgePosition.topEnd(top: -2, end: -2),
+      badgeContent: badgeCount > 0 
+          ? Text(
+              badgeCount > 99 ? '99+' : badgeCount.toString(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
+            ) 
+          : null,
+      padding: const EdgeInsets.all(5),
+      badgeColor: theme.colorScheme.error,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: theme.colorScheme.shadow.withOpacity(0.08),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: IconButton(
+              icon: Icon(icon, size: 20),
+              color: theme.colorScheme.onSurface,
+              splashRadius: 24,
+              onPressed: onPressed,
+              tooltip: label,
+            ),
           ),
-          child: IconButton(
-            icon: Icon(icon, size: 22),
-            color: theme.colorScheme.onSurface,
-            splashRadius: 24,
-            onPressed: onPressed,
-          ),
-        ),
-        if (showIndicator)
-          Positioned(
-            top: 6,
-            right: 6,
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: theme.scaffoldBackgroundColor,
-                  width: 1.5,
+          if (showLabel && label != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

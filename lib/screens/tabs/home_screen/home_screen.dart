@@ -491,7 +491,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeProvider);
     final productState = ref.watch(productProvider);
-    final authState = ref.watch(authServiceProvider); // Updated to use consolidated auth service
+    final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -501,18 +501,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: HeaderWidget(
           searchController: _searchController,
           onSearchFocus: (_) {
-            // We no longer need this for mobile as we're using a search icon button
+            // Navigation is now handled directly in the HeaderWidget
           },
         ),
       ),
       floatingActionButton: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24), // Decreased from 30
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: theme.colorScheme.primary.withAlpha((0.3 * 255).toInt()), // Reduced shadow opacity
-              blurRadius: 6, // Reduced blur radius
-              offset: const Offset(0, 2), // Smaller offset
+              color: theme.colorScheme.primary.withAlpha((0.3 * 255).toInt()),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -523,16 +523,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           highlightElevation: 0,
           isExtended: !authState.isAuthenticated,
           icon: Icon(
-            authState.isAuthenticated ? Icons.shopping_cart : Icons.person, // Changed login icon to person
+            authState.isAuthenticated ? Icons.shopping_cart : Icons.person,
             color: Colors.white,
-            size: authState.isAuthenticated ? 24 : 20, // Smaller icon for login button
+            size: authState.isAuthenticated ? 24 : 20,
           ),
           label: authState.isAuthenticated 
               ? const SizedBox.shrink() 
               : const Text('Login', style: TextStyle(color: Colors.white)),
           onPressed: () {
             if (authState.isAuthenticated) {
-              // Use the static method to navigate to the cart tab (index 2)
               TabsScreen.navigateToTab(context, 2);
             } else {
               Navigator.push(

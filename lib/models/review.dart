@@ -59,18 +59,18 @@ class Review {
   /// Create a Review from JSON
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
-      id: json['id'],
-      userId: json['userId'],
-      userName: json['userName'],
-      productId: json['productId'],
+      id: json['id'] ?? '',
+      userId: json['userId'] ?? '',
+      userName: json['userName'] ?? '',
+      productId: json['productId'] ?? '',
       rating: (json['rating'] is int) 
           ? (json['rating'] as int).toDouble() 
-          : json['rating'],
-      title: json['title'],
-      comment: json['comment'],
-      userImage: json['userImage'],
-      createdAt: DateTime.parse(json['createdAt']),
-      updatedAt: DateTime.parse(json['updatedAt']),
+          : (json['rating'] ?? 0.0),
+      title: json['title'] ?? '',
+      comment: json['comment'] ?? '',
+      userImage: json['userImage'],  // This field is nullable, so no null check needed
+      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
+      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : DateTime.now(),
       helpfulCount: json['helpfulCount'] ?? 0,
       isHelpful: json['isHelpful'] ?? false,
       isVerifiedPurchase: json['isVerifiedPurchase'] ?? false,

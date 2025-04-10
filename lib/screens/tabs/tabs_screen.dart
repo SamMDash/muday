@@ -4,7 +4,6 @@ import 'package:zemen/screens/tabs/home_screen/home_screen.dart';
 import 'package:zemen/screens/tabs/wishlist_screen/wishlist_screen.dart';
 import 'package:zemen/screens/tabs/cart_screen/cart_screen.dart';
 import 'package:zemen/screens/tabs/history_screen/order_history_screen.dart'; // Updated import path
-import 'package:zemen/screens/tabs/profile_screen/profile_screen.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart' as wishlist;
 import 'package:zemen/constants/theme.dart' as theme_constants; // Alias to resolve themeProvider conflict
@@ -32,7 +31,6 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
     const WishlistScreen(),
     CartScreen(),
     const OrderHistoryScreen(), // Now using the OrderHistoryScreen from orders directory
-    const ProfileScreen(),
   ];
 
   @override
@@ -144,10 +142,6 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
           const BottomNavigationBarItem(
             icon: Icon(Icons.history),
             label: 'History',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
           ),
         ],
       ),

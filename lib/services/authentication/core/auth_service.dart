@@ -426,10 +426,15 @@ class AuthService extends StateNotifier<AuthState> {
             errorMessage: errorMsg
           );
           
+          // Ensure status_code is sent as an integer
+          final statusCode = response.statusCode is String ? 
+                             int.tryParse(response.statusCode.toString()) ?? 0 : 
+                             response.statusCode;
+          
           _logAnalyticsEvent('token_refresh', {
             'success': false,
             'error': errorMsg,
-            'status_code': response.statusCode
+            'status_code': statusCode
           });
           return false;
         }

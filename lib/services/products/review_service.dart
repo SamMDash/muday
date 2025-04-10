@@ -350,7 +350,7 @@ class ReviewService {
             'rating': review.rating,
             'title': review.title,
             'comment': review.comment,
-            'userImage': review.userImage,
+            'userImage': review.userImage ?? '', // Handle null userImage by providing a default empty string
             'createdAt': review.createdAt.toIso8601String(),
             'updatedAt': review.updatedAt.toIso8601String(),
             'helpfulCount': review.helpfulCount,
@@ -546,22 +546,50 @@ class ReviewService {
         final uri = Uri.parse('${ApiConfig.apiUrl}/products/$productId/reviews')
             .replace(queryParameters: queryParams);
         
-        final response = await _client.get(
-          uri,
-          headers: {'Content-Type': 'application/json'},
-        );
-        
-        if (response.statusCode == 200) {
-          final Map<String, dynamic> data = jsonDecode(response.body);
-          final List<dynamic> reviewsJson = data['reviews'];
-          final List<Review> reviews = reviewsJson.map((json) => Review.fromJson(json)).toList();
+        try {
+          final response = await _client.get(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+          );
           
-          // Save reviews to offline storage
-          await _saveReviewsOffline(reviews);
-          
-          return reviews;
-        } else {
-          // If API request fails, try to get data from offline storage and sort manually
+          if (response.statusCode == 200) {
+            final Map<String, dynamic> data = jsonDecode(response.body);
+            
+            // Add a null check for the reviews field
+            if (data.containsKey('reviews') && data['reviews'] != null) {
+              final List<dynamic> reviewsJson = data['reviews'] as List<dynamic>;
+              
+              // Process each review carefully
+              final List<Review> reviews = [];
+              for (var json in reviewsJson) {
+                try {
+                  reviews.add(Review.fromJson(json));
+                } catch (e) {
+                  logger.w('Error parsing review: $e');
+                  // Skip this review and continue with others
+                }
+              }
+              
+              // Save reviews to offline storage if any were parsed successfully
+              if (reviews.isNotEmpty) {
+                await _saveReviewsOffline(reviews);
+              }
+              
+              return reviews;
+            } else {
+              logger.w('No reviews found in the response');
+              // Return empty list if no reviews were found in the response
+              return [];
+            }
+          } else {
+            logger.w('API request failed: ${response.statusCode}');
+            // If API request fails, try to get data from offline storage and sort manually
+            final reviews = await _getOfflineReviews(productId);
+            return _sortOfflineReviews(reviews, sortBy, verifiedOnly, starFilter);
+          }
+        } catch (e) {
+          logger.e('Error in HTTP request: $e');
+          // If HTTP request fails, try to get data from offline storage
           final reviews = await _getOfflineReviews(productId);
           return _sortOfflineReviews(reviews, sortBy, verifiedOnly, starFilter);
         }

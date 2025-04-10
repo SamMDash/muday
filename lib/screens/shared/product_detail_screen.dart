@@ -8,9 +8,12 @@ import 'package:zemen/services/products/review_service.dart';
 import 'package:zemen/services/authentication/core/auth_service.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
+import 'package:zemen/providers/recently_viewed_provider.dart'; // Add import for recently viewed provider
+import 'package:zemen/providers/recommendation_provider.dart'; // Add import for recommendation provider
 import 'package:zemen/widgets/reviews/reviews_section.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/screens/tabs/cart_screen/payment_screen.dart';
+// Add import for token storage
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -23,11 +26,9 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   final ProductService _productService = ProductService();
-  // Remove direct instance creation and use Riverpod provider instead
   int selectedColorIndex = 0;
   int quantity = 1;
   late Future<Product> _productFuture;
-  // Initialize with an empty list to avoid LateInitializationError
   late Future<List<Product>> _relatedProductsFuture = Future.value([]);
 
   @override
@@ -35,6 +36,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     super.initState();
     _productFuture = _fetchProductDetails();
     _initRelatedProducts();
+    
+    // Add to recently viewed and record view for recommendations when product details load
+    _productFuture.then((product) {
+      // Add to recently viewed products
+      ref.read(recentlyViewedProvider.notifier).addProduct(product);
+      
+      // Record product view for recommendation engine if user is logged in
+      final authState = ref.read(authServiceProvider);
+      if (authState.isAuthenticated) {
+        ref.read(recommendationProvider.notifier).recordProductView(product.id);
+      }
+    });
   }
 
   Future<void> _initRelatedProducts() async {
