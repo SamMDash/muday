@@ -1,7 +1,9 @@
+import 'package:zemen/constants/config.dart';
+
 /// API Constants for the application
 class ApiConstants {
   /// Base URL for API requests
-  static const String baseUrl = 'http://localhost:5000/api/v1';
+  static String get baseUrl => ApiConfig.apiUrl;
 
   /// Authentication endpoints
   static const String login = '/auth/login';
