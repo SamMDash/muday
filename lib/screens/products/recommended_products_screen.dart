@@ -144,21 +144,21 @@ class _RecommendedProductsScreenState extends ConsumerState<RecommendedProductsS
     // Add groups in priority order (if they exist)
     for (final reason in sortedReasons) {
       if (groupedProducts.containsKey(reason) && groupedProducts[reason]!.isNotEmpty) {
-        sections.add(_buildRecommendationGroup(groupedProducts[reason]!, theme));
+        sections.add(_buildRecommendationGroup(reason, groupedProducts[reason]!, theme));
       }
     }
 
     // Add any remaining groups that weren't in our priority list
     for (final entry in groupedProducts.entries) {
       if (!sortedReasons.contains(entry.key) && entry.value.isNotEmpty) {
-        sections.add(_buildRecommendationGroup(entry.value, theme));
+        sections.add(_buildRecommendationGroup(entry.key, entry.value, theme));
       }
     }
 
     return sections;
   }
 
-  Widget _buildRecommendationGroup(List<RecommendedProduct> products, ThemeData theme) {
+  Widget _buildRecommendationGroup(String reasonKey, List<RecommendedProduct> products, ThemeData theme) {
     // Use the first product to determine the group title
     final reasonDescription = products.first.getReasonDescription();
 
@@ -183,6 +183,9 @@ class _RecommendedProductsScreenState extends ConsumerState<RecommendedProductsS
               itemCount: products.length,
               itemBuilder: (context, index) {
                 final product = products[index];
+                // Create a properly formatted unique hero tag for each product
+                final heroTag = 'recommendation_${reasonKey}_${product.id}';
+                
                 return SizedBox(
                   width: 180,
                   child: Padding(
@@ -194,20 +197,22 @@ class _RecommendedProductsScreenState extends ConsumerState<RecommendedProductsS
                       price: product.price,
                       imageUrl: product.imageUrl,
                       category: product.category,
-                      color: product.color.isEmpty ? [] : product.color,  // Updated to handle List<String>
+                      color: product.color.isEmpty ? [] : product.color,
                       images: product.images,
-                      brand: product.brand,  // Now non-nullable
+                      brand: product.brand,
                       countInStock: product.countInStock,
                       rating: product.rating,
                       numReviews: product.numReviews,
-                      material: product.material,  // Now non-nullable
+                      material: product.material,
                       discount: product.discount,
+                      heroTag: heroTag, // Pass the hero tag to ProductCard
                       onPress: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => ProductDetailScreen(
                               productId: product.id,
+                              heroTag: heroTag, // Pass the same hero tag to ProductDetailScreen
                             ),
                           ),
                         );

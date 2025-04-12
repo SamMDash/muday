@@ -22,6 +22,7 @@ class ProductCard extends StatefulWidget {
   final VoidCallback onPress;
   final VoidCallback? onRemove;
   final String imageUrl;
+  final String? heroTag; // Added hero tag parameter
 
   const ProductCard({
     required this.id,
@@ -40,6 +41,7 @@ class ProductCard extends StatefulWidget {
     this.discount,
     required this.onPress,
     this.onRemove,
+    this.heroTag, // Optional hero tag
     super.key,
   });
 
@@ -149,25 +151,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                     Stack(
                       children: [
                         // Product Image - no rounded corners
-                        Container(
-                          height: imageHeight, // 60% of estimated card height
-                          width: double.infinity,
-                          color: Colors.grey.shade100,
-                          child: CachedNetworkImage(
-                            imageUrl: widget.images.isNotEmpty && selectedColorIndex < widget.images.length
-                                ? widget.images[selectedColorIndex]
-                                : widget.imageUrl,
-                            fit: BoxFit.cover,
-                            placeholder: (context, url) => const Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
-                            errorWidget: (context, url, error) => const Icon(Icons.error_outline),
-                          ),
-                        ),
+                        _buildProductImage(imageHeight),
                         
                         // Wishlist Button
                         Positioned(
@@ -443,5 +427,38 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
         );
       },
     );
+  }
+  
+  // Helper method to build product image with or without Hero animation
+  Widget _buildProductImage(double imageHeight) {
+    final imageWidget = Container(
+      height: imageHeight,
+      width: double.infinity,
+      color: Colors.grey.shade100,
+      child: CachedNetworkImage(
+        imageUrl: widget.images.isNotEmpty && selectedColorIndex < widget.images.length
+            ? widget.images[selectedColorIndex]
+            : widget.imageUrl,
+        fit: BoxFit.cover,
+        placeholder: (context, url) => const Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        errorWidget: (context, url, error) => const Icon(Icons.error_outline),
+      ),
+    );
+    
+    // Only use Hero if heroTag is provided
+    if (widget.heroTag != null) {
+      return Hero(
+        tag: widget.heroTag!,
+        child: imageWidget,
+      );
+    }
+    
+    return imageWidget;
   }
 }

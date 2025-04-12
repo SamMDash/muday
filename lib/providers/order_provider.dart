@@ -52,9 +52,16 @@ class OrderNotifier extends StateNotifier<OrderState> {
     _loadLocalOrders();
   }
 
+  // Clear orders when user changes
+  void clearOrders() {
+    state = OrderState();
+    _localOrders = [];
+  }
+
   // Fetch all orders
   Future<void> fetchOrders() async {
-    state = state.copyWith(isLoading: true, error: null);
+    // Always reset state first to ensure we're getting fresh data for the current user
+    state = state.copyWith(isLoading: true, error: null, orders: []);
     
     try {
       final orders = await _orderService.getMyOrders();

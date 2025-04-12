@@ -13,11 +13,30 @@ import 'package:intl/intl.dart';
 import 'package:zemen/screens/order/order_detail_screen.dart';
 import 'package:zemen/widgets/product_card.dart'; // Added for product cards
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Use addPostFrameCallback to fetch data after the first build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authState = ref.read(authServiceProvider);
+      // Only fetch if authenticated
+      if (authState.isAuthenticated) {
+        ref.read(orderProvider.notifier).fetchOrders();
+        ref.read(wishlistProvider.notifier).fetchWishlist();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Wrap the entire profile screen with AuthGate for consistent auth handling
     return AuthGate(
       message: 'Sign in to view your profile, track orders, and access your wishlist',
@@ -34,12 +53,6 @@ class ProfileScreen extends ConsumerWidget {
     
     final userName = authState.user?.name ?? 'User';
     final userEmail = authState.user?.email ?? 'Not available';
-    
-    // Only fetch orders if the user is authenticated
-    if (authState.isAuthenticated && orderState.orders.isEmpty && !orderState.isLoading && orderState.error == null) {
-      // Use Future.microtask to avoid calling setState during build
-      Future.microtask(() => ref.read(orderProvider.notifier).fetchOrders());
-    }
     
     return Scaffold(
       body: CustomScrollView(
@@ -174,58 +187,44 @@ class ProfileScreen extends ConsumerWidget {
                 _buildSection(
                   context: context,
                   title: 'Order History',
-                  content: orderState.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : orderState.error != null 
-                      ? Column(
-                          children: [
-                            Text('Error: ${orderState.error}', style: TextStyle(color: Colors.red)),
-                            ElevatedButton(
-                              onPressed: () => ref.read(orderProvider.notifier).fetchOrders(),
-                              child: Text('Retry'),
+                  content: SizedBox(
+                    // Set a fixed height to ensure scrollability
+                    height: orderState.orders.isEmpty ? 50 : math.min(300, orderState.orders.length * 80.0),
+                    child: ListDisplay(
+                      items: orderState.orders,
+                      emptyMessage: 'No orders found.',
+                      scrollable: true, // Enable scrolling
+                      itemBuilder: (context, order) {
+                        final formattedDate = DateFormat('MMM dd, yyyy').format(order.createdAt);
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: _getStatusColor(order.status),
+                              child: Icon(Icons.shopping_bag, color: Colors.white),
                             ),
-                          ],
-                        )
-                      : orderState.orders.isEmpty
-                        ? const Center(child: Text('No orders found.', style: TextStyle(fontStyle: FontStyle.italic)))
-                        : SizedBox(
-                            // Set a fixed height to ensure scrollability
-                            height: math.min(300, orderState.orders.length * 80.0),
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: orderState.orders.length,
-                              itemBuilder: (context, index) {
-                                final order = orderState.orders[index];
-                                final formattedDate = DateFormat('MMM dd, yyyy').format(order.createdAt);
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  child: ListTile(
-                                    leading: CircleAvatar(
-                                      backgroundColor: _getStatusColor(order.status),
-                                      child: Icon(Icons.shopping_bag, color: Colors.white),
-                                    ),
-                                    title: Text(
-                                      'Order #${order.id.substring(0, 6)}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold),
-                                    ),
-                                    subtitle: Text('Total: \$${order.totalPrice.toStringAsFixed(2)} • Date: $formattedDate'),
-                                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                                    onTap: () {
-                                      // Navigate to order details
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => OrderDetailScreen(
-                                            orderId: order.id,
-                                          ),
-                                        ),
-                                      );
-                                    },
+                            title: Text(
+                              'Order #${order.id.substring(0, 6)}',
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: Text('Total: \$${order.totalPrice.toStringAsFixed(2)} • Date: $formattedDate'),
+                            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                            onTap: () {
+                              // Navigate to order details
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => OrderDetailScreen(
+                                    orderId: order.id,
                                   ),
-                                );
-                              },
-                            ),
+                                ),
+                              );
+                            },
                           ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
                 
                 const SizedBox(height: 16),

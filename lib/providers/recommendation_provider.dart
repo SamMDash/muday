@@ -42,30 +42,25 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   ) : super(RecommendationState());
 
   Future<void> fetchRecommendations({int limit = 20}) async {
-    if (!_authState.isAuthenticated) {
-      state = state.copyWith(
-        isLoading: false,
-        error: "Please log in to see personalized recommendations",
-      );
-      return;
-    }
-    
     try {
       state = state.copyWith(isLoading: true);
       
-      final token = await TokenStorage.getAccessToken();
-      if (token == null) {
-        state = state.copyWith(
-          isLoading: false,
-          error: "Authentication required for recommendations",
-        );
-        return;
-      }
+      // If authenticated, use the user's token, otherwise use guest mode
+      List<RecommendedProduct> recommendations;
       
-      final recommendations = await _recommendationService.fetchRecommendations(
-        token: token,
-        limit: limit,
-      );
+      if (_authState.isAuthenticated) {
+        final token = await TokenStorage.getAccessToken();
+        recommendations = await _recommendationService.fetchRecommendations(
+          token: token,
+          limit: limit,
+        );
+      } else {
+        // Get non-personalized recommendations for guests
+        recommendations = await _recommendationService.fetchRecommendations(
+          token: null, // This will use guest recommendations
+          limit: limit,
+        );
+      }
       
       state = state.copyWith(
         products: recommendations,
@@ -73,9 +68,10 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
         error: null,
       );
     } catch (e) {
+      developer.log('Error fetching recommendations: $e', name: 'RecommendationNotifier');
       state = state.copyWith(
         isLoading: false,
-        error: e.toString(),
+        error: "Couldn't load recommendations: ${e.toString()}",
       );
     }
   }

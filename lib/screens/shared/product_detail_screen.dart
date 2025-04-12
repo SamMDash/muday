@@ -17,8 +17,13 @@ import 'package:zemen/screens/tabs/cart_screen/payment_screen.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
+  final String? heroTag; // Add heroTag parameter
 
-  const ProductDetailScreen({super.key, required this.productId});
+  const ProductDetailScreen({
+    super.key, 
+    required this.productId,
+    this.heroTag, // Make heroTag optional
+  });
 
   @override
   ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -131,7 +136,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-
       appBar: AppBar(
         title: FutureBuilder<Product>(
           future: _productFuture,
@@ -235,48 +239,67 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         enlargeCenterPage: true,
       ),
       itemBuilder: (context, index, realIndex) {
+        // Use the provided heroTag if available, otherwise generate a default one
+        if (widget.heroTag != null) {
+          return Container(
+            margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Hero(
+              tag: widget.heroTag!,
+              child: _buildProductImage(product.images[index]),
+            ),
+          );
+        }
+        
         return Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Image.network(
-            product.images[index],
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) {
-              // Local fallback when image loading fails
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.image_not_supported_outlined, 
-                      size: 50, 
-                      color: Colors.grey.shade400
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Image not available',
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
-                  ],
-                ),
-              );
-            },
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Center(
-                child: CircularProgressIndicator(
-                  value: loadingProgress.expectedTotalBytes != null
-                      ? loadingProgress.cumulativeBytesLoaded / 
-                        loadingProgress.expectedTotalBytes!
-                      : null,
-                ),
-              );
-            },
+          child: _buildProductImage(product.images[index]),
+        );
+      },
+    );
+  }
+  
+  // Helper method to build the product image with consistent error handling
+  Widget _buildProductImage(String imageUrl) {
+    return Image.network(
+      imageUrl,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        // Local fallback when image loading fails
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.image_not_supported_outlined, 
+                size: 50, 
+                color: Colors.grey.shade400
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Image not available',
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+        );
+      },
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return Center(
+          child: CircularProgressIndicator(
+            value: loadingProgress.expectedTotalBytes != null
+                ? loadingProgress.cumulativeBytesLoaded / 
+                  loadingProgress.expectedTotalBytes!
+                : null,
           ),
         );
       },
@@ -1015,8 +1038,7 @@ class _RelatedProductsWidget extends StatelessWidget {
                         MaterialPageRoute(
                           builder: (context) => ProductDetailScreen(
                             productId: product.id,
-                            // Pass the unique hero tag if needed by ProductDetailScreen
-                            // key: ValueKey(heroTag),
+                            heroTag: heroTag, // Pass the unique hero tag
                           ),
                         ),
                       );

@@ -179,6 +179,7 @@ class AuthService extends StateNotifier<AuthState> {
     required String name,
     required String email,
     required String password,
+    String role = 'buyer', // Add role parameter with default value
   }) async {
     state = AuthState.loading;
     
@@ -189,6 +190,7 @@ class AuthService extends StateNotifier<AuthState> {
           'name': name,
           'email': email,
           'password': password,
+          'role': role, // Pass the role to the backend
         },
       );
       
@@ -196,7 +198,8 @@ class AuthService extends StateNotifier<AuthState> {
         await _handleAuthResponse(response.data);
         _logAnalyticsEvent('sign_up', {
           'method': 'email', 
-          'success': true
+          'success': true,
+          'role': role, // Log the selected role in analytics
         });
         return true;
       } else {
@@ -427,9 +430,9 @@ class AuthService extends StateNotifier<AuthState> {
           );
           
           // Ensure status_code is sent as an integer
-          final statusCode = response.statusCode is String ? 
-                             int.tryParse(response.statusCode.toString()) ?? 0 : 
-                             response.statusCode;
+          final statusCode = response.statusCode is int ? 
+                           response.statusCode : 
+                           int.tryParse(response.statusCode.toString()) ?? 0;
           
           _logAnalyticsEvent('token_refresh', {
             'success': false,

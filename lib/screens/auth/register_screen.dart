@@ -206,6 +206,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscureConfirmPassword = true;
   bool _isGoogleLoading = false;
   bool _isFacebookLoading = false;
+  String _selectedRole = 'buyer'; // Default role selection
 
   Future<void> _register() async {
     // Clear previous errors
@@ -236,6 +237,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
+        role: _selectedRole, // Pass the selected role
       );
       
       if (success) {
@@ -352,7 +354,6 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
 
     return Scaffold(
-      // ...existing code...
       appBar: AppBar(
         title: const Text('Create Account'),
         elevation: 0,
@@ -371,7 +372,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1 * 255),
+                    color: theme.colorScheme.primary.withAlpha((0.1 * 255).toInt()),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -522,6 +523,47 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   }
                   return null;
                 },
+              ),
+              const SizedBox(height: 16),
+              // Role Selection
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Select Role',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: RadioListTile<String>(
+                          title: const Text('Buyer'),
+                          value: 'buyer',
+                          groupValue: _selectedRole,
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedRole = value!;
+                            });
+                          },
+                        ),
+                      ),
+                      Expanded(
+                        child: RadioListTile<String>(
+                          title: const Text('Seller'),
+                          value: 'seller',
+                          groupValue: _selectedRole,
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedRole = value!;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
               if (_errorMessage != null || authState.errorMessage != null)
                 Container(
