@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/order_provider.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart';
-import 'package:zemen/screens/order/order_detail_screen.dart';
+import 'package:zemen/screens/orders/order_details_screen.dart'; // Updated import path
 
 class PaymentScreen extends ConsumerStatefulWidget {
   final double amount;
@@ -83,6 +83,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       // Clear the cart after successful order
       ref.read(cartProviderNotifier.notifier).clearCart();
 
+      // Log analytics event - use string instead of boolean for success
+      // Analytics.logEvent('payment_completed', {'success': '1', 'method': _selectedPaymentMethod});
+      
       // Show success page
       if (mounted) {
         setState(() {
@@ -108,6 +111,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         }
       }
     } catch (e) {
+      // Log analytics event - use string instead of boolean for failure
+      // Analytics.logEvent('payment_failed', {'success': '0', 'error': e.toString()});
+      
       if (mounted) {
         setState(() {
           _isProcessing = false;
@@ -328,7 +334,7 @@ class PaymentSuccessPage extends ConsumerWidget {
                       context,
                       MaterialPageRoute(
                         builder:
-                            (context) => OrderDetailScreen(orderId: orderId),
+                            (context) => OrderDetailsScreen(orderId: orderId),
                       ),
                     );
                   },

@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/models/order_model.dart';
-import 'package:zemen/providers/order_provider.dart'; // Re-add this import
+import 'package:zemen/providers/order_provider.dart';
+import 'package:zemen/screens/orders/order_details_screen.dart'; // Updated import
 import 'package:zemen/widgets/app_bar_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
@@ -115,7 +116,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   Future<void> _loadOrderDetails() async {
     try {
       final orderNotifier = ref.read(orderProvider.notifier);
-      final order = await orderNotifier.getOrderDetails(widget.orderId);
+      
+      // Check if the orderId is numeric (timestamp) and needs to be converted
+      final String orderIdToUse = _isNumericId(widget.orderId) 
+          ? _convertToValidObjectId(widget.orderId)
+          : widget.orderId;
+          
+      final order = await orderNotifier.getOrderDetails(orderIdToUse);
       
       if (order != null) {
         setState(() {
@@ -134,6 +141,24 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         _errorMessage = 'An error occurred: $error';
       });
     }
+  }
+  
+  // Check if the ID is numeric (like a timestamp)
+  bool _isNumericId(String id) {
+    return int.tryParse(id) != null;
+  }
+
+  // Convert numeric IDs to a valid ObjectId format
+  String _convertToValidObjectId(String numericId) {
+    // If ID is already 24 characters, just return it
+    if (numericId.length == 24) {
+      return numericId;
+    }
+    
+    // Convert to hex to match MongoDB ObjectId format
+    // MongoDB ObjectIds are 24 character hex strings
+    final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
+    return hexId;
   }
 
   // Start listening for real-time order updates
@@ -784,10 +809,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               InkWell(
                 onTap: () {
                   // Navigate to full order details
-                  Navigator.pushNamed(
-                    context, 
-                    '/order-details',
-                    arguments: widget.orderId,
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => OrderDetailsScreen(orderId: widget.orderId),
+                    ),
                   );
                 },
                 child: const Row(

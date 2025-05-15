@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/providers/order_history_provider.dart';
-import 'package:zemen/screens/orders/order_details_screen.dart';
+import 'package:zemen/screens/orders/order_details_screen.dart'; // Updated import path
 import 'package:zemen/widgets/auth_gate.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart';
 
@@ -25,10 +25,30 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   }
 
   void _navigateToOrderDetails(int orderId) {
-    Navigator.of(context).pushNamed(
-      OrderDetailsScreen.routeName,
-      arguments: orderId.toString(),
+    // Convert timestamp-based ID to a valid MongoDB ObjectId format
+    // MongoDB ObjectIds are 24 character hex strings
+    final String orderIdStr = orderId.toString();
+    final String validObjectId = _convertToValidObjectId(orderIdStr);
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrderDetailsScreen(orderId: validObjectId),
+      ),
     );
+  }
+  
+  // Convert numeric IDs to a valid ObjectId format
+  String _convertToValidObjectId(String numericId) {
+    // If ID is already 24 characters, just return it
+    if (numericId.length == 24) {
+      return numericId;
+    }
+    
+    // Convert to hex to match MongoDB ObjectId format
+    // MongoDB ObjectIds are 24 character hex strings
+    final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
+    return hexId;
   }
 
   @override

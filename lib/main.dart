@@ -18,7 +18,7 @@ import 'screens/checkout/shipping_address_screen.dart';
 import 'screens/checkout/payment_method_screen.dart';
 import 'screens/checkout/order_review_screen.dart';
 import 'screens/checkout/order_success_screen.dart';
-import 'screens/order/order_detail_screen.dart';
+import 'screens/orders/order_details_screen.dart'; // Updated import path
 import 'screens/tabs/history_screen/order_history_screen.dart';
 import 'screens/orders/order_tracking_screen.dart';
 import 'dart:developer';
@@ -151,7 +151,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'orderDetails',
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
-          return OrderDetailScreen(orderId: orderId); // Provide the required orderId parameter
+          return OrderDetailsScreen(orderId: orderId); // Updated class reference
         },
       ),
       // Order Tracking Route

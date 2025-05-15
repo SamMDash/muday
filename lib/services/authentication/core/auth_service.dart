@@ -410,7 +410,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       try {
         final response = await _httpClient.post(
-          '$_baseUrl/refresh-token',
+          '$_baseUrl/auth/refresh-token', // Updated endpoint path to include '/auth' prefix
           data: {
             'refreshToken': refreshToken,
           },
@@ -462,10 +462,22 @@ class AuthService extends StateNotifier<AuthState> {
             errorMessage: errorMsg
           );
 
-          // Ensure status_code is sent as an integer
-          final statusCode = response.statusCode is int ?
-              response.statusCode :
-              int.tryParse(response.statusCode.toString()) ?? 0;
+          // Fixed status code type handling to ensure it's always an integer
+          // and handle the nullable int? from Dio's response.statusCode
+          int statusCode;
+          if (response.statusCode != null) {
+            if (response.statusCode is int) {
+              statusCode = response.statusCode!;
+            } else {
+              try {
+                statusCode = int.parse(response.statusCode.toString());
+              } catch (e) {
+                statusCode = 0;
+              }
+            }
+          } else {
+            statusCode = 0;
+          }
 
           _logAnalyticsEvent('token_refresh', {
             'success': false,

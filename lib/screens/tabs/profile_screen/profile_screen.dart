@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/widgets/auth_gate.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:intl/intl.dart';
-import 'package:zemen/screens/order/order_detail_screen.dart';
+import 'package:zemen/screens/orders/order_details_screen.dart'; // Updated import path
 import 'package:zemen/widgets/product_card.dart'; // Added for product cards
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -214,7 +214,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => OrderDetailScreen(
+                                  builder: (context) => OrderDetailsScreen(
                                     orderId: order.id,
                                   ),
                                 ),

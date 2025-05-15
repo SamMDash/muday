@@ -42,7 +42,7 @@ class HeaderWidget extends ConsumerWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withAlpha((0.05 * 255).toInt()),
+                  color: Colors.black.withAlpha(13), // 0.05 * 255 ~= 13
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -217,17 +217,10 @@ class HeaderWidget extends ConsumerWidget {
       },
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.shopping_bag_outlined,
-              color: theme.colorScheme.primary,
-              size: 20,
-            ),
+          Icon(
+            Icons.shopping_bag_outlined,
+            color: theme.colorScheme.primary,
+            size: 20,
           ),
           const SizedBox(width: 8),
           Text(
@@ -286,8 +279,8 @@ class HeaderWidget extends ConsumerWidget {
                 gradient: authState.isAuthenticated 
                     ? LinearGradient(
                         colors: [
-                          theme.colorScheme.primary.withOpacity(0.7),
-                          theme.colorScheme.secondary.withOpacity(0.7),
+                          theme.colorScheme.primary.withAlpha(179), // 0.7 * 255 ~= 179
+                          theme.colorScheme.secondary.withAlpha(179), // 0.7 * 255 ~= 179
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -299,7 +292,7 @@ class HeaderWidget extends ConsumerWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: theme.colorScheme.shadow.withOpacity(0.1),
+                    color: theme.colorScheme.shadow.withAlpha(26), // 0.1 * 255 ~= 26
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -339,17 +332,17 @@ class HeaderWidget extends ConsumerWidget {
           borderRadius: BorderRadius.circular(24),
           color: isDarkMode
               ? theme.colorScheme.surface
-              : theme.colorScheme.surface.withOpacity(0.9),
+              : theme.colorScheme.surface.withAlpha(230), // 0.9 * 255 ~= 230
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withAlpha((0.03 * 255).toInt()),
+              color: Colors.black.withAlpha(8), // 0.03 * 255 ~= 8
               blurRadius: 8,
               spreadRadius: 0,
               offset: const Offset(0, 2),
             ),
           ],
           border: Border.all(
-            color: theme.colorScheme.outline.withOpacity(0.2),
+            color: theme.colorScheme.outline.withAlpha(51), // 0.2 * 255 ~= 51
             width: 1.0,
           ),
         ),
@@ -358,7 +351,7 @@ class HeaderWidget extends ConsumerWidget {
           decoration: InputDecoration(
             hintText: 'Search products, brands, categories...',
             hintStyle: TextStyle(
-              color: theme.colorScheme.onSurface.withOpacity(0.5),
+              color: theme.colorScheme.onSurface.withAlpha(128), // 0.5 * 255 ~= 128
               fontSize: 14,
               fontWeight: FontWeight.w400,
             ),
@@ -366,7 +359,7 @@ class HeaderWidget extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 16.0, right: 8.0),
               child: Icon(
                 Icons.search_rounded,
-                color: theme.colorScheme.onSurface.withOpacity(0.6),
+                color: theme.colorScheme.onSurface.withAlpha(153), // 0.6 * 255 ~= 153
                 size: 20,
               ),
             ),
@@ -449,25 +442,12 @@ class HeaderWidget extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.shadow.withOpacity(0.08),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: Icon(icon, size: 20),
-              color: theme.colorScheme.onSurface,
-              splashRadius: 24,
-              onPressed: onPressed,
-              tooltip: label,
-            ),
+          IconButton(
+            icon: Icon(icon, size: 20),
+            color: theme.colorScheme.onSurface,
+            splashRadius: 24,
+            onPressed: onPressed,
+            tooltip: label,
           ),
           if (showLabel && label != null)
             Padding(

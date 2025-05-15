@@ -37,7 +37,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     });
 
     try {
-      final order = await ref.read(orderProvider.notifier).getOrderDetails(widget.orderId);
+      // Check if the orderId is numeric (timestamp) and needs to be converted to a valid ObjectId format
+      final String orderIdToUse = _isNumericId(widget.orderId) 
+          ? _convertToValidObjectId(widget.orderId)
+          : widget.orderId;
+          
+      final order = await ref.read(orderProvider.notifier).getOrderDetails(orderIdToUse);
       if (mounted) {
         setState(() {
           _order = order;
@@ -52,6 +57,24 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         });
       }
     }
+  }
+
+  // Check if the ID is numeric (like a timestamp)
+  bool _isNumericId(String id) {
+    return int.tryParse(id) != null;
+  }
+
+  // Convert numeric IDs to a valid ObjectId format
+  String _convertToValidObjectId(String numericId) {
+    // If ID is already 24 characters, just return it
+    if (numericId.length == 24) {
+      return numericId;
+    }
+    
+    // Convert to hex to match MongoDB ObjectId format
+    // MongoDB ObjectIds are 24 character hex strings
+    final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
+    return hexId;
   }
 
   @override
@@ -166,7 +189,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(_order!.status).withValues(alpha: 0.1),
+                    color: _getStatusColor(_order!.status).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: _getStatusColor(_order!.status)),
                   ),
@@ -705,7 +728,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity(0.05), // Fixed withValues to withOpacity
             blurRadius: 10,
             offset: const Offset(0, -5),
           ),

@@ -1,9 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/cart_item.dart'; // Ensure CartItem is imported
+import '../models/cart_item.dart';
 import '../providers/cart_provider.dart';
-import '../providers/wishlist_provider.dart'; // Ensure wishlistProvider is imported
+import '../providers/wishlist_provider.dart';
+import 'package:shimmer/shimmer.dart';
 
 class ProductCard extends StatefulWidget {
   final String id;
@@ -11,7 +12,7 @@ class ProductCard extends StatefulWidget {
   final String description;
   final double price;
   final String category;
-  final List<String> color; // Updated from colors to color
+  final List<String> color;
   final List<String> images;
   final String brand;
   final int countInStock;
@@ -22,7 +23,7 @@ class ProductCard extends StatefulWidget {
   final VoidCallback onPress;
   final VoidCallback? onRemove;
   final String imageUrl;
-  final String? heroTag; // Added hero tag parameter
+  final String? heroTag;
 
   const ProductCard({
     required this.id,
@@ -31,7 +32,7 @@ class ProductCard extends StatefulWidget {
     required this.price,
     required this.imageUrl,
     required this.category,
-    required this.color, // Updated from colors to color
+    required this.color,
     required this.images,
     required this.brand,
     required this.countInStock,
@@ -41,7 +42,7 @@ class ProductCard extends StatefulWidget {
     this.discount,
     required this.onPress,
     this.onRemove,
-    this.heroTag, // Optional hero tag
+    this.heroTag,
     super.key,
   });
 
@@ -53,6 +54,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
   int selectedColorIndex = 0;
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
+  bool _isHovered = false;
 
   @override
   void initState() {
@@ -86,8 +88,18 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
         return Colors.red;
       case 'grey':
         return Colors.grey;
+      case 'green':
+        return Colors.green;
+      case 'purple':
+        return Colors.purple;
+      case 'pink':
+        return Colors.pink;
+      case 'yellow':
+        return Colors.yellow;
+      case 'orange':
+        return Colors.orange;
       default:
-        return Colors.transparent; // Fallback for unknown colors
+        return Colors.transparent;
     }
   }
 
@@ -96,12 +108,9 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
     final theme = Theme.of(context);
     final screenSize = MediaQuery.of(context).size;
     final isSmallScreen = screenSize.width < 768;
-    final cardWidth = isSmallScreen
-        ? screenSize.width / 2 - 1  // Almost no margin, just 1px between cards
-        : screenSize.width / 4 - 1; // Almost no margin, just 1px between cards
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
     
-    // Calculate the height of the image (60% of the estimated total height)
+    // Calculate image height based on screen size
     final imageHeight = isSmallScreen ? 180.0 : 220.0;
 
     return Consumer(
@@ -109,323 +118,324 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
         final wishlistState = ref.watch(wishlistProvider);
         final wishlistNotifier = ref.read(wishlistProvider.notifier);
         final isInWishlist = wishlistState.isInWishlist(widget.id);
+        final cartNotifier = ref.read(cartProviderNotifier.notifier);
 
         return MouseRegion(
-          onEnter: (_) => _controller.forward(),
-          onExit: (_) => _controller.reverse(),
+          onEnter: (_) {
+            setState(() => _isHovered = true);
+            _controller.forward();
+          },
+          onExit: (_) {
+            setState(() => _isHovered = false);
+            _controller.reverse();
+          },
           child: GestureDetector(
             onTap: widget.onPress,
             child: ScaleTransition(
               scale: _scaleAnimation,
               child: Container(
-                width: cardWidth,
-                margin: const EdgeInsets.symmetric(horizontal: 0.5, vertical: 0), // Horizontal margin only
                 decoration: BoxDecoration(
                   color: theme.cardColor,
-                  borderRadius: BorderRadius.zero, // No rounded corners
-                  border: const Border(
-                    left: BorderSide(
-                      color: Colors.yellow, // Border color
-                      width: 0.5, // Very thin line
-                      style: BorderStyle.solid,
-                    ),
-                    right: BorderSide(
-                      color: Colors.yellow, // Border color
-                      width: 0.5, // Very thin line
-                      style: BorderStyle.solid,
-                    ),
-                  ),
+                  borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withAlpha((0.05 * 255).toInt()), // Lighter shadow
-                      offset: const Offset(0, 1), // Smaller offset
-                      blurRadius: 2, // Less blur
+                      color: Colors.black.withAlpha(20), // 0.08 * 255 ~= 20
+                      offset: const Offset(0, 4),
+                      blurRadius: 10,
                       spreadRadius: 0,
                     ),
                   ],
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Image Section with Stacked Elements - 60% of card height
-                    Stack(
-                      children: [
-                        // Product Image - no rounded corners
-                        _buildProductImage(imageHeight),
-                        
-                        // Wishlist Button
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: theme.cardColor.withAlpha((0.8 * 255).toInt()),
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              icon: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 300),
-                                transitionBuilder: (Widget child, Animation<double> animation) {
-                                  return ScaleTransition(scale: animation, child: child);
-                                },
-                                child: Icon(
-                                  isInWishlist ? Icons.favorite : Icons.favorite_border,
-                                  key: ValueKey<bool>(isInWishlist),
-                                  color: isInWishlist ? Colors.red : Colors.grey.shade600,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Image Section with Stacked Elements
+                      Stack(
+                        children: [
+                          // Product Image
+                          _buildProductImage(imageHeight),
+                          
+                          // Discount Badge
+                          if (hasDiscount)
+                            Positioned(
+                              top: 12,
+                              left: 12,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  '${widget.discount!.toStringAsFixed(0)}% OFF',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 11,
+                                  ),
                                 ),
                               ),
-                              iconSize: 22,
-                              constraints: const BoxConstraints(minHeight: 36, minWidth: 36),
-                              padding: EdgeInsets.zero,
-                              onPressed: () {
-                                if (isInWishlist) {
-                                  wishlistNotifier.removeFromWishlist(widget.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Removed from wishlist')),
-                                  );
-                                } else {
-                                  wishlistNotifier.addToWishlist(CartItem(
-                                    id: widget.id,
-                                    productId: widget.id,
-                                    name: widget.name,
-                                    price: widget.price,
-                                    quantity: 1,
-                                    imageUrl: widget.imageUrl,
-                                    description: widget.description,
-                                    category: widget.category,
-                                    color: widget.color,
-                                    images: widget.images,
-                                    brand: widget.brand,
-                                    countInStock: widget.countInStock,
-                                    numReviews: widget.numReviews,
-                                    rating: widget.rating,
-                                    material: widget.material,
-                                  ));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Added to wishlist')),
-                                  );
-                                }
-                              },
                             ),
-                          ),
-                        ),
-                        
-                        // Discount Label if available
-                        if (hasDiscount)
+                            
+                          // Stock Badge
                           Positioned(
-                            top: 8,
-                            left: 8,
+                            top: 12,
+                            right: 12,
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary,
-                                borderRadius: BorderRadius.circular(12),
+                                color: widget.countInStock > 0 
+                                    ? Colors.green.withAlpha(204) // 0.8 * 255 ~= 204
+                                    : Colors.red.withAlpha(204), // 0.8 * 255 ~= 204
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                '-${widget.discount!.toStringAsFixed(0)}%',
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                widget.countInStock > 0 ? 'In Stock' : 'Out of Stock',
+                                style: const TextStyle(
                                   color: Colors.white,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 11,
                                 ),
                               ),
                             ),
                           ),
                           
-                        // Stock indicator
-                        Positioned(
-                          bottom: 8,
-                          left: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: widget.countInStock > 5 ? Colors.green.shade100 : Colors.orange.shade100,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              widget.countInStock > 0 ? 'In Stock' : 'Out of Stock',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: widget.countInStock > 5 ? Colors.green.shade800 : Colors.orange.shade800,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    
-                    // Content Section - reduced padding for tighter layout
-                    Padding(
-                      padding: const EdgeInsets.all(8.0), // Reduced padding
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Brand & Title
-                          Text(
-                            widget.brand.toUpperCase(),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                            maxLines: 1,
-                          ),
-                          const SizedBox(height: 2), // Reduced spacing
-                          Text(
-                            widget.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 1), // Minimal spacing
-                          Text(
-                            widget.description,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.grey.shade600,
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          
-                          const SizedBox(height: 4), // Reduced spacing between description and price/rating
-                          
-                          // Price and Rating on same horizontal line
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Price section
-                              Row(
+                          // Quick Action Buttons - only show on hover
+                          AnimatedOpacity(
+                            opacity: _isHovered ? 1.0 : 0.0,
+                            duration: const Duration(milliseconds: 200),
+                            child: Positioned(
+                              bottom: 8,
+                              left: 0,
+                              right: 0,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  if (hasDiscount) ...[
-                                    Text(
-                                      '\$${(widget.price * (1 + widget.discount! / 100)).toStringAsFixed(2)}',
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: Colors.grey.shade600,
-                                        decoration: TextDecoration.lineThrough,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Text(
-                                    '\$${widget.price.toStringAsFixed(2)}',
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      color: theme.colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              
-                              // Rating section
-                              Row(
-                                children: [
-                                  const Icon(Icons.star, color: Colors.amber, size: 14),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    '${widget.rating}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                  Text(
-                                    ' (${widget.numReviews})',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: Colors.grey.shade600,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          
-                          const SizedBox(height: 6),
-                          
-                          // Color Selection and Add to Cart
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Color options - display as circular buttons
-                              Row(
-                                children: widget.color.map((colorName) {
-                                  final color = _mapColorNameToColor(colorName);
-                                  final isSelected = widget.color.indexOf(colorName) == selectedColorIndex;
-
-                                  return GestureDetector(
+                                  // Wishlist Button
+                                  _buildActionButton(
+                                    icon: isInWishlist ? Icons.favorite : Icons.favorite_border,
+                                    color: isInWishlist ? Colors.red : Colors.white,
                                     onTap: () {
-                                      setState(() {
-                                        selectedColorIndex = widget.color.indexOf(colorName);
-                                      });
+                                      if (isInWishlist) {
+                                        wishlistNotifier.removeFromWishlist(widget.id);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Removed from wishlist')),
+                                        );
+                                      } else {
+                                        wishlistNotifier.addToWishlist(_createCartItem());
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Added to wishlist')),
+                                        );
+                                      }
                                     },
-                                    child: Container(
-                                      margin: const EdgeInsets.symmetric(horizontal: 3), // Reduced margin
-                                      width: 20, // Smaller size
-                                      height: 20, // Smaller size
-                                      decoration: BoxDecoration(
-                                        color: color,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: isSelected ? theme.colorScheme.primary : Colors.grey,
-                                          width: 2,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                              
-                              // Add to cart button - without background
-                              InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () {
-                                  final cartNotifier = ref.read(cartProviderNotifier.notifier);
-                                  cartNotifier.addToCart(CartItem(
-                                    id: widget.id,
-                                    productId: widget.id,
-                                    name: widget.name,
-                                    price: widget.price,
-                                    quantity: 1,
-                                    imageUrl: widget.imageUrl,
-                                    description: widget.description,
-                                    category: widget.category,
-                                    color: widget.color,
-                                    images: widget.images,
-                                    brand: widget.brand,
-                                    countInStock: widget.countInStock,
-                                    numReviews: widget.numReviews,
-                                    rating: widget.rating,
-                                    material: widget.material,
-                                  ));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Added to cart')),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4), // Reduced padding
-                                  child: Icon(
-                                    Icons.add_shopping_cart,
-                                    color: theme.colorScheme.primary, // Matching parent color scheme
-                                    size: 18, // Smaller icon
                                   ),
-                                ),
+                                  
+                                  const SizedBox(width: 8),
+                                  
+                                  // Add to Cart Button
+                                  _buildActionButton(
+                                    icon: Icons.shopping_bag_outlined,
+                                    color: Colors.white,
+                                    onTap: () {
+                                      cartNotifier.addToCart(_createCartItem());
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Added to cart')),
+                                      );
+                                    },
+                                  ),
+                                  
+                                  const SizedBox(width: 8),
+                                  
+                                  // Quick View Button
+                                  _buildActionButton(
+                                    icon: Icons.visibility_outlined,
+                                    color: Colors.white,
+                                    onTap: widget.onPress,
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      
+                      // Product Info
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Brand
+                            Text(
+                              widget.brand.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.5,
+                                color: theme.colorScheme.primary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            
+                            // Title
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.name,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                height: 1.2,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            
+                            // Rating
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                _buildRatingStars(widget.rating),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '(${widget.numReviews})',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            
+                            // Price Section
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                if (hasDiscount) ...[
+                                  Text(
+                                    '\$${_calculateOriginalPrice().toStringAsFixed(2)}',
+                                    style: TextStyle(
+                                      decoration: TextDecoration.lineThrough,
+                                      color: Colors.grey.shade600,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                ],
+                                Text(
+                                  '\$${widget.price.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            
+                            // Color Options
+                            if (widget.color.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                height: 22,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: widget.color.length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (context, index) {
+                                    final colorName = widget.color[index];
+                                    final color = _mapColorNameToColor(colorName);
+                                    final isSelected = index == selectedColorIndex;
+                                    
+                                    return GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          selectedColorIndex = index;
+                                        });
+                                      },
+                                      child: Container(
+                                        width: 22,
+                                        height: 22,
+                                        margin: const EdgeInsets.only(right: 6),
+                                        decoration: BoxDecoration(
+                                          color: color,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
+                                            width: 2,
+                                          ),
+                                          boxShadow: isSelected ? [
+                                            BoxShadow(
+                                              color: theme.colorScheme.primary.withAlpha(77), // 0.3 * 255 ~= 77
+                                              blurRadius: 4,
+                                              spreadRadius: 1,
+                                            ),
+                                          ] : null,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+  
+  Widget _buildActionButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: Colors.black.withAlpha(128), // 0.5 * 255 ~= 128
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            color: color,
+            size: 18,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRatingStars(double rating) {
+    return Row(
+      children: List.generate(5, (index) {
+        double diff = rating - index;
+        if (diff >= 1) {
+          // Full star
+          return const Icon(Icons.star, color: Colors.amber, size: 14);
+        } else if (diff > 0 && diff < 1) {
+          // Partial star
+          return const Icon(Icons.star_half, color: Colors.amber, size: 14);
+        } else {
+          // Empty star  
+          return Icon(Icons.star_border, color: Colors.amber.withAlpha(179), size: 14); // 0.7 * 255 ~= 179
+        }
+      }),
     );
   }
   
@@ -440,14 +450,27 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
             ? widget.images[selectedColorIndex]
             : widget.imageUrl,
         fit: BoxFit.cover,
-        placeholder: (context, url) => const Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
+        placeholder: (context, url) => Shimmer.fromColors(
+          baseColor: Colors.grey[300]!,
+          highlightColor: Colors.grey[200]!,
+          child: Container(
+            color: Colors.white,
           ),
         ),
-        errorWidget: (context, url, error) => const Icon(Icons.error_outline),
+        errorWidget: (context, url, error) => Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, color: Colors.grey.shade400),
+            const SizedBox(height: 4),
+            Text(
+              'Image not available',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade400,
+              ),
+            ),
+          ],
+        ),
       ),
     );
     
@@ -460,5 +483,34 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
     }
     
     return imageWidget;
+  }
+  
+  // Helper method to calculate original price before discount
+  double _calculateOriginalPrice() {
+    if (widget.discount != null && widget.discount! > 0) {
+      return widget.price / (1 - (widget.discount! / 100));
+    }
+    return widget.price;
+  }
+  
+  // Helper method to create a CartItem
+  CartItem _createCartItem() {
+    return CartItem(
+      id: widget.id,
+      productId: widget.id,
+      name: widget.name,
+      price: widget.price,
+      quantity: 1,
+      imageUrl: widget.imageUrl,
+      description: widget.description,
+      category: widget.category,
+      color: widget.color,
+      images: widget.images,
+      brand: widget.brand,
+      countInStock: widget.countInStock,
+      numReviews: widget.numReviews,
+      rating: widget.rating,
+      material: widget.material,
+    );
   }
 }
