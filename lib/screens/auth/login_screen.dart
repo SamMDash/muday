@@ -1,17 +1,18 @@
+import 'dart:async';
+import 'dart:io' show SocketException;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'dart:io';
-import 'package:http/http.dart' as http;
 import 'package:flutter_signin_button/button_list.dart';
 import 'package:flutter_signin_button/button_view.dart';
-import '../../services/authentication/core/auth_service.dart';
+import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
-// Import SocialAuthService from register_screen or create it here if needed
-import 'register_screen.dart';
+import '../../services/authentication/core/auth_service.dart';
 
 final logger = Logger();
+
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -26,7 +27,6 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isGoogleLoading = false;
-  bool _isFacebookLoading = false;
   bool _isLoading = false;
   String? _errorMessage;
   
@@ -105,46 +105,32 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      await ref.read(socialAuthServiceProvider).signInWithGoogle();
-      if (mounted) {
+      // Updated to use the main auth service
+      final success = await ref.read(authServiceProvider.notifier).signInWithGoogle();
+      
+      if (success && mounted) {
         GoRouter.of(context).goNamed('home');
+      } else if (!success && mounted) {
+        // If sign-in failed but no exception was thrown, the error is in the state
+        final error = ref.read(authServiceProvider).errorMessage;
+        setState(() {
+          _errorMessage = error ?? "Google sign-in failed. Please try again.";
+        });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "Google sign-in failed. Please try again.";
+        // Extract message from exception if possible
+        final message = e.toString();
+        _errorMessage = message.contains('Exception:') 
+            ? message.split('Exception:')[1].trim() 
+            : "Google sign-in failed. Please try again.";
       });
       logger.e('Google sign-in error: $e');
     } finally {
       if (mounted) {
         setState(() {
           _isGoogleLoading = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _signInWithFacebook() async {
-    setState(() {
-      _isFacebookLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      await ref.read(socialAuthServiceProvider).signInWithFacebook();
-      if (mounted) {
-        GoRouter.of(context).goNamed('home');
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = "Facebook sign-in failed. Please try again.";
-      });
-      logger.e('Facebook sign-in error: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isFacebookLoading = false;
         });
       }
     }
@@ -211,7 +197,39 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
+              
+              // Social login buttons with loading states - moved to the top for better conversion
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: _isGoogleLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : SignInButton(
+                        Buttons.Google,
+                        onPressed: _signInWithGoogle,
+                        text: "Continue with Google",
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+              ),
+              
+              const SizedBox(height: 20),
+              
+              // Or divider
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text('OR', style: TextStyle(color: Colors.grey[600])),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              
+              const SizedBox(height: 20),
+              
               // Email Field with validation
               TextFormField(
                 controller: _emailController,
@@ -325,50 +343,6 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               const SizedBox(height: 20),
               
-              // Or divider
-              Row(
-                children: [
-                  const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('OR', style: TextStyle(color: Colors.grey[600])),
-                  ),
-                  const Expanded(child: Divider()),
-                ],
-              ),
-              
-              const SizedBox(height: 20),
-              
-              // Social login buttons with loading states
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: _isGoogleLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : SignInButton(
-                        Buttons.Google,
-                        onPressed: _signInWithGoogle,
-                        text: "Continue with Google",
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-              ),
-              
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: _isFacebookLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : SignInButton(
-                        Buttons.Facebook,
-                        onPressed: _signInWithFacebook,
-                        text: "Continue with Facebook",
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-              ),
-              
-              const SizedBox(height: 20),
               // Register Link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

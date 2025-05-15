@@ -35,23 +35,17 @@ class OAuthConfig {
   // Google OAuth client IDs for different platforms
   static const String googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue: 'YOUR_WEB_CLIENT_ID_HERE.apps.googleusercontent.com',
+    defaultValue: '981941409293-haok3kprcl1brnh4jf40auev9g912pni.apps.googleusercontent.com',
   );
   
   static const String googleAndroidClientId = String.fromEnvironment(
     'GOOGLE_ANDROID_CLIENT_ID',
-    defaultValue: 'YOUR_ANDROID_CLIENT_ID_HERE.apps.googleusercontent.com',
+    defaultValue: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
   );
   
   static const String googleIOSClientId = String.fromEnvironment(
     'GOOGLE_IOS_CLIENT_ID',
-    defaultValue: 'YOUR_IOS_CLIENT_ID_HERE.apps.googleusercontent.com',
-  );
-  
-  // Facebook App ID
-  static const String facebookAppId = String.fromEnvironment(
-    'FACEBOOK_APP_ID',
-    defaultValue: 'YOUR_FACEBOOK_APP_ID',
+    defaultValue: '981941409293-4vdsetel5o5fcia0pihjp9ublk7o5u6b.apps.googleusercontent.com',
   );
 }
 

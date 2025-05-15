@@ -1,191 +1,17 @@
+import 'dart:io' show SocketException;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_signin_button/flutter_signin_button.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:io';
-import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
-import 'package:flutter_signin_button/flutter_signin_button.dart';
+
 import '../../services/authentication/core/auth_service.dart';
-import '../../utils/token_storage.dart';
-import '../../constants/config.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 
 final logger = Logger();
 
-// Provider for social authentication services
-final socialAuthServiceProvider = Provider<SocialAuthService>((ref) {
-  final authService = ref.read(authServiceProvider.notifier);
-  return SocialAuthService(authService);
-});
-
-// Class to handle social authentication
-class SocialAuthService {
-  final AuthService _authService;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    // Configure with client ID for web platform (will be ignored on other platforms)
-    clientId: OAuthConfig.googleWebClientId,
-    scopes: ['email', 'profile'],
-  );
-  final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
-  
-  SocialAuthService(this._authService);
-
-  Future<void> signInWithGoogle() async {
-    try {
-      logger.d('Google sign-in initiated');
-      
-      // Begin Google sign in flow
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        // User canceled the sign-in process
-        throw Exception('Sign in canceled by user');
-      }
-      
-      // Get Google authentication
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-      
-      // Create Firebase credential
-      final credential = firebase_auth.GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-      
-      // Sign in to Firebase
-      final userCredential = await _firebaseAuth.signInWithCredential(credential);
-      final user = userCredential.user;
-      
-      if (user == null) {
-        throw Exception('Failed to authenticate with Google');
-      }
-      
-      // Get id token for backend authentication
-      final idToken = await user.getIdToken();
-      
-      // Authenticate with your backend
-      await _authenticateWithBackend(
-        idToken: idToken ?? '',
-        authProvider: 'google',
-        name: user.displayName ?? '',
-        email: user.email ?? '',
-      );
-      
-      logger.d('Google sign-in successful for ${user.email}');
-    } catch (e) {
-      logger.e('Google sign-in error: $e');
-      rethrow;
-    }
-  }
-
-  Future<void> signInWithFacebook() async {
-    try {
-      logger.d('Facebook sign-in initiated');
-      
-      // Begin Facebook login flow
-      final LoginResult result = await FacebookAuth.instance.login();
-      
-      if (result.status != LoginStatus.success) {
-        throw Exception('Facebook login failed: ${result.message}');
-      }
-      
-      // Get access token
-      final accessToken = result.accessToken?.token;
-      if (accessToken == null) {
-        throw Exception('Facebook access token is null');
-      }
-      
-      // Create Firebase credential
-      final credential = firebase_auth.FacebookAuthProvider.credential(accessToken);
-      
-      // Sign in to Firebase
-      final userCredential = await _firebaseAuth.signInWithCredential(credential);
-      final user = userCredential.user;
-      
-      if (user == null) {
-        throw Exception('Failed to authenticate with Facebook');
-      }
-      
-      // Get user profile data
-      final userData = await FacebookAuth.instance.getUserData();
-      
-      // Get id token for backend authentication
-      final idToken = await user.getIdToken();
-      
-      // Authenticate with your backend
-      await _authenticateWithBackend(
-        idToken: idToken ?? '',
-        authProvider: 'facebook',
-        name: userData['name'] ?? user.displayName ?? '',
-        email: userData['email'] ?? user.email ?? '',
-      );
-      
-      logger.d('Facebook sign-in successful for ${user.email}');
-    } catch (e) {
-      logger.e('Facebook sign-in error: $e');
-      rethrow;
-    }
-  }
-  
-  // Helper method to authenticate with backend
-  Future<void> _authenticateWithBackend({
-    required String idToken,
-    required String authProvider,
-    required String name,
-    required String email,
-  }) async {
-    try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.authUrl}/social-login'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'idToken': idToken,
-          'provider': authProvider,
-          'name': name,
-          'email': email,
-        }),
-      );
-      
-      if (response.statusCode == 200) {
-        final responseData = json.decode(response.body);
-        
-        // Get tokens from response
-        final accessToken = responseData['accessToken'] ?? responseData['token'];
-        final refreshToken = responseData['refreshToken'];
-        
-        if (accessToken == null) {
-          throw Exception('Invalid social login response: missing access token');
-        }
-        
-        // Save tokens using the improved TokenStorage
-        await TokenStorage.saveAccessToken(accessToken);
-        if (refreshToken != null) {
-          await TokenStorage.saveRefreshToken(refreshToken);
-        }
-        
-        // Use _authService to update user state
-        if (responseData['user'] != null) {
-          await _authService.updateUserState(responseData['user']);
-        } else {
-          // Create basic user object if server doesn't return user data
-          await _authService.updateUserState({
-            'name': name,
-            'email': email,
-            'role': 'buyer',
-            'id': responseData['_id'] ?? responseData['userId'] ?? 'unknown',
-          });
-        }
-      } else {
-        final errorData = json.decode(response.body);
-        throw Exception(errorData['message'] ?? 'Social authentication failed');
-      }
-    } catch (e) {
-      logger.e('Backend authentication error: $e');
-      rethrow;
-    }
-  }
-}
+// Helper method to safely check if we're on iOS
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -205,7 +31,6 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isGoogleLoading = false;
-  bool _isFacebookLoading = false;
   String _selectedRole = 'buyer'; // Default role selection
 
   Future<void> _register() async {
@@ -263,7 +88,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (!mounted) return;
       
       setState(() {
-        // Provide more specific error messages based on exception type
+        // Provide specific error messages based on exception type
         if (e is SocketException) {
           _errorMessage = "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
@@ -295,46 +120,32 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      await ref.read(socialAuthServiceProvider).signInWithGoogle();
-      if (mounted) {
+      // Updated to use the main auth service
+      final success = await ref.read(authServiceProvider.notifier).signInWithGoogle();
+      
+      if (success && mounted) {
         GoRouter.of(context).goNamed('home');
+      } else if (!success && mounted) {
+        // If sign-in failed but no exception was thrown, the error is in the state
+        final error = ref.read(authServiceProvider).errorMessage;
+        setState(() {
+          _errorMessage = error ?? "Google sign-in failed. Please try again.";
+        });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "Google sign-in failed. Please try again.";
+        // Extract message from exception if possible
+        final message = e.toString();
+        _errorMessage = message.contains('Exception:') 
+            ? message.split('Exception:')[1].trim() 
+            : "Google sign-in failed. Please try again.";
       });
       logger.e('Google sign-in error: $e');
     } finally {
       if (mounted) {
         setState(() {
           _isGoogleLoading = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _signInWithFacebook() async {
-    setState(() {
-      _isFacebookLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      await ref.read(socialAuthServiceProvider).signInWithFacebook();
-      if (mounted) {
-        GoRouter.of(context).goNamed('home');
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = "Facebook sign-in failed. Please try again.";
-      });
-      logger.e('Facebook sign-in error: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isFacebookLoading = false;
         });
       }
     }
@@ -402,6 +213,38 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 30),
+              
+              // Social login buttons with loading state - moved to the top for better conversion
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: _isGoogleLoading
+                    ? Center(child: CircularProgressIndicator())
+                    : SignInButton(
+                        Buttons.Google,
+                        onPressed: _signInWithGoogle,
+                        text: "Continue with Google",
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+              ),
+              
+              const SizedBox(height: 20),
+              
+              // Or divider
+              Row(
+                children: [
+                  Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text('OR', style: TextStyle(color: Colors.grey[600])),
+                  ),
+                  Expanded(child: Divider()),
+                ],
+              ),
+              
+              const SizedBox(height: 20),
+              
               // Name Field - Using TextFormField with validation
               TextFormField(
                 controller: _nameController,
@@ -608,50 +451,6 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
               const SizedBox(height: 20),
               
-              // Or divider
-              Row(
-                children: [
-                  Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('OR', style: TextStyle(color: Colors.grey[600])),
-                  ),
-                  Expanded(child: Divider()),
-                ],
-              ),
-              
-              const SizedBox(height: 20),
-              
-              // Social login buttons with loading state
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: _isGoogleLoading
-                    ? Center(child: CircularProgressIndicator())
-                    : SignInButton(
-                        Buttons.Google,
-                        onPressed: _signInWithGoogle,
-                        text: "Continue with Google",
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-              ),
-              
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: _isFacebookLoading
-                    ? Center(child: CircularProgressIndicator())
-                    : SignInButton(
-                        Buttons.Facebook,
-                        onPressed: _signInWithFacebook,
-                        text: "Continue with Facebook",
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-              ),
-              
-              const SizedBox(height: 20),
               // Login Link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

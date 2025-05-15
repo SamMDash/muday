@@ -500,6 +500,19 @@ class AnalyticsService {
     });
   }
   
+  /// Log social login event (Google, Facebook, etc)
+  Future<void> logSocialLogin({
+    required String provider,
+    required bool success,
+    String? errorMessage,
+  }) async {
+    await logAuthEvent('social_login', parameters: {
+      'provider': provider,
+      'success': success,
+      'error': errorMessage ?? '',
+    });
+  }
+  
   /// Log when user is automatically logged out due to token expiration
   Future<void> logAutoLogout({String reason = 'token_expired'}) async {
     await logAuthEvent('auto_logout', parameters: {

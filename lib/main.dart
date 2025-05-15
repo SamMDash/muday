@@ -26,13 +26,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';
 import 'package:path_provider/path_provider.dart' as path_provider;
 
-// Forward declare Firebase imports to be loaded lazily
-import 'package:firebase_core/firebase_core.dart' deferred as firebase_core;
-
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
 
 void main() async {
+  // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
   
   // Initialize path_provider for persistent storage
@@ -45,19 +43,16 @@ void main() async {
     }
   }
   
-  // Initialize Firebase only when needed, with lazy loading for web
-  if (!kIsWeb) {
-    // For mobile platforms, initialize immediately
-    try {
-      await _initializeFirebase();
-      log('Firebase initialized successfully');
-    } catch (e) {
-      log('Error initializing Firebase: $e');
-      log('Continuing without Firebase initialization');
-    }
-  } else {
-    // For web, we'll initialize later when needed
-    log('Running on web - Firebase will be initialized when needed');
+  // Initialize Firebase with proper error handling
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    log('Firebase initialized successfully');
+  } catch (e, stackTrace) {
+    log('Error initializing Firebase: $e');
+    log('Stack trace: $stackTrace');
+    log('Continuing without Firebase initialization');
   }
   
   // Initialize authentication state explicitly before rendering the app
@@ -80,34 +75,9 @@ Future<void> _preloadAuthState() async {
     providerContainer.read(authServiceProvider.notifier);
     
     log('Authentication state initialized');
-  } catch (e) {
+  } catch (e, stackTrace) {
     log('Error initializing authentication: $e');
-  }
-}
-
-// Function to initialize Firebase that can be called lazily
-Future<void> _initializeFirebase() async {
-  if (kIsWeb) {
-    // Load the deferred library first
-    await firebase_core.loadLibrary();
-    await firebase_core.Firebase.initializeApp(
-      options: DefaultFirebaseOptions.web,
-    );
-  } else {
-    // For non-web platforms
-    await Firebase.initializeApp();
-  }
-}
-
-// Function to be called when Firebase services are needed
-Future<void> initializeFirebaseIfNeeded() async {
-  if (kIsWeb) {
-    try {
-      await _initializeFirebase();
-      log('Firebase lazily initialized for web');
-    } catch (e) {
-      log('Error lazily initializing Firebase: $e');
-    }
+    log('Stack trace: $stackTrace');
   }
 }
 

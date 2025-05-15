@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart'; // Added for debugPrint
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:zemen/constants/config.dart';
 import 'package:zemen/models/user.dart';
 import 'package:zemen/services/authentication/core/auth_state.dart';
@@ -23,35 +26,65 @@ class AuthService extends StateNotifier<AuthState> {
   final String _baseUrl = ApiConfig.authUrl;
   final String _userDataKey = 'user_data';
   Timer? _autoRefreshTimer;
-  
+
   // Use the unified HTTP client
   final _httpClient = DefaultHttpClient.instance;
-  
+
+  // Firebase Auth instance for social auth
+  final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
+
+  // Configure Google Sign In with platform-specific settings
+  final GoogleSignIn _googleSignIn = kIsWeb
+      ? GoogleSignIn(clientId: OAuthConfig.googleWebClientId)
+      : _isIOSPlatform()
+          ? GoogleSignIn(clientId: OAuthConfig.googleIOSClientId)
+          : GoogleSignIn(scopes: ['email', 'profile']);
+
+  // Helper method to safely check if we're on iOS
+  static bool _isIOSPlatform() {
+    if (kIsWeb) return false;
+    try {
+      return !kIsWeb && Platform.isIOS;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Helper method to safely check if we're on Android
+  static bool _isAndroidPlatform() {
+    if (kIsWeb) return false;
+    try {
+      return !kIsWeb && Platform.isAndroid;
+    } catch (e) {
+      return false;
+    }
+  }
+
   AuthService() : super(AuthState.initial) {
     // Initialize authentication state
     _initFromStorage();
   }
-  
+
   /// Initialize the authentication state from local storage
   Future<void> _initFromStorage() async {
     state = AuthState.loading;
-    
+
     try {
       // First try to restore from SharedPreferences for quick startup
       final prefs = await SharedPreferences.getInstance();
       final userDataString = prefs.getString(_userDataKey);
       final tokenExpiry = await TokenStorage.getStoredTokenExpiry();
-      
+
       if (userDataString != null) {
         final userData = json.decode(userDataString);
-        
+
         // Temporarily set the state with stored data
         state = AuthState(
           isAuthenticated: true,
           user: User.fromJson(userData),
           tokenExpiry: tokenExpiry,
         );
-        
+
         // Verify the token in the background
         _verifyTokenAndUpdateUser();
       } else {
@@ -68,7 +101,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.withError('Failed to initialize authentication');
     }
   }
-  
+
   /// Verify if the token is valid and update the user data
   Future<void> _verifyTokenAndUpdateUser() async {
     try {
@@ -82,7 +115,7 @@ class AuthService extends StateNotifier<AuthState> {
           return;
         }
       }
-      
+
       // Get the token and fetch user profile
       final token = await TokenStorage.getAccessToken();
       if (token != null) {
@@ -95,7 +128,7 @@ class AuthService extends StateNotifier<AuthState> {
       // Don't log out automatically on network errors
     }
   }
-  
+
   /// Fetch the user profile using the token
   Future<void> _fetchUserProfile(String token) async {
     try {
@@ -103,7 +136,7 @@ class AuthService extends StateNotifier<AuthState> {
         '$_baseUrl/profile',
         options: await _getAuthOptions(),
       );
-      
+
       if (response.statusCode == 200) {
         final userData = response.data;
         final user = User(
@@ -113,24 +146,24 @@ class AuthService extends StateNotifier<AuthState> {
           displayName: userData['name'],
           role: userData['role'] ?? 'buyer',
         );
-        
+
         // Save user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_userDataKey, json.encode(user.toJson()));
-        
+
         // Get token expiry
         final tokenExpiry = await TokenStorage.getStoredTokenExpiry();
-        
+
         // Update state
         state = AuthState(
           isAuthenticated: true,
           user: user,
           tokenExpiry: tokenExpiry,
         );
-        
+
         // Setup token refresh
         _setupAutoRefresh();
-        
+
         // Log successful profile fetch
         _logAnalyticsEvent('profile_fetched', {'success': true});
       } else {
@@ -146,16 +179,16 @@ class AuthService extends StateNotifier<AuthState> {
       // Don't log out automatically on network errors
     }
   }
-  
+
   /// Setup automatic token refresh before it expires
   void _setupAutoRefresh() {
     // Cancel existing timer
     _autoRefreshTimer?.cancel();
-    
+
     // Schedule refresh 5 minutes before expiry
     if (state.tokenExpiry != null) {
       final refreshTime = state.secondsUntilExpiry - 5 * 60; // 5 minutes before expiry
-      
+
       if (refreshTime > 0) {
         _logger.d('Scheduling token refresh in $refreshTime seconds');
         _autoRefreshTimer = Timer(Duration(seconds: refreshTime), () {
@@ -167,13 +200,13 @@ class AuthService extends StateNotifier<AuthState> {
       }
     }
   }
-  
+
   /// Get options with auth headers
   Future<Options> _getAuthOptions() async {
     final headers = await TokenStorage.getAuthHeaders();
     return Options(headers: headers);
   }
-  
+
   /// Register a new user
   Future<bool> register({
     required String name,
@@ -182,7 +215,7 @@ class AuthService extends StateNotifier<AuthState> {
     String role = 'buyer', // Add role parameter with default value
   }) async {
     state = AuthState.loading;
-    
+
     try {
       final response = await _httpClient.post(
         '$_baseUrl/register',
@@ -193,11 +226,11 @@ class AuthService extends StateNotifier<AuthState> {
           'role': role, // Pass the role to the backend
         },
       );
-      
+
       if (response.statusCode == 201) {
         await _handleAuthResponse(response.data);
         _logAnalyticsEvent('sign_up', {
-          'method': 'email', 
+          'method': 'email',
           'success': true,
           'role': role, // Log the selected role in analytics
         });
@@ -206,7 +239,7 @@ class AuthService extends StateNotifier<AuthState> {
         final errorMsg = response.data['message'] ?? 'Registration failed';
         state = AuthState.withError(errorMsg);
         _logAnalyticsEvent('sign_up', {
-          'method': 'email', 
+          'method': 'email',
           'success': false,
           'error': errorMsg
         });
@@ -216,21 +249,21 @@ class AuthService extends StateNotifier<AuthState> {
       _logger.e('Registration error: $e');
       state = AuthState.withError('Network error. Please check your connection.');
       _logAnalyticsEvent('sign_up', {
-        'method': 'email', 
+        'method': 'email',
         'success': false,
         'error': 'network_error'
       });
       return false;
     }
   }
-  
+
   /// Login with email and password
   Future<bool> login({
     required String email,
     required String password,
   }) async {
     state = AuthState.loading;
-    
+
     try {
       final response = await _httpClient.post(
         '$_baseUrl/login',
@@ -239,11 +272,11 @@ class AuthService extends StateNotifier<AuthState> {
           'password': password,
         },
       );
-      
+
       if (response.statusCode == 200) {
         await _handleAuthResponse(response.data);
         _logAnalyticsEvent('login', {
-          'method': 'email', 
+          'method': 'email',
           'success': true
         });
         return true;
@@ -258,10 +291,10 @@ class AuthService extends StateNotifier<AuthState> {
         } else {
           errorMsg = response.data['message'] ?? 'Login failed. Please try again.';
         }
-        
+
         state = AuthState.withError(errorMsg);
         _logAnalyticsEvent('login', {
-          'method': 'email', 
+          'method': 'email',
           'success': false,
           'error': errorMsg,
           'status_code': response.statusCode
@@ -270,19 +303,19 @@ class AuthService extends StateNotifier<AuthState> {
       }
     } catch (e) {
       String errorMessage = 'Network error. Please check your connection.';
-      
+
       // Provide more specific error messages based on the exception
       if (e is DioException) {
         _logger.e('Login DioException: ${e.type} - ${e.message}');
-        
-        if (e.type == DioExceptionType.connectionTimeout || 
+
+        if (e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.receiveTimeout ||
             e.type == DioExceptionType.sendTimeout) {
           errorMessage = 'Connection timeout. Please check your internet connection.';
         } else if (e.response != null) {
           // Log the full response for debugging
           _logger.e('Login server response: ${e.response?.statusCode} - ${e.response?.data}');
-          
+
           if (e.response?.statusCode == 500) {
             errorMessage = 'Server error occurred. Please try again later.';
           }
@@ -290,34 +323,34 @@ class AuthService extends StateNotifier<AuthState> {
       } else {
         _logger.e('Login error: $e');
       }
-      
+
       state = AuthState.withError(errorMessage);
       _logAnalyticsEvent('login', {
-        'method': 'email', 
+        'method': 'email',
         'success': false,
         'error': errorMessage
       });
       return false;
     }
   }
-  
+
   /// Handle authentication response from login or register
   Future<void> _handleAuthResponse(Map<String, dynamic> data) async {
     // Get tokens from response
     final accessToken = data['accessToken'] ?? data['token'];
     final refreshToken = data['refreshToken'];
-    
+
     if (accessToken == null) {
       state = AuthState.withError('Invalid response: missing access token');
       return;
     }
-    
+
     // Save tokens
     await TokenStorage.saveAccessToken(accessToken);
     if (refreshToken != null) {
       await TokenStorage.saveRefreshToken(refreshToken);
     }
-    
+
     // Create user object
     final user = User(
       id: data['_id'] ?? data['id'],
@@ -326,36 +359,36 @@ class AuthService extends StateNotifier<AuthState> {
       displayName: data['name'],
       role: data['role'] ?? 'buyer',
     );
-    
+
     // Save user data to SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userDataKey, json.encode(user.toJson()));
-    
+
     // Get token expiry
-    final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ?? 
-                        DateTime.now().add(const Duration(minutes: 15));
-    
+    final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ??
+        DateTime.now().add(const Duration(minutes: 15));
+
     // Update state
     state = AuthState(
       isAuthenticated: true,
       user: user,
       tokenExpiry: tokenExpiry,
     );
-    
+
     // Setup token refresh
     _setupAutoRefresh();
   }
-  
+
   /// Refresh the authentication token
   Future<bool> refreshToken() async {
     try {
       final refreshToken = await TokenStorage.getRefreshToken();
-      
+
       if (refreshToken == null) {
         _logger.w('No refresh token available');
         return false;
       }
-      
+
       // Check if we can attempt a refresh (rate limiting)
       if (!await TokenStorage.canAttemptTokenRefresh()) {
         _logger.w('Token refresh rate limited');
@@ -365,16 +398,16 @@ class AuthService extends StateNotifier<AuthState> {
         });
         return false;
       }
-      
+
       // Don't refresh if we're already refreshing (debounce)
       if (state.isLoading) {
         _logger.d('Token refresh already in progress, skipping');
         return true;
       }
-      
+
       // Update state to indicate refresh is in progress, but keep current auth state
       state = state.copyWith(isLoading: true);
-      
+
       try {
         final response = await _httpClient.post(
           '$_baseUrl/refresh-token',
@@ -382,12 +415,12 @@ class AuthService extends StateNotifier<AuthState> {
             'refreshToken': refreshToken,
           },
         );
-        
+
         if (response.statusCode == 200) {
           // Get new tokens
           final accessToken = response.data['accessToken'] ?? response.data['token'];
           final newRefreshToken = response.data['refreshToken'];
-          
+
           if (accessToken == null) {
             _logger.e('Invalid refresh response: missing access token');
             state = state.copyWith(isLoading: false);
@@ -397,17 +430,17 @@ class AuthService extends StateNotifier<AuthState> {
             });
             return false;
           }
-          
+
           // Save new tokens
           await TokenStorage.saveAccessToken(accessToken);
           if (newRefreshToken != null) {
             await TokenStorage.saveRefreshToken(newRefreshToken);
           }
-          
+
           // Update token expiry in state
-          final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ?? 
-                            DateTime.now().add(const Duration(minutes: 15));
-          
+          final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ??
+              DateTime.now().add(const Duration(minutes: 15));
+
           // Update state but keep user data
           state = state.copyWith(
             tokenExpiry: tokenExpiry,
@@ -415,10 +448,10 @@ class AuthService extends StateNotifier<AuthState> {
             // Clear any previous error messages since refresh succeeded
             errorMessage: null,
           );
-          
+
           // Setup token refresh
           _setupAutoRefresh();
-          
+
           _logAnalyticsEvent('token_refresh', {'success': true});
           return true;
         } else {
@@ -428,12 +461,12 @@ class AuthService extends StateNotifier<AuthState> {
             isLoading: false,
             errorMessage: errorMsg
           );
-          
+
           // Ensure status_code is sent as an integer
-          final statusCode = response.statusCode is int ? 
-                           response.statusCode : 
-                           int.tryParse(response.statusCode.toString()) ?? 0;
-          
+          final statusCode = response.statusCode is int ?
+              response.statusCode :
+              int.tryParse(response.statusCode.toString()) ?? 0;
+
           _logAnalyticsEvent('token_refresh', {
             'success': false,
             'error': errorMsg,
@@ -447,7 +480,7 @@ class AuthService extends StateNotifier<AuthState> {
           isLoading: false,
           errorMessage: 'Network error during token refresh'
         );
-        
+
         _logAnalyticsEvent('token_refresh', {
           'success': false,
           'error': 'network_error'
@@ -457,7 +490,7 @@ class AuthService extends StateNotifier<AuthState> {
     } catch (e) {
       _logger.e('Error refreshing token: $e');
       state = state.copyWith(isLoading: false);
-      
+
       _logAnalyticsEvent('token_refresh', {
         'success': false,
         'error': e.toString()
@@ -465,12 +498,12 @@ class AuthService extends StateNotifier<AuthState> {
       return false;
     }
   }
-  
+
   /// Log out the current user
   Future<void> logout() async {
     // Cancel refresh timer
     _autoRefreshTimer?.cancel();
-    
+
     // Try to tell the server (but continue even if it fails)
     try {
       final refreshToken = await TokenStorage.getRefreshToken();
@@ -484,21 +517,21 @@ class AuthService extends StateNotifier<AuthState> {
     } catch (e) {
       _logger.w('Error during logout: $e');
     }
-    
+
     // Clear tokens and user data
     await TokenStorage.deleteTokens();
-    
+
     // Clear user data from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userDataKey);
-    
+
     // Reset state
     state = AuthState.initial;
-    
+
     // Log analytics event
     _logAnalyticsEvent('logout', {'reason': 'user_initiated'});
   }
-  
+
   /// Update user profile
   Future<bool> updateProfile({
     required String name,
@@ -508,10 +541,10 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.withError('Not authenticated');
       return false;
     }
-    
+
     // Set loading state but keep authentication status and user data
     state = state.copyWith(isLoading: true);
-    
+
     try {
       final response = await _httpClient.patch(
         '$_baseUrl/users/${state.user!.id}',
@@ -521,7 +554,7 @@ class AuthService extends StateNotifier<AuthState> {
         },
         options: await _getAuthOptions(),
       );
-      
+
       if (response.statusCode == 200) {
         // Create updated user
         final updatedUser = User(
@@ -531,17 +564,17 @@ class AuthService extends StateNotifier<AuthState> {
           displayName: name,
           role: state.user!.role,
         );
-        
+
         // Save updated user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_userDataKey, json.encode(updatedUser.toJson()));
-        
+
         // Update state
         state = state.copyWith(
           isLoading: false,
           user: updatedUser,
         );
-        
+
         _logAnalyticsEvent('profile_updated', {'success': true});
         return true;
       } else {
@@ -551,7 +584,7 @@ class AuthService extends StateNotifier<AuthState> {
           isLoading: false,
           errorMessage: errorMsg,
         );
-        
+
         _logAnalyticsEvent('profile_update_failed', {
           'error': errorMsg,
           'status_code': response.statusCode
@@ -560,33 +593,33 @@ class AuthService extends StateNotifier<AuthState> {
       }
     } catch (e) {
       _logger.e('Update profile error: $e');
-      
+
       // Set error but keep authentication status and user data
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'Network error. Please check your connection.',
       );
-      
+
       _logAnalyticsEvent('profile_update_error', {'error': 'network_error'});
       return false;
     }
   }
-  
+
   /// Check if user has admin privileges
   bool get isAdmin => state.user?.role == 'admin';
-  
+
   /// Get all users (admin only)
   Future<List<User>> getAllUsers() async {
     if (!isAdmin) {
       throw Exception('Unauthorized access');
     }
-    
+
     try {
       final response = await _httpClient.get(
         '$_baseUrl/users',
         options: await _getAuthOptions(),
       );
-      
+
       if (response.statusCode == 200) {
         final List<dynamic> usersData = response.data;
         return usersData.map((userData) => User.fromJson(userData)).toList();
@@ -598,20 +631,20 @@ class AuthService extends StateNotifier<AuthState> {
       throw Exception('Error fetching users: $e');
     }
   }
-  
+
   /// Update a user's role (admin only)
   Future<void> updateUserRole(String userId, String role) async {
     if (!isAdmin) {
       throw Exception('Unauthorized access');
     }
-    
+
     try {
       final response = await _httpClient.patch(
         '$_baseUrl/users/$userId/role',
         data: {'role': role},
         options: await _getAuthOptions(),
       );
-      
+
       if (response.statusCode != 200) {
         throw Exception(response.data['message'] ?? 'Failed to update user role');
       }
@@ -620,19 +653,19 @@ class AuthService extends StateNotifier<AuthState> {
       throw Exception('Error updating user role: $e');
     }
   }
-  
+
   /// Delete a user (admin only)
   Future<void> deleteUser(String userId) async {
     if (!isAdmin) {
       throw Exception('Unauthorized access');
     }
-    
+
     try {
       final response = await _httpClient.delete(
         '$_baseUrl/users/$userId',
         options: await _getAuthOptions(),
       );
-      
+
       if (response.statusCode != 200) {
         throw Exception(response.data['message'] ?? 'Failed to delete user');
       }
@@ -641,7 +674,7 @@ class AuthService extends StateNotifier<AuthState> {
       throw Exception('Error deleting user: $e');
     }
   }
-  
+
   // Method to update user state from external auth providers
   Future<void> updateUserState(Map<String, dynamic> userData) async {
     try {
@@ -650,14 +683,14 @@ class AuthService extends StateNotifier<AuthState> {
       }
 
       final user = User.fromJson(userData);
-      
+
       state = state.copyWith(
         isAuthenticated: true,
         user: user,
         isLoading: false,
         errorMessage: null,
       );
-      
+
       _logger.i('User state updated: ${user.email}');
     } catch (e) {
       _logger.e('Error updating user state: $e');
@@ -668,7 +701,279 @@ class AuthService extends StateNotifier<AuthState> {
       throw Exception('Failed to update user state: $e');
     }
   }
-  
+
+  /// Sign in with Google across all platforms
+  Future<bool> signInWithGoogle() async {
+    try {
+      _logger.d('🐛 Google sign-in initiated');
+      state = AuthState.loading;
+
+      if (kIsWeb) {
+        // For Web, we need a different approach to prevent "Future already completed" error
+        // Only use signIn() and avoid calling signInSilently() which causes race conditions
+        try {
+          final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+          if (googleUser == null) {
+            state = AuthState.withError('Sign in canceled by user');
+            _logAnalyticsEvent('social_login', {
+              'provider': 'google',
+              'success': false,
+              'error': 'canceled'
+            });
+            return false;
+          }
+          return await _continueGoogleSignIn(googleUser);
+        } catch (e) {
+          _logger.e('Web Google sign-in error: $e');
+          state = AuthState.withError('Error with Google sign-in. Please try again.');
+          _logAnalyticsEvent('social_login', {
+            'provider': 'google',
+            'success': false,
+            'error': e.toString()
+          });
+          return false;
+        }
+      } else {
+        // Native platform flow
+        final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+        if (googleUser == null) {
+          state = AuthState.withError('Sign in canceled by user');
+          _logAnalyticsEvent('social_login', {
+            'provider': 'google',
+            'success': false,
+            'error': 'canceled'
+          });
+          return false;
+        }
+        return await _continueGoogleSignIn(googleUser);
+      }
+    } catch (e) {
+      _logger.e('Google sign-in error: $e');
+      state = AuthState.withError('Error signing in with Google');
+      _logAnalyticsEvent('social_login', {
+        'provider': 'google',
+        'success': false,
+        'error': e.toString()
+      });
+      return false;
+    }
+  }
+
+  /// Helper method to continue Google sign-in process after getting a GoogleSignInAccount
+  Future<bool> _continueGoogleSignIn(GoogleSignInAccount googleUser) async {
+    try {
+      // Get Google authentication
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      // Create Firebase credential
+      final credential = firebase_auth.GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Sign in to Firebase
+      try {
+        final userCredential = await _firebaseAuth.signInWithCredential(credential);
+        final user = userCredential.user;
+
+        if (user == null) {
+          state = AuthState.withError('Failed to authenticate with Google');
+          _logAnalyticsEvent('social_login', {
+            'provider': 'google',
+            'success': false,
+            'error': 'firebase_auth_failed'
+          });
+          return false;
+        }
+
+        // Get id token for backend authentication
+        final idToken = await user.getIdToken();
+
+        // Authenticate with backend
+        return await _authenticateWithBackend(
+          idToken: idToken ?? '',
+          authProvider: 'google',
+          name: user.displayName ?? '',
+          email: user.email ?? '',
+          photoUrl: user.photoURL,
+        );
+      } on firebase_auth.FirebaseAuthException catch (e) {
+        _handleFirebaseAuthError(e, 'Google');
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Google authentication error: $e');
+      state = AuthState.withError('Error completing Google authentication');
+      _logAnalyticsEvent('social_login', {
+        'provider': 'google',
+        'success': false,
+        'error': e.toString()
+      });
+      return false;
+    }
+  }
+
+  /// Handle standard Firebase auth errors with user-friendly messages
+  void _handleFirebaseAuthError(firebase_auth.FirebaseAuthException e, String provider) {
+    _logger.e('$provider authentication error: ${e.code} - ${e.message}');
+
+    String errorMessage;
+    switch (e.code) {
+      case 'account-exists-with-different-credential':
+        errorMessage = 'An account already exists with the same email address but different sign-in credentials.';
+        break;
+      case 'invalid-credential':
+        errorMessage = 'Your $provider credentials are invalid or expired. Please try again.';
+        break;
+      case 'operation-not-allowed':
+        errorMessage = '$provider sign-in is not enabled. Please contact support.';
+        break;
+      case 'user-disabled':
+        errorMessage = 'Your account has been disabled. Please contact support.';
+        break;
+      case 'user-not-found':
+        errorMessage = 'No account found with this email address.';
+        break;
+      case 'network-request-failed':
+        errorMessage = 'Network error. Please check your internet connection and try again.';
+        break;
+      case 'timeout':
+        errorMessage = 'The operation has timed out. Please try again.';
+        break;
+      case 'popup-closed-by-user':
+        errorMessage = 'The sign-in popup was closed before completing authentication.';
+        break;
+      default:
+        errorMessage = e.message ?? "An error occurred during $provider sign-in. Please try again.";
+    }
+
+    state = AuthState.withError(errorMessage);
+    _logAnalyticsEvent('social_login', {
+      'provider': provider.toLowerCase(),
+      'success': false,
+      'error': e.code
+    });
+  }
+
+  /// Helper method to authenticate with backend after social sign-in
+  Future<bool> _authenticateWithBackend({
+    required String idToken,
+    required String authProvider,
+    required String name,
+    required String email,
+    String? photoUrl,
+  }) async {
+    try {
+      // Add validation and better error handling
+      if (idToken.isEmpty) {
+        state = AuthState.withError('ID token is missing');
+        return false;
+      }
+      
+      // Add appropriate headers and timeout - safely handle platform detection for web
+      final response = await _httpClient.post(
+        '$_baseUrl/social-login',
+        data: {
+          'idToken': idToken,
+          'provider': authProvider,
+          'name': name,
+          'email': email,
+          'photoUrl': photoUrl,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Platform': kIsWeb ? 'web' : (_isAndroidPlatform() ? 'android' : _isIOSPlatform() ? 'ios' : 'other'),
+          },
+        ),
+      ).timeout(Duration(seconds: ApiConfig.timeoutSeconds));
+      
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = response.data;
+        
+        // Get tokens from response
+        final accessToken = responseData['accessToken'] ?? responseData['token'];
+        final refreshToken = responseData['refreshToken'];
+        
+        if (accessToken == null) {
+          state = AuthState.withError('Invalid social login response: missing access token');
+          _logAnalyticsEvent('social_login', {
+            'provider': authProvider,
+            'success': false,
+            'error': 'missing_token'
+          });
+          return false;
+        }
+        
+        // Save tokens using the TokenStorage
+        await TokenStorage.saveAccessToken(accessToken);
+        if (refreshToken != null) {
+          await TokenStorage.saveRefreshToken(refreshToken);
+        }
+        
+        // Create user object
+        final user = User(
+          id: responseData['user']?['_id'] ?? responseData['user']?['id'] ?? responseData['_id'] ?? responseData['userId'] ?? 'unknown',
+          name: responseData['user']?['name'] ?? name,
+          email: responseData['user']?['email'] ?? email,
+          displayName: responseData['user']?['name'] ?? name,
+          role: responseData['user']?['role'] ?? 'buyer',
+          photoUrl: responseData['user']?['photoUrl'] ?? photoUrl,
+        );
+        
+        // Save user data to SharedPreferences
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_userDataKey, json.encode(user.toJson()));
+        
+        // Get token expiry
+        final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ?? 
+                           DateTime.now().add(const Duration(minutes: 15));
+        
+        // Update state
+        state = AuthState(
+          isAuthenticated: true,
+          user: user,
+          tokenExpiry: tokenExpiry,
+        );
+        
+        // Setup token refresh
+        _setupAutoRefresh();
+        
+        _logAnalyticsEvent('social_login', {
+          'provider': authProvider,
+          'success': true,
+        });
+        
+        return true;
+      } else {
+        // Using response.data instead of response.body (Dio uses data, not body)
+        final errorMessage = response.data?['message'] ?? '$authProvider authentication failed';
+        state = AuthState.withError(errorMessage);
+        
+        _logAnalyticsEvent('social_login', {
+          'provider': authProvider,
+          'success': false,
+          'error': errorMessage,
+          'status_code': response.statusCode
+        });
+        
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Backend authentication error: $e');
+      state = AuthState.withError('Network error during social authentication');
+      
+      _logAnalyticsEvent('social_login', {
+        'provider': authProvider,
+        'success': false,
+        'error': e.toString()
+      });
+      
+      return false;
+    }
+  }
+
   /// Log analytics event
   void _logAnalyticsEvent(String eventName, Map<String, dynamic> parameters) async {
     try {
@@ -694,6 +999,12 @@ class AuthService extends StateNotifier<AuthState> {
         analytics.logLogout(
           reason: parameters['reason'],
         );
+      } else if (eventName.startsWith('social_login')) {
+        analytics.logSocialLogin(
+          provider: parameters['provider'] ?? 'unknown',
+          success: parameters['success'] ?? false,
+          errorMessage: parameters['error'],
+        );
       } else {
         // General events
         analytics.logEvent('auth_$eventName', parameters: parameters);
@@ -708,11 +1019,11 @@ class AuthService extends StateNotifier<AuthState> {
   Future<String?> getToken() async {
     // Get the current auth state
     final currentUser = state.user;
-    
+
     if (currentUser == null) {
       return null;
     }
-    
+
     // In a real implementation, you would fetch the token from secure storage
     // or other persistent storage mechanism
     try {

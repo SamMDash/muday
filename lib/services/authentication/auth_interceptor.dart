@@ -1,15 +1,16 @@
 import 'package:dio/dio.dart';
-import 'package:zemen/services/authentication/core/auth_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/services/authentication/core/auth_service.dart';
 import 'package:zemen/utils/logger.dart';
 import 'package:zemen/utils/token_storage.dart';
 
-/// Dio interceptor to handle token refreshing
+/// Dio interceptor to handle token refreshing and authentication
 class AuthInterceptor extends Interceptor {
   final Dio dio;
   final String baseUrl;
   final ProviderContainer container;
-
+  bool _isRefreshing = false;
+  
   AuthInterceptor({
     required this.dio,
     required this.baseUrl,
@@ -19,14 +20,13 @@ class AuthInterceptor extends Interceptor {
   @override
   Future<void> onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
-    // Get access token from TokenStorage
-    final accessToken = await TokenStorage.getAccessToken();
-
     // Add access token to the request header
+    final accessToken = await TokenStorage.getAccessToken();
+    
     if (accessToken != null) {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
-
+    
     return handler.next(options);
   }
 
@@ -34,63 +34,78 @@ class AuthInterceptor extends Interceptor {
   Future<void> onError(
       DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
-      // Access token expired, try to refresh
-      final refreshToken = await TokenStorage.getRefreshToken();
+      // Avoid simultaneous refresh requests
+      if (_isRefreshing) {
+        // Wait briefly and then retry with the new token
+        await Future.delayed(const Duration(milliseconds: 500));
+        return _retryWithNewToken(err, handler);
+      }
 
-      if (refreshToken != null) {
-        try {
-          // Use the auth service directly for token refresh
-          final authService = container.read(authServiceProvider.notifier);
-          final refreshed = await authService.refreshToken();
-          
-          if (refreshed) {
-            // Get the new access token
-            final newAccessToken = await TokenStorage.getAccessToken();
-            
-            if (newAccessToken != null) {
-              // Update the request header with the new access token
-              err.requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
-
-              // Repeat the request with the updated header
-              final response = await dio.request(
-                err.requestOptions.path,
-                options: Options(
-                  method: err.requestOptions.method,
-                  headers: err.requestOptions.headers,
-                ),
-                data: err.requestOptions.data,
-                queryParameters: err.requestOptions.queryParameters,
-              );
-
-              // Resolve the request with the new response
-              return handler.resolve(response);
-            }
-          }
-          
-          // If we get here, refresh failed
-          // Silently handle token refresh failure and continue to normal error handling
+      _isRefreshing = true;
+      
+      try {
+        // Get the auth service from the provider
+        final authService = container.read(authServiceProvider.notifier);
+        
+        // Attempt to refresh the token
+        final refreshed = await authService.refreshToken();
+        
+        _isRefreshing = false;
+        
+        if (refreshed) {
+          return _retryWithNewToken(err, handler);
+        } else {
           AppLogger.warning('Token refresh failed, forcing logout');
-          
-          // Log the user out
-          await authService.logout();
-        } catch (refreshError) {
-          // Refresh token expired or failed
-          AppLogger.warning('Refresh token expired or invalid: $refreshError');
-          
-          // Log the user out
-          final authService = container.read(authServiceProvider.notifier);
           await authService.logout();
         }
-      } else {
-        // No refresh token available
-        AppLogger.warning('No refresh token available');
+      } catch (e) {
+        _isRefreshing = false;
+        AppLogger.error('Auth error during token refresh: $e');
         
-        // Log the user out
+        // Log the user out on critical auth errors
         final authService = container.read(authServiceProvider.notifier);
         await authService.logout();
       }
     }
 
+    // Continue with the error if we couldn't fix it
     return handler.next(err);
+  }
+  
+  /// Retry the failed request with a new access token
+  Future<void> _retryWithNewToken(
+      DioException err, ErrorInterceptorHandler handler) async {
+    try {
+      // Get the new access token
+      final newAccessToken = await TokenStorage.getAccessToken();
+      
+      if (newAccessToken == null) {
+        return handler.next(err);
+      }
+      
+      // Update the request header with the new token
+      final options = Options(
+        method: err.requestOptions.method,
+        headers: {
+          ...err.requestOptions.headers,
+          'Authorization': 'Bearer $newAccessToken',
+        }
+      );
+      
+      // Repeat the request with the updated token
+      final response = await dio.request(
+        err.requestOptions.path,
+        options: options,
+        data: err.requestOptions.data,
+        queryParameters: err.requestOptions.queryParameters,
+      );
+      
+      // Resolve the request with the new response
+      return handler.resolve(response);
+    } catch (retryError) {
+      // If retry also fails, continue with the original error
+      AppLogger.error('Request retry failed: $retryError');
+      return handler.next(err);
+    }
   }
 }
