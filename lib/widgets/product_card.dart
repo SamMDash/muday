@@ -491,10 +491,9 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
   
   // Helper method to build product image with or without Hero animation
   Widget _buildProductImage(double imageHeight) {
-    final imageWidget = Container(
+    final imageWidget = SizedBox(
       height: imageHeight,
       width: double.infinity,
-      color: Colors.grey.shade100,
       child: CachedNetworkImage(
         imageUrl: widget.images.isNotEmpty && selectedColorIndex < widget.images.length
             ? widget.images[selectedColorIndex]
