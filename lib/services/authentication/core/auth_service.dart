@@ -165,7 +165,7 @@ class AuthService extends StateNotifier<AuthState> {
         _setupAutoRefresh();
 
         // Log successful profile fetch
-        _logAnalyticsEvent('profile_fetched', {'success': true});
+        _logAnalyticsEvent('profile_fetched', {'success': 'true'});
       } else {
         // Invalid token
         _logAnalyticsEvent('profile_fetch_failed', {
@@ -231,7 +231,7 @@ class AuthService extends StateNotifier<AuthState> {
         await _handleAuthResponse(response.data);
         _logAnalyticsEvent('sign_up', {
           'method': 'email',
-          'success': true,
+          'success': 'true', // Changed from boolean true to string 'true'
           'role': role, // Log the selected role in analytics
         });
         return true;
@@ -240,7 +240,7 @@ class AuthService extends StateNotifier<AuthState> {
         state = AuthState.withError(errorMsg);
         _logAnalyticsEvent('sign_up', {
           'method': 'email',
-          'success': false,
+          'success': 'false', // Changed from boolean false to string 'false'
           'error': errorMsg
         });
         return false;
@@ -250,7 +250,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.withError('Network error. Please check your connection.');
       _logAnalyticsEvent('sign_up', {
         'method': 'email',
-        'success': false,
+        'success': 'false', // Changed from boolean false to string 'false'
         'error': 'network_error'
       });
       return false;
@@ -277,7 +277,7 @@ class AuthService extends StateNotifier<AuthState> {
         await _handleAuthResponse(response.data);
         _logAnalyticsEvent('login', {
           'method': 'email',
-          'success': true
+          'success': 'true' // Changed from boolean true to string 'true'
         });
         return true;
       } else {
@@ -295,7 +295,7 @@ class AuthService extends StateNotifier<AuthState> {
         state = AuthState.withError(errorMsg);
         _logAnalyticsEvent('login', {
           'method': 'email',
-          'success': false,
+          'success': 'false', // Changed from boolean false to string 'false'
           'error': errorMsg,
           'status_code': response.statusCode
         });
@@ -327,7 +327,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.withError(errorMessage);
       _logAnalyticsEvent('login', {
         'method': 'email',
-        'success': false,
+        'success': 'false', // Changed from boolean false to string 'false'
         'error': errorMessage
       });
       return false;
@@ -393,7 +393,7 @@ class AuthService extends StateNotifier<AuthState> {
       if (!await TokenStorage.canAttemptTokenRefresh()) {
         _logger.w('Token refresh rate limited');
         _logAnalyticsEvent('token_refresh', {
-          'success': false,
+          'success': 'false', // Changed from boolean false to string 'false'
           'error': 'rate_limited'
         });
         return false;
@@ -425,7 +425,7 @@ class AuthService extends StateNotifier<AuthState> {
             _logger.e('Invalid refresh response: missing access token');
             state = state.copyWith(isLoading: false);
             _logAnalyticsEvent('token_refresh', {
-              'success': false,
+              'success': 'false', // Changed from boolean false to string 'false'
               'error': 'missing_token'
             });
             return false;
@@ -452,7 +452,7 @@ class AuthService extends StateNotifier<AuthState> {
           // Setup token refresh
           _setupAutoRefresh();
 
-          _logAnalyticsEvent('token_refresh', {'success': true});
+          _logAnalyticsEvent('token_refresh', {'success': 'true'}); // Changed from boolean true to string 'true'
           return true;
         } else {
           _logger.w('Token refresh failed: ${response.statusCode}');
@@ -462,25 +462,19 @@ class AuthService extends StateNotifier<AuthState> {
             errorMessage: errorMsg
           );
 
-          // Fixed status code type handling to ensure it's always an integer
-          // and handle the nullable int? from Dio's response.statusCode
-          int statusCode;
+          // Fixed status code type handling
+          int statusCode = 0;
           if (response.statusCode != null) {
-            if (response.statusCode is int) {
-              statusCode = response.statusCode!;
-            } else {
-              try {
-                statusCode = int.parse(response.statusCode.toString());
-              } catch (e) {
-                statusCode = 0;
-              }
+            try {
+              // Always convert to integer
+              statusCode = int.parse(response.statusCode.toString());
+            } catch (e) {
+              statusCode = 0;
             }
-          } else {
-            statusCode = 0;
           }
 
           _logAnalyticsEvent('token_refresh', {
-            'success': false,
+            'success': 'false',
             'error': errorMsg,
             'status_code': statusCode
           });
@@ -494,7 +488,7 @@ class AuthService extends StateNotifier<AuthState> {
         );
 
         _logAnalyticsEvent('token_refresh', {
-          'success': false,
+          'success': 'false', // Changed from boolean false to string 'false'
           'error': 'network_error'
         });
         return false;
@@ -504,7 +498,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = state.copyWith(isLoading: false);
 
       _logAnalyticsEvent('token_refresh', {
-        'success': false,
+        'success': 'false', // Changed from boolean false to string 'false'
         'error': e.toString()
       });
       return false;
@@ -587,7 +581,7 @@ class AuthService extends StateNotifier<AuthState> {
           user: updatedUser,
         );
 
-        _logAnalyticsEvent('profile_updated', {'success': true});
+        _logAnalyticsEvent('profile_updated', {'success': 'true'}); // Changed from boolean true to string 'true'
         return true;
       } else {
         // Set error but keep authentication status and user data
@@ -729,7 +723,7 @@ class AuthService extends StateNotifier<AuthState> {
             state = AuthState.withError('Sign in canceled by user');
             _logAnalyticsEvent('social_login', {
               'provider': 'google',
-              'success': false,
+              'success': 'false', // Changed from boolean false to string 'false'
               'error': 'canceled'
             });
             return false;
@@ -740,7 +734,7 @@ class AuthService extends StateNotifier<AuthState> {
           state = AuthState.withError('Error with Google sign-in. Please try again.');
           _logAnalyticsEvent('social_login', {
             'provider': 'google',
-            'success': false,
+            'success': 'false', // Changed from boolean false to string 'false'
             'error': e.toString()
           });
           return false;
@@ -752,7 +746,7 @@ class AuthService extends StateNotifier<AuthState> {
           state = AuthState.withError('Sign in canceled by user');
           _logAnalyticsEvent('social_login', {
             'provider': 'google',
-            'success': false,
+            'success': 'false', // Changed from boolean false to string 'false'
             'error': 'canceled'
           });
           return false;
@@ -764,7 +758,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.withError('Error signing in with Google');
       _logAnalyticsEvent('social_login', {
         'provider': 'google',
-        'success': false,
+        'success': 'false', // Changed from boolean false to string 'false'
         'error': e.toString()
       });
       return false;
@@ -792,7 +786,7 @@ class AuthService extends StateNotifier<AuthState> {
           state = AuthState.withError('Failed to authenticate with Google');
           _logAnalyticsEvent('social_login', {
             'provider': 'google',
-            'success': false,
+            'success': 'false', // Changed from boolean false to string 'false'
             'error': 'firebase_auth_failed'
           });
           return false;
@@ -818,7 +812,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.withError('Error completing Google authentication');
       _logAnalyticsEvent('social_login', {
         'provider': 'google',
-        'success': false,
+        'success': 'false', // Changed from boolean false to string 'false'
         'error': e.toString()
       });
       return false;
@@ -862,7 +856,7 @@ class AuthService extends StateNotifier<AuthState> {
     state = AuthState.withError(errorMessage);
     _logAnalyticsEvent('social_login', {
       'provider': provider.toLowerCase(),
-      'success': false,
+      'success': 'false', // Changed from boolean false to string 'false'
       'error': e.code
     });
   }
@@ -912,7 +906,7 @@ class AuthService extends StateNotifier<AuthState> {
           state = AuthState.withError('Invalid social login response: missing access token');
           _logAnalyticsEvent('social_login', {
             'provider': authProvider,
-            'success': false,
+            'success': 'false', // Changed from boolean false to string 'false'
             'error': 'missing_token'
           });
           return false;
@@ -954,7 +948,7 @@ class AuthService extends StateNotifier<AuthState> {
         
         _logAnalyticsEvent('social_login', {
           'provider': authProvider,
-          'success': true,
+          'success': 'true', // Changed from boolean true to string 'true'
         });
         
         return true;
@@ -965,7 +959,7 @@ class AuthService extends StateNotifier<AuthState> {
         
         _logAnalyticsEvent('social_login', {
           'provider': authProvider,
-          'success': false,
+          'success': 'false', // Changed from boolean false to string 'false'
           'error': errorMessage,
           'status_code': response.statusCode
         });
@@ -978,7 +972,7 @@ class AuthService extends StateNotifier<AuthState> {
       
       _logAnalyticsEvent('social_login', {
         'provider': authProvider,
-        'success': false,
+        'success': 'false', // Changed from boolean false to string 'false'
         'error': e.toString()
       });
       
@@ -993,18 +987,18 @@ class AuthService extends StateNotifier<AuthState> {
       if (eventName.startsWith('login')) {
         analytics.logLogin(
           method: parameters['method'] ?? 'email',
-          success: parameters['success'] ?? false,
+          success: parameters['success'] ?? 'false', // Changed from boolean false to string 'false'
           errorMessage: parameters['error'],
         );
       } else if (eventName.startsWith('sign_up')) {
         analytics.logSignUp(
           method: parameters['method'] ?? 'email',
-          success: parameters['success'] ?? false,
+          success: parameters['success'] ?? 'false', // Changed from boolean false to string 'false'
           errorMessage: parameters['error'],
         );
       } else if (eventName.startsWith('token_refresh')) {
         analytics.logTokenRefresh(
-          success: parameters['success'] ?? false,
+          success: parameters['success'] ?? 'false', // Changed from boolean false to string 'false'
           errorMessage: parameters['error'],
         );
       } else if (eventName.startsWith('logout')) {
@@ -1014,7 +1008,7 @@ class AuthService extends StateNotifier<AuthState> {
       } else if (eventName.startsWith('social_login')) {
         analytics.logSocialLogin(
           provider: parameters['provider'] ?? 'unknown',
-          success: parameters['success'] ?? false,
+          success: parameters['success'] ?? 'false', // Changed from boolean false to string 'false'
           errorMessage: parameters['error'],
         );
       } else {

@@ -111,7 +111,9 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
     
     // Calculate image height based on screen size
-    final imageHeight = isSmallScreen ? 180.0 : 220.0;
+    final imageHeight = isSmallScreen ? 160.0 : 220.0;
+    // Define a maximum card height for mobile
+    final double maxCardHeight = isSmallScreen ? 330.0 : double.infinity;
 
     return Consumer(
       builder: (context, ref, child) {
@@ -134,6 +136,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
             child: ScaleTransition(
               scale: _scaleAnimation,
               child: Container(
+                height: maxCardHeight,
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(12),
@@ -262,125 +265,172 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                       ),
                       
                       // Product Info
-                      Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Brand
-                            Text(
-                              widget.brand.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.5,
-                                color: theme.colorScheme.primary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            
-                            // Title
-                            const SizedBox(height: 4),
-                            Text(
-                              widget.name,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                height: 1.2,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            
-                            // Rating
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                _buildRatingStars(widget.rating),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '(${widget.numReviews})',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey.shade600,
-                                  ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Brand
+                              Text(
+                                widget.brand.toUpperCase(),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.5,
+                                  color: theme.colorScheme.primary,
                                 ),
-                              ],
-                            ),
-                            
-                            // Price Section
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                if (hasDiscount) ...[
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              
+                              // Title
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.name,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.2,
+                                ),
+                                maxLines: isSmallScreen ? 1 : 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              
+                              // Rating
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  _buildRatingStars(widget.rating),
+                                  const SizedBox(width: 4),
                                   Text(
-                                    '\$${_calculateOriginalPrice().toStringAsFixed(2)}',
+                                    '(${widget.numReviews})',
                                     style: TextStyle(
-                                      decoration: TextDecoration.lineThrough,
+                                      fontSize: 12,
                                       color: Colors.grey.shade600,
-                                      fontSize: 13,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
                                 ],
-                                Text(
-                                  '\$${widget.price.toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: theme.colorScheme.primary,
+                              ),
+                              
+                              // Price Section
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  if (hasDiscount) ...[
+                                    Text(
+                                      '\$${_calculateOriginalPrice().toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        decoration: TextDecoration.lineThrough,
+                                        color: Colors.grey.shade600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    '\$${widget.price.toStringAsFixed(2)}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              
+                              // Color Options
+                              if (widget.color.isNotEmpty && !isSmallScreen) ...[
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 22,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: widget.color.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (context, index) {
+                                      final colorName = widget.color[index];
+                                      final color = _mapColorNameToColor(colorName);
+                                      final isSelected = index == selectedColorIndex;
+                                      
+                                      return GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            selectedColorIndex = index;
+                                          });
+                                        },
+                                        child: Container(
+                                          width: 22,
+                                          height: 22,
+                                          margin: const EdgeInsets.only(right: 6),
+                                          decoration: BoxDecoration(
+                                            color: color,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
+                                              width: 2,
+                                            ),
+                                            boxShadow: isSelected ? [
+                                              BoxShadow(
+                                                color: theme.colorScheme.primary.withAlpha(77), // 0.3 * 255 ~= 77
+                                                blurRadius: 4,
+                                                spreadRadius: 1,
+                                              ),
+                                            ] : null,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ],
-                            ),
-                            
-                            // Color Options
-                            if (widget.color.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              SizedBox(
-                                height: 22,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: widget.color.length,
-                                  shrinkWrap: true,
-                                  itemBuilder: (context, index) {
-                                    final colorName = widget.color[index];
-                                    final color = _mapColorNameToColor(colorName);
-                                    final isSelected = index == selectedColorIndex;
-                                    
-                                    return GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          selectedColorIndex = index;
-                                        });
-                                      },
-                                      child: Container(
-                                        width: 22,
-                                        height: 22,
-                                        margin: const EdgeInsets.only(right: 6),
-                                        decoration: BoxDecoration(
-                                          color: color,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
-                                            width: 2,
-                                          ),
-                                          boxShadow: isSelected ? [
-                                            BoxShadow(
-                                              color: theme.colorScheme.primary.withAlpha(77), // 0.3 * 255 ~= 77
-                                              blurRadius: 4,
-                                              spreadRadius: 1,
+                              // For mobile, show limited color dots in a row
+                              if (widget.color.isNotEmpty && isSmallScreen) ...[
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    ...List.generate(
+                                      widget.color.length > 3 ? 3 : widget.color.length,
+                                      (index) {
+                                        final colorName = widget.color[index];
+                                        final color = _mapColorNameToColor(colorName);
+                                        final isSelected = index == selectedColorIndex;
+                                        
+                                        return Container(
+                                          width: 16,
+                                          height: 16,
+                                          margin: const EdgeInsets.only(right: 4),
+                                          decoration: BoxDecoration(
+                                            color: color,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
+                                              width: 1,
                                             ),
-                                          ] : null,
-                                        ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    // Show a "+more" indicator if more colors are available
+                                    if (widget.color.length > 3)
+                                      Row(
+                                        children: [
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            "+${widget.color.length - 3}",
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    );
-                                  },
+                                  ],
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ],
