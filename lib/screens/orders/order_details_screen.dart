@@ -6,6 +6,8 @@ import 'package:zemen/screens/orders/order_tracking_screen.dart';
 import 'package:zemen/widgets/app_bar_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
+import 'package:share_plus/share_plus.dart';
+import 'dart:math' as math;
 
 class OrderDetailsScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-details';
@@ -24,6 +26,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   bool _isLoading = true;
   OrderModel? _order;
   String? _errorMessage;
+  bool _isRefreshing = false;
 
   @override
   void initState() {
@@ -32,22 +35,24 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Future<void> _fetchOrderDetails() async {
+    if (_isRefreshing) {
+      // Prevent multiple simultaneous refreshes
+      return;
+    }
+
     setState(() {
-      _isLoading = true;
+      _isLoading = !_isRefreshing; // Don't show full loading spinner during refresh
+      _isRefreshing = true;
       _errorMessage = null;
     });
 
     try {
-      // Check if the orderId is numeric (timestamp) and needs to be converted to a valid ObjectId format
-      final String orderIdToUse = _isNumericId(widget.orderId) 
-          ? _convertToValidObjectId(widget.orderId)
-          : widget.orderId;
-
-      final order = await ref.read(orderProvider.notifier).getOrderDetails(orderIdToUse);
+      final order = await ref.read(orderProvider.notifier).getOrderDetails(widget.orderId);
       if (mounted) {
         setState(() {
           _order = order;
           _isLoading = false;
+          _isRefreshing = false;
         });
       }
     } catch (error) {
@@ -55,40 +60,58 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         setState(() {
           _errorMessage = error.toString();
           _isLoading = false;
+          _isRefreshing = false;
         });
       }
     }
   }
 
-  // Check if the ID is numeric (like a timestamp)
-  bool _isNumericId(String id) {
-    return int.tryParse(id) != null;
-  }
-
-  // Convert numeric IDs to a valid ObjectId format
-  String _convertToValidObjectId(String numericId) {
-    // If ID is already 24 characters, just return it
-    if (numericId.length == 24) {
-      return numericId;
-    }
+  Future<void> _shareOrderDetails() async {
+    if (_order == null) return;
     
-    // Convert to hex to match MongoDB ObjectId format
-    // MongoDB ObjectIds are 24 character hex strings
-    final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
-    return hexId;
+    final orderDate = DateFormat.yMMMd().format(_order!.createdAt);
+    final orderTotal = _order!.totalPrice.toStringAsFixed(2);
+    final orderStatus = _order!.status.toUpperCase();
+    
+    final shareText = 'Order #${widget.orderId.substring(0, math.min(8, widget.orderId.length))}'
+        '\nDate: $orderDate'
+        '\nStatus: $orderStatus'
+        '\nTotal: \$$orderTotal'
+        '\n\nThank you for shopping with Zemen!';
+        
+    await Share.share(shareText, subject: 'Order Details');
   }
 
   @override
   Widget build(BuildContext context) {
+    // Create a more meaningful title that includes the order ID/number
+    final String displayId = widget.orderId.substring(0, math.min(8, widget.orderId.length)).toUpperCase();
+    final String title = 'Order #$displayId';
+        
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Order Details',
+        title: title,
         actions: [
+          if (_order != null)
+            IconButton(
+              icon: const Icon(Icons.share),
+              tooltip: 'Share Order',
+              onPressed: _shareOrderDetails,
+            ),
           if (_order != null && !_order!.isDelivered)
             IconButton(
-              icon: const Icon(Icons.refresh),
+              icon: _isRefreshing 
+                ? const SizedBox(
+                    width: 20, 
+                    height: 20, 
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    )
+                  )
+                : const Icon(Icons.refresh),
               tooltip: 'Refresh',
-              onPressed: _fetchOrderDetails,
+              onPressed: _isRefreshing ? null : _fetchOrderDetails,
             ),
         ],
       ),
@@ -98,7 +121,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ? _buildErrorView()
               : _order != null
                   ? _buildOrderDetails()
-                  : const Center(child: Text('Order not found')),
+                  : _buildOrderNotFoundView(),
       bottomNavigationBar: _order != null ? _buildBottomBar() : null,
     );
   }
@@ -114,15 +137,22 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             size: 60,
           ),
           const SizedBox(height: 16),
-          Text(
-            'Error: $_errorMessage',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.red),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+            child: Text(
+              'Error: $_errorMessage',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
+          ElevatedButton.icon(
             onPressed: _fetchOrderDetails,
-            child: const Text('Try Again'),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try Again'),
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
           ),
         ],
       ),
@@ -130,24 +160,28 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildOrderDetails() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildOrderHeader(),
-          const SizedBox(height: 16),
-          _buildOrderStatus(),
-          const SizedBox(height: 24),
-          _buildOrderItems(),
-          const SizedBox(height: 24),
-          _buildShippingInfo(),
-          const SizedBox(height: 24),
-          _buildPaymentInfo(),
-          const SizedBox(height: 24),
-          _buildOrderSummary(),
-          const SizedBox(height: 16),
-        ],
+    return RefreshIndicator(
+      onRefresh: _fetchOrderDetails,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildOrderHeader(),
+            const SizedBox(height: 16),
+            _buildOrderStatus(),
+            const SizedBox(height: 24),
+            _buildOrderItems(),
+            const SizedBox(height: 24),
+            _buildShippingInfo(),
+            const SizedBox(height: 24),
+            _buildPaymentInfo(),
+            const SizedBox(height: 24),
+            _buildOrderSummary(),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }
@@ -157,6 +191,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     
     return Card(
       elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -273,6 +308,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildOrderStatus() {
     return Card(
       elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -346,6 +382,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     bool isLast = false,
     bool isComplete = false,
   }) {
+    final color = isComplete ? Colors.green : Colors.grey;
+    final textColor = isComplete ? Colors.black : Colors.grey;
 
     return TimelineTile(
       alignment: TimelineAlign.start,
@@ -369,6 +407,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       beforeLineStyle: LineStyle(
         color: isComplete ? Colors.green : Colors.grey.shade300,
       ),
+      afterLineStyle: LineStyle(
+        color: isComplete && !isLast ? Colors.green : Colors.grey.shade300,
+      ),
       endChild: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -378,7 +419,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               title,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: isComplete ? Colors.black : Colors.grey,
+                color: textColor,
               ),
             ),
             const SizedBox(height: 4),
@@ -386,7 +427,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               subtitle,
               style: TextStyle(
                 fontSize: 12,
-                color: isComplete ? Colors.black87 : Colors.grey,
+                color: textColor.withOpacity(0.8),
               ),
             ),
           ],
@@ -398,6 +439,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildOrderItems() {
     return Card(
       elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -494,6 +536,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildShippingInfo() {
     return Card(
       elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -541,6 +584,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               _buildInfoRow(
                 title: 'Tracking Number',
                 value: _order!.trackingNumber!,
+                isSelectable: true,
               ),
             ],
             if (_order!.deliveredAt != null) ...[
@@ -559,6 +603,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildPaymentInfo() {
     return Card(
       elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -575,12 +620,14 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             _buildInfoRow(
               title: 'Payment Method',
               value: _order!.paymentMethod,
+              icon: _getPaymentIcon(_order!.paymentMethod),
             ),
             const SizedBox(height: 12),
             _buildInfoRow(
               title: 'Payment Status',
               value: _order!.isPaid ? 'Paid' : 'Pending',
               valueColor: _order!.isPaid ? Colors.green : Colors.orange,
+              icon: _order!.isPaid ? Icons.check_circle : Icons.pending,
             ),
             if (_order!.isPaid && _order!.paidAt != null) ...[
               const SizedBox(height: 12),
@@ -594,6 +641,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               _buildInfoRow(
                 title: 'Transaction ID',
                 value: _order!.paymentResult!.id,
+                isSelectable: true,
               ),
             ],
           ],
@@ -605,6 +653,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildOrderSummary() {
     return Card(
       elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -626,7 +675,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               'Shipping', 
               _order!.shippingPrice > 0
                 ? '\$${_order!.shippingPrice.toStringAsFixed(2)}'
-                : 'Free'
+                : 'Free',
+              valueColor: _order!.shippingPrice > 0 ? null : Colors.green,
             ),
             const Divider(height: 24),
             _buildSummaryRow(
@@ -644,6 +694,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     required String title,
     required String value,
     Color? valueColor,
+    bool isSelectable = false,
+    IconData? icon,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -659,19 +711,37 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           ),
         ),
         Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              color: valueColor,
-            ),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: valueColor),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: isSelectable
+                    ? SelectableText(
+                        value,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: valueColor,
+                        ),
+                      )
+                    : Text(
+                        value,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: valueColor,
+                        ),
+                      ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSummaryRow(String title, String value, {bool isBold = false}) {
+  Widget _buildSummaryRow(String title, String value, {bool isBold = false, Color? valueColor}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -688,11 +758,27 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           style: TextStyle(
             fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
             fontSize: isBold ? 16 : 14,
-            color: isBold ? Theme.of(context).primaryColor : null,
+            color: isBold ? Theme.of(context).primaryColor : valueColor,
           ),
         ),
       ],
     );
+  }
+
+  IconData _getPaymentIcon(String method) {
+    final methodLower = method.toLowerCase();
+    if (methodLower.contains('card') || methodLower.contains('credit')) {
+      return Icons.credit_card;
+    } else if (methodLower.contains('paypal')) {
+      return Icons.paypal;
+    } else if (methodLower.contains('apple')) {
+      return Icons.apple;
+    } else if (methodLower.contains('google')) {
+      return Icons.g_mobiledata;
+    } else if (methodLower.contains('cash')) {
+      return Icons.money;
+    }
+    return Icons.payment;
   }
 
   double _calculateItemsTotal() {
@@ -762,13 +848,20 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           if (!_order!.isPaid)
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () {
-                  // Logic to handle payment would go here
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Payment functionality not implemented'),
-                    ),
+                onPressed: () async {
+                  // Use Navigator to go to payment screen
+                  final result = await Navigator.of(context).pushNamed(
+                    '/payment',
+                    arguments: {
+                      'amount': _order!.totalPrice,
+                      'orderId': widget.orderId,
+                    },
                   );
+                  
+                  if (result == true && mounted) {
+                    // Payment was successful, refresh order details
+                    _fetchOrderDetails();
+                  }
                 },
                 icon: const Icon(Icons.payment),
                 label: const Text('Pay Now'),
@@ -790,6 +883,44 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderNotFoundView() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.search_off,
+            color: Colors.grey,
+            size: 60,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Order not found',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'We couldn\'t find this order in our system.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _fetchOrderDetails,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).primaryColor,
+            ),
+            child: const Text('Try Again'),
+          ),
         ],
       ),
     );

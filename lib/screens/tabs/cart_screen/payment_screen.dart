@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/order_provider.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart';
-import 'package:zemen/screens/orders/order_details_screen.dart'; // Updated import path
+import 'package:zemen/screens/orders/order_details_screen.dart';
+import 'package:zemen/services/analytics/analytics_service.dart';
+import 'package:zemen/constants/app_constants.dart';
 
 class PaymentScreen extends ConsumerStatefulWidget {
   final double amount;
@@ -17,24 +19,26 @@ class PaymentScreen extends ConsumerStatefulWidget {
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   bool _isProcessing = false;
   String _selectedPaymentMethod = '';
+  String? _errorMessage;
 
   final List<Map<String, dynamic>> _paymentMethods = [
-    {'name': 'Credit Card', 'icon': Icons.credit_card},
-    {'name': 'PayPal', 'icon': Icons.paypal},
-    {'name': 'Apple Pay', 'icon': Icons.apple},
-    {'name': 'Google Pay', 'icon': Icons.g_mobiledata},
+    {'name': 'Credit Card', 'icon': Icons.credit_card, 'description': 'Pay with debit or credit card'},
+    {'name': 'PayPal', 'icon': Icons.paypal, 'description': 'Fast and secure payment with PayPal'},
+    {'name': 'Apple Pay', 'icon': Icons.apple, 'description': 'Quick payment with Apple Pay'},
+    {'name': 'Google Pay', 'icon': Icons.g_mobiledata, 'description': 'Easy checkout with Google Pay'},
   ];
 
-  _processPayment() async {
+  Future<void> _processPayment() async {
     if (_selectedPaymentMethod.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a payment method')),
-      );
+      setState(() {
+        _errorMessage = 'Please select a payment method';
+      });
       return;
     }
 
     setState(() {
       _isProcessing = true;
+      _errorMessage = null;
     });
 
     try {
@@ -44,18 +48,22 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       // Get cart items
       final cartState = ref.read(cartProviderNotifier);
       final cartItems = cartState.items;
+      
+      if (cartItems.isEmpty) {
+        throw Exception('Your cart is empty. Please add products to continue.');
+      }
 
       // Convert CartItems to OrderItems for the API
       final orderItems = cartItems.map((item) => {
-        'id': item.id,
-        'productId': item.productId,
         'name': item.name,
         'qty': item.quantity,
         'price': item.price,
         'image': item.imageUrl,
+        'product': item.productId, // Required by the server
       }).toList();
 
       // Create shipping address as Map (using default values for now)
+      // In a real app, you'd get this from the user's saved addresses
       final shippingAddressMap = {
         'address': '123 Main St',
         'city': 'Anytown',
@@ -63,15 +71,15 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         'country': 'USA',
       };
 
-      // Calculate prices (these should match values from cart)
-      final taxPrice = widget.amount * 0.1; // 10% tax
-      final shippingPrice = 5.0; // Fixed shipping cost
+      // Calculate prices 
+      final taxPrice = widget.amount * AppConstants.taxRate; // Use constant for tax rate
+      final shippingPrice = AppConstants.shippingCost; // Use constant for shipping
       final totalPrice = widget.amount;
 
       // Place the order using the OrderNotifier
-      final orderId = await ref
+      final orderResult = await ref
           .read(orderProvider.notifier)
-          .placeOrder(
+          .createOrder(
             orderItems: orderItems,
             shippingAddress: shippingAddressMap,
             paymentMethod: _selectedPaymentMethod,
@@ -81,10 +89,25 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           );
 
       // Clear the cart after successful order
-      ref.read(cartProviderNotifier.notifier).clearCart();
-
-      // Log analytics event - use string instead of boolean for success
-      // Analytics.logEvent('payment_completed', {'success': '1', 'method': _selectedPaymentMethod});
+      if (orderResult != null) {
+        ref.read(cartProviderNotifier.notifier).clearCart();
+        
+        // Log purchase for analytics
+        try {
+          final analyticsService = await AnalyticsService.getInstance();
+          await analyticsService.logPurchase(
+            orderId: orderResult.id,
+            value: totalPrice,
+            currency: 'USD',
+            itemCount: orderItems.length,
+            shipping: shippingPrice,
+            tax: taxPrice,
+          );
+        } catch (e) {
+          // Silent fail for analytics
+          debugPrint('Analytics error: $e');
+        }
+      }
       
       // Show success page
       if (mounted) {
@@ -92,36 +115,45 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           _isProcessing = false;
         });
 
-        // Fetch orders to refresh the list
-        await ref.read(orderProvider.notifier).fetchOrders();
-
-        if (mounted) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder:
-                  (context) => PaymentSuccessPage(
-                    amount: widget.amount,
-                    paymentMethod: _selectedPaymentMethod,
-                    // Use the server-generated order ID or fallback to a timestamp if null
-                    orderId: orderId?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                  ),
-            ),
-          );
+        // Check if we got a valid order
+        if (orderResult != null) {
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PaymentSuccessPage(
+                  amount: widget.amount,
+                  paymentMethod: _selectedPaymentMethod,
+                  orderId: orderResult.id,
+                ),
+              ),
+            );
+          }
+        } else {
+          throw Exception('Failed to create order');
         }
       }
     } catch (e) {
-      // Log analytics event - use string instead of boolean for failure
-      // Analytics.logEvent('payment_failed', {'success': '0', 'error': e.toString()});
-      
       if (mounted) {
         setState(() {
           _isProcessing = false;
+          _errorMessage = e.toString();
         });
 
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Payment failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Payment failed: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'DISMISS',
+              textColor: Colors.white,
+              onPressed: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              },
+            ),
+          ),
+        );
       }
     }
   }
@@ -132,22 +164,74 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    
     return Scaffold(
-      appBar: AppBar(title: const Text('Payment')),
+      appBar: AppBar(
+        title: const Text('Payment'),
+        elevation: 0,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Total Amount: \$${widget.amount.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).primaryColor,
+            Card(
+              elevation: 2,
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.shopping_cart_checkout,
+                      size: 32,
+                      color: theme.primaryColor,
+                    ),
+                    const SizedBox(width: 16),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Order Total'),
+                        const SizedBox(height: 4),
+                        Text(
+                          '\$${widget.amount.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: theme.primaryColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 24),
+            
+            if (_errorMessage != null)
+              Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(12),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline, color: Colors.red),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
             const Text(
               'Select Payment Method',
@@ -169,10 +253,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
-                        color:
-                            isSelected
-                                ? Theme.of(context).primaryColor
-                                : Colors.transparent,
+                        color: isSelected
+                            ? theme.primaryColor
+                            : Colors.transparent,
                         width: 2,
                       ),
                     ),
@@ -180,6 +263,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                       onTap: () {
                         setState(() {
                           _selectedPaymentMethod = method['name'];
+                          _errorMessage = null;
                         });
                       },
                       borderRadius: BorderRadius.circular(12),
@@ -190,27 +274,39 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                             Icon(
                               method['icon'],
                               size: 32,
-                              color:
-                                  isSelected
-                                      ? Theme.of(context).primaryColor
-                                      : null,
+                              color: isSelected
+                                  ? theme.primaryColor
+                                  : null,
                             ),
                             const SizedBox(width: 16),
-                            Text(
-                              method['name'],
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight:
-                                    isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    method['name'],
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                  if (method['description'] != null)
+                                    Text(
+                                      method['description'],
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                            const Spacer(),
                             if (isSelected)
                               Icon(
                                 Icons.check_circle,
-                                color: Theme.of(context).primaryColor,
+                                color: theme.primaryColor,
                               ),
                           ],
                         ),
@@ -242,17 +338,18 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         onPressed: _isProcessing ? null : _processPayment,
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
+                          backgroundColor: theme.primaryColor,
                         ),
-                        child:
-                            _isProcessing
-                                ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                                : const Text('Pay Now'),
+                        child: _isProcessing
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : const Text('Pay Now'),
                       ),
                     ),
                   ],
@@ -266,7 +363,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 }
 
-// Add PaymentSuccessPage class
+// PaymentSuccessPage class
 class PaymentSuccessPage extends ConsumerWidget {
   final double amount;
   final String paymentMethod;
@@ -281,67 +378,111 @@ class PaymentSuccessPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Payment Successful'),
-        automaticallyImplyLeading: false, // Remove back button
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.check_circle_outline,
-              color: Colors.green,
-              size: 100,
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Payment Successful!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Your transaction of \$${amount.toStringAsFixed(2)} using $paymentMethod has been completed.',
-              style: const TextStyle(fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Order ID: $orderId',
-              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 32),
-            Row(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Payment Successful'),
+          automaticallyImplyLeading: false, // Remove back button
+        ),
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.home),
-                  label: const Text('Back to Home'),
-                  onPressed: () {
-                    // Clear all routes and go back to the first tab (home)
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                    TabsScreen.navigateToTab(context, 0);
-                  },
+                // Success icon animation
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.green.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.green,
+                    size: 80,
+                  ),
                 ),
-                const SizedBox(width: 16),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.receipt_long),
-                  label: const Text('View Order'),
-                  onPressed: () {
-                    // Navigate to order details
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder:
-                            (context) => OrderDetailsScreen(orderId: orderId),
+                const SizedBox(height: 32),
+                const Text(
+                  'Payment Successful!',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Your transaction of \$${amount.toStringAsFixed(2)} using $paymentMethod has been completed.',
+                  style: const TextStyle(fontSize: 16),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Order ID: ',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                    );
-                  },
+                      SelectableText(
+                        orderId.substring(0, orderId.length > 8 ? 8 : orderId.length).toUpperCase(),
+                        style: TextStyle(color: Colors.grey[700]),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 40),
+                const Text(
+                  'What would you like to do next?',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    icon: const Icon(Icons.receipt_long),
+                    label: const Text('View Order Details'),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OrderDetailsScreen(orderId: orderId),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    icon: const Icon(Icons.home),
+                    label: const Text('Back to Home'),
+                    onPressed: () {
+                      // Clear all routes and go back to the first tab (home)
+                      Navigator.popUntil(context, (route) => route.isFirst);
+                      TabsScreen.navigateToTab(context, 0);
+                    },
+                  ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

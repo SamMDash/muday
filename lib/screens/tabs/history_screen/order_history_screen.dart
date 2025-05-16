@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:zemen/providers/order_history_provider.dart';
-import 'package:zemen/screens/orders/order_details_screen.dart'; // Updated import path
+import 'package:zemen/screens/orders/order_details_screen.dart';
 import 'package:zemen/widgets/auth_gate.dart';
 import 'package:zemen/screens/tabs/tabs_screen.dart';
 
@@ -16,39 +17,32 @@ class OrderHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
+  bool _isInitialLoad = true;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+      ref.read(orderHistoryProvider.notifier).fetchOrderHistory().then((_) {
+        if (mounted) {
+          setState(() {
+            _isInitialLoad = false;
+          });
+        }
+      });
     });
   }
 
-  void _navigateToOrderDetails(int orderId) {
-    // Convert timestamp-based ID to a valid MongoDB ObjectId format
-    // MongoDB ObjectIds are 24 character hex strings
-    final String orderIdStr = orderId.toString();
-    final String validObjectId = _convertToValidObjectId(orderIdStr);
+  void _navigateToOrderDetails(Order order) {
+    // Use the original MongoDB ObjectId for navigation
+    final String orderIdString = order.originalId;
     
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => OrderDetailsScreen(orderId: validObjectId),
+        builder: (context) => OrderDetailsScreen(orderId: orderIdString),
       ),
     );
-  }
-  
-  // Convert numeric IDs to a valid ObjectId format
-  String _convertToValidObjectId(String numericId) {
-    // If ID is already 24 characters, just return it
-    if (numericId.length == 24) {
-      return numericId;
-    }
-    
-    // Convert to hex to match MongoDB ObjectId format
-    // MongoDB ObjectIds are 24 character hex strings
-    final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
-    return hexId;
   }
 
   @override
@@ -61,6 +55,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
 
   Widget _buildOrderHistoryScreen() {
     final orderHistoryState = ref.watch(orderHistoryProvider);
+    final isLoading = orderHistoryState.isLoading || _isInitialLoad;
 
     return Scaffold(
       appBar: AppBar(
@@ -72,9 +67,11 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () {
-              ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
-            },
+            onPressed: isLoading 
+                ? null 
+                : () {
+                    ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+                  },
             tooltip: 'Refresh orders',
           ),
         ],
@@ -83,9 +80,28 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         onRefresh: () async {
           return await ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
         },
-        child: orderHistoryState.isLoading
-            ? const Center(child: CircularProgressIndicator())
+        child: isLoading
+            ? _buildLoadingShimmer()
             : _buildOrdersList(orderHistoryState),
+      ),
+    );
+  }
+
+  Widget _buildLoadingShimmer() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: 5, // Show 5 shimmer placeholders
+      itemBuilder: (ctx, i) => Shimmer.fromColors(
+        baseColor: Colors.grey[300]!,
+        highlightColor: Colors.grey[100]!,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          height: 200,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
       ),
     );
   }
@@ -102,16 +118,23 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               size: 60,
             ),
             const SizedBox(height: 16),
-            Text(
-              orderHistoryState.error ?? 'An error occurred',
-              textAlign: TextAlign.center,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Text(
+                orderHistoryState.error ?? 'An error occurred',
+                textAlign: TextAlign.center,
+              ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
+            ElevatedButton.icon(
               onPressed: () {
                 ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
               },
-              child: const Text('Try Again'),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try Again'),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
             ),
           ],
         ),
@@ -145,21 +168,20 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               style: TextStyle(color: Colors.grey[600]),
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
+            ElevatedButton.icon(
               onPressed: () {
                 // Use TabsScreen navigation instead of named routes
                 TabsScreen.navigateToTab(context, 0);
               },
+              icon: const Icon(Icons.shopping_cart_outlined),
+              label: const Text('Start Shopping'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 32,
                   vertical: 12,
                 ),
-              ),
-              child: const Text(
-                'Start Shopping',
-                style: TextStyle(color: Colors.white),
               ),
             ),
           ],
@@ -181,13 +203,20 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     
     // Get item count
     final itemCount = order.items.length;
+    
+    // Determine the order status
+    final statusName = _getOrderStatusName(order);
+    final statusColor = _getStatusColor(statusName);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: InkWell(
-        onTap: () => _navigateToOrderDetails(order.id),
-        borderRadius: BorderRadius.circular(4),
+        onTap: () => _navigateToOrderDetails(order),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -198,13 +227,13 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Order #${order.id}',
+                    'Order #${order.id.toString().substring(0, 6).toUpperCase()}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
-                  _buildStatusBadge('Processing'),
+                  _buildStatusBadge(statusName, statusColor),
                 ],
               ),
               const Divider(height: 24),
@@ -215,17 +244,20 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                   _buildInfoColumn(
                     'Date',
                     formattedDate,
+                    icon: Icons.calendar_today,
                   ),
-                  const SizedBox(width: 32),
+                  const SizedBox(width: 24),
                   _buildInfoColumn(
                     'Items',
                     '$itemCount ${itemCount == 1 ? 'item' : 'items'}',
+                    icon: Icons.shopping_basket,
                   ),
-                  const SizedBox(width: 32),
+                  const SizedBox(width: 24),
                   _buildInfoColumn(
                     'Total',
                     '\$${order.total.toStringAsFixed(2)}',
                     isHighlighted: true,
+                    icon: Icons.receipt,
                   ),
                 ],
               ),
@@ -233,45 +265,52 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               
               // First item preview if available
               if (order.items.isNotEmpty)
-                Row(
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: Image.network(
-                          order.items[0]['image'] ?? 'https://via.placeholder.com/50',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.image, size: 24),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: Image.network(
+                            order.items[0]['image'] ?? 'https://via.placeholder.com/50',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const Icon(Icons.image, size: 24),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            order.items[0]['name'] ?? 'Product',
-                            style: const TextStyle(fontWeight: FontWeight.w500),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (order.items.length > 1)
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              '+ ${order.items.length - 1} more ${order.items.length == 2 ? 'item' : 'items'}',
-                              style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                              order.items[0]['name'] ?? 'Product',
+                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                        ],
+                            if (order.items.length > 1)
+                              Text(
+                                '+ ${order.items.length - 1} more ${order.items.length == 2 ? 'item' : 'items'}',
+                                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               
               const SizedBox(height: 16),
@@ -280,12 +319,14 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton.icon(
-                    onPressed: () => _navigateToOrderDetails(order.id),
+                  OutlinedButton.icon(
+                    onPressed: () => _navigateToOrderDetails(order),
                     icon: const Icon(Icons.visibility_outlined, size: 16),
                     label: const Text('View Details'),
-                    style: TextButton.styleFrom(
+                    style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).primaryColor,
+                      side: BorderSide(color: Theme.of(context).primaryColor.withOpacity(0.5)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                   ),
                 ],
@@ -297,47 +338,39 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     );
   }
 
-  Widget _buildInfoColumn(String title, String value, {bool isHighlighted = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: TextStyle(color: Colors.grey[600], fontSize: 12),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: isHighlighted ? FontWeight.bold : FontWeight.normal,
-            color: isHighlighted ? Theme.of(context).primaryColor : null,
+  Widget _buildInfoColumn(String title, String value, {bool isHighlighted = false, IconData? icon}) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 12, color: Colors.grey[600]),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                title,
+                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: TextStyle(
+              fontWeight: isHighlighted ? FontWeight.bold : FontWeight.normal,
+              color: isHighlighted ? Theme.of(context).primaryColor : null,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildStatusBadge(String status) {
-    Color color;
-    switch (status.toLowerCase()) {
-      case 'delivered':
-        color = Colors.green;
-        break;
-      case 'shipped':
-        color = Colors.blue;
-        break;
-      case 'processing':
-        color = Colors.orange;
-        break;
-      case 'cancelled':
-        color = Colors.red;
-        break;
-      default:
-        color = Colors.grey;
-    }
-
+  Widget _buildStatusBadge(String status, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withAlpha(25),
         border: Border.all(color: color),
@@ -352,5 +385,34 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         ),
       ),
     );
+  }
+  
+  String _getOrderStatusName(Order order) {
+    // Here you would determine the status based on order properties
+    // For now, we'll return a placeholder
+    if (order.items.isEmpty) return 'Empty';
+    
+    // Try to extract status from data
+    if (order.items[0].containsKey('status')) {
+      return order.items[0]['status'] ?? 'Processing';
+    }
+    
+    // Default value
+    return 'Processing';
+  }
+  
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'delivered':
+        return Colors.green;
+      case 'shipped':
+        return Colors.blue;
+      case 'processing':
+        return Colors.orange;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
 }

@@ -48,49 +48,124 @@ class OrderModel {
   
   String get formattedTotal => '\$${totalPrice.toStringAsFixed(2)}';
 
+  // Returns true if the status values match any of the shipping statuses
+  bool get isShipped => status.toLowerCase() == 'shipped' || 
+                       trackingNumber != null;
+
+  // Returns a user-friendly order ID (first 8 chars)
+  String get shortId => id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
+
+  // Check if order has been completed (either delivered or cancelled)
+  bool get isCompleted => isDelivered || status.toLowerCase() == 'cancelled';
+
   // Factory constructor to create an OrderModel from JSON
   factory OrderModel.fromJson(Map<String, dynamic> json) {
-    // Convert orderItems from JSON
-    List<OrderItem> items = [];
-    if (json['orderItems'] != null && json['orderItems'] is List) {
-      items = (json['orderItems'] as List)
-          .map((itemJson) => OrderItem.fromJson(itemJson))
-          .toList();
+    try {
+      // Convert orderItems from JSON
+      List<OrderItem> items = [];
+      if (json['orderItems'] != null && json['orderItems'] is List) {
+        items = (json['orderItems'] as List)
+            .map((itemJson) => OrderItem.fromJson(itemJson))
+            .toList();
+      }
+
+      // Parse dates - handle various formats safely
+      DateTime? paidAt;
+      if (json['paidAt'] != null) {
+        try {
+          paidAt = DateTime.parse(json['paidAt'].toString());
+        } catch (e) {
+          // Fallback for alternative date formats
+          paidAt = null;
+        }
+      }
+      
+      DateTime? deliveredAt;
+      if (json['deliveredAt'] != null) {
+        try {
+          deliveredAt = DateTime.parse(json['deliveredAt'].toString());
+        } catch (e) {
+          // Fallback for alternative date formats
+          deliveredAt = null;
+        }
+      }
+      
+      DateTime createdAt;
+      if (json['createdAt'] != null) {
+        try {
+          createdAt = DateTime.parse(json['createdAt'].toString());
+        } catch (e) {
+          // Fallback for missing or invalid date
+          createdAt = DateTime.now();
+        }
+      } else {
+        createdAt = DateTime.now();
+      }
+
+      // Parse the status from JSON or derive it from other properties
+      String status = 'pending';
+      if (json['status'] != null && json['status'].toString().isNotEmpty) {
+        status = json['status'].toString().toLowerCase();
+      } else {
+        // Derive status if not explicitly provided
+        if (json['isDelivered'] == true) {
+          status = 'delivered';
+        } else if (json['isPaid'] == true) {
+          status = 'processing';
+        }
+      }
+
+      return OrderModel(
+        id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+        orderItems: items,
+        shippingAddress: ShippingAddress.fromJson(json['shippingAddress'] ?? {}),
+        paymentMethod: json['paymentMethod'] ?? 'Not specified',
+        paymentResult: json['paymentResult'] != null
+            ? PaymentResult.fromJson(json['paymentResult'])
+            : null,
+        taxPrice: _parseDouble(json['taxPrice'], 0.0),
+        shippingPrice: _parseDouble(json['shippingPrice'], 0.0),
+        totalPrice: _parseDouble(json['totalPrice'], 0.0),
+        isPaid: json['isPaid'] ?? false,
+        paidAt: paidAt,
+        isDelivered: json['isDelivered'] ?? false,
+        deliveredAt: deliveredAt,
+        createdAt: createdAt,
+        status: status,
+        trackingNumber: json['trackingNumber']?.toString(),
+      );
+    } catch (e) {
+      // Log the error for debugging but return a valid object
+      print('Error parsing OrderModel: $e');
+      // Return a minimal valid object
+      return OrderModel(
+        id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+        orderItems: [],
+        shippingAddress: ShippingAddress.fromJson({}),
+        paymentMethod: 'Not specified',
+        taxPrice: 0.0,
+        shippingPrice: 0.0,
+        totalPrice: 0.0,
+        isPaid: false,
+        isDelivered: false,
+        createdAt: DateTime.now(),
+        status: 'error',
+      );
     }
+  }
 
-    // Parse dates
-    DateTime? paidAt = json['paidAt'] != null
-        ? DateTime.parse(json['paidAt'].toString())
-        : null;
+  // Helper method to safely parse doubles
+  static double _parseDouble(dynamic value, double defaultValue) {
+    if (value == null) return defaultValue;
     
-    DateTime? deliveredAt = json['deliveredAt'] != null
-        ? DateTime.parse(json['deliveredAt'].toString())
-        : null;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
     
-    DateTime createdAt = json['createdAt'] != null
-        ? DateTime.parse(json['createdAt'].toString())
-        : DateTime.now();
-
-    return OrderModel(
-      id: json['_id'] ?? json['id'] ?? '',
-      orderItems: items,
-      shippingAddress: ShippingAddress.fromJson(json['shippingAddress'] ?? {}),
-      paymentMethod: json['paymentMethod'] ?? 'Not specified',
-      paymentResult: json['paymentResult'] != null
-          ? PaymentResult.fromJson(json['paymentResult'])
-          : null,
-      taxPrice: double.tryParse(json['taxPrice'].toString()) ?? 0.0,
-      shippingPrice: double.tryParse(json['shippingPrice'].toString()) ?? 0.0,
-      totalPrice: double.tryParse(json['totalPrice'].toString()) ?? 0.0,
-      isPaid: json['isPaid'] ?? false,
-      paidAt: paidAt,
-      isDelivered: json['isDelivered'] ?? false,
-      deliveredAt: deliveredAt,
-      createdAt: createdAt,
-      status: json['status'] ?? (json['isDelivered'] ? 'delivered' : 
-                               (json['isPaid'] ? 'processing' : 'pending')),
-      trackingNumber: json['trackingNumber'],
-    );
+    try {
+      return double.tryParse(value.toString()) ?? defaultValue;
+    } catch (e) {
+      return defaultValue;
+    }
   }
 
   // Method to convert OrderModel to JSON
@@ -112,6 +187,43 @@ class OrderModel {
       'status': status,
       'trackingNumber': trackingNumber,
     };
+  }
+
+  // Create a copy of this OrderModel with optional field updates
+  OrderModel copyWith({
+    String? id,
+    List<OrderItem>? orderItems,
+    ShippingAddress? shippingAddress,
+    String? paymentMethod,
+    PaymentResult? paymentResult,
+    double? taxPrice,
+    double? shippingPrice,
+    double? totalPrice,
+    bool? isPaid,
+    DateTime? paidAt,
+    bool? isDelivered,
+    DateTime? deliveredAt,
+    DateTime? createdAt,
+    String? status,
+    String? trackingNumber,
+  }) {
+    return OrderModel(
+      id: id ?? this.id,
+      orderItems: orderItems ?? this.orderItems,
+      shippingAddress: shippingAddress ?? this.shippingAddress,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      paymentResult: paymentResult ?? this.paymentResult,
+      taxPrice: taxPrice ?? this.taxPrice,
+      shippingPrice: shippingPrice ?? this.shippingPrice,
+      totalPrice: totalPrice ?? this.totalPrice,
+      isPaid: isPaid ?? this.isPaid,
+      paidAt: paidAt ?? this.paidAt,
+      isDelivered: isDelivered ?? this.isDelivered,
+      deliveredAt: deliveredAt ?? this.deliveredAt,
+      createdAt: createdAt ?? this.createdAt,
+      status: status ?? this.status,
+      trackingNumber: trackingNumber ?? this.trackingNumber,
+    );
   }
 }
 
@@ -137,14 +249,26 @@ class OrderItem {
 
   // Factory constructor to create an OrderItem from JSON
   factory OrderItem.fromJson(Map<String, dynamic> json) {
-    return OrderItem(
-      id: json['_id'] ?? json['id'] ?? '',
-      name: json['name'] ?? 'Unknown Item',
-      qty: int.tryParse(json['qty'].toString()) ?? 1,
-      image: json['image'] ?? '',
-      price: double.tryParse(json['price'].toString()) ?? 0.0,
-      product: json['product']?.toString(),
-    );
+    try {
+      return OrderItem(
+        id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+        name: json['name']?.toString() ?? 'Unknown Item',
+        qty: int.tryParse(json['qty']?.toString() ?? '') ?? 1,
+        image: json['image']?.toString() ?? '',
+        price: OrderModel._parseDouble(json['price'], 0.0),
+        product: json['product']?.toString(),
+      );
+    } catch (e) {
+      // Log error but return a valid object
+      print('Error parsing OrderItem: $e');
+      return OrderItem(
+        id: '',
+        name: 'Error Item',
+        qty: 1,
+        image: '',
+        price: 0.0,
+      );
+    }
   }
 
   // Method to convert OrderItem to JSON
@@ -157,6 +281,25 @@ class OrderItem {
       'price': price,
       'product': product,
     };
+  }
+
+  // Create a copy of this OrderItem with optional field updates
+  OrderItem copyWith({
+    String? id,
+    String? name,
+    int? qty,
+    String? image,
+    double? price,
+    String? product,
+  }) {
+    return OrderItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      qty: qty ?? this.qty,
+      image: image ?? this.image,
+      price: price ?? this.price,
+      product: product ?? this.product,
+    );
   }
 }
 
@@ -204,12 +347,12 @@ class ShippingAddress {
   // Factory constructor to create a ShippingAddress from JSON
   factory ShippingAddress.fromJson(Map<String, dynamic> json) {
     return ShippingAddress(
-      address: json['address'] ?? '',
-      city: json['city'] ?? '',
-      postalCode: json['postalCode'] ?? '',
-      country: json['country'] ?? '',
-      state: json['state'],
-      phoneNumber: json['phoneNumber'],
+      address: json['address']?.toString() ?? '',
+      city: json['city']?.toString() ?? '',
+      postalCode: json['postalCode']?.toString() ?? '',
+      country: json['country']?.toString() ?? '',
+      state: json['state']?.toString(),
+      phoneNumber: json['phoneNumber']?.toString(),
     );
   }
 
@@ -223,6 +366,25 @@ class ShippingAddress {
       'state': state,
       'phoneNumber': phoneNumber,
     };
+  }
+
+  // Create a copy of this ShippingAddress with optional field updates
+  ShippingAddress copyWith({
+    String? address,
+    String? city,
+    String? postalCode,
+    String? country,
+    String? state,
+    String? phoneNumber,
+  }) {
+    return ShippingAddress(
+      address: address ?? this.address,
+      city: city ?? this.city,
+      postalCode: postalCode ?? this.postalCode,
+      country: country ?? this.country,
+      state: state ?? this.state,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+    );
   }
 }
 
@@ -242,10 +404,10 @@ class PaymentResult {
   // Factory constructor to create a PaymentResult from JSON
   factory PaymentResult.fromJson(Map<String, dynamic> json) {
     return PaymentResult(
-      id: json['id'] ?? '',
-      status: json['status'] ?? '',
-      updateTime: json['update_time'] ?? '',
-      emailAddress: json['email_address'],
+      id: json['id']?.toString() ?? '',
+      status: json['status']?.toString() ?? '',
+      updateTime: json['update_time']?.toString() ?? '',
+      emailAddress: json['email_address']?.toString(),
     );
   }
 
@@ -258,29 +420,58 @@ class PaymentResult {
       'email_address': emailAddress,
     };
   }
+
+  // Create a copy of this PaymentResult with optional field updates
+  PaymentResult copyWith({
+    String? id,
+    String? status,
+    String? updateTime,
+    String? emailAddress,
+  }) {
+    return PaymentResult(
+      id: id ?? this.id,
+      status: status ?? this.status,
+      updateTime: updateTime ?? this.updateTime,
+      emailAddress: emailAddress ?? this.emailAddress,
+    );
+  }
 }
 
 // State class for the OrderProvider
 class OrderState {
   final List<OrderModel> orders;
+  final OrderModel? currentOrder;
   final bool isLoading;
   final String? error;
 
   OrderState({
-    required this.orders,
-    required this.isLoading,
+    this.orders = const [],
+    this.currentOrder,
+    this.isLoading = false,
     this.error,
   });
 
   OrderState copyWith({
     List<OrderModel>? orders,
+    OrderModel? currentOrder,
     bool? isLoading,
     String? error,
   }) {
     return OrderState(
       orders: orders ?? this.orders,
+      currentOrder: currentOrder ?? this.currentOrder,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: error != null ? error : this.error, // Set to null if explicitly passed null
+    );
+  }
+
+  // Clear the error state
+  OrderState clearError() {
+    return OrderState(
+      orders: orders,
+      currentOrder: currentOrder,
+      isLoading: isLoading,
+      error: null,
     );
   }
 }
