@@ -225,7 +225,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(_order!.status).withOpacity(0.1),
+                    color: _getStatusColor(_order!.status).withAlpha(25),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: _getStatusColor(_order!.status)),
                   ),
@@ -382,7 +382,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     bool isLast = false,
     bool isComplete = false,
   }) {
-    final color = isComplete ? Colors.green : Colors.grey;
     final textColor = isComplete ? Colors.black : Colors.grey;
 
     return TimelineTile(
@@ -427,7 +426,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               subtitle,
               style: TextStyle(
                 fontSize: 12,
-                color: textColor.withOpacity(0.8),
+                color: textColor.withAlpha(204), // 0.8 opacity equivalent
               ),
             ),
           ],
@@ -815,7 +814,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha(13), // 0.05 opacity equivalent
             blurRadius: 10,
             offset: const Offset(0, -5),
           ),

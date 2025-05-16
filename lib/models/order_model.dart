@@ -1,4 +1,8 @@
 import 'package:intl/intl.dart';
+import 'package:logging/logging.dart';
+
+// Logger for this file
+final _logger = Logger('OrderModel');
 
 class OrderModel {
   final String id;
@@ -136,7 +140,7 @@ class OrderModel {
       );
     } catch (e) {
       // Log the error for debugging but return a valid object
-      print('Error parsing OrderModel: $e');
+      _logger.warning('Error parsing OrderModel: $e');
       // Return a minimal valid object
       return OrderModel(
         id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
@@ -260,7 +264,7 @@ class OrderItem {
       );
     } catch (e) {
       // Log error but return a valid object
-      print('Error parsing OrderItem: $e');
+      _logger.warning('Error parsing OrderItem: $e');
       return OrderItem(
         id: '',
         name: 'Error Item',
@@ -461,7 +465,7 @@ class OrderState {
       orders: orders ?? this.orders,
       currentOrder: currentOrder ?? this.currentOrder,
       isLoading: isLoading ?? this.isLoading,
-      error: error != null ? error : this.error, // Set to null if explicitly passed null
+      error: error ?? this.error,
     );
   }
 

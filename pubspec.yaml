@@ -85,6 +85,7 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   flutter_stripe: ^9.4.0  # Added Stripe package
   uuid: ^3.0.7  # Add uuid package dependency
+  logging: ^1.2.0
 
 dev_dependencies:
   flutter_test:
