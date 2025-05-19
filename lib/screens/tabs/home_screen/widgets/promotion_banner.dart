@@ -1,81 +1,83 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:zemen/utils/responsive_layout.dart';
 
 class PromotionBanner extends StatelessWidget {
   final String title;
   final String subtitle;
   final String buttonText;
   final String routePath;
-  final Color backgroundColor;
-  
+
   const PromotionBanner({
     super.key,
     required this.title,
     required this.subtitle,
     required this.buttonText,
     required this.routePath,
-    this.backgroundColor = const Color(0xFFf9a8ba), // Default pink background
   });
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
-    final isTablet = context.isTablet;
-    final isDesktop = context.isDesktop;
-    
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        vertical: isMobile ? 24 : (isTablet ? 32 : 40),
-        horizontal: isMobile ? 16 : (isTablet ? 24 : 32)
-      ),
-      color: backgroundColor,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: isDesktop ? 1200 : double.infinity,
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+    final isTablet = screenWidth >= 600 && screenWidth < 1024;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20.0),
+      child: Container(
+        width: double.infinity,
+        height: isMobile ? 150 : (isTablet ? 200 : 300),
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: NetworkImage('https://images.pexels.com/photos/2325447/pexels-photo-2325447.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'),
+            fit: BoxFit.cover,
           ),
-          child: Column(
-            children: [
-              Text(
-                title,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: isMobile ? 18 : (isTablet ? 22 : 28),
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: isMobile ? 14 : (isTablet ? 18 : 22),
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                // Navigate to shop now page
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+              child: Text(
+                buttonText,
                 style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                  fontSize: context.responsiveFontSize(16),
+                  fontSize: isMobile ? 12 : (isTablet ? 14 : 16),
+                  color: Colors.black,
                 ),
               ),
-              SizedBox(height: isMobile ? 8 : 12),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: context.responsiveFontSize(28),
-                ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'PRICES AS MARKED | T&C’S APPLY',
+              style: TextStyle(
+                fontSize: isMobile ? 10 : (isTablet ? 12 : 14),
+                color: Colors.white,
               ),
-              SizedBox(height: isMobile ? 16 : 24),
-              OutlinedButton(
-                onPressed: () => context.push(routePath),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.white, width: 1),
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 32 : 48, 
-                    vertical: isMobile ? 12 : 16
-                  ),
-                ),
-                child: Text(
-                  buttonText, 
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: context.responsiveFontSize(14),
-                  )
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

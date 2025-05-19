@@ -7,7 +7,6 @@ import 'package:zemen/screens/tabs/home_screen/widgets/index.dart';
 import 'package:zemen/screens/shared/product_detail_screen.dart';
 import 'package:zemen/providers/cart_provider.dart';
 import 'package:zemen/providers/wishlist_provider.dart';
-import 'package:zemen/utils/responsive_layout.dart';
 import 'package:zemen/models/cart_item.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -37,11 +36,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     {'name': 'BOYS', 'isSelected': false},
   ];
   
-  final List<Map<String, dynamic>> _quickFilters = [
-    {'name': 'NEW IN', 'isSelected': true},
-    {'name': 'SALE', 'isSelected': false},
-    {'name': 'MATCHING SETS', 'isSelected': false},
-    {'name': 'GRAPHICS', 'isSelected': false},
+  final List<Map<String, String>> _trendData = [
+    {
+      'title': 'Summer Whites',
+      'imagePath': 'https://images.pexels.com/photos/886521/pexels-photo-886521.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    },
+    {
+      'title': 'Florals',
+      'imagePath': 'https://images.pexels.com/photos/1133957/pexels-photo-1133957.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    },
+    {
+      'title': 'Fresh Pastels',
+      'imagePath': 'https://images.pexels.com/photos/158063/bellingrath-gardens-alabama-landscape-scenic-158063.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    },
+    {
+      'title': 'BodyCtrl',
+      'imagePath': 'https://images.pexels.com/photos/1386604/pexels-photo-1386604.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    },
   ];
 
   bool _showScrollToTop = false;
@@ -91,14 +102,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     });
   }
   
-  void _selectQuickFilter(int index) {
-    setState(() {
-      for (var i = 0; i < _quickFilters.length; i++) {
-        _quickFilters[i]['isSelected'] = i == index;
-      }
-    });
-  }
-  
   void _loadMoreProducts() {
     setState(() {
       _isLoadingMore = true;
@@ -129,17 +132,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     final wishlistState = ref.watch(wishlistProvider);
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
     final wishlistNotifier = ref.read(wishlistProvider.notifier);
-    
+
     // Get responsive settings based on device type
-    final padding = ResponsiveLayout.getHorizontalPadding(context);
-    final isDesktop = context.isDesktop;
-    final isTablet = context.isTablet;
-    final isMobile = context.isMobile;
-    
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 1024;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    final isMobile = screenWidth <= 768;
+
     // Determine grid settings based on screen size
-    final crossAxisCount = ResponsiveLayout.getCrossAxisCount(context, defaultCount: 2);
-    final gridSpacing = ResponsiveLayout.getGridSpacing(context);
-    final childAspectRatio = ResponsiveLayout.getChildAspectRatio(context);
+    final crossAxisCount = isDesktop ? 4 : (isTablet ? 3 : 2);
+    final gridSpacing = isDesktop ? 24.0 : (isTablet ? 16.0 : 12.0);
+    final childAspectRatio = isDesktop ? 0.8 : (isTablet ? 0.9 : 1.0);
 
     return Scaffold(
       body: Stack(
@@ -180,60 +183,143 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       routePath: "/products/flash-sales",
                     ),
                     
-                    // Shop the Latest section
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: padding.left, 
-                        top: isMobile ? 20 : 30, 
-                        bottom: isMobile ? 16 : 20, 
-                        right: padding.right
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: isDesktop ? 1200 : double.infinity,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Shop the Latest",
-                              style: TextStyle(
-                                fontSize: context.responsiveFontSize(18),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => context.push('/products/new-arrivals'),
-                              child: Text(
-                                "See All",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  decoration: TextDecoration.underline,
-                                  fontSize: context.responsiveFontSize(14),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    const SizedBox(height: 16),
                     
-                    // Quick filters row
-                    if (!_isCategorySticky)
-                      QuickFilters(
-                        filters: _quickFilters,
-                        onFilterSelected: _selectQuickFilter,
-                      ),
+                    // Updated TrendReport with dynamic data
+                    TrendReport(trends: _trendData),
+
+                    // Top promotion banner
+                    TopPromotionBanner(
+                      title: "Exclusive Offer",
+                      subtitle: "Get 50% off on your first purchase!",
+                      buttonText: "Shop Now",
+                      onTap: () {
+                        context.push('/exclusive-offer');
+                      },
+                    ),
+
+                    // Vacation banner
+                    VacationBanner(
+                      title: "VACATION",
+                      subtitle: "Effortless pieces for wherever you land.",
+                      buttonText: "SHOP NOW",
+                      onTap: () {
+                        context.push('/vacation-collection');
+                      },
+                    ),
                   ],
+                ),
+              ),
+              
+              // Shop by Brand section
+              SliverToBoxAdapter(
+                child: ShopByBrandSection(
+                  brands: [
+                    {
+                      'name': 'NOVA MEN',
+                      'imageUrl': 'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'NOVA LUXE',
+                      'imageUrl': 'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'NOVA CURVE',
+                      'imageUrl': 'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'NOVA KIDS',
+                      'imageUrl': 'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'NOVA SPORT',
+                      'imageUrl': 'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'NOVA BEAUTY',
+                      'imageUrl': 'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                  ],
+                ),
+              ),
+
+              // Island Escape Banner
+              SliverToBoxAdapter(
+                child: IslandEscapeBanner(
+                  title: "ISLAND ESCAPE",
+                  subtitle: "Swim, linens, florals—basically a vacation in your closet.",
+                  buttonText: "SHOP NOW",
+                  onTap: () {
+                    context.push('/island-escape');
+                  },
+                ),
+              ),
+
+              // Shop by Category Section
+              SliverToBoxAdapter(
+                child: ShopByCategorySection(
+                  categories: [
+                    {
+                      'name': 'Dresses',
+                      'imageUrl': 'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'Matching Sets',
+                      'imageUrl': 'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'Tops',
+                      'imageUrl': 'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'Bottoms',
+                      'imageUrl': 'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'Shoes',
+                      'imageUrl': 'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                    {
+                      'name': 'Sleepwear',
+                      'imageUrl': 'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    },
+                  ],
+                ),
+              ),
+
+              // Shop the Latest Section
+              SliverToBoxAdapter(
+                child: ShopTheLatestSection(
+                  quickFilters: [],
+                  onFilterSelected: (int index) {
+                    // Add your filter selection logic here
+                  },
+                  products: List.generate(
+                    _productsToShow,
+                    (index) => {
+                      'name': "Product $index",
+                      'price': 29.99,
+                      'imageUrl': "https://via.placeholder.com/150",
+                      'discount': 10,
+                      'isNew': index % 2 == 0,
+                      'isWishlisted': false,
+                      'colors': ["Red", "Blue"],
+                      'onTap': () {},
+                      'onFavorite': () {},
+                      'onAddToCart': () {},
+                    },
+                  ),
+                  onLoadMore: _loadMoreProducts,
+                  isLoadingMore: _isLoadingMore,
                 ),
               ),
               
               // Featured product grid
               SliverPadding(
-                padding: padding,
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 16.0),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: isDesktop ? crossAxisCount : (isTablet ? 3 : 2),
+                    crossAxisCount: crossAxisCount,
                     childAspectRatio: childAspectRatio,
                     mainAxisSpacing: gridSpacing,
                     crossAxisSpacing: gridSpacing,
@@ -359,12 +445,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     SubcategoryNavigation(
                       subcategories: _subCategories,
                       onSubcategorySelected: _selectSubCategory,
-                    ),
-                    
-                    // Quick filters (sticky version)
-                    QuickFilters(
-                      filters: _quickFilters,
-                      onFilterSelected: _selectQuickFilter,
                     ),
                   ],
                 ),

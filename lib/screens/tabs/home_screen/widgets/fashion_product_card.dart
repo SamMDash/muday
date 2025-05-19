@@ -93,199 +93,201 @@ class FashionProductCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product Image with Badge
-            Stack(
-              children: [
-                AspectRatio(
-                  aspectRatio: isDesktop ? 1.0 : (isTablet ? 0.95 : 0.9), // Wider aspect ratio for larger screens
-                  child: Hero(
-                    tag: 'product_${name.hashCode}',
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                      child: Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: Colors.grey.shade200,
-                          child: Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              color: Colors.grey.shade400,
-                              size: isMobile ? 24 : (isTablet ? 28 : 32),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Product Image with Badge
+              Stack(
+                children: [
+                  AspectRatio(
+                    aspectRatio: isDesktop ? 1.0 : (isTablet ? 0.95 : 0.9), // Wider aspect ratio for larger screens
+                    child: Hero(
+                      tag: 'product_${name.hashCode}',
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                        child: Image.network(
+                          imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            color: Colors.grey.shade200,
+                            child: Center(
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                color: Colors.grey.shade400,
+                                size: isMobile ? 24 : (isTablet ? 28 : 32),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                
-                // New badge
-                if (isNew)
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isMobile ? 8 : 10,
-                        vertical: isMobile ? 3 : 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      child: Text(
-                        'NEW!',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: badgeFontSize,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                
-                // Add to cart button  
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: Container(
-                    width: buttonSize,
-                    height: buttonSize,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(13), // 0.05 * 255 = ~13
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: InkWell(
-                      onTap: onAddToCart,
-                      borderRadius: BorderRadius.circular(buttonSize),
-                      child: Icon(
-                        Icons.add_shopping_cart,
-                        size: buttonIconSize,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-                
-                // Favorite button
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    width: buttonSize,
-                    height: buttonSize,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(13), // 0.05 * 255 = ~13
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: InkWell(
-                      onTap: onFavorite,
-                      borderRadius: BorderRadius.circular(buttonSize),
-                      child: Icon(
-                        isWishlisted ? Icons.favorite : Icons.favorite_border,
-                        size: buttonIconSize + 2, // Slightly larger than cart icon
-                        color: isWishlisted ? Colors.red : Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            
-            // Product details
-            Padding(
-              padding: EdgeInsets.all(padding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Product Name
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontSize: nameFontSize,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                   
-                  SizedBox(height: isMobile ? 6 : 8),
-                  
-                  // Price and Discount
-                  Row(
-                    children: [
-                      Text(
-                        hasDiscount
-                            ? '\$${discountedPrice.toStringAsFixed(2)}'
-                            : '\$${price.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          fontSize: priceFontSize,
-                          fontWeight: FontWeight.bold,
+                  // New badge
+                  if (isNew)
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isMobile ? 8 : 10,
+                          vertical: isMobile ? 3 : 4,
                         ),
-                      ),
-                      if (hasDiscount) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          '\$${price.toStringAsFixed(2)}',
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                        child: Text(
+                          'NEW!',
                           style: TextStyle(
-                            fontSize: discountPriceFontSize,
-                            fontWeight: FontWeight.w400,
-                            decoration: TextDecoration.lineThrough,
-                            color: Colors.grey,
+                            color: Colors.white,
+                            fontSize: badgeFontSize,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                    ),
                   
-                  if (hasDiscount)
-                    Padding(
-                      padding: EdgeInsets.only(top: isMobile ? 4 : 6),
-                      child: Text(
-                        '${discount.toStringAsFixed(0)}% OFF',
-                        style: TextStyle(
-                          fontSize: discountTagFontSize,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.red.shade700,
+                  // Add to cart button  
+                  Positioned(
+                    bottom: 8,
+                    right: 8,
+                    child: Container(
+                      width: buttonSize,
+                      height: buttonSize,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(13), // 0.05 * 255 = ~13
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: InkWell(
+                        onTap: onAddToCart,
+                        borderRadius: BorderRadius.circular(buttonSize),
+                        child: Icon(
+                          Icons.add_shopping_cart,
+                          size: buttonIconSize,
+                          color: Colors.black,
                         ),
                       ),
                     ),
-                    
-                  SizedBox(height: isMobile ? 10 : 12),
+                  ),
                   
-                  // Color options circles
-                  Row(
-                    children: [
-                      if (colors != null && colors!.isNotEmpty)
-                        ...colors!.take(3).map((colorName) => 
-                          _buildColorCircle(_getColorFromName(colorName), colorCircleSize)
-                        )
-                      else
-                        _buildColorCircle(Colors.black, colorCircleSize),
-                    ],
+                  // Favorite button
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      width: buttonSize,
+                      height: buttonSize,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(13), // 0.05 * 255 = ~13
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: InkWell(
+                        onTap: onFavorite,
+                        borderRadius: BorderRadius.circular(buttonSize),
+                        child: Icon(
+                          isWishlisted ? Icons.favorite : Icons.favorite_border,
+                          size: buttonIconSize + 2, // Slightly larger than cart icon
+                          color: isWishlisted ? Colors.red : Colors.black,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+              
+              // Product details
+              Padding(
+                padding: EdgeInsets.all(padding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Product Name
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: nameFontSize,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    
+                    SizedBox(height: isMobile ? 6 : 8),
+                    
+                    // Price and Discount
+                    Row(
+                      children: [
+                        Text(
+                          hasDiscount
+                              ? '\$${discountedPrice.toStringAsFixed(2)}'
+                              : '\$${price.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: priceFontSize,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (hasDiscount) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '\$${price.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: discountPriceFontSize,
+                              fontWeight: FontWeight.w400,
+                              decoration: TextDecoration.lineThrough,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    
+                    if (hasDiscount)
+                      Padding(
+                        padding: EdgeInsets.only(top: isMobile ? 4 : 6),
+                        child: Text(
+                          '${discount.toStringAsFixed(0)}% OFF',
+                          style: TextStyle(
+                            fontSize: discountTagFontSize,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red.shade700,
+                          ),
+                        ),
+                      ),
+                      
+                    SizedBox(height: isMobile ? 10 : 12),
+                    
+                    // Color options circles
+                    Row(
+                      children: [
+                        if (colors != null && colors!.isNotEmpty)
+                          ...colors!.take(3).map((colorName) => 
+                            _buildColorCircle(_getColorFromName(colorName), colorCircleSize)
+                          )
+                        else
+                          _buildColorCircle(Colors.black, colorCircleSize),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
