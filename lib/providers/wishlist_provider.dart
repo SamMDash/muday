@@ -35,13 +35,22 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   WishlistNotifier() : super(WishlistState());
 
   Future<void> fetchWishlist() async {
-    state = WishlistState(isLoading: true);
+    // Don't set isLoading if we already have items to prevent UI flicker
+    if (state.items.isEmpty) {
+      state = WishlistState(isLoading: true, items: state.items);
+    }
+    
     try {
       final token = await TokenStorage.getToken();
       
       if (token == null) {
         logger.w('fetchWishlist: No authentication token found');
-        state = WishlistState(error: 'Authentication required');
+        // Keep existing items but update error state
+        state = WishlistState(
+          items: state.items,
+          error: 'Please sign in to view your wishlist',
+          isLoading: false
+        );
         return;
       }
       
@@ -51,7 +60,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token'
         },
-      );
+      ).timeout(const Duration(seconds: 10));
       
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -73,13 +82,28 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         } else {
           state = WishlistState(items: []);
         }
+      } else if (response.statusCode == 401) {
+        // Handle unauthorized - likely token expired
+        await TokenStorage.deleteTokens();
+        state = WishlistState(
+          error: 'Your session has expired. Please sign in again.',
+          items: []
+        );
       } else {
         logger.e('Failed to load wishlist: ${response.statusCode}');
-        state = WishlistState(error: 'Failed to load wishlist: ${response.statusCode}');
+        // Keep existing items if we have them
+        state = WishlistState(
+          error: 'Failed to refresh wishlist',
+          items: state.items
+        );
       }
     } catch (e) {
       logger.e('Error fetching wishlist: $e');
-      state = WishlistState(error: 'Error loading wishlist: ${e.toString()}');
+      // Keep existing items if we have them
+      state = WishlistState(
+        error: 'Connection error',
+        items: state.items
+      );
     }
   }
 

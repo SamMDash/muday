@@ -50,6 +50,7 @@ class CacheService {
     String key, {
     T Function(Map<String, dynamic>)? fromJson,
     bool ignoreExpiration = false,
+    bool logExpiration = true,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -69,7 +70,10 @@ class CacheService {
         final expiresAt = DateTime.fromMillisecondsSinceEpoch(timestamp);
         final now = DateTime.now();
         if (now.isAfter(expiresAt)) {
-          _logger.d('Cache expired for key: $key');
+          // Only log if logExpiration is true (helps reduce console noise)
+          if (logExpiration) {
+            _logger.d('Cache expired for key: $key');
+          }
           return null;
         }
       }

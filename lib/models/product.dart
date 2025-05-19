@@ -18,6 +18,7 @@ class Product {
   final List<Review> reviews;
   final String? thumbnailUrl;
   final bool isFeatured;
+  final bool isNew; // Add isNew property to identify new products
 
   String get imageUrl => images.isNotEmpty ? images[0] : '';
   int get reviewsCount => numReviews;
@@ -41,6 +42,7 @@ class Product {
     required this.reviews,
     this.thumbnailUrl,
     required this.isFeatured,
+    required this.isNew, // Include in constructor
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -63,6 +65,7 @@ class Product {
         reviews: (json['reviews'] as List<dynamic>?)?.map((reviewJson) => Review.fromJson(reviewJson)).toList() ?? [],
         thumbnailUrl: json['thumbnailUrl']?.toString(),
         isFeatured: json['isFeatured'] ?? false,
+        isNew: json['isNew'] ?? false, // Parse isNew from server response
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -90,6 +93,7 @@ class Product {
       'reviews': reviews.map((review) => review.toJson()).toList(),
       'thumbnailUrl': thumbnailUrl,
       'isFeatured': isFeatured,
+      'isNew': isNew, // Include isNew in toJson
     };
   }
   

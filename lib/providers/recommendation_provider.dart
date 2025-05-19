@@ -42,9 +42,16 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   ) : super(RecommendationState());
 
   Future<void> fetchRecommendations({int limit = 20}) async {
-    try {
+    // Keep existing products while loading to avoid UI flicker
+    final currentProducts = state.products;
+    if (currentProducts.isEmpty) {
       state = state.copyWith(isLoading: true);
-      
+    } else {
+      // Only show loading if we don't have any data
+      state = state.copyWith(isLoading: true, products: currentProducts);
+    }
+    
+    try {
       // If authenticated, use the user's token, otherwise use guest mode
       List<RecommendedProduct> recommendations;
       
@@ -53,12 +60,14 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
         recommendations = await _recommendationService.fetchRecommendations(
           token: token,
           limit: limit,
+          useCache: true,
         );
       } else {
         // Get non-personalized recommendations for guests
         recommendations = await _recommendationService.fetchRecommendations(
           token: null, // This will use guest recommendations
           limit: limit,
+          useCache: true,
         );
       }
       
@@ -69,9 +78,12 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
       );
     } catch (e) {
       developer.log('Error fetching recommendations: $e', name: 'RecommendationNotifier');
+      
+      // Keep existing products if we have them
       state = state.copyWith(
         isLoading: false,
-        error: "Couldn't load recommendations: ${e.toString()}",
+        error: "Couldn't load new recommendations",
+        products: currentProducts,
       );
     }
   }

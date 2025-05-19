@@ -325,7 +325,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     label: const Text('View Details'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).primaryColor,
-                      side: BorderSide(color: Theme.of(context).primaryColor.withOpacity(0.5)),
+                      side: BorderSide(color: Theme.of(context).primaryColor.withAlpha((0.5 * 255).toInt())),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                   ),
