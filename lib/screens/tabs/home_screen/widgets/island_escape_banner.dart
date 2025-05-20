@@ -7,12 +7,12 @@ class IslandEscapeBanner extends StatelessWidget {
   final VoidCallback onTap;
 
   const IslandEscapeBanner({
-    Key? key,
+    super.key,
     required this.title,
     required this.subtitle,
     required this.buttonText,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

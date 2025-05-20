@@ -5,7 +5,7 @@ export 'promotional_banner.dart';
 export 'secondary_banner.dart';
 export 'product_section.dart';
 export 'fashion_product_card.dart';
-export 'quick_filters.dart';
+export 'filter_navigation.dart.dart';
 export 'category_navigation.dart';
 export 'subcategory_navigation.dart';
 export 'promotion_banner.dart';

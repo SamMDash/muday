@@ -4,10 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/providers/product_provider.dart';
 import 'package:zemen/providers/recommendation_provider.dart';
 import 'package:zemen/screens/tabs/home_screen/widgets/index.dart';
-import 'package:zemen/screens/shared/product_detail_screen.dart';
-import 'package:zemen/providers/cart_provider.dart';
-import 'package:zemen/providers/wishlist_provider.dart';
-import 'package:zemen/models/cart_item.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -18,6 +14,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAliveClientMixin, SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _shopTheLatestKey = GlobalKey();
   
   final List<Map<String, dynamic>> _mainCategories = [
     {'name': 'WOMEN', 'isSelected': true},
@@ -58,7 +55,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   bool _showScrollToTop = false;
   bool _isCategorySticky = false;
   bool _isLoadingMore = false;
-  int _productsToShow = 8;
+  bool _isQuickFilterSticky = false;
 
   @override
   void initState() {
@@ -69,11 +66,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     _scrollController.addListener(() {
       final showScrollToTop = _scrollController.position.pixels > 800;
       final shouldMakeSticky = _scrollController.position.pixels > 80;
-      
-      if (showScrollToTop != _showScrollToTop || shouldMakeSticky != _isCategorySticky) {
+
+      // Check if the quick filter should be sticky
+      final RenderBox? shopTheLatestBox = _shopTheLatestKey.currentContext?.findRenderObject() as RenderBox?;
+      final shopTheLatestPosition = shopTheLatestBox?.localToGlobal(Offset.zero).dy ?? double.infinity;
+      final isQuickFilterSticky = shopTheLatestPosition <= 0;
+
+      if (showScrollToTop != _showScrollToTop || shouldMakeSticky != _isCategorySticky || isQuickFilterSticky != _isQuickFilterSticky) {
         setState(() {
           _showScrollToTop = showScrollToTop;
           _isCategorySticky = shouldMakeSticky;
+          _isQuickFilterSticky = isQuickFilterSticky;
         });
       }
     });
@@ -110,10 +113,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     // Load 4 more products
     Future.delayed(const Duration(milliseconds: 500), () {
       setState(() {
-        _productsToShow += 4;
         _isLoadingMore = false;
       });
     });
+  }
+
+  double _calculateDynamicTopOffset() {
+    // Logic to calculate dynamic top offset
+    return 140; // Example value, replace with actual calculation
   }
 
   @override
@@ -128,21 +135,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final productState = ref.watch(productProvider);
-    final wishlistState = ref.watch(wishlistProvider);
-    final cartNotifier = ref.read(cartProviderNotifier.notifier);
-    final wishlistNotifier = ref.read(wishlistProvider.notifier);
 
     // Get responsive settings based on device type
     final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth > 1024;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
     final isMobile = screenWidth <= 768;
-
-    // Determine grid settings based on screen size
-    final crossAxisCount = isDesktop ? 4 : (isTablet ? 3 : 2);
-    final gridSpacing = isDesktop ? 24.0 : (isTablet ? 16.0 : 12.0);
-    final childAspectRatio = isDesktop ? 0.8 : (isTablet ? 0.9 : 1.0);
 
     return Scaffold(
       body: Stack(
@@ -290,113 +286,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
               // Shop the Latest Section
               SliverToBoxAdapter(
                 child: ShopTheLatestSection(
-                  quickFilters: [],
+                  key: _shopTheLatestKey,
+                  quickFilters: [
+                    {'name': 'NEW IN', 'isSelected': true},
+                    {'name': 'SALE', 'isSelected': false},
+                    {'name': 'MATCHING SETS', 'isSelected': false},
+                    {'name': 'GRAPHICS', 'isSelected': false},
+                  ],
                   onFilterSelected: (int index) {
                     // Add your filter selection logic here
                   },
-                  products: List.generate(
-                    _productsToShow,
-                    (index) => {
-                      'name': "Product $index",
-                      'price': 29.99,
-                      'imageUrl': "https://via.placeholder.com/150",
-                      'discount': 10,
-                      'isNew': index % 2 == 0,
-                      'isWishlisted': false,
-                      'colors': ["Red", "Blue"],
-                      'onTap': () {},
-                      'onFavorite': () {},
-                      'onAddToCart': () {},
-                    },
-                  ),
                   onLoadMore: _loadMoreProducts,
                   isLoadingMore: _isLoadingMore,
-                ),
-              ),
-              
-              // Featured product grid
-              SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 16.0),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: crossAxisCount,
-                    childAspectRatio: childAspectRatio,
-                    mainAxisSpacing: gridSpacing,
-                    crossAxisSpacing: gridSpacing,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      if (productState.isLoading) {
-                        return _buildShimmerLoading();
-                      }
-                      
-                      if (index >= productState.products.length) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      
-                      final product = productState.products[index];
-                      final isInWishlist = wishlistState.isInWishlist(product.id);
-                      
-                      // Determine if a product is new (using default logic since createdAt isn't available)
-                      // This could be based on other criteria like product id, release date, or just a flag in the product model
-                      final isNew = product.isNew || 
-                                   (product.id.length > 5 && int.tryParse(product.id.substring(0, 6)) != null ? 
-                                    int.parse(product.id.substring(0, 6)) > DateTime.now().millisecondsSinceEpoch ~/ 100000000 : false);
-                      
-                      return FashionProductCard(
-                        name: product.name,
-                        price: product.price,
-                        imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-                        discount: product.discount ?? 0,
-                        isNew: isNew,
-                        isWishlisted: isInWishlist,
-                        colors: product.color, // Pass color data from server
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProductDetailScreen(
-                                productId: product.id,
-                                heroTag: 'product_${product.id}',
-                              ),
-                            ),
-                          );
-                        },
-                        onFavorite: () {
-                          if (isInWishlist) {
-                            wishlistNotifier.removeFromWishlist(product.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Removed from wishlist')),
-                            );
-                          } else {
-                            wishlistNotifier.addToWishlist(
-                              _createWishlistItem(product),
-                            );
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Added to wishlist')),
-                            );
-                          }
-                        },
-                        onAddToCart: () {
-                          cartNotifier.addToCart(_createCartItem(product));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Added to cart')),
-                          );
-                        },
-                      );
-                    },
-                    childCount: productState.isLoading ? 4 : 
-                               (productState.products.length > _productsToShow ? 
-                                _productsToShow : productState.products.length),
-                  ),
-                ),
-              ),
-              
-              // Load More Button
-              SliverToBoxAdapter(
-                child: LoadMoreButton(
-                  isLoading: _isLoadingMore,
-                  onPressed: productState.products.length > _productsToShow ? _loadMoreProducts : null,
                 ),
               ),
               
@@ -435,16 +336,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 child: Column(
                   children: [
                     // Main categories row
-                    CategoryNavigation(
-                      categories: _mainCategories,
-                      onCategorySelected: _selectMainCategory,
-                      isSticky: true,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: QuickFilterNavigation(
+                        quickFilters: _mainCategories,
+                        onFilterSelected: _selectMainCategory,
+                      ),
+                    ),
+                    
+                    // Add horizontal line below categories
+                    Divider(
+                      color: Colors.grey.shade300,
+                      thickness: 1,
                     ),
                     
                     // Subcategories row
-                    SubcategoryNavigation(
-                      subcategories: _subCategories,
-                      onSubcategorySelected: _selectSubCategory,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: QuickFilterNavigation(
+                        quickFilters: _subCategories,
+                        onFilterSelected: _selectSubCategory,
+                      ),
+                    ),
+
+                    // Add horizontal line below subcategories
+                    Divider(
+                      color: Colors.grey.shade300,
+                      thickness: 1,
                     ),
                   ],
                 ),
@@ -465,21 +383,62 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 child: Column(
                   children: [
                     // Main categories row
-                    CategoryNavigation(
-                      categories: _mainCategories,
-                      onCategorySelected: _selectMainCategory,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: QuickFilterNavigation(
+                        quickFilters: _mainCategories,
+                        onFilterSelected: _selectMainCategory,
+                      ),
+                    ),
+                    
+                    // Add horizontal line below categories
+                    Divider(
+                      color: Colors.grey.shade300,
+                      thickness: 1,
                     ),
                     
                     // Subcategories row
-                    SubcategoryNavigation(
-                      subcategories: _subCategories,
-                      onSubcategorySelected: _selectSubCategory,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: QuickFilterNavigation(
+                        quickFilters: _subCategories,
+                        onFilterSelected: _selectSubCategory,
+                      ),
+                    ),
+
+                    // Add horizontal line below subcategories
+                    Divider(
+                      color: Colors.grey.shade300,
+                      thickness: 1,
                     ),
                   ],
                 ),
               ),
             ),
           ),
+          
+          // Refactored sticky quick filter logic to centralize and ensure smooth animations
+          if (_isQuickFilterSticky)
+            Positioned(
+              top: _isCategorySticky ? _calculateDynamicTopOffset() : 100, // Dynamically calculate top offset
+              left: 0,
+              right: 0,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _isQuickFilterSticky ? 1.0 : 0.0,
+                child: QuickFilters(
+                  filters: [
+                    {'name': 'NEW IN', 'isSelected': true},
+                    {'name': 'SALE', 'isSelected': false},
+                    {'name': 'MATCHING SETS', 'isSelected': false},
+                    {'name': 'GRAPHICS', 'isSelected': false},
+                  ],
+                  onFilterSelected: (int index) {
+                    // Unified filter selection logic
+                  },
+                ),
+              ),
+            ),
           
           // Scroll to top button - show when scrolled down
           if (_showScrollToTop)
@@ -499,117 +458,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 child: const Icon(Icons.arrow_upward, color: Colors.white),
               ),
             ),
-        ],
-      ),
-    );
-  }
-  
-  // Helper method to create cart item from product
-  CartItem _createCartItem(dynamic product) {
-    return CartItem(
-      id: product.id,
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description,
-      category: product.category,
-      color: product.color ?? [],
-      images: product.images,
-      brand: product.brand ?? 'Unknown',
-      countInStock: product.countInStock ?? 0,
-      numReviews: product.numReviews ?? 0,
-      rating: product.rating ?? 0.0,
-      material: product.material ?? 'Not specified',
-    );
-  }
-  
-  // Helper method to create wishlist item from product
-  CartItem _createWishlistItem(dynamic product) {
-    return CartItem(
-      id: product.id,
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description,
-      category: product.category,
-      color: product.color ?? [],
-      images: product.images,
-      brand: product.brand ?? 'Unknown',
-      countInStock: product.countInStock ?? 0,
-      numReviews: product.numReviews ?? 0,
-      rating: product.rating ?? 0.0,
-      material: product.material ?? 'Not specified',
-    );
-  }
-  
-  // Shimmer loading effect for product cards
-  Widget _buildShimmerLoading() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Image placeholder
-          AspectRatio(
-            aspectRatio: 0.9,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          
-          const SizedBox(height: 12),
-          
-          // Title placeholder
-          Container(
-            height: 14,
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          
-          const SizedBox(height: 8),
-          
-          // Price placeholder
-          Container(
-            height: 14,
-            width: 80,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          
-          const SizedBox(height: 12),
-          
-          // Color options placeholder
-          Row(
-            children: List.generate(
-              3,
-              (index) => Container(
-                width: 20,
-                height: 20,
-                margin: const EdgeInsets.only(left: 8, right: 4),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
