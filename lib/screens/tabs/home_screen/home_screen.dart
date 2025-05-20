@@ -33,6 +33,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     {'name': 'BOYS', 'isSelected': false},
   ];
   
+  final List<Map<String, dynamic>> _shopLatestFilters = [
+    {'name': 'NEW IN', 'isSelected': true},
+    {'name': 'SALE', 'isSelected': false},
+    {'name': 'MATCHING SETS', 'isSelected': false},
+    {'name': 'GRAPHICS', 'isSelected': false},
+  ];
+  
   final List<Map<String, String>> _trendData = [
     {
       'title': 'Summer Whites',
@@ -57,22 +64,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   bool _isLoadingMore = false;
   bool _isQuickFilterSticky = false;
 
+  double _shopTheLatestPosition = double.infinity;
+
   @override
   void initState() {
     super.initState();
     _initializeData();
     
-    // Add scroll listener for scroll-to-top functionality and sticky headers
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _captureShopLatestPosition();
+    });
+    
     _scrollController.addListener(() {
       final showScrollToTop = _scrollController.position.pixels > 800;
       final shouldMakeSticky = _scrollController.position.pixels > 80;
 
-      // Check if the quick filter should be sticky
-      final RenderBox? shopTheLatestBox = _shopTheLatestKey.currentContext?.findRenderObject() as RenderBox?;
-      final shopTheLatestPosition = shopTheLatestBox?.localToGlobal(Offset.zero).dy ?? double.infinity;
-      final isQuickFilterSticky = shopTheLatestPosition <= 0;
+      if (_shopTheLatestPosition == double.infinity) {
+        _captureShopLatestPosition();
+      }
 
-      if (showScrollToTop != _showScrollToTop || shouldMakeSticky != _isCategorySticky || isQuickFilterSticky != _isQuickFilterSticky) {
+      final isQuickFilterSticky = _scrollController.position.pixels >= (_shopTheLatestPosition - _calculateDynamicTopOffset());
+
+      if (showScrollToTop != _showScrollToTop || 
+          shouldMakeSticky != _isCategorySticky || 
+          isQuickFilterSticky != _isQuickFilterSticky) {
         setState(() {
           _showScrollToTop = showScrollToTop;
           _isCategorySticky = shouldMakeSticky;
@@ -80,6 +95,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         });
       }
     });
+  }
+  
+  void _captureShopLatestPosition() {
+    final RenderBox? shopTheLatestBox = _shopTheLatestKey.currentContext?.findRenderObject() as RenderBox?;
+    if (shopTheLatestBox != null) {
+      final shopTheLatestPosition = shopTheLatestBox.localToGlobal(Offset.zero).dy;
+      if (shopTheLatestPosition > 0) {
+        setState(() {
+          _shopTheLatestPosition = shopTheLatestPosition;
+        });
+      }
+    }
   }
   
   void _initializeData() {
@@ -105,12 +132,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     });
   }
   
+  void _selectShopLatestFilter(int index) {
+    setState(() {
+      for (var i = 0; i < _shopLatestFilters.length; i++) {
+        _shopLatestFilters[i]['isSelected'] = i == index;
+      }
+    });
+  }
+  
   void _loadMoreProducts() {
     setState(() {
       _isLoadingMore = true;
     });
     
-    // Load 4 more products
     Future.delayed(const Duration(milliseconds: 500), () {
       setState(() {
         _isLoadingMore = false;
@@ -119,8 +153,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   }
 
   double _calculateDynamicTopOffset() {
-    // Logic to calculate dynamic top offset
-    return 140; // Example value, replace with actual calculation
+    if (_isCategorySticky) {
+      return 144;
+    } else {
+      return 100;
+    }
   }
 
   @override
@@ -136,9 +173,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   Widget build(BuildContext context) {
     super.build(context);
 
-    // Get responsive settings based on device type
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_shopTheLatestPosition == double.infinity) {
+        _captureShopLatestPosition();
+      }
+    });
 
     return Scaffold(
       body: Stack(
@@ -146,32 +188,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
           CustomScrollView(
             controller: _scrollController,
             slivers: [
-              // Space for the sticky app bar when it becomes sticky
               SliverToBoxAdapter(
                 child: SizedBox(height: _isCategorySticky ? 50 : 0),
               ),
               
-              // Non-sticky app bar (only shown when not sticky)
               SliverToBoxAdapter(
                 child: _isCategorySticky ? SizedBox.shrink() : CustomSearchBar(),
               ),
               
-              // Space for main categories when not sticky
               SliverToBoxAdapter(
-                child: SizedBox(height: _isCategorySticky ? 0 : 48),
+                child: _isCategorySticky ? SizedBox.shrink() : SizedBox(height: 8),
               ),
               
-              // Space for subcategories when not sticky
-              SliverToBoxAdapter(
-                child: SizedBox(height: _isCategorySticky ? 0 : 40),
-              ),
-              
-              // Main content
               SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Top promotion banner
                     PromotionBanner(
                       title: "NEW STYLES ADDED",
                       subtitle: "60-90% OFF SALE",
@@ -181,10 +213,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     
                     const SizedBox(height: 16),
                     
-                    // Updated TrendReport with dynamic data
                     TrendReport(trends: _trendData),
 
-                    // Top promotion banner
                     TopPromotionBanner(
                       title: "Exclusive Offer",
                       subtitle: "Get 50% off on your first purchase!",
@@ -194,7 +224,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       },
                     ),
 
-                    // Vacation banner
                     VacationBanner(
                       title: "VACATION",
                       subtitle: "Effortless pieces for wherever you land.",
@@ -207,7 +236,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
               ),
               
-              // Shop by Brand section
               SliverToBoxAdapter(
                 child: ShopByBrandSection(
                   brands: [
@@ -239,7 +267,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
               ),
 
-              // Island Escape Banner
               SliverToBoxAdapter(
                 child: IslandEscapeBanner(
                   title: "ISLAND ESCAPE",
@@ -251,7 +278,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
               ),
 
-              // Shop by Category Section
               SliverToBoxAdapter(
                 child: ShopByCategorySection(
                   categories: [
@@ -283,32 +309,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
               ),
 
-              // Shop the Latest Section
               SliverToBoxAdapter(
                 child: ShopTheLatestSection(
                   key: _shopTheLatestKey,
-                  quickFilters: [
-                    {'name': 'NEW IN', 'isSelected': true},
-                    {'name': 'SALE', 'isSelected': false},
-                    {'name': 'MATCHING SETS', 'isSelected': false},
-                    {'name': 'GRAPHICS', 'isSelected': false},
-                  ],
-                  onFilterSelected: (int index) {
-                    // Add your filter selection logic here
-                  },
+                  quickFilters: _shopLatestFilters,
+                  onFilterSelected: _selectShopLatestFilter,
                   onLoadMore: _loadMoreProducts,
                   isLoadingMore: _isLoadingMore,
                 ),
               ),
               
-              // Bottom padding to avoid content being hidden by navigation bar
               SliverToBoxAdapter(
                 child: SizedBox(height: isMobile ? 70 : 90),
               ),
             ],
           ),
           
-          // Sticky app bar with search
           Positioned(
             top: 0,
             left: 0,
@@ -323,9 +339,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             ),
           ),
           
-          // Sticky main categories
           Positioned(
-            top: _isCategorySticky ? 50 : -200,  // Adjusted to appear below sticky search bar
+            top: _isCategorySticky ? 50 : -200,
             left: 0,
             right: 0,
             child: AnimatedOpacity(
@@ -335,34 +350,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 color: Colors.white,
                 child: Column(
                   children: [
-                    // Main categories row
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: QuickFilterNavigation(
-                        quickFilters: _mainCategories,
-                        onFilterSelected: _selectMainCategory,
-                      ),
+                    QuickFilters(
+                      filters: _mainCategories,
+                      onFilterSelected: _selectMainCategory,
+                      usePills: false,
+                      backgroundColor: Colors.white,
                     ),
                     
-                    // Add horizontal line below categories
-                    Divider(
-                      color: Colors.grey.shade300,
-                      thickness: 1,
-                    ),
-                    
-                    // Subcategories row
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: QuickFilterNavigation(
-                        quickFilters: _subCategories,
-                        onFilterSelected: _selectSubCategory,
-                      ),
-                    ),
-
-                    // Add horizontal line below subcategories
-                    Divider(
-                      color: Colors.grey.shade300,
-                      thickness: 1,
+                    QuickFilters(
+                      filters: _subCategories,
+                      onFilterSelected: _selectSubCategory,
+                      usePills: false,
+                      backgroundColor: Colors.white,
                     ),
                   ],
                 ),
@@ -370,9 +369,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             ),
           ),
           
-          // Non-sticky headers (initial view)
           Positioned(
-            top: 56, // Below app bar
+            top: 56,
             left: 0,
             right: 0,
             child: AnimatedOpacity(
@@ -382,34 +380,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 color: Colors.white,
                 child: Column(
                   children: [
-                    // Main categories row
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: QuickFilterNavigation(
-                        quickFilters: _mainCategories,
-                        onFilterSelected: _selectMainCategory,
-                      ),
+                    QuickFilters(
+                      filters: _mainCategories,
+                      onFilterSelected: _selectMainCategory,
+                      usePills: false,
+                      backgroundColor: Colors.white,
                     ),
                     
-                    // Add horizontal line below categories
-                    Divider(
-                      color: Colors.grey.shade300,
-                      thickness: 1,
-                    ),
-                    
-                    // Subcategories row
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: QuickFilterNavigation(
-                        quickFilters: _subCategories,
-                        onFilterSelected: _selectSubCategory,
-                      ),
-                    ),
-
-                    // Add horizontal line below subcategories
-                    Divider(
-                      color: Colors.grey.shade300,
-                      thickness: 1,
+                    QuickFilters(
+                      filters: _subCategories,
+                      onFilterSelected: _selectSubCategory,
+                      usePills: false,
+                      backgroundColor: Colors.white,
                     ),
                   ],
                 ),
@@ -417,45 +399,70 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             ),
           ),
           
-          // Refactored sticky quick filter logic to centralize and ensure smooth animations
           if (_isQuickFilterSticky)
             Positioned(
-              top: _isCategorySticky ? _calculateDynamicTopOffset() : 100, // Dynamically calculate top offset
+              top: _isCategorySticky ? _calculateDynamicTopOffset() : 100,
               left: 0,
               right: 0,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _isQuickFilterSticky ? 1.0 : 0.0,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                transform: Matrix4.translationValues(
+                  0, 
+                  _isQuickFilterSticky ? 0 : -100,
+                  0
+                ),
                 child: QuickFilters(
-                  filters: [
-                    {'name': 'NEW IN', 'isSelected': true},
-                    {'name': 'SALE', 'isSelected': false},
-                    {'name': 'MATCHING SETS', 'isSelected': false},
-                    {'name': 'GRAPHICS', 'isSelected': false},
-                  ],
-                  onFilterSelected: (int index) {
-                    // Unified filter selection logic
-                  },
+                  filters: _shopLatestFilters,
+                  onFilterSelected: _selectShopLatestFilter,
+                  usePills: true,
+                  backgroundColor: Colors.white,
+                  useElevation: true,
                 ),
               ),
             ),
           
-          // Scroll to top button - show when scrolled down
           if (_showScrollToTop)
             Positioned(
               bottom: 90,
               right: 16,
-              child: FloatingActionButton(
-                mini: true,
-                backgroundColor: Colors.black.withAlpha((0.7 * 255).toInt()),
-                onPressed: () {
-                  _scrollController.animateTo(
-                    0,
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                child: const Icon(Icons.arrow_upward, color: Colors.white),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: _showScrollToTop ? 1.0 : 0.0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.7),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        _scrollController.animateTo(
+                          0,
+                          duration: const Duration(milliseconds: 500),
+                          curve: Curves.easeInOut,
+                        );
+                      },
+                      customBorder: CircleBorder(),
+                      splashColor: Colors.white.withOpacity(0.3),
+                      child: const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(
+                          Icons.arrow_upward_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],

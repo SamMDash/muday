@@ -21,6 +21,7 @@ import 'screens/checkout/order_success_screen.dart';
 import 'screens/orders/order_details_screen.dart'; // Updated import path
 import 'screens/tabs/history_screen/order_history_screen.dart';
 import 'screens/orders/order_tracking_screen.dart';
+import 'screens/shared/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';
@@ -138,6 +139,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 body: Center(child: Text('Unknown product type: $type')),
               );
           }
+        },
+      ),
+      // Product Detail Route
+      GoRoute(
+        path: '/product/:id',
+        name: 'productDetail',
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          return ProductDetailScreen(productId: productId);
         },
       ),
       // Order Management Routes

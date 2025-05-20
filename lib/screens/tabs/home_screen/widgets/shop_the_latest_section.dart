@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/screens/tabs/home_screen/widgets/fashion_product_card.dart';
 import 'package:zemen/screens/tabs/home_screen/widgets/load_more_button.dart';
 import 'package:zemen/providers/product_provider.dart';
-import 'package:zemen/screens/tabs/home_screen/widgets/filter_navigation.dart.dart';
+import 'package:zemen/providers/cart_provider.dart';
+import 'package:zemen/providers/wishlist_provider.dart';
+import 'package:zemen/models/cart_item.dart';
+import 'package:zemen/screens/tabs/home_screen/widgets/filter_navigation.dart';
+import 'package:go_router/go_router.dart';
 
 class ShopTheLatestSection extends ConsumerStatefulWidget {
   final List<Map<String, dynamic>> quickFilters;
@@ -24,8 +28,6 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
 }
 
 class _ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
-  final ScrollController _scrollController = ScrollController();
-
   @override
   void initState() {
     super.initState();
@@ -34,17 +36,34 @@ class _ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
     });
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
+  // Helper method to create a CartItem
+  CartItem _createCartItem(dynamic product) {
+    return CartItem(
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+      description: product.description,
+      category: product.category,
+      color: product.color,
+      images: product.images,
+      brand: product.brand,
+      countInStock: product.countInStock,
+      numReviews: product.numReviews,
+      rating: product.rating,
+      material: product.material,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final productState = ref.watch(productProvider);
+    final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,69 +86,118 @@ class _ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
               ),
               TextButton(
                 onPressed: () {},
-                child: Text(
-                  "See All",
-                  style: TextStyle(
-                    fontSize: isMobile ? 14.0 : 16.0,
-                    decoration: TextDecoration.underline,
-                    color: Colors.blue,
-                  ),
+                child: Row(
+                  children: [
+                    Text(
+                      "See All",
+                      style: TextStyle(
+                        fontSize: isMobile ? 14.0 : 16.0,
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.arrow_forward,
+                      size: isMobile ? 16 : 18,
+                      color: Theme.of(context).primaryColor,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: QuickFilters(
-            filters: widget.quickFilters,
-            onFilterSelected: widget.onFilterSelected,
-          ),
+        
+        // Enhanced Filter Navigation
+        QuickFilters(
+          filters: widget.quickFilters,
+          onFilterSelected: widget.onFilterSelected,
+          usePills: true,
+          backgroundColor: Colors.grey.shade50,
+          useElevation: false,
         ),
+        
         const SizedBox(height: 16.0),
-        SingleChildScrollView(
-          controller: _scrollController,
-          child: Column(
-            children: [
-              const SizedBox(height: 16.0),
-              productState.isLoading
-                  ? Center(child: CircularProgressIndicator())
-                  : GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: isMobile ? 2 : 3,
-                        crossAxisSpacing: 16.0,
-                        mainAxisSpacing: 16.0,
-                        childAspectRatio: 0.7,
-                      ),
-                      itemCount: productState.products.length,
-                      itemBuilder: (context, index) {
-                        final product = productState.products[index];
-                        return FashionProductCard(
-                          name: product.name,
-                          price: product.price,
-                          imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-                          discount: product.discount ?? 0,
-                          isNew: product.isNew,
-                          isWishlisted: false, // Update with wishlist logic if needed
-                          colors: product.color,
-                          onTap: () {},
-                          onFavorite: () {},
-                          onAddToCart: () {},
+        
+        // Product Grid - Modified to ensure proper height and prevent overflow
+        productState.isLoading
+            ? Center(child: CircularProgressIndicator())
+            : Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 16.0 : 24.0,
+                ),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: isMobile ? 2 : isTablet ? 3 : 4,
+                    crossAxisSpacing: 16.0,
+                    mainAxisSpacing: 16.0,
+                    // Adjusted child aspect ratio to provide enough height
+                    childAspectRatio: isMobile ? 0.6 : (isTablet ? 0.65 : 0.7),
+                    // Setting a minimum height to avoid overflow
+                    mainAxisExtent: isMobile ? 320 : (isTablet ? 350 : 380),
+                  ),
+                  itemCount: productState.products.length,
+                  itemBuilder: (context, index) {
+                    final product = productState.products[index];
+                    final isInWishlist = wishlistState.isInWishlist(product.id);
+                    
+                    return FashionProductCard(
+                      name: product.name,
+                      price: product.price,
+                      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+                      discount: product.discount ?? 0,
+                      isNew: product.isNew,
+                      isWishlisted: isInWishlist,
+                      colors: product.color,
+                      onTap: () {
+                        // Navigate to product detail page
+                        context.push('/product/${product.id}');
+                      },
+                      onFavorite: () {
+                        final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                        
+                        if (isInWishlist) {
+                          // Remove from wishlist
+                          wishlistNotifier.removeFromWishlist(product.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Removed from wishlist')),
+                          );
+                        } else {
+                          // Add to wishlist
+                          wishlistNotifier.addToWishlist(_createCartItem(product));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Added to wishlist')),
+                          );
+                        }
+                      },
+                      onAddToCart: () {
+                        // Add to cart
+                        final cartNotifier = ref.read(cartProviderNotifier.notifier);
+                        cartNotifier.addToCart(_createCartItem(product));
+                        
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Added to cart')),
                         );
                       },
-                    ),
-              const SizedBox(height: 16.0),
-              Center(
-                child: LoadMoreButton(
-                  isLoading: widget.isLoadingMore,
-                  onPressed: widget.onLoadMore,
+                    );
+                  },
                 ),
               ),
-            ],
+              
+        const SizedBox(height: 24.0),
+        
+        // Load More Button
+        Center(
+          child: LoadMoreButton(
+            isLoading: widget.isLoadingMore,
+            onPressed: widget.onLoadMore,
           ),
         ),
+        
+        const SizedBox(height: 16.0),
       ],
     );
   }

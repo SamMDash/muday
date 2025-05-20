@@ -1,13 +1,8 @@
-export 'banner_slider.dart';
-export 'category_chips.dart';
-export 'subcategory_tabs.dart';
-export 'promotional_banner.dart';
-export 'secondary_banner.dart';
+// This file exports all the widgets used in the home screen of the app.
+//                   color: Colors.grey,
 export 'product_section.dart';
 export 'fashion_product_card.dart';
-export 'filter_navigation.dart.dart';
-export 'category_navigation.dart';
-export 'subcategory_navigation.dart';
+export 'filter_navigation.dart';
 export 'promotion_banner.dart';
 export 'search_bar.dart';
 export 'load_more_button.dart';
