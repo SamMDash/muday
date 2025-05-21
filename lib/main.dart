@@ -1,27 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'screens/tabs/tabs_screen.dart';
-import 'screens/auth/login_screen.dart';
-import 'screens/auth/register_screen.dart';
-import 'providers/theme_provider.dart';
-import 'services/authentication/core/auth_service.dart';
+import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
+import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/register_screen.dart';
+import 'app/theme/theme_provider.dart';
+import 'features/auth/services/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'screens/products/trending_products_screen.dart';
-import 'screens/products/recommended_products_screen.dart';
-import 'screens/products/new_arrivals_screen.dart';
-import 'screens/products/flash_sales_screen.dart';
-import 'screens/products/featured_products_screen.dart';
-import 'screens/products/search_screen.dart';
-import 'screens/admin/admin_dashboard_screen.dart';
-import 'screens/checkout/shipping_address_screen.dart';
-import 'screens/checkout/payment_method_screen.dart';
-import 'screens/checkout/order_review_screen.dart';
-import 'screens/checkout/order_success_screen.dart';
-import 'screens/orders/order_details_screen.dart'; // Updated import path
-import 'screens/tabs/history_screen/order_history_screen.dart';
-import 'screens/orders/order_tracking_screen.dart';
-import 'screens/shared/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
+import 'features/products/presentation/screens/trending_products_screen.dart';
+import 'features/products/presentation/screens/recommended_products_screen.dart';
+import 'features/products/presentation/screens/search_screen.dart';
+import 'features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'features/checkout/presentation/screens/shipping_address_screen.dart';
+import 'features/checkout/presentation/screens/payment_method_screen.dart';
+import 'features/checkout/presentation/screens/order_review_screen.dart';
+import 'features/checkout/presentation/screens/order_success_screen.dart';
+import 'features/orders/presentation/screens/order_details_screen.dart'; // Updated import path
+import 'features/orders/presentation/screens/order_history_screen.dart'; // Updated import path
+import 'features/orders/presentation/screens/order_tracking_screen.dart';
+import 'features/products/presentation/screens/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';
@@ -125,17 +122,30 @@ final routerProvider = Provider<GoRouter>((ref) {
           final type = state.pathParameters['type'];
           switch (type) {
             case 'featured':
-              return FeaturedProductsScreen();
+              // Temporary placeholder for missing screens
+              return Scaffold(
+                appBar: AppBar(title: Text('Featured Products')),
+                body: Center(child: Text('Featured Products Screen - Coming Soon')),
+              );
             case 'recommended':
               return RecommendedProductsScreen();
             case 'trending':
               return TrendingProductsScreen();
             case 'new-arrivals':
-              return NewArrivalsScreen();
+              // Temporary placeholder for missing screens
+              return Scaffold(
+                appBar: AppBar(title: Text('New Arrivals')),
+                body: Center(child: Text('New Arrivals Screen - Coming Soon')),
+              );
             case 'flash-sales':
-              return FlashSalesScreen();
+              // Temporary placeholder for missing screens
+              return Scaffold(
+                appBar: AppBar(title: Text('Flash Sales')),
+                body: Center(child: Text('Flash Sales Screen - Coming Soon')),
+              );
             default:
               return Scaffold(
+                appBar: AppBar(title: Text('Products')),
                 body: Center(child: Text('Unknown product type: $type')),
               );
           }
@@ -194,7 +204,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'orderSuccess',
         builder: (context, state) {
           final orderId = state.queryParameters['orderId'];
-          return OrderSuccessScreen(key: ValueKey(orderId));
+          return OrderSuccessScreen(orderId: orderId);
         },
       ),
     ],
