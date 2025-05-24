@@ -8,7 +8,7 @@ import 'package:zemen/features/products/presentation/providers/recently_viewed_p
 import 'package:zemen/features/products/presentation/widgets/list_display.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart'; // Updated import path
 import 'package:zemen/features/products/presentation/widgets/product_card.dart'; // Added for product cards

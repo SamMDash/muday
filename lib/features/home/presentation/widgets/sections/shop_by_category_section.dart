@@ -21,9 +21,16 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
     final isDesktop = screenWidth > 1024;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
-    final crossAxisCount = isDesktop || !isPortrait ? 4 : (isTablet ? 3 : 2);
-    final itemWidth = screenWidth / crossAxisCount;
-    final itemHeight = itemWidth * 1.3;
+    // Adjust heights based on orientation
+    final double featuredImageHeight = isPortrait 
+        ? (isDesktop ? 450 : isTablet ? 380 : 260)
+        : (isDesktop ? 520 : isTablet ? 420 : 300);
+    final double smallImageHeight = isPortrait
+        ? (isDesktop ? 220 : isTablet ? 180 : 125)
+        : (isDesktop ? 254 : isTablet ? 206 : 145);
+    final double bottomImageHeight = isPortrait
+        ? (isDesktop ? 220 : isTablet ? 180 : 115)
+        : (isDesktop ? 254 : isTablet ? 206 : 135);
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -40,66 +47,85 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
           const SizedBox(height: 16.0),
           LayoutBuilder(
             builder: (context, constraints) {
-              final sectionHeight = constraints.maxWidth * 0.6;
+              final maxWidth = constraints.maxWidth;
 
-              return SizedBox(
-                height: sectionHeight,
-                child: isDesktop
-                    ? Row(
-                        children: [
-                          // First image taking the left 1/3
-                          Expanded(
-                            flex: 1,
-                            child: _buildCategoryImage(widget.categories[0], sectionHeight, constraints.maxWidth / 3),
+              return isDesktop
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // First image taking the left 1/3
+                        Expanded(
+                          flex: 1,
+                          child: _buildCategoryImage(
+                            widget.categories[0], 
+                            height: featuredImageHeight,
                           ),
-                          const SizedBox(width: 8.0),
-                          // Remaining images taking the right 2/3
-                          Expanded(
-                            flex: 2,
-                            child: Column(
-                              children: [
-                                Row(
-                                  children: List.generate(3, (index) {
-                                    return Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4.0),
-                                        child: _buildCategoryImage(widget.categories[index + 1], sectionHeight / 2, constraints.maxWidth / 3),
+                        ),
+                        const SizedBox(width: 8.0),
+                        // Remaining images taking the right 2/3
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: List.generate(3, (index) {
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4.0),
+                                      child: _buildCategoryImage(
+                                        widget.categories[index + 1], 
+                                        height: smallImageHeight,
                                       ),
-                                    );
-                                  }),
-                                ),
-                                const SizedBox(height: 8.0),
-                                Row(
-                                  children: List.generate(3, (index) {
-                                    return Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4.0),
-                                        child: _buildCategoryImage(widget.categories[index + 4], sectionHeight / 2, constraints.maxWidth / 3),
+                                    ),
+                                  );
+                                }),
+                              ),
+                              const SizedBox(height: 8.0),
+                              Row(
+                                children: List.generate(3, (index) {
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4.0),
+                                      child: _buildCategoryImage(
+                                        widget.categories[index + 4], 
+                                        height: smallImageHeight,
                                       ),
-                                    );
-                                  }),
-                                ),
-                              ],
-                            ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ],
                           ),
-                        ],
-                      )
-                    : Column(
+                        ),
+                      ],
+                    )
+                  : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                flex: 2,
-                                child: _buildCategoryImage(widget.categories[0], 2 * sectionHeight / 3, constraints.maxWidth / 2),
+                                flex: 1,
+                                child: _buildCategoryImage(
+                                  widget.categories[0],
+                                  height: featuredImageHeight,
+                                ),
                               ),
                               const SizedBox(width: 8.0),
                               Expanded(
-                                flex: 2,
+                                flex: 1,
                                 child: Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: List.generate(2, (index) {
                                     return Padding(
-                                      padding: const EdgeInsets.all(4.0),
-                                      child: _buildCategoryImage(widget.categories[index + 1], sectionHeight / 3, constraints.maxWidth / 2),
+                                      padding: const EdgeInsets.only(bottom: 8.0),
+                                      child: _buildCategoryImage(
+                                        widget.categories[index + 1],
+                                        height: (featuredImageHeight - 8) / 2,
+                                      ),
                                     );
                                   }),
                                 ),
@@ -107,17 +133,25 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
                             ],
                           ),
                           const SizedBox(height: 8.0),
-                          Row(
-                            children: List.generate(4, (index) {
-                              return Padding(
-                                padding: const EdgeInsets.all(4.0),
-                                child: _buildCategoryImage(widget.categories[index + 3], sectionHeight / 3, constraints.maxWidth / 4),
-                              );
-                            }),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: List.generate(4, (index) {
+                                return Container(
+                                  margin: const EdgeInsets.only(right: 8.0),
+                                  width: (maxWidth - 24) / 4,
+                                  child: _buildCategoryImage(
+                                    widget.categories[index + 3],
+                                    height: bottomImageHeight,
+                                  ),
+                                );
+                              }),
+                            ),
                           ),
                         ],
                       ),
-              );
+                    );
             },
           ),
         ],
@@ -125,16 +159,14 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
     );
   }
 
-  Widget _buildCategoryImage(Map<String, String> category, double height, double width) {
+  Widget _buildCategoryImage(Map<String, String> category, {required double height}) {
     return Container(
       height: height,
-      width: width,
       decoration: BoxDecoration(
         image: DecorationImage(
           image: NetworkImage(category['imageUrl']!),
           fit: BoxFit.cover,
         ),
-        borderRadius: BorderRadius.circular(8.0),
       ),
       child: Align(
         alignment: Alignment.bottomLeft,

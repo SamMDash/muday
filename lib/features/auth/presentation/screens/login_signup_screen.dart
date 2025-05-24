@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A screen that shows both login and signup buttons along with promotional content.

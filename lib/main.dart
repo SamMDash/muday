@@ -18,7 +18,7 @@ import 'features/checkout/presentation/screens/order_success_screen.dart';
 import 'features/orders/presentation/screens/order_details_screen.dart'; // Updated import path
 import 'features/orders/presentation/screens/order_history_screen.dart'; // Updated import path
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
-import 'features/products/presentation/screens/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
+import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';

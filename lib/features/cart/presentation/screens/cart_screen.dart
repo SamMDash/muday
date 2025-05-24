@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen.dart'; // Import product detail screen
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Import product detail screen
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Import TabsScreen for navigation
 import 'package:zemen/features/checkout/presentation/screens/payment_method_screen.dart'; // Update to use payment method screen directly
 

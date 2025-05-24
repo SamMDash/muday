@@ -10,7 +10,7 @@ import 'package:zemen/features/products/presentation/widgets/filters/filter_bott
 import 'package:zemen/features/products/presentation/widgets/filters/sort_options_widget.dart';
 import 'package:zemen/features/products/presentation/widgets/filters/toggle_filter_widget.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String? initialQuery;

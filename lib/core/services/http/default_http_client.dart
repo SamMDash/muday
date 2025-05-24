@@ -99,12 +99,18 @@ class DefaultHttpClient {
   Interceptor _loggingInterceptor() {
     return InterceptorsWrapper(
       onRequest: (options, handler) {
+        // Temporarily disabled request logging
+        // _logger.d('*** Request ***\n$options');
         return handler.next(options);
       },
       onResponse: (response, handler) {
+        // Temporarily disabled response logging
+        // _logger.d('*** Response ***\n$response');
         return handler.next(response);
       },
       onError: (error, handler) {
+        // Temporarily disabled error logging
+        // _logger.e('*** Error ***\n$error');
         return handler.next(error);
       },
     );

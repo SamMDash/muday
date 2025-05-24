@@ -4,16 +4,15 @@ import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart'; // Added for debugPrint
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/core/services/http/default_http_client.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
+import 'package:zemen/features/auth/services/wrappers/google_sign_in_wrapper.dart';
 
 /// Provider for the authentication service
 final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) {
@@ -31,14 +30,9 @@ class AuthService extends StateNotifier<AuthState> {
   final _httpClient = DefaultHttpClient.instance;
 
   // Firebase Auth instance for social auth
-  final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
 
   // Configure Google Sign In with platform-specific settings
-  final GoogleSignIn _googleSignIn = kIsWeb
-      ? GoogleSignIn(clientId: OAuthConfig.googleWebClientId)
-      : _isIOSPlatform()
-          ? GoogleSignIn(clientId: OAuthConfig.googleIOSClientId)
-          : GoogleSignIn(scopes: ['email', 'profile']);
+  final GoogleSignInWrapper _googleSignInWrapper = GoogleSignInWrapper();
 
   // Helper method to safely check if we're on iOS
   static bool _isIOSPlatform() {
@@ -711,154 +705,40 @@ class AuthService extends StateNotifier<AuthState> {
   /// Sign in with Google across all platforms
   Future<bool> signInWithGoogle() async {
     try {
-      _logger.d('🐛 Google sign-in initiated');
+      _logger.d('🐛 Google sign-in initiated using safe wrapper');
       state = AuthState.loading;
 
-      if (kIsWeb) {
-        // For Web, we need a different approach to prevent "Future already completed" error
-        // Only use signIn() and avoid calling signInSilently() which causes race conditions
-        try {
-          final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-          if (googleUser == null) {
-            state = AuthState.withError('Sign in canceled by user');
-            _logAnalyticsEvent('social_login', {
-              'provider': 'google',
-              'success': 'false', // Changed from boolean false to string 'false'
-              'error': 'canceled'
-            });
-            return false;
-          }
-          return await _continueGoogleSignIn(googleUser);
-        } catch (e) {
-          _logger.e('Web Google sign-in error: $e');
-          state = AuthState.withError('Error with Google sign-in. Please try again.');
-          _logAnalyticsEvent('social_login', {
-            'provider': 'google',
-            'success': 'false', // Changed from boolean false to string 'false'
-            'error': e.toString()
-          });
-          return false;
-        }
-      } else {
-        // Native platform flow
-        final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-        if (googleUser == null) {
-          state = AuthState.withError('Sign in canceled by user');
-          _logAnalyticsEvent('social_login', {
-            'provider': 'google',
-            'success': 'false', // Changed from boolean false to string 'false'
-            'error': 'canceled'
-          });
-          return false;
-        }
-        return await _continueGoogleSignIn(googleUser);
+      // Use our custom wrapper that prevents "Future already completed" errors
+      final result = await _googleSignInWrapper.signIn();
+      
+      if (!result.success || result.idToken == null) {
+        state = AuthState.withError(result.errorMessage ?? 'Sign in failed');
+        _logAnalyticsEvent('social_login', {
+          'provider': 'google',
+          'success': 'false',
+          'error': result.errorMessage ?? 'unknown_error'
+        });
+        return false;
       }
+      
+      // Authenticate with our backend using the obtained tokens
+      return await _authenticateWithBackend(
+        idToken: result.idToken!,
+        authProvider: 'google',
+        name: result.displayName ?? '',
+        email: result.email ?? '',
+        photoUrl: result.photoUrl
+      );
     } catch (e) {
       _logger.e('Google sign-in error: $e');
       state = AuthState.withError('Error signing in with Google');
       _logAnalyticsEvent('social_login', {
         'provider': 'google',
-        'success': 'false', // Changed from boolean false to string 'false'
+        'success': 'false',
         'error': e.toString()
       });
       return false;
     }
-  }
-
-  /// Helper method to continue Google sign-in process after getting a GoogleSignInAccount
-  Future<bool> _continueGoogleSignIn(GoogleSignInAccount googleUser) async {
-    try {
-      // Get Google authentication
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-      // Create Firebase credential
-      final credential = firebase_auth.GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      // Sign in to Firebase
-      try {
-        final userCredential = await _firebaseAuth.signInWithCredential(credential);
-        final user = userCredential.user;
-
-        if (user == null) {
-          state = AuthState.withError('Failed to authenticate with Google');
-          _logAnalyticsEvent('social_login', {
-            'provider': 'google',
-            'success': 'false', // Changed from boolean false to string 'false'
-            'error': 'firebase_auth_failed'
-          });
-          return false;
-        }
-
-        // Get id token for backend authentication
-        final idToken = await user.getIdToken();
-
-        // Authenticate with backend
-        return await _authenticateWithBackend(
-          idToken: idToken ?? '',
-          authProvider: 'google',
-          name: user.displayName ?? '',
-          email: user.email ?? '',
-          photoUrl: user.photoURL,
-        );
-      } on firebase_auth.FirebaseAuthException catch (e) {
-        _handleFirebaseAuthError(e, 'Google');
-        return false;
-      }
-    } catch (e) {
-      _logger.e('Google authentication error: $e');
-      state = AuthState.withError('Error completing Google authentication');
-      _logAnalyticsEvent('social_login', {
-        'provider': 'google',
-        'success': 'false', // Changed from boolean false to string 'false'
-        'error': e.toString()
-      });
-      return false;
-    }
-  }
-
-  /// Handle standard Firebase auth errors with user-friendly messages
-  void _handleFirebaseAuthError(firebase_auth.FirebaseAuthException e, String provider) {
-    _logger.e('$provider authentication error: ${e.code} - ${e.message}');
-
-    String errorMessage;
-    switch (e.code) {
-      case 'account-exists-with-different-credential':
-        errorMessage = 'An account already exists with the same email address but different sign-in credentials.';
-        break;
-      case 'invalid-credential':
-        errorMessage = 'Your $provider credentials are invalid or expired. Please try again.';
-        break;
-      case 'operation-not-allowed':
-        errorMessage = '$provider sign-in is not enabled. Please contact support.';
-        break;
-      case 'user-disabled':
-        errorMessage = 'Your account has been disabled. Please contact support.';
-        break;
-      case 'user-not-found':
-        errorMessage = 'No account found with this email address.';
-        break;
-      case 'network-request-failed':
-        errorMessage = 'Network error. Please check your internet connection and try again.';
-        break;
-      case 'timeout':
-        errorMessage = 'The operation has timed out. Please try again.';
-        break;
-      case 'popup-closed-by-user':
-        errorMessage = 'The sign-in popup was closed before completing authentication.';
-        break;
-      default:
-        errorMessage = e.message ?? "An error occurred during $provider sign-in. Please try again.";
-    }
-
-    state = AuthState.withError(errorMessage);
-    _logAnalyticsEvent('social_login', {
-      'provider': provider.toLowerCase(),
-      'success': 'false', // Changed from boolean false to string 'false'
-      'error': e.code
-    });
   }
 
   /// Helper method to authenticate with backend after social sign-in

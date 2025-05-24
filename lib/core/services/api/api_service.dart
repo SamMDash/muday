@@ -28,17 +28,17 @@ class ApiService {
       }
     ));
     
-    // Add logging interceptor in development mode
-    if (ApiConfig.enableLogging) {
-      _dio.interceptors.add(LogInterceptor(
-        request: true,
-        requestHeader: true,
-        requestBody: true,
-        responseHeader: true,
-        responseBody: true,
-        error: true,
-      ));
-    }
+    // // Add logging interceptor in development mode
+    // if (ApiConfig.enableLogging) {
+    //   _dio.interceptors.add(LogInterceptor(
+    //     request: true,
+    //     requestHeader: true,
+    //     requestBody: true,
+    //     responseHeader: true,
+    //     responseBody: true,
+    //     error: true,
+    //   ));
+    // }
     
     // Add authentication interceptor
     _dio.interceptors.add(InterceptorsWrapper(

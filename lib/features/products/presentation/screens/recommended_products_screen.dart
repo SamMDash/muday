@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/recommendation.dart';
 import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/shared/widgets/custom_error_widget.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 

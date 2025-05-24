@@ -4,13 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/services/product_service.dart';
-import 'package:zemen/features/products/services/review_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
-import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
@@ -19,9 +17,10 @@ import 'package:zemen/features/checkout/presentation/screens/payment_method_scre
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:zemen/shared/widgets/expandable_text.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
+import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
+import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
+import 'package:zemen/app/theme/utils/color_utils.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -108,57 +107,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     Share.share(message);
   }
 
-  void _postReview(BuildContext context, String reviewText, int rating) async {
-    // Use Riverpod to check authentication state
-    final authState = ref.read(authServiceProvider);
-    final isLoggedIn = authState.isAuthenticated;
-    final token = authState.token;
-    
-    // Check if user is logged in
-    if (!isLoggedIn || token == null || token.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You need to log in to post a review.')),
-      );
-      return;
-    }
-
-    try {
-      // Get a review service instance
-      final reviewService = await ReviewService.create();
-      
-      // Submit the review with title derived from the first line of the comment
-      final title = reviewText.split('\n').first;
-      final comment = reviewText;
-      
-      await reviewService.submitReview(
-        productId: widget.productId, 
-        title: title, 
-        comment: comment, 
-        rating: rating.toDouble(),
-        token: token,
-      );
-      
-      // Refresh the product details to show the new review
-      if (mounted) {
-        setState(() {
-          _productFuture = _fetchProductDetails();
-        });
-      }
-      
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review posted successfully!')),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error submitting review: $e')),
-        );
-      }
-    }
-  }
-
   void _openImageGallery(List<String> images, int initialIndex) {
     Navigator.push(
       context, 
@@ -173,9 +121,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final mediaQuery = MediaQuery.of(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 1024;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
     return Scaffold(
       body: FutureBuilder<Product>(
@@ -190,93 +138,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           }
 
           final product = snapshot.data!;
-          
-          return NestedScrollView(
-            controller: _scrollController,
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              return [
-                SliverAppBar(
-                  expandedHeight: 300.0,
-                  floating: false,
-                  pinned: true,
-                  stretch: true,
-                  elevation: 0,
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.share_outlined),
-                      onPressed: () => _shareProduct(product),
-                      tooltip: 'Share this product',
-                    ),
-                    Consumer(
-                      builder: (context, ref, child) {
-                        final wishlistState = ref.watch(wishlistProvider);
-                        final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                        final isInWishlist = wishlistState.isInWishlist(product.id);
-                        
-                        return IconButton(
-                          icon: Icon(
-                            isInWishlist ? Icons.favorite : Icons.favorite_border,
-                            color: isInWishlist ? Colors.red : null,
-                          ),
-                          onPressed: () {
-                            if (isInWishlist) {
-                              wishlistNotifier.removeFromWishlist(product.id);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Removed from wishlist')),
-                              );
-                            } else {
-                              wishlistNotifier.addToWishlist(
-                                _createCartItem(product, quantity),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Added to wishlist')),
-                              );
-                            }
-                          },
-                          tooltip: isInWishlist ? 'Remove from wishlist' : 'Add to wishlist',
-                        );
-                      },
-                    ),
-                  ],
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: _buildImageCarousel(product),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: _buildProductHeader(product, theme),
-                ),
-                SliverPersistentHeader(
-                  delegate: _SliverAppBarDelegate(
-                    TabBar(
-                      controller: _tabController,
-                      labelColor: theme.colorScheme.primary,
-                      unselectedLabelColor: theme.colorScheme.onSurface.withAlpha(179),
-                      indicatorColor: theme.colorScheme.primary,
-                      tabs: const [
-                        Tab(text: 'Details'),
-                        Tab(text: 'Specifications'),
-                        Tab(text: 'Reviews'),
-                      ],
-                    ),
-                  ),
-                  pinned: true,
-                ),
-              ];
-            },
-            body: TabBarView(
-              controller: _tabController,
-              children: [
-                // Details Tab
-                _buildDetailsTab(product, theme, mediaQuery),
-                
-                // Specifications Tab
-                _buildSpecificationsTab(product, theme),
-                
-                // Reviews Tab
-                _buildReviewsTab(product, theme),
-              ],
-            ),
-          );
+
+          return isDesktop
+              ? _buildDesktopLayout(context, product)
+              : _buildMobileTabletLayout(context, product, isTablet);
         },
       ),
       bottomNavigationBar: FutureBuilder<Product>(
@@ -284,8 +149,151 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const SizedBox.shrink();
           final product = snapshot.data!;
-          return _buildBottomActionBar(context, colorScheme, product);
+          return _buildBottomActionBar(context, Theme.of(context).colorScheme, product);
         },
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context, Product product) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Left Column: Image Carousel
+              Expanded(
+                flex: 2,
+                child: _buildImageCarousel(product),
+              ),
+
+              // Right Column: Product Details - Using the new component
+              Expanded(
+                flex: 3,
+                child: ProductDetailRightSection(
+                  product: product,
+                  createCartItemCallback: _createCartItem,
+                  shareProductCallback: _shareProduct,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          // "You May Also Like" section
+          _buildRelatedProductsSection(Theme.of(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileTabletLayout(BuildContext context, Product product, bool isTablet) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth <= 768;
+
+    if (isSmallScreen) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildImageCarousel(product),
+            const SizedBox(height: 16),
+            ProductDetailRightSection(
+              product: product,
+              createCartItemCallback: _createCartItem,
+              shareProductCallback: _shareProduct,
+            ),
+            const SizedBox(height: 24),
+            _buildRelatedProductsSection(Theme.of(context)),
+          ],
+        ),
+      );
+    }
+
+    return NestedScrollView(
+      controller: _scrollController,
+      headerSliverBuilder: (context, innerBoxIsScrolled) {
+        return [
+          SliverAppBar(
+            expandedHeight: isTablet ? 400.0 : 300.0,
+            floating: false,
+            pinned: true,
+            stretch: true,
+            elevation: 0,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () => _shareProduct(product),
+                tooltip: 'Share this product',
+              ),
+              Consumer(
+                builder: (context, ref, child) {
+                  final wishlistState = ref.watch(wishlistProvider);
+                  final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                  final isInWishlist = wishlistState.isInWishlist(product.id);
+
+                  return IconButton(
+                    icon: Icon(
+                      isInWishlist ? Icons.favorite : Icons.favorite_border,
+                      color: isInWishlist ? Colors.red : null,
+                    ),
+                    onPressed: () {
+                      if (isInWishlist) {
+                        wishlistNotifier.removeFromWishlist(product.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Removed from wishlist')),
+                        );
+                      } else {
+                        wishlistNotifier.addToWishlist(
+                          _createCartItem(product, quantity),
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Added to wishlist')),
+                        );
+                      }
+                    },
+                    tooltip: isInWishlist ? 'Remove from wishlist' : 'Add to wishlist',
+                  );
+                },
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: _buildImageCarousel(product),
+            ),
+          ),
+          SliverPersistentHeader(
+            delegate: _SliverAppBarDelegate(
+              TabBar(
+                controller: _tabController,
+                labelColor: Theme.of(context).colorScheme.primary,
+                unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withAlpha(179),
+                indicatorColor: Theme.of(context).colorScheme.primary,
+                tabs: const [
+                  Tab(text: 'Details'),
+                  Tab(text: 'Specifications'),
+                  Tab(text: 'Reviews'),
+                ],
+              ),
+            ),
+            pinned: true,
+          ),
+        ];
+      },
+      body: Column(
+        children: [
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildDetailsTab(product, Theme.of(context), MediaQuery.of(context)),
+                _buildSpecificationsTab(product, Theme.of(context)),
+                _buildReviewsTab(product, Theme.of(context)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          _buildRelatedProductsSection(Theme.of(context)),
+        ],
       ),
     );
   }
@@ -322,7 +330,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   }
   
   Widget _buildImageCarousel(Product product) {
-    final imageHeight = MediaQuery.of(context).size.width > 768 ? 500.0 : 300.0;
+    final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0; // Increased image height
     
     return Stack(
       children: [
@@ -492,145 +500,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Widget _buildProductHeader(Product product, ThemeData theme) {
-    final bool hasDiscount = product.discount != null && product.discount! > 0;
-    
-    return Container(
-      color: theme.scaffoldBackgroundColor,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: theme.primaryColor,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  product.category.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                product.brand.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            product.name,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              RatingBar.builder(
-                initialRating: product.rating,
-                minRating: 0,
-                direction: Axis.horizontal,
-                allowHalfRating: true,
-                itemCount: 5,
-                ignoreGestures: true,
-                itemSize: 20,
-                itemBuilder: (context, _) => const Icon(
-                  Icons.star,
-                  color: Colors.amber,
-                ),
-                onRatingUpdate: (rating) {},
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '(${product.reviewsCount} reviews)',
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface.withAlpha(153),
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (hasDiscount) ...[
-                Text(
-                  '\$${_calculateOriginalPrice(product.price, product.discount!).toStringAsFixed(2)}',
-                  style: TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colorScheme.onSurface.withAlpha(153),
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                '\$${product.price.toStringAsFixed(2)}',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              if (hasDiscount) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade100,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '${product.discount!.toStringAsFixed(0)}% OFF',
-                    style: TextStyle(
-                      color: Colors.red.shade800,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: product.countInStock > 0
-                      ? Colors.green.shade100
-                      : Colors.red.shade100,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  product.countInStock > 0 
-                      ? '${product.stock} in stock'
-                      : 'Out of stock',
-                  style: TextStyle(
-                    color: product.countInStock > 0 
-                        ? Colors.green.shade800 
-                        : Colors.red.shade800,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildDetailsTab(Product product, ThemeData theme, MediaQueryData mediaQuery) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -643,267 +512,56 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             
           const SizedBox(height: 16),
           
-          // Description section
-          _buildSectionTitle('About this product', theme),
-          const SizedBox(height: 12),
-          ExpandableText(
-            product.description,
-            maxLines: 5,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurface.withAlpha(204),
-              height: 1.5,
-            ),
-          ),
-          
-          const SizedBox(height: 24),
-          
-          // Color and quantity selection
-          _buildProductActions(product, theme),
-          
-          const SizedBox(height: 24),
-          
-          // Delivery and returns info
-          _buildDeliveryInfo(theme),
-          
-          const SizedBox(height: 24),
-          
-          // Related products
-          _buildRelatedProductsSection(theme),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProductActions(Product product, ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Color options
-        if (product.color.isNotEmpty) ...[
-          _buildSectionTitle('Color', theme),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: product.color.length,
-              itemBuilder: (context, index) {
-                final colorName = product.color[index];
-                final color = _mapColorNameToColor(colorName);
-                final isSelected = index == selectedColorIndex;
-                
-                return GestureDetector(
-                  onTap: () => setState(() {
-                    selectedColorIndex = index;
-                  }),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.only(right: 16),
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected ? theme.colorScheme.primary : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(26),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: isSelected
-                        ? Icon(
-                            Icons.check,
-                            color: _isLightColor(color) ? Colors.black : Colors.white,
-                            size: 24,
-                          )
-                        : null,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-        
-        // Quantity selector
-        _buildSectionTitle('Quantity', theme),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            _buildQuantityButton(
-              icon: Icons.remove,
-              onPressed: quantity > 1
-                ? () => setState(() {
-                    quantity -= 1;
-                  })
-                : null,
-              theme: theme,
-            ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: theme.colorScheme.outline.withAlpha(51)),
-              ),
-              child: Text(
-                quantity.toString(),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+          // Use components from ProductDetailRightSection
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle('About this product', theme),
+              const SizedBox(height: 12),
+              Text(
+                product.description,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurface.withAlpha(204),
+                  height: 1.5,
                 ),
               ),
-            ),
-            _buildQuantityButton(
-              icon: Icons.add,
-              onPressed: quantity < product.countInStock
-                ? () => setState(() {
-                    quantity += 1;
-                  })
-                : null,
-              theme: theme,
-            ),
-            const SizedBox(width: 16),
-            Text(
-              '${product.countInStock} available',
-              style: TextStyle(
-                color: theme.colorScheme.onSurface.withAlpha(153),
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-  
-  Widget _buildQuantityButton({
-    required IconData icon,
-    required VoidCallback? onPressed,
-    required ThemeData theme,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: onPressed != null
-            ? theme.colorScheme.primary
-            : theme.colorScheme.surfaceContainerHighest.withAlpha(77),
-        boxShadow: onPressed != null
-            ? [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withAlpha(77),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
-      ),
-      child: IconButton(
-        icon: Icon(icon),
-        onPressed: onPressed,
-        color: onPressed != null 
-            ? Colors.white 
-            : theme.colorScheme.onSurface.withAlpha(97),
-        iconSize: 20,
-        constraints: const BoxConstraints(
-          minHeight: 40,
-          minWidth: 40,
-        ),
-        padding: EdgeInsets.zero,
-      ),
-    );
-  }
-
-  Widget _buildDeliveryInfo(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outline.withAlpha(51)),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionTitle('Shipping & Returns', theme),
-          const SizedBox(height: 12),
-          _buildInfoRow(
-            icon: Icons.local_shipping_outlined,
-            title: 'Free Shipping',
-            subtitle: 'For orders over \$50',
-            theme: theme,
-          ),
-          const Divider(),
-          _buildInfoRow(
-            icon: Icons.access_time,
-            title: 'Estimated Delivery',
-            subtitle: '3-5 business days',
-            theme: theme,
-          ),
-          const Divider(),
-          _buildInfoRow(
-            icon: Icons.replay_outlined,
-            title: 'Free Returns',
-            subtitle: 'Within 30 days',
-            theme: theme,
-          ),
-        ],
-      ),
-    );
-  }
-  
-  Widget _buildInfoRow({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required ThemeData theme,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withAlpha(26),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: theme.colorScheme.primary,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface.withAlpha(153),
+              
+              const SizedBox(height: 24),
+              
+              // Color options if available
+              if (product.color.isNotEmpty) ...[
+                _buildSectionTitle('Color', theme),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 50,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: product.color.length,
+                    itemBuilder: (context, index) {
+                      final colorName = product.color[index];
+                      final color = ColorUtils.mapColorNameToColor(colorName);
+                      
+                      return Container(
+                        width: 40,
+                        height: 40,
+                        margin: const EdgeInsets.only(right: 16),
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withAlpha(26),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
-            ),
+            ],
           ),
         ],
       ),
@@ -1025,29 +683,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         
         const SizedBox(height: 20),
         
-        // Write review button
-        ElevatedButton.icon(
-          onPressed: () {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              builder: (context) => _ReviewBottomSheet(
-                onSubmit: (reviewText, rating) {
-                  Navigator.pop(context);
-                  _postReview(context, reviewText, rating);
-                },
-              ),
-            );
-          },
-          icon: const Icon(Icons.rate_review),
-          label: const Text('Write a Review'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-          ),
-        ),
-        
-        const SizedBox(height: 20),
-        
         // Customer reviews list
         ReviewsSection(productId: product.id),
       ],
@@ -1079,20 +714,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                       ),
                     ),
                     const SizedBox(height: 4),
-                    RatingBar.builder(
-                      initialRating: product.rating,
-                      minRating: 0,
-                      direction: Axis.horizontal,
-                      allowHalfRating: true,
-                      itemCount: 5,
-                      ignoreGestures: true,
-                      itemSize: 16,
-                      itemBuilder: (context, _) => const Icon(
-                        Icons.star,
-                        color: Colors.amber,
-                      ),
-                      onRatingUpdate: (rating) {},
-                    ),
                     const SizedBox(height: 4),
                     Text(
                       '${product.numReviews} reviews',
@@ -1157,59 +778,96 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       future: _relatedProductsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return SkeletonLoading.horizontalList(height: 230);
+          return SkeletonLoading.productGrid(
+            crossAxisCount: 4,
+            itemCount: 8,
+            aspectRatio: 0.7,
+          );
         } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
+        }
+
+        // Determine grid layout based on screen width
+        final screenWidth = MediaQuery.of(context).size.width;
+        final isDesktop = screenWidth > 1024;
+        final isTablet = screenWidth > 768 && screenWidth <= 1024;
+        
+        // Set cross axis count based on screen size
+        int crossAxisCount;
+        if (isDesktop) {
+          crossAxisCount = 4; // 4 cards per row on large screens
+        } else if (isTablet) {
+          crossAxisCount = 3; // 3 cards per row on tablets
+        } else {
+          crossAxisCount = 2; // 2 cards per row on phones
         }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionTitle('You May Also Like', theme),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 320,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: snapshot.data!.length,
-                itemBuilder: (context, index) {
-                  final product = snapshot.data![index];
-                  final String heroTag = 'related_product_${product.id}_$index';
-                  
-                  return Container(
-                    width: 200,
-                    margin: const EdgeInsets.only(right: 16),
-                    child: ProductCard(
-                      id: product.id,
-                      name: product.name,
-                      description: product.description,
-                      price: product.price,
-                      imageUrl: product.imageUrl,
-                      category: product.category,
-                      color: product.color,
-                      images: product.images,
-                      brand: product.brand,
-                      countInStock: product.countInStock,
-                      rating: product.rating,
-                      numReviews: product.numReviews,
-                      material: product.material,
-                      discount: product.discount,
-                      heroTag: heroTag,
-                      onPress: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ProductDetailScreen(
-                              productId: product.id,
-                              heroTag: heroTag,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+              child: _buildSectionTitle('You May Also Like', theme),
+            ),
+            GridView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              shrinkWrap: true, // Important for nested ScrollViews
+              physics: const NeverScrollableScrollPhysics(), // Disable scrolling within the GridView
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                childAspectRatio: 0.7, // Adjust for card proportions
+                crossAxisSpacing: 16.0,
+                mainAxisSpacing: 16.0,
               ),
+              itemCount: snapshot.data!.length,
+              itemBuilder: (context, index) {
+                final product = snapshot.data![index];
+                final String heroTag = 'related_product_${product.id}_$index';
+                
+                return FashionProductCard(
+                  name: product.name,
+                  price: product.price,
+                  imageUrl: product.images.isNotEmpty ? product.images.first : product.imageUrl,
+                  discount: product.discount ?? 0,
+                  isNew: false, // You can set this based on your business logic
+                  isWishlisted: ref.read(wishlistProvider).isInWishlist(product.id),
+                  colors: product.color,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ProductDetailScreen(
+                          productId: product.id,
+                          heroTag: heroTag,
+                        ),
+                      ),
+                    );
+                  },
+                  onFavorite: () {
+                    final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                    final isInWishlist = ref.read(wishlistProvider).isInWishlist(product.id);
+                    
+                    if (isInWishlist) {
+                      wishlistNotifier.removeFromWishlist(product.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Removed from wishlist')),
+                      );
+                    } else {
+                      wishlistNotifier.addToWishlist(_createCartItem(product, 1));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Added to wishlist')),
+                      );
+                    }
+                  },
+                  onAddToCart: () {
+                    final cartItem = _createCartItem(product, 1);
+                    ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Added to cart')),
+                    );
+                  },
+                );
+              },
             ),
           ],
         );
@@ -1227,6 +885,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   }
 
   Widget _buildBottomActionBar(BuildContext context, ColorScheme colorScheme, Product product) {
+    // Only show bottom action bar on mobile layout
+    if (MediaQuery.of(context).size.width > 1024) {
+      return const SizedBox.shrink();
+    }
+    
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1316,47 +979,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       rating: product.rating,
       material: product.material,
     );
-  }
-
-  double _calculateOriginalPrice(double discountedPrice, double discountPercentage) {
-    if (discountPercentage > 0) {
-      return discountedPrice / (1 - (discountPercentage / 100));
-    }
-    return discountedPrice;
-  }
-
-  Color _mapColorNameToColor(String colorName) {
-    switch (colorName.toLowerCase()) {
-      case 'black':
-        return Colors.black;
-      case 'white':
-        return Colors.white;
-      case 'blue':
-        return Colors.blue;
-      case 'brown':
-        return Colors.brown;
-      case 'red':
-        return Colors.red;
-      case 'grey':
-        return Colors.grey;
-      case 'green':
-        return Colors.green;
-      case 'purple':
-        return Colors.purple;
-      case 'pink':
-        return Colors.pink;
-      case 'yellow':
-        return Colors.yellow;
-      case 'orange':
-        return Colors.orange;
-      default:
-        return Colors.transparent; // Fallback for unknown colors
-    }
-  }
-
-  bool _isLightColor(Color color) {
-    // Check if a color is light (to determine text color)
-    return color.computeLuminance() > 0.5;
   }
 }
 
@@ -1486,97 +1108,6 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewBottomSheet extends StatefulWidget {
-  final Function(String, int) onSubmit;
-
-  const _ReviewBottomSheet({required this.onSubmit});
-
-  @override
-  State<_ReviewBottomSheet> createState() => _ReviewBottomSheetState();
-}
-
-class _ReviewBottomSheetState extends State<_ReviewBottomSheet> {
-  final TextEditingController _reviewController = TextEditingController();
-  int _rating = 4;
-  
-  @override
-  void dispose() {
-    _reviewController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 16,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Write a Review',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text('Your Rating'),
-          const SizedBox(height: 8),
-          Center(
-            child: RatingBar.builder(
-              initialRating: _rating.toDouble(),
-              minRating: 1,
-              direction: Axis.horizontal,
-              allowHalfRating: false,
-              itemCount: 5,
-              itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
-              itemBuilder: (context, _) => const Icon(
-                Icons.star,
-                color: Colors.amber,
-              ),
-              onRatingUpdate: (rating) {
-                setState(() {
-                  _rating = rating.toInt();
-                });
-              },
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text('Your Review'),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _reviewController,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              hintText: 'Share your experience with this product...',
-            ),
-            maxLines: 5,
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: () {
-                if (_reviewController.text.trim().isNotEmpty) {
-                  widget.onSubmit(_reviewController.text, _rating);
-                }
-              },
-              child: const Text('Submit Review'),
-            ),
-          ),
-          const SizedBox(height: 16),
         ],
       ),
     );

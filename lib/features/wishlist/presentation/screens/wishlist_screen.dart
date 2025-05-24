@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';  // Added cart provider import
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen.dart'; // Added import for product detail screen
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Added import for product detail screen
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Import TabsScreen for navigation
 
 class WishlistScreen extends ConsumerStatefulWidget {
