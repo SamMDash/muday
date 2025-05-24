@@ -18,10 +18,13 @@ class ProductDetailRightSection extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ProductDetailRightSection> createState() => _ProductDetailRightSectionState();
+  ConsumerState<ProductDetailRightSection> createState() =>
+      _ProductDetailRightSectionState();
 }
 
-class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSection> with SingleTickerProviderStateMixin {
+class _ProductDetailRightSectionState
+    extends ConsumerState<ProductDetailRightSection>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   bool _isAccordionExpanded = false; // State for accordion expansion
 
@@ -42,13 +45,14 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
       // Open bottom sheet on mobile
       showModalBottomSheet(
         context: context,
-        builder: (context) => Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text(
-            'Available In Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise\nDisclaimer: Due To The Distressing Process, Each Garment Is Unique\n100% Cotton\nImported',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
+        builder:
+            (context) => Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'Available In Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise\nDisclaimer: Due To The Distressing Process, Each Garment Is Unique\n100% Cotton\nImported',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
       );
     } else {
       // Toggle accordion on web and other platforms
@@ -109,11 +113,11 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
                 Row(
                   children: List.generate(5, (index) {
                     return Icon(
-                      index < product.rating.floor() 
-                        ? Icons.star 
-                        : (index < product.rating 
-                            ? Icons.star_half
-                            : Icons.star_outline),
+                      index < product.rating.floor()
+                          ? Icons.star
+                          : (index < product.rating
+                              ? Icons.star_half
+                              : Icons.star_outline),
                       color: Colors.amber,
                       size: 20,
                     );
@@ -131,7 +135,7 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
           ],
         ),
         const SizedBox(height: 16),
-        
+
         // Price and promotional message
         Text(
           '€${product.price.toStringAsFixed(2)}',
@@ -148,7 +152,7 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
           ),
         ),
         const SizedBox(height: 24),
-        
+
         // Size section
         Row(
           children: [
@@ -177,18 +181,26 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: sizeOptions.map((size) => OutlinedButton(
-            onPressed: () {
-              // Handle size selection
-            },
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-            child: Text(size),
-          )).toList(),
+          children:
+              sizeOptions
+                  .map(
+                    (size) => OutlinedButton(
+                      onPressed: () {
+                        // Handle size selection
+                      },
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      child: Text(size),
+                    ),
+                  )
+                  .toList(),
         ),
         const SizedBox(height: 24),
 
@@ -202,27 +214,33 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
           ),
           const SizedBox(height: 12),
           Row(
-            children: (product.colors ?? []).map((color) {
-              final isSelected = color == product.selectedColor;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Container(
-                  padding: isSelected ? const EdgeInsets.all(2) : null,
-                  decoration: isSelected ? BoxDecoration(
-                    border: Border.all(color: theme.colorScheme.primary),
-                    shape: BoxShape.circle,
-                  ) : null,
-                  child: Container(
-                    width: isSelected ? 24 : 28,
-                    height: isSelected ? 24 : 28,
-                    decoration: BoxDecoration(
-                      color: _getColorFromString(color),
-                      shape: BoxShape.circle,
+            children:
+                (product.colors ?? []).map((color) {
+                  final isSelected = color == product.selectedColor;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Container(
+                      padding: isSelected ? const EdgeInsets.all(2) : null,
+                      decoration:
+                          isSelected
+                              ? BoxDecoration(
+                                border: Border.all(
+                                  color: theme.colorScheme.primary,
+                                ),
+                                shape: BoxShape.circle,
+                              )
+                              : null,
+                      child: Container(
+                        width: isSelected ? 24 : 28,
+                        height: isSelected ? 24 : 28,
+                        decoration: BoxDecoration(
+                          color: _getColorFromString(color),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
           ),
         ],
       ],
@@ -233,8 +251,22 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
     // Define size options based on product type or category
     switch (product.category.toLowerCase()) {
       case 'jeans':
-        return ['0', '1', '3', '5', '7', '9', '11', '13', '15', 
-                '14 Plus', '16 Plus', '18 Plus', '20 Plus', '22 Plus'];
+        return [
+          '0',
+          '1',
+          '3',
+          '5',
+          '7',
+          '9',
+          '11',
+          '13',
+          '15',
+          '14 Plus',
+          '16 Plus',
+          '18 Plus',
+          '20 Plus',
+          '22 Plus',
+        ];
       case 'sweaters':
       case 'tops':
       default:
@@ -257,156 +289,174 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
   }
 
   Widget _buildShippingSection(ThemeData theme) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _buildSectionTitle('Shipping', theme),
-      const SizedBox(height: 12),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('Shipping', theme),
+        const SizedBox(height: 12),
 
-      // Standard Delivery
-      Row(
-        children: [
-          Icon(Icons.local_shipping, color: theme.colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(
-            'Standard Delivery',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 4),
-      Text(
-        'Estimated delivery Saturday, May 31',
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurface.withOpacity(0.7),
-        ),
-      ),
-      const SizedBox(height: 12),
-
-      // 30-Day Returns as Link
-      GestureDetector(
-        onTap: () {
-          // Handle tap event here
-        },
-        child: Text(
-          '30-Day Returns: Store Credit',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-            decoration: TextDecoration.underline,
-            color: theme.colorScheme.primary,
-          ),
-        ),
-      ),
-      const SizedBox(height: 16),
-
-      // Divider box with options
-      Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.dividerColor),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
+        // Standard Delivery
+        Row(
           children: [
-            ListTile(
-              leading: Icon(Icons.checkroom, color: theme.iconTheme.color),
-              title: Text(
-                'Product Details',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            Icon(Icons.local_shipping, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            Text(
+              'Standard Delivery',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
               ),
-              trailing: Icon(
-                _isAccordionExpanded ? Icons.expand_less : Icons.chevron_right,
-                color: theme.iconTheme.color,
-              ),
-              onTap: () => _handleProductDetailsTap(context),
-              subtitle: _isAccordionExpanded
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: theme.shadowColor.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Available In:',
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Disclaimer:',
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Due To The Distressing Process, Each Garment Is Unique',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.5,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Material:',
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '100% Cotton\nImported',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : null,
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: Icon(Icons.straighten, color: theme.iconTheme.color), // Use a stretch-representing icon
-              title: Text('Non Stretch'),
-              trailing: Icon(Icons.chevron_right),
-              onTap: () {
-                // Show stretch info
-              },
             ),
           ],
         ),
-      ),
-    ],
-  );
-}
+        const SizedBox(height: 4),
+        Text(
+          'Estimated delivery Saturday, May 31',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurface.withOpacity(0.7),
+          ),
+        ),
+        const SizedBox(height: 12),
 
-  Widget _buildDetailsContent(Product product, ThemeData theme, MediaQueryData mediaQuery) {
+        // 30-Day Returns as Link
+        GestureDetector(
+          onTap: () {
+            // Handle tap
+          },
+          child: Text(
+            '30-Day Returns: Store Credit',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w500,
+              decoration: TextDecoration.underline,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Bordered container
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: theme.dividerColor),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
+              // Product Details Accordion Header
+              ListTile(
+                leading: Icon(Icons.checkroom, color: theme.iconTheme.color),
+                title: Text(
+                  'Product Details',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                trailing: Icon(
+                  _isAccordionExpanded
+                      ? Icons.expand_less
+                      : Icons.chevron_right,
+                  color: theme.iconTheme.color,
+                ),
+                onTap: () => _handleProductDetailsTap(context),
+              ),
+
+              // Accordion Body (outside ListTile to preserve alignment)
+              if (_isAccordionExpanded)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.shadowColor.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Available In:',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Disclaimer:',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Due To The Distressing Process, Each Garment Is Unique',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.5,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Material:',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '100% Cotton\nImported',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              const Divider(height: 1),
+
+              // Non Stretch Row
+              ListTile(
+                leading: Icon(Icons.straighten, color: theme.iconTheme.color),
+                title: Text(
+                  'Non Stretch',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                trailing: Icon(Icons.chevron_right),
+                onTap: () {
+                  // Stretch details
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailsContent(
+    Product product,
+    ThemeData theme,
+    MediaQueryData mediaQuery,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -442,9 +492,7 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
   Widget _buildSectionTitle(String title, ThemeData theme) {
     return Text(
       title,
-      style: theme.textTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.bold,
-      ),
+      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
     );
   }
 
@@ -455,19 +503,22 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
         'id': 'p1',
         'name': 'Katrina Long Sleeve Crop Top - Black',
         'price': 9.95,
-        'imageUrl': 'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+        'imageUrl':
+            'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
       },
       {
         'id': 'p2',
         'name': 'All Out Of Love Heart Hinge Closure Bracelet - Silver',
         'price': 9.95,
-        'imageUrl': 'https://images.pexels.com/photos/2176593/pexels-photo-2176593.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+        'imageUrl':
+            'https://images.pexels.com/photos/2176593/pexels-photo-2176593.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
       },
       {
         'id': 'p3',
         'name': 'Denali Lace Up Sneakers',
         'price': 25.95,
-        'imageUrl': 'https://images.pexels.com/photos/884788/pexels-photo-884788.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+        'imageUrl':
+            'https://images.pexels.com/photos/884788/pexels-photo-884788.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
       },
     ];
 

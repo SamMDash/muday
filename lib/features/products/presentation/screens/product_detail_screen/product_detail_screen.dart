@@ -126,23 +126,26 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
     return Scaffold(
-      body: FutureBuilder<Product>(
-        future: _productFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return SkeletonLoading.productDetail(context);
-          } else if (snapshot.hasError) {
-            return _buildErrorDisplay(snapshot.error.toString());
-          } else if (!snapshot.hasData) {
-            return const Center(child: Text('Product not found'));
-          }
+      body: Padding(
+        padding: const EdgeInsets.all(40.0), // Added padding for the screen contents
+        child: FutureBuilder<Product>(
+          future: _productFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return SkeletonLoading.productDetail(context);
+            } else if (snapshot.hasError) {
+              return _buildErrorDisplay(snapshot.error.toString());
+            } else if (!snapshot.hasData) {
+              return const Center(child: Text('Product not found'));
+            }
 
-          final product = snapshot.data!;
+            final product = snapshot.data!;
 
-          return isDesktop
-              ? _buildDesktopLayout(context, product)
-              : _buildMobileTabletLayout(context, product, isTablet);
-        },
+            return isDesktop
+                ? _buildDesktopLayout(context, product)
+                : _buildMobileTabletLayout(context, product, isTablet);
+          },
+        ),
       ),
       bottomNavigationBar: FutureBuilder<Product>(
         future: _productFuture,
