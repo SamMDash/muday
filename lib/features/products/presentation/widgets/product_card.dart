@@ -206,13 +206,13 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                           ),
                           
                           // Quick Action Buttons - only show on hover
-                          AnimatedOpacity(
-                            opacity: _isHovered ? 1.0 : 0.0,
-                            duration: const Duration(milliseconds: 200),
-                            child: Positioned(
-                              bottom: 8,
-                              left: 0,
-                              right: 0,
+                          Positioned(
+                            bottom: 8,
+                            left: 0,
+                            right: 0,
+                            child: AnimatedOpacity(
+                              opacity: _isHovered ? 1.0 : 0.0,
+                              duration: const Duration(milliseconds: 200),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [

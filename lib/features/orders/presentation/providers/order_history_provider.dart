@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/app/config/config.dart';
-import 'package:logger/logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class Order {
@@ -84,7 +83,6 @@ final orderHistoryProvider = StateNotifierProvider<OrderHistoryNotifier, OrderHi
 });
 
 class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
-  final Logger _logger = Logger();
   final Connectivity _connectivity = Connectivity();
   
   OrderHistoryNotifier() : super(OrderHistoryState()) {
@@ -109,7 +107,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       final isOffline = result == ConnectivityResult.none;
       state = state.copyWith(isOffline: isOffline);
     } catch (e) {
-      _logger.e('Error checking connectivity: $e');
+      // Silently handle connectivity check errors
     }
   }
   
@@ -132,12 +130,9 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       if (!state.isOffline) {
         await fetchFromApi();
       } else {
-        _logger.i('Device is offline, loading from local storage.');
         await _loadFromLocalStorage();
       }
     } catch (e) {
-      _logger.e('Error fetching order history from API: $e');
-      
       // If API fetch fails, load from SharedPreferences as fallback
       try {
         await _loadFromLocalStorage();
@@ -154,7 +149,6 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     final token = await TokenStorage.getToken();
     
     if (token == null) {
-      _logger.w('fetchOrderHistory: No authentication token found');
       state = state.copyWith(isLoading: false, error: 'Authentication required');
       return;
     }
@@ -203,7 +197,6 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       // Save to local storage for offline access
       _saveToLocalStorage(orders);
     } else if (response.statusCode == 401) {
-      _logger.e('Authentication error: ${response.statusCode}');
       state = state.copyWith(
         isLoading: false,
         error: 'Your session has expired. Please log in again.',
@@ -212,7 +205,6 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       // Attempt to handle token refresh or logout the user
       await TokenStorage.deleteTokens();
     } else {
-      _logger.e('Failed to fetch order history: ${response.statusCode}');
       throw Exception('Failed to fetch order history: ${response.statusCode}');
     }
   }
@@ -238,7 +230,6 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
         );
       }
     } catch (e) {
-      _logger.e('Error loading orders from SharedPreferences: $e');
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to load order history',
@@ -251,9 +242,8 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       final prefs = await SharedPreferences.getInstance();
       final orderHistory = jsonEncode(orders.map((order) => order.toJson()).toList());
       await prefs.setString('orderHistory', orderHistory);
-      _logger.i('Order history saved to local storage: ${orders.length} orders');
     } catch (e) {
-      _logger.e('Error saving orders to SharedPreferences: $e');
+      // Silently handle storage errors
     }
   }
 
@@ -270,7 +260,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('orderHistory');
     } catch (e) {
-      _logger.e('Error clearing order history: $e');
+      // Silently handle clear errors
     }
   }
 

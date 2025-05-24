@@ -99,21 +99,12 @@ class DefaultHttpClient {
   Interceptor _loggingInterceptor() {
     return InterceptorsWrapper(
       onRequest: (options, handler) {
-        _logger.d('REQUEST[${options.method}] => PATH: ${options.uri}');
         return handler.next(options);
       },
       onResponse: (response, handler) {
-        _logger.d(
-          'RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.uri}',
-        );
         return handler.next(response);
       },
       onError: (error, handler) {
-        _logger.e(
-          'ERROR[${error.response?.statusCode}] => PATH: ${error.requestOptions.uri}',
-          error: error.error,
-          stackTrace: error.stackTrace,
-        );
         return handler.next(error);
       },
     );

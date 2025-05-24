@@ -11,7 +11,16 @@ class ShopByBrandSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isPortrait = screenHeight > screenWidth;
+    final isDesktop = screenWidth > 1024;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
     final isMobile = screenWidth <= 768;
+
+    // Determine grid layout based on screen size
+    final crossAxisCount = isDesktop || !isPortrait ? 6 : (isTablet ? 6 : 3);
+    final itemWidth = screenWidth / crossAxisCount;
+    final itemHeight = itemWidth * 0.8;
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -33,10 +42,10 @@ class ShopByBrandSection extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+              crossAxisCount: crossAxisCount,
               crossAxisSpacing: 8.0,
               mainAxisSpacing: 8.0,
-              childAspectRatio: 0.8,
+              childAspectRatio: itemWidth / itemHeight,
             ),
             itemCount: brands.length,
             itemBuilder: (context, index) {

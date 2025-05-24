@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/home/presentation/screens/widgets/fashion_product_card.dart';
-import 'package:zemen/features/home/presentation/screens/widgets/load_more_button.dart';
+import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/home/presentation/widgets/buttons/load_more_button.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
-import 'package:zemen/features/home/presentation/screens/widgets/quick_filters.dart';
+import 'package:zemen/features/home/presentation/widgets/filters/quick_filters.dart';
 import 'package:go_router/go_router.dart';
 
 class ShopTheLatestSection extends ConsumerStatefulWidget {

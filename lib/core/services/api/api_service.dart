@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:logger/logger.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -16,7 +14,6 @@ class ApiService {
   late final Dio _dio;
   static final String _productsUrl = ApiConfig.productsUrl;
   static const String _cacheKeyPrefix = 'product_cache_';
-  static final Logger _logger = Logger();
   
   // Cache expiration time - 1 hour (using CacheService default)
   static const Duration _cacheExpiration = CacheService.defaultExpiration;
@@ -54,7 +51,6 @@ class ApiService {
       onError: (DioException error, handler) async {
         // Handle 401 errors (token expired)
         if (error.response?.statusCode == 401) {
-          debugPrint('Token expired, attempting to refresh...');
           // This would be handled by the auth service
         }
         return handler.next(error);
@@ -67,7 +63,6 @@ class ApiService {
     try {
       return await _dio.get(path, queryParameters: queryParameters, options: options);
     } catch (e) {
-      debugPrint('GET error: $e');
       rethrow;
     }
   }
@@ -77,7 +72,6 @@ class ApiService {
     try {
       return await _dio.post(path, data: data, queryParameters: queryParameters, options: options);
     } catch (e) {
-      debugPrint('POST error: $e');
       rethrow;
     }
   }
@@ -87,7 +81,6 @@ class ApiService {
     try {
       return await _dio.put(path, data: data, queryParameters: queryParameters, options: options);
     } catch (e) {
-      debugPrint('PUT error: $e');
       rethrow;
     }
   }
@@ -97,7 +90,6 @@ class ApiService {
     try {
       return await _dio.delete(path, data: data, queryParameters: queryParameters, options: options);
     } catch (e) {
-      debugPrint('DELETE error: $e');
       rethrow;
     }
   }
@@ -128,7 +120,6 @@ class ApiService {
       );
       
       if (cachedProducts != null) {
-        _logger.d('Retrieved products from cache for key: $cacheKey');
         return cachedProducts;
       }
     }
@@ -142,8 +133,6 @@ class ApiService {
       if (sortBy.isNotEmpty) 'sortBy': sortBy,
     };
     
-    _logger.d('Fetching products with params: $queryParams from URL: $_productsUrl');
-    
     try {
       // Use our instance method with the FULL products URL
       final response = await get(_productsUrl, queryParameters: queryParams);
@@ -151,19 +140,15 @@ class ApiService {
       // Handle both formats of API response (with or without a 'products' wrapper)
       List<dynamic> productsList;
       if (response.data is List) {
-        _logger.d('Response is a direct List of ${response.data.length} products');
         productsList = response.data;
       } else if (response.data is Map && response.data.containsKey('products')) {
-        _logger.d('Response is a Map with a products key');
         productsList = response.data['products'] as List;
       } else {
-        _logger.e('Unexpected response format: ${response.data.runtimeType}');
         throw Exception('Unexpected API response format');
       }
       
       try {
         final products = productsList.map((product) => Product.fromJson(product)).toList();
-        _logger.d('Successfully parsed ${products.length} products');
         
         // Save to cache using the unified CacheService
         if (useCache) {
@@ -176,12 +161,9 @@ class ApiService {
         
         return products;
       } catch (e) {
-        _logger.e('Error parsing products: $e');
         throw Exception('Failed to parse products: $e');
       }
     } catch (e) {
-      _logger.e('Failed to load products: $e');
-      
       // If network request fails but we have cached data and fallbackToCache is true
       if (fallbackToCache && cachedProducts == null) {
         // Try to get expired cache data as fallback
@@ -194,14 +176,12 @@ class ApiService {
         );
         
         if (expiredCachedProducts != null) {
-          _logger.w('Using expired cache as fallback for products');
           return expiredCachedProducts;
         }
       }
       
       // Mock data for UI testing in case of network errors (can be removed in production)
       if (e is DioException && e.type == DioExceptionType.connectionError) {
-        _logger.w('Returning mock products for network error');
         return _getMockProducts();
       }
       
@@ -225,13 +205,11 @@ class ApiService {
       );
       
       if (cachedProduct != null) {
-        _logger.d('Retrieved product from cache for ID: $id');
         return cachedProduct;
       }
     }
     
     final productUrl = '$_productsUrl/$id';
-    _logger.d('Fetching product with ID: $id from URL: $productUrl');
     
     try {
       // Use our instance method with the FULL product URL
@@ -251,12 +229,9 @@ class ApiService {
         
         return product;
       } catch (e) {
-        _logger.e('Error parsing product: $e');
         throw Exception('Failed to parse product: $e');
       }
     } catch (e) {
-      _logger.e('Failed to load product: $e');
-      
       // If network request fails but we have cached data and fallbackToCache is true
       if (fallbackToCache && cachedProduct == null) {
         // Try to get expired cache data as fallback
@@ -267,7 +242,6 @@ class ApiService {
         );
         
         if (expiredCachedProduct != null) {
-          _logger.w('Using expired cache as fallback for product $id');
           return expiredCachedProduct;
         }
       }
@@ -280,9 +254,8 @@ class ApiService {
   Future<void> clearCache() async {
     try {
       await CacheService.clearWithPrefix(_cacheKeyPrefix);
-      _logger.d('Product cache cleared');
     } catch (e) {
-      _logger.e('Error clearing product cache: $e');
+      // Silently handle cache clearing errors
     }
   }
   

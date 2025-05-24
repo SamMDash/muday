@@ -33,7 +33,6 @@ class RecommendationService {
       );
       
       if (cachedRecommendations != null) {
-        debugPrint('Retrieved recommendations from cache for key: $cacheKey');
         return cachedRecommendations;
       }
     }
@@ -70,7 +69,6 @@ class RecommendationService {
           {'recommendations': recommendationsJson},
           expiration: _cacheExpiration,
         );
-        debugPrint('Cached recommendations with key: $cacheKey');
       }
       
       return recommendations;

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
-import 'package:zemen/features/home/presentation/screens/widgets/index.dart';
+import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
 import 'package:zemen/features/home/presentation/providers/category_providers.dart';
 import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
@@ -229,6 +229,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   subtitle: "60-90% OFF SALE",
                   buttonText: "SHOP NOW",
                   routePath: "/products/flash-sales",
+                  onTap: () {
+                    context.push('/products/flash-sales');
+                  },
                 ),
                 
                 const SizedBox(height: HomeScreenConstants.sectionSpacing),
@@ -324,6 +327,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 {
                   'name': 'Shoes',
                   'imageUrl': 'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                },
+                {
+                  'name': 'Sleepwear',
+                  'imageUrl': 'https://images.pexels.com/photos/388415/pexels-photo-388415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                 },
                 {
                   'name': 'Sleepwear',

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A unified caching service that provides:
@@ -8,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - Consistent interface across the app
 /// - Automatic serialization/deserialization
 class CacheService {
-  static final Logger _logger = Logger();
   static const String _timestampKey = 'timestamp';
   static const String _dataKey = 'data';
 
@@ -37,10 +35,8 @@ class CacheService {
       final encodedData = json.encode(cacheEntry);
       final result = await prefs.setString(key, encodedData);
 
-      _logger.d('Cached data with key: $key, expires: ${ignoreExpiration ? 'never' : expiresAt}');
       return result;
     } catch (e) {
-      _logger.e('Error caching data with key $key: $e');
       return false;
     }
   }
@@ -57,7 +53,6 @@ class CacheService {
       final encodedData = prefs.getString(key);
 
       if (encodedData == null) {
-        _logger.d('Cache miss for key: $key');
         return null;
       }
 
@@ -70,20 +65,14 @@ class CacheService {
         final expiresAt = DateTime.fromMillisecondsSinceEpoch(timestamp);
         final now = DateTime.now();
         if (now.isAfter(expiresAt)) {
-          // Only log if logExpiration is true (helps reduce console noise)
-          if (logExpiration) {
-            _logger.d('Cache expired for key: $key');
-          }
           return null;
         }
       }
 
       // Convert data based on the requested type
       final result = _convertFromStorageType<T>(data, fromJson);
-      _logger.d('Cache hit for key: $key');
       return result;
     } catch (e) {
-      _logger.e('Error retrieving cached data for key $key: $e');
       return null;
     }
   }
@@ -93,10 +82,8 @@ class CacheService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final result = await prefs.remove(key);
-      _logger.d('Removed cache for key: $key');
       return result;
     } catch (e) {
-      _logger.e('Error removing cache for key $key: $e');
       return false;
     }
   }
@@ -107,18 +94,14 @@ class CacheService {
       final prefs = await SharedPreferences.getInstance();
       final keys = prefs.getKeys();
       
-      int count = 0;
       for (final key in keys) {
         if (key.startsWith(prefix)) {
           await prefs.remove(key);
-          count++;
         }
       }
       
-      _logger.d('Cleared $count cache entries with prefix: $prefix');
       return true;
     } catch (e) {
-      _logger.e('Error clearing cache with prefix $prefix: $e');
       return false;
     }
   }
@@ -128,10 +111,8 @@ class CacheService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final result = await prefs.clear();
-      _logger.d('Cleared all cache entries');
       return result;
     } catch (e) {
-      _logger.e('Error clearing all cache: $e');
       return false;
     }
   }
@@ -162,7 +143,6 @@ class CacheService {
       final now = DateTime.now();
       return now.isBefore(expiresAt);
     } catch (e) {
-      _logger.e('Error checking existence of cache key $key: $e');
       return false;
     }
   }
@@ -184,7 +164,6 @@ class CacheService {
         final dynamic dynamicData = data;
         return dynamicData.toJson();
       } catch (e) {
-        _logger.e('Error converting data to storage type: $e');
         throw ArgumentError('Unsupported type for caching: ${data.runtimeType}');
       }
     }
@@ -215,7 +194,6 @@ class CacheService {
     } else if (data is T) {
       return data;
     } else {
-      _logger.e('Error converting from storage type: Cannot convert $data to $T');
       return null;
     }
   }

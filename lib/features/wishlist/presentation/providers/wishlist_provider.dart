@@ -3,10 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../cart/data/models/cart_item.dart';
 import '../../../auth/utils/token_storage.dart';
-import 'package:logger/logger.dart';
 import '../../../../app/config/config.dart';
-
-final logger = Logger();
 
 class WishlistState {
   final bool isLoading;
@@ -44,7 +41,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final token = await TokenStorage.getToken();
       
       if (token == null) {
-        logger.w('fetchWishlist: No authentication token found');
         // Keep existing items but update error state
         state = WishlistState(
           items: state.items,
@@ -73,7 +69,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
             try {
               return CartItem.fromJson(json);
             } catch (e) {
-              logger.e('Error parsing wishlist item: $e');
               return null;
             }
           }).whereType<CartItem>().toList();
@@ -90,7 +85,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           items: []
         );
       } else {
-        logger.e('Failed to load wishlist: ${response.statusCode}');
         // Keep existing items if we have them
         state = WishlistState(
           error: 'Failed to refresh wishlist',
@@ -98,7 +92,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         );
       }
     } catch (e) {
-      logger.e('Error fetching wishlist: $e');
       // Keep existing items if we have them
       state = WishlistState(
         error: 'Connection error',
@@ -136,7 +129,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         throw Exception('Failed to add item to wishlist: ${response.body}');
       }
     } catch (e) {
-      logger.e('Add to wishlist error: $e');
       state = WishlistState(error: e.toString());
     }
   }
@@ -189,7 +181,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         throw Exception('Failed to remove item from wishlist: ${response.body}');
       }
     } catch (e) {
-      logger.e('Remove from wishlist error: $e');
       state = WishlistState(error: e.toString());
     }
   }
@@ -228,7 +219,6 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         throw Exception('Failed to move item to cart');
       }
     } catch (e) {
-      logger.e('Move to cart error: $e');
       state = WishlistState(error: e.toString());
     }
   }
