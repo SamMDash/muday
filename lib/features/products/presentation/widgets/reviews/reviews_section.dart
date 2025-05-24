@@ -191,7 +191,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
-                child: Text('See all ${reviewCount} reviews'),
+                child: Text('See all $reviewCount reviews'),
               ),
             ),
           ],

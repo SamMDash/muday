@@ -45,7 +45,7 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
         builder: (context) => Padding(
           padding: const EdgeInsets.all(16.0),
           child: Text(
-            'Available In Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5\" Inseam\n12\" High Rise\nDisclaimer: Due To The Distressing Process, Each Garment Is Unique\n100% Cotton\nImported',
+            'Available In Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise\nDisclaimer: Due To The Distressing Process, Each Garment Is Unique\n100% Cotton\nImported',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
@@ -327,7 +327,7 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
                       padding: const EdgeInsets.only(top: 8.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceVariant,
+                          color: theme.colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
@@ -349,7 +349,7 @@ class _ProductDetailRightSectionState extends ConsumerState<ProductDetailRightSe
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5\" Inseam\n12\" High Rise',
+                              'Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise',
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 height: 1.5,
                               ),
