@@ -101,51 +101,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
-            backgroundColor: Colors.white,
-            elevation: 0,
-            title: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'FASHION',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.black,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  TextSpan(
-                    text: 'NOVA',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              IconButton(
-                icon: Icon(Icons.refresh, color: Colors.black, size: 24),
-                onPressed: () {
-                  // Refresh functionality
-                },
-              ),
-            ],
-            floating: true,
-            snap: true,
+          CustomSliverAppBar(
+            onScroll: (isVisible) {
+              setState(() {
+                // Update the state to reflect the visibility of the app bar
+                // This can be used to toggle the history button in the search bar
+              });
+            },
           ),
 
-          // Use CustomSearchBar
-          SliverToBoxAdapter(
-            child: CustomSearchBar(
-              onNotificationTap: () {
-                // Handle notification tap
-              },
+          // Use SliverPersistentHeader for sticky search bar
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _StickySearchBarDelegate(
+              child: CustomSearchBar(
+                onNotificationTap: () {
+                  // Handle notification tap
+                },
+              ),
             ),
           ),
 
@@ -364,5 +337,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         ],
       ),
     );
+  }
+}
+
+class _StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _StickySearchBarDelegate({required this.child});
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return child;
+  }
+
+  @override
+  double get maxExtent => 60.0; // Height of the search bar
+
+  @override
+  double get minExtent => 60.0; // Height of the search bar
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
   }
 }

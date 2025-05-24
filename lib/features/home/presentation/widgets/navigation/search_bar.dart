@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 
 class CustomSearchBar extends StatefulWidget {
   final VoidCallback? onNotificationTap;
+  final bool showHistoryButton; // New property to control history button visibility
 
   const CustomSearchBar({
     super.key,
     this.onNotificationTap,
+    this.showHistoryButton = false, // Default to false
   });
 
   @override
@@ -114,6 +116,14 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
                           ),
                         ),
                         Spacer(),
+                        if (widget.showHistoryButton) // Conditionally show history button
+                          Icon(
+                            Icons.history,
+                            color: Colors.grey.shade400,
+                            size: 22,
+                          ),
+                        if (widget.showHistoryButton)
+                          const SizedBox(width: 8),
                         Container(
                           width: 1,
                           height: 20,
@@ -207,6 +217,60 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
           ),
         ],
       ),
+    );
+  }
+}
+
+class CustomSliverAppBar extends StatelessWidget {
+  final ValueChanged<bool> onScroll; // New callback to notify scroll state
+
+  const CustomSliverAppBar({
+    super.key,
+    required this.onScroll,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverAppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      title: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: 'FASHION',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+                letterSpacing: 1.2,
+              ),
+            ),
+            TextSpan(
+              text: 'NOVA',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: Icon(Icons.refresh, color: Colors.black, size: 24),
+          onPressed: () {
+            // Refresh functionality
+          },
+        ),
+      ],
+      floating: true,
+      snap: true,
+      onStretchTrigger: () async {
+        onScroll(false); // Notify app bar is visible
+      },
     );
   }
 }
