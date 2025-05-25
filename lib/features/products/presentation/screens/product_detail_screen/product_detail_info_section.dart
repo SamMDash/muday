@@ -4,6 +4,13 @@ import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart'; // Import kIsWeb
+import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/shared/widgets/skeleton_loading.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import 'package:zemen/features/cart/data/models/cart_item.dart';
 
 class ProductDetailRightSection extends ConsumerStatefulWidget {
   final Product product;
@@ -497,82 +504,113 @@ class _ProductDetailRightSectionState
   }
 
   Widget _buildStyleItWithSection(Product product, ThemeData theme) {
-    // Mock data for "Style It With" section
-    final List<Map<String, dynamic>> complementaryProducts = [
-      {
-        'id': 'p1',
-        'name': 'Katrina Long Sleeve Crop Top - Black',
-        'price': 9.95,
-        'imageUrl':
-            'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-      },
-      {
-        'id': 'p2',
-        'name': 'All Out Of Love Heart Hinge Closure Bracelet - Silver',
-        'price': 9.95,
-        'imageUrl':
-            'https://images.pexels.com/photos/2176593/pexels-photo-2176593.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-      },
-      {
-        'id': 'p3',
-        'name': 'Denali Lace Up Sneakers',
-        'price': 25.95,
-        'imageUrl':
-            'https://images.pexels.com/photos/884788/pexels-photo-884788.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-      },
-    ];
+    return FutureBuilder<List<Product>>(
+      future: _fetchRelatedProducts(product.category),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return SkeletonLoading.productGrid(
+            crossAxisCount: 1,
+            itemCount: 4,
+            aspectRatio: 1.5,
+          );
+        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          return const SizedBox.shrink();
+        }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle('Style It With', theme),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 280,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: complementaryProducts.length,
-            itemBuilder: (context, index) {
-              final product = complementaryProducts[index];
-              return Container(
-                margin: const EdgeInsets.only(right: 16),
-                width: 180,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        product['imageUrl'],
-                        fit: BoxFit.cover,
-                        width: 180,
-                        height: 180,
+        final relatedProducts = snapshot.data!;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSectionTitle('Style It With', theme),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 180, // Increased height for better visibility
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: relatedProducts.length,
+                itemBuilder: (context, index) {
+                  final product = relatedProducts[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 16.0),
+                    child: SizedBox(
+                      width: 140, // Increased width for each card
+                      child: FashionProductCard(
+                        name: product.name,
+                        price: product.price,
+                        imageUrl: product.images.isNotEmpty ? product.images.first : product.imageUrl,
+                        discount: product.discount ?? 0,
+                        isNew: false,
+                        isWishlisted: ref.read(wishlistProvider).isInWishlist(product.id),
+                        colors: product.color,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailScreen(
+                                productId: product.id,
+                              ),
+                            ),
+                          );
+                        },
+                        onFavorite: () {
+                          final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                          final isInWishlist = ref.read(wishlistProvider).isInWishlist(product.id);
+
+                          if (isInWishlist) {
+                            wishlistNotifier.removeFromWishlist(product.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Removed from wishlist')),
+                            );
+                          } else {
+                            wishlistNotifier.addToWishlist(_createCartItem(product, 1));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Added to wishlist')),
+                            );
+                          }
+                        },
+                        onAddToCart: () {
+                          final cartItem = _createCartItem(product, 1);
+                          ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Added to cart')),
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      product['name'],
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '€${product['price'].toStringAsFixed(2)}',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<List<Product>> _fetchRelatedProducts(String category) async {
+    final productService = ProductService();
+    final products = await productService.fetchProductsByCategory(category);
+    return products;
+  }
+
+  CartItem _createCartItem(Product product, int quantity) {
+    return CartItem(
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: quantity,
+      imageUrl: product.imageUrl,
+      description: product.description,
+      category: product.category,
+      color: product.color,
+      images: product.images,
+      brand: product.brand,
+      countInStock: product.countInStock,
+      numReviews: product.numReviews,
+      rating: product.rating,
+      material: product.material,
     );
   }
 }

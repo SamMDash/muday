@@ -127,7 +127,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 
     return Scaffold(
       body: Padding(
-        padding: const EdgeInsets.all(40.0), // Added padding for the screen contents
+        padding: isDesktop ? const EdgeInsets.all(40.0) : EdgeInsets.zero, // Added padding only for large screens
         child: FutureBuilder<Product>(
           future: _productFuture,
           builder: (context, snapshot) {

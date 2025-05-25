@@ -14,8 +14,8 @@ class TrendReport extends StatelessWidget {
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
     final crossAxisCount = isDesktop || !isPortrait ? 4 : (isTablet ? 3 : 2);
-    final itemWidth = screenWidth / crossAxisCount;
-    final itemHeight = itemWidth * 1.3;
+    final itemWidth = screenWidth / crossAxisCount * 0.9; // Decrease size by 10%
+    final itemHeight = itemWidth * 1.2; // Adjust height proportionally
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,23 +54,26 @@ class TrendReport extends StatelessWidget {
             ],
           ),
         ),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            childAspectRatio: itemWidth / itemHeight,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0), // Add padding around the grid
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              childAspectRatio: itemWidth / itemHeight,
+            ),
+            itemCount: trends.length,
+            itemBuilder: (context, index) {
+              return _buildTrendItem(
+                context,
+                trends[index]['title'] ?? '',
+                trends[index]['imagePath'] ?? '',
+                itemWidth,
+                itemHeight,
+              );
+            },
           ),
-          itemCount: trends.length,
-          itemBuilder: (context, index) {
-            return _buildTrendItem(
-              context,
-              trends[index]['title'] ?? '',
-              trends[index]['imagePath'] ?? '',
-              itemWidth,
-              itemHeight,
-            );
-          },
         ),
       ],
     );
