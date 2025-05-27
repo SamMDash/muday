@@ -24,10 +24,10 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
   });
 
   @override
-  _ShopTheLatestSectionState createState() => _ShopTheLatestSectionState();
+  ShopTheLatestSectionState createState() => ShopTheLatestSectionState();
 }
 
-class _ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
+class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
   @override
   void initState() {
     super.initState();

@@ -47,9 +47,9 @@ class ColorUtils {
     return isLightColor(backgroundColor) ? Colors.black : Colors.white;
   }
   
-  /// Create a color with opacity
+  /// Create a color with opacity using the custom 'withValues' method
   static Color withOpacity(Color color, double opacity) {
-    return color.withOpacity(opacity);
+    return color.withValues(alpha: opacity);
   }
   
   /// Create a color with alpha (0-255)

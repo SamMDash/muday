@@ -89,13 +89,13 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> with SingleTicker
                   decoration: BoxDecoration(
                     color: _isHovered 
                         ? Colors.black 
-                        : Colors.black.withOpacity(0.8),
+                        : Colors.black.withValues(alpha: 0.8),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
                         color: _isHovered
-                            ? Colors.black.withOpacity(0.3)
-                            : Colors.black.withOpacity(0.2),
+                            ? Colors.black.withValues(alpha: 0.3)
+                            : Colors.black.withValues(alpha: 0.2),
                         blurRadius: _isHovered ? 12 : 8,
                         spreadRadius: _isHovered ? 1 : 0,
                         offset: const Offset(0, 4),
@@ -107,7 +107,7 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> with SingleTicker
                     child: InkWell(
                       onTap: _handleTap,
                       customBorder: const CircleBorder(),
-                      splashColor: Colors.white.withOpacity(0.3),
+                      splashColor: Colors.white.withValues(alpha: 0.3),
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
                         child: AnimatedContainer(

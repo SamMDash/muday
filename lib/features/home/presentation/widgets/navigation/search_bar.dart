@@ -62,7 +62,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
         borderRadius: BorderRadius.circular(30), // Rounded corners for a modern look
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: Offset(0, 4),
           ),
@@ -90,7 +90,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
                     boxShadow: _isHovering
                         ? [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
+                              color: Colors.black.withValues(alpha: 0.05),
                               blurRadius: 8,
                               offset: Offset(0, 3),
                             ),
@@ -191,7 +191,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.red.withOpacity(0.3),
+                          color: Colors.red.withValues(alpha: 0.3),
                           spreadRadius: 0.5,
                           blurRadius: 4,
                           offset: Offset(0, 1),
@@ -247,7 +247,7 @@ class CustomSliverAppBar extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: 'NOVA',
+              text: 'NOVAs',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,

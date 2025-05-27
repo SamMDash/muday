@@ -369,7 +369,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       '\$${total.toStringAsFixed(2)}',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: Theme.of(context).primaryColor,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                            .withValues(alpha: 0.1),
                                         fontSize: 18,
                                       ),
                                     ),
@@ -391,7 +394,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                     color: Colors.white,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.3),
+                        color: Colors.grey.withValues(alpha: 0.3),
                         blurRadius: 4,
                         offset: const Offset(0, -2),
                       ),

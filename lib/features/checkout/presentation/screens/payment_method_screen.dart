@@ -326,7 +326,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   blurRadius: 4,
                   offset: const Offset(0, -2),
                 ),
@@ -392,7 +392,7 @@ class PaymentSuccessPage extends ConsumerWidget {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: Colors.green.withAlpha((0.1 * 255).toInt()),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
