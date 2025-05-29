@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/home/presentation/widgets/buttons/load_more_button.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
-import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/home/presentation/widgets/filters/quick_filters.dart';
 import 'package:zemen/features/shared/widgets/product_grid.dart';
 import 'package:zemen/features/sections/presentation/utils/section_navigator.dart';
@@ -28,35 +27,13 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
   ShopTheLatestSectionState createState() => ShopTheLatestSectionState();
 }
 
-class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
-  @override
+class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(productProvider.notifier).fetchProducts();
     });
-  }
-
-  // Helper method to create a CartItem
-  CartItem _createCartItem(dynamic product) {
-    return CartItem(
-      id: product.id,
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description,
-      category: product.category,
-      color: product.color,
-      images: product.images,
-      brand: product.brand,
-      countInStock: product.countInStock,
-      numReviews: product.numReviews,
-      rating: product.rating,
-      material: product.material,
-    );
-  }  @override
+  }@override
   Widget build(BuildContext context) {
     final productState = ref.watch(productProvider);
     final screenWidth = MediaQuery.of(context).size.width;
@@ -79,14 +56,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
                 ),
-              ),              TextButton(
-                onPressed: () {
+              ),              TextButton(                onPressed: () {
                   final productState = ref.read(productProvider);
                   SectionNavigator.navigateToSection(
                     context,
                     title: "Shop the Latest",
                     products: productState.products,
-                    createCartItemCallback: _createCartItem,
+                    createCartItemCallback: ProductGrid.createDefaultCartItem,
                   );
                 },
                 child: Row(
@@ -130,7 +106,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
         ProductGrid(
           products: productState.products,
           isLoading: productState.isLoading,
-          createCartItemCallback: _createCartItem,
+          createCartItemCallback: ProductGrid.createDefaultCartItem,
         ),
               
         const SizedBox(height: 24.0),

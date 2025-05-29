@@ -5,12 +5,16 @@ import '../../../presentation/providers/category_providers.dart';
 
 class CustomSearchBar extends StatefulWidget {
   final VoidCallback? onNotificationTap;
-  final bool showHistoryButton; // New property to control history button visibility
+  final bool showHistoryButton;
+  final bool isScrolled; // Add isScrolled property
+  final double widthFactor; // Add widthFactor property to control width animation
 
   const CustomSearchBar({
     super.key,
     this.onNotificationTap,
-    this.showHistoryButton = false, // Default to false
+    this.showHistoryButton = false,
+    this.isScrolled = false, // Default is not scrolled
+    this.widthFactor = 1.0, // Default to full width
   });
 
   @override
@@ -35,88 +39,82 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
     _animationController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            onEnter: (_) => setState(() => _isHovering = true),
-            onExit: (_) => setState(() => _isHovering = false),
-            child: GestureDetector(
-              onTap: () => context.push('/search'),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                height: 44,
-                decoration: BoxDecoration(
-                  color: _isHovering ? Colors.grey.shade100 : Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: _isHovering ? Colors.grey.shade300 : Colors.grey.shade200,
-                    width: 1.5,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      width: double.infinity, // Let parent control the width constraints
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _isHovering = true),
+        onExit: (_) => setState(() => _isHovering = false),
+        child: GestureDetector(
+          onTap: () => context.push('/search'),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 44,
+            decoration: BoxDecoration(
+              color: _isHovering ? Colors.grey.shade100 : Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: _isHovering ? Colors.grey.shade300 : Colors.grey.shade200,
+                width: 1.5,
+              ),              boxShadow: _isHovering
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : [],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.search,
+                    color: _isHovering ? Colors.black87 : Colors.grey.shade400,
+                    size: 22,
                   ),
-                  boxShadow: _isHovering
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
-                          ),
-                        ]
-                      : [],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.search,
-                        color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-                        size: 22, // Slightly larger icon for better visibility
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Search for products, brands and more',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _isHovering ? Colors.black54 : Colors.grey.shade500,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Search for products, brands and more',
-                        style: TextStyle(
-                          color: _isHovering ? Colors.black54 : Colors.grey.shade500,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      Spacer(),
-                      if (widget.showHistoryButton) // Conditionally show history button
-                        Icon(
-                          Icons.history,
-                          color: Colors.grey.shade400,
-                          size: 22,
-                        ),
-                      if (widget.showHistoryButton)
-                        const SizedBox(width: 8),
-                      Icon(
-                        Icons.qr_code_scanner,
-                        color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-                        size: 22, // Adjusted size for consistency
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  Icon(
+                    Icons.qr_code_scanner,
+                    color: _isHovering ? Colors.black87 : Colors.grey.shade400,
+                    size: 22,
+                  ),
+                ],
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
 class CustomSliverAppBar extends StatelessWidget {
-  final ValueChanged<bool> onScroll; // New callback to notify scroll state
+  final ValueChanged<bool> onScroll;
+  final bool showHistoryButton;
+  final bool isScrolled;
 
   const CustomSliverAppBar({
     super.key,
     required this.onScroll,
+    this.showHistoryButton = false,
+    this.isScrolled = false,
   });
 
   @override
@@ -260,6 +258,8 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       indicatorColor: Colors.black,
       indicatorSize: TabBarIndicatorSize.label,
       isScrollable: true,
+      padding: const EdgeInsets.only(left: 0), // Added left padding to align tabs more to the left
+      tabAlignment: TabAlignment.start, // Setting alignment to start to ensure tabs start from left
       labelStyle: const TextStyle(
         fontSize: 14, 
         fontWeight: FontWeight.w600,
@@ -283,17 +283,21 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
   final bool showHistoryButton;
+  final bool isScrolled;
 
   StickyResponsiveNavigationDelegate({
     required this.tabController,
     this.onTabChanged,
     this.onNotificationTap,
     this.showHistoryButton = false,
+    this.isScrolled = false,
   });
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     // Full opacity to completely hide what's underneath
+    final bool currentlyScrolled = isScrolled || shrinkOffset > 0;
+    
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: ResponsiveNavigationHeader(
@@ -301,6 +305,7 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
         onTabChanged: onTabChanged,
         onNotificationTap: onNotificationTap,
         showHistoryButton: showHistoryButton,
+        isScrolled: currentlyScrolled, // Pass the scroll state
       ),
     );
   }
@@ -316,20 +321,148 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
   double get minExtent => maxExtent;
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => true;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    if (oldDelegate is StickyResponsiveNavigationDelegate) {
+      return oldDelegate.isScrolled != isScrolled ||
+             oldDelegate.showHistoryButton != showHistoryButton;
+    }
+    return true;
+  }
 }
 
-// Kept for backward compatibility
+// Animated search bar with history icon that slides in/out
+class AnimatedSearchBarWithHistory extends StatefulWidget {
+  final Widget child;
+  final bool isScrolled;
+  final VoidCallback? onHistoryTap;
+
+  const AnimatedSearchBarWithHistory({
+    super.key,
+    required this.child,
+    this.isScrolled = false,
+    this.onHistoryTap,
+  });
+
+  @override
+  State<AnimatedSearchBarWithHistory> createState() => _AnimatedSearchBarWithHistoryState();
+}
+
+class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHistory> 
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animController;
+  late Animation<double> _opacityAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    
+    _opacityAnimation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(
+        parent: _animController,
+        curve: const Interval(0.5, 1.0, curve: Curves.easeInOut),
+      ),
+    );
+    
+    // Set initial animation state
+    if (widget.isScrolled) {
+      _animController.value = 1.0;
+    }
+  }
+  
+  @override
+  void didUpdateWidget(AnimatedSearchBarWithHistory oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isScrolled != oldWidget.isScrolled) {
+      if (widget.isScrolled) {
+        _animController.forward();
+      } else {
+        _animController.reverse();
+      }
+    }
+  }
+  
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min, // Use minimum required space
+      children: [
+        // Search bar with flexible width
+        Expanded(
+          child: widget.child,
+        ),
+        
+        // Using simpler animation approach that's less likely to cause layout issues
+        ClipRect(
+          child: SizeTransition(
+            sizeFactor: _animController,
+            axis: Axis.horizontal,
+            child: Container(
+              width: 40, // Fixed width for the button
+              child: FadeTransition(
+                opacity: _opacityAnimation,
+                child: Center(
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 24,
+                      minHeight: 24,
+                    ),
+                    icon: const Icon(Icons.history, size: 22),
+                    onPressed: widget.onHistoryTap ?? () {
+                      // Default history action
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
-
-  StickySearchBarDelegate({required this.child});
+  final bool isScrolled;
+  final VoidCallback? onHistoryTap;
+  
+  StickySearchBarDelegate({
+    required this.child, 
+    this.isScrolled = false,
+    this.onHistoryTap,
+  });
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: child,
+    // Calculate if we're scrolled based on shrinkOffset
+    final bool currentlyScrolled = shrinkOffset > 0;
+    
+    return SizedBox(
+      height: maxExtent, // Explicitly set the height
+      width: double.infinity,
+      child: Container(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: AnimatedSearchBarWithHistory(
+          isScrolled: currentlyScrolled,
+          child: CustomSearchBar(
+            showHistoryButton: false,
+            isScrolled: currentlyScrolled,
+            // We're not using widthFactor anymore
+          ),
+          onHistoryTap: onHistoryTap,
+        ),
+      ),
     );
   }
 
@@ -340,7 +473,12 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => 60.0;
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => true;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    if (oldDelegate is StickySearchBarDelegate) {
+      return oldDelegate.isScrolled != isScrolled;
+    }
+    return true;
+  }
 }
 
 // Kept for backward compatibility
@@ -372,6 +510,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
   final bool showHistoryButton;
+  final bool isScrolled;
 
   const ResponsiveNavigationHeader({
     super.key,
@@ -379,6 +518,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
     this.onTabChanged,
     this.onNotificationTap,
     this.showHistoryButton = false,
+    this.isScrolled = false,
   });
 
   @override
@@ -392,18 +532,25 @@ class ResponsiveNavigationHeader extends StatelessWidget {
         onTabChanged: onTabChanged,
         onNotificationTap: onNotificationTap,
         showHistoryButton: showHistoryButton,
+        isScrolled: isScrolled,
       );
     } else {
       // Original mobile layout with separate components
       return Column(
-        children: [
-          SizedBox(
+        children: [          SizedBox(
             height: 60,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: CustomSearchBar(
-                onNotificationTap: onNotificationTap,
-                showHistoryButton: showHistoryButton,
+              child: AnimatedSearchBarWithHistory(
+                isScrolled: isScrolled,
+                child: CustomSearchBar(
+                  onNotificationTap: onNotificationTap,
+                  showHistoryButton: showHistoryButton,
+                  isScrolled: isScrolled,
+                ),
+                onHistoryTap: () {
+                  // Handle history tap
+                },
               ),
             ),
           ),
@@ -426,6 +573,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
   final bool showHistoryButton;
+  final bool isScrolled;
 
   const LargeScreenNavigationHeader({
     super.key,
@@ -433,8 +581,8 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     this.onTabChanged,
     this.onNotificationTap,
     this.showHistoryButton = false,
+    this.isScrolled = false,
   });
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brands = ref.watch(brandProvider);
@@ -444,6 +592,8 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
       color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Logo on the left
           RichText(
@@ -468,47 +618,102 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                   ),
                 ),
               ],
-            ),
-          ),
+            ),          ),
           
-          const SizedBox(width: 40),
-          
-          // Brand navigation tabs in the middle
+          const SizedBox(width: 24), // Reduced spacing between logo and tabs
+          // Brand navigation tabs in the middle - adjust to take appropriate space
           Expanded(
-            child: TabBar(
-              controller: tabController,
-              tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-              labelColor: Colors.black,
-              unselectedLabelColor: Colors.grey.shade600,
-              indicatorColor: Colors.black,
-              indicatorSize: TabBarIndicatorSize.label,
-              isScrollable: true,
-              labelStyle: const TextStyle(
-                fontSize: 14, 
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.1,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 1.0,
-              ),
-              onTap: (index) {
-                if (onTabChanged != null) onTabChanged!(index);
-                ref.read(brandProvider.notifier).selectCategory(index);
-              },
+            flex: 3, // Allocate more space for tabs
+            child: Row(
+              children: [
+                Expanded(
+                  child: TabBar(
+                    controller: tabController,
+                    tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.grey.shade600,
+                    indicatorColor: Colors.black,
+                    dividerColor: Colors.transparent, // Remove the divider
+                    indicatorSize: TabBarIndicatorSize.label,
+                    isScrollable: true,
+                    padding: const EdgeInsets.only(left: 0), // No additional padding here since we already have the SizedBox for spacing
+                    tabAlignment: TabAlignment.start, // Set alignment to start to ensure tabs start from left
+                    labelStyle: const TextStyle(
+                      fontSize: 14, 
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.1,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 1.0,
+                    ),
+                    onTap: (index) {
+                      if (onTabChanged != null) onTabChanged!(index);
+                      ref.read(brandProvider.notifier).selectCategory(index);
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
           
-          const SizedBox(width: 20),
-          
-          // Search bar on the right with fixed width
-          SizedBox(
-            width: 300,
-            child: CustomSearchBar(
-              onNotificationTap: onNotificationTap,
-              showHistoryButton: showHistoryButton,
+          // Search bar with expanded width
+          Expanded(
+            flex: 2, // Allocate space for search bar
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),              child: AnimatedSearchBarWithHistory(
+                isScrolled: isScrolled,
+                child: CustomSearchBar(
+                  onNotificationTap: onNotificationTap,
+                  showHistoryButton: showHistoryButton,
+                  isScrolled: isScrolled,
+                ),
+                onHistoryTap: () {
+                  // Handle history tap
+                },
+              ),
             ),
+          ),
+          
+          // Action icons
+          const SizedBox(width: 16),
+          Wrap(
+            spacing: 4, // Horizontal space between icons
+            children: [
+              IconButton(
+                icon: Icon(Icons.history, size: 22),
+                onPressed: () {
+                  // Handle history action
+                },
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                constraints: const BoxConstraints(), // Minimize constraints
+              ),
+              IconButton(
+                icon: Icon(Icons.person_outline, size: 22),
+                onPressed: () {
+                  // Handle account action
+                },
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                constraints: const BoxConstraints(), // Minimize constraints
+              ),
+              IconButton(
+                icon: Icon(Icons.favorite_border, size: 22),
+                onPressed: () {
+                  // Handle favorites action
+                },
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                constraints: const BoxConstraints(), // Minimize constraints
+              ),
+              IconButton(
+                icon: Icon(Icons.shopping_bag_outlined, size: 22),
+                onPressed: () {
+                  // Handle shopping bag action
+                },
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                constraints: const BoxConstraints(), // Minimize constraints
+              ),
+            ],
           ),
         ],
       ),

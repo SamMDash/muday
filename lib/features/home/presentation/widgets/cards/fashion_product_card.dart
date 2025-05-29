@@ -83,10 +83,10 @@ class _FashionProductCardState extends State<FashionProductCard> {
     final discountTagFontSize = isMobile ? 11.0 : (isTablet ? 12.0 : 13.0);
     final colorCircleSize = isMobile ? 14.0 : (isTablet ? 16.0 : 18.0);
     final padding = isMobile ? 6.0 : (isTablet ? 8.0 : 10.0);    // Calculate image height to ensure the card fits within constraints
-    // Image should take up approximately 75% of the card's height
+    // Image should take up 80% of the card's height
     final estimatedCardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0); // Increased card height
-    final detailsHeight = isMobile ? 70.0 : (isTablet ? 75.0 : 80.0); // Reduced details area height for larger image
-    final imageHeight = estimatedCardHeight - detailsHeight - 16.0; // 16.0 accounts for padding/margins
+    final detailsHeight = isMobile ? 65.0 : (isTablet ? 70.0 : 75.0); // Reduced details area height for larger image
+    final imageHeight = estimatedCardHeight * 0.8; // 80% of card height for the image
     
     // Show action buttons always on mobile or when hovered on web/desktop
     final showActionButtons = isMobile || isTablet || _isHovered;
@@ -116,8 +116,7 @@ class _FashionProductCardState extends State<FashionProductCard> {
                     offset: const Offset(0, 2),
                   ),
                 ],
-              ),
-              clipBehavior: Clip.none, // Changed to none as we have no border radius
+              ),              clipBehavior: Clip.none, // Changed to none as we have no border radius
               child: Column(
                 mainAxisSize: MainAxisSize.min, // Don't take more space than needed
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,6 +240,8 @@ class _FashionProductCardState extends State<FashionProductCard> {
                       ],
                     ),
                   ),
+                    // Small spacer after image if needed
+                  const SizedBox(height: 2),
                   
                   // Product details section - Fixed height to prevent overflow
                   SizedBox(

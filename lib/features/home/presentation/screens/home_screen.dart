@@ -26,6 +26,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   late final HomeScrollManager _scrollManager;
   late TabController _tabController;
   bool _isLoadingMore = false;
+  bool _isScrolled = false; // Track scroll state
 
   @override
   void initState() {
@@ -44,6 +45,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
+  }
+  
+  // Update scroll state
+  void _handleScrollChange(bool isScrolled) {
+    if (_isScrolled != isScrolled) {
+      setState(() {
+        _isScrolled = isScrolled;
+      });
+    }
   }
   
   void _initializeData() {
@@ -142,6 +152,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
+            // Update scroll state based on innerBoxIsScrolled            // Update scroll state directly - don't schedule it for later
+            _isScrolled = innerBoxIsScrolled;
+            
             final screenWidth = MediaQuery.of(context).size.width;
             final isLargeScreen = screenWidth > 1024;
             
@@ -154,7 +167,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     onTabChanged: (index) {
                       // Handle tab change if needed
                     },
-                    showHistoryButton: true,
+                    showHistoryButton: false,
+                    isScrolled: innerBoxIsScrolled, // Pass scroll state
                   ),
                   pinned: true,
                 ),
@@ -164,22 +178,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             return [
               // Custom App Bar that stays at the top (mobile only)
               CustomSliverAppBar(
-                onScroll: (isVisible) {
-                  // Handle scroll state changes if needed
-                },
+                onScroll: _handleScrollChange,
+                isScrolled: innerBoxIsScrolled, // Pass scroll state
               ),
-              
-              // Search bar that will stick below the app bar (mobile only)
+                // Search bar that will stick below the app bar (mobile only)
               SliverPersistentHeader(
                 delegate: StickySearchBarDelegate(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: CustomSearchBar(
-                      showHistoryButton: true,
-                    ),
-                  ),
+                  isScrolled: innerBoxIsScrolled, // Pass scroll state
+                  onHistoryTap: () {
+                    // Handle history action (e.g., navigation to history screen)
+                  },
+                  child: SizedBox(), // Empty as we build it in the delegate now
                 ),
-                pinned: true, // Pinned so it stays at top when scrolled
+                pinned: true,
               ),
               
               // Navigation section with brand tabs and categories (mobile only)

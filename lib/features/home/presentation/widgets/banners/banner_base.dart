@@ -37,7 +37,7 @@ class BannerBase extends StatelessWidget {
           cursor: SystemMouseCursors.click,
           child: Container(
             width: double.infinity,
-            height: isPortrait ? screenWidth * 1.3 : screenWidth / 3,
+            height: isPortrait ? screenWidth * 1.2 : screenWidth / 3,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               boxShadow: [

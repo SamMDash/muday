@@ -17,69 +17,72 @@ class TrendReport extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
     final isPortrait = screenHeight > screenWidth;
     final isDesktop = screenWidth > 1024;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
-
-    final crossAxisCount = isDesktop || !isPortrait ? 4 : (isTablet ? 3 : 2);
-    final itemWidth = screenWidth / crossAxisCount * 0.9; // Decrease size by 10%
-    final itemHeight = itemWidth * 1.2; // Adjust height proportionally
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;    final crossAxisCount = isDesktop || !isPortrait ? 4 : (isTablet ? 3 : 2);
+    final itemWidth = screenWidth / crossAxisCount; // Use full width
+    final itemHeight = itemWidth * 1.4; // Adjust height proportionally
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+      children: [        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "THE TREND REPORT",
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
-                  color: Colors.grey[700],
+            crossAxisAlignment: CrossAxisAlignment.start,            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: Text(
+                  "THE TREND REPORT",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                    color: Colors.grey[700],
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                "What's Hot Right Now",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
+              Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: Text(
+                  "What's Hot Right Now",
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.5,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: Container(
+                  height: 4,
+                  width: 60,
                   color: Colors.black,
                 ),
               ),
               const SizedBox(height: 16),
-              Container(
-                height: 4,
-                width: 60,
-                color: Colors.black,
-              ),
-              const SizedBox(height: 16),
             ],
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0), // Add padding around the grid
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              childAspectRatio: itemWidth / itemHeight,
-            ),
-            itemCount: trends.length,
-            itemBuilder: (context, index) {
-              return _buildTrendItem(
-                context,
-                trends[index]['title'] ?? '',
-                trends[index]['imagePath'] ?? '',
-                itemWidth,
-                itemHeight,
-              );
-            },
+        ),        GridView.builder(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            childAspectRatio: itemWidth / itemHeight,
+            mainAxisSpacing: 4.0, // Add spacing between rows
+            crossAxisSpacing: 8.0, // Add spacing between columns
           ),
+          itemCount: trends.length,
+          itemBuilder: (context, index) {
+            return _buildTrendItem(
+              context,
+              trends[index]['title'] ?? '',
+              trends[index]['imagePath'] ?? '',
+              itemWidth,
+              itemHeight,
+            );
+          },
         ),
       ],
     );
@@ -93,8 +96,7 @@ class TrendReport extends StatelessWidget {
       (trend) => trend['title'] == title,
       orElse: () => {'category': ''},
     )['category'] ?? '';
-    
-    return GestureDetector(
+      return GestureDetector(
       onTap: () {
         if (onTrendTap != null) {
           onTrendTap!(title, category, imagePath);
@@ -104,6 +106,7 @@ class TrendReport extends StatelessWidget {
         cursor: SystemMouseCursors.click,
         child: Column(
           mainAxisSize: MainAxisSize.min, // Use minimal space in main axis
+          crossAxisAlignment: CrossAxisAlignment.stretch, // Stretch contents horizontally
           children: [
             Stack(
               children: [

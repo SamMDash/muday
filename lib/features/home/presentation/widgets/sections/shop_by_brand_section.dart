@@ -20,7 +20,7 @@ class ShopByBrandSection extends StatelessWidget {
     // Determine grid layout based on screen size
     final crossAxisCount = isDesktop || !isPortrait ? 6 : (isTablet ? 6 : 3);
     final itemWidth = screenWidth / crossAxisCount;
-    final itemHeight = itemWidth * 0.8;
+    final itemHeight = itemWidth * 1.5;
 
     return Padding(
       padding: EdgeInsets.symmetric(
