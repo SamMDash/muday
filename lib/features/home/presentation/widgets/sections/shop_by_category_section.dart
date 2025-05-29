@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart'; // For SystemMouseCursors
+// For SystemMouseCursors
 
 class ShopByCategorySection extends StatefulWidget {
   final List<Map<String, String>> categories;

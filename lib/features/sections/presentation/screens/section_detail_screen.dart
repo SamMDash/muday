@@ -17,14 +17,14 @@ class SectionDetailScreen extends ConsumerStatefulWidget {
   final CartItem Function(dynamic)? createCartItemCallback;
 
   const SectionDetailScreen({
-    Key? key,
+    super.key,
     required this.title,
     this.subtitle,
     required this.products,
     this.backgroundImageUrl,
     this.backgroundColor,
     this.createCartItemCallback,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<SectionDetailScreen> createState() => _SectionDetailScreenState();
@@ -34,7 +34,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
   final TextEditingController _searchController = TextEditingController();
   List<dynamic> _filteredProducts = [];
   bool _isSearching = false;
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   @override
   void initState() {

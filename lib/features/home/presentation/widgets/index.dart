@@ -5,7 +5,7 @@ export 'cards/fashion_product_card.dart';
 // export 'filter_navigation.dart';
 export 'filters/quick_filters.dart';
 export 'banners/promotion_banner.dart';
-export 'navigation/search_bar.dart';
+export 'navigation/navigation_header.dart';
 export 'buttons/load_more_button.dart';
 export 'sections/trend_report.dart';
 export 'banners/top_promotion_banner.dart';

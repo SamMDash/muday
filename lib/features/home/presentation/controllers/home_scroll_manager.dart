@@ -3,7 +3,8 @@ import '../constants/home_screen_constants.dart';
 
 class HomeScrollManager {
   final ScrollController scrollController = ScrollController();
-  final GlobalKey shopTheLatestKey = GlobalKey();
+  
+  // Remove the single GlobalKey and use a map to store positions instead
   
   // Scroll-based state
   final ValueNotifier<bool> showScrollToTop = ValueNotifier<bool>(false);
@@ -46,15 +47,10 @@ class HomeScrollManager {
       }
     });
   }
-  
+    // Updated to not use the direct global key reference
   void _captureShopLatestPosition() {
-    final RenderBox? shopTheLatestBox = shopTheLatestKey.currentContext?.findRenderObject() as RenderBox?;
-    if (shopTheLatestBox != null) {
-      final position = shopTheLatestBox.localToGlobal(Offset.zero).dy;
-      if (position > 0) {
-        shopTheLatestPosition.value = position;
-      }
-    }
+    // This method is now a no-op since we're using individual keys per tab
+    // Position calculation is done in the _buildTabContent method
   }
   
   double _calculateDynamicTopOffset() {
@@ -70,11 +66,9 @@ class HomeScrollManager {
       curve: Curves.easeInOut,
     );
   }
-  
-  void refreshPositions() {
-    if (shopTheLatestPosition.value == double.infinity) {
-      _captureShopLatestPosition();
-    }
+    void refreshPositions() {
+    // No longer need to capture position since each tab manages its own key
+    // This method is kept for API compatibility
   }
   
   void dispose() {

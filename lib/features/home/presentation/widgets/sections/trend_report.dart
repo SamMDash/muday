@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart'; // For SystemMouseCursors
+// For SystemMouseCursors
 
 class TrendReport extends StatelessWidget {
   final List<Map<String, String>> trends;
