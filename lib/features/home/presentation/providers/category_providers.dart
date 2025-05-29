@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/category_model.dart';
 
-final mainCategoryProvider = StateNotifierProvider<CategoryNotifier, List<CategoryModel>>((ref) {
+final brandProvider = StateNotifierProvider<CategoryNotifier, List<CategoryModel>>((ref) {
   return CategoryNotifier([
     CategoryModel(name: 'WOMEN', isSelected: true),
     CategoryModel(name: 'PLUS+CURVE', isSelected: false),
@@ -11,7 +11,7 @@ final mainCategoryProvider = StateNotifierProvider<CategoryNotifier, List<Catego
   ]);
 });
 
-final subCategoryProvider = StateNotifierProvider<CategoryNotifier, List<CategoryModel>>((ref) {
+final categoryProvider = StateNotifierProvider<CategoryNotifier, List<CategoryModel>>((ref) {
   return CategoryNotifier([
     CategoryModel(name: 'NEW IN', isSelected: true),
     CategoryModel(name: 'CLOTHING', isSelected: false),

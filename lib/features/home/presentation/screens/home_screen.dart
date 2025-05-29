@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
@@ -105,10 +104,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     super.build(context);
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
-    
-    final mainCategories = ref.watch(mainCategoryProvider);
-    final subCategories = ref.watch(subCategoryProvider);
+    final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;    final brands = ref.watch(brandProvider);
+    final categories = ref.watch(categoryProvider);
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     final trends = ref.watch(trendProvider);
     
@@ -131,69 +128,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 // This can be used to toggle the history button in the search bar
               });
             },
-          ),
-
-          // Use SliverPersistentHeader for sticky search bar
+          ),          // Combined sticky header with search bar and brands navigation
           SliverPersistentHeader(
             pinned: true,
-            delegate: _StickySearchBarDelegate(
-              child: CustomSearchBar(
+            delegate: _CombinedStickyHeaderDelegate(
+              searchBar: CustomSearchBar(
                 onNotificationTap: () {
                   // Handle notification tap
                 },
               ),
+              brands: brands,
+              onBrandSelected: (index) {
+                ref.read(brandProvider.notifier).selectCategory(index);
+              },
             ),
           ),
 
-          // Horizontal Navigation Bar
+          // Categories section
           SliverToBoxAdapter(
             child: Column(
-              children: [
-                // Main Categories Navigation
+              children: [// Categories Navigation
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: mainCategories.map((category) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        child: GestureDetector(
-                          onTap: () {
-                            ref.read(mainCategoryProvider.notifier).selectCategory(mainCategories.indexOf(category));
-                          },
-                          child: Text(
-                            category.name,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: category.isSelected ? Colors.black : Colors.grey.shade600,
-                              letterSpacing: 1.1,
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                // Subcategories Navigation
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: subCategories.map((subcategory) {
+                    children: categories.map((category) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         child: GestureDetector(
                           onTap: () {
-                            ref.read(subCategoryProvider.notifier).selectCategory(subCategories.indexOf(subcategory));
-                          },
-                          child: Text(
-                            subcategory.name,
+                            ref.read(categoryProvider.notifier).selectCategory(categories.indexOf(category));
+                          },                          child: Text(
+                            category.name,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: subcategory.isSelected ? Colors.red : Colors.grey.shade600,
+                              color: category.isSelected ? Colors.red : Colors.grey.shade600,
                               letterSpacing: 1.0,
                             ),
                           ),
@@ -453,25 +423,66 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   }
 }
 
-class _StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
+class _CombinedStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget searchBar;
+  final List<CategoryModel> brands;
+  final Function(int) onBrandSelected;
 
-  _StickySearchBarDelegate({required this.child});
+  _CombinedStickyHeaderDelegate({
+    required this.searchBar, 
+    required this.brands,
+    required this.onBrandSelected,
+  });
 
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return child;
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          // Search Bar
+          searchBar,
+          
+          // Brands Navigation
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: brands.map((category) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: GestureDetector(
+                    onTap: () {
+                      onBrandSelected(brands.indexOf(category));
+                    },
+                    child: Text(
+                      category.name,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: category.isSelected ? Colors.black : Colors.grey.shade600,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
-  double get maxExtent => 60.0; // Height of the search bar
+  double get maxExtent => 116.0; // Combined height of search bar (60) and brands bar (56)
 
   @override
-  double get minExtent => 60.0; // Height of the search bar
+  double get minExtent => 116.0; // Combined height stays constant
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
+    return true;
   }
 }
