@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/cart/data/models/cart_item.dart';
+
+/// A reusable grid component for displaying product cards across the app
+///
+/// This component handles all aspects of displaying products in a grid including:
+/// - Responsive layout based on screen size (mobile, tablet, desktop)
+/// - Grid dimensions and card spacing
+/// - Card aspect ratio and height calculations
+/// - Loading states
+/// - Integration with cart and wishlist functionality
+/// - Handling product interactions (tapping, favoriting, adding to cart)
+class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
+  final bool isLoading;
+  final int? maxItems;  
+  final CartItem Function(dynamic)? createCartItemCallback;
+  final double? horizontalPadding;
+  final EdgeInsetsGeometry? padding;
+  final ScrollPhysics? physics;
+
+  /// Creates a responsive product grid that can be reused across the app
+  /// 
+  /// [products] - The list of product objects to display
+  /// [isLoading] - Whether products are currently loading
+  /// [maxItems] - Optional maximum number of items to display (calculated automatically if not provided)
+  /// [createCartItemCallback] - Optional function to convert a product to a CartItem (uses default if not provided)
+  /// [horizontalPadding] - Optional horizontal padding (defaults to 0 on mobile, 24.0 otherwise)
+  /// [padding] - Optional custom padding that overrides horizontalPadding if provided
+  /// [physics] - ScrollPhysics to use (defaults to NeverScrollableScrollPhysics)
+  const ProductGrid({
+    super.key,
+    required this.products,
+    required this.isLoading,
+    this.maxItems,
+    this.createCartItemCallback,
+    this.horizontalPadding,
+    this.padding,
+    this.physics,
+  });
+  
+  /// Helper method to create a CartItem from a product
+  ///
+  /// This is the default implementation that can be used if createCartItemCallback is not provided
+  static CartItem createDefaultCartItem(dynamic product) {
+    return CartItem(
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+      description: product.description,
+      category: product.category,
+      color: product.color,
+      images: product.images,
+      brand: product.brand,
+      countInStock: product.countInStock,
+      numReviews: product.numReviews,
+      rating: product.rating,
+      material: product.material,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wishlistState = ref.watch(wishlistProvider);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isMobile = screenWidth <= 768;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    
+    // Calculate dimensions for the grid and cards
+    final crossAxisCount = isMobile ? 2 : isTablet ? 3 : 4;
+    final cardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0);
+    final availableHeight = screenHeight - 300; // Subtracting space for other UI elements
+    
+    // Determine max items based on screen dimensions if not specified
+    final maxRows = (availableHeight / cardHeight).floor();
+    final calculatedMaxItems = maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
+    
+    // Determine final item count
+    final itemCount = products.length > calculatedMaxItems ? calculatedMaxItems : products.length;
+
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    // Set padding based on provided values or default to responsive padding
+    final effectivePadding = padding ?? EdgeInsets.symmetric(
+      horizontal: horizontalPadding ?? (isMobile ? 0.0 : 24.0),
+    );    return Container(
+      padding: effectivePadding,
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: physics ?? const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          // Just a single line between cards on all devices
+          crossAxisSpacing: 1.0,
+          mainAxisSpacing: 1.0,
+          childAspectRatio: isMobile ? 0.5 : (isTablet ? 0.55 : 0.6), // Adjusted ratio for taller cards
+        ),
+        itemCount: itemCount,
+        itemBuilder: (context, index) {
+          final product = products[index];
+          final isInWishlist = wishlistState.isInWishlist(product.id);
+          
+          return Container(
+            decoration: BoxDecoration(
+              border: Border(
+                right: BorderSide(color: Colors.grey.shade200, width: 1),
+                bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+              ),
+            ),
+            child: FashionProductCard(
+              name: product.name,
+              price: product.price,
+              imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+              discount: product.discount ?? 0,
+              isNew: product.isNew,
+              isWishlisted: isInWishlist,
+              colors: product.color,
+              onTap: () {
+                // Navigate to product detail page
+                context.push('/product/${product.id}');
+              },
+              onFavorite: () {
+                final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                
+                if (isInWishlist) {
+                  // Remove from wishlist
+                  wishlistNotifier.removeFromWishlist(product.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Removed from wishlist')),
+                  );                } else {
+                  // Add to wishlist - use provided callback or default
+                  final cartItem = createCartItemCallback != null 
+                      ? createCartItemCallback!(product) 
+                      : ProductGrid.createDefaultCartItem(product);
+                  wishlistNotifier.addToWishlist(cartItem);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Added to wishlist')),
+                  );
+                }
+              },
+              onAddToCart: () {
+                // Add to cart - use provided callback or default
+                final cartNotifier = ref.read(cartProviderNotifier.notifier);
+                final cartItem = createCartItemCallback != null 
+                    ? createCartItemCallback!(product) 
+                    : ProductGrid.createDefaultCartItem(product);
+                cartNotifier.addToCart(cartItem);
+                
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Added to cart')),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

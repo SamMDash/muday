@@ -247,7 +247,7 @@ class CustomSliverAppBar extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: 'NOVAs',
+              text: 'NOVA',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,

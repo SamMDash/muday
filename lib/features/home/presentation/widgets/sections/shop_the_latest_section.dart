@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
 import 'package:zemen/features/home/presentation/widgets/buttons/load_more_button.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/home/presentation/widgets/filters/quick_filters.dart';
-import 'package:go_router/go_router.dart';
+import 'package:zemen/features/shared/widgets/product_grid.dart';
+import 'package:zemen/features/sections/presentation/utils/section_navigator.dart';
 
+/// Displays the "Shop the Latest" section on the home screen with filters and products
+///
+/// Uses the reusable ProductGrid component to render the actual product grid
 class ShopTheLatestSection extends ConsumerStatefulWidget {
   final List<Map<String, dynamic>> quickFilters;
   final Function(int) onFilterSelected;
@@ -55,32 +56,17 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
       rating: product.rating,
       material: product.material,
     );
-  }
-
-  @override
+  }  @override
   Widget build(BuildContext context) {
     final productState = ref.watch(productProvider);
-    final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
     final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
-
-    // Calculate the number of rows and columns dynamically
-    final crossAxisCount = isMobile ? 2 : isTablet ? 3 : 4;
-    final cardHeight = isMobile ? 320.0 : (isTablet ? 350.0 : 380.0);
-    final availableHeight = screenHeight - 300; // Subtracting space for other UI elements
-
-    // Adjust maxRows to ensure multiple rows are displayed if there are enough products
-    final maxRows = (availableHeight / cardHeight).floor();
-    final maxItems = maxRows > 1 ? maxRows * crossAxisCount : productState.products.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
+      children: [        Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 16.0 : 24.0,
+            horizontal: isMobile ? 0.0 : 24.0, // Remove padding on mobile
             vertical: isMobile ? 8.0 : 12.0,
           ),
           child: Row(
@@ -93,9 +79,16 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
                 ),
-              ),
-              TextButton(
-                onPressed: () {},
+              ),              TextButton(
+                onPressed: () {
+                  final productState = ref.read(productProvider);
+                  SectionNavigator.navigateToSection(
+                    context,
+                    title: "Shop the Latest",
+                    products: productState.products,
+                    createCartItemCallback: _createCartItem,
+                  );
+                },
                 child: Row(
                   children: [
                     Text(
@@ -118,83 +111,27 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
             ],
           ),
         ),
-        
-        // Enhanced Filter Navigation
-        QuickFilters(
-          filters: widget.quickFilters,
-          onFilterSelected: widget.onFilterSelected,
-          usePills: true,
-          backgroundColor: Colors.grey.shade50,
-          useElevation: false,
+          // Enhanced Filter Navigation
+        Padding(
+          padding: EdgeInsets.symmetric(
+            // Keep horizontal padding consistent with headers - no padding on mobile
+            horizontal: isMobile ? 0.0 : 24.0,
+          ),
+          child: QuickFilters(
+            filters: widget.quickFilters,
+            onFilterSelected: widget.onFilterSelected,
+            usePills: true,
+            backgroundColor: Colors.grey.shade50,
+            useElevation: false,
+          ),
         ),
         
-        const SizedBox(height: 16.0),
-        
-        // Product Grid - Adjusted to limit items and prevent overflow
-        productState.isLoading
-            ? Center(child: CircularProgressIndicator())
-            : Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobile ? 16.0 : 24.0,
-                ),
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: crossAxisCount,
-                    crossAxisSpacing: 16.0,
-                    mainAxisSpacing: 16.0,
-                    childAspectRatio: isMobile ? 0.6 : (isTablet ? 0.65 : 0.7),
-                  ),
-                  itemCount: productState.products.length > maxItems
-                      ? maxItems
-                      : productState.products.length,
-                  itemBuilder: (context, index) {
-                    final product = productState.products[index];
-                    final isInWishlist = wishlistState.isInWishlist(product.id);
-                    
-                    return FashionProductCard(
-                      name: product.name,
-                      price: product.price,
-                      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-                      discount: product.discount ?? 0,
-                      isNew: product.isNew,
-                      isWishlisted: isInWishlist,
-                      colors: product.color,
-                      onTap: () {
-                        // Navigate to product detail page
-                        context.push('/product/${product.id}');
-                      },
-                      onFavorite: () {
-                        final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                        
-                        if (isInWishlist) {
-                          // Remove from wishlist
-                          wishlistNotifier.removeFromWishlist(product.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Removed from wishlist')),
-                          );
-                        } else {
-                          // Add to wishlist
-                          wishlistNotifier.addToWishlist(_createCartItem(product));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Added to wishlist')),
-                          );
-                        }
-                      },
-                      onAddToCart: () {
-                        // Add to cart
-                        final cartNotifier = ref.read(cartProviderNotifier.notifier);
-                        cartNotifier.addToCart(_createCartItem(product));
-                        
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Added to cart')),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
+        const SizedBox(height: 16.0),        // Use reusable ProductGrid component - let it handle all grid-related logic
+        ProductGrid(
+          products: productState.products,
+          isLoading: productState.isLoading,
+          createCartItemCallback: _createCartItem,
+        ),
               
         const SizedBox(height: 24.0),
         

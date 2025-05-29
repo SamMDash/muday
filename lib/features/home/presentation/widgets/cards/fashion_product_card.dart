@@ -82,12 +82,10 @@ class _FashionProductCardState extends State<FashionProductCard> {
     final priceFontSize = isMobile ? 15.0 : (isTablet ? 16.0 : 17.0);
     final discountTagFontSize = isMobile ? 11.0 : (isTablet ? 12.0 : 13.0);
     final colorCircleSize = isMobile ? 14.0 : (isTablet ? 16.0 : 18.0);
-    final padding = isMobile ? 6.0 : (isTablet ? 8.0 : 10.0);
-    
-    // Calculate image height to ensure the card fits within constraints
-    // Image should take up approximately 70% of the card's height
-    final estimatedCardHeight = isMobile ? 320.0 : (isTablet ? 350.0 : 380.0);
-    final detailsHeight = isMobile ? 70.0 : (isTablet ? 75.0 : 80.0); // Reduced from previous values
+    final padding = isMobile ? 6.0 : (isTablet ? 8.0 : 10.0);    // Calculate image height to ensure the card fits within constraints
+    // Image should take up approximately 75% of the card's height
+    final estimatedCardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0); // Increased card height
+    final detailsHeight = isMobile ? 70.0 : (isTablet ? 75.0 : 80.0); // Reduced details area height for larger image
     final imageHeight = estimatedCardHeight - detailsHeight - 16.0; // 16.0 accounts for padding/margins
     
     // Show action buttons always on mobile or when hovered on web/desktop
@@ -108,10 +106,9 @@ class _FashionProductCardState extends State<FashionProductCard> {
               constraints: BoxConstraints(
                 maxHeight: constraints.maxHeight,
                 maxWidth: constraints.maxWidth
-              ),
-              decoration: BoxDecoration(
+              ),              decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
+                // Removed border radius for flat edges
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withAlpha(_isHovered ? 20 : 13),
@@ -120,7 +117,7 @@ class _FashionProductCardState extends State<FashionProductCard> {
                   ),
                 ],
               ),
-              clipBehavior: Clip.hardEdge, // Clip any overflowing content
+              clipBehavior: Clip.none, // Changed to none as we have no border radius
               child: Column(
                 mainAxisSize: MainAxisSize.min, // Don't take more space than needed
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,10 +158,9 @@ class _FashionProductCardState extends State<FashionProductCard> {
                               padding: EdgeInsets.symmetric(
                                 horizontal: isMobile ? 6 : 8,
                                 vertical: isMobile ? 2 : 3,
-                              ),
-                              decoration: BoxDecoration(
+                              ),                              decoration: BoxDecoration(
                                 color: Colors.black,
-                                borderRadius: BorderRadius.circular(2),
+                                // Removed border radius for flat edges
                               ),
                               child: Text(
                                 'NEW!',
@@ -198,9 +194,8 @@ class _FashionProductCardState extends State<FashionProductCard> {
                               ),
                               child: Material(
                                 color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: widget.onAddToCart,
-                                  borderRadius: BorderRadius.circular(buttonSize),
+                                child: InkWell(                                  onTap: widget.onAddToCart,
+                                  // Removed border radius for flat edges
                                   child: Icon(
                                     Icons.add_shopping_cart,
                                     size: buttonIconSize,
@@ -232,9 +227,8 @@ class _FashionProductCardState extends State<FashionProductCard> {
                               ),
                               child: Material(
                                 color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: widget.onFavorite,
-                                  borderRadius: BorderRadius.circular(buttonSize),
+                                child: InkWell(                                  onTap: widget.onFavorite,
+                                  // Removed border radius for flat edges
                                   child: Icon(
                                     widget.isWishlisted ? Icons.favorite : Icons.favorite_border,
                                     size: buttonIconSize,
@@ -302,10 +296,9 @@ class _FashionProductCardState extends State<FashionProductCard> {
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 4,
                                       vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
+                                    ),                                    decoration: BoxDecoration(
                                       color: Colors.red.shade700,
-                                      borderRadius: BorderRadius.circular(2),
+                                      // Removed border radius for flat edges
                                     ),
                                     child: Text(
                                       '${widget.discount.toStringAsFixed(0)}% OFF',

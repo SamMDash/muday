@@ -10,6 +10,8 @@ import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/features/home/domain/models/category_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
+import 'package:zemen/features/sections/presentation/utils/section_navigator.dart';
+import 'package:zemen/features/cart/data/models/cart_item.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -59,13 +61,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       'isSelected': category.isSelected,
     }).toList();
   }
-
   // Helper method to convert TrendModel to Map<String, String>
   List<Map<String, String>> _convertTrendsToMaps(List<TrendModel> trends) {
     return trends.map((trend) => {
       'title': trend.title,
       'imagePath': trend.imagePath,
+      'category': trend.category,
     }).toList();
+  }
+
+  // Helper method to create a CartItem
+  CartItem _createCartItem(dynamic product) {
+    return CartItem(
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+      description: product.description ?? '',
+      category: product.category ?? '',
+      color: product.color ?? [],
+      images: product.images ?? [],
+      brand: product.brand ?? '',
+      countInStock: product.countInStock ?? 0,
+      numReviews: product.numReviews ?? 0,
+      rating: product.rating ?? 0,
+      material: product.material ?? '',
+    );
   }
 
   @override
@@ -191,42 +214,99 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
               },
             ),
           ),
-          
-          // Main Content Sections
+            // Main Content Sections
           SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PromotionBanner(
+              // Ensure full width content with no horizontal constraints
+              children: [                PromotionBanner(
                   title: "NEW STYLES ADDED",
                   subtitle: "60-90% OFF SALE",
                   buttonText: "SHOP NOW",
                   routePath: "/products/flash-sales",
                   onTap: () {
-                    context.push('/products/flash-sales');
+                    // Use SectionNavigator to navigate to section detail screen
+                    final productState = ref.read(productProvider);
+                    SectionNavigator.navigateToSection(
+                      context,
+                      title: "NEW STYLES ADDED",
+                      subtitle: "60-90% OFF SALE",
+                      products: productState.products,
+                      createCartItemCallback: _createCartItem,
+                      backgroundColor: Colors.grey.shade100,
+                    );
                   },
                 ),
                 
                 const SizedBox(height: HomeScreenConstants.sectionSpacing),
+                  // Pass the converted trend maps instead of the TrendModel objects
+                TrendReport(
+                  trends: trendMaps,
+                  onTrendTap: (title, category, imageUrl) {
+                    final productState = ref.read(productProvider);                    // Filter products based on the trend category
+                    final trendProducts = productState.products
+                        .where((product) => 
+                            (product.category.toLowerCase()).contains(category.toLowerCase()) ||
+                            (product.description.toLowerCase()).contains(category.toLowerCase()) ||
+                            (product.name.toLowerCase()).contains(category.toLowerCase()))
+                        .toList();
+                    
+                    // Use all products if no matching products are found
+                    final productsToShow = trendProducts.isNotEmpty 
+                        ? trendProducts 
+                        : productState.products;
+                        
+                    SectionNavigator.navigateToSection(
+                      context,
+                      title: title,
+                      subtitle: "TREND REPORT",
+                      products: productsToShow,
+                      createCartItemCallback: _createCartItem,
+                      backgroundImageUrl: imageUrl,
+                    );
+                  },
+                ),
                 
-                // Pass the converted trend maps instead of the TrendModel objects
-                TrendReport(trends: trendMaps),
-
                 TopPromotionBanner(
                   title: "Exclusive Offer",
                   subtitle: "Get 50% off on your first purchase!",
                   buttonText: "Shop Now",
                   onTap: () {
-                    context.push('/exclusive-offer');
+                    final productState = ref.read(productProvider);
+                    // Filter products to show exclusive offers (could be based on discount)
+                    final exclusiveProducts = productState.products
+                        .where((product) => (product.discount ?? 0) >= 50)
+                        .toList();
+                    
+                    SectionNavigator.navigateToSection(
+                      context,
+                      title: "Exclusive Offer",
+                      subtitle: "Get 50% off on your first purchase!",
+                      products: exclusiveProducts,
+                      createCartItemCallback: _createCartItem,
+                      backgroundColor: Colors.blue.shade50,
+                    );
                   },
-                ),
-
-                VacationBanner(
+                ),                VacationBanner(
                   title: "VACATION",
                   subtitle: "Effortless pieces for wherever you land.",
                   buttonText: "SHOP NOW",
                   onTap: () {
-                    context.push('/vacation-collection');
+                    final productState = ref.read(productProvider);                    // Filter products for vacation collection (could be based on category)
+                    final vacationProducts = productState.products
+                        .where((product) => 
+                            product.category.toLowerCase().contains('vacation') || 
+                            product.category.toLowerCase().contains('summer'))
+                        .toList();
+                    
+                    SectionNavigator.navigateToSection(
+                      context,
+                      title: "VACATION COLLECTION",
+                      subtitle: "Effortless pieces for wherever you land.",
+                      products: vacationProducts.isEmpty ? productState.products : vacationProducts,
+                      createCartItemCallback: _createCartItem,
+                      backgroundImageUrl: "https://images.pexels.com/photos/3935702/pexels-photo-3935702.jpeg",
+                    );
                   },
                 ),
               ],
@@ -263,21 +343,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 },
               ],
             ),
-          ),
-
-          // Island Escape Banner
+          ),          // Island Escape Banner
           SliverToBoxAdapter(
             child: IslandEscapeBanner(
               title: "ISLAND ESCAPE",
               subtitle: "Swim, linens, florals—basically a vacation in your closet.",
               buttonText: "SHOP NOW",
               onTap: () {
-                context.push('/island-escape');
+                final productState = ref.read(productProvider);                // Filter products for island escape collection
+                final islandProducts = productState.products
+                    .where((product) => 
+                        product.category.toLowerCase().contains('swim') || 
+                        product.category.toLowerCase().contains('beach') ||
+                        product.material.toLowerCase().contains('linen'))
+                    .toList();
+                
+                SectionNavigator.navigateToSection(
+                  context,
+                  title: "ISLAND ESCAPE",
+                  subtitle: "Swim, linens, florals—basically a vacation in your closet.",
+                  products: islandProducts.isEmpty ? productState.products : islandProducts,
+                  createCartItemCallback: _createCartItem,
+                  backgroundImageUrl: "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",
+                  backgroundColor: Colors.blue.shade50,
+                );
               },
             ),
-          ),
-
-          // Shop by Category Section
+          ),          // Shop by Category Section
           SliverToBoxAdapter(
             child: ShopByCategorySection(
               categories: [
@@ -306,10 +398,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   'imageUrl': 'https://images.pexels.com/photos/388415/pexels-photo-388415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                 },
                 {
-                  'name': 'Sleepwear',
+                  'name': 'Activewear',
                   'imageUrl': 'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                 },
               ],
+              onCategoryTap: (categoryName, imageUrl) {
+                final productState = ref.read(productProvider);
+                
+                // Filter products based on the selected category
+                final categoryProducts = productState.products
+                    .where((product) => 
+                      (product.category.toLowerCase()).contains(categoryName.toLowerCase()) ||
+                      (product.name.toLowerCase()).contains(categoryName.toLowerCase()) ||
+                      (product.description.toLowerCase()).contains(categoryName.toLowerCase()))
+                    .toList();
+                
+                // Navigate to section detail screen
+                SectionNavigator.navigateToSection(
+                  context,
+                  title: categoryName,
+                  subtitle: "Shop by Category",
+                  products: categoryProducts.isNotEmpty ? categoryProducts : productState.products,
+                  createCartItemCallback: _createCartItem,
+                  backgroundImageUrl: imageUrl,
+                );
+              },
             ),
           ),
 

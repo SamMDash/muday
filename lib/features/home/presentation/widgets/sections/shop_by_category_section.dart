@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart'; // For SystemMouseCursors
 
 class ShopByCategorySection extends StatefulWidget {
   final List<Map<String, String>> categories;
+  final Function(String categoryName, String imageUrl)? onCategoryTap;
 
   const ShopByCategorySection({
     super.key,
     required this.categories,
+    this.onCategoryTap,
   });
 
   @override
@@ -158,33 +161,67 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
       ),
     );
   }
-
   Widget _buildCategoryImage(Map<String, String> category, {required double height}) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: NetworkImage(category['imageUrl']!),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Align(
-        alignment: Alignment.bottomLeft,
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Text(
-            category['name']!,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 16.0,
-              shadows: [
-                Shadow(
-                  color: Colors.black,
-                  blurRadius: 4.0,
-                ),
-              ],
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          if (widget.onCategoryTap != null) {
+            widget.onCategoryTap!(category['name']!, category['imageUrl']!);
+          }
+        },
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: NetworkImage(category['imageUrl']!),
+              fit: BoxFit.cover,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              // Gradient overlay for better text visibility
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.6),
+                    ],
+                    stops: const [0.6, 1.0],
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Text(
+                    category['name']!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16.0,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black,
+                          blurRadius: 4.0,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
