@@ -93,13 +93,14 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
       animation: _filterAnimationController,
       builder: (context, child) {
         return Container(
-          key: widget.sectionKey, // Use the key for position detection
+          // Change from using widget.sectionKey to a dedicated key for this container
+          key: ValueKey('compact_filters_container'), // Using ValueKey instead of the shared GlobalKey
           height: 32.0, // Even smaller container height
           decoration: BoxDecoration(
             color: Colors.white, // White background
             boxShadow: _isFilterSticky ? [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withAlpha(20),
                 blurRadius: 4.0,
                 offset: const Offset(0, 2),
               ),
@@ -136,12 +137,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
         opacity: _isFilterSticky ? 1.0 : 0.0,
         duration: const Duration(milliseconds: 200),
         child: Container(
+          key: const ValueKey('sticky_filter_container'), // Adding a unique key
           height: 32.0,
           decoration: BoxDecoration(
             color: Colors.white, // White background
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withAlpha(20),
                 blurRadius: 4.0,
                 offset: const Offset(0, 2),
               ),
@@ -172,6 +174,8 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
     return Stack(
       children: [
+        // Add a container with the section key at the top level for position tracking
+        widget.sectionKey != null ? Container(key: widget.sectionKey, height: 0) : const SizedBox.shrink(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

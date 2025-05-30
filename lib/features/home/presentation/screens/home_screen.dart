@@ -526,7 +526,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     color: Colors.white,
                     boxShadow: isSticky ? [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withAlpha(20),
                         blurRadius: 4.0,
                         offset: const Offset(0, 2),
                       ),
