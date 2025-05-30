@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/shared/widgets/product_grid.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/sections/presentation/constants/section_styles.dart';
+import 'package:zemen/features/home/presentation/constants/section_styles.dart';
 
 class SectionDetailScreen extends ConsumerStatefulWidget {
   final String title;

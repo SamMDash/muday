@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/features/sections/presentation/screens/section_detail_screen.dart';
+import 'package:zemen/features/home/presentation/screens/section_detail_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
-import 'package:zemen/features/sections/presentation/constants/section_styles.dart';
+import 'package:zemen/features/home/presentation/constants/section_styles.dart';
 
 /// Helper class for navigating to section detail screens
 class SectionNavigator {

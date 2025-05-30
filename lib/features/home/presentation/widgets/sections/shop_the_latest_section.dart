@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/home/presentation/widgets/buttons/load_more_button.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/filters/quick_filters.dart';
-import 'package:zemen/features/shared/widgets/product_grid.dart';
-import 'package:zemen/features/sections/presentation/utils/section_navigator.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 
 /// Displays the "Shop the Latest" section on the home screen with filters and products
 ///

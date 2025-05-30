@@ -48,45 +48,65 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _isHovering = true),
-        onExit: (_) => setState(() => _isHovering = false),
-        child: GestureDetector(
+        onExit: (_) => setState(() => _isHovering = false),        child: GestureDetector(
           onTap: () => context.push('/search'),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            height: 44,
+            height: 38, // Reduced height
             decoration: BoxDecoration(
-              color: _isHovering ? Colors.grey.shade100 : Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(22),
+              gradient: _isHovering 
+                ? LinearGradient(
+                    colors: [Colors.white, Colors.grey.shade50],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : LinearGradient(
+                    colors: [Colors.white, Colors.grey.shade50],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+              borderRadius: BorderRadius.circular(19),
               border: Border.all(
                 color: _isHovering ? Colors.grey.shade300 : Colors.grey.shade200,
-                width: 1.5,
-              ),              boxShadow: _isHovering
+                width: 1,
+              ),
+              boxShadow: _isHovering
                   ? [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
                       ),
                     ]
-                  : [],
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
+              padding: const EdgeInsets.symmetric(horizontal: 14.0), // Reduced padding
+              child: Row(                children: [
                   Icon(
                     Icons.search,
                     color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-                    size: 22,
+                    size: 18, // Reduced icon size
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10), // Reduced spacing
                   Expanded(
                     child: Text(
                       'Search for products, brands and more',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: _isHovering ? Colors.black54 : Colors.grey.shade500,
-                        fontSize: 14,
+                        fontSize: 12, // Reduced font size
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -94,7 +114,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
                   Icon(
                     Icons.qr_code_scanner,
                     color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-                    size: 22,
+                    size: 18, // Reduced icon size
                   ),
                 ],
               ),
@@ -123,34 +143,32 @@ class CustomSliverAppBar extends StatelessWidget {
     // Used only in mobile view
     return SliverAppBar(
       backgroundColor: Colors.white,
-      elevation: 0,
-      title: RichText(
+      elevation: 0,      title: RichText(
         text: TextSpan(
           children: [
             TextSpan(
               text: 'FASHION',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 18, // Reduced font size
                 fontWeight: FontWeight.w400,
                 color: Colors.black,
-                letterSpacing: 1.2,
+                letterSpacing: 1.0, // Reduced letter spacing
               ),
             ),
             TextSpan(
               text: 'NOVA',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 18, // Reduced font size
                 fontWeight: FontWeight.bold,
                 color: Colors.black,
-                letterSpacing: 1.2,
+                letterSpacing: 1.0, // Reduced letter spacing
               ),
             ),
           ],
         ),
-      ),
-      actions: [
+      ),      actions: [
         IconButton(
-          icon: Icon(Icons.refresh, color: Colors.black, size: 24),
+          icon: Icon(Icons.refresh, color: Colors.black, size: 20), // Reduced icon size
           onPressed: () {
             // Refresh functionality
           },
@@ -250,26 +268,26 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     final selectedBrandIndex = brands.indexWhere((brand) => brand.isSelected);
     if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
       _tabController.animateTo(selectedBrandIndex);
-    }    
-    return TabBar(
+    }      return TabBar(
       controller: _tabController,
       tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
       labelColor: Colors.black,
       unselectedLabelColor: Colors.grey.shade600,
       indicatorColor: Colors.black,
       indicatorSize: TabBarIndicatorSize.label,
+      indicatorWeight: 2.5, // Slightly thicker indicator
       isScrollable: true,
-      padding: const EdgeInsets.only(left: 0), // Added left padding to align tabs more to the left
-      tabAlignment: TabAlignment.start, // Setting alignment to start to ensure tabs start from left
+      padding: const EdgeInsets.only(left: 0),
+      tabAlignment: TabAlignment.start,
       labelStyle: const TextStyle(
-        fontSize: 14, 
+        fontSize: 12, // Reduced font size
         fontWeight: FontWeight.w600,
-        letterSpacing: 1.1,
+        letterSpacing: 0.8, // Reduced letter spacing
       ),
       unselectedLabelStyle: const TextStyle(
-        fontSize: 14,
+        fontSize: 12, // Reduced font size
         fontWeight: FontWeight.w500,
-        letterSpacing: 1.0,
+        letterSpacing: 0.6, // Reduced letter spacing
       ),
       onTap: (index) {
         ref.read(brandProvider.notifier).selectCategory(index);
@@ -298,9 +316,8 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     // Full opacity to completely hide what's underneath
     final bool currentlyScrolled = isScrolled || shrinkOffset > 0;
-    
-    return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      return Container(
+      color: Colors.white, // Ensure white background
       child: ResponsiveNavigationHeader(
         tabController: tabController,
         onTabChanged: onTabChanged,
@@ -309,12 +326,11 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
         isScrolled: currentlyScrolled, // Pass the scroll state
       ),
     );
-  }
-  @override
+  }  @override
   double get maxExtent {
     final view = PlatformDispatcher.instance.views.first;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
-    return screenWidth > 1024 ? 70.0 : 108.0; // 108 = 60 (search) + 48 (tabs)
+    return screenWidth > 1024 ? 55.0 : 85.0; // Reduced heights: 85 = 45 (search) + 40 (tabs)
   }
 
   @override
@@ -411,12 +427,11 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
                 opacity: _opacityAnimation,
                 child: Center(
                   child: IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 24,
-                      minHeight: 24,
+                    padding: EdgeInsets.zero,                    constraints: const BoxConstraints(
+                      minWidth: 20, // Reduced minimum size
+                      minHeight: 20,
                     ),
-                    icon: const Icon(Icons.history, size: 22),
+                    icon: const Icon(Icons.history, size: 18), // Reduced icon size
                     onPressed: widget.onHistoryTap ?? () {
                       // Default history action
                     },
@@ -446,13 +461,20 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     // Calculate if we're scrolled based on shrinkOffset
     final bool currentlyScrolled = shrinkOffset > 0;
-    
-    return SizedBox(
-      height: maxExtent, // Explicitly set the height
-      width: double.infinity,
-      child: Container(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      return SizedBox(
+      height: maxExtent,
+      width: double.infinity,      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white, // Ensure white background
+          boxShadow: currentlyScrolled ? [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ] : null,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0), // Reduced vertical padding
         child: AnimatedSearchBarWithHistory(
           isScrolled: currentlyScrolled,
           onHistoryTap: onHistoryTap,
@@ -465,12 +487,11 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
       ),
     );
   }
+  @override
+  double get maxExtent => 45.0; // Reduced height for search bar
 
   @override
-  double get maxExtent => 60.0;
-
-  @override
-  double get minExtent => 60.0;
+  double get minExtent => 45.0;
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
@@ -487,18 +508,16 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
 
   StickyNavigationDelegate({required this.child});
 
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  @override  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: Colors.white, // Ensure white background
       child: child,
     );
-  }
-  @override
-  double get maxExtent => 48.0; // Height for tabbar only
+  }  @override
+  double get maxExtent => 40.0; // Reduced height for tabbar only
 
   @override
-  double get minExtent => 48.0;
+  double get minExtent => 40.0;
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => true;
@@ -533,35 +552,37 @@ class ResponsiveNavigationHeader extends StatelessWidget {
         onNotificationTap: onNotificationTap,
         showHistoryButton: showHistoryButton,
         isScrolled: isScrolled,
-      );
-    } else {
-      // Original mobile layout with separate components
-      return Column(
-        children: [          SizedBox(
-            height: 60,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: AnimatedSearchBarWithHistory(
-                isScrolled: isScrolled,
-                child: CustomSearchBar(
-                  onNotificationTap: onNotificationTap,
-                  showHistoryButton: showHistoryButton,
+      );    } else {      // Mobile layout with white background
+      return Container(
+        color: Colors.white, // Ensure white background
+        child: Column(
+          children: [
+            SizedBox(
+              height: 45, // Reduced height
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0), // Reduced vertical padding
+                child: AnimatedSearchBarWithHistory(
                   isScrolled: isScrolled,
+                  child: CustomSearchBar(
+                    onNotificationTap: onNotificationTap,
+                    showHistoryButton: showHistoryButton,
+                    isScrolled: isScrolled,
+                  ),
+                  onHistoryTap: () {
+                    // Handle history tap
+                  },
                 ),
-                onHistoryTap: () {
-                  // Handle history tap
-                },
               ),
             ),
-          ),
-          SizedBox(
-            height: 48,
-            child: NavigationSection(
-              tabController: tabController,
-              onTabChanged: onTabChanged,
+            SizedBox(
+              height: 40, // Reduced height
+              child: NavigationSection(
+                tabController: tabController,
+                onTabChanged: onTabChanged,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
   }
@@ -586,41 +607,60 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brands = ref.watch(brandProvider);
-    
-    return Container(
-      height: 70,
-      color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+      return Container(
+      height: 55, // Reduced height
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20.0), // Reduced padding
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Logo on the left
-          RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: 'FASHION',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.black,
-                    letterSpacing: 1.2,
+        children: [          // Logo on the left with subtle styling
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: Colors.grey.shade200,
+                width: 1,
+              ),
+            ),
+            child: RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'FASHION',
+                    style: TextStyle(
+                      fontSize: 16, // Reduced font size
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black87,
+                      letterSpacing: 0.8, // Reduced letter spacing
+                    ),
                   ),
-                ),
-                TextSpan(
-                  text: 'NOVA',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                    letterSpacing: 1.2,
+                  TextSpan(
+                    text: 'NOVA',
+                    style: TextStyle(
+                      fontSize: 16, // Reduced font size
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                      letterSpacing: 0.8, // Reduced letter spacing
+                    ),
                   ),
-                ),
-              ],
-            ),          ),
+                ],
+              ),
+            ),
+          ),
           
-          const SizedBox(width: 24), // Reduced spacing between logo and tabs
+          const SizedBox(width: 16), // Reduced spacing between logo and tabs
           // Brand navigation tabs in the middle - adjust to take appropriate space
           Expanded(
             flex: 3, // Allocate more space for tabs
@@ -636,17 +676,16 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     dividerColor: Colors.transparent, // Remove the divider
                     indicatorSize: TabBarIndicatorSize.label,
                     isScrollable: true,
-                    padding: const EdgeInsets.only(left: 0), // No additional padding here since we already have the SizedBox for spacing
-                    tabAlignment: TabAlignment.start, // Set alignment to start to ensure tabs start from left
+                    padding: const EdgeInsets.only(left: 0), // No additional padding here since we already have the SizedBox for spacing                    tabAlignment: TabAlignment.start, // Set alignment to start to ensure tabs start from left
                     labelStyle: const TextStyle(
-                      fontSize: 14, 
+                      fontSize: 12, // Reduced font size
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 1.1,
+                      letterSpacing: 0.8, // Reduced letter spacing
                     ),
                     unselectedLabelStyle: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 12, // Reduced font size
                       fontWeight: FontWeight.w500,
-                      letterSpacing: 1.0,
+                      letterSpacing: 0.6, // Reduced letter spacing
                     ),
                     onTap: (index) {
                       if (onTabChanged != null) onTabChanged!(index);
@@ -657,12 +696,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               ],
             ),
           ),
-          
-          // Search bar with expanded width
+            // Search bar with expanded width
           Expanded(
             flex: 2, // Allocate space for search bar
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),              child: AnimatedSearchBarWithHistory(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0), // Reduced padding
+              child: AnimatedSearchBarWithHistory(
                 isScrolled: isScrolled,
                 child: CustomSearchBar(
                   onNotificationTap: onNotificationTap,
@@ -676,46 +715,52 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
             ),
           ),
           
-          // Action icons
-          const SizedBox(width: 16),
-          Wrap(
-            spacing: 4, // Horizontal space between icons
-            children: [
-              IconButton(
-                icon: Icon(Icons.history, size: 22),
-                onPressed: () {
-                  // Handle history action
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                constraints: const BoxConstraints(), // Minimize constraints
-              ),
-              IconButton(
-                icon: Icon(Icons.person_outline, size: 22),
-                onPressed: () {
-                  // Handle account action
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                constraints: const BoxConstraints(), // Minimize constraints
-              ),
-              IconButton(
-                icon: Icon(Icons.favorite_border, size: 22),
-                onPressed: () {
-                  // Handle favorites action
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                constraints: const BoxConstraints(), // Minimize constraints
-              ),
-              IconButton(
-                icon: Icon(Icons.shopping_bag_outlined, size: 22),
-                onPressed: () {
-                  // Handle shopping bag action
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                constraints: const BoxConstraints(), // Minimize constraints
-              ),
-            ],
+          // Action icons with cool styling
+          const SizedBox(width: 12), // Reduced spacing
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Wrap(
+              spacing: 2, // Reduced horizontal space between icons
+              children: [
+                _buildCoolIconButton(Icons.history_outlined),
+                _buildCoolIconButton(Icons.person_outline),
+                _buildCoolIconButton(Icons.favorite_border),
+                _buildCoolIconButton(Icons.shopping_bag_outlined),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+  // Helper method to create cool styled icon buttons
+  Widget _buildCoolIconButton(IconData icon) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      child: Material(
+        color: Colors.white, // Ensure white background
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () {
+            // Handle icon action based on icon type
+          },
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white, // Ensure white background
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: Colors.grey.shade200,
+                width: 0.5,
+              ),
+            ),
+            child: Icon(
+              icon,
+              size: 18,
+              color: Colors.grey.shade700,
+            ),
+          ),
+        ),
       ),
     );
   }

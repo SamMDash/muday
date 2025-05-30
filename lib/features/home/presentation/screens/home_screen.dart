@@ -11,7 +11,7 @@ import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/features/home/domain/models/category_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
-import 'package:zemen/features/sections/presentation/utils/section_navigator.dart';
+import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -148,6 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         vsync: this,
       );
     }    return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -207,6 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             ];
           },          body: TabBarView(
             controller: _tabController,
+            physics: const AlwaysScrollableScrollPhysics(),
             children: brands.map((brand) {
               // Get brand-specific categories from the provider
               final brandCategories = ref.watch(brandCategoriesProvider)[brand.name] ?? categories;
@@ -233,8 +235,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   ) {    
     // Create a unique key for each tab's ShopTheLatestSection
     final shopLatestKey = GlobalKey();
-    
-    return CustomScrollView(
+      return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         // Add category navigation at the top of the content
         SliverToBoxAdapter(

@@ -15,16 +15,17 @@ import 'package:zemen/features/cart/data/models/cart_item.dart';
 /// - Loading states
 /// - Integration with cart and wishlist functionality
 /// - Handling product interactions (tapping, favoriting, adding to cart)
-class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
+class ProductGrid extends ConsumerWidget {
+  final List<dynamic> products;
   final bool isLoading;
-  final int? maxItems;  
+  final int? maxItems;
   final CartItem Function(dynamic)? createCartItemCallback;
   final double? horizontalPadding;
   final EdgeInsetsGeometry? padding;
   final ScrollPhysics? physics;
 
   /// Creates a responsive product grid that can be reused across the app
-  /// 
+  ///
   /// [products] - The list of product objects to display
   /// [isLoading] - Whether products are currently loading
   /// [maxItems] - Optional maximum number of items to display (calculated automatically if not provided)
@@ -42,7 +43,7 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
     this.padding,
     this.physics,
   });
-  
+
   /// Helper method to create a CartItem from a product
   ///
   /// This is the default implementation that can be used if createCartItemCallback is not provided
@@ -73,25 +74,35 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
     final screenHeight = MediaQuery.of(context).size.height;
     final isMobile = screenWidth <= 768;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
-    
+
     // Calculate dimensions for the grid and cards
-    final crossAxisCount = isMobile ? 2 : isTablet ? 3 : 4;
+    final crossAxisCount =
+        isMobile
+            ? 2
+            : isTablet
+            ? 3
+            : 4;
     final cardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0);
-    final availableHeight = screenHeight - 300; // Subtracting space for other UI elements
-    
+    final availableHeight =
+        screenHeight - 300; // Subtracting space for other UI elements
+
     // Determine max items based on screen dimensions if not specified
     final maxRows = (availableHeight / cardHeight).floor();
-    final calculatedMaxItems = maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
-    
+    final calculatedMaxItems =
+        maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
+
     // Determine final item count
-    final itemCount = products.length > calculatedMaxItems ? calculatedMaxItems : products.length;
+    final itemCount =
+        products.length > calculatedMaxItems
+            ? calculatedMaxItems
+            : products.length;
 
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
-    }    // Set padding based on provided values or default to responsive padding
-    final effectivePadding = padding ?? const EdgeInsets.symmetric(
-      horizontal: 4.0,
-    );return Container(
+    } // Set padding based on provided values or default to responsive padding
+    final effectivePadding =
+        padding ?? const EdgeInsets.symmetric(horizontal: 4.0);
+    return Container(
       padding: effectivePadding,
       child: GridView.builder(
         shrinkWrap: true,
@@ -102,10 +113,13 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
           crossAxisSpacing: 3.0,
           mainAxisSpacing: 3.0,
         ),
-        itemCount: itemCount,        itemBuilder: (context, index) {          final product = products[index];
+        itemCount: itemCount,
+        itemBuilder: (context, index) {
+          final product = products[index];
           final isInWishlist = wishlistState.isInWishlist(product.id);
           // Create unique hero tag for each product in grid
-          final heroTag = 'grid_product_${product.id}_$index';            return FashionProductCard(
+          final heroTag = 'grid_product_${product.id}_$index';
+          return FashionProductCard(
             id: product.id,
             name: product.name,
             price: product.price,
@@ -121,7 +135,7 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
             },
             onFavorite: () {
               final wishlistNotifier = ref.read(wishlistProvider.notifier);
-              
+
               if (isInWishlist) {
                 // Remove from wishlist
                 wishlistNotifier.removeFromWishlist(product.id);
@@ -130,9 +144,10 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
                 );
               } else {
                 // Add to wishlist - use provided callback or default
-                final cartItem = createCartItemCallback != null 
-                    ? createCartItemCallback!(product) 
-                    : ProductGrid.createDefaultCartItem(product);
+                final cartItem =
+                    createCartItemCallback != null
+                        ? createCartItemCallback!(product)
+                        : ProductGrid.createDefaultCartItem(product);
                 wishlistNotifier.addToWishlist(cartItem);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Added to wishlist')),
@@ -142,14 +157,15 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
             onAddToCart: () {
               // Add to cart - use provided callback or default
               final cartNotifier = ref.read(cartProviderNotifier.notifier);
-              final cartItem = createCartItemCallback != null 
-                  ? createCartItemCallback!(product) 
-                  : ProductGrid.createDefaultCartItem(product);
+              final cartItem =
+                  createCartItemCallback != null
+                      ? createCartItemCallback!(product)
+                      : ProductGrid.createDefaultCartItem(product);
               cartNotifier.addToCart(cartItem);
-              
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Added to cart')),
-              );
+
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Added to cart')));
             },
           );
         },

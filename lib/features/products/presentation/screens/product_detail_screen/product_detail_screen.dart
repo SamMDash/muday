@@ -16,7 +16,7 @@ import 'package:zemen/features/checkout/presentation/screens/payment_method_scre
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zemen/features/shared/widgets/product_grid.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
 import 'package:zemen/app/theme/utils/color_utils.dart';
