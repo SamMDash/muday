@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -309,11 +310,10 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
       ),
     );
   }
-
   @override
   double get maxExtent {
-    final screenWidth = WidgetsBinding.instance.window.physicalSize.width / 
-                        WidgetsBinding.instance.window.devicePixelRatio;
+    final view = PlatformDispatcher.instance.views.first;
+    final screenWidth = view.physicalSize.width / view.devicePixelRatio;
     return screenWidth > 1024 ? 70.0 : 108.0; // 108 = 60 (search) + 48 (tabs)
   }
 
@@ -405,7 +405,7 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
           child: SizeTransition(
             sizeFactor: _animController,
             axis: Axis.horizontal,
-            child: Container(
+            child: SizedBox(
               width: 40, // Fixed width for the button
               child: FadeTransition(
                 opacity: _opacityAnimation,
@@ -455,12 +455,12 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         child: AnimatedSearchBarWithHistory(
           isScrolled: currentlyScrolled,
+          onHistoryTap: onHistoryTap,
           child: CustomSearchBar(
             showHistoryButton: false,
             isScrolled: currentlyScrolled,
             // We're not using widthFactor anymore
           ),
-          onHistoryTap: onHistoryTap,
         ),
       ),
     );

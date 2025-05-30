@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/features/shared/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/sections/presentation/constants/section_styles.dart';
-import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
-import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
 
 class SectionDetailScreen extends ConsumerStatefulWidget {
   final String title;
@@ -279,76 +276,17 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                     color: sectionTheme.accentColor,
                   ),
                 ),
-              )
-            else
-              // Product grid as a SliverGrid
-              SliverPadding(
-                padding: EdgeInsets.zero,
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: isMobile ? 2 : (screenWidth > 768 && screenWidth <= 1024) ? 3 : 4,
-                    crossAxisSpacing: 1.0,
-                    mainAxisSpacing: 1.0,
-                    childAspectRatio: isMobile ? 0.5 : ((screenWidth > 768 && screenWidth <= 1024) ? 0.55 : 0.6),
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final product = _filteredProducts[index];
-                      final wishlistState = ref.watch(wishlistProvider);
-                      final isInWishlist = wishlistState.isInWishlist(product.id);
-                      
-                      return Container(
-                        decoration: BoxDecoration(
-                          border: Border(
-                            right: BorderSide(color: Colors.grey.shade200, width: 1),
-                            bottom: BorderSide(color: Colors.grey.shade200, width: 1),
-                          ),
-                        ),
-                        child: FashionProductCard(
-                          name: product.name,
-                          price: product.price,
-                          imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-                          discount: product.discount ?? 0,
-                          isNew: product.isNew,
-                          isWishlisted: isInWishlist,
-                          colors: product.color,
-                          onTap: () {
-                            context.push('/product/${product.id}');
-                          },
-                          onFavorite: () {
-                            final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                            
-                            if (isInWishlist) {
-                              wishlistNotifier.removeFromWishlist(product.id);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Removed from wishlist')),
-                              );
-                            } else {
-                              final cartItem = widget.createCartItemCallback != null 
-                                  ? widget.createCartItemCallback!(product) 
-                                  : ProductGrid.createDefaultCartItem(product);
-                              wishlistNotifier.addToWishlist(cartItem);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Added to wishlist')),
-                              );
-                            }
-                          },
-                          onAddToCart: () {
-                            final cartNotifier = ref.read(cartProviderNotifier.notifier);
-                            final cartItem = widget.createCartItemCallback != null 
-                                ? widget.createCartItemCallback!(product) 
-                                : ProductGrid.createDefaultCartItem(product);
-                            cartNotifier.addToCart(cartItem);
-                            
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Added to cart')),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                    childCount: _filteredProducts.length,
-                  ),
+              )            else
+              // Use reusable ProductGrid component wrapped in a SliverToBoxAdapter
+              SliverToBoxAdapter(
+                child: ProductGrid(
+                  products: _filteredProducts,
+                  isLoading: false, // We handle loading state separately in this screen
+                  createCartItemCallback: widget.createCartItemCallback ?? ProductGrid.createDefaultCartItem,
+                  // Set custom padding to match section design
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
+                  // Use ClampingScrollPhysics to avoid bouncing effect
+                  physics: const ClampingScrollPhysics(),
                 ),
               ),
           ],

@@ -245,7 +245,7 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withAlpha(25),
                 blurRadius: 5,
                 offset: const Offset(0, 2),
               ),
@@ -259,7 +259,7 @@ class _ShopByCategorySectionState extends State<ShopByCategorySection> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withOpacity(0.6)],
+                    colors: [Colors.transparent, Colors.black.withAlpha((0.6 * 255).toInt())],
                     stops: const [0.6, 1.0],
                   ),
                 ),

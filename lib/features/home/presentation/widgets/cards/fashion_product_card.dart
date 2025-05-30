@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zemen/core/utils/responsive_layout.dart';
 
 class FashionProductCard extends StatefulWidget {
+  final String? id; // Add unique identifier
   final String name;
   final double price;
   final String imageUrl;
@@ -12,9 +13,11 @@ class FashionProductCard extends StatefulWidget {
   final VoidCallback onFavorite;
   final VoidCallback onAddToCart;
   final List<String>? colors; // Add colors parameter
+  final String? heroTag; // Add heroTag parameter for unique hero animations
 
   const FashionProductCard({
     super.key,
+    this.id,
     required this.name,
     required this.price,
     required this.imageUrl,
@@ -25,6 +28,7 @@ class FashionProductCard extends StatefulWidget {
     required this.onFavorite,
     required this.onAddToCart,
     this.colors, // Add colors parameter
+    this.heroTag, // Add heroTag parameter
   });
 
   @override
@@ -68,11 +72,10 @@ class _FashionProductCardState extends State<FashionProductCard> {
   @override
   Widget build(BuildContext context) {
     final hasDiscount = widget.discount > 0;
-    
-    // Get device type for responsive adjustments
+      // Get device type for responsive adjustments
     final isMobile = context.isMobile;
     final isTablet = context.isTablet;
-    final isDesktop = context.isDesktop;
+    final isDesktop = context.isDesktop; // Used for hover effect scaling
     
     // Adjust sizes based on device type
     final badgeFontSize = isMobile ? 10.0 : (isTablet ? 11.0 : 12.0);
@@ -85,7 +88,8 @@ class _FashionProductCardState extends State<FashionProductCard> {
     final padding = isMobile ? 6.0 : (isTablet ? 8.0 : 10.0);    // Calculate image height to ensure the card fits within constraints
     // Image should take up 80% of the card's height
     final estimatedCardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0); // Increased card height
-    final detailsHeight = isMobile ? 65.0 : (isTablet ? 70.0 : 75.0); // Reduced details area height for larger image
+    // Calculate details height as remaining 20% of card height
+    final detailsHeight = estimatedCardHeight * 0.2; // Exactly 20% of card height for details
     final imageHeight = estimatedCardHeight * 0.8; // 80% of card height for the image
     
     // Show action buttons always on mobile or when hovered on web/desktop
@@ -98,15 +102,15 @@ class _FashionProductCardState extends State<FashionProductCard> {
           onExit: (_) => setState(() => _isHovered = false),
           child: GestureDetector(
             onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+            child: AnimatedContainer(              duration: const Duration(milliseconds: 200),
               // Subtle scale effect on hover for desktop
               transform: Matrix4.identity()..scale(_isHovered && isDesktop ? 1.03 : 1.0),
-              // Ensure the container honors the constraints from parent
+              // Ensure the container honors the constraints from parent and fills the space exactly
               constraints: BoxConstraints(
-                maxHeight: constraints.maxHeight,
-                maxWidth: constraints.maxWidth
-              ),              decoration: BoxDecoration(
+                minHeight: estimatedCardHeight,
+                maxHeight: estimatedCardHeight,
+                maxWidth: constraints.maxWidth),
+              decoration: BoxDecoration(
                 color: Colors.white,
                 // Removed border radius for flat edges
                 boxShadow: [
@@ -116,9 +120,11 @@ class _FashionProductCardState extends State<FashionProductCard> {
                     offset: const Offset(0, 2),
                   ),
                 ],
-              ),              clipBehavior: Clip.none, // Changed to none as we have no border radius
+              ),
+              clipBehavior: Clip.none, // Changed to none as we have no border radius
               child: Column(
-                mainAxisSize: MainAxisSize.min, // Don't take more space than needed
+                mainAxisSize: MainAxisSize.max, // Take up all available space
+                mainAxisAlignment: MainAxisAlignment.spaceBetween, // Space elements evenly
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Product Image with Badge - Takes remaining space
@@ -128,9 +134,8 @@ class _FashionProductCardState extends State<FashionProductCard> {
                       children: [
                         SizedBox(
                           height: imageHeight,
-                          width: double.infinity,
-                          child: Hero(
-                            tag: 'product_${widget.name.hashCode}',
+                          width: double.infinity,                          child: Hero(
+                            tag: widget.heroTag ?? 'fashion_product_${widget.id ?? widget.name.hashCode}_${DateTime.now().millisecondsSinceEpoch}',
                             child: Image.network(
                               widget.imageUrl,
                               fit: BoxFit.cover,
@@ -237,13 +242,8 @@ class _FashionProductCardState extends State<FashionProductCard> {
                               ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                    // Small spacer after image if needed
-                  const SizedBox(height: 2),
-                  
-                  // Product details section - Fixed height to prevent overflow
+                      ],                    ),                  ),
+                    // Product details section - Takes exactly the remaining space (20% of card)
                   SizedBox(
                     height: detailsHeight,
                     child: Padding(

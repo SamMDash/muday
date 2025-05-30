@@ -86,17 +86,14 @@ class TrendReport extends StatelessWidget {
         ),
       ],
     );
-  }
-  Widget _buildTrendItem(BuildContext context, String title, String imagePath, double width, double height) {
-    // Calculate a slightly smaller image height to leave room for the text
-    final imageHeight = height * 0.85;
-    
+  }  Widget _buildTrendItem(BuildContext context, String title, String imagePath, double width, double height) {
     // Get the category from the trend data
     final category = trends.firstWhere(
       (trend) => trend['title'] == title,
       orElse: () => {'category': ''},
     )['category'] ?? '';
-      return GestureDetector(
+    
+    return GestureDetector(
       onTap: () {
         if (onTrendTap != null) {
           onTrendTap!(title, category, imagePath);
@@ -105,72 +102,77 @@ class TrendReport extends StatelessWidget {
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: Column(
-          mainAxisSize: MainAxisSize.min, // Use minimal space in main axis
-          crossAxisAlignment: CrossAxisAlignment.stretch, // Stretch contents horizontally
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Stack(
-              children: [
-                Container(
-                  width: width,
-                  height: imageHeight, // Use adjusted height for the image
-                  decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black26,
-                        blurRadius: 8,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    child: Image.network(
-                      imagePath,
-                      width: width,
-                      height: imageHeight,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: Colors.grey[200],
-                          child: Icon(Icons.broken_image, color: Colors.grey[500], size: 40),
-                        );
-                      },
-                    ),
-                  ),                ),
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            Expanded( // Use Expanded to prevent overflow
+              flex: 4, // Give more space to the image
+              child: Stack(
+                children: [
+                  Container(
+                    width: width,
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      "NEW",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                    child: ClipRRect(
+                      child: Image.network(
+                        imagePath,
+                        width: width,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: Colors.grey[200],
+                            child: Icon(Icons.broken_image, color: Colors.grey[500], size: 40),
+                          );
+                        },
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    bottom: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        "NEW",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            Container(
-              width: width,
-              padding: const EdgeInsets.symmetric(vertical: 4), // Reduced padding
-              child: Text(
-                title.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 14, // Slightly reduced font size
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                  letterSpacing: 1.0,
+            Expanded( // Use Expanded for text container
+              flex: 1, // Give less space to the text
+              child: Container(
+                width: width,
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  title.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                    letterSpacing: 0.5,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 1, // Limit to one line
-                overflow: TextOverflow.ellipsis, // Handle overflow text
               ),
             ),
           ],

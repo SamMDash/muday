@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
-import 'package:zemen/features/home/presentation/widgets/navigation/navigation_header.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/category_navigation.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
 import 'package:zemen/features/home/presentation/providers/category_providers.dart';

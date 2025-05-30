@@ -99,17 +99,16 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {  @
             usePills: true,
             backgroundColor: Colors.grey.shade50,
             useElevation: false,
-          ),
-        ),
+          ),        ),
         
-        const SizedBox(height: 16.0),        // Use reusable ProductGrid component - let it handle all grid-related logic
+        const SizedBox(height: 8.0),        // Use reusable ProductGrid component - let it handle all grid-related logic
         ProductGrid(
           products: productState.products,
           isLoading: productState.isLoading,
           createCartItemCallback: ProductGrid.createDefaultCartItem,
         ),
               
-        const SizedBox(height: 24.0),
+        const SizedBox(height: 12.0),
         
         // Load More Button
         Center(

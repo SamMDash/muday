@@ -30,14 +30,14 @@ final providerContainer = ProviderContainer();
 void main() async {
   // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize path_provider for persistent storage
+    // Initialize path_provider for persistent storage
   if (!kIsWeb) {
     try {
       await path_provider.getApplicationDocumentsDirectory();
       log('Path provider initialized successfully');
     } catch (e) {
       log('Error initializing path_provider: $e');
+      // This is not a critical error, continue with app initialization
     }
   }
   

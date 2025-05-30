@@ -290,9 +290,8 @@ class LoginSignupScreen extends ConsumerWidget {
             width: 200,
             margin: const EdgeInsets.only(right: 12),
             child: Material(
-              type: MaterialType.transparency,
-              child: Hero(
-                tag: 'login-product-${product.id}',
+              type: MaterialType.transparency,              child: Hero(
+                tag: 'login-product-${product.id}-$index', // Add index to make it unique
                 child: ProductCard(
                   id: product.id,
                   name: product.name,

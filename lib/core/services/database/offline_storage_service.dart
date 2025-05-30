@@ -18,18 +18,14 @@ class OfflineStorageService {
   /// Database instance
   Database? _database;
   
-  /// Product service for API interactions
-  final ProductService _productService;
   
   /// Connectivity instance for network monitoring
   final Connectivity _connectivity;
   
-  /// Constructor
+  /// Private constructor
   OfflineStorageService._({
-    ProductService? productService,
     Connectivity? connectivity,
   }) : 
-    _productService = productService ?? ProductService(),
     _connectivity = connectivity ?? Connectivity();
 
   /// Get singleton instance of the service
@@ -46,7 +42,6 @@ class OfflineStorageService {
     ProductService? productService,
     Connectivity? connectivity,
   }) : 
-    _productService = productService ?? ProductService(),
     _connectivity = connectivity ?? Connectivity() {
     _initDatabase();
   }
@@ -56,76 +51,133 @@ class OfflineStorageService {
     if (_database != null) return;
     
     try {
-      final documentsDirectory = await getApplicationDocumentsDirectory();
-      final dbPath = path.join(documentsDirectory.path, dbName);
+      // Check if we're on web platform - use in-memory database
+      if (kIsWeb) {
+        _database = await openDatabase(
+          inMemoryDatabasePath,
+          version: dbVersion,
+          onCreate: _createTables,
+        );
+        if (kDebugMode) {
+          print('Initialized in-memory database for web platform');
+        }
+        return;
+      }
       
-      _database = await openDatabase(
-        dbPath,
-        version: dbVersion,
-        onCreate: (db, version) async {
-          // Create products table
-          await db.execute('''
-            CREATE TABLE products(
-              id TEXT PRIMARY KEY,
-              name TEXT NOT NULL,
-              brand TEXT NOT NULL,
-              category TEXT NOT NULL,
-              description TEXT NOT NULL,
-              price REAL NOT NULL,
-              discount REAL,
-              rating REAL NOT NULL,
-              numReviews INTEGER NOT NULL,
-              countInStock INTEGER NOT NULL,
-              imageUrl TEXT NOT NULL,
-              thumbnailUrl TEXT,
-              isFeatured INTEGER,
-              color TEXT,
-              data TEXT NOT NULL,
-              lastUpdated INTEGER NOT NULL
-            )
-          ''');
-          
-          // Create categories table
-          await db.execute('''
-            CREATE TABLE categories(
-              id TEXT PRIMARY KEY,
-              name TEXT NOT NULL,
-              description TEXT,
-              imageUrl TEXT,
-              data TEXT NOT NULL,
-              lastUpdated INTEGER NOT NULL
-            )
-          ''');
-          
-          // Create sync_queue table for pending changes
-          await db.execute('''
-            CREATE TABLE sync_queue(
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              entityType TEXT NOT NULL,
-              entityId TEXT NOT NULL,
-              operation TEXT NOT NULL,
-              data TEXT NOT NULL,
-              createdAt INTEGER NOT NULL
-            )
-          ''');
-
-          // Add key-value store table for general data storage
-          await db.execute('''
-            CREATE TABLE key_value_store(
-              key TEXT PRIMARY KEY,
-              value TEXT NOT NULL,
-              lastUpdated INTEGER NOT NULL
-            )
-          ''');
-        },
-      );
-      
-      // Setup connectivity monitoring for auto-sync
-      _connectivity.onConnectivityChanged.listen(_handleConnectivityChange);
+      // For mobile/desktop platforms, use persistent storage
+      try {
+        final documentsDirectory = await getApplicationDocumentsDirectory();
+        final dbPath = path.join(documentsDirectory.path, dbName);
+        
+        _database = await openDatabase(
+          dbPath,
+          version: dbVersion,
+          onCreate: _createTables,
+        );
+        
+        // Setup connectivity monitoring for auto-sync
+        _connectivity.onConnectivityChanged.listen(_handleConnectivityChange);
+        
+      } catch (pathProviderError) {
+        // Fallback to in-memory database if path_provider fails
+        if (kDebugMode) {
+          print('Path provider failed: $pathProviderError. Using in-memory database.');
+        }
+        _database = await openDatabase(
+          inMemoryDatabasePath,
+          version: dbVersion,
+          onCreate: _createTables,
+        );
+      }
       
     } catch (e) {
       debugPrint('Database initialization error: $e');
+      // Create a minimal in-memory database as final fallback
+      try {
+        _database = await openDatabase(
+          inMemoryDatabasePath,
+          version: dbVersion,
+          onCreate: _createTables,
+        );
+        if (kDebugMode) {
+          print('Fallback to in-memory database due to initialization error: $e');
+        }
+      } catch (fallbackError) {
+        debugPrint('Failed to initialize fallback database: $fallbackError');
+      }
     }
+  }
+  
+  /// Create database tables
+  Future<void> _createTables(Database db, int version) async {
+    // Create products table
+    await db.execute('''
+      CREATE TABLE products(
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        brand TEXT NOT NULL,
+        category TEXT NOT NULL,
+        description TEXT NOT NULL,
+        price REAL NOT NULL,
+        discount REAL,
+        rating REAL NOT NULL,
+        numReviews INTEGER NOT NULL,
+        countInStock INTEGER NOT NULL,
+        imageUrl TEXT NOT NULL,
+        thumbnailUrl TEXT,
+        isFeatured INTEGER,
+        color TEXT,
+        data TEXT NOT NULL,
+        lastUpdated INTEGER NOT NULL
+      )
+    ''');
+    
+    // Create categories table
+    await db.execute('''
+      CREATE TABLE categories(
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        imageUrl TEXT,
+        data TEXT NOT NULL,
+        lastUpdated INTEGER NOT NULL
+      )
+    ''');
+    
+    // Create sync_queue table for pending changes
+    await db.execute('''
+      CREATE TABLE sync_queue(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        entityType TEXT NOT NULL,
+        entityId TEXT NOT NULL,
+        operation TEXT NOT NULL,
+        data TEXT NOT NULL,
+        createdAt INTEGER NOT NULL
+      )
+    ''');
+
+    // Add key-value store table for general data storage
+    await db.execute('''
+      CREATE TABLE key_value_store(
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        lastUpdated INTEGER NOT NULL
+      )
+    ''');
+
+    // Create reviews table
+    await db.execute('''
+      CREATE TABLE reviews(
+        id TEXT PRIMARY KEY,
+        productId TEXT NOT NULL,
+        userId TEXT NOT NULL,
+        rating INTEGER NOT NULL,
+        comment TEXT NOT NULL,
+        isHelpful INTEGER DEFAULT 0,
+        createdAt INTEGER NOT NULL,
+        updatedAt INTEGER NOT NULL
+      )
+    ''');
   }
   
   /// Handle connectivity changes
@@ -135,7 +187,196 @@ class OfflineStorageService {
       syncPendingChanges();
     }
   }
-  
+
+  /// Execute pending sync operations
+  Future<void> syncPendingChanges() async {
+    final db = _database;
+    if (db == null || !await isOnline()) return;
+    
+    final pendingOperations = await db.query('sync_queue', orderBy: 'createdAt ASC');
+    
+    for (final operation in pendingOperations) {
+      try {
+        // Process each operation
+        // This would typically involve calling the appropriate API endpoints
+        await db.delete('sync_queue', where: 'id = ?', whereArgs: [operation['id']]);
+      } catch (e) {
+        debugPrint('Error syncing operation ${operation['id']}: $e');
+        // Keep the operation in queue for retry
+      }
+    }
+  }
+
+  /// Check if device is online
+  Future<bool> isOnline() async {
+    try {
+      final result = await _connectivity.checkConnectivity();
+      return result != ConnectivityResult.none;
+    } catch (e) {
+      // If connectivity check fails, assume we're offline
+      return false;
+    }
+  }
+
+  /// Add operation to sync queue for later execution
+  Future<void> addToSyncQueue({
+    required String entityType,
+    required String entityId,
+    required String operation,
+    required Map<String, dynamic> data,
+  }) async {
+    final db = _database;
+    if (db == null) return;
+    
+    await db.insert('sync_queue', {
+      'entityType': entityType,
+      'entityId': entityId,
+      'operation': operation,
+      'data': jsonEncode(data),
+      'createdAt': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  /// Query database with optional named parameters (similar to sqflite API)
+  Future<List<Map<String, dynamic>>> query(
+    String table, {
+    bool? distinct,
+    List<String>? columns,
+    String? where,
+    List<dynamic>? whereArgs,
+    String? groupBy,
+    String? having,
+    String? orderBy,
+    int? limit,
+    int? offset,
+  }) async {
+    final db = _database;
+    if (db == null) return [];
+    
+    try {
+      return await db.query(
+        table,
+        distinct: distinct,
+        columns: columns,
+        where: where,
+        whereArgs: whereArgs,
+        groupBy: groupBy,
+        having: having,
+        orderBy: orderBy,
+        limit: limit,
+        offset: offset,
+      );
+    } catch (e) {
+      debugPrint('Query error: $e');
+      return [];
+    }
+  }
+
+  /// Insert data into table
+  Future<int> insert(
+    String table,
+    Map<String, dynamic> values, {
+    String? nullColumnHack,
+    ConflictAlgorithm? conflictAlgorithm,
+  }) async {
+    final db = _database;
+    if (db == null) return -1;
+    
+    try {
+      return await db.insert(
+        table,
+        values,
+        nullColumnHack: nullColumnHack,
+        conflictAlgorithm: conflictAlgorithm,
+      );
+    } catch (e) {
+      debugPrint('Insert error: $e');
+      return -1;
+    }
+  }
+
+  /// Update data in table
+  Future<int> update(
+    String table,
+    Map<String, dynamic> values, {
+    String? where,
+    List<dynamic>? whereArgs,
+    ConflictAlgorithm? conflictAlgorithm,
+  }) async {
+    final db = _database;
+    if (db == null) return 0;
+    
+    try {
+      return await db.update(
+        table,
+        values,
+        where: where,
+        whereArgs: whereArgs,
+        conflictAlgorithm: conflictAlgorithm,
+      );
+    } catch (e) {
+      debugPrint('Update error: $e');
+      return 0;
+    }
+  }
+
+  /// Delete data from table
+  Future<int> delete(
+    String table, {
+    String? where,
+    List<dynamic>? whereArgs,
+  }) async {
+    final db = _database;
+    if (db == null) return 0;
+    
+    try {
+      return await db.delete(
+        table,
+        where: where,
+        whereArgs: whereArgs,
+      );
+    } catch (e) {
+      debugPrint('Delete error: $e');
+      return 0;
+    }
+  }
+
+  /// Execute raw SQL query
+  Future<List<Map<String, dynamic>>> rawQuery(String sql, [List<dynamic>? arguments]) async {
+    final db = _database;
+    if (db == null) return [];
+    
+    try {
+      return await db.rawQuery(sql, arguments);
+    } catch (e) {
+      debugPrint('Raw query error: $e');
+      return [];
+    }
+  }
+
+  /// Execute raw SQL without returning results
+  Future<void> rawExecute(String sql, [List<dynamic>? arguments]) async {
+    final db = _database;
+    if (db == null) return;
+    
+    try {
+      await db.execute(sql, arguments);
+    } catch (e) {
+      debugPrint('Raw execute error: $e');
+    }
+  }
+
+  /// Execute a query without returning results (legacy method name)
+  Future<void> executeQuery(String sql, [List<dynamic>? arguments]) async {
+    return rawExecute(sql, arguments);
+  }
+
+  /// Get a batch for bulk operations
+  Future<Batch?> batch() async {
+    final db = _database;
+    return db?.batch();
+  }
+
   /// Save products to local database for offline access
   Future<void> saveProductsOffline(List<Product> products) async {
     final db = _database;
@@ -158,9 +399,9 @@ class OfflineStorageService {
           'rating': product.rating,
           'numReviews': product.numReviews,
           'countInStock': product.countInStock,
-          'imageUrl': product.imageUrl,
-          'thumbnailUrl': product.thumbnailUrl,
-          'isFeatured': product.isFeatured ? 1 : 0,
+          'imageUrl': product.images.isNotEmpty ? product.images[0] : '',
+          'thumbnailUrl': product.images.length > 1 ? product.images[1] : null,
+          'isFeatured': product.isFeatured == true ? 1 : 0,
           'color': jsonEncode(product.color),
           'data': jsonEncode(product.toJson()),
           'lastUpdated': now,
@@ -169,361 +410,53 @@ class OfflineStorageService {
       );
     }
     
-    await batch.commit(noResult: true);
+    await batch.commit();
   }
-  
-  /// Get products from local database
-  Future<List<Product>> getOfflineProducts({String? categoryId, int limit = 50}) async {
+
+  /// Load products from local database for offline access
+  Future<List<Product>> loadProductsOffline({
+    String? categoryId,
+    int page = 1,
+    int limit = 10,
+  }) async {
     final db = _database;
     if (db == null) return [];
     
-    try {
-      List<Map<String, dynamic>> results;
-      
-      if (categoryId != null) {
-        results = await db.query(
-          'products',
-          where: 'category = ?',
-          whereArgs: [categoryId],
-          orderBy: 'lastUpdated DESC',
-          limit: limit,
-        );
-      } else {
-        results = await db.query(
-          'products',
-          orderBy: 'lastUpdated DESC',
-          limit: limit,
-        );
-      }
-      
-      return results.map((data) {
-        final productData = jsonDecode(data['data']) as Map<String, dynamic>;
-        return Product.fromJson(productData);
-      }).toList();
-      
-    } catch (e) {
-      debugPrint('Error getting offline products: $e');
-      return [];
-    }
-  }
-  
-  /// Get a single product from local database
-  Future<Product?> getOfflineProduct(String productId) async {
-    final db = _database;
-    if (db == null) return null;
+    String query = 'SELECT data FROM products';
+    List<dynamic> arguments = [];
     
-    try {
-      final results = await db.query(
-        'products',
-        where: 'id = ?',
-        whereArgs: [productId],
-      );
-      
-      if (results.isEmpty) {
-        return null;
-      }
-      
-      final productData = jsonDecode(results.first['data'] as String) as Map<String, dynamic>;
-      return Product.fromJson(productData);
-      
-    } catch (e) {
-      debugPrint('Error getting offline product: $e');
-      return null;
-    }
-  }
-  
-  /// Check if we have internet connection
-  Future<bool> isOnline() async {
-    final result = await _connectivity.checkConnectivity();
-    return result == ConnectivityResult.mobile || result == ConnectivityResult.wifi;
-  }
-  
-  /// Try to get product - first from offline storage, then from API if online
-  Future<Product?> getProduct(String productId) async {
-    // Try to get from local database first
-    Product? product = await getOfflineProduct(productId);
-    
-    // If online and product not found or stale, try from API
-    if (await isOnline()) {
-      try {
-        final onlineProduct = await _productService.fetchProductById(productId);
-        
-        // Save to offline storage
-        saveProductsOffline([onlineProduct]);
-        
-        return onlineProduct;
-      } catch (e) {
-        // Return offline product if API fails
-        return product;
-      }
+    if (categoryId != null) {
+      query += ' WHERE category = ?';
+      arguments.add(categoryId);
     }
     
-    return product;
+    query += ' ORDER BY lastUpdated DESC LIMIT ? OFFSET ?';
+    arguments.addAll([limit, (page - 1) * limit]);
+    
+    final results = await db.rawQuery(query, arguments);
+    
+    return results.map((row) {
+      final data = jsonDecode(row['data'] as String);
+      return Product.fromJson(data);
+    }).toList();
   }
-  
-  /// Get products with fallback to offline if needed
+
+  /// Get products (alias for loadProductsOffline for backward compatibility)
   Future<List<Product>> getProducts({
     String? categoryId,
     int page = 1,
-    int limit = 20,
+    int limit = 10,
   }) async {
-    // If online, try to get from API and update local cache
-    if (await isOnline()) {
-      try {
-        List<Product> products;
-        
-        if (categoryId != null) {
-          products = await _productService.fetchProductsByCategory(categoryId, page: page, limit: limit);
-        } else {
-          final result = await _productService.fetchProducts(page: page, limit: limit);
-          final List<dynamic> productsJson = result['products'];
-          products = productsJson.map((json) => Product.fromJson(json)).toList();
-        }
-        
-        // Save to offline storage
-        saveProductsOffline(products);
-        
-        return products;
-        
-      } catch (e) {
-        debugPrint('Error fetching products online: $e');
-        // Fall back to offline if API fails
-        return getOfflineProducts(categoryId: categoryId, limit: limit);
-      }
-    }
-    
-    // If offline, get from local database
-    return getOfflineProducts(categoryId: categoryId, limit: limit);
-  }
-  
-  /// Add pending change to sync queue
-  Future<void> addToSyncQueue({
-    required String entityType,
-    required String entityId,
-    required String operation,
-    required Map<String, dynamic> data,
-  }) async {
-    final db = _database;
-    if (db == null) return;
-    
-    await db.insert(
-      'sync_queue',
-      {
-        'entityType': entityType,
-        'entityId': entityId,
-        'operation': operation,
-        'data': jsonEncode(data),
-        'createdAt': DateTime.now().millisecondsSinceEpoch,
-      },
+    return loadProductsOffline(
+      categoryId: categoryId,
+      page: page,
+      limit: limit,
     );
-    
-    // Try to sync immediately if online
-    if (await isOnline()) {
-      syncPendingChanges();
-    }
-  }
-  
-  /// Sync pending changes to the server
-  Future<void> syncPendingChanges() async {
-    final db = _database;
-    if (db == null) return;
-    
-    // Check if we're online
-    if (!await isOnline()) return;
-    
-    try {
-      // Get pending changes from the queue
-      final pendingChanges = await db.query(
-        'sync_queue',
-        orderBy: 'createdAt ASC',
-      );
-      
-      for (final change in pendingChanges) {
-        final entityType = change['entityType'] as String;
-        final entityId = change['entityId'] as String;
-        final operation = change['operation'] as String;
-        final data = jsonDecode(change['data'] as String);
-        
-        bool syncSuccessful = false;
-        
-        // Process based on entity type and operation
-        switch (entityType) {
-          case 'cart':
-            syncSuccessful = await _syncCartChange(entityId, operation, data);
-            break;
-          case 'wishlist':
-            syncSuccessful = await _syncWishlistChange(entityId, operation, data);
-            break;
-          // Add more entity types as needed
-        }
-        
-        // Remove from queue if sync was successful
-        if (syncSuccessful) {
-          await db.delete(
-            'sync_queue',
-            where: 'id = ?',
-            whereArgs: [change['id']],
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('Error syncing pending changes: $e');
-    }
-  }
-  
-  // Helper methods for syncing different entity types
-  
-  Future<bool> _syncCartChange(String productId, String operation, Map<String, dynamic> data) async {
-    // Implementation would depend on your cart service
-    // This is a placeholder
-    return true;
-  }
-  
-  Future<bool> _syncWishlistChange(String productId, String operation, Map<String, dynamic> data) async {
-    // Implementation would depend on your wishlist service
-    // This is a placeholder
-    return true;
-  }
-  
-  /// Execute a raw SQL query
-  Future<void> executeQuery(String sql) async {
-    final db = _database;
-    if (db == null) return;
-    
-    try {
-      await db.execute(sql);
-    } catch (e) {
-      debugPrint('Error executing SQL query: $e');
-    }
-  }
-  
-  /// Execute database insert
-  Future<int> insert(String table, Map<String, dynamic> data, {ConflictAlgorithm? conflictAlgorithm}) async {
-    final db = _database;
-    if (db == null) return -1;
-    
-    try {
-      return await db.insert(
-        table, 
-        data, 
-        conflictAlgorithm: conflictAlgorithm
-      );
-    } catch (e) {
-      debugPrint('Error inserting data: $e');
-      return -1;
-    }
-  }
-  
-  /// Execute database query
-  Future<List<Map<String, dynamic>>> query(
-    String table, {
-    List<String>? columns,
-    String? where,
-    List<dynamic>? whereArgs,
-    String? orderBy,
-    int? limit
-  }) async {
-    final db = _database;
-    if (db == null) return [];
-    
-    try {
-      return await db.query(
-        table,
-        columns: columns,
-        where: where,
-        whereArgs: whereArgs,
-        orderBy: orderBy,
-        limit: limit
-      );
-    } catch (e) {
-      debugPrint('Error querying data: $e');
-      return [];
-    }
-  }
-  
-  /// Create a database batch
-  Future<Batch?> batch() async {
-    final db = _database;
-    return db?.batch();
-  }
-  
-  /// Clear all cached data
-  Future<void> clearCache() async {
-    final db = _database;
-    if (db == null) return;
-    
-    await db.delete('products');
-    await db.delete('categories');
-  }
-  
-  /// Save general data to key-value store
-  Future<bool> saveData(String key, String value) async {
-    final db = _database;
-    if (db == null) return false;
-    
-    try {
-      await db.insert(
-        'key_value_store',
-        {
-          'key': key,
-          'value': value,
-          'lastUpdated': DateTime.now().millisecondsSinceEpoch,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-      return true;
-    } catch (e) {
-      debugPrint('Error saving data: $e');
-      return false;
-    }
-  }
-  
-  /// Get data from key-value store
-  Future<String?> getData(String key) async {
-    final db = _database;
-    if (db == null) return null;
-    
-    try {
-      final results = await db.query(
-        'key_value_store',
-        columns: ['value'],
-        where: 'key = ?',
-        whereArgs: [key],
-      );
-      
-      if (results.isEmpty) {
-        return null;
-      }
-      
-      return results.first['value'] as String;
-    } catch (e) {
-      debugPrint('Error getting data: $e');
-      return null;
-    }
   }
 
-  /// Delete data from key-value store
-  Future<bool> removeData(String key) async {
-    final db = _database;
-    if (db == null) return false;
-    
-    try {
-      await db.delete(
-        'key_value_store',
-        where: 'key = ?',
-        whereArgs: [key],
-      );
-      return true;
-    } catch (e) {
-      debugPrint('Error removing data: $e');
-      return false;
-    }
-  }
-  
-  /// Close database when done
-  Future<void> dispose() async {
+  /// Close database connection
+  Future<void> close() async {
     await _database?.close();
     _database = null;
-    _instance = null;
   }
 }

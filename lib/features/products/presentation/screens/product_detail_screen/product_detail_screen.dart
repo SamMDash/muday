@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
@@ -17,7 +16,7 @@ import 'package:zemen/features/checkout/presentation/screens/payment_method_scre
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/shared/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
 import 'package:zemen/app/theme/utils/color_utils.dart';
@@ -176,7 +175,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 flex: 3,
                 child: ProductDetailRightSection(
                   product: product,
-                  createCartItemCallback: _createCartItem,
+                  createCartItemCallback: (product, quantity) => ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
                   shareProductCallback: _shareProduct,
                 ),
               ),
@@ -203,7 +202,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             const SizedBox(height: 16),
             ProductDetailRightSection(
               product: product,
-              createCartItemCallback: _createCartItem,
+              createCartItemCallback: (product, quantity) => ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
               shareProductCallback: _shareProduct,
             ),
             const SizedBox(height: 24),
@@ -248,7 +247,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                         );
                       } else {
                         wishlistNotifier.addToWishlist(
-                          _createCartItem(product, quantity),
+                          ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Added to wishlist')),
@@ -785,24 +784,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             crossAxisCount: 4,
             itemCount: 8,
             aspectRatio: 0.7,
-          );
-        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          );        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
-        }
-
-        // Determine grid layout based on screen width
-        final screenWidth = MediaQuery.of(context).size.width;
-        final isDesktop = screenWidth > 1024;
-        final isTablet = screenWidth > 768 && screenWidth <= 1024;
-        
-        // Set cross axis count based on screen size
-        int crossAxisCount;
-        if (isDesktop) {
-          crossAxisCount = 4; // 4 cards per row on large screens
-        } else if (isTablet) {
-          crossAxisCount = 3; // 3 cards per row on tablets
-        } else {
-          crossAxisCount = 2; // 2 cards per row on phones
         }
 
         return Column(
@@ -812,65 +795,12 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
               child: _buildSectionTitle('You May Also Like', theme),
             ),
-            GridView.builder(
+            ProductGrid(
+              products: snapshot.data!,
+              isLoading: false,
+              createCartItemCallback: (product) => ProductGrid.createDefaultCartItem(product),
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              shrinkWrap: true, // Important for nested ScrollViews
-              physics: const NeverScrollableScrollPhysics(), // Disable scrolling within the GridView
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                childAspectRatio: 0.7, // Adjust for card proportions
-                crossAxisSpacing: 16.0,
-                mainAxisSpacing: 16.0,
-              ),
-              itemCount: snapshot.data!.length,
-              itemBuilder: (context, index) {
-                final product = snapshot.data![index];
-                final String heroTag = 'related_product_${product.id}_$index';
-                
-                return FashionProductCard(
-                  name: product.name,
-                  price: product.price,
-                  imageUrl: product.images.isNotEmpty ? product.images.first : product.imageUrl,
-                  discount: product.discount ?? 0,
-                  isNew: false, // You can set this based on your business logic
-                  isWishlisted: ref.read(wishlistProvider).isInWishlist(product.id),
-                  colors: product.color,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProductDetailScreen(
-                          productId: product.id,
-                          heroTag: heroTag,
-                        ),
-                      ),
-                    );
-                  },
-                  onFavorite: () {
-                    final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                    final isInWishlist = ref.read(wishlistProvider).isInWishlist(product.id);
-                    
-                    if (isInWishlist) {
-                      wishlistNotifier.removeFromWishlist(product.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Removed from wishlist')),
-                      );
-                    } else {
-                      wishlistNotifier.addToWishlist(_createCartItem(product, 1));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Added to wishlist')),
-                      );
-                    }
-                  },
-                  onAddToCart: () {
-                    final cartItem = _createCartItem(product, 1);
-                    ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Added to cart')),
-                    );
-                  },
-                );
-              },
+              physics: const NeverScrollableScrollPhysics(),
             ),
           ],
         );
@@ -918,7 +848,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 label: const Text('Add to Cart'),
                 onPressed: product.countInStock > 0 
                   ? () {
-                      final cartItem = _createCartItem(product, quantity);
+                      final cartItem = ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity);
                       ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Added to cart')),
@@ -939,7 +869,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 onPressed: product.countInStock > 0
                   ? () {
                       // Create the cart item
-                      final item = _createCartItem(product, quantity);
+                      final item = ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity);
                       
                       // Add to cart
                       ref.read(cartProviderNotifier.notifier).addToCart(item);
@@ -961,26 +891,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           ],
         ),
       ),
-    );
-  }
-
-  CartItem _createCartItem(Product product, int quantity) {
-    return CartItem(
-      id: product.id,
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: quantity,
-      imageUrl: product.imageUrl,
-      description: product.description,
-      category: product.category,
-      color: product.color,
-      images: product.images,
-      brand: product.brand,
-      countInStock: product.countInStock,
-      numReviews: product.numReviews,
-      rating: product.rating,
-      material: product.material,
     );
   }
 }

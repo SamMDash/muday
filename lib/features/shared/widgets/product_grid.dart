@@ -88,79 +88,69 @@ class ProductGrid extends ConsumerWidget {  final List<dynamic> products;
 
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
-    }
-
-    // Set padding based on provided values or default to responsive padding
-    final effectivePadding = padding ?? EdgeInsets.symmetric(
-      horizontal: horizontalPadding ?? (isMobile ? 0.0 : 24.0),
-    );    return Container(
+    }    // Set padding based on provided values or default to responsive padding
+    final effectivePadding = padding ?? const EdgeInsets.symmetric(
+      horizontal: 4.0,
+    );return Container(
       padding: effectivePadding,
       child: GridView.builder(
         shrinkWrap: true,
         physics: physics ?? const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossAxisCount,
-          // Just a single line between cards on all devices
-          crossAxisSpacing: 1.0,
-          mainAxisSpacing: 1.0,
-          childAspectRatio: isMobile ? 0.5 : (isTablet ? 0.55 : 0.6), // Adjusted ratio for taller cards
+          childAspectRatio: 0.7, // Adjust for card proportions
+          crossAxisSpacing: 3.0,
+          mainAxisSpacing: 3.0,
         ),
-        itemCount: itemCount,
-        itemBuilder: (context, index) {
-          final product = products[index];
+        itemCount: itemCount,        itemBuilder: (context, index) {          final product = products[index];
           final isInWishlist = wishlistState.isInWishlist(product.id);
-          
-          return Container(
-            decoration: BoxDecoration(
-              border: Border(
-                right: BorderSide(color: Colors.grey.shade200, width: 1),
-                bottom: BorderSide(color: Colors.grey.shade200, width: 1),
-              ),
-            ),
-            child: FashionProductCard(
-              name: product.name,
-              price: product.price,
-              imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-              discount: product.discount ?? 0,
-              isNew: product.isNew,
-              isWishlisted: isInWishlist,
-              colors: product.color,
-              onTap: () {
-                // Navigate to product detail page
-                context.push('/product/${product.id}');
-              },
-              onFavorite: () {
-                final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                
-                if (isInWishlist) {
-                  // Remove from wishlist
-                  wishlistNotifier.removeFromWishlist(product.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Removed from wishlist')),
-                  );                } else {
-                  // Add to wishlist - use provided callback or default
-                  final cartItem = createCartItemCallback != null 
-                      ? createCartItemCallback!(product) 
-                      : ProductGrid.createDefaultCartItem(product);
-                  wishlistNotifier.addToWishlist(cartItem);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added to wishlist')),
-                  );
-                }
-              },
-              onAddToCart: () {
-                // Add to cart - use provided callback or default
-                final cartNotifier = ref.read(cartProviderNotifier.notifier);
+          // Create unique hero tag for each product in grid
+          final heroTag = 'grid_product_${product.id}_$index';            return FashionProductCard(
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+            discount: product.discount ?? 0.0,
+            isNew: product.isNew ?? false,
+            isWishlisted: isInWishlist,
+            colors: product.color,
+            heroTag: heroTag,
+            onTap: () {
+              // Navigate to product detail page
+              context.push('/product/${product.id}');
+            },
+            onFavorite: () {
+              final wishlistNotifier = ref.read(wishlistProvider.notifier);
+              
+              if (isInWishlist) {
+                // Remove from wishlist
+                wishlistNotifier.removeFromWishlist(product.id);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Removed from wishlist')),
+                );
+              } else {
+                // Add to wishlist - use provided callback or default
                 final cartItem = createCartItemCallback != null 
                     ? createCartItemCallback!(product) 
                     : ProductGrid.createDefaultCartItem(product);
-                cartNotifier.addToCart(cartItem);
-                
+                wishlistNotifier.addToWishlist(cartItem);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Added to cart')),
+                  const SnackBar(content: Text('Added to wishlist')),
                 );
-              },
-            ),
+              }
+            },
+            onAddToCart: () {
+              // Add to cart - use provided callback or default
+              final cartNotifier = ref.read(cartProviderNotifier.notifier);
+              final cartItem = createCartItemCallback != null 
+                  ? createCartItemCallback!(product) 
+                  : ProductGrid.createDefaultCartItem(product);
+              cartNotifier.addToCart(cartItem);
+              
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Added to cart')),
+              );
+            },
           );
         },
       ),
