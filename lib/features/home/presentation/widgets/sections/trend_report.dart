@@ -99,7 +99,7 @@ class TrendReport extends StatelessWidget {
               Expanded( // Use Expanded to prevent overflow
                 child: Stack(
                   children: [
-                    Container(
+                    SizedBox(
                       width: width,
                       height: double.infinity,                      child: ClipRRect(
                         child: Image.network(

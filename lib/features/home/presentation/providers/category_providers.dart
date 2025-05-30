@@ -26,7 +26,7 @@ final shopLatestFilterProvider = StateNotifierProvider<CategoryNotifier, List<Ca
   return CategoryNotifier([
     CategoryModel(name: 'NEW IN', isSelected: true),
     CategoryModel(name: 'SALE', isSelected: false),
-    CategoryModel(name: 'MATCHING SETS', isSelected: false),
+    CategoryModel(name: 'SETS', isSelected: false), // Shortened from "MATCHING SETS"
     CategoryModel(name: 'GRAPHICS', isSelected: false),
   ]);
 });

@@ -10,6 +10,10 @@ class QuickFilters extends StatefulWidget {
   final bool useElevation;
   final Color? activeColor;
   final Color? inactiveColor;
+  final double? height;         // Added parameter for custom height
+  final double? fontSize;       // Added parameter for custom font size
+  final EdgeInsets? pillPadding; // Added parameter for custom pill padding
+  final Alignment alignment;    // Added parameter for custom alignment
 
   const QuickFilters({
     super.key,
@@ -20,6 +24,10 @@ class QuickFilters extends StatefulWidget {
     this.useElevation = false,
     this.activeColor,
     this.inactiveColor,
+    this.height,            // Added parameter
+    this.fontSize,          // Added parameter
+    this.pillPadding,       // Added parameter
+    this.alignment = Alignment.center, // Default center alignment
   });
   
   @override
@@ -116,7 +124,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     final isDesktop = screenWidth > 1024;
     
     // Dynamic container sizing
-    final height = isMobile ? 50.0 : isTablet ? 60.0 : 64.0;
+    final height = widget.height ?? (isMobile ? 50.0 : isTablet ? 60.0 : 64.0);
     final horizontalPadding = isMobile ? 8.0 : isTablet ? 16.0 : 24.0;
     
     return Container(
@@ -130,8 +138,8 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
             offset: const Offset(0, 3),
           ),
         ] : null,
-      ),
-      child: Center(
+      ),      child: Align(
+        alignment: widget.alignment, // Use the alignment property
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: isDesktop ? 1200 : double.infinity,
@@ -248,12 +256,12 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
       },
     );
   }
-
   Widget _buildFilterNavigation(BuildContext context, double height) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
     
-    return Center(
+    return Align(
+      alignment: widget.alignment,
       child: SingleChildScrollView(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
@@ -322,7 +330,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
         highlightColor: primaryColor.withValues(alpha: 0.05),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          padding: widget.pillPadding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           decoration: BoxDecoration(
             color: isSelected 
                 ? primaryColor
@@ -345,7 +353,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
           child: Text(
             name,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: widget.fontSize ?? 14,
               fontWeight: isSelected || isHovered ? FontWeight.w600 : FontWeight.w500,
               color: isSelected 
                   ? Colors.white 
