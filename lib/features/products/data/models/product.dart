@@ -26,6 +26,9 @@ class Product {
   final bool isNew;
   final String? selectedColor; // For tracking selected color
   final String? selectedSize; // Added for tracking selected size
+  final String status; // Added for product approval status
+  final String? sellerId; // Added for tracking seller
+  final String? rejectionReason; // Added for rejected products
 
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
@@ -69,6 +72,9 @@ class Product {
     required this.isNew,
     this.selectedColor,
     this.selectedSize,
+    required this.status,
+    this.sellerId,
+    this.rejectionReason,
   });
 
   /// Creates a Product instance from a JSON map
@@ -96,6 +102,9 @@ class Product {
         isNew: json['isNew'] ?? false,
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
+        status: json['status']?.toString() ?? 'active',
+        sellerId: json['sellerId']?.toString(),
+        rejectionReason: json['rejectionReason']?.toString(),
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -128,6 +137,9 @@ class Product {
       'isNew': isNew,
       'selectedColor': selectedColor,
       'selectedSize': selectedSize,
+      'status': status,
+      'sellerId': sellerId,
+      'rejectionReason': rejectionReason,
     };
   }
   
@@ -154,6 +166,9 @@ class Product {
     bool? isNew,
     String? selectedColor,
     String? selectedSize,
+    String? status,
+    String? sellerId,
+    String? rejectionReason,
   }) {
     return Product(
       id: id ?? this.id,
@@ -177,6 +192,9 @@ class Product {
       isNew: isNew ?? this.isNew,
       selectedColor: selectedColor ?? this.selectedColor,
       selectedSize: selectedSize ?? this.selectedSize,
+      status: status ?? this.status,
+      sellerId: sellerId ?? this.sellerId,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
     );
   }
   

@@ -19,10 +19,24 @@ import 'features/orders/presentation/screens/order_details_screen.dart'; // Upda
 import 'features/orders/presentation/screens/order_history_screen.dart'; // Updated import path
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
+import 'features/products/presentation/screens/manage_products_screen.dart'; // Added import for ManageProductsScreen
+import 'features/products/presentation/screens/add_product_screen.dart'; // Added import for AddProductScreen
+import 'features/products/presentation/screens/edit_product_screen.dart'; // Added import for EditProductScreen
+import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
+import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
+import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
+import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
+import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
+import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';
 import 'package:path_provider/path_provider.dart' as path_provider;
+import 'features/notifications/presentation/screens/notifications_screen.dart';
+import 'features/notifications/presentation/screens/push_notifications_screen.dart'; // Added import for PushNotificationsScreen
+import 'features/notifications/presentation/screens/notify_me_list_screen.dart'; // Added import for NotifyMeListScreen
+import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
+import 'features/help/presentation/screens/help_center_screen.dart';
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
@@ -40,8 +54,7 @@ void main() async {
       // This is not a critical error, continue with app initialization
     }
   }
-  
-  // Initialize Firebase with proper error handling
+    // Initialize Firebase with proper error handling
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -51,6 +64,15 @@ void main() async {
     log('Error initializing Firebase: $e');
     log('Stack trace: $stackTrace');
     log('Continuing without Firebase initialization');
+  }
+  
+  // Initialize notifications
+  try {
+    await ProductNotificationHelper.init();
+    log('Product notifications initialized successfully');
+  } catch (e) {
+    log('Error initializing notifications: $e');
+    log('Continuing without notifications');
   }
   
   // Initialize authentication state explicitly before rendering the app
@@ -150,8 +172,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               );
           }
         },
-      ),
-      // Product Detail Route
+      ),      // Product Detail Route
       GoRoute(
         path: '/product/:id',
         name: 'productDetail',
@@ -206,6 +227,78 @@ final routerProvider = Provider<GoRouter>((ref) {
           final orderId = state.queryParameters['orderId'];
           return OrderSuccessScreen(orderId: orderId);
         },
+      ),
+      // Product Management Routes
+      GoRoute(
+        path: '/manage/products',
+        name: 'manageProducts',
+        builder: (context, state) => const ManageProductsScreen(),
+      ),
+      GoRoute(
+        path: '/manage/products/add',
+        name: 'addProduct',
+        builder: (context, state) => const AddProductScreen(),
+      ),      GoRoute(
+        path: '/manage/products/:id/edit',
+        name: 'editProduct',
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          return EditProductScreen(productId: productId);
+        },
+      ),      // Profile Related Routes
+      GoRoute(
+        path: '/settings',
+        name: 'settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/my-info',
+        name: 'myInfo',
+        builder: (context, state) => const MyInfoScreen(),
+      ),      GoRoute(
+        path: '/reset-password',
+        name: 'resetPassword',
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/add-new-address',
+        name: 'addNewAddress',
+        builder: (context, state) => const AddNewAddressScreen(),
+      ),
+      GoRoute(
+        path: '/country-region',
+        name: 'countryRegion',
+        builder: (context, state) => const CountryRegionScreen(),
+      ),
+      // Notifications Route
+      GoRoute(
+        path: '/notifications',
+        name: 'notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      // Push Notifications Route
+      GoRoute(
+        path: '/push-notifications',
+        name: 'pushNotifications',
+        builder: (context, state) => const PushNotificationsScreen(),
+      ),
+      // Notify Me List Route
+      GoRoute(
+        path: '/notify-me-list',
+        name: 'notifyMeList',
+        builder: (context, state) => const NotifyMeListScreen(),
+      ),
+      // Gift Cards Route
+      GoRoute(
+        path: '/gift-cards',
+        name: 'giftCards',
+        builder: (context, state) => const GiftCardsScreen(),
+      ),
+      // Help Center Route
+      GoRoute(
+        path: '/help-center',
+        name: 'helpCenter',
+        builder: (context, state) => const HelpCenterScreen(),
       ),
     ],
   );

@@ -249,4 +249,27 @@ class TokenStorage {
       return null;
     }
   }
+  
+  /// Parse a JWT token and return the payload as a Map
+  static Map<String, dynamic>? parseJwt(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) {
+        return null;
+      }
+      
+      final payload = parts[1];
+      final normalized = base64Url.normalize(payload);
+      final resp = utf8.decode(base64Url.decode(normalized));
+      final payloadMap = json.decode(resp);
+      
+      if (payloadMap is Map<String, dynamic>) {
+        return payloadMap;
+      }
+      return null;
+    } catch (e) {
+      _logger.e('Error parsing JWT: $e');
+      return null;
+    }
+  }
 }

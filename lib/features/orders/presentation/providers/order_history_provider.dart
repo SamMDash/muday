@@ -165,9 +165,9 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
         throw Exception('Connection timeout. Please try again.');
       },
     );
-    
-    if (response.statusCode == 200) {
-      final List<dynamic> ordersData = json.decode(response.body);
+      if (response.statusCode == 200) {
+      final responseData = json.decode(response.body);
+      final List<dynamic> ordersData = responseData['orders'] ?? responseData;
       
       // Convert API response to Order objects
       final orders = ordersData.map((orderData) {

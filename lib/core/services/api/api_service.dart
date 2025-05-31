@@ -257,29 +257,49 @@ class ApiService {
     } catch (e) {
       // Silently handle cache clearing errors
     }
-  }
-  
+  }    
+
   // Helper method to generate mock products for extreme fallback
   List<Product> _getMockProducts() {
+    final mockProducts = [
+      'Electronics T-Shirt',
+      'Fashion Sneakers', 
+      'Wireless Headphones',
+      'Cotton Hoodie',
+      'Smart Watch',
+      'Denim Jeans',
+      'Coffee Mug',
+      'Laptop Bag',
+      'Phone Case',
+      'Water Bottle'
+    ];
+    
+    final categories = ['Electronics', 'Fashion', 'Accessories', 'Home'];
+    
     return List.generate(
       10,
       (index) => Product(
         id: 'mock-${index + 1}',
-        name: 'Mock Product ${index + 1}',
-        description: 'This is a locally generated mock product for offline use',
-        price: (19.99 + index).toDouble(),
-        category: 'Mock',        brand: 'Zemen',
-        rating: 4.5,
-        numReviews: 10,
-        countInStock: 100,
-        images: [],
-        colors: ['Black', 'White'],
-        material: 'Cotton',
+        name: mockProducts[index],
+        description: 'This is a locally generated mock product for offline use. Features and availability may vary when connected.',
+        price: (19.99 + index * 5).toDouble(),
+        category: categories[index % categories.length],
+        brand: 'Zemen',
+        rating: 4.0 + (index % 2) * 0.5, // Varies between 4.0 and 4.5
+        numReviews: 10 + index * 2,
+        countInStock: 100 - index * 5,
+        images: [], // Still empty for offline mode
+        colors: index % 2 == 0 ? ['Black', 'White'] : ['Blue', 'Red'],
+        material: index % 3 == 0 ? 'Cotton' : 'Polyester',
         discount: index % 3 == 0 ? 15 : 0,
         specifications: ['Mock Specification 1', 'Mock Specification 2'],
         reviews: [],
+        thumbnailUrl: null,
         isFeatured: index < 3, // First 3 items are featured
-        isNew: index < 3, // Add isNew parameter
+        isNew: index < 3, // First 3 items are new
+        status: 'approved', // Approved so buyers can see them
+        sellerId: null, // No specific seller for mock data
+        rejectionReason: null,
       ),
     );
   }

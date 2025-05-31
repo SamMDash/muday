@@ -105,10 +105,9 @@ class ShellNavigation extends ConsumerWidget {
             ],
           ),
           label: 'Cart',
-        ),
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.history),
-          label: 'History',
+        ),        const BottomNavigationBarItem(
+          icon: Icon(Icons.person),
+          label: 'Profile',
         ),
       ],
     );

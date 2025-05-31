@@ -29,6 +29,12 @@ class ProductFilter {
   
   /// Whether to show only products that are in stock
   final bool? inStockOnly;
+  
+  /// Filter by product status (pending, approved, rejected)
+  String? status;
+  
+  /// Filter by seller ID
+  String? sellerId;
 
   /// Constructor with named optional parameters
   ProductFilter({
@@ -41,6 +47,8 @@ class ProductFilter {
     this.onSaleOnly,
     this.featuredOnly,
     this.inStockOnly,
+    this.status,
+    this.sellerId,
   });
 
   /// Creates an empty filter with no constraints
@@ -89,6 +97,14 @@ class ProductFilter {
       params['in_stock'] = 'true';
     }
     
+    if (status != null && status!.isNotEmpty) {
+      params['status'] = status;
+    }
+    
+    if (sellerId != null && sellerId!.isNotEmpty) {
+      params['seller_id'] = sellerId;
+    }
+    
     return params;
   }
 
@@ -103,6 +119,8 @@ class ProductFilter {
     bool? onSaleOnly,
     bool? featuredOnly,
     bool? inStockOnly,
+    String? status,
+    String? sellerId,
   }) {
     return ProductFilter(
       priceRange: priceRange ?? this.priceRange,
@@ -114,6 +132,8 @@ class ProductFilter {
       onSaleOnly: onSaleOnly ?? this.onSaleOnly,
       featuredOnly: featuredOnly ?? this.featuredOnly,
       inStockOnly: inStockOnly ?? this.inStockOnly,
+      status: status ?? this.status,
+      sellerId: sellerId ?? this.sellerId,
     );
   }
 

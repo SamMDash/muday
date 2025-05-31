@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart'; // Added Go Router
 import '../../../profile/data/models/user.dart';
 import '../../../auth/services/auth_service.dart'; // Updated import
 import '../../../auth/presentation/widgets/auth_gate.dart';
@@ -77,7 +78,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           ),
         ],
       ),
-      body: _buildBody(theme),
+      body: Column(
+        children: [
+          _buildDashboardMenu(theme),
+          Expanded(child: _buildBody(theme)),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // This would typically navigate to a user creation screen
@@ -91,6 +97,124 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
+  Widget _buildDashboardMenu(ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 5,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            _buildDashboardMenuItem(
+              theme,
+              icon: Icons.people,
+              label: 'Users',
+              isActive: true,
+              onTap: () {
+                // Already on users page
+              },
+            ),
+            _buildDashboardMenuItem(
+              theme,
+              icon: Icons.inventory,
+              label: 'Products',
+              isActive: false,
+              onTap: () {
+                context.go('/manage/products');
+              },
+            ),
+            _buildDashboardMenuItem(
+              theme,
+              icon: Icons.shopping_bag,
+              label: 'Orders',
+              isActive: false,
+              onTap: () {
+                context.go('/orders');
+              },
+            ),
+            _buildDashboardMenuItem(
+              theme,
+              icon: Icons.category,
+              label: 'Categories',
+              isActive: false,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Categories management coming soon')),
+                );
+              },
+            ),
+            _buildDashboardMenuItem(
+              theme,
+              icon: Icons.analytics,
+              label: 'Analytics',
+              isActive: false,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Analytics coming soon')),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildDashboardMenuItem(
+    ThemeData theme, {
+    required IconData icon,
+    required String label,
+    required bool isActive,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: isActive ? theme.colorScheme.primary.withValues(alpha: 0.1) : null,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isActive 
+                ? theme.colorScheme.primary 
+                : theme.colorScheme.outline.withValues(alpha: 0.5),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon, 
+                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                  fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   Widget _buildBody(ThemeData theme) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());

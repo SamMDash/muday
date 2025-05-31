@@ -1,17 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:math' as math; // Added this import for math.min
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
-import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
-import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart'; // Added import for recently viewed products
-import 'package:zemen/features/products/presentation/widgets/list_display.dart';
+import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
-import 'package:intl/intl.dart';
-import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart'; // Updated import path
-import 'package:zemen/features/products/presentation/widgets/product_card.dart'; // Added for product cards
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -21,257 +12,242 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // Use addPostFrameCallback to fetch data after the first build
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final authState = ref.read(authServiceProvider);
-      // Only fetch if authenticated
-      if (authState.isAuthenticated) {
-        ref.read(orderProvider.notifier).fetchOrders();
-        ref.read(wishlistProvider.notifier).fetchWishlist();
-      }
-    });
-  }
+  final TextEditingController _emailController = TextEditingController();
 
   @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+  @override
   Widget build(BuildContext context) {
-    // Wrap the entire profile screen with AuthGate for consistent auth handling
-    return AuthGate(
-      message: 'Sign in to view your profile, track orders, and access your wishlist',
-      child: _buildProfileScreen(context, ref),
+    final authState = ref.watch(authServiceProvider);
+    
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: authState.isAuthenticated ? AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Account',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => context.go('/cart'),
+            icon: Stack(
+              children: [
+                const Icon(Icons.shopping_bag_outlined, color: Colors.black),
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: const Text(
+                      '1',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => context.push('/notifications'),
+            icon: const Icon(Icons.notifications_none, color: Colors.black),
+          ),
+        ],
+      ) : null,
+      body: authState.isAuthenticated 
+          ? _buildAuthenticatedProfile(context, ref, authState)
+          : _buildUnauthenticatedProfile(context, ref),
     );
   }
 
-  Widget _buildProfileScreen(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authServiceProvider);
-    final orderState = ref.watch(orderProvider);
-    final wishlist = ref.watch(wishlistProvider);
-    final recentlyViewedState = ref.watch(recentlyViewedProvider);
-    final theme = Theme.of(context);
-    
-    final userName = authState.user?.name ?? 'User';
-    final userEmail = authState.user?.email ?? 'Not available';
-    
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // App Bar with Profile Info
-          SliverAppBar(
-            expandedHeight: 200.0,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [theme.primaryColor, theme.primaryColorLight],
-                  ),
+  Widget _buildUnauthenticatedProfile(BuildContext context, WidgetRef ref) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 40),
+          
+          // Sign in header
+          const Text(
+            'SIGN IN OR\nCREATE ACCOUNT',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+              height: 1.2,
+            ),
+          ),
+          
+          const SizedBox(height: 40),
+          
+          // Email input
+          TextField(
+            controller: _emailController,
+            decoration: InputDecoration(
+              hintText: 'Email address',
+              hintStyle: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.black),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            ),
+            keyboardType: TextInputType.emailAddress,
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // Continue button
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                if (_emailController.text.isNotEmpty) {
+                  context.push('/auth/login', extra: _emailController.text);
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
                 ),
-                child: SafeArea(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 16),
-                      CircleAvatar(
-                        radius: 50,
-                        backgroundColor: Colors.white,
-                        child: Text(
-                          userName.isNotEmpty ? userName[0].toUpperCase() : '?',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            color: theme.primaryColor,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Add personalized greeting based on time of day
-                      RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${_getGreeting()}, ',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                                color: Colors.white70,
-                              ),
-                            ),
-                            TextSpan(
-                              text: userName,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        userEmail,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
-                  ),
+                elevation: 0,
+              ),
+              child: const Text(
+                'Continue',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.logout),
-                tooltip: 'Logout',
-                onPressed: () {
-                  ref.read(authServiceProvider.notifier).logout();
-                  context.go('/login');
-                },
-              ),
-            ],
           ),
           
-          // Content
-          SliverPadding(
-            padding: const EdgeInsets.all(16.0),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                // Profile Actions
-                _buildActionCard(
-                  context: context,
-                  title: 'Account',
-                  actions: [
-                    _buildActionTile(
-                      icon: Icons.edit,
-                      title: 'Edit Profile',
-                      onTap: () => context.push('/edit-profile'),
+          const SizedBox(height: 16),
+          
+          // Privacy policy text
+          Text(
+            'By selecting Create Account you agree to our Privacy Policy and Terms & Conditions',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey.shade600,
+              height: 1.4,
+            ),
+          ),
+          
+          const SizedBox(height: 40),
+          
+          // Menu items for unauthenticated users
+          _buildMenuItem(
+            icon: Icons.inventory_2_outlined,
+            title: 'Track Orders',
+            onTap: () => context.push('/auth'),
+          ),
+          _buildMenuItem(
+            icon: Icons.settings_outlined,
+            title: 'Settings',
+            onTap: () => context.push('/settings'),
+          ),
+          _buildMenuItem(
+            icon: Icons.notifications_outlined,
+            title: 'Notifications',
+            onTap: () => context.push('/notifications'),
+          ),
+          _buildMenuItem(
+            icon: Icons.card_giftcard_outlined,
+            title: 'Gift Cards',
+            onTap: () => context.push('/gift-cards'),
+          ),
+          _buildMenuItem(
+            icon: Icons.help_outline,
+            title: 'Help Center',
+            onTap: () => context.push('/help-center'),
+          ),
+            const SizedBox(height: 24),
+          
+          // European Union section
+          InkWell(
+            onTap: () => context.push('/country-region'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade700,
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                    _buildActionTile(
-                      icon: Icons.settings,
-                      title: 'Settings',
-                      onTap: () => context.push('/settings'),
-                    ),
-                    // Show admin dashboard option only for admin users
-                    if (authState.user?.isAdmin == true)
-                      _buildActionTile(
-                        icon: Icons.admin_panel_settings,
-                        title: 'Admin Dashboard',
-                        onTap: () => context.push('/admin/dashboard'),
-                      ),
-                    _buildActionTile(
-                      icon: Icons.logout,
-                      title: 'Logout',
-                      onTap: () {
-                        ref.read(authServiceProvider.notifier).logout();
-                        context.go('/login');
-                      },
-                      color: Colors.red,
-                    ),
-                  ],
-                ),
-                
-                const SizedBox(height: 16),
-                
-                // Recently Viewed Products
-                if (recentlyViewedState.products.isNotEmpty) ...[
-                  _buildRecentlyViewedProducts(context, ref, recentlyViewedState, theme),
-                  const SizedBox(height: 16),
-                ],
-                
-                // Order History Card - Updated to use orderProvider
-                _buildSection(
-                  context: context,
-                  title: 'Order History',
-                  content: SizedBox(
-                    // Set a fixed height to ensure scrollability
-                    height: orderState.orders.isEmpty ? 50 : math.min(300, orderState.orders.length * 80.0),
-                    child: ListDisplay(
-                      items: orderState.orders,
-                      emptyMessage: 'No orders found.',
-                      scrollable: true, // Enable scrolling
-                      itemBuilder: (context, order) {
-                        final formattedDate = DateFormat('MMM dd, yyyy').format(order.createdAt);
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: _getStatusColor(order.status),
-                              child: Icon(Icons.shopping_bag, color: Colors.white),
-                            ),
-                            title: Text(
-                              'Order #${order.id.substring(0, 6)}',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            subtitle: Text('Total: \$${order.totalPrice.toStringAsFixed(2)} • Date: $formattedDate'),
-                            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                            onTap: () {
-                              // Navigate to order details
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => OrderDetailsScreen(
-                                    orderId: order.id,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                
-                const SizedBox(height: 16),
-                
-                // Wishlist Card
-                _buildSection(
-                  context: context,
-                  title: 'Wishlist',
-                  content: SizedBox(
-                    // Set a fixed height to ensure scrollability
-                    height: wishlist.items.isEmpty ? 50 : math.min(300, wishlist.items.length * 80.0),
-                    child: ListDisplay(
-                      items: wishlist.items,
-                      emptyMessage: 'Your wishlist is empty.',
-                      scrollable: true, // Enable scrolling
-                      itemBuilder: (context, item) => Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: const CircleAvatar(
-                            backgroundColor: Colors.red,
-                            child: Icon(Icons.favorite, color: Colors.white),
-                          ),
-                          title: Text(
-                            item.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text('Price: ${item.price}'),
-                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                          onTap: () {
-                            // Navigate to product details
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => ProductDetailScreen(
-                                  productId: item.productId,
-                                ),
-                              ),
-                            );
-                          },
+                    child: const Center(
+                      child: Text(
+                        'EU',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
-                ),
-                
-                const SizedBox(height: 24),
-              ]),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Text(
+                      'European Union',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    '(EUR €)',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -279,184 +255,174 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  // Helper method to get greeting based on time of day
-  String _getGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) {
-      return 'Good morning';
-    } else if (hour < 17) {
-      return 'Good afternoon';
-    } else {
-      return 'Good evening';
-    }
-  }
-  
-  // Widget for Recently Viewed Products section
-  Widget _buildRecentlyViewedProducts(BuildContext context, WidgetRef ref, RecentlyViewedState state, ThemeData theme) {
-    return _buildSection(
-      context: context,
-      title: 'Recently Viewed',
-      content: SizedBox(
-        height: 220, // Fixed height for horizontal scrolling
-        child: state.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : state.products.isEmpty
-            ? const Center(child: Text('No recently viewed products.'))
-            : ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: state.products.length,
-                itemBuilder: (context, index) {
-                  final product = state.products[index];
-                  return SizedBox(
-                    width: 160,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: ProductCard(
-                        id: product.id,
-                        name: product.name,
-                        description: product.description,
-                        price: product.price,
-                        imageUrl: product.images.isNotEmpty ? product.images[0] : '',                        category: product.category,
-                        color: product.colors,
-                        images: product.images,
-                        brand: product.brand,
-                        countInStock: product.countInStock,
-                        rating: product.rating,
-                        numReviews: product.numReviews,
-                        material: product.material,
-                        discount: product.discount,
-                        onPress: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProductDetailScreen(
-                                productId: product.id,
-                              ),
-                            ),
-                          );
-                        },
+  Widget _buildAuthenticatedProfile(BuildContext context, WidgetRef ref, AuthState authState) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,        children: [
+          // User greeting
+          Text(
+            'HI, ${(authState.user?.name ?? 'USER').toUpperCase()}',
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 32),
+          
+          // Menu items
+          _buildMenuItem(
+            icon: Icons.inventory_2_outlined,
+            title: 'My Orders',
+            onTap: () => context.push('/orders'),
+          ),
+          _buildMenuItem(
+            icon: Icons.settings_outlined,
+            title: 'Settings',
+            onTap: () => context.push('/settings'),
+          ),
+          _buildMenuItem(
+            icon: Icons.notifications_outlined,
+            title: 'Notifications',
+            onTap: () => context.push('/notifications'),
+          ),
+          _buildMenuItem(
+            icon: Icons.star_outline,
+            title: 'Notify Me List',
+            onTap: () => context.push('/notify-me-list'),
+          ),
+          _buildMenuItem(
+            icon: Icons.card_giftcard_outlined,
+            title: 'Gift Cards',
+            onTap: () => context.push('/gift-cards'),
+          ),
+          _buildMenuItem(
+            icon: Icons.help_outline,
+            title: 'Help Center',
+            onTap: () => context.push('/help-center'),
+          ),
+            const SizedBox(height: 32),
+          
+          // European Union section
+          InkWell(
+            onTap: () => context.push('/country-region'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade700,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'EU',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Text(
+                      'European Union',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    '(EUR €)',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: Colors.grey,
+                  ),
+                ],
               ),
-      ),
-      actionText: 'Clear All',
-      onAction: state.products.isNotEmpty
-        ? () => ref.read(recentlyViewedProvider.notifier).clearRecentlyViewed()
-        : null,
-    );
-  }
-  
-  // Helper method to get color based on order status
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'delivered':
-        return Colors.green;
-      case 'shipped':
-        return Colors.blue;
-      case 'processing':
-        return Colors.orange;
-      case 'cancelled':
-        return Colors.red;
-      default:
-        return Colors.grey;
-    }
-  }
-  
-  Widget _buildSection({
-    required BuildContext context,
-    required String title,
-    required Widget content,
-    String? actionText,
-    VoidCallback? onAction,
-  }) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (actionText != null && onAction != null)
-                  TextButton(
-                    onPressed: onAction,
-                    child: Text(actionText),
-                  ),
-              ],
             ),
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Sign out
+          _buildMenuItem(
+            icon: Icons.logout,
+            title: 'Sign out',
+            onTap: () => _signOut(ref),
+            showArrow: false,
+            iconColor: Colors.red,
+          ),
+          
+          // Show manage products for sellers
+          if (authState.user?.isSeller == true) ...[
             const SizedBox(height: 16),
-            content,
-          ],
-        ),
+            _buildMenuItem(
+              icon: Icons.inventory_outlined,
+              title: 'Manage Products',
+              onTap: () => context.push('/manage/products'),
+            ),          ],
+        ],
       ),
     );
   }
-  
-  Widget _buildActionCard({
-    required BuildContext context,
-    required String title,
-    required List<Widget> actions,
-  }) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ...actions,
-          ],
-        ),
-      ),
-    );
-  }
-  
-  Widget _buildActionTile({
+
+  Widget _buildMenuItem({
     required IconData icon,
     required String title,
     required VoidCallback onTap,
-    Color? color,
+    bool showArrow = true,
+    Color? iconColor,
   }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: color != null ? color.withAlpha(26) : Colors.blue.withAlpha(26),
-        child: Icon(icon, color: color ?? Colors.blue),
-      ),
-      title: Text(
-        title,
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          color: color,
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: iconColor ?? Colors.black,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+            if (showArrow)
+              const Icon(
+                Icons.chevron_right,
+                color: Colors.grey,
+              ),
+          ],
         ),
       ),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: onTap,
     );
+  }
+
+  void _signOut(WidgetRef ref) async {
+    await ref.read(authServiceProvider.notifier).logout();
+    if (mounted) {
+      context.go('/auth');
+    }
   }
 }

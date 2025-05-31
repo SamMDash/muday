@@ -156,9 +156,9 @@ class OrderService {
           'Authorization': 'Bearer $token',
         },
       );
-      
-      if (response.statusCode == 200) {
-        final List<dynamic> ordersData = jsonDecode(response.body);
+        if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        final List<dynamic> ordersData = responseData['orders'] ?? responseData;
         return ordersData.map((orderJson) => OrderModel.fromJson(orderJson)).toList();
       } else {
         _handleErrorResponse(response);

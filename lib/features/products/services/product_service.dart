@@ -89,6 +89,7 @@ class ProductService {
     }
   }
 
+
   /// Fetch a single product by ID
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
     try {
@@ -267,6 +268,48 @@ class ProductService {
       logger.e('Error posting review: $e');
       rethrow;
     }
+  }
+
+  /// Update product approval status
+  Future<Product> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final body = {
+        'status': status,
+        if (rejectionReason != null) 'rejectionReason': rejectionReason,
+      };
+      
+      final response = await _client.put(
+        Uri.parse('$baseUrl/products/$productId/status'),
+        headers: headers,
+        body: json.encode(body),
+      );
+
+      if (response.statusCode == 200) {
+        return Product.fromJson(json.decode(response.body));
+      } else {
+        logger.e('Failed to update product status: ${response.statusCode}');
+        throw Exception('Failed to update product status: ${response.statusCode}');
+      }
+    } catch (e) {
+      logger.e('Error updating product status: $e');
+      throw Exception('Failed to update product status: $e');
+    }
+  }
+  
+  /// Get auth headers for requests
+  Future<Map<String, String>> _getAuthHeaders() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('authToken');
+    
+    if (token == null) {
+      throw Exception('Not authenticated');
+    }
+    
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
   }
 
   /// Cache API response data

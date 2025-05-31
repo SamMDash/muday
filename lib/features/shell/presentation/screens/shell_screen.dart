@@ -5,7 +5,7 @@ import 'package:zemen/features/shell/presentation/providers/navigation_state_pro
 import 'package:zemen/features/home/presentation/screens/home_screen.dart';
 import 'package:zemen/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
-import 'package:zemen/features/orders/presentation/screens/order_history_screen.dart';
+import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 
@@ -23,12 +23,11 @@ class ShellScreen extends ConsumerStatefulWidget {
   ConsumerState<ShellScreen> createState() => _ShellScreenState();
 }
 
-class _ShellScreenState extends ConsumerState<ShellScreen> {
-  final List<Widget> _screens = [
+class _ShellScreenState extends ConsumerState<ShellScreen> {  final List<Widget> _screens = [
     const HomeScreen(),
     const WishlistScreen(),
     const CartScreen(),
-    const OrderHistoryScreen(),
+    const ProfileScreen(),
   ];
 
   @override
