@@ -16,6 +16,17 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
   final bool isLoadingMore;
   final ValueNotifier<bool>? isFilterStickyNotifier; // Added for sticky functionality
   final GlobalKey? sectionKey; // Added to track section position
+  
+  // Static cache to prevent duplicate keys
+  static final Map<String, GlobalKey> _keyCache = {};
+  
+  // Factory to get a unique key based on filters - ensures consistent keys across rebuilds
+  static GlobalKey getSectionKey(String identifier) {
+    if (!_keyCache.containsKey(identifier)) {
+      _keyCache[identifier] = GlobalKey();
+    }
+    return _keyCache[identifier]!;
+  }
 
   const ShopTheLatestSection({
     super.key,
@@ -32,15 +43,22 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
 }
 
 class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with SingleTickerProviderStateMixin {
-  late AnimationController _filterAnimationController;
-  late Animation<double> _filterOffsetAnimation;
+  late final AnimationController _filterAnimationController;
+  late final Animation<double> _filterOffsetAnimation;
   bool _isFilterSticky = false;
-
-  @override
+  
+  // Cache widget reference for reuse to avoid rebuilds
+  QuickFilters? _cachedFilters;
+  List<Map<String, dynamic>>? _lastFilters;  @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(productProvider.notifier).fetchProducts();
+    
+    // Use Future.microtask to safely fetch products after the current build cycle
+    // This prevents the "provider update during build" error
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(productProvider.notifier).fetchProducts();
+      }
     });
 
     // Initialize animation controller for smooth sticky effect
@@ -53,21 +71,44 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
     _filterOffsetAnimation = Tween<double>(
       begin: 0.0,
       end: -32.0, // Negative value to move up
-    ).animate(CurvedAnimation(
-      parent: _filterAnimationController,
-      curve: Curves.easeOut,
-      reverseCurve: Curves.easeIn,
-    ));
+    ).animate(
+      CurvedAnimation(
+        parent: _filterAnimationController,
+        curve: Curves.easeOut,
+        reverseCurve: Curves.easeIn,
+      ),
+    );
 
     // Listen to the sticky notifier if provided
-    widget.isFilterStickyNotifier?.addListener(_handleFilterStickyChange);
+    if (widget.isFilterStickyNotifier != null) {
+      widget.isFilterStickyNotifier!.addListener(_handleFilterStickyChange);
+    }
   }
 
   @override
   void dispose() {
     _filterAnimationController.dispose();
-    widget.isFilterStickyNotifier?.removeListener(_handleFilterStickyChange);
+    if (widget.isFilterStickyNotifier != null) {
+      widget.isFilterStickyNotifier!.removeListener(_handleFilterStickyChange);
+    }
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(ShopTheLatestSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    
+    // Update listener if the notifier changes
+    if (widget.isFilterStickyNotifier != oldWidget.isFilterStickyNotifier) {
+      oldWidget.isFilterStickyNotifier?.removeListener(_handleFilterStickyChange);
+      widget.isFilterStickyNotifier?.addListener(_handleFilterStickyChange);
+    }
+    
+    // Reset cached filters if quickFilters changes
+    if (widget.quickFilters != oldWidget.quickFilters) {
+      _cachedFilters = null;
+      _lastFilters = null;
+    }
   }
 
   void _handleFilterStickyChange() {
@@ -87,14 +128,41 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
     }
   }
 
+  // Create a QuickFilters widget and cache it for reuse
+  QuickFilters _getQuickFiltersWidget() {
+    // Return cached filters if they haven't changed
+    if (_cachedFilters != null && _lastFilters == widget.quickFilters) {
+      return _cachedFilters!;
+    }
+    
+    final filters = QuickFilters(
+      filters: widget.quickFilters,
+      onFilterSelected: widget.onFilterSelected,
+      usePills: true,
+      backgroundColor: Colors.white, // White background
+      useElevation: false,
+      activeColor: Colors.black, // Black for selected filter
+      inactiveColor: Colors.grey.shade700, // Dark grey for inactive filters
+      fontSize: 10.0, // Further reduced font size
+      pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Even smaller padding
+      alignment: Alignment.centerLeft, // Left alignment
+    );
+    
+    // Cache for reuse
+    _cachedFilters = filters;
+    _lastFilters = widget.quickFilters;
+    
+    return filters;
+  }
+
   /// Creates a custom style for the QuickFilters widget with black and white color scheme and smaller size
   Widget _buildCompactFilters(BuildContext context) {
     return AnimatedBuilder(
       animation: _filterAnimationController,
-      builder: (context, child) {
+      builder: (context, _) {
         return Container(
-          // Change from using widget.sectionKey to a dedicated key for this container
-          key: ValueKey('compact_filters_container'), // Using ValueKey instead of the shared GlobalKey
+          // Using a const ValueKey for better performance
+          key: const ValueKey('compact_filters_container'),
           height: 32.0, // Even smaller container height
           decoration: BoxDecoration(
             color: Colors.white, // White background
@@ -108,60 +176,97 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
           ),
           // Apply the transform based on animation
           transform: Matrix4.translationValues(0, _filterOffsetAnimation.value, 0),
-          child: QuickFilters(
-            filters: widget.quickFilters,
-            onFilterSelected: widget.onFilterSelected,
-            usePills: true,
-            backgroundColor: Colors.white, // White background
-            useElevation: false,
-            activeColor: Colors.black, // Black for selected filter
-            inactiveColor: Colors.grey.shade700, // Dark grey for inactive filters
-            fontSize: 10.0, // Further reduced font size
-            pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Even smaller padding
-            alignment: Alignment.centerLeft, // Left alignment
-          ),
+          child: _getQuickFiltersWidget(),
         );
       },
     );
   }
-
-  // Build method that includes sticky filter
+  // Build method that includes sticky filter - using AnimatedSwitcher instead of AnimatedOpacity
   Widget _buildStickyFilter() {
-    if (!_isFilterSticky) return const SizedBox.shrink(); // Only show when sticky
-
-    return Positioned(
-      left: 0,
-      right: 0,
-      top: 0,
-      child: AnimatedOpacity(
-        opacity: _isFilterSticky ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 200),
-        child: Container(
-          key: const ValueKey('sticky_filter_container'), // Adding a unique key
-          height: 32.0,
-          decoration: BoxDecoration(
-            color: Colors.white, // White background
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withAlpha(20),
-                blurRadius: 4.0,
-                offset: const Offset(0, 2),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        // Use a slide transition + fade to make it look smoother
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, -1),
+            end: Offset.zero,
+          ).animate(animation),
+          child: FadeTransition(
+            opacity: animation,
+            child: child,
+          ),
+        );
+      },
+      child: _isFilterSticky
+          ? Container(
+              key: const ValueKey('sticky_filter_visible'),
+              height: 32.0,
+              decoration: BoxDecoration(
+                color: Colors.white, // White background
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withAlpha(20),
+                    blurRadius: 4.0,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-            ],
+              child: _getQuickFiltersWidget(),
+            )
+          : const SizedBox.shrink(key: ValueKey('sticky_filter_hidden')),
+    );
+  }
+  
+  // Section title widget extracted for clarity and reusability
+  Widget _buildSectionTitle(BuildContext context, bool isMobile) {
+    final productState = ref.read(productProvider);
+    
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 0.0 : 24.0,
+        vertical: isMobile ? 8.0 : 12.0,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            "Shop the Latest",
+            style: TextStyle(
+              fontSize: isMobile ? 20.0 : 28.0,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
           ),
-          child: QuickFilters(
-            filters: widget.quickFilters,
-            onFilterSelected: widget.onFilterSelected,
-            usePills: true,
-            backgroundColor: Colors.white, // White background
-            useElevation: false,
-            activeColor: Colors.black,
-            inactiveColor: Colors.grey.shade700,
-            fontSize: 10.0,
-            pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            alignment: Alignment.centerLeft,
+          TextButton(
+            onPressed: () {
+              SectionNavigator.navigateToSection(
+                context,
+                title: "Shop the Latest",
+                products: productState.products,
+                createCartItemCallback: ProductGrid.createDefaultCartItem,
+              );
+            },
+            child: Row(
+              children: [
+                Text(
+                  "See All",
+                  style: TextStyle(
+                    fontSize: isMobile ? 14.0 : 16.0,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward,
+                  size: isMobile ? 16 : 18,
+                  color: Theme.of(context).primaryColor,
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -174,60 +279,21 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
     return Stack(
       children: [
-        // Add a container with the section key at the top level for position tracking
-        widget.sectionKey != null ? Container(key: widget.sectionKey, height: 0) : const SizedBox.shrink(),
+    // Position tracking container - placed at the top of the shop latest section for proper scroll detection
+        if (widget.sectionKey != null) 
+          RepaintBoundary(
+            child: Container(
+              key: widget.sectionKey, 
+              height: 2, // Slight height to ensure render box exists, but not visible
+              width: double.infinity,
+            ),
+          ),
+          
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Title section with "Shop the Latest" and "See All" button
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 0.0 : 24.0,
-                vertical: isMobile ? 8.0 : 12.0,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Shop the Latest",
-                    style: TextStyle(
-                      fontSize: isMobile ? 20.0 : 28.0,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      final productState = ref.read(productProvider);
-                      SectionNavigator.navigateToSection(
-                        context,
-                        title: "Shop the Latest",
-                        products: productState.products,
-                        createCartItemCallback: ProductGrid.createDefaultCartItem,
-                      );
-                    },
-                    child: Row(
-                      children: [
-                        Text(
-                          "See All",
-                          style: TextStyle(
-                            fontSize: isMobile ? 14.0 : 16.0,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context).primaryColor,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: isMobile ? 16 : 18,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buildSectionTitle(context, isMobile),
 
             // Filter section
             Padding(
@@ -239,11 +305,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
             const SizedBox(height: 8.0),
 
-            // Product grid
-            ProductGrid(
-              products: productState.products,
-              isLoading: productState.isLoading,
-              createCartItemCallback: ProductGrid.createDefaultCartItem,
+            // Product grid - using RepaintBoundary for better performance
+            RepaintBoundary(
+              child: ProductGrid(
+                products: productState.products,
+                isLoading: productState.isLoading,
+                createCartItemCallback: ProductGrid.createDefaultCartItem,
+              ),
             ),
 
             const SizedBox(height: 12.0),
@@ -260,9 +328,14 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
           ],
         ),
 
-        // Sticky filter that appears when scrolling
+        // Sticky filter that appears when scrolling - use Positioned.fill for better layout performance
         if (widget.isFilterStickyNotifier != null)
-          _buildStickyFilter(),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: _buildStickyFilter(),
+          ),
       ],
     );
   }

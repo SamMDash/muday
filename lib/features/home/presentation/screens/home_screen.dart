@@ -26,6 +26,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   late TabController _tabController;
   bool _isLoadingMore = false;
   bool _isScrolled = false; // Track scroll state
+  
+  // Create persistent maps to store keys, controllers, and notifiers for each tab
+  final Map<String, GlobalKey> _tabKeys = {};
+  final Map<String, ValueNotifier<bool>> _tabStickyNotifiers = {};
+  final Map<String, ScrollController> _tabScrollControllers = {};
 
   @override
   void initState() {
@@ -81,6 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       'isSelected': category.isSelected,
     }).toList();
   }
+  
   // Helper method to convert TrendModel to Map<String, String>
   List<Map<String, String>> _convertTrendsToMaps(List<TrendModel> trends) {
     return trends.map((trend) => {
@@ -110,16 +116,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       material: product.material ?? '',
     );
   }
-
+  
   @override
   void dispose() {
     _tabController.dispose();
     _scrollManager.dispose();
+    
+    // Clean up all tab-specific controllers and notifiers
+    for (final controller in _tabScrollControllers.values) {
+      controller.dispose();
+    }
+    
+    // Clean up all sticky notifiers
+    for (final notifier in _tabStickyNotifiers.values) {
+      notifier.dispose();
+    }
+    
+    // Clear maps to release any references
+    _tabKeys.clear();
+    _tabStickyNotifiers.clear();
+    _tabScrollControllers.clear();
+    
     super.dispose();
   }
 
   @override
   bool get wantKeepAlive => true;
+  
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -147,12 +170,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         length: brands.length,
         vsync: this,
       );
-    }    return Scaffold(
+    }
+    
+    return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
-            // Update scroll state based on innerBoxIsScrolled            // Update scroll state directly - don't schedule it for later
+            // Update scroll state directly - don't schedule it for later
             _isScrolled = innerBoxIsScrolled;
             
             final screenWidth = MediaQuery.of(context).size.width;
@@ -181,7 +206,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 onScroll: _handleScrollChange,
                 isScrolled: innerBoxIsScrolled, // Pass scroll state
               ),
-                // Search bar that will stick below the app bar (mobile only)
+              // Search bar that will stick below the app bar (mobile only)
               SliverPersistentHeader(
                 delegate: StickySearchBarDelegate(
                   isScrolled: innerBoxIsScrolled, // Pass scroll state
@@ -206,7 +231,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 pinned: true, // Pinned so it stays at top when scrolled
               ),
             ];
-          },          body: TabBarView(
+          },
+          body: TabBarView(
             controller: _tabController,
             physics: const AlwaysScrollableScrollPhysics(),
             children: brands.map((brand) {
@@ -225,31 +251,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         ),
       ),
     );
-  }  Widget _buildTabContent(
+  }
+  
+  Widget _buildTabContent(
     BuildContext context,
     List<CategoryModel> categories,
     List<Map<String, String>> trendMaps,
     List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
-  ) {    
-    // Create a unique key for each tab's ShopTheLatestSection
-    final shopLatestKey = GlobalKey();
-    final shopLatestStickyNotifier = ValueNotifier<bool>(false);
+  ) {
+    // Generate a truly unique identifier for this tab content
+    final String tabIdentifier = categories.isNotEmpty 
+        ? '${categories[0].name}-${categories.length}-${categories.hashCode}'
+        : 'default-${DateTime.now().millisecondsSinceEpoch}';
     
-    // Create a scroll controller to track when to show sticky filter
-    final scrollController = ScrollController();
-    scrollController.addListener(() {
-      // Check if shop latest section is out of view
-      final RenderBox? renderBox = shopLatestKey.currentContext?.findRenderObject() as RenderBox?;
-      if (renderBox != null) {
-        final shopLatestPosition = renderBox.localToGlobal(Offset.zero).dy;
-        // When position is negative, the section has scrolled up out of view
-        final shouldBeSticky = shopLatestPosition < 80; // Adjust this threshold as needed
-        if (shopLatestStickyNotifier.value != shouldBeSticky) {
-          shopLatestStickyNotifier.value = shouldBeSticky;
+    // Create or reuse keys and notifiers for this specific tab
+    if (!_tabKeys.containsKey(tabIdentifier)) {
+      _tabKeys[tabIdentifier] = GlobalKey();
+      _tabStickyNotifiers[tabIdentifier] = ValueNotifier<bool>(false);
+      _tabScrollControllers[tabIdentifier] = ScrollController();
+        // Setup scroll listener for this tab's controller with improved sticky detection
+      _tabScrollControllers[tabIdentifier]!.addListener(() {
+        // Check if shop latest section is out of view
+        final renderBox = _tabKeys[tabIdentifier]!.currentContext?.findRenderObject() as RenderBox?;
+        if (renderBox != null) {
+          // Convert the position to the global coordinate space
+          final shopLatestPosition = renderBox.localToGlobal(Offset.zero).dy;
+          
+          // Calculate the app bar and navigation section height (adjust if needed)
+          // The threshold value should be the sum of all pinned headers (app bar + search bar + navigation)
+          final appBarHeight = 56.0; // Typical app bar height
+          final searchBarHeight = 48.0; // Search bar height
+          final navigationHeight = 48.0; // Navigation section height
+          final totalHeaderHeight = appBarHeight + searchBarHeight + navigationHeight;
+          
+          // When position is less than the header heights, the section is scrolled out of view
+          final shouldBeSticky = shopLatestPosition <= totalHeaderHeight;
+          
+          if (_tabStickyNotifiers[tabIdentifier]!.value != shouldBeSticky) {
+            _tabStickyNotifiers[tabIdentifier]!.value = shouldBeSticky;
+          }
         }
-      }
-    });
+      });
+    }
+    
+    // Get the persistent references for this tab
+    final shopLatestKey = _tabKeys[tabIdentifier]!;
+    final shopLatestStickyNotifier = _tabStickyNotifiers[tabIdentifier]!;
+    final scrollController = _tabScrollControllers[tabIdentifier]!;
     
     return Stack(
       children: [
@@ -291,7 +340,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   ),
                   
                   const SizedBox(height: HomeScreenConstants.sectionSpacing),
-                    // Pass the converted trend maps instead of the TrendModel objects
+                  
+                  // Pass the converted trend maps instead of the TrendModel objects
                   TrendReport(
                     trends: trendMaps,
                     onTrendTap: (title, category, imageUrl) {
@@ -341,6 +391,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
+                  
                   VacationBanner(
                     title: "VACATION",
                     subtitle: "Effortless pieces for wherever you land.",
@@ -399,6 +450,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ],
               ),
             ),
+            
             // Island Escape Banner
             SliverToBoxAdapter(
               child: IslandEscapeBanner(
@@ -427,6 +479,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 },
               ),
             ),
+            
             // Shop by Category Section
             SliverToBoxAdapter(
               child: ShopByCategorySection(
@@ -482,10 +535,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   );
                 },
               ),
-            ),        // Shop The Latest Section with a unique key for each tab
+            ),
+            
+            // Shop The Latest Section with a unique key for each tab
             SliverToBoxAdapter(
               child: ShopTheLatestSection(
-                key: shopLatestKey,
+                // Use ValueKey with tabIdentifier to ensure uniqueness
+                key: ValueKey('shop-latest-$tabIdentifier'),
                 quickFilters: shopLatestFilterMaps,
                 onFilterSelected: (index) {
                   ref.read(shopLatestFilterProvider.notifier).selectCategory(index);
@@ -507,48 +563,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             ),
           ],
         ),
-        
-        // Fixed sticky filter at the top when scrolled
+          // Fixed sticky filter at the top when scrolled
         Positioned(
-          top: 0,
+          top: 0, // Position at the top of the stack
           left: 0,
           right: 0,
           child: ValueListenableBuilder<bool>(
             valueListenable: shopLatestStickyNotifier,
             builder: (context, isSticky, _) {
-              return AnimatedOpacity(
-                opacity: isSticky ? 1.0 : 0.0,
+              // Use SlideTransition inside ValueListenableBuilder for smoother animation
+              return AnimatedSlide(
+                offset: isSticky ? Offset.zero : const Offset(0, -1),
                 duration: const Duration(milliseconds: 200),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  height: isSticky ? 36.0 : 0.0,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: isSticky ? [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(20),
-                        blurRadius: 4.0,
-                        offset: const Offset(0, 2),
-                      ),
-                    ] : null,
-                  ),
-                  child: isSticky ? Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: QuickFilters(
-                      filters: shopLatestFilterMaps,
-                      onFilterSelected: (index) {
-                        ref.read(shopLatestFilterProvider.notifier).selectCategory(index);
-                      },
-                      usePills: true,
-                      backgroundColor: Colors.white,
-                      useElevation: false,
-                      activeColor: Colors.black,
-                      inactiveColor: Colors.grey.shade700,
-                      fontSize: 10.0,
-                      pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      alignment: Alignment.centerLeft,
+                curve: Curves.easeInOut,
+                child: AnimatedOpacity(
+                  opacity: isSticky ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Container(
+                    height: 36.0, // Fixed height to avoid layout shifts
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: isSticky ? [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(20),
+                          blurRadius: 4.0,
+                          offset: const Offset(0, 2),
+                        ),
+                      ] : null,
                     ),
-                  ) : null,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4.0),
+                      child: QuickFilters(
+                        filters: shopLatestFilterMaps,
+                        onFilterSelected: (index) {
+                          ref.read(shopLatestFilterProvider.notifier).selectCategory(index);
+                        },
+                        usePills: true,
+                        backgroundColor: Colors.white,
+                        useElevation: false,
+                        activeColor: Colors.black,
+                        inactiveColor: Colors.grey.shade700,
+                        fontSize: 10.0,
+                        pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        alignment: Alignment.centerLeft,
+                      ),
+                    ),
+                  ),
                 ),
               );
             },
@@ -558,4 +618,3 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     );
   }
 }
-

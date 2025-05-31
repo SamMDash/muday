@@ -4,18 +4,30 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../presentation/providers/category_providers.dart';
 
+/// A stylish search bar component with hover effects and animations.
+///
+/// This component displays a search input field with appropriate visual feedback
+/// and animations when the user hovers over it. It navigates to the search screen
+/// when tapped.
 class CustomSearchBar extends StatefulWidget {
+  /// Callback when the notification icon is tapped
   final VoidCallback? onNotificationTap;
+  
+  /// Whether to show the history button
   final bool showHistoryButton;
-  final bool isScrolled; // Add isScrolled property
-  final double widthFactor; // Add widthFactor property to control width animation
+  
+  /// Whether the parent container is scrolled
+  final bool isScrolled;
+  
+  /// Width factor for animated sizing (1.0 = full width)
+  final double widthFactor;
 
   const CustomSearchBar({
     super.key,
     this.onNotificationTap,
     this.showHistoryButton = false,
-    this.isScrolled = false, // Default is not scrolled
-    this.widthFactor = 1.0, // Default to full width
+    this.isScrolled = false,
+    this.widthFactor = 1.0,
   });
 
   @override
@@ -23,7 +35,7 @@ class CustomSearchBar extends StatefulWidget {
 }
 
 class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
+  late final AnimationController _animationController;
   bool _isHovering = false;
   
   @override
@@ -40,95 +52,125 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
     _animationController.dispose();
     super.dispose();
   }
+  
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      width: double.infinity, // Let parent control the width constraints
+      width: double.infinity,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovering = true),
-        onExit: (_) => setState(() => _isHovering = false),        child: GestureDetector(
+        onEnter: (_) => _updateHoverState(true),
+        onExit: (_) => _updateHoverState(false),
+        child: GestureDetector(
           onTap: () => context.push('/search'),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 38, // Reduced height
-            decoration: BoxDecoration(
-              gradient: _isHovering 
-                ? LinearGradient(
-                    colors: [Colors.white, Colors.grey.shade50],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : LinearGradient(
-                    colors: [Colors.white, Colors.grey.shade50],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-              borderRadius: BorderRadius.circular(19),
-              border: Border.all(
-                color: _isHovering ? Colors.grey.shade300 : Colors.grey.shade200,
-                width: 1,
-              ),
-              boxShadow: _isHovering
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ]
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14.0), // Reduced padding
-              child: Row(                children: [
-                  Icon(
-                    Icons.search,
-                    color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-                    size: 18, // Reduced icon size
-                  ),
-                  const SizedBox(width: 10), // Reduced spacing
-                  Expanded(
-                    child: Text(
-                      'Search for products, brands and more',
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _isHovering ? Colors.black54 : Colors.grey.shade500,
-                        fontSize: 12, // Reduced font size
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.qr_code_scanner,
-                    color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-                    size: 18, // Reduced icon size
-                  ),
-                ],
-              ),
-            ),
-          ),
+          child: _buildSearchBarContainer(),
         ),
       ),
     );
   }
+  
+  /// Updates the hover state with setState only when needed
+  void _updateHoverState(bool isHovering) {
+    if (_isHovering != isHovering) {
+      setState(() => _isHovering = isHovering);
+    }
+  }
+  
+  /// Builds the main search bar container with its decorations
+  Widget _buildSearchBarContainer() {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: 38,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey.shade50],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(
+          color: _isHovering ? Colors.grey.shade300 : Colors.grey.shade200,
+          width: 1,
+        ),
+        boxShadow: _buildBoxShadow(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+        child: _buildSearchBarContent(),
+      ),
+    );
+  }
+  
+  /// Builds the content inside the search bar (icons and text)
+  Widget _buildSearchBarContent() {
+    return Row(
+      children: [
+        Icon(
+          Icons.search,
+          color: _isHovering ? Colors.black87 : Colors.grey.shade400,
+          size: 18,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'Search for products, brands and more',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: _isHovering ? Colors.black54 : Colors.grey.shade500,
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+        Icon(
+          Icons.qr_code_scanner,
+          color: _isHovering ? Colors.black87 : Colors.grey.shade400,
+          size: 18,
+        ),
+      ],
+    );
+  }
+  
+  /// Returns the appropriate box shadow based on hover state
+  List<BoxShadow> _buildBoxShadow() {
+    if (_isHovering) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.08),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.03),
+          blurRadius: 6,
+          offset: const Offset(0, 2),
+        ),
+      ];
+    } else {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.02),
+          blurRadius: 4,
+          offset: const Offset(0, 1),
+        ),
+      ];
+    }
+  }
 }
 
+/// A custom sliver app bar for the mobile view of the home screen.
+///
+/// This widget provides the top app bar with the app title and refresh button.
+/// It communicates scroll state changes to parent widgets.
 class CustomSliverAppBar extends StatelessWidget {
+  /// Callback to notify when scroll state changes
   final ValueChanged<bool> onScroll;
+  
+  /// Whether to show the history button
   final bool showHistoryButton;
+  
+  /// Whether the header is in scrolled state
   final bool isScrolled;
 
   const CustomSliverAppBar({
@@ -143,37 +185,9 @@ class CustomSliverAppBar extends StatelessWidget {
     // Used only in mobile view
     return SliverAppBar(
       backgroundColor: Colors.white,
-      elevation: 0,      title: RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: 'FASHION',
-              style: TextStyle(
-                fontSize: 18, // Reduced font size
-                fontWeight: FontWeight.w400,
-                color: Colors.black,
-                letterSpacing: 1.0, // Reduced letter spacing
-              ),
-            ),
-            TextSpan(
-              text: 'NOVA',
-              style: TextStyle(
-                fontSize: 18, // Reduced font size
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
-                letterSpacing: 1.0, // Reduced letter spacing
-              ),
-            ),
-          ],
-        ),
-      ),      actions: [
-        IconButton(
-          icon: Icon(Icons.refresh, color: Colors.black, size: 20), // Reduced icon size
-          onPressed: () {
-            // Refresh functionality
-          },
-        ),
-      ],
+      elevation: 0,
+      title: _buildAppTitle(),
+      actions: _buildActions(),
       floating: true,
       snap: true,
       onStretchTrigger: () async {
@@ -181,122 +195,49 @@ class CustomSliverAppBar extends StatelessWidget {
       },
     );
   }
-}
-
-// Navigation section with brands and categories
-class NavigationSection extends ConsumerStatefulWidget {
-  final Function(int)? onTabChanged;
-  final TabController? tabController;
-
-  const NavigationSection({
-    super.key, 
-    this.onTabChanged,
-    this.tabController,
-  });
-
-  @override
-  ConsumerState<NavigationSection> createState() => _NavigationSectionState();
-}
-
-class _NavigationSectionState extends ConsumerState<NavigationSection> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  int _selectedTabIndex = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    
-    // Use the provided tab controller or create one
-    if (widget.tabController != null) {
-      _tabController = widget.tabController!;
-    } else {
-      // Initialize the tab controller
-      final brands = ref.read(brandProvider);
-      _tabController = TabController(
-        length: brands.length, 
-        vsync: this,
-        initialIndex: _selectedTabIndex
-      );
-    }
-    
-    // Add listener to update the selected tab in the brand provider
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging && _tabController.index != _selectedTabIndex) {
-        setState(() {
-          _selectedTabIndex = _tabController.index;
-        });
-        ref.read(brandProvider.notifier).selectCategory(_tabController.index);
-        
-        // Call the onTabChanged callback if provided
-        if (widget.onTabChanged != null) {
-          widget.onTabChanged!(_tabController.index);
-        }
-      }
-    });
-  }
   
-  @override
-  void dispose() {
-    // Only dispose the controller if we created it
-    if (widget.tabController == null) {
-      _tabController.dispose();
-    }
-    super.dispose();
-  }  @override
-  Widget build(BuildContext context) {
-    final brands = ref.watch(brandProvider);
-    
-    // Update tab controller if brands length changes
-    if (_tabController.length != brands.length) {
-      _tabController.dispose();
-      _tabController = TabController(
-        length: brands.length,
-        vsync: this,
-        initialIndex: _selectedTabIndex < brands.length ? _selectedTabIndex : 0,
-      );
-      _tabController.addListener(() {
-        if (!_tabController.indexIsChanging) {
-          setState(() {
-            _selectedTabIndex = _tabController.index;
-          });
-          ref.read(brandProvider.notifier).selectCategory(_tabController.index);
-        }
-      });
-    }
-    
-    // Ensure the tab controller's index reflects the selected tab from the brand provider
-    final selectedBrandIndex = brands.indexWhere((brand) => brand.isSelected);
-    if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
-      _tabController.animateTo(selectedBrandIndex);
-    }      return TabBar(
-      controller: _tabController,
-      tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-      labelColor: Colors.black,
-      unselectedLabelColor: Colors.grey.shade600,
-      indicatorColor: Colors.black,
-      indicatorSize: TabBarIndicatorSize.label,
-      indicatorWeight: 2.5, // Slightly thicker indicator
-      isScrollable: true,
-      padding: const EdgeInsets.only(left: 0),
-      tabAlignment: TabAlignment.start,
-      labelStyle: const TextStyle(
-        fontSize: 12, // Reduced font size
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.8, // Reduced letter spacing
+  /// Builds the app title with its styling
+  Widget _buildAppTitle() {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: 'FASHION',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w400,
+              color: Colors.black,
+              letterSpacing: 1.0,
+            ),
+          ),
+          TextSpan(
+            text: 'NOVA',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+              letterSpacing: 1.0,
+            ),
+          ),
+        ],
       ),
-      unselectedLabelStyle: const TextStyle(
-        fontSize: 12, // Reduced font size
-        fontWeight: FontWeight.w500,
-        letterSpacing: 0.6, // Reduced letter spacing
-      ),
-      onTap: (index) {
-        ref.read(brandProvider.notifier).selectCategory(index);
-      },
     );
   }
+  
+  /// Builds the action buttons for the app bar
+  List<Widget> _buildActions() {
+    return [
+      IconButton(
+        icon: const Icon(Icons.refresh, color: Colors.black, size: 20),
+        onPressed: () {
+          // Refresh functionality
+        },
+        tooltip: 'Refresh',
+      ),
+    ];
+  }
 }
 
-// Sticky responsive navigation delegate - combines search and navigation for large screens
 class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate {
   final TabController tabController;
   final Function(int)? onTabChanged;
@@ -346,10 +287,19 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
   }
 }
 
-// Animated search bar with history icon that slides in/out
+// An animated search bar with a history icon that slides in and out.
+///
+/// This widget displays a search bar (passed as a child) with an animated
+/// history button that appears when the user scrolls. It handles animation
+/// state changes automatically based on the scroll state.
 class AnimatedSearchBarWithHistory extends StatefulWidget {
+  /// The search bar widget to display
   final Widget child;
+  
+  /// Whether the parent container is scrolled (controls animation)
   final bool isScrolled;
+  
+  /// Callback when the history icon is tapped
   final VoidCallback? onHistoryTap;
 
   const AnimatedSearchBarWithHistory({
@@ -365,17 +315,27 @@ class AnimatedSearchBarWithHistory extends StatefulWidget {
 
 class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHistory> 
     with SingleTickerProviderStateMixin {
-  late AnimationController _animController;
-  late Animation<double> _opacityAnimation;
+  /// Controller for the animation
+  late final AnimationController _animController;
+  
+  /// Animation for the history button opacity
+  late final Animation<double> _opacityAnimation;
 
   @override
   void initState() {
     super.initState();
+    _initAnimations();
+  }
+  
+  /// Initialize animations with proper curve and duration
+  void _initAnimations() {
+    // Create animation controller
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
     
+    // Create opacity animation with delayed start for smoother effect
     _opacityAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
         parent: _animController,
@@ -392,12 +352,19 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
   @override
   void didUpdateWidget(AnimatedSearchBarWithHistory oldWidget) {
     super.didUpdateWidget(oldWidget);
+    
+    // Update animation when scroll state changes
     if (widget.isScrolled != oldWidget.isScrolled) {
-      if (widget.isScrolled) {
-        _animController.forward();
-      } else {
-        _animController.reverse();
-      }
+      _updateAnimationState();
+    }
+  }
+  
+  /// Update animation based on current scroll state
+  void _updateAnimationState() {
+    if (widget.isScrolled) {
+      _animController.forward();
+    } else {
+      _animController.reverse();
     }
   }
   
@@ -406,42 +373,53 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
     _animController.dispose();
     super.dispose();
   }
+  
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min, // Use minimum required space
+      mainAxisSize: MainAxisSize.min,
       children: [
         // Search bar with flexible width
-        Expanded(
-          child: widget.child,
-        ),
+        Expanded(child: widget.child),
         
-        // Using simpler animation approach that's less likely to cause layout issues
-        ClipRect(
-          child: SizeTransition(
-            sizeFactor: _animController,
-            axis: Axis.horizontal,
-            child: SizedBox(
-              width: 40, // Fixed width for the button
-              child: FadeTransition(
-                opacity: _opacityAnimation,
-                child: Center(
-                  child: IconButton(
-                    padding: EdgeInsets.zero,                    constraints: const BoxConstraints(
-                      minWidth: 20, // Reduced minimum size
-                      minHeight: 20,
-                    ),
-                    icon: const Icon(Icons.history, size: 18), // Reduced icon size
-                    onPressed: widget.onHistoryTap ?? () {
-                      // Default history action
-                    },
-                  ),
-                ),
-              ),
-            ),
+        // Animated history button
+        _buildAnimatedHistoryButton(),
+      ],
+    );
+  }
+  
+  /// Build the animated history button with size and opacity transitions
+  Widget _buildAnimatedHistoryButton() {
+    return ClipRect(
+      child: SizeTransition(
+        sizeFactor: _animController,
+        axis: Axis.horizontal,
+        child: SizedBox(
+          width: 40,
+          child: FadeTransition(
+            opacity: _opacityAnimation,
+            child: _buildHistoryButton(),
           ),
         ),
-      ],
+      ),
+    );
+  }
+  
+  /// Build the history button with proper styling
+  Widget _buildHistoryButton() {
+    return Center(
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(
+          minWidth: 20,
+          minHeight: 20,
+        ),
+        icon: const Icon(Icons.history, size: 18),
+        onPressed: widget.onHistoryTap ?? () {
+          // Default history action if no callback provided
+        },
+        tooltip: 'Search History',
+      ),
     );
   }
 }
@@ -762,6 +740,179 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A navigation section with brand tabs that adapts to data changes.
+///
+/// This widget displays a horizontal tab bar for navigating between brands.
+/// It integrates with Riverpod for state management and supports both
+/// externally provided tab controllers and creating its own.
+class NavigationSection extends ConsumerStatefulWidget {
+  /// Callback when a tab is changed
+  final Function(int)? onTabChanged;
+  
+  /// Optional external tab controller
+  final TabController? tabController;
+
+  const NavigationSection({
+    super.key, 
+    this.onTabChanged,
+    this.tabController,
+  });
+
+  @override
+  ConsumerState<NavigationSection> createState() => _NavigationSectionState();
+}
+
+class _NavigationSectionState extends ConsumerState<NavigationSection> with SingleTickerProviderStateMixin {
+  /// Tab controller for managing tab state
+  late TabController _tabController;
+  
+  /// Track selected tab index for state management
+  int _selectedTabIndex = 0;
+  
+  /// Track whether we own the tab controller
+  bool _ownsTabController = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeTabController();
+  }
+  
+  /// Initialize the tab controller either from props or create a new one
+  void _initializeTabController() {
+    if (widget.tabController != null) {
+      _tabController = widget.tabController!;
+      _ownsTabController = false;
+    } else {
+      // Initialize our own tab controller
+      final brands = ref.read(brandProvider);
+      _tabController = TabController(
+        length: brands.length, 
+        vsync: this,
+        initialIndex: _selectedTabIndex
+      );
+      _ownsTabController = true;
+    }
+    
+    _addTabListener();
+  }
+  
+  /// Add listener to sync tab state with brand selection
+  void _addTabListener() {
+    _tabController.addListener(_onTabChange);
+  }
+  
+  /// Handle tab changes and update state accordingly
+  void _onTabChange() {
+    if (!_tabController.indexIsChanging && _tabController.index != _selectedTabIndex) {
+      setState(() {
+        _selectedTabIndex = _tabController.index;
+      });
+      
+      // Update the brand provider
+      ref.read(brandProvider.notifier).selectCategory(_tabController.index);
+      
+      // Call the onTabChanged callback if provided
+      if (widget.onTabChanged != null) {
+        widget.onTabChanged!(_tabController.index);
+      }
+    }
+  }
+  
+  @override
+  void didUpdateWidget(NavigationSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    
+    // Handle tab controller changes from parent
+    if (widget.tabController != oldWidget.tabController) {
+      if (_ownsTabController) {
+        _tabController.removeListener(_onTabChange);
+        _tabController.dispose();
+      }
+      
+      _initializeTabController();
+    }
+  }
+  
+  @override
+  void dispose() {
+    _tabController.removeListener(_onTabChange);
+    
+    // Only dispose the controller if we created it
+    if (_ownsTabController) {
+      _tabController.dispose();
+    }
+    
+    super.dispose();
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    final brands = ref.watch(brandProvider);
+    
+    // Update tab controller if brands length changes
+    _updateTabControllerIfNeeded(brands);
+    
+    // Sync with selected brand in provider
+    _syncWithSelectedBrand(brands);
+    
+    return _buildTabBar(brands);
+  }
+  
+  /// Update tab controller when brand data changes
+  void _updateTabControllerIfNeeded(List<dynamic> brands) {
+    if (_tabController.length != brands.length && _ownsTabController) {
+      _tabController.removeListener(_onTabChange);
+      _tabController.dispose();
+      
+      _tabController = TabController(
+        length: brands.length,
+        vsync: this,
+        initialIndex: _selectedTabIndex < brands.length ? _selectedTabIndex : 0,
+      );
+      
+      _addTabListener();
+    }
+  }
+  
+  /// Sync tab controller with the selected brand
+  void _syncWithSelectedBrand(List<dynamic> brands) {
+    final selectedBrandIndex = brands.indexWhere((brand) => brand.isSelected);
+    if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
+      _tabController.animateTo(selectedBrandIndex);
+    }
+  }
+  
+  /// Build the tab bar UI
+  Widget _buildTabBar(List<dynamic> brands) {
+    return TabBar(
+      controller: _tabController,
+      tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
+      labelColor: Colors.black,
+      unselectedLabelColor: Colors.grey.shade600,
+      indicatorColor: Colors.black,
+      indicatorSize: TabBarIndicatorSize.label,
+      indicatorWeight: 2.5,
+      isScrollable: true,
+      padding: const EdgeInsets.only(left: 0),
+      tabAlignment: TabAlignment.start,
+      labelStyle: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.8,
+      ),
+      unselectedLabelStyle: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.6,
+      ),
+      onTap: (index) {
+        ref.read(brandProvider.notifier).selectCategory(index);
+      },
     );
   }
 }
