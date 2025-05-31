@@ -379,7 +379,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             
             if (widget.heroTag != null && index == 0) {
               imageWidget = Hero(
-                tag: widget.heroTag!,
+                tag: '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
                 child: imageWidget,
               );
             }

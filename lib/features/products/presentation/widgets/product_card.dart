@@ -526,7 +526,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
     // Only use Hero if heroTag is provided
     if (widget.heroTag != null) {
       return Hero(
-        tag: widget.heroTag!,
+        tag: '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
         child: imageWidget,
       );
     }

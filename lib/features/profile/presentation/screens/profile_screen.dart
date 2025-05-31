@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/features/shell/presentation/screens/shell_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -175,7 +176,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,
             title: 'Track Orders',
-            onTap: () => context.push('/auth'),
+            onTap: () => context.push('/orders'),
           ),
           _buildMenuItem(
             icon: Icons.settings_outlined,
@@ -422,7 +423,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _signOut(WidgetRef ref) async {
     await ref.read(authServiceProvider.notifier).logout();
     if (mounted) {
-      context.go('/auth');
+      ShellScreen.navigateToTab(context, 3); // Navigate to the Profile tab
     }
   }
 }

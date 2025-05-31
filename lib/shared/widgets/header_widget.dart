@@ -247,7 +247,7 @@ class HeaderWidget extends ConsumerWidget {
             : '';
             
         return Hero(
-          tag: 'profileAvatar',
+          tag: 'profileAvatar_${authState.user?.id ?? ''}',
           child: GestureDetector(
             onTap: () {
               Navigator.push(
