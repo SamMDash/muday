@@ -55,9 +55,8 @@ class ProductGrid extends ConsumerWidget {
       price: product.price,
       quantity: 1,
       imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description,
-      category: product.category,
-      color: product.color,
+      description: product.description,      category: product.category,
+      color: product.colors,
       images: product.images,
       brand: product.brand,
       countInStock: product.countInStock,
@@ -125,9 +124,8 @@ class ProductGrid extends ConsumerWidget {
             price: product.price,
             imageUrl: product.images.isNotEmpty ? product.images[0] : '',
             discount: product.discount ?? 0.0,
-            isNew: product.isNew ?? false,
-            isWishlisted: isInWishlist,
-            colors: product.color,
+            isNew: product.isNew ?? false,            isWishlisted: isInWishlist,
+            colors: product.colors,
             heroTag: heroTag,
             onTap: () {
               // Navigate to product detail page

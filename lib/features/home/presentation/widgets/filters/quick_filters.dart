@@ -165,7 +165,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
         color: widget.backgroundColor,
         boxShadow: widget.useElevation ? [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
@@ -217,7 +217,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
                             end: Alignment.centerRight,
                             colors: [
                               widget.backgroundColor,
-                              widget.backgroundColor.withOpacity(0.0),
+                              widget.backgroundColor.withValues(alpha: 0.0),
                             ],
                           ),
                         ),
@@ -238,7 +238,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
                             end: Alignment.centerLeft,
                             colors: [
                               widget.backgroundColor,
-                              widget.backgroundColor.withOpacity(0.0),
+                              widget.backgroundColor.withValues(alpha: 0.0),
                             ],
                           ),
                         ),
@@ -273,11 +273,11 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
           height: 36,
           margin: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -386,25 +386,25 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
       child: InkWell(
         onTap: () => _onFilterTap(index),
         borderRadius: BorderRadius.circular(24),
-        splashColor: primaryColor.withOpacity(0.1),
-        highlightColor: primaryColor.withOpacity(0.05),
+        splashColor: primaryColor.withValues(alpha: 0.1),
+        highlightColor: primaryColor.withValues(alpha: 0.05),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: widget.pillPadding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           decoration: BoxDecoration(
             color: isSelected 
                 ? primaryColor
-                : (isHovered ? Colors.grey.withOpacity(0.1) : Colors.transparent),
+                : (isHovered ? Colors.grey.withValues(alpha: 0.1) : Colors.transparent),
             border: Border.all(
               color: isSelected 
                   ? primaryColor
-                  : (isHovered ? primaryColor.withOpacity(0.5) : Colors.grey.withOpacity(0.3)),
+                  : (isHovered ? primaryColor.withValues(alpha: 0.5) : Colors.grey.withValues(alpha: 0.3)),
               width: 1.5,
             ),
             borderRadius: BorderRadius.circular(24),
             boxShadow: isSelected || isHovered ? [
               BoxShadow(
-                color: primaryColor.withOpacity(0.15),
+                color: primaryColor.withValues(alpha: 0.15),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               )
@@ -453,7 +453,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
                       : (isHovered ? FontWeight.w600 : FontWeight.normal),
                   color: isSelected 
                       ? textColor 
-                      : (isHovered ? textColor.withOpacity(0.8) : inactiveTextColor),
+                      : (isHovered ? textColor.withValues(alpha: 0.8) : inactiveTextColor),
                   letterSpacing: 0.2,
                 ),
               ),
@@ -468,7 +468,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
                 decoration: BoxDecoration(
                   color: isSelected 
                       ? textColor 
-                      : (isHovered ? textColor.withOpacity(0.5) : Colors.transparent),
+                      : (isHovered ? textColor.withValues(alpha: 0.5) : Colors.transparent),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),

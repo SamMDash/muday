@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 import 'dart:async';
 import '../constants/home_screen_constants.dart';
 
@@ -108,7 +109,7 @@ class HomeScrollManager {
   /// Logs debug messages when debug mode is enabled
   void _logDebug(String message) {
     if (_debugMode) {
-      print('HomeScrollManager: $message');
+      Logger('HomeScrollManager: $message');
     }
   }
   

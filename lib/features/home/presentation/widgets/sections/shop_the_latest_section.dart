@@ -282,7 +282,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
     // Position tracking container - placed at the top of the shop latest section for proper scroll detection
         if (widget.sectionKey != null) 
           RepaintBoundary(
-            child: Container(
+            child: SizedBox(
               key: widget.sectionKey, 
               height: 2, // Slight height to ensure render box exists, but not visible
               width: double.infinity,

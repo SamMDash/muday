@@ -91,11 +91,10 @@ class DatabaseService {
         'id': product.id,
         'data': jsonEncode({
           '_id': product.id,
-          'name': product.name,
-          'description': product.description,
+          'name': product.name,          'description': product.description,
           'price': product.price,
           'category': product.category,
-          'color': product.color,
+          'color': product.colors,
           'images': product.images,
           'brand': product.brand,
           'countInStock': product.countInStock,

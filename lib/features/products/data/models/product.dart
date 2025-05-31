@@ -1,12 +1,17 @@
 import 'dart:developer';
 
+/// A model class representing a product in the e-commerce application.
+///
+/// This class matches the server-side Product model and includes additional
+/// client-side properties for UI functionality.
 class Product {
   final String id;
   final String name;
   final String description;
   final double price;
   final String category;
-  final List<String> color;
+  final List<String> colors; // Renamed from color for consistency
+  final List<String> sizes; // Added to match server model
   final List<String> images;
   final String brand;
   final int countInStock;
@@ -19,12 +24,28 @@ class Product {
   final String? thumbnailUrl;
   final bool isFeatured;
   final bool isNew;
-  final List<String>? colors; // Added for multiple color options
-  final String? selectedColor; // Added to track selected color
+  final String? selectedColor; // For tracking selected color
+  final String? selectedSize; // Added for tracking selected size
 
-  String get imageUrl => images.isNotEmpty ? images[0] : '';
+  /// Returns the first image URL or empty string if no images
+  String get imageUrl => images.isNotEmpty ? images.first : '';
+  
+  /// Returns number of reviews
   int get reviewsCount => numReviews;
+  
+  /// Returns available stock
   int get stock => countInStock;
+  
+  /// Returns the discounted price if a discount is available
+  double get finalPrice => discount != null && discount! > 0 
+      ? price - (price * (discount! / 100))
+      : price;
+  
+  /// Returns true if the product is in stock
+  bool get isInStock => countInStock > 0;
+  
+  /// Backward compatibility getter for color (renamed to colors)
+  List<String> get color => colors;
 
   Product({
     required this.id,
@@ -32,7 +53,8 @@ class Product {
     required this.description,
     required this.price,
     required this.category,
-    required this.color,
+    required this.colors,
+    this.sizes = const [],
     required this.images,
     required this.brand,
     required this.countInStock,
@@ -45,10 +67,11 @@ class Product {
     this.thumbnailUrl,
     required this.isFeatured,
     required this.isNew,
-    this.colors,
     this.selectedColor,
+    this.selectedSize,
   });
 
+  /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
       return Product(
@@ -57,7 +80,8 @@ class Product {
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
         category: json['category']?.toString() ?? '',
-        color: _toStringList(json['color']),
+        colors: _toStringList(json['color'] ?? json['colors']), // Handle both field names
+        sizes: _toStringList(json['size']), // Get sizes from server
         images: _toStringList(json['images']),
         brand: json['brand']?.toString() ?? '',
         countInStock: _toInt(json['countInStock']),
@@ -68,10 +92,10 @@ class Product {
         specifications: _toStringList(json['specifications']),
         reviews: (json['reviews'] as List<dynamic>?)?.map((reviewJson) => Review.fromJson(reviewJson)).toList() ?? [],
         thumbnailUrl: json['thumbnailUrl']?.toString(),
-        isFeatured: json['isFeatured'] ?? false,
+        isFeatured: json['featured'] ?? json['isFeatured'] ?? false, // Handle both field names
         isNew: json['isNew'] ?? false,
-        colors: json['colors'] != null ? _toStringList(json['colors']) : null,
         selectedColor: json['selectedColor']?.toString(),
+        selectedSize: json['selectedSize']?.toString(),
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -80,6 +104,7 @@ class Product {
     }
   }
   
+  /// Converts the Product instance to a JSON map
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -87,7 +112,8 @@ class Product {
       'description': description,
       'price': price,
       'category': category,
-      'color': color,
+      'color': colors, // Use server field name
+      'size': sizes, // Use server field name
       'images': images,
       'brand': brand,
       'countInStock': countInStock,
@@ -98,11 +124,60 @@ class Product {
       'specifications': specifications,
       'reviews': reviews.map((review) => review.toJson()).toList(),
       'thumbnailUrl': thumbnailUrl,
-      'isFeatured': isFeatured,
+      'featured': isFeatured, // Use server field name
       'isNew': isNew,
-      'colors': colors,
       'selectedColor': selectedColor,
+      'selectedSize': selectedSize,
     };
+  }
+  
+  /// Creates a copy of this Product with the given fields replaced with new values
+  Product copyWith({
+    String? id,
+    String? name,
+    String? description,
+    double? price,
+    String? category,
+    List<String>? colors,
+    List<String>? sizes,
+    List<String>? images,
+    String? brand,
+    int? countInStock,
+    double? rating,
+    int? numReviews,
+    String? material,
+    double? discount,
+    List<String>? specifications,
+    List<Review>? reviews,
+    String? thumbnailUrl,
+    bool? isFeatured,
+    bool? isNew,
+    String? selectedColor,
+    String? selectedSize,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      price: price ?? this.price,
+      category: category ?? this.category,
+      colors: colors ?? this.colors,
+      sizes: sizes ?? this.sizes,
+      images: images ?? this.images,
+      brand: brand ?? this.brand,
+      countInStock: countInStock ?? this.countInStock,
+      rating: rating ?? this.rating,
+      numReviews: numReviews ?? this.numReviews,
+      material: material ?? this.material,
+      discount: discount ?? this.discount,
+      specifications: specifications ?? this.specifications,
+      reviews: reviews ?? this.reviews,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      isFeatured: isFeatured ?? this.isFeatured,
+      isNew: isNew ?? this.isNew,
+      selectedColor: selectedColor ?? this.selectedColor,
+      selectedSize: selectedSize ?? this.selectedSize,
+    );
   }
   
   // Helper methods to safely convert values
@@ -130,30 +205,41 @@ class Product {
   }
 }
 
+/// A model class representing a product review.
 class Review {
+  final String id;
   final String userName;
   final String comment;
   final int rating;
+  final DateTime? createdAt;
 
   Review({
+    this.id = '',
     required this.userName,
     required this.comment,
     required this.rating,
+    this.createdAt,
   });
 
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       userName: json['userName']?.toString() ?? 'Anonymous',
       comment: json['comment']?.toString() ?? '',
       rating: json['rating'] != null ? Product._toInt(json['rating']) : 0,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString())
+          : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'userName': userName,
       'comment': comment,
       'rating': rating,
+      'createdAt': createdAt?.toIso8601String(),
     };
   }
 }

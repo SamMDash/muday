@@ -208,21 +208,19 @@ class _ProductDetailRightSectionState
                     ),
                   )
                   .toList(),
-        ),
-        const SizedBox(height: 24),
-
+        ),        const SizedBox(height: 24),
+        
         // Color section if product has color options
-        if (product.colors?.isNotEmpty ?? false) ...[
-          Text(
-            product.selectedColor ?? product.colors?.first ?? '',
-            style: theme.textTheme.titleMedium?.copyWith(
+        if (product.colors.isNotEmpty) ...[
+          Text(            product.selectedColor != null ? product.selectedColor! : product.colors.first,
+            style: theme.textTheme.titleMedium!.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
           Row(
             children:
-                (product.colors ?? []).map((color) {
+                product.colors.map((color) {
                   final isSelected = color == product.selectedColor;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -539,10 +537,9 @@ class _ProductDetailRightSectionState
                         name: product.name,
                         price: product.price,
                         imageUrl: product.images.isNotEmpty ? product.images.first : product.imageUrl,
-                        discount: product.discount ?? 0,
-                        isNew: false,
+                        discount: product.discount ?? 0,                        isNew: false,
                         isWishlisted: ref.read(wishlistProvider).isInWishlist(product.id),
-                        colors: product.color,
+                        colors: product.colors,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -601,10 +598,9 @@ class _ProductDetailRightSectionState
       name: product.name,
       price: product.price,
       quantity: quantity,
-      imageUrl: product.imageUrl,
-      description: product.description,
+      imageUrl: product.imageUrl,      description: product.description,
       category: product.category,
-      color: product.color,
+      color: product.colors,
       images: product.images,
       brand: product.brand,
       countInStock: product.countInStock,

@@ -138,14 +138,13 @@ class ProductFilter {
   /// Filter products by brand
   static List<Product> filterByBrand(List<Product> products, String brand) {
     if (brand.isEmpty) return products;
-    return products.where((product) => product.brand == brand).toList();
-  }
+    return products.where((product) => product.brand == brand).toList();  }
 
   /// Filter products by color
   static List<Product> filterByColor(List<Product> products, String color) {
     if (color.isEmpty) return products;
     return products
-        .where((product) => product.color.contains(color))
+        .where((product) => product.colors.contains(color))
         .toList();
   }
 
@@ -318,12 +317,11 @@ class ProductFilter {
     categories.sort();
     return categories;
   }
-
-  /// Get a list of all unique colors from a product list
+  /// Get a list of all unique colors from a product list  
   static List<String> getUniqueColors(List<Product> products) {
     final Set<String> colorSet = {};
     for (var product in products) {
-      colorSet.addAll(product.color);
+      colorSet.addAll(product.colors);
     }
     final colors = colorSet.toList();
     colors.sort();

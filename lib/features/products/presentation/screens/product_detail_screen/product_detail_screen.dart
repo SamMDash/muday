@@ -529,18 +529,17 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               ),
               
               const SizedBox(height: 24),
-              
-              // Color options if available
-              if (product.color.isNotEmpty) ...[
+                // Color options if available
+              if (product.colors.isNotEmpty) ...[
                 _buildSectionTitle('Color', theme),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 50,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: product.color.length,
+                    itemCount: product.colors.length,
                     itemBuilder: (context, index) {
-                      final colorName = product.color[index];
+                      final colorName = product.colors[index];
                       final color = ColorUtils.mapColorNameToColor(colorName);
                       
                       return Container(
