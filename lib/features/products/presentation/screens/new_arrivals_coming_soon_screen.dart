@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class NewArrivalsComingSoonScreen extends StatelessWidget {
-  const NewArrivalsComingSoonScreen({Key? key}) : super(key: key);
+  const NewArrivalsComingSoonScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

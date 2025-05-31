@@ -23,8 +23,8 @@ final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((re
 
 class ProductNotifier extends StateNotifier<ProductState> {
   final ProductService _productService;
-  final StateNotifierProviderRef<ProductNotifier, ProductState> _ref;
-  
+  final Ref _ref;
+
   ProductNotifier(this._productService, this._ref) : super(ProductState());
 
   Future<void> fetchProducts({ProductFilter? filter}) async {
@@ -34,20 +34,20 @@ class ProductNotifier extends StateNotifier<ProductState> {
       // Get the current user to determine what products to show
       final authState = _ref.read(authServiceProvider);
       final user = authState.user;
-      
+
       // Create filter for approved products only (unless user is admin)
       ProductFilter effectiveFilter = filter ?? ProductFilter();
-      
+
       // If user is not an admin, only show approved products
       if (user == null || !user.isAdmin) {
         effectiveFilter = effectiveFilter.copyWith(status: 'approved');
       }
-      
+
       final result = await _productService.fetchProducts(filter: effectiveFilter, limit: 50);
       final productsList = (result['products'] as List<dynamic>?)
           ?.map((item) => Product.fromJson(item))
           .toList() ?? [];
-      
+
       state = ProductState(products: productsList);
     } catch (e) {
       state = ProductState(error: e.toString());

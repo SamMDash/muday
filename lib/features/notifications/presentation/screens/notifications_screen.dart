@@ -7,7 +7,7 @@ final notificationsProvider = Provider<List<Map<String, String>>>((ref) {
 });
 
 class NotificationsScreen extends ConsumerWidget {
-  const NotificationsScreen({Key? key}) : super(key: key);
+  const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

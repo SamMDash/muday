@@ -4,15 +4,15 @@ class CountrySelectionBottomSheet extends StatefulWidget {
   final ValueChanged<String> onCountrySelected;
 
   const CountrySelectionBottomSheet({
-    Key? key,
+    super.key,
     required this.onCountrySelected,
-  }) : super(key: key);
+  });
 
   @override
-  _CountrySelectionBottomSheetState createState() => _CountrySelectionBottomSheetState();
+  CountrySelectionBottomSheetState createState() => CountrySelectionBottomSheetState();
 }
 
-class _CountrySelectionBottomSheetState extends State<CountrySelectionBottomSheet> {
+class CountrySelectionBottomSheetState extends State<CountrySelectionBottomSheet> {
   final List<String> _countries = [
     'Afghanistan',
     'Åland Islands',

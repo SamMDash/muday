@@ -7,7 +7,7 @@ final giftCardsProvider = Provider<List<Map<String, dynamic>>>((ref) {
 });
 
 class GiftCardsScreen extends ConsumerWidget {
-  const GiftCardsScreen({Key? key}) : super(key: key);
+  const GiftCardsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

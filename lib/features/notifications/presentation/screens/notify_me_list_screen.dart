@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/features/products/presentation/screens/new_arrivals_coming_soon_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final notifyMeListProvider = Provider<List<Map<String, dynamic>>>((ref) {
@@ -23,7 +22,7 @@ final notifyMeListProvider = Provider<List<Map<String, dynamic>>>((ref) {
 });
 
 class NotifyMeListScreen extends ConsumerWidget {
-  const NotifyMeListScreen({Key? key}) : super(key: key);
+  const NotifyMeListScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

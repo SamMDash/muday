@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class PushNotificationsScreen extends StatelessWidget {
-  const PushNotificationsScreen({Key? key}) : super(key: key);
+  const PushNotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

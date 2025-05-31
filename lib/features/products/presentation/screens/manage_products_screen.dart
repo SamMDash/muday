@@ -364,7 +364,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
               decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.2),
+                color: statusColor.withValues(alpha: 0.2),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               ),
               child: Row(
@@ -473,7 +473,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.1),
+                        color: Colors.red.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Column(
@@ -591,7 +591,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     return FilterChip(
       selected: isSelected,
       label: Text(label),
-      selectedColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+      selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
       checkmarkColor: Theme.of(context).colorScheme.primary,
       onSelected: (selected) {
         if (selected) {
@@ -667,7 +667,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(

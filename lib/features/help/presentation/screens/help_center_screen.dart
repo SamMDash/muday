@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class HelpCenterScreen extends StatelessWidget {
-  const HelpCenterScreen({Key? key}) : super(key: key);
+  const HelpCenterScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class HelpCenterScreen extends StatelessWidget {
 class _ShortcutCard extends StatelessWidget {
   final String title;
 
-  const _ShortcutCard({required this.title, Key? key}) : super(key: key);
+  const _ShortcutCard({required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +115,7 @@ class _ShortcutCard extends StatelessWidget {
         border: Border.all(color: Colors.grey.shade300),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -148,7 +148,7 @@ class _FAQItem extends StatelessWidget {
   final String title;
   final int articles;
 
-  const _FAQItem({required this.title, required this.articles, Key? key}) : super(key: key);
+  const _FAQItem({required this.title, required this.articles});
 
   @override
   Widget build(BuildContext context) {

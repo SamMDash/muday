@@ -374,7 +374,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                           Navigator.pop(context);
                         },
                       ))
-                  .toList(),
+                  ,
             ],
           ),
         );

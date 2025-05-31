@@ -76,11 +76,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Future<void> _loadCategories() async {
     try {
       final categories = await _productService.getCategories();
+      if (!mounted) return;
       setState(() {
         _categories = categories;
       });
     } catch (e) {
       logger.e('Error loading categories: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading categories: $e')),
       );
@@ -89,15 +91,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   Future<void> _pickImages() async {
     try {
-      final List<XFile>? pickedFiles = await _picker.pickMultiImage();
-      
-      if (pickedFiles != null && pickedFiles.isNotEmpty) {
+      final List<XFile> pickedFiles = await _picker.pickMultiImage();
+
+      if (pickedFiles.isNotEmpty) {
+        if (!mounted) return;
         setState(() {
           _selectedImages.addAll(pickedFiles.map((xFile) => File(xFile.path)).toList());
         });
       }
     } catch (e) {
       logger.e('Error picking images: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error picking images: $e')),
       );
@@ -469,7 +473,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             ],
                           ),
                         );
-                      }).toList(),
+                      }),
                     ],
                     const SizedBox(height: 24),
                     
@@ -647,7 +651,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.7),
+                              color: Colors.black.withValues(alpha: 0.7),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
