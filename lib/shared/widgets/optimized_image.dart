@@ -156,7 +156,7 @@ class LazyLoadImageGrid extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap != null ? () => onTap!(index) : null,
             child: Hero(
-              tag: 'image_${imageUrls[index]}',
+              tag: 'image_${imageUrls[index].hashCode}',
               child: OptimizedImage(
                 imageUrl: imageUrls[index],
                 borderRadius: BorderRadius.circular(8),

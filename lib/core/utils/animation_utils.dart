@@ -89,7 +89,7 @@ class AnimationUtils {
     required String tag,
   }) {
     return Hero(
-      tag: tag,
+      tag: tag.hashCode.toString(),
       child: Material(
         color: Colors.transparent,
         child: child,

@@ -42,6 +42,7 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   ) : super(RecommendationState());
 
   Future<void> fetchRecommendations({int limit = 20}) async {
+    if (!mounted) return;
     // Keep existing products while loading to avoid UI flicker
     final currentProducts = state.products;
     if (currentProducts.isEmpty) {
