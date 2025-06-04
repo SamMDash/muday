@@ -9,6 +9,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -119,14 +120,12 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
                 ],
-              ),
-
-              // Cart content
+              ),              // Cart content
               cartState.items.isEmpty
                   ? _buildEmptyCartSliver()
                   : _buildCartContentSliver(cartState, cartNotifier),
 
-              // Tabbed recommendations section
+              // Always show tabbed recommendations section
               SliverPersistentHeader(
                 pinned: false,
                 delegate: _TabBarDelegate(
@@ -134,7 +133,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   minHeight: 48,
                   maxHeight: 48,
                 ),
-              ),              // Tab content using consistent approach like wishlist
+              ),
+              
+              // Tab content using consistent approach like wishlist
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 500, // Adequate height for product cards
@@ -147,11 +148,12 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ],
                   ),
                 ),
-              ),// Bottom padding for checkout bar
-              if (cartState.items.isNotEmpty)
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: 120), // Space for sticky checkout bar
-                ),
+              ),
+              
+              // Bottom padding for checkout bar (only when cart has items)
+              SliverToBoxAdapter(
+                child: SizedBox(height: cartState.items.isNotEmpty ? 120 : 20), // Space for sticky checkout bar or just padding
+              ),
             ],
           ),
 
@@ -172,22 +174,27 @@ class _CartScreenState extends ConsumerState<CartScreen>
       ),
     );
   }
-
   // Empty cart content as sliver
   Widget _buildEmptyCartSliver() {
-    return SliverFillRemaining(
-      hasScrollBody: false,
+    return SliverToBoxAdapter(
       child: Consumer(
         builder: (context, ref, child) {
           final authState = ref.watch(authServiceProvider);
           
           return Container(
-            padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 32),
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 32),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 80,
+                  color: Colors.black,
+                ),
+                SizedBox(height: 24),
                 const Text(
-                  'Your bag is empty.',
+                  'Your bag is empty',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
@@ -205,17 +212,17 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   ),
                 ),
                 const SizedBox(height: 32),
-                
-                // Start shopping button
+                  // Start shopping button
                 SizedBox(
-                  width: double.infinity,
+                  width: 200,
                   height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to shop
+                  child: ElevatedButton(onPressed: () {
+                      // Navigate to home screen (tab 0)
+                      TabsScreen.navigateToTab(context, 0);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
@@ -234,14 +241,14 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 // Only show sign in button if user is not authenticated
                 if (!authState.isAuthenticated) ...[
                   const SizedBox(height: 16),
-                  
-                  // Sign in button
+                    // Sign in button
                   SizedBox(
-                    width: double.infinity,
+                    width: 200,
                     height: 50,
                     child: OutlinedButton(
                       onPressed: () {
-                        // Navigate to sign in
+                        // Navigate to login screen
+                        context.goNamed('login');
                       },
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: Colors.grey[300]!),
