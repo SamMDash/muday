@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
@@ -13,101 +12,152 @@ class ShellNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final navigationState = ref.watch(navigationStateProvider);
     final selectedIndex = navigationState.selectedTabIndex;
+    final theme = Theme.of(context);
     
-    final cartState = ref.watch(cartProviderNotifier);
-    final wishlistState = ref.watch(wishlistProvider);
-    final totalCartItems = cartState.items.length;
-    final totalWishlistItems = wishlistState.items.length;
-    final isDarkMode = ref.watch(themeProvider);
+    final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
+    final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
 
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      currentIndex: selectedIndex,
-      onTap: (index) {
-        ref.read(navigationStateProvider.notifier).setSelectedTab(index);
-      },
-      selectedItemColor: Theme.of(context).primaryColor,
-      unselectedItemColor: isDarkMode 
-          ? Colors.grey.shade400
-          : Colors.grey.shade700,
-      backgroundColor: isDarkMode 
-          ? Colors.grey.shade900
-          : Colors.white,
-      items: [
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.home),
-          label: 'Home',
-        ),
-        BottomNavigationBarItem(
-          icon: Stack(
-            clipBehavior: Clip.none,
+    return Material(
+      elevation: 8.0,
+      color: theme.scaffoldBackgroundColor,      child: SafeArea(
+        child: SizedBox(
+          height: 72.0,
+          child: Row(
             children: [
-              const Icon(Icons.favorite),
-              if (totalWishlistItems > 0)
-                Positioned(
-                  right: -8,
-                  top: -8,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: Text(
-                      totalWishlistItems.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
+              _NavItem(
+                activeIcon: Icons.home,
+                inactiveIcon: Icons.home_outlined,
+                label: 'Home',
+                isSelected: selectedIndex == 0,
+                onTap: () => _selectTab(ref, 0),
+              ),
+              _NavItem(
+                activeIcon: Icons.shopping_bag,
+                inactiveIcon: Icons.shopping_bag_outlined,
+                label: 'Bag',
+                isSelected: selectedIndex == 1,
+                badgeCount: cartItemsCount,
+                onTap: () => _selectTab(ref, 1),
+              ),
+              _NavItem(
+                activeIcon: Icons.favorite,
+                inactiveIcon: Icons.favorite_border,
+                label: 'Wishlist',
+                isSelected: selectedIndex == 2,
+                badgeCount: wishlistItemsCount,
+                onTap: () => _selectTab(ref, 2),
+              ),
+              _NavItem(
+                activeIcon: Icons.person,
+                inactiveIcon: Icons.person_outline,
+                label: 'Me',
+                isSelected: selectedIndex == 3,
+                onTap: () => _selectTab(ref, 3),
+              ),
             ],
           ),
-          label: 'Wishlist',
         ),
-        BottomNavigationBarItem(
-          icon: Stack(
-            clipBehavior: Clip.none,
+      ),
+    );  }
+
+  void _selectTab(WidgetRef ref, int index) {
+    ref.read(navigationStateProvider.notifier).setSelectedTab(index);
+  }
+}
+
+/// Individual navigation item widget
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.activeIcon,
+    required this.inactiveIcon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    this.badgeCount,
+  });
+
+  final IconData activeIcon;
+  final IconData inactiveIcon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final int? badgeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    final iconColor = isSelected 
+        ? Colors.black 
+        : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
+    
+    final textColor = isSelected 
+        ? Colors.black 
+        : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.shopping_cart),
-              if (totalCartItems > 0)
-                Positioned(
-                  right: -8,
-                  top: -8,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: Text(
-                      totalCartItems.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+              _buildIconWithBadge(iconColor),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: textColor,
                 ),
+              ),
             ],
           ),
-          label: 'Cart',
-        ),        const BottomNavigationBarItem(
-          icon: Icon(Icons.person),
-          label: 'Profile',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIconWithBadge(Color iconColor) {    final icon = Icon(
+      isSelected ? activeIcon : inactiveIcon,
+      color: iconColor,
+      size: 22,
+    );
+
+    if (badgeCount == null || badgeCount! <= 0) {
+      return icon;
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        icon,
+        Positioned(
+          right: -6,
+          top: -6,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: const BoxDecoration(
+              color: Colors.red,
+              shape: BoxShape.circle,
+            ),
+            constraints: const BoxConstraints(
+              minWidth: 16,
+              minHeight: 16,
+            ),
+            child: Text(
+              badgeCount! > 99 ? '99+' : badgeCount.toString(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 9,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
         ),
       ],
     );

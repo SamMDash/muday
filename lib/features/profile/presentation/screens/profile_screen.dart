@@ -438,12 +438,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a valid email address')),
       );
-      return;
-    }
+      return;    }
 
     try {
       // Check if email exists
       final emailExists = await ref.read(authServiceProvider.notifier).checkEmailExists(email);
+      
+      if (!context.mounted) return;
       
       if (emailExists) {
         // Email exists, navigate to login screen
@@ -453,6 +454,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         context.push('/register', extra: email);
       }
     } catch (e) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error checking email. Please try again.')),
       );
