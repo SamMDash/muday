@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/utils/responsive_layout.dart';
+import 'package:zemen/shared/widgets/added_to_bag_sheet.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
 
-class FashionProductCard extends StatefulWidget {
+class FashionProductCard extends ConsumerStatefulWidget {
   final String? id; // Add unique identifier
   final String name;
   final double price;
@@ -30,12 +33,11 @@ class FashionProductCard extends StatefulWidget {
     this.colors, // Add colors parameter
     this.heroTag, // Add heroTag parameter
   });
-
   @override
-  State<FashionProductCard> createState() => _FashionProductCardState();
+  ConsumerState<FashionProductCard> createState() => _FashionProductCardState();
 }
 
-class _FashionProductCardState extends State<FashionProductCard> {
+class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   bool _isHovered = false;
 
   // Helper method to convert color name to Color object
@@ -195,10 +197,26 @@ class _FashionProductCardState extends State<FashionProductCard> {
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
-                              ),
-                              child: Material(
+                              ),                              child: Material(
                                 color: Colors.transparent,
-                                child: InkWell(                                  onTap: widget.onAddToCart,
+                                child: InkWell(                                  onTap: () {
+                                    // Call the original callback
+                                    widget.onAddToCart();
+                                    
+                                    // Show the added to bag sheet
+                                    AddedToBagSheet.show(
+                                      context,
+                                      productName: widget.name,
+                                      price: widget.price,
+                                      originalPrice: widget.discount > 0 ? widget.price + widget.discount : null,
+                                      imageUrl: widget.imageUrl,
+                                      cartItemCount: 1, // Default to 1 for now, can be improved later
+                                      onViewBag: () {
+                                        // Navigate to cart screen (index 2 in the shell)
+                                        ref.read(navigationStateProvider.notifier).setSelectedTab(2);
+                                      },
+                                    );
+                                  },
                                   // Removed border radius for flat edges
                                   child: Icon(
                                     Icons.add_shopping_cart,

@@ -165,6 +165,42 @@ class CartNotifier extends StateNotifier<CartState> {
     _saveCartToPrefs();
   }
 
+  // Increase item quantity by 1
+  void increaseQuantity(String itemId) {
+    final currentItems = [...state.items];
+    final itemIndex = currentItems.indexWhere((item) => item.id == itemId);
+
+    if (itemIndex >= 0) {
+      currentItems[itemIndex] = currentItems[itemIndex].copyWith(
+        quantity: currentItems[itemIndex].quantity + 1,
+      );
+
+      state = state.copyWith(items: currentItems);
+      _saveCartToPrefs();
+    }
+  }
+
+  // Decrease item quantity by 1
+  void decreaseQuantity(String itemId) {
+    final currentItems = [...state.items];
+    final itemIndex = currentItems.indexWhere((item) => item.id == itemId);
+
+    if (itemIndex >= 0) {
+      final currentQuantity = currentItems[itemIndex].quantity;
+      if (currentQuantity > 1) {
+        currentItems[itemIndex] = currentItems[itemIndex].copyWith(
+          quantity: currentQuantity - 1,
+        );
+      } else {
+        // Remove item if quantity would be 0
+        currentItems.removeAt(itemIndex);
+      }
+
+      state = state.copyWith(items: currentItems);
+      _saveCartToPrefs();
+    }
+  }
+
   // Load cart from SharedPreferences
   Future<void> _loadCartFromPrefs() async {
     state = state.copyWith(isLoading: true);

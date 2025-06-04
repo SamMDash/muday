@@ -5,6 +5,8 @@ import '../../../cart/data/models/cart_item.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:zemen/shared/widgets/added_to_bag_sheet.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
 
 class ProductCard extends StatefulWidget {
   final String id;
@@ -236,15 +238,27 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                   ),
                                   
                                   const SizedBox(width: 8),
-                                  
-                                  // Add to Cart Button
+                                    // Add to Cart Button
                                   _buildActionButton(
                                     icon: Icons.shopping_bag_outlined,
                                     color: Colors.white,
                                     onTap: () {
-                                      cartNotifier.addToCart(_createCartItem());
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Added to cart')),
+                                      final cartItem = _createCartItem();
+                                      cartNotifier.addToCart(cartItem);
+                                        // Show the added to bag sheet
+                                      AddedToBagSheet.show(
+                                        context,
+                                        productName: widget.name,
+                                        price: widget.price,
+                                        originalPrice: widget.discount != null && widget.discount! > 0 
+                                            ? widget.price + widget.discount! 
+                                            : null,
+                                        imageUrl: widget.imageUrl,
+                                        cartItemCount: cartNotifier.cartItems.length + 1, // Current count + the item being added
+                                        onViewBag: () {
+                                          // Navigate to cart screen (index 2 in the shell)
+                                          ref.read(navigationStateProvider.notifier).setSelectedTab(2);
+                                        },
                                       );
                                     },
                                   ),

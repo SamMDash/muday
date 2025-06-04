@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';  // Added cart provider import
-import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Added import for product detail screen
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Import TabsScreen for navigation
 
@@ -21,14 +20,10 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       ref.read(wishlistProvider.notifier).fetchWishlist();
     });
   }
-
   @override
   Widget build(BuildContext context) {
-    // Wrap the entire wishlist screen content with AuthGate
-    return AuthGate(
-      message: 'Please login or create an account to view your wishlist',
-      child: _buildWishlistScreen(),
-    );
+    // Remove AuthGate to allow everyone to access wishlist
+    return _buildWishlistScreen();
   }
 
   Widget _buildWishlistScreen() {
@@ -52,8 +47,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                             size: 80,
                             color: Colors.grey[400],
                           ),
-                          SizedBox(height: 16),
-                          Text(
+                          SizedBox(height: 16),                          Text(
                             'Your wishlist is empty',
                             style: TextStyle(
                               fontSize: 18,
@@ -62,7 +56,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'Save items you like for later',
+                            'Add items you love to save them for later',
                             style: TextStyle(
                               color: Colors.grey[500],
                             ),
