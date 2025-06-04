@@ -328,6 +328,24 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  /// Check if email exists in the system
+  Future<bool> checkEmailExists(String email) async {
+    try {
+      final response = await _httpClient.post(
+        '$_baseUrl/check-email',
+        data: {'email': email},
+      );
+
+      if (response.statusCode == 200) {
+        return response.data['exists'] ?? false;
+      }
+      return false;
+    } catch (e) {
+      _logger.e('Email check error: $e');
+      return false;
+    }
+  }
+
   /// Handle authentication response from login or register
   Future<void> _handleAuthResponse(Map<String, dynamic> data) async {
     // Get tokens from response

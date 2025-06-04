@@ -7,14 +7,15 @@ class CartItem {
   final String imageUrl;
   final String description; // Added field
   final String category; // Added field
-  final List<String> color; // Added field
+  final List<String> color; // Added field (renamed from colors for consistency)
   final List<String> images; // Added field
   final String brand; // Added field
   final int countInStock; // Added field
   final int numReviews; // Added field
   final double rating; // Added field
   final String material; // Added field
-
+  final double discount; // Added field for product discount
+  final bool isNew; // Added field to indicate if product is new
   CartItem({
     required this.id,
     required this.productId,
@@ -31,8 +32,9 @@ class CartItem {
     required this.numReviews,
     required this.rating,
     required this.material,
+    this.discount = 0.0, // Default to 0 if not specified
+    this.isNew = false, // Default to false if not specified
   });
-
   // Add copyWith method to allow creating a new instance with modified properties
   CartItem copyWith({
     String? id,
@@ -50,6 +52,8 @@ class CartItem {
     int? numReviews,
     double? rating,
     String? material,
+    double? discount,
+    bool? isNew,
   }) {
     return CartItem(
       id: id ?? this.id,
@@ -67,6 +71,8 @@ class CartItem {
       numReviews: numReviews ?? this.numReviews,
       rating: rating ?? this.rating,
       material: material ?? this.material,
+      discount: discount ?? this.discount,
+      isNew: isNew ?? this.isNew,
     );
   }
 
@@ -81,11 +87,12 @@ class CartItem {
     List<String> color = [];
     List<String> images = [];
     String brand = '';
-    int countInStock = 0;
-    int numReviews = 0;
+    int countInStock = 0;    int numReviews = 0;
     double rating = 0.0;
     String material = '';
     String imageUrl = '';
+    double discount = 0.0; // Added discount field
+    bool isNew = false; // Added isNew field
     
     // If product is a Map (full object), extract all the data from it
     if (productData is Map<String, dynamic>) {
@@ -110,6 +117,8 @@ class CartItem {
       numReviews = _toInt(productData['numReviews']);
       rating = _toDouble(productData['rating']);
       material = productData['material'] ?? '';
+      discount = _toDouble(productData['discount']); // Extract discount
+      isNew = productData['isNew'] ?? false; // Extract isNew
       
       // Set imageUrl from the first image if available
       if (images.isNotEmpty) {
@@ -139,10 +148,10 @@ class CartItem {
       numReviews = _toInt(json['numReviews']);
       rating = _toDouble(json['rating']);
       material = json['material'] ?? '';
+      discount = _toDouble(json['discount']); // Extract discount
+      isNew = json['isNew'] ?? false; // Extract isNew
       imageUrl = json['image'] ?? '';
-    }
-
-    return CartItem(
+    }    return CartItem(
       id: json['_id'] ?? '',
       productId: productId,
       name: name,
@@ -158,8 +167,13 @@ class CartItem {
       numReviews: numReviews,
       rating: rating,
       material: material,
+      discount: discount, // Include discount
+      isNew: isNew, // Include isNew
     );
   }
+
+  // Getter properties for compatibility with ProductGrid
+  List<String> get colors => color; // Alias for compatibility
 
   // Helper methods to safely convert values
   static int _toInt(dynamic value) {
@@ -175,7 +189,6 @@ class CartItem {
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
-
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
@@ -193,6 +206,8 @@ class CartItem {
       'numReviews': numReviews,
       'rating': rating,
       'material': material,
+      'discount': discount, // Include discount
+      'isNew': isNew, // Include isNew
     };
   }
 }

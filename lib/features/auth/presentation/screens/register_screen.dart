@@ -14,7 +14,9 @@ final logger = Logger();
 // Helper method to safely check if we're on iOS
 
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  final String? initialEmail;
+  
+  const RegisterScreen({super.key, this.initialEmail});
 
   @override
   RegisterScreenState createState() => RegisterScreenState();
@@ -32,6 +34,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscureConfirmPassword = true;
   bool _isGoogleLoading = false;
   String _selectedRole = 'buyer'; // Default role selection
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-fill email if provided
+    if (widget.initialEmail != null) {
+      _emailController.text = widget.initialEmail!;
+    }
+  }
 
   Future<void> _register() async {
     // Clear previous errors

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';  // Added cart provider import
-import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Added import for product detail screen
-import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Import TabsScreen for navigation
+import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/cart/data/models/cart_item.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -22,10 +22,8 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
   @override
   Widget build(BuildContext context) {
-    // Remove AuthGate to allow everyone to access wishlist
     return _buildWishlistScreen();
   }
-
   Widget _buildWishlistScreen() {
     final wishlistState = ref.watch(wishlistProvider);
 
@@ -47,7 +45,8 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                             size: 80,
                             color: Colors.grey[400],
                           ),
-                          SizedBox(height: 16),                          Text(
+                          SizedBox(height: 16),
+                          Text(
                             'Your wishlist is empty',
                             style: TextStyle(
                               fontSize: 18,
@@ -56,7 +55,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'Add items you love to save them for later',
+                            'Save items you like for later',
                             style: TextStyle(
                               color: Colors.grey[500],
                             ),
@@ -64,95 +63,21 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           SizedBox(height: 24),
                           ElevatedButton(
                             onPressed: () {
-                              // Navigate to products or home screen
-                              TabsScreen.navigateToTab(context, 0); // Use TabsScreen.navigateToTab
+                              TabsScreen.navigateToTab(context, 0);
                             },
                             child: Text('Continue Shopping'),
                           ),
                         ],
                       ),
-                    )
-                  : ListView.builder(
-                      itemCount: wishlistState.items.length,
-                      itemBuilder: (context, index) {
-                        final item = wishlistState.items[index];
-                        return Card(
-                          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          child: InkWell( // Wrap with InkWell to make the entire card clickable
-                            onTap: () {
-                              // Navigate to product detail screen
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ProductDetailScreen(
-                                    productId: item.productId,
-                                  ),
-                                ),
-                              );
-                            },
-                            child: ListTile(
-                              contentPadding: EdgeInsets.all(16),
-                              leading: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(
-                                        item.imageUrl,
-                                        width: 60,
-                                        height: 60,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            Container(
-                                              width: 60,
-                                              height: 60,
-                                              color: Colors.grey[200],
-                                              child: Icon(Icons.image_not_supported, color: Colors.grey[400]),
-                                            ),
-                                      ),
-                                    ),
-                              title: Text(
-                                item.name,
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(height: 4),
-                                  Text('\$${item.price.toStringAsFixed(2)}',
-                                      style: TextStyle(
-                                        color: Theme.of(context).colorScheme.primary,
-                                        fontWeight: FontWeight.bold,
-                                      )),
-                                  SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      OutlinedButton.icon(
-                                        icon: Icon(Icons.shopping_cart),
-                                        label: Text('Add to Cart'),
-                                        onPressed: () {
-                                          // Add to cart functionality
-                                          ref.read(cartProviderNotifier.notifier).addToCart(item);
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(content: Text('Added to cart')),
-                                          );
-                                        },
-                                      ),
-                                      SizedBox(width: 8),
-                                      IconButton(
-                                        icon: Icon(Icons.delete_outline, color: Colors.red),
-                                        onPressed: () {
-                                          ref.read(wishlistProvider.notifier).removeFromWishlist(item.id);
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(content: Text('Removed from wishlist')),
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                    )                  : SingleChildScrollView(
+                      padding: EdgeInsets.all(16),
+                      child: ProductGrid(
+                        products: wishlistState.items,
+                        isLoading: false,
+                        createCartItemCallback: (item) => item as CartItem,
+                        physics: NeverScrollableScrollPhysics(),
+                        heroTagPrefix: 'wishlist',
+                      ),
                     ),
     );
   }

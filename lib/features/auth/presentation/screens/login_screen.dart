@@ -15,7 +15,9 @@ final logger = Logger();
 
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  final String? initialEmail;
+  
+  const LoginScreen({super.key, this.initialEmail});
 
   @override
   LoginScreenState createState() => LoginScreenState();
@@ -29,6 +31,15 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isGoogleLoading = false;
   bool _isLoading = false;
   String? _errorMessage;
+  
+  @override
+  void initState() {
+    super.initState();
+    // Pre-fill email if provided
+    if (widget.initialEmail != null) {
+      _emailController.text = widget.initialEmail!;
+    }
+  }
   
   Future<void> _login() async {
     // Clear previous errors

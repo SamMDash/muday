@@ -129,16 +129,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           
           const SizedBox(height: 24),
-          
-          // Continue button
+            // Continue button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                if (_emailController.text.isNotEmpty) {
-                  context.push('/auth/login', extra: _emailController.text);
-                }
-              },
+              onPressed: () => _handleEmailContinue(context, ref),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
@@ -424,6 +419,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await ref.read(authServiceProvider.notifier).logout();
     if (mounted) {
       ShellScreen.navigateToTab(context, 3); // Navigate to the Profile tab
+    }
+  }
+
+  Future<void> _handleEmailContinue(BuildContext context, WidgetRef ref) async {
+    final email = _emailController.text.trim();
+    
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your email address')),
+      );
+      return;
+    }
+
+    // Basic email validation
+    final emailRegExp = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+    if (!emailRegExp.hasMatch(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid email address')),
+      );
+      return;
+    }
+
+    try {
+      // Check if email exists
+      final emailExists = await ref.read(authServiceProvider.notifier).checkEmailExists(email);
+      
+      if (emailExists) {
+        // Email exists, navigate to login screen
+        context.push('/login', extra: email);
+      } else {
+        // Email doesn't exist, navigate to register screen
+        context.push('/register', extra: email);
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error checking email. Please try again.')),
+      );
     }
   }
 }

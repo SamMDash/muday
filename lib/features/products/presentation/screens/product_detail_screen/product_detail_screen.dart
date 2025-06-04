@@ -793,13 +793,13 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             Padding(
               padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
               child: _buildSectionTitle('You May Also Like', theme),
-            ),
-            ProductGrid(
+            ),            ProductGrid(
               products: snapshot.data!,
               isLoading: false,
               createCartItemCallback: (product) => ProductGrid.createDefaultCartItem(product),
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               physics: const NeverScrollableScrollPhysics(),
+              heroTagPrefix: 'product_detail_suggestions',
             ),
           ],
         );

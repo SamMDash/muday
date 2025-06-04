@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:uuid/uuid.dart';
+import 'package:http/http.dart' as http;
+import '../../../auth/utils/token_storage.dart';
+import '../../../../app/config/config.dart';
+import '../../utils/cart_storage.dart';
 
 // Define cart state
 class CartState {
@@ -42,7 +45,18 @@ final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((ref
 
 class CartNotifier extends StateNotifier<CartState> {
   CartNotifier() : super(CartState()) {
-    _loadCartFromPrefs();
+    _loadInitialCart();
+  }
+
+  /// Load cart on initialization - starts with local storage
+  Future<void> _loadInitialCart() async {
+    final localItems = await CartStorage.getLocalCart();
+    if (localItems.isNotEmpty) {
+      state = CartState(items: localItems);
+    }
+    
+    // Then try to fetch from server to sync
+    fetchCart();
   }
   
   // UUID for generating unique cart item IDs
@@ -53,198 +67,328 @@ class CartNotifier extends StateNotifier<CartState> {
 
   // Get cart total
   double get cartTotal => state.total;
-  
-  // Fetch cart data - added method to fix error
+    // Fetch cart data from server or local storage
   Future<void> fetchCart() async {
-    await _loadCartFromPrefs();
-  }
-  
-  // Add item to cart with CartItem directly - added method to fix error
-  void addToCart(CartItem item) {
-    final currentItems = [...state.items];
-    final existingIndex = currentItems.indexWhere(
-      (existingItem) => existingItem.productId == item.productId,
-    );
-
-    if (existingIndex >= 0) {
-      // Update quantity if item already exists
-      final existingItem = currentItems[existingIndex];
-      currentItems[existingIndex] = existingItem.copyWith(
-        quantity: existingItem.quantity + item.quantity,
-      );
-    } else {
-      // Add new item
-      currentItems.add(item);
+    // Don't set isLoading if we already have items to prevent UI flicker
+    if (state.items.isEmpty) {
+      state = state.copyWith(isLoading: true);
     }
-
-    state = state.copyWith(items: currentItems);
-    _saveCartToPrefs();
-  }
-  
-  // Remove item from cart by id - added method to fix error
-  void removeFromCart(String id) {
-    final currentItems = [...state.items];
-    currentItems.removeWhere((item) => item.id == id);
-
-    state = state.copyWith(items: currentItems);
-    _saveCartToPrefs();
-  }
-
-  // Add item to cart
-  void addItem(Product product, int quantity) {
-    final currentItems = [...state.items];
-    final existingIndex = currentItems.indexWhere(
-      (item) => item.productId == product.id,
-    );
-
-    if (existingIndex >= 0) {
-      // Update quantity if item already exists
-      final existingItem = currentItems[existingIndex];
-      currentItems[existingIndex] = existingItem.copyWith(
-        quantity: existingItem.quantity + quantity,
-      );
-    } else {
-      // Add new item
-      currentItems.add(CartItem(
-        id: _uuid.v4(),
-        productId: product.id,
-        name: product.name,
-        price: product.price,
-        imageUrl: product.imageUrl,
-        quantity: quantity,
-        description: product.description,        category: product.category,
-        color: product.colors,
-        images: product.images,
-        brand: product.brand,
-        countInStock: product.countInStock,
-        numReviews: product.numReviews,
-        rating: product.rating,
-        material: product.material,
-      ));
-    }
-
-    state = state.copyWith(items: currentItems);
-    _saveCartToPrefs();
-  }
-
-  // Update item quantity
-  void updateQuantity(String productId, int quantity) {
-    final currentItems = [...state.items];
-    final itemIndex = currentItems.indexWhere(
-      (item) => item.productId == productId,
-    );
-
-    if (itemIndex >= 0) {
-      if (quantity <= 0) {
-        // Remove item if quantity is 0 or less
-        currentItems.removeAt(itemIndex);
+    
+    try {
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        // User not signed in - just use local storage
+        final localItems = await CartStorage.getLocalCart();
+        state = CartState(
+          items: localItems,
+          isLoading: false
+        );
+        return;
+      }
+      
+      final response = await http.get(
+        Uri.parse(ApiConfig.cartUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+      ).timeout(const Duration(seconds: 10));
+      
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        
+        // Check the structure of the response
+        if (data['cartItems'] != null) {
+          final cartItems = data['cartItems'] as List;
+          
+          final serverItems = cartItems.map((json) {
+            try {
+              return CartItem.fromJson(json);
+            } catch (e) {
+              return null;
+            }
+          }).whereType<CartItem>().toList();
+          
+          // Merge server items with local items
+          final mergedItems = await CartStorage.mergeWithServerCart(serverItems);
+          
+          state = CartState(items: mergedItems);
+          
+          // Update local storage with merged items
+          await CartStorage.saveLocalCart(mergedItems);
+        } else {
+          // No server items, just use local items
+          final localItems = await CartStorage.getLocalCart();
+          state = CartState(items: localItems);
+        }
+      } else if (response.statusCode == 401) {
+        // Handle unauthorized - likely token expired
+        await TokenStorage.deleteTokens();
+        
+        // Fall back to local storage
+        final localItems = await CartStorage.getLocalCart();
+        state = CartState(
+          items: localItems,
+          isLoading: false
+        );
       } else {
-        // Update quantity
-        currentItems[itemIndex] = currentItems[itemIndex].copyWith(
-          quantity: quantity,
+        // Keep existing items if we have them, or fall back to local
+        final localItems = await CartStorage.getLocalCart();
+        state = CartState(
+          error: 'Failed to refresh cart',
+          items: state.items.isNotEmpty ? state.items : localItems
         );
       }
-
-      state = state.copyWith(items: currentItems);
-      _saveCartToPrefs();
+    } catch (e) {
+      // Keep existing items if we have them, or fall back to local
+      final localItems = await CartStorage.getLocalCart();
+      state = CartState(
+        error: 'Connection error',
+        items: state.items.isNotEmpty ? state.items : localItems
+      );
     }
   }
-
+  // Add item to cart with CartItem directly
+  Future<void> addToCart(CartItem item) async {
+    try {
+      final token = await TokenStorage.getToken();
+      
+      // Always add to local storage first for immediate UI feedback
+      await CartStorage.addToLocalCart(item);
+      
+      // Update state with local items
+      final localItems = await CartStorage.getLocalCart();
+      state = CartState(items: localItems);
+      
+      if (token != null) {
+        // If user is signed in, also add to server
+        final requestBody = {
+          'productId': item.productId,
+          'qty': item.quantity
+        };
+        
+        final response = await http.post(
+          Uri.parse(ApiConfig.cartUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: json.encode(requestBody),
+        );
+        
+        if (response.statusCode == 201 || response.statusCode == 200) {
+          // Successfully added to server, refresh to get updated data
+          fetchCart();
+        } else {
+          // Server failed but local storage succeeded, that's okay
+          // User will see the item locally and it will sync later
+        }
+      }
+      // If not signed in, item is saved locally and will sync when they sign in
+    } catch (e) {
+      state = state.copyWith(
+        error: e.toString(),
+      );
+    }
+  }
+    // Remove item from cart by id
+  Future<void> removeFromCart(String id) async {
+    try {
+      // Find the item to get productId
+      final item = state.items.firstWhere(
+        (item) => item.id == id || item.productId == id,
+        orElse: () => CartItem(
+          id: '', 
+          productId: '', 
+          name: '', 
+          price: 0, 
+          quantity: 0, 
+          imageUrl: '',
+          description: '',
+          category: '',
+          color: [],
+          images: [],
+          brand: '',
+          countInStock: 0,
+          numReviews: 0,
+          rating: 0.0,
+          material: '',
+        ),
+      );
+      
+      String productId = item.productId.isNotEmpty ? item.productId : id;
+      
+      // Always remove from local storage first for immediate UI feedback
+      await CartStorage.removeFromLocalCart(productId);
+      
+      // Update state with local items
+      final localItems = await CartStorage.getLocalCart();
+      state = CartState(items: localItems);
+      
+      final token = await TokenStorage.getToken();
+      
+      if (token != null) {
+        // If user is signed in, also remove from server
+        final response = await http.delete(
+          Uri.parse('${ApiConfig.cartUrl}/$productId'),
+          headers: {
+            'Authorization': 'Bearer $token'
+          },
+        );
+        
+        if (response.statusCode == 200) {
+          // Successfully removed from server
+          fetchCart();
+        } else {
+          // Server failed but local storage succeeded, that's okay
+          // The item is removed locally and will sync later
+        }
+      }
+      // If not signed in, item is removed locally
+    } catch (e) {
+      state = state.copyWith(
+        error: e.toString(),
+      );
+    }
+  }
+  // Add item to cart
+  Future<void> addItem(Product product, int quantity) async {
+    final cartItem = CartItem(
+      id: _uuid.v4(),
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      imageUrl: product.imageUrl,
+      quantity: quantity,
+      description: product.description,
+      category: product.category,
+      color: product.colors,
+      images: product.images,
+      brand: product.brand,
+      countInStock: product.countInStock,
+      numReviews: product.numReviews,
+      rating: product.rating,
+      material: product.material,
+    );
+    
+    await addToCart(cartItem);
+  }
+  // Update item quantity
+  Future<void> updateQuantity(String productId, int quantity) async {
+    try {
+      // Always update local storage first for immediate UI feedback
+      await CartStorage.updateLocalCartQuantity(productId, quantity);
+      
+      // Update state with local items
+      final localItems = await CartStorage.getLocalCart();
+      state = CartState(items: localItems);
+      
+      final token = await TokenStorage.getToken();
+      
+      if (token != null) {
+        // If user is signed in, also update on server
+        final requestBody = {
+          'productId': productId,
+          'qty': quantity
+        };
+        
+        final response = await http.put(
+          Uri.parse(ApiConfig.cartUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: json.encode(requestBody),
+        );
+        
+        if (response.statusCode == 200) {
+          // Successfully updated on server
+          fetchCart();
+        } else {
+          // Server failed but local storage succeeded, that's okay
+          // The item is updated locally and will sync later
+        }
+      }
+      // If not signed in, item is updated locally
+    } catch (e) {
+      state = state.copyWith(
+        error: e.toString(),
+      );
+    }
+  }
   // Remove item from cart
-  void removeItem(String productId) {
-    final currentItems = [...state.items];
-    currentItems.removeWhere((item) => item.productId == productId);
-
-    state = state.copyWith(items: currentItems);
-    _saveCartToPrefs();
+  Future<void> removeItem(String productId) async {
+    await removeFromCart(productId);
   }
 
   // Clear cart
-  void clearCart() {
-    state = state.copyWith(items: []);
-    _saveCartToPrefs();
-  }
-
-  // Increase item quantity by 1
-  void increaseQuantity(String itemId) {
-    final currentItems = [...state.items];
-    final itemIndex = currentItems.indexWhere((item) => item.id == itemId);
-
-    if (itemIndex >= 0) {
-      currentItems[itemIndex] = currentItems[itemIndex].copyWith(
-        quantity: currentItems[itemIndex].quantity + 1,
-      );
-
-      state = state.copyWith(items: currentItems);
-      _saveCartToPrefs();
+  Future<void> clearCart() async {
+    await CartStorage.clearLocalCart();
+    state = CartState(items: []);
+    
+    final token = await TokenStorage.getToken();
+    if (token != null) {
+      // Also clear server cart if signed in
+      try {
+        await http.delete(
+          Uri.parse(ApiConfig.cartUrl),
+          headers: {
+            'Authorization': 'Bearer $token'
+          },
+        );
+      } catch (e) {
+        // Server clear failed, but local is cleared
+      }
     }
+  }
+  // Increase item quantity by 1
+  Future<void> increaseQuantity(String itemId) async {
+    final item = state.items.firstWhere((item) => item.id == itemId);
+    await updateQuantity(item.productId, item.quantity + 1);
   }
 
   // Decrease item quantity by 1
-  void decreaseQuantity(String itemId) {
-    final currentItems = [...state.items];
-    final itemIndex = currentItems.indexWhere((item) => item.id == itemId);
+  Future<void> decreaseQuantity(String itemId) async {
+    final item = state.items.firstWhere((item) => item.id == itemId);
+    final newQuantity = item.quantity - 1;
+    
+    if (newQuantity <= 0) {
+      await removeFromCart(itemId);
+    } else {
+      await updateQuantity(item.productId, newQuantity);
+    }
+  }
 
-    if (itemIndex >= 0) {
-      final currentQuantity = currentItems[itemIndex].quantity;
-      if (currentQuantity > 1) {
-        currentItems[itemIndex] = currentItems[itemIndex].copyWith(
-          quantity: currentQuantity - 1,
+  /// Sync local cart items to server when user signs in
+  Future<void> syncLocalCartToServer() async {
+    try {
+      final token = await TokenStorage.getToken();
+      if (token == null) return;
+
+      final localItems = await CartStorage.getLocalCart();
+      
+      // Add each local item to server
+      for (final item in localItems) {
+        final requestBody = {
+          'productId': item.productId,
+          'qty': item.quantity
+        };
+        
+        await http.post(
+          Uri.parse(ApiConfig.cartUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: json.encode(requestBody),
         );
-      } else {
-        // Remove item if quantity would be 0
-        currentItems.removeAt(itemIndex);
       }
-
-      state = state.copyWith(items: currentItems);
-      _saveCartToPrefs();
-    }
-  }
-
-  // Load cart from SharedPreferences
-  Future<void> _loadCartFromPrefs() async {
-    state = state.copyWith(isLoading: true);
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final cartJson = prefs.getString('cart');
-
-      if (cartJson != null) {
-        final List<dynamic> decodedItems = jsonDecode(cartJson);
-        final List<CartItem> items = [];
-
-        for (final item in decodedItems) {
-          try {
-            final cartItem = CartItem.fromJson(item);
-            items.add(cartItem);
-          } catch (e) {
-            // Skip invalid items
-          }
-        }
-
-        state = state.copyWith(items: items, isLoading: false);
-      } else {
-        state = state.copyWith(isLoading: false);
-      }
+      
+      // After syncing, fetch fresh data from server
+      fetchCart();
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false, 
-        error: 'Failed to load cart: ${e.toString()}',
-      );
-    }
-  }
-
-  // Save cart to SharedPreferences
-  Future<void> _saveCartToPrefs() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final cartJson = jsonEncode(
-        state.items.map((item) => item.toJson()).toList(),
-      );
-
-      await prefs.setString('cart', cartJson);
-    } catch (e) {
-      state = state.copyWith(error: 'Failed to save cart');
+      // Sync failed, but that's okay - items are still stored locally
     }
   }
 }

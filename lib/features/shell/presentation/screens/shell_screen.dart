@@ -8,6 +8,8 @@ import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
 import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/services/auth_state.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -23,7 +25,10 @@ class ShellScreen extends ConsumerStatefulWidget {
   ConsumerState<ShellScreen> createState() => _ShellScreenState();
 }
 
-class _ShellScreenState extends ConsumerState<ShellScreen> {  final List<Widget> _screens = [
+class _ShellScreenState extends ConsumerState<ShellScreen> {
+  bool _hasSignedIn = false; // Track if user has recently signed in
+
+  final List<Widget> _screens = [
     const HomeScreen(),
     const WishlistScreen(),
     const CartScreen(),
@@ -39,11 +44,29 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {  final List<Widget>
       ref.read(wishlistProvider.notifier).fetchWishlist();
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
     final selectedIndex = navigationState.selectedTabIndex;
+
+    // Listen for auth state changes and sync wishlist when user signs in
+    ref.listen(authServiceProvider, (AuthState? previous, AuthState current) {
+      if (previous != null && 
+          !previous.isAuthenticated && 
+          current.isAuthenticated && 
+          !_hasSignedIn) {        // User just signed in, sync local data to server
+        _hasSignedIn = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(wishlistProvider.notifier).syncLocalWishlistToServer();
+          ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
+        });
+      } else if (previous != null && 
+                 previous.isAuthenticated && 
+                 !current.isAuthenticated) {
+        // User signed out, reset the flag
+        _hasSignedIn = false;
+      }
+    });
 
     return Scaffold(
       body: IndexedStack(

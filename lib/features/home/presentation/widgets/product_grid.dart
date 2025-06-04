@@ -23,7 +23,7 @@ class ProductGrid extends ConsumerWidget {
   final double? horizontalPadding;
   final EdgeInsetsGeometry? padding;
   final ScrollPhysics? physics;
-
+  final String? heroTagPrefix;
   /// Creates a responsive product grid that can be reused across the app
   ///
   /// [products] - The list of product objects to display
@@ -33,6 +33,7 @@ class ProductGrid extends ConsumerWidget {
   /// [horizontalPadding] - Optional horizontal padding (defaults to 0 on mobile, 24.0 otherwise)
   /// [padding] - Optional custom padding that overrides horizontalPadding if provided
   /// [physics] - ScrollPhysics to use (defaults to NeverScrollableScrollPhysics)
+  /// [heroTagPrefix] - Optional prefix for Hero tags to ensure uniqueness across different contexts
   const ProductGrid({
     super.key,
     required this.products,
@@ -42,8 +43,8 @@ class ProductGrid extends ConsumerWidget {
     this.horizontalPadding,
     this.padding,
     this.physics,
+    this.heroTagPrefix,
   });
-
   /// Helper method to create a CartItem from a product
   ///
   /// This is the default implementation that can be used if createCartItemCallback is not provided
@@ -55,14 +56,17 @@ class ProductGrid extends ConsumerWidget {
       price: product.price,
       quantity: 1,
       imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description,      category: product.category,
-      color: product.colors,
+      description: product.description,
+      category: product.category,
+      color: product.colors ?? product.color ?? [],
       images: product.images,
       brand: product.brand,
       countInStock: product.countInStock,
       numReviews: product.numReviews,
       rating: product.rating,
-      material: product.material,
+      material: product.material ?? '',
+      discount: product.discount ?? 0.0,
+      isNew: product.isNew ?? false,
     );
   }
 
@@ -115,9 +119,8 @@ class ProductGrid extends ConsumerWidget {
         itemCount: itemCount,
         itemBuilder: (context, index) {
           final product = products[index];
-          final isInWishlist = wishlistState.isInWishlist(product.id);
-          // Create unique hero tag for each product in grid
-          final heroTag = 'grid_product_${product.id}_$index';
+          final isInWishlist = wishlistState.isInWishlist(product.id);          // Create unique hero tag for each product in grid
+          final heroTag = '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
           return FashionProductCard(
             id: product.id,
             name: product.name,

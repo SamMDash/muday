@@ -110,16 +110,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         name: 'home',
         builder: (context, state) => TabsScreen(),
-      ),
-      GoRoute(
+      ),      GoRoute(
         path: '/login',
         name: 'login',
-        builder: (context, state) => LoginScreen(),
+        builder: (context, state) {
+          final email = state.extra as String?;
+          return LoginScreen(initialEmail: email);
+        },
       ),
       GoRoute(
         path: '/register',
         name: 'register',
-        builder: (context, state) => RegisterScreen(),
+        builder: (context, state) {
+          final email = state.extra as String?;
+          return RegisterScreen(initialEmail: email);
+        },
       ),
       // Search route
       GoRoute(

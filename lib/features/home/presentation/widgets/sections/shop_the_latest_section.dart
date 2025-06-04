@@ -303,14 +303,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
               child: _buildCompactFilters(context),
             ),
 
-            const SizedBox(height: 8.0),
-
-            // Product grid - using RepaintBoundary for better performance
+            const SizedBox(height: 8.0),            // Product grid - using RepaintBoundary for better performance
             RepaintBoundary(
               child: ProductGrid(
                 products: productState.products,
                 isLoading: productState.isLoading,
                 createCartItemCallback: ProductGrid.createDefaultCartItem,
+                heroTagPrefix: 'shop_latest',
               ),
             ),
 

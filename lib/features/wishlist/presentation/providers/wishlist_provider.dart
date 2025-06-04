@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../cart/data/models/cart_item.dart';
 import '../../../auth/utils/token_storage.dart';
 import '../../../../app/config/config.dart';
+import '../../utils/wishlist_storage.dart';
 
 class WishlistState {
   final bool isLoading;
@@ -30,11 +30,20 @@ final wishlistProvider = StateNotifierProvider<WishlistNotifier, WishlistState>(
 });
 
 class WishlistNotifier extends StateNotifier<WishlistState> {
-  static const String _localWishlistKey = 'local_wishlist_items';
-  
-  WishlistNotifier() : super(WishlistState());
+  WishlistNotifier() : super(WishlistState()) {
+    _loadInitialWishlist();
+  }
 
-  /// Fetch wishlist from both local storage and server
+  /// Load wishlist on initialization - starts with local storage
+  Future<void> _loadInitialWishlist() async {
+    final localItems = await WishlistStorage.getLocalWishlist();
+    if (localItems.isNotEmpty) {
+      state = WishlistState(items: localItems);
+    }
+    
+    // Then try to fetch from server to sync
+    fetchWishlist();
+  }
   Future<void> fetchWishlist() async {
     // Don't set isLoading if we already have items to prevent UI flicker
     if (state.items.isEmpty) {
@@ -45,49 +54,15 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final token = await TokenStorage.getToken();
       
       if (token == null) {
-        // User is not authenticated, load from local storage only
-        await _loadLocalWishlist();
-      } else {
-        // User is authenticated, try to load from server first, then merge with local
-        await _loadServerWishlist(token);
+        // User not signed in - just use local storage
+        final localItems = await WishlistStorage.getLocalWishlist();
+        state = WishlistState(
+          items: localItems,
+          isLoading: false
+        );
+        return;
       }
-    } catch (e) {
-      // If server fails, fall back to local storage
-      await _loadLocalWishlist();
-    }
-  }
-
-  /// Load wishlist from local storage
-  Future<void> _loadLocalWishlist() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final localWishlistJson = prefs.getString(_localWishlistKey);
       
-      if (localWishlistJson != null) {
-        final List<dynamic> localWishlistData = json.decode(localWishlistJson);
-        final localItems = localWishlistData.map((json) {
-          try {
-            return CartItem.fromJson(json);
-          } catch (e) {
-            return null;
-          }
-        }).whereType<CartItem>().toList();
-        
-        state = WishlistState(items: localItems);
-      } else {
-        state = WishlistState(items: []);
-      }
-    } catch (e) {
-      state = WishlistState(
-        error: 'Failed to load wishlist',
-        items: state.items
-      );
-    }
-  }
-
-  /// Load wishlist from server and merge with local
-  Future<void> _loadServerWishlist(String token) async {
-    try {
       final response = await http.get(
         Uri.parse(ApiConfig.wishlistUrl),
         headers: {
@@ -98,181 +73,104 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        List<CartItem> serverItems = [];
         
         // Check the structure of the response
         if (data['wishlistItems'] != null) {
           final wishlistItems = data['wishlistItems'] as List;
           
-          serverItems = wishlistItems.map((json) {
+          final serverItems = wishlistItems.map((json) {
             try {
               return CartItem.fromJson(json);
             } catch (e) {
               return null;
             }
           }).whereType<CartItem>().toList();
+          
+          // Merge server items with local items
+          final mergedItems = await WishlistStorage.mergeWithServerWishlist(serverItems);
+          
+          state = WishlistState(items: mergedItems);
+          
+          // Update local storage with merged items
+          await WishlistStorage.saveLocalWishlist(mergedItems);
+        } else {
+          // No server items, just use local items
+          final localItems = await WishlistStorage.getLocalWishlist();
+          state = WishlistState(items: localItems);
         }
-        
-        // Load local items and merge
-        final prefs = await SharedPreferences.getInstance();
-        final localWishlistJson = prefs.getString(_localWishlistKey);
-        List<CartItem> localItems = [];
-        
-        if (localWishlistJson != null) {
-          final List<dynamic> localWishlistData = json.decode(localWishlistJson);
-          localItems = localWishlistData.map((json) {
-            try {
-              return CartItem.fromJson(json);
-            } catch (e) {
-              return null;
-            }
-          }).whereType<CartItem>().toList();
-        }
-        
-        // Merge items (server items take precedence, add local items not on server)
-        final mergedItems = <CartItem>[...serverItems];
-        for (final localItem in localItems) {
-          if (!mergedItems.any((item) => item.productId == localItem.productId)) {
-            mergedItems.add(localItem);
-          }
-        }
-        
-        state = WishlistState(items: mergedItems);
-        
-        // Sync local items to server if any
-        if (localItems.isNotEmpty) {
-          _syncLocalToServer(localItems, token);
-        }
-        
       } else if (response.statusCode == 401) {
         // Handle unauthorized - likely token expired
         await TokenStorage.deleteTokens();
-        await _loadLocalWishlist(); // Fall back to local storage
+        
+        // Fall back to local storage
+        final localItems = await WishlistStorage.getLocalWishlist();
+        state = WishlistState(
+          items: localItems,
+          isLoading: false
+        );
       } else {
-        // Server error, fall back to local storage
-        await _loadLocalWishlist();
+        // Keep existing items if we have them, or fall back to local
+        final localItems = await WishlistStorage.getLocalWishlist();
+        state = WishlistState(
+          error: 'Failed to refresh wishlist',
+          items: state.items.isNotEmpty ? state.items : localItems
+        );
       }
     } catch (e) {
-      // Network error, fall back to local storage
-      await _loadLocalWishlist();
+      // Keep existing items if we have them, or fall back to local
+      final localItems = await WishlistStorage.getLocalWishlist();
+      state = WishlistState(
+        error: 'Connection error',
+        items: state.items.isNotEmpty ? state.items : localItems
+      );
     }
-  }
-
-  /// Sync local wishlist items to server
-  Future<void> _syncLocalToServer(List<CartItem> localItems, String token) async {
-    for (final item in localItems) {
-      try {
-        await _addToServerWishlist(item, token);
-      } catch (e) {
-        // Continue with other items if one fails
-        continue;
-      }
-    }
-    
-    // Clear local storage after successful sync
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_localWishlistKey);
-    } catch (e) {
-      // If clearing fails, it's not critical
-    }
-  }
-
-  /// Add item to server wishlist
-  Future<void> _addToServerWishlist(CartItem item, String token) async {
-    final requestBody = {
-      'productId': item.productId
-    };
-    
-    final response = await http.post(
-      Uri.parse(ApiConfig.wishlistUrl),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      },
-      body: json.encode(requestBody),
-    );
-    
-    if (response.statusCode != 201 && response.statusCode != 200) {
-      throw Exception('Failed to add item to server wishlist: ${response.body}');
-    }
-  }
-
-  /// Save wishlist to local storage
-  Future<void> _saveLocalWishlist(List<CartItem> items) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final itemsJson = items.map((item) => item.toJson()).toList();
-      await prefs.setString(_localWishlistKey, json.encode(itemsJson));
-    } catch (e) {
-      // Local storage save failed, not critical
-    }
-  }
-
-  Future<void> addToWishlist(CartItem item) async {
+  }  Future<void> addToWishlist(CartItem item) async {
     try {
       final token = await TokenStorage.getToken();
       
-      if (token == null) {
-        // User not authenticated, save to local storage
-        await _addToLocalWishlist(item);
-        return;
+      // Always add to local storage first for immediate UI feedback
+      await WishlistStorage.addToLocalWishlist(item);
+      
+      // Update state with local items
+      final localItems = await WishlistStorage.getLocalWishlist();
+      state = WishlistState(items: localItems);
+      
+      if (token != null) {
+        // If user is signed in, also add to server
+        final requestBody = {
+          'productId': item.productId
+        };
+        
+        final response = await http.post(
+          Uri.parse(ApiConfig.wishlistUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: json.encode(requestBody),
+        );
+        
+        if (response.statusCode == 201 || response.statusCode == 200) {
+          // Successfully added to server, refresh to get updated data
+          fetchWishlist();
+        } else {
+          // Server failed but local storage succeeded, that's okay
+          // User will see the item locally and it will sync later
+        }
       }
-      
-      // User authenticated, save to server
-      final requestBody = {
-        'productId': item.productId
-      };
-      
-      final response = await http.post(
-        Uri.parse(ApiConfig.wishlistUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-        body: json.encode(requestBody),
+      // If not signed in, item is saved locally and will sync when they sign in
+    } catch (e) {
+      state = WishlistState(
+        error: e.toString(),
+        items: state.items
       );
-      
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        await fetchWishlist();  // Refresh the wishlist after adding
-      } else {
-        throw Exception('Failed to add item to wishlist: ${response.body}');
-      }
-    } catch (e) {
-      state = WishlistState(error: e.toString(), items: state.items);
     }
   }
-
-  /// Add item to local wishlist
-  Future<void> _addToLocalWishlist(CartItem item) async {
-    try {
-      // Check if item already exists
-      final existingItems = List<CartItem>.from(state.items);
-      if (existingItems.any((existingItem) => existingItem.productId == item.productId)) {
-        return; // Item already in wishlist
-      }
-      
-      existingItems.add(item);
-      await _saveLocalWishlist(existingItems);
-      state = WishlistState(items: existingItems);
-    } catch (e) {
-      state = WishlistState(error: 'Failed to add item to wishlist', items: state.items);
-    }
-  }
-
   Future<void> removeFromWishlist(String itemId) async {
     try {
-      final token = await TokenStorage.getToken();
-      
-      if (token == null) {
-        // User not authenticated, remove from local storage
-        await _removeFromLocalWishlist(itemId);
-        return;
-      }
-      
-      // Find the product ID from the item ID
+      // Find the item to get productId
       final item = state.items.firstWhere(
-        (item) => item.id == itemId,
+        (item) => item.id == itemId || item.productId == itemId,
         orElse: () => CartItem(
           id: '', 
           productId: '', 
@@ -289,48 +187,56 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           numReviews: 0,
           rating: 0.0,
           material: '',
+          discount: 0.0,
+          isNew: false,
         ),
       );
       
-      if (item.productId.isEmpty) {
-        throw Exception('Item not found in wishlist');
-      }
+      String productId = item.productId.isNotEmpty ? item.productId : itemId;
       
-      final response = await http.delete(
-        Uri.parse('${ApiConfig.wishlistUrl}/${item.productId}'),
-        headers: {
-          'Authorization': 'Bearer $token'
-        },
+      // Always remove from local storage first for immediate UI feedback
+      await WishlistStorage.removeFromLocalWishlist(productId);
+      
+      // Update state with local items
+      final localItems = await WishlistStorage.getLocalWishlist();
+      state = WishlistState(items: localItems);
+      
+      final token = await TokenStorage.getToken();
+      
+      if (token != null) {
+        // If user is signed in, also remove from server
+        final response = await http.delete(
+          Uri.parse('${ApiConfig.wishlistUrl}/$productId'),
+          headers: {
+            'Authorization': 'Bearer $token'
+          },
+        );
+        
+        if (response.statusCode == 200) {
+          // Successfully removed from server
+          fetchWishlist();
+        } else {
+          // Server failed but local storage succeeded, that's okay
+          // The item is removed locally and will sync later
+        }
+      }
+      // If not signed in, item is removed locally
+    } catch (e) {
+      state = WishlistState(
+        error: e.toString(),
+        items: state.items
       );
-      
-      if (response.statusCode == 200) {
-        await fetchWishlist();
-      } else {
-        throw Exception('Failed to remove item from wishlist: ${response.body}');
-      }
-    } catch (e) {
-      state = WishlistState(error: e.toString(), items: state.items);
     }
   }
-
-  /// Remove item from local wishlist
-  Future<void> _removeFromLocalWishlist(String itemId) async {
-    try {
-      final existingItems = List<CartItem>.from(state.items);
-      existingItems.removeWhere((item) => item.id == itemId);
-      await _saveLocalWishlist(existingItems);
-      state = WishlistState(items: existingItems);
-    } catch (e) {
-      state = WishlistState(error: 'Failed to remove item from wishlist', items: state.items);
-    }
-  }
-
   Future<void> moveToCart(String itemId) async {
     try {
       final token = await TokenStorage.getToken();
       
       if (token == null) {
-        state = WishlistState(error: 'Please sign in to move items to cart', items: state.items);
+        state = WishlistState(
+          error: 'Please sign in to move items to cart',
+          items: state.items
+        );
         return;
       }
       
@@ -354,12 +260,46 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       
       if (response.statusCode == 201 || response.statusCode == 200) {
         // After successfully adding to cart, remove from wishlist
-        await removeFromWishlist(itemId);
+        removeFromWishlist(itemId);
       } else {
         throw Exception('Failed to move item to cart');
       }
     } catch (e) {
-      state = WishlistState(error: e.toString(), items: state.items);
+      state = WishlistState(
+        error: e.toString(),
+        items: state.items
+      );
+    }
+  }
+
+  /// Sync local wishlist items to server when user signs in
+  Future<void> syncLocalWishlistToServer() async {
+    try {
+      final token = await TokenStorage.getToken();
+      if (token == null) return;
+
+      final localItems = await WishlistStorage.getLocalWishlist();
+      
+      // Add each local item to server
+      for (final item in localItems) {
+        final requestBody = {
+          'productId': item.productId
+        };
+        
+        await http.post(
+          Uri.parse(ApiConfig.wishlistUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: json.encode(requestBody),
+        );
+      }
+      
+      // After syncing, fetch fresh data from server
+      fetchWishlist();
+    } catch (e) {
+      // Sync failed, but that's okay - items are still stored locally
     }
   }
 }

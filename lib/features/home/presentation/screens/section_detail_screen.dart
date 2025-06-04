@@ -276,8 +276,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                     color: sectionTheme.accentColor,
                   ),
                 ),
-              )            else
-              // Use reusable ProductGrid component wrapped in a SliverToBoxAdapter
+              )            else              // Use reusable ProductGrid component wrapped in a SliverToBoxAdapter
               SliverToBoxAdapter(
                 child: ProductGrid(
                   products: _filteredProducts,
@@ -287,6 +286,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
                   // Use ClampingScrollPhysics to avoid bouncing effect
                   physics: const ClampingScrollPhysics(),
+                  heroTagPrefix: 'section_detail',
                 ),
               ),
           ],

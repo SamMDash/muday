@@ -1,17 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_item_widget.dart';
-import 'package:zemen/features/cart/presentation/widgets/simple_product_card.dart';
 import 'package:zemen/features/cart/presentation/widgets/sticky_checkout_bar.dart';
 import 'package:zemen/features/cart/presentation/widgets/discount_code_section.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/cart/data/models/cart_item.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
   @override
   ConsumerState<CartScreen> createState() => _CartScreenState();
+}
+
+/// Simple mock product class for cart recommendations
+class MockProduct {
+  final String id;
+  final String name;
+  final double price;
+  final List<String> images;
+  final String description;
+  final String category;
+  final List<String> colors;
+  final String brand;
+  final int countInStock;
+  final int numReviews;
+  final double rating;
+  final String material;
+  final double? discount;
+  final bool isNew;
+
+  MockProduct({
+    required this.id,
+    required this.name,
+    required this.price,
+    this.images = const [],
+    this.description = '',
+    this.category = '',
+    this.colors = const [],
+    this.brand = '',
+    this.countInStock = 10,
+    this.numReviews = 0,
+    this.rating = 0.0,
+    this.material = '',
+    this.discount,
+    this.isNew = false,
+  });
+
+  /// Convert map data to MockProduct
+  factory MockProduct.fromMap(Map<String, dynamic> data, int index) {
+    return MockProduct(
+      id: 'mock_${index}_${data['name']?.replaceAll(' ', '_').toLowerCase()}',
+      name: data['name'] ?? 'Product',
+      price: data['price']?.toDouble() ?? 0.0,
+      images: data['image'] != null ? [data['image']] : [],
+      discount: data['originalPrice'] != null 
+          ? ((data['originalPrice'] - data['price']) / data['originalPrice'] * 100).toDouble()
+          : null,
+      isNew: data['isNew'] ?? false,
+    );  }
 }
 
 class _CartScreenState extends ConsumerState<CartScreen>
@@ -83,23 +134,20 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   minHeight: 48,
                   maxHeight: 48,
                 ),
-              ),
-
-              // Tab content
-              SliverFillRemaining(
-                hasScrollBody: false,
+              ),              // Tab content using consistent approach like wishlist
+              SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 400, // Fixed height for tab content
+                  height: 500, // Adequate height for product cards
                   child: TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildTabContent(_getFavoriteProducts()),
-                      _buildTabContent(_getAddOnProducts()),
-                      _buildTabContent(_getRecommendedProducts()),
+                      _buildFavoritesTab(),
+                      _buildAddOnsTab(),
+                      _buildRecommendedTab(),
                     ],
                   ),
                 ),
-              ),              // Bottom padding for checkout bar
+              ),// Bottom padding for checkout bar
               if (cartState.items.isNotEmpty)
                 const SliverToBoxAdapter(
                   child: SizedBox(height: 120), // Space for sticky checkout bar
@@ -224,8 +272,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
     final authState = ref.watch(authServiceProvider);
     
     return SliverList(
-      delegate: SliverChildListDelegate([
-        // Sync notification - only show if user is not authenticated
+      delegate: SliverChildListDelegate([        // Sync notification - only show if user is not authenticated
         if (!authState.isAuthenticated)
           Container(
             margin: const EdgeInsets.all(16),
@@ -234,28 +281,38 @@ class _CartScreenState extends ConsumerState<CartScreen>
               color: Colors.grey[100],
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    "Don't lose your bag! Sync it to your email.",
+            child: Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Text(
+                    "Don't lose your bag! Sync it to ",
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.black87,
                     ),
                   ),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  child: const Text(
-                    'email',
-                    style: TextStyle(
-                      decoration: TextDecoration.underline,
-                      color: Colors.black,
+                  TextButton(
+                    onPressed: () {
+                      GoRouter.of(context).goNamed('login');
+                    },
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'your email.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        decoration: TextDecoration.underline,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
 
@@ -269,13 +326,55 @@ class _CartScreenState extends ConsumerState<CartScreen>
           },
         ),
       ]),
-    );
-  }  // Tab content builder
-  Widget _buildTabContent(List<Map<String, dynamic>> products) {
-    if (products.isEmpty) {
+    );  }
+
+  /// Build favorites tab using wishlist data (same pattern as wishlist screen)
+  Widget _buildFavoritesTab() {
+    final wishlistState = ref.watch(wishlistProvider);
+
+    return wishlistState.isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : wishlistState.error != null
+            ? Center(child: Text('Error: ${wishlistState.error}'))
+            : wishlistState.items.isEmpty
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.favorite_border,
+                          size: 64,
+                          color: Colors.grey,
+                        ),
+                        SizedBox(height: 16),
+                        Text(
+                          'No favorites yet',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )                : SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: ProductGrid(
+                      products: wishlistState.items,
+                      isLoading: false,
+                      createCartItemCallback: (item) => item as CartItem,
+                      physics: const NeverScrollableScrollPhysics(),
+                      heroTagPrefix: 'cart_favorites',
+                    ),
+                  );
+  }
+  /// Build add-ons tab using mock data (same pattern as wishlist screen)
+  Widget _buildAddOnsTab() {
+    final addOnProductsData = _getAddOnProducts();
+    
+    if (addOnProductsData.isEmpty) {
       return const Center(
         child: Text(
-          'No items available',
+          'No add-ons available',
           style: TextStyle(
             fontSize: 16,
             color: Colors.grey,
@@ -284,110 +383,79 @@ class _CartScreenState extends ConsumerState<CartScreen>
       );
     }
 
-    return Padding(
+    // Convert map data to MockProduct objects
+    final products = addOnProductsData.asMap().entries.map((entry) {
+      return MockProduct.fromMap(entry.value, entry.key);
+    }).toList();
+
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // Determine number of columns based on screen width
-          final screenWidth = constraints.maxWidth;
-          final isSmallScreen = screenWidth < 600; // Small screen threshold
-          final crossAxisCount = isSmallScreen ? 3 : 4;
-          
-          // Calculate item width and adjust aspect ratio accordingly
-          final itemWidth = (screenWidth - 32 - ((crossAxisCount - 1) * 12)) / crossAxisCount;
-          final aspectRatio = itemWidth / (itemWidth * 1.4); // Height is 1.4x width
-          
-          return Column(
-            children: [
-              Expanded(
-                child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(), // Disable grid scrolling
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: crossAxisCount,
-                    childAspectRatio: aspectRatio,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                  ),
-                  itemCount: products.length,
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    return SimpleProductCard(
-                      name: product['name'] ?? 'Product Name',
-                      price: product['price']?.toDouble() ?? 0.0,
-                      originalPrice: product['originalPrice']?.toDouble(),
-                      imageUrl: product['image'],
-                      onTap: () {
-                        // Navigate to product detail
-                      },
-                      onAddToBag: () {
-                        // Add to cart functionality
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('${product['name']} added to bag'),
-                            duration: const Duration(seconds: 2),
-                            backgroundColor: Colors.green[700],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-              
-              // See all button (optional)
-              if (products.length > 6)
-                Container(
-                  margin: const EdgeInsets.only(top: 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      child: TextButton(
-                        onPressed: () {
-                          // Navigate to see all products
-                        },
-                        child: const Text(
-                          'See all',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
+      child: ProductGrid(
+        products: products,
+        isLoading: false,
+        maxItems: 6,
+        createCartItemCallback: _createCartItemFromMockProduct,
+        physics: const NeverScrollableScrollPhysics(),
+        heroTagPrefix: 'cart_addons',
+      ),
+    );
+  }
+  /// Build recommended tab using mock data (same pattern as wishlist screen)
+  Widget _buildRecommendedTab() {
+    final recommendedProductsData = _getRecommendedProducts();
+    
+    if (recommendedProductsData.isEmpty) {
+      return const Center(
+        child: Text(
+          'No recommendations available',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
+    // Convert map data to MockProduct objects
+    final products = recommendedProductsData.asMap().entries.map((entry) {
+      return MockProduct.fromMap(entry.value, entry.key);
+    }).toList();
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: ProductGrid(
+        products: products,
+        isLoading: false,
+        maxItems: 6,
+        createCartItemCallback: _createCartItemFromMockProduct,
+        physics: const NeverScrollableScrollPhysics(),
+        heroTagPrefix: 'cart_recommended',
       ),
     );
   }
 
-
-
-
-
-
-
-
-
-  // Mock data for favorites tab
-  List<Map<String, dynamic>> _getFavoriteProducts() {
-    return [
-      {
-        'name': 'Denim Maxi Dress',
-        'price': 34.00,
-        'originalPrice': 43.00,
-        'image': null,
-      },
-    ];
-  }
+  /// Convert MockProduct to CartItem for adding to cart
+  CartItem _createCartItemFromMockProduct(dynamic product) {
+    final mockProduct = product as MockProduct;
+    return CartItem(
+      id: mockProduct.id,
+      productId: mockProduct.id,
+      name: mockProduct.name,
+      price: mockProduct.price,
+      quantity: 1,
+      imageUrl: mockProduct.images.isNotEmpty ? mockProduct.images[0] : '',
+      description: mockProduct.description,
+      category: mockProduct.category,
+      color: mockProduct.colors,
+      images: mockProduct.images,
+      brand: mockProduct.brand,
+      countInStock: mockProduct.countInStock,
+      numReviews: mockProduct.numReviews,
+      rating: mockProduct.rating,
+      material: mockProduct.material,
+      discount: mockProduct.discount ?? 0.0,
+      isNew: mockProduct.isNew,
+    );  }
 
   // Mock data for add-ons tab
   List<Map<String, dynamic>> _getAddOnProducts() {
