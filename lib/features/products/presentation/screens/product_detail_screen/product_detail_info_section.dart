@@ -567,7 +567,9 @@ class _ProductDetailRightSectionState
                             if (!authState.isAuthenticated) {
                               // Use a slight delay to ensure the action is processed first
                               Future.delayed(const Duration(milliseconds: 100), () {
-                                LoginPromotionalSheet.show(context);
+                                if (mounted) {
+                                  LoginPromotionalSheet.show(context);
+                                }
                               });
                             }
                           }

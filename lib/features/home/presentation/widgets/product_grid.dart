@@ -155,8 +155,11 @@ class ProductGrid extends ConsumerWidget {
                 // Show promotional bottom sheet for guest users
                 if (!authState.isAuthenticated) {
                   // Use a slight delay to ensure the action is processed first
+                  final navigator = Navigator.of(context);
                   Future.delayed(const Duration(milliseconds: 100), () {
-                    LoginPromotionalSheet.show(context);
+                    if (navigator.mounted) {
+                      LoginPromotionalSheet.show(navigator.context);
+                    }
                   });
                 }
               }
