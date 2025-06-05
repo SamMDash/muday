@@ -5,6 +5,8 @@ import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_c
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 
 /// A reusable grid component for displaying product cards across the app
 ///
@@ -133,9 +135,9 @@ class ProductGrid extends ConsumerWidget {
             onTap: () {
               // Navigate to product detail page
               context.push('/product/${product.id}');
-            },
-            onFavorite: () {
+            },            onFavorite: () async {
               final wishlistNotifier = ref.read(wishlistProvider.notifier);
+              final authState = ref.read(authServiceProvider);
 
               if (isInWishlist) {
                 // Remove from wishlist
@@ -148,11 +150,15 @@ class ProductGrid extends ConsumerWidget {
                 final cartItem =
                     createCartItemCallback != null
                         ? createCartItemCallback!(product)
-                        : ProductGrid.createDefaultCartItem(product);
-                wishlistNotifier.addToWishlist(cartItem);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Added to wishlist')),
-                );
+                        : ProductGrid.createDefaultCartItem(product);                wishlistNotifier.addToWishlist(cartItem);
+                
+                // Show promotional bottom sheet for guest users
+                if (!authState.isAuthenticated) {
+                  // Use a slight delay to ensure the action is processed first
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    LoginPromotionalSheet.show(context);
+                  });
+                }
               }
             },
             onAddToCart: () {

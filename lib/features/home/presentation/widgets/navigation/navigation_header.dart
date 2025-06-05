@@ -1,8 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../presentation/providers/category_providers.dart';
+import '../../../../products/presentation/screens/search_screen.dart';
 
 /// A stylish search bar component with hover effects and animations.
 ///
@@ -18,9 +18,11 @@ class CustomSearchBar extends StatefulWidget {
   
   /// Whether the parent container is scrolled
   final bool isScrolled;
-  
-  /// Width factor for animated sizing (1.0 = full width)
+    /// Width factor for animated sizing (1.0 = full width)
   final double widthFactor;
+
+  /// Custom height for the search bar
+  final double? height;
 
   const CustomSearchBar({
     super.key,
@@ -28,6 +30,7 @@ class CustomSearchBar extends StatefulWidget {
     this.showHistoryButton = false,
     this.isScrolled = false,
     this.widthFactor = 1.0,
+    this.height,
   });
 
   @override
@@ -61,9 +64,14 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => _updateHoverState(true),
-        onExit: (_) => _updateHoverState(false),
-        child: GestureDetector(
-          onTap: () => context.push('/search'),
+        onExit: (_) => _updateHoverState(false),        child: GestureDetector(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const SearchScreen(),
+              ),
+            );
+          },
           child: _buildSearchBarContainer(),
         ),
       ),
@@ -81,19 +89,9 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
   Widget _buildSearchBarContainer() {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      height: 38,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white, Colors.grey.shade50],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(
-          color: _isHovering ? Colors.grey.shade300 : Colors.grey.shade200,
-          width: 1,
-        ),
-        boxShadow: _buildBoxShadow(),
+      height: widget.height ?? 38.0,      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular((widget.height ?? 38.0) / 2),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14.0),
@@ -105,19 +103,17 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
   /// Builds the content inside the search bar (icons and text)
   Widget _buildSearchBarContent() {
     return Row(
-      children: [
-        Icon(
+      children: [        Icon(
           Icons.search,
-          color: _isHovering ? Colors.black87 : Colors.grey.shade400,
+          color: Colors.grey[600],
           size: 18,
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             'Search for products, brands and more',
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: _isHovering ? Colors.black54 : Colors.grey.shade500,
+            overflow: TextOverflow.ellipsis,            style: TextStyle(
+              color: Colors.grey[500],
               fontSize: 12,
               fontWeight: FontWeight.w400,
             ),
@@ -128,34 +124,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
           color: _isHovering ? Colors.black87 : Colors.grey.shade400,
           size: 18,
         ),
-      ],
-    );
-  }
-  
-  /// Returns the appropriate box shadow based on hover state
-  List<BoxShadow> _buildBoxShadow() {
-    if (_isHovering) {
-      return [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.08),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.03),
-          blurRadius: 6,
-          offset: const Offset(0, 2),
-        ),
-      ];
-    } else {
-      return [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.02),
-          blurRadius: 4,
-          offset: const Offset(0, 1),
-        ),
-      ];
-    }
+      ],    );
   }
 }
 
@@ -429,6 +398,11 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final bool isScrolled;
   final VoidCallback? onHistoryTap;
   
+  // Height constants for better maintainability
+  static const double _searchBarHeight = 48.0;
+  static const double _verticalPadding = 6.0;
+  static const double _totalHeight = _searchBarHeight + (_verticalPadding * 2);
+  
   StickySearchBarDelegate({
     required this.child, 
     this.isScrolled = false,
@@ -452,24 +426,23 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
             ),
           ] : null,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0), // Reduced vertical padding
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: _verticalPadding),
         child: AnimatedSearchBarWithHistory(
           isScrolled: currentlyScrolled,
-          onHistoryTap: onHistoryTap,
-          child: CustomSearchBar(
+          onHistoryTap: onHistoryTap,          child: CustomSearchBar(
             showHistoryButton: false,
             isScrolled: currentlyScrolled,
+            height: _searchBarHeight,
             // We're not using widthFactor anymore
           ),
         ),
       ),
     );
-  }
-  @override
-  double get maxExtent => 45.0; // Reduced height for search bar
+  }  @override
+  double get maxExtent => _totalHeight;
 
   @override
-  double get minExtent => 45.0;
+  double get minExtent => _totalHeight;
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {

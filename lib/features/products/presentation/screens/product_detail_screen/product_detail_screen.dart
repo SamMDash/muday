@@ -18,6 +18,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
+import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
 import 'package:zemen/app/theme/utils/color_utils.dart';
 
@@ -238,20 +239,25 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                     icon: Icon(
                       isInWishlist ? Icons.favorite : Icons.favorite_border,
                       color: isInWishlist ? Colors.red : null,
-                    ),
-                    onPressed: () {
+                    ),                    onPressed: () async {
+                      final authState = ref.read(authServiceProvider);
+                      
                       if (isInWishlist) {
                         wishlistNotifier.removeFromWishlist(product.id);
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Removed from wishlist')),
-                        );
-                      } else {
+                        );                      } else {
                         wishlistNotifier.addToWishlist(
                           ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
                         );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Added to wishlist')),
-                        );
+                        
+                        // Show promotional bottom sheet for guest users
+                        if (!authState.isAuthenticated) {
+                          // Use a slight delay to ensure the action is processed first
+                          Future.delayed(const Duration(milliseconds: 100), () {
+                            LoginPromotionalSheet.show(context);
+                          });
+                        }
                       }
                     },
                     tooltip: isInWishlist ? 'Remove from wishlist' : 'Add to wishlist',
