@@ -139,12 +139,25 @@ class ProductService {
     final result = await fetchProducts(filter: filter, page: page, limit: limit);
     return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
   }
-
-  /// Search products with the given query
-  Future<List<Product>> searchProducts(String query, {bool useCache = true}) async {
+  /// Search products with the given query and optional filters
+  Future<List<Product>> searchProducts(
+    String query, {
+    String? category,
+    String? brand,
+    double? minPrice,
+    double? maxPrice,
+    bool useCache = true,
+  }) async {
     try {
+      final queryParameters = <String, String>{'q': query};
+      
+      if (category != null) queryParameters['category'] = category;
+      if (brand != null) queryParameters['brand'] = brand;
+      if (minPrice != null) queryParameters['minPrice'] = minPrice.toString();
+      if (maxPrice != null) queryParameters['maxPrice'] = maxPrice.toString();
+      
       final uri = Uri.parse('$baseUrl/products/search').replace(
-        queryParameters: {'q': query}
+        queryParameters: queryParameters
       );
 
       if (useCache) {

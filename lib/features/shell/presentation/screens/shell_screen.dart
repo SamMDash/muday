@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
 import 'package:zemen/features/home/presentation/screens/home_screen.dart';
+import 'package:zemen/features/shop/presentation/screens/shop_screen.dart';
 import 'package:zemen/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
 import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
@@ -27,9 +28,9 @@ class ShellScreen extends ConsumerStatefulWidget {
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   bool _hasSignedIn = false; // Track if user has recently signed in
-
   final List<Widget> _screens = [
     const HomeScreen(),
+    const ShopScreen(),
     const WishlistScreen(),
     const CartScreen(),
     const ProfileScreen(),

@@ -1,0 +1,48 @@
+beauty tab:
+nova beauty: Shop All
+Glow Effect
+Lip
+Lip Liner
+Lip Gloss
+Eye
+Makeup Brushes & Tools:
+makeup: Shop All Makeup
+Shop All Beauty
+Travel & Mini Size
+Makeup Bags
+Lips
+Shop All Lips
+Lipstick
+Lip Gloss
+Lip Liner
+Eyes
+Shop All Eyes
+Eyeshadow Palettes
+Lashes
+Eyeliner
+Mascara
+Face
+Shop All Face
+Face Palettes
+Brows
+Highlighter
+Bronzer
+Brushes & Tools
+Shop All Brushes & Tools
+Makeup Brushes
+Lash Tools
+Makeup Bags
+Trending Brands
+NovaBeauty
+Maven:
+Hair: Shop All Hair
+Shop By Product
+Hair Extensions
+Shampoo & Dry Shampoo
+Leave In Products
+Hair Accessories: 
+nails: directely goes no sub: 
+skincare: Shop All Skincare
+Body
+Body Lotion
+Body Treatments

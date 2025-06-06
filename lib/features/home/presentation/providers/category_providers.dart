@@ -17,8 +17,20 @@ final categoryProvider = StateNotifierProvider<CategoryNotifier, List<CategoryMo
     CategoryModel(name: 'CLOTHING', isSelected: false),
     CategoryModel(name: 'SALE', isSelected: false),
     CategoryModel(name: 'NOVA DEALS', isSelected: false),
-    CategoryModel(name: 'GIRLS', isSelected: false),
-    CategoryModel(name: 'BOYS', isSelected: false),
+    CategoryModel(name: 'SWIM', isSelected: false),
+    CategoryModel(name: 'WEDDING SUITE', isSelected: false),
+    CategoryModel(name: 'DRESSES', isSelected: false),
+    CategoryModel(name: 'MATCHING SETS', isSelected: false),
+    CategoryModel(name: 'TOPS', isSelected: false),
+    CategoryModel(name: 'JEANS', isSelected: false),
+    CategoryModel(name: 'SHOES', isSelected: false),
+    CategoryModel(name: 'BOTTOMS', isSelected: false),
+    CategoryModel(name: 'JUMPSUITS & ROMPERS', isSelected: false),
+    CategoryModel(name: 'JACKETS', isSelected: false),
+    CategoryModel(name: 'LINGERIE & SLEEP', isSelected: false),
+    CategoryModel(name: 'ACCESSORIES', isSelected: false),
+    CategoryModel(name: 'ACTIVEWEAR', isSelected: false),
+    CategoryModel(name: 'NOVA LUXE', isSelected: false),
   ]);
 });
 

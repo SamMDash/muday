@@ -22,37 +22,42 @@ class ShellNavigation extends ConsumerWidget {
       color: theme.scaffoldBackgroundColor,      child: SafeArea(
         child: SizedBox(
           height: 72.0,
-          child: Row(
-            children: [
+          child: Row(            children: [
               _NavItem(
                 activeIcon: Icons.home,
                 inactiveIcon: Icons.home_outlined,
                 label: 'Home',
                 isSelected: selectedIndex == 0,
                 onTap: () => _selectTab(ref, 0),
+              ),              _NavItem(
+                activeIcon: Icons.store,
+                inactiveIcon: Icons.store_outlined,
+                label: 'Shop',
+                isSelected: selectedIndex == 1,
+                onTap: () => _selectTab(ref, 1),
               ),
               _NavItem(
                 activeIcon: Icons.shopping_bag,
                 inactiveIcon: Icons.shopping_bag_outlined,
                 label: 'Bag',
-                isSelected: selectedIndex == 1,
+                isSelected: selectedIndex == 2,
                 badgeCount: cartItemsCount,
-                onTap: () => _selectTab(ref, 1),
+                onTap: () => _selectTab(ref, 2),
               ),
               _NavItem(
                 activeIcon: Icons.favorite,
                 inactiveIcon: Icons.favorite_border,
                 label: 'Wishlist',
-                isSelected: selectedIndex == 2,
+                isSelected: selectedIndex == 3,
                 badgeCount: wishlistItemsCount,
-                onTap: () => _selectTab(ref, 2),
+                onTap: () => _selectTab(ref, 3),
               ),
               _NavItem(
                 activeIcon: Icons.person,
                 inactiveIcon: Icons.person_outline,
                 label: 'Me',
-                isSelected: selectedIndex == 3,
-                onTap: () => _selectTab(ref, 3),
+                isSelected: selectedIndex == 4,
+                onTap: () => _selectTab(ref, 4),
               ),
             ],
           ),
