@@ -258,6 +258,157 @@ class ProductService {
     }
   }
 
+  /// Get all available brands
+  Future<List<String>> getBrands({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/brands');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load brands: ${response.statusCode}');
+        throw Exception('Failed to load brands');
+      }
+    } catch (e) {
+      logger.e('Error fetching brands: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available sizes
+  Future<List<String>> getSizes({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/sizes');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load sizes: ${response.statusCode}');
+        throw Exception('Failed to load sizes');
+      }
+    } catch (e) {
+      logger.e('Error fetching sizes: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available colors
+  Future<List<String>> getColors({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/colors');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load colors: ${response.statusCode}');
+        throw Exception('Failed to load colors');
+      }
+    } catch (e) {
+      logger.e('Error fetching colors: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available materials
+  Future<List<String>> getMaterials({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/materials');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load materials: ${response.statusCode}');
+        throw Exception('Failed to load materials');
+      }
+    } catch (e) {
+      logger.e('Error fetching materials: $e');
+      rethrow;
+    }
+  }
+
+  /// Get comprehensive product options for sellers
+  Future<Map<String, dynamic>> getProductOptions({bool useCache = true}) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final uri = Uri.parse('$baseUrl/products/options');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return cachedData;
+        }
+      }
+
+      final response = await _client.get(uri, headers: headers);
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return data;
+      } else {
+        logger.e('Failed to load product options: ${response.statusCode}');
+        throw Exception('Failed to load product options');
+      }
+    } catch (e) {
+      logger.e('Error fetching product options: $e');
+      rethrow;
+    }
+  }
+
   /// Get products with the given filter - convenience method
   Future<List<Product>> getProductsWithFilter(ProductFilter filter, {int page = 1, int limit = 20}) async {
     final result = await fetchProducts(filter: filter, page: page, limit: limit);
@@ -368,5 +519,236 @@ class ProductService {
   /// Dispose resources
   void dispose() {
     _client.close();
+  }
+
+  /// Get the hierarchical category structure (Fashion Nova style)
+  Future<Map<String, dynamic>> getHierarchicalCategories({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/hierarchical-categories');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return cachedData as Map<String, dynamic>;
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body) as Map<String, dynamic>;
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return data;
+      } else {
+        logger.e('Failed to load hierarchical categories: ${response.statusCode}');
+        throw Exception('Failed to load hierarchical categories');
+      }
+    } catch (e) {
+      logger.e('Error fetching hierarchical categories: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available main categories
+  Future<List<String>> getMainCategories({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/main-categories');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load main categories: ${response.statusCode}');
+        throw Exception('Failed to load main categories');
+      }
+    } catch (e) {
+      logger.e('Error fetching main categories: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available sub categories, optionally filtered by main category
+  Future<List<String>> getSubCategories({String? mainCategory, bool useCache = true}) async {
+    try {
+      final queryParams = <String, String>{};
+      if (mainCategory != null && mainCategory.isNotEmpty) {
+        queryParams['mainCategory'] = mainCategory;
+      }
+      
+      final uri = Uri.parse('$baseUrl/products/sub-categories').replace(
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+      );
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load sub categories: ${response.statusCode}');
+        throw Exception('Failed to load sub categories');
+      }
+    } catch (e) {
+      logger.e('Error fetching sub categories: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available sections, optionally filtered by main and sub category
+  Future<List<String>> getSections({
+    String? mainCategory, 
+    String? subCategory, 
+    bool useCache = true
+  }) async {
+    try {
+      final queryParams = <String, String>{};
+      if (mainCategory != null && mainCategory.isNotEmpty) {
+        queryParams['mainCategory'] = mainCategory;
+      }
+      if (subCategory != null && subCategory.isNotEmpty) {
+        queryParams['subCategory'] = subCategory;
+      }
+      
+      final uri = Uri.parse('$baseUrl/products/sections').replace(
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+      );
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load sections: ${response.statusCode}');
+        throw Exception('Failed to load sections');
+      }
+    } catch (e) {
+      logger.e('Error fetching sections: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available styles
+  Future<List<String>> getStyles({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/styles');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load styles: ${response.statusCode}');
+        throw Exception('Failed to load styles');
+      }
+    } catch (e) {
+      logger.e('Error fetching styles: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available occasions
+  Future<List<String>> getOccasions({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/occasions');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load occasions: ${response.statusCode}');
+        throw Exception('Failed to load occasions');
+      }
+    } catch (e) {
+      logger.e('Error fetching occasions: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all available tags
+  Future<List<String>> getTags({bool useCache = true}) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/tags');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          return (cachedData as List).map((item) => item.toString()).toList();
+        }
+      }
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+        return (data as List).map((item) => item.toString()).toList();
+      } else {
+        logger.e('Failed to load tags: ${response.statusCode}');
+        throw Exception('Failed to load tags');
+      }
+    } catch (e) {
+      logger.e('Error fetching tags: $e');
+      rethrow;
+    }
   }
 }

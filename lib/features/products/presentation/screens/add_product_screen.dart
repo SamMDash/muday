@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_management_provider.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/products/data/models/product_options.dart';
 import 'package:zemen/shared/widgets/multi_select_widget.dart';
 import 'package:logger/logger.dart';
 
@@ -23,68 +24,84 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _formKey = GlobalKey<FormState>();
   final ImagePicker _picker = ImagePicker();
   final ProductService _productService = ProductService();
-  
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
   final _stockController = TextEditingController();
-  final _brandController = TextEditingController();
   final _materialController = TextEditingController();
   final _discountController = TextEditingController();
+  final _styleController = TextEditingController();
+  final _skuController = TextEditingController();
+  final _metaDescriptionController = TextEditingController();
   
   String _selectedCategory = '';
+  String _selectedBrand = '';
+  String _selectedMainCategory = '';
+  String _selectedSubCategory = '';
+  String _selectedSection = '';
+  String _selectedStyle = '';
   List<String> _selectedColors = [];
   List<String> _selectedSizes = [];
+  List<String> _selectedOccasions = [];  List<String> _selectedTags = [];
+  final List<String> _selectedKeywords = [];
   final List<String> _specifications = [];
   final _specificationController = TextEditingController();
+  final _tagController = TextEditingController();
+  final _keywordController = TextEditingController();
   
-  // Available options
-  List<String> _categories = [];
-  final List<String> _availableColors = [
-    'Black', 'White', 'Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 
-    'Pink', 'Gray', 'Brown', 'Navy', 'Teal', 'Maroon', 'Olive'
-  ];
-  final List<String> _availableSizes = [
-    'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL',
-    '36', '38', '40', '42', '44', '46', '48'
-  ];
+  // Dynamic options loaded from backend
+  ProductOptions? _productOptions;
+  bool _isLoadingOptions = true;
+  String? _optionsError;
   
   bool _isFeatured = false;
   bool _isNew = true;
   bool _isLoading = false;
   final List<File> _selectedImages = [];
-  
-  @override
+    @override
   void initState() {
     super.initState();
-    _loadCategories();
+    _loadProductOptions();
   }
-
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
     _stockController.dispose();
-    _brandController.dispose();
     _materialController.dispose();
     _discountController.dispose();
     _specificationController.dispose();
+    _styleController.dispose();
+    _skuController.dispose();
+    _metaDescriptionController.dispose();
+    _tagController.dispose();
+    _keywordController.dispose();
     super.dispose();
   }
-
-  Future<void> _loadCategories() async {
+  Future<void> _loadProductOptions() async {
     try {
-      final categories = await _productService.getCategories();
-      if (!mounted) return;
       setState(() {
-        _categories = categories;
+        _isLoadingOptions = true;
+        _optionsError = null;
+      });
+      
+      final options = await _productService.getProductOptions();
+      if (!mounted) return;
+      
+      setState(() {
+        _productOptions = ProductOptions.fromJson(options);
+        _isLoadingOptions = false;
       });
     } catch (e) {
-      logger.e('Error loading categories: $e');
+      logger.e('Error loading product options: $e');
       if (!mounted) return;
+      setState(() {
+        _optionsError = e.toString();
+        _isLoadingOptions = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading categories: $e')),
+        SnackBar(content: Text('Error loading product options: $e')),
       );
     }
   }
@@ -129,15 +146,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _specifications.removeAt(index);
     });
   }
-
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) {
       return;
-    }
-
-    if (_selectedCategory.isEmpty) {
+    }    if (_selectedMainCategory.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a category')),
+        const SnackBar(content: Text('Please select a main category')),
       );
       return;
     }
@@ -175,15 +189,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       if (user == null || !user.isSeller) {
         throw Exception('Only sellers can add products');
       }
-      
-      final productData = {
+        final productData = {
         'name': _nameController.text,
         'description': _descriptionController.text,
         'price': double.parse(_priceController.text),
         'category': _selectedCategory,
+        'brand': _selectedBrand,
+        'mainCategory': _selectedMainCategory,
+        'subCategory': _selectedSubCategory,
+        'section': _selectedSection,
         'color': _selectedColors,
         'size': _selectedSizes,
-        'brand': _brandController.text,
+        'style': _selectedStyle,
+        'occasion': _selectedOccasions,
+        'tags': _selectedTags,
         'images': imageUrls,
         'thumbnailUrl': imageUrls.first, // Use first image as thumbnail
         'countInStock': int.parse(_stockController.text),
@@ -196,6 +215,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'specifications': _specifications,
         'seller': user.id, // Set the seller ID
         'status': 'pending', // All new products start as pending
+        'sku': _skuController.text.isNotEmpty ? _skuController.text : null,
+        'metaDescription': _metaDescriptionController.text.isNotEmpty ? _metaDescriptionController.text : null,
+        'keywords': _selectedKeywords,
       };
       
       // Add the product
@@ -229,12 +251,29 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
-    
-    // Check if user is admin or seller
-    if (user == null || !(user.isAdmin || user.isSeller)) {
-      return const Scaffold(
-        body: Center(
-          child: Text('You do not have permission to access this page'),
+      // Check if user is a seller - only sellers can add products
+    if (user == null || !user.isSeller) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Add Product'),
+        ),
+        body: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.business_center, size: 64, color: Colors.grey),
+              SizedBox(height: 16),
+              Text(
+                'Only sellers can add products',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Contact support to become a seller',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -242,10 +281,45 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add Product'),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
+      ),      body: _isLoadingOptions
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text('Loading product options...'),
+                ],
+              ),
+            )
+          : _optionsError != null
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error, size: 64, color: Colors.red),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Failed to load product options',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _optionsError!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _loadProductOptions,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                )
+              : _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Form(
                 key: _formKey,
@@ -350,23 +424,23 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    
-                    // Category & Attributes Section
+                      // Category & Attributes Section
                     _buildSectionTitle('Category & Attributes'),
+                    
+                    // Main Category Selection
                     DropdownButtonFormField<String>(
-                      value: _categories.isEmpty ? null : _selectedCategory.isNotEmpty ? _selectedCategory : null,
+                      value: (_productOptions?.mainCategories.isEmpty ?? true) ? null : _selectedMainCategory.isNotEmpty ? _selectedMainCategory : null,
                       decoration: const InputDecoration(
-                        labelText: 'Category *',
-                        hintText: 'Select product category',
+                        labelText: 'Main Category *',
+                        hintText: 'Select main category',
                       ),
-                      items: _categories.isEmpty
+                      items: (_productOptions?.mainCategories.isEmpty ?? true)
                           ? [
                               const DropdownMenuItem<String>(
                                 value: 'loading',
                                 child: Text('Loading categories...'),
                               ),
-                            ]
-                          : _categories.map((category) {
+                            ]                          : _productOptions!.mainCategories.map((category) {
                               return DropdownMenuItem<String>(
                                 value: category,
                                 child: Text(category),
@@ -375,56 +449,369 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       onChanged: (value) {
                         if (value != null && value != 'loading') {
                           setState(() {
-                            _selectedCategory = value;
+                            _selectedMainCategory = value;
+                            _selectedSubCategory = ''; // Reset subcategory
+                            _selectedSection = ''; // Reset section
                           });
                         }
                       },
                       validator: (value) {
                         if (value == null || value.isEmpty || value == 'loading') {
-                          return 'Please select a category';
+                          return 'Please select a main category';
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _brandController,
+                    
+                    // Subcategory Selection
+                    DropdownButtonFormField<String>(
+                      value: _selectedSubCategory.isNotEmpty ? _selectedSubCategory : null,
                       decoration: const InputDecoration(
-                        labelText: 'Brand',
-                        hintText: 'Enter brand name',
+                        labelText: 'Subcategory',
+                        hintText: 'Select subcategory',
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _materialController,
-                      decoration: const InputDecoration(
-                        labelText: 'Material',
-                        hintText: 'Enter material (e.g., Cotton, Leather)',
-                      ),
+                      items: _selectedMainCategory.isEmpty || _productOptions == null
+                          ? [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select main category first'),
+                              ),
+                            ]
+                          : [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select a subcategory'),
+                              ),
+                              ..._productOptions!.getSubCategoriesFor(_selectedMainCategory).map((subCategory) {
+                                return DropdownMenuItem<String>(
+                                  value: subCategory,
+                                  child: Text(subCategory),
+                                );
+                              }).toList(),
+                            ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedSubCategory = value ?? '';
+                          _selectedSection = ''; // Reset section
+                        });
+                      },
                     ),
                     const SizedBox(height: 16),
                     
-                    // Colors & Sizes
-                    _buildMultiSelect<String>(
-                      title: 'Colors',
-                      items: _availableColors.map((color) => MultiSelectItem<String>(color, color)).toList(),
-                      selectedValues: _selectedColors,
-                      onConfirm: (values) {
+                    // Section Selection
+                    DropdownButtonFormField<String>(
+                      value: _selectedSection.isNotEmpty ? _selectedSection : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Section',
+                        hintText: 'Select section',
+                      ),
+                      items: _selectedMainCategory.isEmpty || _selectedSubCategory.isEmpty || _productOptions == null
+                          ? [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select subcategory first'),
+                              ),
+                            ]
+                          : [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select a section'),
+                              ),
+                              ..._productOptions!.getSectionsFor(_selectedMainCategory, _selectedSubCategory).map((section) {
+                                return DropdownMenuItem<String>(
+                                  value: section,
+                                  child: Text(section),
+                                );
+                              }).toList(),
+                            ],
+                      onChanged: (value) {
                         setState(() {
-                          _selectedColors = values;
+                          _selectedSection = value ?? '';
                         });
                       },
                     ),
                     const SizedBox(height: 16),
-                    _buildMultiSelect<String>(
-                      title: 'Sizes',
-                      items: _availableSizes.map((size) => MultiSelectItem<String>(size, size)).toList(),
-                      selectedValues: _selectedSizes,
-                      onConfirm: (values) {
+                    
+                    // Legacy Category (for backward compatibility)
+                    DropdownButtonFormField<String>(
+                      value: (_productOptions?.categories.isEmpty ?? true) ? null : _selectedCategory.isNotEmpty ? _selectedCategory : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Legacy Category',
+                        hintText: 'Select legacy category (optional)',
+                      ),
+                      items: (_productOptions?.categories.isEmpty ?? true)
+                          ? [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('No legacy categories available'),
+                              ),
+                            ]
+                          : [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select a legacy category'),
+                              ),
+                              ..._productOptions!.categories.map((category) {
+                                return DropdownMenuItem<String>(
+                                  value: category,
+                                  child: Text(category),
+                                );
+                              }).toList(),
+                            ],
+                      onChanged: (value) {
                         setState(() {
-                          _selectedSizes = values;
+                          _selectedCategory = value ?? '';
                         });
                       },
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      value: (_productOptions?.brands.isEmpty ?? true) ? null : _selectedBrand.isNotEmpty ? _selectedBrand : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Brand',
+                        hintText: 'Select brand',
+                      ),
+                      items: (_productOptions?.brands.isEmpty ?? true)
+                          ? [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('No brands available'),
+                              ),
+                            ]
+                          : [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select a brand'),
+                              ),
+                              ..._productOptions!.brands.map((brand) {
+                                return DropdownMenuItem<String>(
+                                  value: brand,
+                                  child: Text(brand),
+                                );
+                              }).toList(),
+                            ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedBrand = value ?? '';
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),                    DropdownButtonFormField<String>(
+                      value: (_productOptions?.materials.isEmpty ?? true) ? null : _materialController.text.isNotEmpty ? _materialController.text : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Material',
+                        hintText: 'Select material',
+                      ),
+                      items: (_productOptions?.materials.isEmpty ?? true)
+                          ? [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('No materials available'),
+                              ),
+                            ]
+                          : [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select a material'),
+                              ),
+                              ..._productOptions!.materials.map((material) {
+                                return DropdownMenuItem<String>(
+                                  value: material,
+                                  child: Text(material),
+                                );
+                              }).toList(),
+                            ],
+                      onChanged: (value) {                        setState(() {
+                          _materialController.text = value ?? '';
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Style Selection
+                    DropdownButtonFormField<String>(
+                      value: (_productOptions?.styles.isEmpty ?? true) ? null : _selectedStyle.isNotEmpty ? _selectedStyle : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Style',
+                        hintText: 'Select style',
+                      ),
+                      items: (_productOptions?.styles.isEmpty ?? true)
+                          ? [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('No styles available'),
+                              ),
+                            ]
+                          : [
+                              const DropdownMenuItem<String>(
+                                value: '',
+                                child: Text('Select a style'),
+                              ),
+                              ..._productOptions!.styles.map((style) {
+                                return DropdownMenuItem<String>(
+                                  value: style,
+                                  child: Text(style),
+                                );
+                              }).toList(),
+                            ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedStyle = value ?? '';
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // SKU Field
+                    TextFormField(
+                      controller: _skuController,
+                      decoration: const InputDecoration(
+                        labelText: 'SKU (Stock Keeping Unit)',
+                        hintText: 'Enter product SKU (optional)',
+                      ),
+                    ),
+                    const SizedBox(height: 16),                      // Colors & Sizes
+                    if (_productOptions != null && _productOptions!.colors.isNotEmpty)
+                      _buildMultiSelect<String>(
+                        title: 'Colors',
+                        items: _productOptions!.colors.map((color) => MultiSelectItem<String>(color, color)).toList(),
+                        selectedValues: _selectedColors,
+                        onConfirm: (values) {
+                          setState(() {
+                            _selectedColors = values;
+                          });
+                        },
+                      ),
+                    const SizedBox(height: 16),
+                    if (_productOptions != null && _productOptions!.sizes.isNotEmpty)
+                      _buildMultiSelect<String>(
+                        title: 'Sizes',
+                        items: _productOptions!.sizes.map((size) => MultiSelectItem<String>(size, size)).toList(),
+                        selectedValues: _selectedSizes,
+                        onConfirm: (values) {
+                          setState(() {
+                            _selectedSizes = values;
+                          });
+                        },
+                      ),
+                    const SizedBox(height: 16),
+                    
+                    // Occasions
+                    if (_productOptions != null && _productOptions!.occasions.isNotEmpty)
+                      _buildMultiSelect<String>(
+                        title: 'Occasions',
+                        items: _productOptions!.occasions.map((occasion) => MultiSelectItem<String>(occasion, occasion)).toList(),
+                        selectedValues: _selectedOccasions,
+                        onConfirm: (values) {
+                          setState(() {
+                            _selectedOccasions = values;
+                          });
+                        },
+                      ),
+                    const SizedBox(height: 16),
+                    
+                    // Tags
+                    if (_productOptions != null && _productOptions!.tags.isNotEmpty)
+                      _buildMultiSelect<String>(
+                        title: 'Tags',
+                        items: _productOptions!.tags.map((tag) => MultiSelectItem<String>(tag, tag)).toList(),
+                        selectedValues: _selectedTags,
+                        onConfirm: (values) {
+                          setState(() {
+                            _selectedTags = values;
+                          });
+                        },
+                      ),
+                    const SizedBox(height: 16),
+                    
+                    // Custom Tags Input
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _tagController,
+                            decoration: const InputDecoration(
+                              labelText: 'Custom Tag',
+                              hintText: 'Add custom tag',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(Icons.add),
+                          onPressed: () {
+                            final tag = _tagController.text.trim();
+                            if (tag.isNotEmpty && !_selectedTags.contains(tag)) {
+                              setState(() {
+                                _selectedTags.add(tag);
+                                _tagController.clear();
+                              });
+                            }
+                          },
+                          tooltip: 'Add Custom Tag',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Keywords Input
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _keywordController,
+                            decoration: const InputDecoration(
+                              labelText: 'SEO Keyword',
+                              hintText: 'Add SEO keyword',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(Icons.add),
+                          onPressed: () {
+                            final keyword = _keywordController.text.trim();
+                            if (keyword.isNotEmpty && !_selectedKeywords.contains(keyword)) {
+                              setState(() {
+                                _selectedKeywords.add(keyword);
+                                _keywordController.clear();
+                              });
+                            }
+                          },
+                          tooltip: 'Add SEO Keyword',
+                        ),
+                      ],
+                    ),
+                    if (_selectedKeywords.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8.0,
+                        children: _selectedKeywords.map((keyword) {
+                          return Chip(
+                            label: Text(keyword),
+                            onDeleted: () {
+                              setState(() {
+                                _selectedKeywords.remove(keyword);
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    
+                    // Meta Description for SEO
+                    TextFormField(
+                      controller: _metaDescriptionController,
+                      decoration: const InputDecoration(
+                        labelText: 'Meta Description (SEO)',
+                        hintText: 'Brief description for search engines',
+                        alignLabelWithHint: true,
+                      ),
+                      minLines: 2,
+                      maxLines: 3,
+                      maxLength: 160,
                     ),
                     const SizedBox(height: 24),
                     

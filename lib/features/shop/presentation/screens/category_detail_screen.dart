@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../admin/models/admin_dropdown_data.dart';
 import '../../../admin/models/fashion_nova_categories.dart';
+import '../../domain/models/category_tree_model.dart';
+import '../providers/enhanced_category_provider.dart';
 import 'product_grid_screen.dart';
 
 class CategoryDetailScreen extends ConsumerStatefulWidget {
@@ -20,9 +22,8 @@ class CategoryDetailScreen extends ConsumerStatefulWidget {
 
 class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {  @override
   Widget build(BuildContext context) {
-    // Check if this category has Fashion Nova structured subcategories
-    final categoryStructure = FashionNovaCategories.getCategoryStructure(widget.category, widget.brand);
-    final hasStructured = categoryStructure != null;
+    // Watch the dynamic categories to get structure for this specific category
+    final categoriesAsync = ref.watch(dynamicCategoriesProvider(widget.brand));
     
     return Scaffold(
       appBar: AppBar(
@@ -30,15 +31,58 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {  
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
-      body: hasStructured 
-          ? _buildFashionNovaStructuredList(categoryStructure)
-          : _buildSimpleSubcategoriesList(),
+      body: categoriesAsync.when(        data: (categories) {
+          // Find the specific category structure
+          final categoryData = categories.firstWhere(
+            (cat) => cat.name.toLowerCase() == widget.category.toLowerCase(),
+            orElse: () => CategoryTreeModel(
+              id: '',
+              name: widget.category,
+            ),
+          );
+          
+          // Check if it has structured data (subcategories or metaItems) 
+          if (categoryData.subcategories.isNotEmpty || categoryData.metaItems.isNotEmpty) {
+            return _buildDynamicStructuredList(categoryData);
+          } else {
+            return _buildFallbackList();
+          }
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) {
+          // Fallback to static data on error
+          return _buildFallbackList();
+        },
+      ),
     );
   }
 
 
 
 
+
+  Widget _buildDynamicStructuredList(CategoryTreeModel categoryData) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        // Meta items first (Shop All, New In, etc.)
+        ...categoryData.metaItems.map((item) => _buildListItem(item)),
+        
+        // Then subcategories
+        ...categoryData.subcategories.map((subcategory) => _buildListItem(subcategory.name)),
+      ],
+    );
+  }
+  Widget _buildFallbackList() {
+    // Check if this category has Fashion Nova structured subcategories
+    final categoryStructure = FashionNovaCategories.getCategoryStructure(widget.category, widget.brand);
+    
+    if (categoryStructure != null) {
+      return _buildFashionNovaStructuredList(categoryStructure);
+    } else {
+      return _buildSimpleSubcategoriesList();
+    }
+  }
 
   void _navigateToProductGrid({String? subcategory, Map<String, dynamic>? filter}) {
     Navigator.of(context).push(
@@ -50,7 +94,8 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {  
           initialFilters: filter ?? {},
         ),
       ),
-    );  }
+    );
+  }
 
 
   Widget _buildFashionNovaStructuredList(CategoryStructure categoryStructure) {

@@ -563,9 +563,8 @@ class AuthService extends StateNotifier<AuthState> {
     // Set loading state but keep authentication status and user data
     state = state.copyWith(isLoading: true);
 
-    try {
-      final response = await _httpClient.patch(
-        '$_baseUrl/users/${state.user!.id}',
+    try {      final response = await _httpClient.patch(
+        '${ApiConfig.apiUrl}/users/${state.user!.id}',
         data: {
           'name': name,
           'email': email,
@@ -622,19 +621,34 @@ class AuthService extends StateNotifier<AuthState> {
       return false;
     }
   }
-
   /// Check if user has admin privileges
-  bool get isAdmin => state.user?.role == 'admin';
-
-  /// Get all users (admin only)
+  bool get isAdmin {
+    final user = state.user;
+    if (user == null) return false;
+    return user.role == 'admin';
+  }
+  
+  /// Check if user has admin privileges, with proper loading state handling
+  Future<bool> get isAdminAsync async {
+    // If still loading, wait a bit and check again
+    if (state.isLoading) {
+      await Future.delayed(const Duration(milliseconds: 200));
+      if (state.isLoading && state.isAuthenticated) {
+        await _verifyTokenAndUpdateUser();
+      }
+    }
+    return isAdmin;
+  }  /// Get all users (admin only)
   Future<List<User>> getAllUsers() async {
-    if (!isAdmin) {
+    // Use async admin check for better reliability
+    final isUserAdmin = await isAdminAsync;
+    if (!isUserAdmin) {
       throw Exception('Unauthorized access');
     }
 
     try {
       final response = await _httpClient.get(
-        '$_baseUrl/users',
+        '${ApiConfig.apiUrl}/users',
         options: await _getAuthOptions(),
       );
 
@@ -648,17 +662,19 @@ class AuthService extends StateNotifier<AuthState> {
       _logger.e('Get all users error: $e');
       throw Exception('Error fetching users: $e');
     }
-  }
-
-  /// Update a user's role (admin only)
+  }  /// Update a user's role (admin only)
   Future<void> updateUserRole(String userId, String role) async {
-    if (!isAdmin) {
+    final isUserAdmin = await isAdminAsync;
+    if (!isUserAdmin) {
       throw Exception('Unauthorized access');
     }
 
     try {
+      final url = '${ApiConfig.apiUrl}/users/$userId/role';
+      _logger.i('Updating user role - URL: $url, userId: $userId, role: $role');
+      
       final response = await _httpClient.patch(
-        '$_baseUrl/users/$userId/role',
+        url,
         data: {'role': role},
         options: await _getAuthOptions(),
       );
@@ -674,13 +690,14 @@ class AuthService extends StateNotifier<AuthState> {
 
   /// Delete a user (admin only)
   Future<void> deleteUser(String userId) async {
-    if (!isAdmin) {
+    final isUserAdmin = await isAdminAsync;
+    if (!isUserAdmin) {
       throw Exception('Unauthorized access');
     }
 
     try {
       final response = await _httpClient.delete(
-        '$_baseUrl/users/$userId',
+        '${ApiConfig.apiUrl}/users/$userId',
         options: await _getAuthOptions(),
       );
 

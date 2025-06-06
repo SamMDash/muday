@@ -20,13 +20,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   bool _isLoading = false;
   String? _error;
   List<User> _users = [];
-
   @override
   void initState() {
     super.initState();
-    _loadUsers();
+    // Add a small delay to ensure auth state is properly loaded
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUsers();
+    });
   }
-
   Future<void> _loadUsers() async {
     setState(() {
       _isLoading = true;
@@ -35,6 +36,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
     try {
       final authService = ref.read(authServiceProvider.notifier);
+      
+      // Ensure we wait for authentication to be properly loaded
+      final authState = ref.read(authServiceProvider);
+      if (authState.isLoading) {
+        await Future.delayed(const Duration(milliseconds: 200));
+      }
+      
       final users = await authService.getAllUsers();
       
       if (mounted) {
@@ -53,11 +61,29 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
+    
+    // If still loading authentication, show loading screen
+    if (authState.isLoading) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Admin Dashboard'),
+        ),
+        body: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Loading user data...'),
+            ],
+          ),
+        ),
+      );
+    }
     
     // Check if user is admin, redirect to auth gate if not
     if (authState.user == null || !authState.user!.isAdmin) {
@@ -448,8 +474,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       },
     );
   }
-
   Future<void> _updateUserRole(String userId, String role) async {
+    logger.i('Updating user role - userId: $userId, role: $role');
+    
     setState(() {
       _isLoading = true;
     });

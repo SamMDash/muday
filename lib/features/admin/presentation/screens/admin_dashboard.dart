@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../models/product_form_data.dart';
 import '../../models/admin_dropdown_data.dart';
-import 'admin_product_form.dart';
 
 class AdminDashboard extends ConsumerStatefulWidget {
   const AdminDashboard({super.key});
@@ -110,24 +108,16 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             ),
           ),
           const SizedBox(height: 16),
-          
-          Wrap(
+            Wrap(
             spacing: 16,
             runSpacing: 16,
             children: [
               _buildActionCard(
-                'Add New Product',
-                'Create a new product with all details',
-                Icons.add_box,
-                Colors.green,
-                () => _navigateToProductForm(),
-              ),
-              _buildActionCard(
-                'Bulk Import',
-                'Import products from CSV file',
-                Icons.upload_file,
+                'Product Approval',
+                'Review and approve pending products',
+                Icons.approval,
                 Colors.blue,
-                () => _showBulkImportDialog(),
+                () => setState(() => _selectedIndex = 1), // Navigate to products tab for approval
               ),
               _buildActionCard(
                 'Category Management',
@@ -135,6 +125,12 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 Icons.category,
                 Colors.orange,
                 () => setState(() => _selectedIndex = 2),
+              ),              _buildActionCard(
+                'Analytics',
+                'View product and sales analytics',
+                Icons.analytics,
+                Colors.purple,
+                () => _showComingSoonDialog('Analytics'),
               ),
             ],
           ),
@@ -148,8 +144,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        children: [          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
@@ -159,9 +154,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: _navigateToProductForm,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Product'),
+                onPressed: () => setState(() => _selectedIndex = 1), // Refresh products list
+                icon: const Icon(Icons.refresh),
+                label: const Text('Refresh'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.indigo,
                   foregroundColor: Colors.white,
@@ -395,18 +390,24 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                     label: Text(product.isActive ? 'Active' : 'Inactive'),
                     backgroundColor: product.isActive ? Colors.green.shade100 : Colors.red.shade100,
                   ),
-                ),
-                DataCell(
+                ),                DataCell(
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit, size: 18),
-                        onPressed: () => _editProduct(product),
+                        icon: const Icon(Icons.visibility, size: 18),
+                        onPressed: () => _showComingSoonDialog('Product Details'),
+                        tooltip: 'View Product Details',
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete, size: 18),
-                        onPressed: () => _deleteProduct(product),
+                        icon: Icon(
+                          product.isActive ? Icons.block : Icons.check_circle,
+                          size: 18,
+                        ),
+                        onPressed: () => _showComingSoonDialog(
+                          product.isActive ? 'Deactivate Product' : 'Activate Product'
+                        ),
+                        tooltip: product.isActive ? 'Deactivate Product' : 'Activate Product',
                       ),
                     ],
                   ),
@@ -441,58 +442,17 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 // Edit category
               },
             ),
-          );
-        }).toList(),
+          );        }).toList(),
       ),
     );
   }
 
-  void _navigateToProductForm([_SampleProduct? product]) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => AdminProductForm(
-          initialData: product?.toProductFormData(),
-          onSaved: () => Navigator.of(context).pop(),
-        ),
-      ),
-    );
-  }
-
-  void _editProduct(_SampleProduct product) {
-    _navigateToProductForm(product);
-  }
-
-  void _deleteProduct(_SampleProduct product) {
+  void _showComingSoonDialog(String feature) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Product'),
-        content: Text('Are you sure you want to delete "${product.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${product.name} deleted')),
-              );
-            },
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showBulkImportDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Bulk Import Products'),
-        content: const Text('This feature would allow importing products from CSV files with proper validation.'),
+        title: Text('$feature Coming Soon'),
+        content: Text('$feature functionality will be available in a future update.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -515,24 +475,4 @@ class _SampleProduct {
   final bool isActive;
 
   _SampleProduct(this.name, this.brand, this.category, this.subcategory, this.price, this.stock, this.isActive);
-
-  ProductFormData toProductFormData() {
-    return ProductFormData(
-      name: name,
-      description: 'Sample description for $name',
-      price: price,
-      images: [],
-      brand: brand,
-      category: category,
-      subcategory: subcategory,
-      isNewIn: false,
-      isFeatured: false,
-      isBestseller: false,
-      stock: stock,
-      isActive: isActive,
-      sizes: [],
-      colors: [],
-      tags: [],
-    );
-  }
 }
