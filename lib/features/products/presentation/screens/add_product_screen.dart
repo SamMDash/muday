@@ -185,9 +185,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         // Create product data
       final authState = ref.read(authServiceProvider);
       final user = authState.user;
-      
-      if (user == null || !user.isSeller) {
-        throw Exception('Only sellers can add products');
+        if (user == null || !(user.isSeller || user.isAdmin)) {
+        throw Exception('Only sellers and admins can add products');
       }
         final productData = {
         'name': _nameController.text,
@@ -250,9 +249,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    final user = authState.user;
-      // Check if user is a seller - only sellers can add products
-    if (user == null || !user.isSeller) {
+    final user = authState.user;      // Check if user is a seller or admin - both can add products
+    if (user == null || !(user.isSeller || user.isAdmin)) {
       return Scaffold(
         appBar: AppBar(
           title: const Text('Add Product'),
@@ -262,14 +260,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.business_center, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text(
-                'Only sellers can add products',
+              SizedBox(height: 16),              Text(
+                'Only sellers and admins can add products',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 8),
               Text(
-                'Contact support to become a seller',
+                'Contact support to become a seller or admin',
                 style: TextStyle(color: Colors.grey),
               ),
             ],

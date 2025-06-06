@@ -607,9 +607,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   Widget _buildAddButton() {
     final authState = ref.read(authServiceProvider);
     final user = authState.user;
-    
-    // Only show add button to sellers
-    if (user?.isSeller == true) {
+      // Only show add button to sellers and admins
+    if (user?.isSeller == true || user?.isAdmin == true) {
       return FloatingActionButton(
         onPressed: () {
           context.pushNamed('addProduct');

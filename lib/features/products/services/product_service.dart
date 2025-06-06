@@ -5,6 +5,7 @@ import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/app/config/config.dart';
+import 'package:zemen/features/auth/utils/token_storage.dart';
 
 final logger = Logger();
 
@@ -460,11 +461,9 @@ class ProductService {
       throw Exception('Failed to update product status: $e');
     }
   }
-  
-  /// Get auth headers for requests
+    /// Get auth headers for requests
   Future<Map<String, String>> _getAuthHeaders() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('authToken');
+    final token = await TokenStorage.getAccessToken();
     
     if (token == null) {
       throw Exception('Not authenticated');
