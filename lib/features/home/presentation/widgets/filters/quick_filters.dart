@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../domain/models/category_model.dart';
+import '../../../../../shared/models/catalog_item.dart';
 
 class QuickFilters extends StatefulWidget {
   final List<dynamic> filters;
@@ -357,9 +357,9 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     return _cachedUnderlinedFilters[cacheKey]!;
   }
   
-  // Helper method to extract the name from either a CategoryModel or Map
+  // Helper method to extract the name from either a CatalogItem or Map
   String _getFilterName(dynamic filter) {
-    if (filter is CategoryModel) {
+    if (filter is CatalogItem) {
       return filter.name;
     } else if (filter is Map) {
       return filter['name'] as String;
@@ -369,7 +369,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
   
   // Helper method to determine if the filter is selected
   bool _isFilterSelected(dynamic filter) {
-    if (filter is CategoryModel) {
+    if (filter is CatalogItem) {
       return filter.isSelected;
     } else if (filter is Map) {
       return filter['isSelected'] ?? false;

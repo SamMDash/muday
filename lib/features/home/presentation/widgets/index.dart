@@ -11,7 +11,7 @@ export 'sections/trend_report.dart';
 export 'banners/top_promotion_banner.dart';
 export 'banners/vacation_banner.dart';
 export 'sections/shop_by_brand_section.dart';
-export 'sections/shop_by_category_section.dart';
+export 'sections/shop_by_catalog_section.dart';
 export 'banners/island_escape_banner.dart';
 export 'sections/shop_the_latest_section.dart';
 

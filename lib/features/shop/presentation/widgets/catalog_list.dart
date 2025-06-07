@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../home/presentation/providers/brand_categories_provider.dart';
-import '../../../home/presentation/providers/category_providers.dart';
-import '../../../home/domain/models/category_model.dart';
-import '../screens/category_detail_screen.dart';
+import '../../../../shared/providers/catalog_providers.dart';
+import '../../../../shared/models/catalog_item.dart';
+import '../screens/catalog_detail_screen.dart';
 
-class CategoryList extends ConsumerWidget {
-  final List<CategoryModel>? categories;
+class CatalogList extends ConsumerWidget {
+  final List<CatalogItem>? categories;
   
-  const CategoryList({super.key, this.categories});  @override
+  const CatalogList({super.key, this.categories});
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<CategoryModel> displayCategories = categories ?? ref.watch(selectedBrandCategoriesProvider);
+    final List<CatalogItem> displayCategories = categories ?? ref.watch(selectedBrandCategoriesProvider);
 
     if (displayCategories.isEmpty) {
       return const Center(
@@ -35,7 +36,7 @@ class CategoryList extends ConsumerWidget {
               // Navigate to category detail screen
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => CategoryDetailScreen(
+                  builder: (context) => CatalogDetailScreen(
                     brand: selectedBrand.name,
                     category: category.name,
                   ),

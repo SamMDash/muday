@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../home/presentation/widgets/navigation/navigation_header.dart';
-import '../../../home/presentation/providers/category_providers.dart';
-import '../../../home/presentation/providers/brand_categories_provider.dart';
-import '../widgets/category_list.dart';
+import '../../../../shared/providers/catalog_providers.dart';
+import '../../../../shared/services/catalog_service.dart';
+import '../widgets/catalog_list.dart';
 
 class ShopScreen extends ConsumerStatefulWidget {
   const ShopScreen({super.key});
@@ -117,12 +117,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
             ];
           },
           body: TabBarView(            controller: _tabController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: brands.map((brand) {
-              // Get brand-specific categories from the provider
-              final brandCategories = ref.watch(brandCategoriesProvider)[brand.name] ?? [];
+            physics: const AlwaysScrollableScrollPhysics(),            children: brands.map((brand) {
+              // Get brand-specific categories from the unified service
+              final brandCategories = CatalogService.getCategoriesForBrand(brand.name);
               
-              return CategoryList(categories: brandCategories);
+              return CatalogList(categories: brandCategories);
             }).toList(),
           ),
         ),

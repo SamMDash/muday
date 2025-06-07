@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../presentation/providers/category_providers.dart';
+import '../../../../../shared/providers/catalog_providers.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
 
 /// A stylish search bar component with hover effects and animations.
@@ -640,7 +640,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     ),
                     onTap: (index) {
                       if (onTabChanged != null) onTabChanged!(index);
-                      ref.read(brandProvider.notifier).selectCategory(index);
+                      ref.read(brandProvider.notifier).selectBrand(index);
                     },
                   ),
                 ),
@@ -787,7 +787,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       });
       
       // Update the brand provider
-      ref.read(brandProvider.notifier).selectCategory(_tabController.index);
+      ref.read(brandProvider.notifier).selectBrand(_tabController.index);
       
       // Call the onTabChanged callback if provided
       if (widget.onTabChanged != null) {
@@ -884,7 +884,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
         letterSpacing: 0.6,
       ),
       onTap: (index) {
-        ref.read(brandProvider.notifier).selectCategory(index);
+        ref.read(brandProvider.notifier).selectBrand(index);
       },
     );
   }

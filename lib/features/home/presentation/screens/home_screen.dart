@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
-import 'package:zemen/features/home/presentation/widgets/navigation/category_navigation.dart';
+import 'package:zemen/features/home/presentation/widgets/navigation/catalog_navigation.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
-import 'package:zemen/features/home/presentation/providers/category_providers.dart';
-import 'package:zemen/features/home/presentation/providers/brand_categories_provider.dart';
+import 'package:zemen/shared/providers/catalog_providers.dart';
 import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
-import 'package:zemen/features/home/domain/models/category_model.dart';
+import 'package:zemen/shared/models/catalog_item.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -76,8 +75,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     });
   }
 
-  // Helper method to convert CategoryModel to Map<String, dynamic>
-  List<Map<String, dynamic>> _convertCategoriesToMaps(List<CategoryModel> categories) {
+  // Helper method to convert CatalogItem to Map<String, dynamic>
+  List<Map<String, dynamic>> _convertCategoriesToMaps(List<CatalogItem> categories) {
     return categories.map((category) => {
       'name': category.name,
       'isSelected': category.isSelected,
@@ -141,11 +140,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   
   @override
   Widget build(BuildContext context) {
-    super.build(context);
-
-    final screenWidth = MediaQuery.of(context).size.width;
+    super.build(context);    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
-    final categories = ref.watch(categoryProvider);
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     final trends = ref.watch(trendProvider);
     final brands = ref.watch(brandProvider);
@@ -230,10 +226,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
           },
           body: TabBarView(
             controller: _tabController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: brands.map((brand) {
-              // Get brand-specific categories from the provider
-              final brandCategories = ref.watch(brandCategoriesProvider)[brand.name] ?? categories;
+            physics: const AlwaysScrollableScrollPhysics(),            children: brands.map((brand) {
+              // Get brand-specific categories from the unified service
+              final brandCategories = ref.watch(selectedBrandCategoriesProvider);
               
               return _buildTabContent(
                 context,
@@ -251,7 +246,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   
   Widget _buildTabContent(
     BuildContext context,
-    List<CategoryModel> categories,
+    List<CatalogItem> categories,
     List<Map<String, String>> trendMaps,
     List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
@@ -306,7 +301,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(top: 8.0),
-                child: CategoryNavigation(categories: categories),
+                child: CatalogNavigation(categories: categories),
               ),
             ),
 
@@ -478,7 +473,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             
             // Shop by Category Section
             SliverToBoxAdapter(
-              child: ShopByCategorySection(
+              child: ShopByCatalogSection(
                 categories: [
                   {
                     'name': 'Dresses',

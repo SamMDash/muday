@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 // For SystemMouseCursors
 
-class ShopByCategorySection extends StatefulWidget {
+class ShopByCatalogSection extends StatefulWidget {
   final List<Map<String, String>> categories;
   final Function(String categoryName, String imageUrl)? onCategoryTap;
 
-  const ShopByCategorySection({
+  const ShopByCatalogSection({
     super.key,
     required this.categories,
     this.onCategoryTap,
   });
 
   @override
-  State<ShopByCategorySection> createState() => _ShopByCategorySectionState();
+  State<ShopByCatalogSection> createState() => _ShopByCatalogSectionState();
 }
 
-class _ShopByCategorySectionState extends State<ShopByCategorySection> {
+class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
   // Define a constant for standardized spacing
   final double standardSpacing = 8.0;
 

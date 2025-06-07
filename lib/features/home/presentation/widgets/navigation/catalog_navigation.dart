@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../domain/models/category_model.dart';
-import '../../../presentation/providers/category_providers.dart';
+import '../../../../../shared/models/catalog_item.dart';
+import '../../../../../shared/providers/catalog_providers.dart';
 
-class CategoryNavigation extends ConsumerWidget {
-  final List<CategoryModel> categories;
+class CatalogNavigation extends ConsumerWidget {
+  final List<CatalogItem> categories;
   
-  const CategoryNavigation({
+  const CatalogNavigation({
     super.key,
     required this.categories,
   });
