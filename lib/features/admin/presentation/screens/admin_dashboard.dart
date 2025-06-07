@@ -382,7 +382,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               cells: [
                 DataCell(Text(product.name)),
                 DataCell(Text(product.brand)),
-                DataCell(Text('${product.category} > ${product.subcategory}')),
+                DataCell(Text('${product.category} > ${product.section}')),
                 DataCell(Text('\$${product.price.toStringAsFixed(2)}')),
                 DataCell(Text(product.stock.toString())),
                 DataCell(
@@ -469,10 +469,10 @@ class _SampleProduct {
   final String name;
   final String brand;
   final String category;
-  final String subcategory;
+  final String section;
   final double price;
   final int stock;
   final bool isActive;
 
-  _SampleProduct(this.name, this.brand, this.category, this.subcategory, this.price, this.stock, this.isActive);
+  _SampleProduct(this.name, this.brand, this.category, this.section, this.price, this.stock, this.isActive);
 }

@@ -627,7 +627,6 @@ class CatalogService {
 
     return subcategories;
   }
-
   /// Get flat list of all categories and subcategories
   static List<CatalogItem> getFlatCategoriesList(String brand) {
     final categories = getCategoriesForBrand(brand);
@@ -642,6 +641,28 @@ class CatalogService {
     }
 
     return flatList;
+  }
+
+  /// Get all brands as CatalogItem list
+  static List<CatalogItem> getBrands() {
+    return getBrandNavigationCategories();
+  }
+
+  /// Get sections for a specific brand and category
+  static List<CatalogItem> getSectionsForCategory(String brand, String categoryName) {
+    final category = getCategoryStructure(brand, categoryName);
+    if (category == null) return [];
+
+    List<CatalogItem> sections = [];
+
+    // Add section items
+    category.sections.forEach((sectionName, items) {
+      for (String item in items) {
+        sections.add(CatalogItem.fromSectionItem(item, categoryName, sectionName, brand));
+      }
+    });
+
+    return sections;
   }
 
   /// Get brand categories for navigation (backward compatibility)

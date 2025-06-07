@@ -8,12 +8,9 @@ class Product {
   final String id;
   final String name;
   final String description;
-  final double price;
-  final String category; // Kept for backward compatibility
+  final double price;  final String category; // Unified category name from the catalog structure
   final String brand;
-  final String mainCategory; // NEW: Fashion Nova main category (e.g., "CLOTHING", "NEW IN")
-  final String subCategory; // NEW: Fashion Nova sub category (e.g., "Tops", "Dresses")
-  final String section; // NEW: Fashion Nova section (e.g., "Shop By Category")
+  final String section; // Section within the category
   final List<String> colors;
   final List<String> sizes;
   final List<String> images;
@@ -58,23 +55,20 @@ class Product {
   bool get isInStock => countInStock > 0;
   
   /// Backward compatibility getter for color (renamed to colors)
-  List<String> get color => colors;
-  Product({
+  List<String> get color => colors;  Product({
     required this.id,
     required this.name,
     required this.description,
     required this.price,
     required this.category,
     required this.brand,
-    this.mainCategory = '',
-    this.subCategory = '',
     this.section = '',
     required this.colors,
     this.sizes = const [],
     required this.images,
     required this.countInStock,
     required this.rating,
-    required this.numReviews,    required this.material,
+    required this.numReviews,required this.material,
     this.style = '',
     this.tags = const [],
     this.discount,
@@ -103,10 +97,7 @@ class Product {
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
         category: json['category']?.toString() ?? '',
-        brand: json['brand']?.toString() ?? '',
-        mainCategory: json['mainCategory']?.toString() ?? '',
-        subCategory: json['subCategory']?.toString() ?? '',
-        section: json['section']?.toString() ?? '',
+        brand: json['brand']?.toString() ?? '',        section: json['section']?.toString() ?? '',
         colors: _toStringList(json['color'] ?? json['colors']), // Handle both field names
         sizes: _toStringList(json['size']), // Get sizes from server
         images: _toStringList(json['images']),
@@ -146,10 +137,7 @@ class Product {
       'description': description,
       'price': price,
       'category': category,
-      'brand': brand,
-      'mainCategory': mainCategory,
-      'subCategory': subCategory,
-      'section': section,
+      'brand': brand,      'section': section,
       'color': colors, // Use server field name
       'size': sizes, // Use server field name
       'images': images,
@@ -173,10 +161,10 @@ class Product {
       'keywords': keywords,
       'slug': slug,
       'createdAt': createdAt?.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),
-    };
+      'updatedAt': updatedAt?.toIso8601String(),    };
   }
-    /// Creates a copy of this Product with the given fields replaced with new values
+  
+  /// Creates a copy of this Product with the given fields replaced with new values
   Product copyWith({
     String? id,
     String? name,
@@ -184,15 +172,13 @@ class Product {
     double? price,
     String? category,
     String? brand,
-    String? mainCategory,
-    String? subCategory,
     String? section,
     List<String>? colors,
     List<String>? sizes,
     List<String>? images,
     int? countInStock,
     double? rating,
-    int? numReviews,    String? material,
+    int? numReviews,String? material,
     String? style,
     List<String>? tags,
     double? discount,
@@ -218,10 +204,7 @@ class Product {
       description: description ?? this.description,
       price: price ?? this.price,
       category: category ?? this.category,
-      brand: brand ?? this.brand,
-      mainCategory: mainCategory ?? this.mainCategory,
-      subCategory: subCategory ?? this.subCategory,
-      section: section ?? this.section,
+      brand: brand ?? this.brand,      section: section ?? this.section,
       colors: colors ?? this.colors,
       sizes: sizes ?? this.sizes,
       images: images ?? this.images,

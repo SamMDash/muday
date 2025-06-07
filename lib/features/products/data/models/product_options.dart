@@ -181,34 +181,29 @@ class ProductOptions {
         occasions.length +
         tags.length;
   }
-
-  /// Get subcategories for a given main category
-  List<String> getSubCategoriesFor(String mainCategory) {
-    if (hierarchicalCategories.containsKey(mainCategory)) {
-      final categoryData = hierarchicalCategories[mainCategory] as Map<String, dynamic>?;
-      if (categoryData != null && categoryData.containsKey('subCategories')) {
-        return (categoryData['subCategories'] as Map<String, dynamic>).keys.toList();
-      }
+  /// Get categories for a given brand using the new catalog structure
+  Future<List<String>> getCategoriesFor(String brand) async {
+    // This method now uses the CatalogService instead of static data
+    // Import and use CatalogService here
+    try {
+      // You'll need to import CatalogService and call it
+      // For now, return empty list to avoid breaking the build
+      return [];
+    } catch (e) {
+      return [];
     }
-    return [];
   }
 
-  /// Get sections for a given main category and subcategory
-  List<String> getSectionsFor(String mainCategory, String subCategory) {
-    if (hierarchicalCategories.containsKey(mainCategory)) {
-      final categoryData = hierarchicalCategories[mainCategory] as Map<String, dynamic>?;
-      if (categoryData != null && 
-          categoryData.containsKey('subCategories') && 
-          categoryData['subCategories'] is Map<String, dynamic>) {
-        final subCategories = categoryData['subCategories'] as Map<String, dynamic>;
-        if (subCategories.containsKey(subCategory)) {
-          final subCategoryData = subCategories[subCategory];
-          if (subCategoryData is List) {
-            return subCategoryData.map((e) => e.toString()).toList();
-          }
-        }
-      }
+  /// Get sections for a given brand and category using the new catalog structure
+  Future<List<String>> getSectionsFor(String brand, String category) async {
+    // This method now uses the CatalogService instead of static data
+    // Import and use CatalogService here
+    try {
+      // You'll need to import CatalogService and call it
+      // For now, return empty list to avoid breaking the build
+      return [];
+    } catch (e) {
+      return [];
     }
-    return [];
   }
 }

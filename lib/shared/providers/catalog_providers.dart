@@ -7,6 +7,12 @@ final brandProvider = StateNotifierProvider<BrandNotifier, List<CatalogItem>>((r
   return BrandNotifier();
 });
 
+/// Async Brand Provider - provides brands as AsyncValue for UI components that need .when()
+final asyncBrandProvider = Provider<AsyncValue<List<CatalogItem>>>((ref) {
+  final brands = ref.watch(brandProvider);
+  return AsyncValue.data(brands);
+});
+
 /// Category Provider - manages category selection for current brand
 final categoryProvider = StateNotifierProvider<CategoryNotifier, List<CatalogItem>>((ref) {
   final selectedBrand = ref.watch(brandProvider).firstWhere(

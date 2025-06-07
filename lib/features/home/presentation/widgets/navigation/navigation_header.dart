@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../shared/providers/catalog_providers.dart';
+import '../../../../../shared/models/catalog_item.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
 
 /// A stylish search bar component with hover effects and animations.
@@ -554,11 +555,27 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     this.onNotificationTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
-  });
-  @override
+  });  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brands = ref.watch(brandProvider);
-      return Container(
+    final brandsAsync = ref.watch(asyncBrandProvider);
+    
+    return brandsAsync.when(
+      data: (brands) => _buildHeader(context, ref, brands),
+      loading: () => Container(
+        height: 55,
+        color: Colors.white,
+        child: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => Container(
+        height: 55,
+        color: Colors.white,
+        child: Center(child: Text('Error: $error')),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, WidgetRef ref, List<CatalogItem> brands) {
+    return Container(
       height: 55, // Reduced height
       decoration: BoxDecoration(
         color: Colors.white,
@@ -754,17 +771,15 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     super.initState();
     _initializeTabController();
   }
-  
-  /// Initialize the tab controller either from props or create a new one
+    /// Initialize the tab controller either from props or create a new one
   void _initializeTabController() {
     if (widget.tabController != null) {
       _tabController = widget.tabController!;
-      _ownsTabController = false;
-    } else {
-      // Initialize our own tab controller
+      _ownsTabController = false;    } else {      // Initialize our own tab controller
       final brands = ref.read(brandProvider);
+      final brandsLength = brands.length;
       _tabController = TabController(
-        length: brands.length, 
+        length: brandsLength, 
         vsync: this,
         initialIndex: _selectedTabIndex
       );
@@ -822,22 +837,32 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     
     super.dispose();
   }
-  
   @override
   Widget build(BuildContext context) {
-    final brands = ref.watch(brandProvider);
+    final brandsAsync = ref.watch(asyncBrandProvider);
     
-    // Update tab controller if brands length changes
-    _updateTabControllerIfNeeded(brands);
-    
-    // Sync with selected brand in provider
-    _syncWithSelectedBrand(brands);
-    
-    return _buildTabBar(brands);
+    return brandsAsync.when(
+      data: (brands) {
+        // Update tab controller if brands length changes
+        _updateTabControllerIfNeeded(brands);
+        
+        // Sync with selected brand in provider
+        _syncWithSelectedBrand(brands);
+        
+        return _buildTabBar(brands);
+      },
+      loading: () => const SizedBox(
+        height: 50,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => SizedBox(
+        height: 50,
+        child: Center(child: Text('Error loading brands: $error')),
+      ),
+    );
   }
-  
-  /// Update tab controller when brand data changes
-  void _updateTabControllerIfNeeded(List<dynamic> brands) {
+    /// Update tab controller when brand data changes
+  void _updateTabControllerIfNeeded(List<CatalogItem> brands) {
     if (_tabController.length != brands.length && _ownsTabController) {
       _tabController.removeListener(_onTabChange);
       _tabController.dispose();
@@ -853,7 +878,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
   }
   
   /// Sync tab controller with the selected brand
-  void _syncWithSelectedBrand(List<dynamic> brands) {
+  void _syncWithSelectedBrand(List<CatalogItem> brands) {
     final selectedBrandIndex = brands.indexWhere((brand) => brand.isSelected);
     if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
       _tabController.animateTo(selectedBrandIndex);
@@ -861,7 +886,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
   }
   
   /// Build the tab bar UI
-  Widget _buildTabBar(List<dynamic> brands) {
+  Widget _buildTabBar(List<CatalogItem> brands) {
     return TabBar(
       controller: _tabController,
       tabs: brands.map((brand) => Tab(text: brand.name)).toList(),

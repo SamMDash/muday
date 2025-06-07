@@ -6,6 +6,7 @@ import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
+import 'package:zemen/shared/services/catalog_service.dart';
 
 final logger = Logger();
 
@@ -920,82 +921,64 @@ class ProductService {
       logger.e('Error fetching main categories: $e');
       rethrow;
     }
-  }
-
-  /// Get all available sub categories, optionally filtered by main category
-  Future<List<String>> getSubCategories({String? mainCategory, bool useCache = true}) async {
+  }  /// Get all available categories for a specific brand from the catalog service
+  Future<List<String>> getSubCategories({String? brand, bool useCache = true}) async {
     try {
-      final queryParams = <String, String>{};
-      if (mainCategory != null && mainCategory.isNotEmpty) {
-        queryParams['mainCategory'] = mainCategory;
-      }
-      
-      final uri = Uri.parse('$baseUrl/products/sub-categories').replace(
-        queryParameters: queryParams.isNotEmpty ? queryParams : null,
-      );
-
-      if (useCache) {
-        final cachedData = await _getCachedData(uri.toString());
-        if (cachedData != null) {
-          return (cachedData as List).map((item) => item.toString()).toList();
-        }
-      }
-
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (useCache) {
-          await _cacheData(uri.toString(), data);
-        }
-        return (data as List).map((item) => item.toString()).toList();
+      // Use CatalogService to get categories for the brand
+      if (brand != null && brand.isNotEmpty) {
+        final categories = CatalogService.getCategoriesForBrand(brand);
+        return categories.map((cat) => cat.name).toList();
       } else {
-        logger.e('Failed to load sub categories: ${response.statusCode}');
-        throw Exception('Failed to load sub categories');
+        // If no brand specified, get all brands' categories
+        final brands = CatalogService.getBrands();
+        final allCategories = <String>{};
+        
+        for (final brandItem in brands) {
+          final categories = CatalogService.getCategoriesForBrand(brandItem.name);
+          allCategories.addAll(categories.map((cat) => cat.name));
+        }
+        
+        return allCategories.toList();
       }
     } catch (e) {
-      logger.e('Error fetching sub categories: $e');
+      logger.e('Error fetching categories: $e');
       rethrow;
     }
-  }
-
-  /// Get all available sections, optionally filtered by main and sub category
+  }  /// Get all available sections, optionally filtered by brand and category
   Future<List<String>> getSections({
-    String? mainCategory, 
-    String? subCategory, 
+    String? brand, 
+    String? category, 
     bool useCache = true
   }) async {
     try {
-      final queryParams = <String, String>{};
-      if (mainCategory != null && mainCategory.isNotEmpty) {
-        queryParams['mainCategory'] = mainCategory;
-      }
-      if (subCategory != null && subCategory.isNotEmpty) {
-        queryParams['subCategory'] = subCategory;
-      }
-      
-      final uri = Uri.parse('$baseUrl/products/sections').replace(
-        queryParameters: queryParams.isNotEmpty ? queryParams : null,
-      );
-
-      if (useCache) {
-        final cachedData = await _getCachedData(uri.toString());
-        if (cachedData != null) {
-          return (cachedData as List).map((item) => item.toString()).toList();
+      if (brand != null && category != null) {
+        // Get sections for specific brand and category
+        final sections = CatalogService.getSectionsForCategory(brand, category);
+        return sections.map((section) => section.name).toList();
+      } else if (brand != null) {
+        // Get all sections for a brand
+        final categories = CatalogService.getCategoriesForBrand(brand);
+        final allSections = <String>{};
+        
+        for (final cat in categories) {
+          final sections = CatalogService.getSectionsForCategory(brand, cat.name);
+          allSections.addAll(sections.map((section) => section.name));
         }
-      }
-
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (useCache) {
-          await _cacheData(uri.toString(), data);
-        }
-        return (data as List).map((item) => item.toString()).toList();
+        
+        return allSections.toList();
       } else {
-        logger.e('Failed to load sections: ${response.statusCode}');
-        throw Exception('Failed to load sections');
+        // Get all sections across all brands
+        final brands = CatalogService.getBrands();
+        final allSections = <String>{};
+        
+        for (final brandItem in brands) {
+          final categories = CatalogService.getCategoriesForBrand(brandItem.name);
+          for (final cat in categories) {
+            final sections = CatalogService.getSectionsForCategory(brandItem.name, cat.name);
+            allSections.addAll(sections.map((section) => section.name));
+          }
+        }
+          return allSections.toList();
       }
     } catch (e) {
       logger.e('Error fetching sections: $e');
