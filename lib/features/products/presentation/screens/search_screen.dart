@@ -6,6 +6,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import 'package:zemen/shared/services/catalog_service.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
@@ -25,8 +26,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   List<String> _searchSuggestions = [];
   bool _isLoadingSuggestions = false;
   
-  // Tab controller for category tabs
-  late TabController _tabController;
+  // Tab controller for category tabs - will be initialized dynamically
+  TabController? _tabController;
+  List<String> _brandNames = [];
   
   // Mock data for hot searches and trending
   final List<String> _hotSearches = [
@@ -91,8 +93,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     super.initState();
     _searchController.text = widget.initialQuery ?? '';
     
-    // Initialize tab controller
-    _tabController = TabController(length: 4, vsync: this);
+    // Initialize tab controller dynamically after getting brands
+    _initializeTabController();
 
     // Add listener to search field to update query in provider
     _searchController.addListener(() {
@@ -116,12 +118,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     });
   }
 
+  Future<void> _initializeTabController() async {
+    try {
+      final brands = await CatalogService.getAllBrands();
+      setState(() {
+        _brandNames = brands;
+        _tabController = TabController(length: brands.length, vsync: this);
+      });
+    } catch (e) {
+      // Fallback to default brands if server fails
+      setState(() {
+        _brandNames = ['WOMEN', 'MEN', 'KIDS', 'BEAUTY'];
+        _tabController = TabController(length: 4, vsync: this);
+      });
+    }
+  }
+
   @override
   void dispose() {
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
@@ -323,14 +341,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                       ],
                     ),                    // Tab bar (show both when searching and not searching)
                     const SizedBox(height: 16),
-                    TabBar(
-                      controller: _tabController,
-                      tabs: const [
-                        Tab(text: 'WOMEN'),
-                        Tab(text: 'MEN'),
-                        Tab(text: 'KIDS'),
-                        Tab(text: 'BEAUTY'),
-                      ],                        labelColor: Colors.black87,
+                    if (_tabController != null) TabBar(
+                      controller: _tabController!,
+                      tabs: _brandNames.map((brand) => Tab(text: brand.toUpperCase())).toList(),                        labelColor: Colors.black87,
                       unselectedLabelColor: Colors.grey[600],
                       indicatorColor: Colors.black87,
                       labelStyle: const TextStyle(
@@ -347,22 +360,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 ),
               ),
             ),
-          ),
-        // Content area
+          ),        // Content area
           Expanded(
             child: _searchController.text.isNotEmpty && _searchSuggestions.isNotEmpty
                 ? _buildSuggestionsList()
                 : _searchController.text.isNotEmpty
                     ? _buildSearchResultsWithTabs(searchState)
-                    : TabBarView(
-                        controller: _tabController,
-                        children: [
-                          _buildWomenTab(),
-                          _buildMenTab(),
-                          _buildKidsTab(),
-                          _buildBeautyTab(),
-                        ],
-                      ),
+                    : _tabController == null 
+                        ? const Center(child: CircularProgressIndicator())
+                        : TabBarView(
+                            controller: _tabController!,
+                            children: _brandNames.map((brand) => 
+                              _buildBrandTab(brand)
+                            ).toList(),
+                          ),
           ),
         ],
       ),
@@ -472,23 +483,38 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         ),
       );
     }
+      // Show search results organized by tabs with brand/category filtering
+    if (_tabController == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     
-    // Show search results organized by tabs with brand/category filtering
     return TabBarView(
-      controller: _tabController,
-      children: [
-        _buildSearchResultsForTab(searchState, 'WOMEN'),
-        _buildSearchResultsForTab(searchState, 'MEN'), 
-        _buildSearchResultsForTab(searchState, 'KIDS'),
-        _buildSearchResultsForTab(searchState, 'BEAUTY'),
-      ],
+      controller: _tabController!,
+      children: _brandNames.map((brand) => 
+        _buildSearchResultsForTab(searchState, brand.toUpperCase())
+      ).toList(),
+    );
+  }
+  Widget _buildSearchResultsForTab(SearchState searchState, String tabName) {
+    return FutureBuilder<List<Product>>(
+      future: _filterProductsForTab(searchState.searchResults, tabName),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        
+        if (snapshot.hasError) {
+          // On error, show all products for this tab without filtering
+          return _buildProductGrid(searchState.searchResults);
+        }
+          final filteredProducts = snapshot.data ?? [];
+        
+        return _buildTabContent(filteredProducts, tabName);
+      },
     );
   }
 
-  Widget _buildSearchResultsForTab(SearchState searchState, String tabName) {
-    // Filter products based on the tab and search query
-    List<Product> filteredProducts = _filterProductsForTab(searchState.searchResults, tabName);
-    
+  Widget _buildTabContent(List<Product> filteredProducts, String tabName) {
     if (filteredProducts.isEmpty) {
       return Center(
         child: Column(
@@ -704,37 +730,68 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       }).toList(),
     );
   }
-
-  List<Product> _filterProductsForTab(List<Product> products, String tabName) {
-    // Define brand mappings for each tab
-    Map<String, List<String>> tabBrands = {
-      'WOMEN': ['Zara', 'H&M', 'Forever 21', 'Mango', 'Uniqlo', 'COS', 'Massimo Dutti'],
-      'MEN': ['Zara Men', 'H&M Men', 'Uniqlo Men', 'Nike', 'Adidas', 'COS Men'],
-      'KIDS': ['Zara Kids', 'H&M Kids', 'Gap Kids', 'Nike Kids', 'Adidas Kids'],
-      'BEAUTY': ['Sephora', 'MAC', 'Urban Decay', 'Fenty Beauty', 'Rare Beauty'],
-    };
-
-    Map<String, List<String>> tabCategories = {
-      'WOMEN': ['dresses', 'tops', 'bottoms', 'jeans', 'skirts', 'blouses', 'women'],
-      'MEN': ['shirts', 'pants', 'jeans', 'suits', 'jackets', 'men'],
-      'KIDS': ['kids', 'children', 'boys', 'girls', 'baby'],
-      'BEAUTY': ['makeup', 'skincare', 'fragrance', 'cosmetics', 'beauty'],
-    };
-
-    List<String> brands = tabBrands[tabName] ?? [];
-    List<String> categories = tabCategories[tabName] ?? [];
-
-    return products.where((product) {
-      // Check if product brand matches the tab
-      bool brandMatch = brands.any((brand) => 
-        product.brand.toLowerCase().contains(brand.toLowerCase()));
+  Future<List<Product>> _filterProductsForTab(List<Product> products, String tabName) async {
+    try {
+      // Get categories from server for the specified brand/tab
+      final categories = await CatalogService.getCategoriesForBrand(tabName.toLowerCase());
       
-      // Check if product category matches the tab
-      bool categoryMatch = categories.any((category) => 
-        product.category.toLowerCase().contains(category.toLowerCase()));
+      // Extract category names and keywords from server data
+      List<String> categoryKeywords = [];
+      List<String> brandKeywords = [];
       
-      return brandMatch || categoryMatch;
-    }).toList();
+      for (var category in categories) {
+        categoryKeywords.add(category.name.toLowerCase());
+        categoryKeywords.addAll(category.tags.map((tag) => tag.toLowerCase()));
+        
+        // Extract brand information if available
+        if (category.brand != null) {
+          brandKeywords.add(category.brand!.toLowerCase());
+        }
+        
+        // Add subcategory names
+        for (var subcategory in category.subcategories) {
+          categoryKeywords.add(subcategory.name.toLowerCase());
+          categoryKeywords.addAll(subcategory.tags.map((tag) => tag.toLowerCase()));
+        }
+      }
+      
+      // Fallback to hardcoded mappings if server data is unavailable
+      if (categoryKeywords.isEmpty) {
+        Map<String, List<String>> fallbackCategories = {
+          'WOMEN': ['dresses', 'tops', 'bottoms', 'jeans', 'skirts', 'blouses', 'women'],
+          'MEN': ['shirts', 'pants', 'jeans', 'suits', 'jackets', 'men'],
+          'KIDS': ['kids', 'children', 'boys', 'girls', 'baby'],
+          'BEAUTY': ['makeup', 'skincare', 'fragrance', 'cosmetics', 'beauty'],
+        };
+        categoryKeywords = fallbackCategories[tabName] ?? [];
+      }
+      
+      if (brandKeywords.isEmpty) {
+        Map<String, List<String>> fallbackBrands = {
+          'WOMEN': ['zara', 'h&m', 'forever 21', 'mango', 'uniqlo', 'cos', 'massimo dutti'],
+          'MEN': ['zara men', 'h&m men', 'uniqlo men', 'nike', 'adidas', 'cos men'],
+          'KIDS': ['zara kids', 'h&m kids', 'gap kids', 'nike kids', 'adidas kids'],
+          'BEAUTY': ['sephora', 'mac', 'urban decay', 'fenty beauty', 'rare beauty'],
+        };
+        brandKeywords = fallbackBrands[tabName] ?? [];
+      }
+
+      return products.where((product) {
+        // Check if product brand matches the tab
+        bool brandMatch = brandKeywords.any((brand) => 
+          product.brand.toLowerCase().contains(brand.toLowerCase()));
+        
+        // Check if product category matches the tab
+        bool categoryMatch = categoryKeywords.any((category) => 
+          product.category.toLowerCase().contains(category.toLowerCase()));
+        
+        return brandMatch || categoryMatch;
+      }).toList();
+    } catch (e) {
+      debugPrint('Error filtering products for tab $tabName: $e');
+      // Return all products on error to avoid empty results
+      return products;
+    }
   }
   List<String> _getPopularSearchesForTab(String tabName) {
     Map<String, List<String>> popularSearches = {
@@ -1018,8 +1075,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           },
         );
       },
-    );  }
-  Widget _buildWomenTab() {
+    );  }  Widget _buildBrandTab(String brandName) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1109,225 +1165,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           ),
         ],
       ),
-    );  }
-
-  Widget _buildMenTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Hot Searches
-          Row(
-            children: [
-              Icon(
-                Icons.local_fire_department,
-                color: Colors.red,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Hot Searches',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildHotSearchChip('Vacation'),
-              _buildHotSearchChip('Formal'),
-              _buildHotSearchChip('Graphic Tees'),
-              _buildHotSearchChip('Oversized T-Shirts'),
-              _buildHotSearchChip('Jean Shorts'),
-              _buildHotSearchChip('Stacked Jeans'),
-            ],
-          ),
-          const SizedBox(height: 32),
-          
-          // Top Searches and Trending
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Top Searches',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildSearchItem(1, 'https://via.placeholder.com/60x60', 'Jackets & Coats'),
-                    _buildSearchItem(2, 'https://via.placeholder.com/60x60', 'Flannels'),
-                    _buildSearchItem(3, 'https://via.placeholder.com/60x60', 'Hoodies'),
-                    _buildSearchItem(4, 'https://via.placeholder.com/60x60', 'Pants'),
-                    _buildSearchItem(5, 'https://via.placeholder.com/60x60', 'Oversized T-Shirts'),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 24),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Trending',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildSearchItem(1, 'https://via.placeholder.com/60x60', 'Suiting'),
-                    _buildSearchItem(2, 'https://via.placeholder.com/60x60', 'Workwear'),
-                    _buildSearchItem(3, 'https://via.placeholder.com/60x60', 'Sweaters & Cardigans'),
-                    _buildSearchItem(4, 'https://via.placeholder.com/60x60', 'Overshirts'),
-                    _buildSearchItem(5, 'https://via.placeholder.com/60x60', 'Short Sleeve Button-Ups'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
-
-  Widget _buildKidsTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Hot Searches
-          Row(
-            children: [
-              Icon(
-                Icons.local_fire_department,
-                color: Colors.red,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Hot Searches',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildHotSearchChip('Spring Shop'),
-              _buildHotSearchChip('Matching Sets'),
-              _buildHotSearchChip('Denim Shop'),
-              _buildHotSearchChip('Cargos'),
-              _buildHotSearchChip('Graphic Tops'),
-              _buildHotSearchChip('Boots & Shoes'),
-            ],
-          ),
-          const SizedBox(height: 32),
-          
-          // Top Searches and Girls
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Top Searches',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildSearchItem(1, 'https://via.placeholder.com/60x60', 'Cold Weather'),
-                    _buildSearchItem(2, 'https://via.placeholder.com/60x60', 'Cargos'),
-                    _buildSearchItem(3, 'https://via.placeholder.com/60x60', 'Denim Shop'),
-                    _buildSearchItem(4, 'https://via.placeholder.com/60x60', 'Boots & Shoes'),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 24),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Girls',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildSearchItem(1, 'https://via.placeholder.com/60x60', 'Winter Trends'),
-                    _buildSearchItem(2, 'https://via.placeholder.com/60x60', 'Jackets'),
-                    _buildSearchItem(3, 'https://via.placeholder.com/60x60', 'Jeans'),
-                    _buildSearchItem(4, 'https://via.placeholder.com/60x60', 'Matching Sets'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBeautyTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Hot Searches
-          Row(
-            children: [
-              Icon(
-                Icons.local_fire_department,
-                color: Colors.red,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Hot Searches',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildHotSearchChip('Lipstick'),
-              _buildHotSearchChip('Nails'),
-              _buildHotSearchChip('Face Makeup'),
-              _buildHotSearchChip('Lashes'),
-              _buildHotSearchChip('Hair'),
-            ],
-          ),
-        ],
-      ),
-    );  }
   
   Widget _buildRankedItem(Map<String, dynamic> item) {
     return GestureDetector(
@@ -1400,78 +1239,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         ),
       ),
     );  }
-  
-  Widget _buildHotSearchChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
-  
-  Widget _buildSearchItem(int rank, String imageUrl, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        children: [
-          Text(
-            '$rank',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.grey[200],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[200],
-                    child: Icon(
-                      Icons.image,
-                      color: Colors.grey[400],
-                      size: 24,
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
   
   void _performSearch(String query) {
     _searchController.text = query;

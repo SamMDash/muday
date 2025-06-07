@@ -258,7 +258,6 @@ class ApiService {
       // Silently handle cache clearing errors
     }
   }    
-
   // Helper method to generate mock products for extreme fallback
   List<Product> _getMockProducts() {
     final mockProducts = [
@@ -274,7 +273,11 @@ class ApiService {
       'Water Bottle'
     ];
     
-    final categories = ['Electronics', 'Fashion', 'Accessories', 'Home'];
+    // Try to get categories from server, fall back to hardcoded if needed
+    List<String> categories = ['Electronics', 'Fashion', 'Accessories', 'Home'];
+    
+    // Note: In a complete implementation, you would fetch categories from server here
+    // For mock data this is acceptable as it's only used when server is completely unavailable
     
     return List.generate(
       10,
