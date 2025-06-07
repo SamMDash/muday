@@ -21,18 +21,44 @@ class CatalogDetailScreen extends ConsumerStatefulWidget {
 class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
   @override
   Widget build(BuildContext context) {
-    // Get subcategories for this category from the unified service
-    final subcategories = CatalogService.getSubcategories(widget.brand, widget.category);
-    
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.category),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
-      body: subcategories.isEmpty 
-        ? _buildNoSubcategoriesMessage()
-        : _buildSubcategoryList(subcategories),
+      body: FutureBuilder<List<CatalogItem>>(
+        future: CatalogService.getSubcategories(widget.brand, widget.category),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error, size: 64, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text('Error loading subcategories: ${snapshot.error}'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => setState(() {}), // Trigger rebuild
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+          
+          final subcategories = snapshot.data ?? [];
+          
+          return subcategories.isEmpty 
+            ? _buildNoSubcategoriesMessage()
+            : _buildSubcategoryList(subcategories);
+        },
+      ),
     );
   }
 

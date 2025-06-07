@@ -5,15 +5,15 @@ import '../../../../shared/models/catalog_item.dart';
 import '../screens/catalog_detail_screen.dart';
 
 class CatalogList extends ConsumerWidget {
-  final List<CatalogItem>? categories;
+  final List<CatalogItem> categories;
   
-  const CatalogList({super.key, this.categories});
+  const CatalogList({super.key, required this.categories});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<CatalogItem> displayCategories = categories ?? ref.watch(selectedBrandCategoriesProvider);
+    final selectedBrand = ref.watch(selectedBrandProvider);
 
-    if (displayCategories.isEmpty) {
+    if (categories.isEmpty) {
       return const Center(
         child: Text('No categories available'),
       );
@@ -21,23 +21,20 @@ class CatalogList extends ConsumerWidget {
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: displayCategories.length,
+      itemCount: categories.length,
       itemBuilder: (context, index) {
-        final category = displayCategories[index];
+        final category = categories[index];
         final isHighlighted = _shouldHighlightCategory(category.name);
 
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          child: InkWell(            onTap: () {
-              // Get the currently selected brand
-              final brands = ref.read(brandProvider);
-              final selectedBrand = brands.firstWhere((brand) => brand.isSelected, orElse: () => brands.first);
-              
-              // Navigate to category detail screen
+          child: InkWell(
+            onTap: () {
+              // Navigate to category detail screen using selected brand
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => CatalogDetailScreen(
-                    brand: selectedBrand.name,
+                    brand: selectedBrand,
                     category: category.name,
                   ),
                 ),

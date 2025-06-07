@@ -301,4 +301,114 @@ class ApiService {
       ),
     );
   }
+
+  // Navigation-specific API methods
+  
+  /// Get complete navigation structure from server
+  Future<Map<String, dynamic>> getNavigationStructure({bool useCache = true}) async {
+    const cacheKey = 'navigation_structure';
+    
+    // Try to get data from cache if useCache is true
+    if (useCache) {
+      final cachedData = await CacheService.get<Map<String, dynamic>>(
+        cacheKey,
+        fromJson: (json) => json,
+        logExpiration: false,
+      );
+      
+      if (cachedData != null) {
+        return cachedData;
+      }
+    }
+    
+    try {
+      final response = await get('${ApiConfig.navigationUrl}');
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final navigationData = response.data['data'] as Map<String, dynamic>;
+        
+        // Cache the data
+        await CacheService.set(
+          cacheKey,
+          navigationData,
+          expiration: _cacheExpiration,
+        );
+        
+        return navigationData;
+      } else {
+        throw Exception('Failed to load navigation structure: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while fetching navigation: $e');
+    }
+  }
+  
+  /// Get all available brands from server
+  Future<List<String>> getBrands({bool useCache = true}) async {
+    const cacheKey = 'navigation_brands';
+      // Try to get data from cache if useCache is true
+    if (useCache) {
+      final cachedBrands = await CacheService.get<List<String>>(
+        cacheKey,
+        fromJson: (json) => List<String>.from(json as List),
+        logExpiration: false,
+      );
+      
+      if (cachedBrands != null) {
+        return cachedBrands;
+      }
+    }
+    
+    try {
+      final response = await get('${ApiConfig.navigationUrl}/brands');
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final brands = List<String>.from(response.data['data']);
+        
+        // Cache the data
+        await CacheService.set(
+          cacheKey,
+          brands,
+          expiration: _cacheExpiration,
+        );
+        
+        return brands;
+      } else {
+        throw Exception('Failed to load brands: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while fetching brands: $e');
+    }
+  }
+  
+  /// Search navigation items from server
+  Future<List<Map<String, dynamic>>> searchNavigation(
+    String query, {
+    String? brand,
+    int limit = 20,
+    bool useCache = false, // Search results typically shouldn't be cached
+  }) async {
+    if (query.isEmpty) return [];
+    
+    final queryParams = {
+      'q': query,
+      'limit': limit.toString(),
+      if (brand != null) 'brand': brand,
+    };
+    
+    try {
+      final response = await get(
+        '${ApiConfig.navigationUrl}/search',
+        queryParameters: queryParams,
+      );
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        return List<Map<String, dynamic>>.from(response.data['data']);
+      } else {
+        throw Exception('Failed to search navigation: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while searching navigation: $e');
+    }
+  }
 }

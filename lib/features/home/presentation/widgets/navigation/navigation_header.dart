@@ -557,7 +557,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     this.isScrolled = false,
   });  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brandsAsync = ref.watch(asyncBrandProvider);
+    final brandsAsync = ref.watch(brandProvider);
     
     return brandsAsync.when(
       data: (brands) => _buildHeader(context, ref, brands),
@@ -657,7 +657,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     ),
                     onTap: (index) {
                       if (onTabChanged != null) onTabChanged!(index);
-                      ref.read(brandProvider.notifier).selectBrand(index);
+                      ref.read(selectedBrandProvider.notifier).selectBrand(brands[index].name);
                     },
                   ),
                 ),
@@ -765,23 +765,26 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
   
   /// Track whether we own the tab controller
   bool _ownsTabController = false;
+  
+  /// Store the current brands list for tab change handling
+  List<CatalogItem> _brands = [];
 
   @override
   void initState() {
     super.initState();
     _initializeTabController();
   }
-    /// Initialize the tab controller either from props or create a new one
+  /// Initialize the tab controller either from props or create a new one
   void _initializeTabController() {
     if (widget.tabController != null) {
       _tabController = widget.tabController!;
-      _ownsTabController = false;    } else {      // Initialize our own tab controller
-      final brands = ref.read(brandProvider);
-      final brandsLength = brands.length;
+      _ownsTabController = false;
+    } else {
+      // Initialize with default length - will be updated when brands load
       _tabController = TabController(
-        length: brandsLength, 
+        length: 1, 
         vsync: this,
-        initialIndex: _selectedTabIndex
+        initialIndex: 0
       );
       _ownsTabController = true;
     }
@@ -793,16 +796,17 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
   void _addTabListener() {
     _tabController.addListener(_onTabChange);
   }
-  
-  /// Handle tab changes and update state accordingly
+    /// Handle tab changes and update state accordingly
   void _onTabChange() {
     if (!_tabController.indexIsChanging && _tabController.index != _selectedTabIndex) {
       setState(() {
         _selectedTabIndex = _tabController.index;
       });
       
-      // Update the brand provider
-      ref.read(brandProvider.notifier).selectBrand(_tabController.index);
+      // Update the brand provider if we have brands loaded
+      if (_brands.isNotEmpty && _tabController.index < _brands.length) {
+        ref.read(selectedBrandProvider.notifier).selectBrand(_brands[_tabController.index].name);
+      }
       
       // Call the onTabChanged callback if provided
       if (widget.onTabChanged != null) {
@@ -836,13 +840,15 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     }
     
     super.dispose();
-  }
-  @override
+  }  @override
   Widget build(BuildContext context) {
-    final brandsAsync = ref.watch(asyncBrandProvider);
+    final brandsAsync = ref.watch(brandProvider);
     
     return brandsAsync.when(
       data: (brands) {
+        // Store brands for tab change handling
+        _brands = brands;
+        
         // Update tab controller if brands length changes
         _updateTabControllerIfNeeded(brands);
         
@@ -907,9 +913,10 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
         fontSize: 12,
         fontWeight: FontWeight.w500,
         letterSpacing: 0.6,
-      ),
-      onTap: (index) {
-        ref.read(brandProvider.notifier).selectBrand(index);
+      ),      onTap: (index) {
+        if (_brands.isNotEmpty && index < _brands.length) {
+          ref.read(selectedBrandProvider.notifier).selectBrand(_brands[index].name);
+        }
       },
     );
   }

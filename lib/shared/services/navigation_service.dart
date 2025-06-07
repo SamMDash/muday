@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/navigation_models.dart';
-import '../config/api_config.dart';
+import '../../app/config/config.dart';
 
 /// Service for fetching navigation data from the backend API
 class NavigationService {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/catalog_item.dart';
 import '../providers/catalog_providers.dart';
+import '../services/catalog_service.dart';
 
 /// Unified Category List Widget
 /// Works with the consolidated store category structure
@@ -29,63 +30,114 @@ class CatalogNavigator extends ConsumerWidget {
       return _buildCategoriesOnly(context, ref);
     }
   }
-
   Widget _buildWithBrandNavigation(BuildContext context, WidgetRef ref) {
-    final brands = ref.watch(brandProvider);
-    final categories = ref.watch(selectedBrandCategoriesProvider);
+    final brandsAsyncValue = ref.watch(brandProvider);
+    final selectedBrand = ref.watch(selectedBrandProvider);
 
-    return Column(
-      children: [
-        // Brand Navigation
-        SizedBox(
-          height: 50,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: brands.length,
-            itemBuilder: (context, index) {
-              final brand = brands[index];
-              return Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: InkWell(
-                  onTap: () => ref.read(brandProvider.notifier).selectBrand(index),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: brand.isSelected ? Colors.black : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: brand.isSelected ? Colors.black : Colors.grey,
-                      ),
-                    ),
-                    child: Text(
-                      brand.name,
-                      style: TextStyle(
-                        color: brand.isSelected ? Colors.white : Colors.black,
-                        fontWeight: brand.isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
+    return brandsAsyncValue.when(
+      data: (brands) {
+        return FutureBuilder<List<CatalogItem>>(
+          future: CatalogService.getCategoriesForBrand(selectedBrand),
+          builder: (context, snapshot) {
+            final categories = snapshot.data ?? [];
+            
+            return Column(
+              children: [
+                // Brand Navigation
+                SizedBox(
+                  height: 50,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: brands.length,
+                    itemBuilder: (context, index) {
+                      final brand = brands[index];
+                      final isSelected = brand.name == selectedBrand;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 16),
+                        child: InkWell(
+                          onTap: () => ref.read(selectedBrandProvider.notifier).selectBrand(brand.name),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected ? Colors.black : Colors.transparent,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isSelected ? Colors.black : Colors.grey,
+                              ),
+                            ),
+                            child: Text(
+                              brand.name,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : Colors.black,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
-              );
-            },
-          ),
+                const SizedBox(height: 16),
+                // Categories
+                Expanded(
+                  child: _buildCategoryList(context, ref, categories),
+                ),
+              ],
+            );
+          },
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
+            const SizedBox(height: 16),
+            Text('Failed to load brands', style: TextStyle(color: Colors.grey[600])),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () => ref.invalidate(brandProvider),
+              child: const Text('Retry'),
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-        // Categories
-        Expanded(
-          child: _buildCategoryList(context, ref, categories),
-        ),
-      ],
+      ),
     );
   }
-
   Widget _buildCategoriesOnly(BuildContext context, WidgetRef ref) {
-    final categories = brand != null 
-        ? ref.watch(categoryProvider) 
-        : ref.watch(selectedBrandCategoriesProvider);
-    
-    return _buildCategoryList(context, ref, categories);
+    if (brand != null) {
+      return FutureBuilder<List<CatalogItem>>(
+        future: CatalogService.getCategoriesForBrand(brand!),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return const Center(child: Text('Error loading categories'));
+          }
+          final categories = snapshot.data ?? [];
+          return _buildCategoryList(context, ref, categories);
+        },
+      );
+    } else {
+      final selectedBrand = ref.watch(selectedBrandProvider);
+      return FutureBuilder<List<CatalogItem>>(
+        future: CatalogService.getCategoriesForBrand(selectedBrand),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return const Center(child: Text('Error loading categories'));
+          }
+          final categories = snapshot.data ?? [];
+          return _buildCategoryList(context, ref, categories);
+        },
+      );
+    }
   }
 
   Widget _buildCategoryList(BuildContext context, WidgetRef ref, List<CatalogItem> categories) {
@@ -288,45 +340,62 @@ class CatalogNavigationBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final categories = ref.watch(categoryProvider);
+    final selectedBrand = ref.watch(selectedBrandProvider);
     
-    return SizedBox(
-      height: 40,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: categories.length,
-        itemBuilder: (context, index) {
-          final category = categories[index];
-          return Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: InkWell(
-              onTap: () {
-                ref.read(categoryProvider.notifier).selectCategory(index);
-                onCategorySelected?.call(category);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: category.isSelected ? Colors.black : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: category.isSelected ? Colors.black : Colors.grey[300]!,
+    return FutureBuilder<List<CatalogItem>>(
+      future: CatalogService.getCategoriesForBrand(selectedBrand),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox(height: 40, child: Center(child: CircularProgressIndicator()));
+        }
+        
+        if (snapshot.hasError) {
+          return const SizedBox(height: 40, child: Center(child: Text('Error loading categories')));
+        }
+        
+        final categories = snapshot.data ?? [];
+        
+        return SizedBox(
+          height: 40,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: categories.length,
+            itemBuilder: (context, index) {
+              final category = categories[index];
+              final selectedCategory = ref.watch(selectedCategoryProvider);
+              final isSelected = category.name == selectedCategory;
+              
+              return Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: InkWell(
+                  onTap: () {
+                    ref.read(selectedCategoryProvider.notifier).selectCategory(category.name);
+                    onCategorySelected?.call(category);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.black : Colors.transparent,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSelected ? Colors.black : Colors.grey[300]!,
+                      ),
+                    ),                    child: Text(
+                      category.name,
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : Colors.black,
+                        fontSize: 12,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
                   ),
                 ),
-                child: Text(
-                  category.name,
-                  style: TextStyle(
-                    color: category.isSelected ? Colors.white : Colors.black,
-                    fontSize: 12,
-                    fontWeight: category.isSelected ? FontWeight.bold : FontWeight.normal,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

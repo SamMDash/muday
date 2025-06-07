@@ -19,7 +19,7 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAliveClientMixin, SingleTickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
   late final HomeScrollManager _scrollManager;
   late TabController _tabController;
   bool _isLoadingMore = false;
@@ -29,16 +29,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   final Map<String, GlobalKey> _tabKeys = {};
   final Map<String, ValueNotifier<bool>> _tabStickyNotifiers = {};
   final Map<String, ScrollController> _tabScrollControllers = {};
-
   @override
   void initState() {
     super.initState();
     _scrollManager = HomeScrollManager();
     
-    // Initialize TabController for brand switching
-    final brands = ref.read(brandProvider);
+    // Initialize TabController with default length - will be updated when brands load
     _tabController = TabController(
-      length: brands.length,
+      length: 1,
       vsync: this,
     );
     
@@ -137,14 +135,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
 
   @override
   bool get wantKeepAlive => true;
-  
-  @override
+    @override
   Widget build(BuildContext context) {
-    super.build(context);    final screenWidth = MediaQuery.of(context).size.width;
+    super.build(context);
+    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     final trends = ref.watch(trendProvider);
-    final brands = ref.watch(brandProvider);
+    final brandsAsync = ref.watch(brandProvider);
     
     // Convert model objects to maps for compatibility with existing components
     final trendMaps = _convertTrendsToMaps(trends);
@@ -155,12 +153,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       _scrollManager.refreshPositions();
     });
     
-    // Make sure the tab controller length is updated if brands change
+    return brandsAsync.when(
+      loading: () => const Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stack) => Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error, size: 64, color: Colors.red),
+              const SizedBox(height: 16),
+              Text('Error loading brands: $error'),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => ref.refresh(brandProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),      data: (brands) {
+        return _buildScaffoldContent(context, brands, trendMaps, shopLatestFilterMaps, isMobile);
+      },
+    );
+  }
+  Widget _buildScaffoldContent(
+    BuildContext context,
+    List<CatalogItem> brands,
+    List<Map<String, String>> trendMaps,
+    List<Map<String, dynamic>> shopLatestFilterMaps,
+    bool isMobile,
+  ) {
+    // Update TabController length if needed
     if (_tabController.length != brands.length) {
+      final oldIndex = _tabController.index;
       _tabController.dispose();
       _tabController = TabController(
         length: brands.length,
         vsync: this,
+        initialIndex: oldIndex < brands.length ? oldIndex : 0,
       );
     }
     
@@ -223,19 +257,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 pinned: true, // Pinned so it stays at top when scrolled
               ),
             ];
-          },
-          body: TabBarView(
+          },          body: TabBarView(
             controller: _tabController,
-            physics: const AlwaysScrollableScrollPhysics(),            children: brands.map((brand) {
-              // Get brand-specific categories from the unified service
-              final brandCategories = ref.watch(selectedBrandCategoriesProvider);
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: brands.map((brand) {
+              // Use the categoryProvider to get categories for the selected brand
+              final categoriesAsync = ref.watch(categoryProvider);
               
-              return _buildTabContent(
-                context,
-                brandCategories,
-                trendMaps,
-                shopLatestFilterMaps,
-                isMobile,
+              return categoriesAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error, size: 48, color: Colors.red),
+                      const SizedBox(height: 16),
+                      Text('Error loading categories: $error'),
+                      ElevatedButton(
+                        onPressed: () => ref.refresh(categoryProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+                data: (brandCategories) => _buildTabContent(
+                  context,
+                  brandCategories,
+                  trendMaps,
+                  shopLatestFilterMaps,
+                  isMobile,
+                ),
               );
             }).toList(),
           ),

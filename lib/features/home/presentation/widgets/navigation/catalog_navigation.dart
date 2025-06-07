@@ -17,17 +17,14 @@ class CatalogNavigation extends ConsumerWidget {
       height: 40,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: 16),        child: Row(
           children: categories.asMap().entries.map((entry) {
-            final index = entry.key;
             final category = entry.value;
             return Padding(
               padding: const EdgeInsets.only(right: 16),
               child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  ref.read(categoryProvider.notifier).selectCategory(index);
+                borderRadius: BorderRadius.circular(20),                onTap: () {
+                  ref.read(selectedCategoryProvider.notifier).selectCategory(category.name);
                 },
                 child: Ink(
                   decoration: BoxDecoration(
