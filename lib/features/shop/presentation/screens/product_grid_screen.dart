@@ -41,14 +41,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     _allProducts = [
       _MockProduct(
         id: '1',
-        name: 'Bodycon Midi Dress',
-        brand: widget.brand,
+        name: 'Bodycon Midi Dress',        brand: widget.brand,
         category: widget.category,
         subcategory: 'Bodycon Dresses',
         price: 45.99,
         originalPrice: 65.99,
         isNewIn: true,
-        isFeatured: false,
         isBestseller: true,
         isOnSale: true,
         colors: ['Black', 'Red', 'Navy'],
@@ -59,14 +57,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       ),
       _MockProduct(
         id: '2',
-        name: 'Casual Maxi Dress',
-        brand: widget.brand,
+        name: 'Casual Maxi Dress',        brand: widget.brand,
         category: widget.category,
         subcategory: 'Maxi Dresses',
         price: 39.99,
         originalPrice: 39.99,
         isNewIn: false,
-        isFeatured: true,
         isBestseller: false,
         isOnSale: false,
         colors: ['Beige', 'White', 'Pink'],
@@ -75,8 +71,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         rating: 4.2,
         reviewCount: 89,
       ),
-      _MockProduct(
-        id: '3',
+      _MockProduct(        id: '3',
         name: 'Party Mini Dress',
         brand: widget.brand,
         category: widget.category,
@@ -84,7 +79,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         price: 29.99,
         originalPrice: 49.99,
         isNewIn: true,
-        isFeatured: true,
         isBestseller: true,
         isOnSale: true,
         colors: ['Black', 'Gold', 'Silver'],
@@ -587,13 +581,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       }
 
       // Apply dynamic filters
-      for (final filter in _activeFilters.entries) {
-        switch (filter.key) {
+      for (final filter in _activeFilters.entries) {        switch (filter.key) {
           case 'isNewIn':
             if (filter.value == true && !product.isNewIn) return false;
-            break;
-          case 'isFeatured':
-            if (filter.value == true && !product.isFeatured) return false;
             break;
           case 'isBestseller':
             if (filter.value == true && !product.isBestseller) return false;
@@ -753,11 +743,9 @@ class _MockProduct {
   final String name;
   final String brand;
   final String category;
-  final String subcategory;
-  final double price;
+  final String subcategory;  final double price;
   final double originalPrice;
   final bool isNewIn;
-  final bool isFeatured;
   final bool isBestseller;
   final bool isOnSale;
   final List<String> colors;
@@ -771,11 +759,9 @@ class _MockProduct {
     required this.name,
     required this.brand,
     required this.category,
-    required this.subcategory,
-    required this.price,
+    required this.subcategory,    required this.price,
     required this.originalPrice,
     required this.isNewIn,
-    required this.isFeatured,
     required this.isBestseller,
     required this.isOnSale,
     required this.colors,

@@ -7,8 +7,6 @@ import 'features/auth/presentation/screens/register_screen.dart';
 import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'features/products/presentation/screens/trending_products_screen.dart';
-import 'features/products/presentation/screens/recommended_products_screen.dart';
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'features/checkout/presentation/screens/shipping_address_screen.dart';
@@ -20,8 +18,6 @@ import 'features/orders/presentation/screens/order_history_screen.dart'; // Upda
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'features/products/presentation/screens/manage_products_screen.dart'; // Added import for ManageProductsScreen
-import 'features/products/presentation/screens/add_product_screen.dart'; // Added import for AddProductScreen
-import 'features/products/presentation/screens/edit_product_screen.dart'; // Added import for EditProductScreen
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
 import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
@@ -144,20 +140,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/products/:type',
-        name: 'products',
-        builder: (context, state) {
+        name: 'products',        builder: (context, state) {
           final type = state.pathParameters['type'];
           switch (type) {
-            case 'featured':
-              // Temporary placeholder for missing screens
-              return Scaffold(
-                appBar: AppBar(title: Text('Featured Products')),
-                body: Center(child: Text('Featured Products Screen - Coming Soon')),
-              );
-            case 'recommended':
-              return RecommendedProductsScreen();
-            case 'trending':
-              return TrendingProductsScreen();
             case 'new-arrivals':
               // Temporary placeholder for missing screens
               return Scaffold(
@@ -236,21 +221,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Product Management Routes
       GoRoute(
         path: '/manage/products',
-        name: 'manageProducts',
-        builder: (context, state) => const ManageProductsScreen(),
+        name: 'manageProducts',        builder: (context, state) => const ManageProductsScreen(),
       ),
-      GoRoute(
-        path: '/manage/products/add',
-        name: 'addProduct',
-        builder: (context, state) => const AddProductScreen(),
-      ),      GoRoute(
-        path: '/manage/products/:id/edit',
-        name: 'editProduct',
-        builder: (context, state) {
-          final productId = state.pathParameters['id']!;
-          return EditProductScreen(productId: productId);
-        },
-      ),      // Profile Related Routes
+      // Profile Related Routes
       GoRoute(
         path: '/settings',
         name: 'settings',

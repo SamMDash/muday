@@ -17,11 +17,9 @@ class FilterBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
-  late ProductFilter _workingFilter;
-  final Map<String, bool> _toggleFilters = {
+  late ProductFilter _workingFilter;  final Map<String, bool> _toggleFilters = {
     'inStockOnly': false,
     'onSaleOnly': false,
-    'featuredOnly': false,
   };
   int _activeFilterCount = 0;
 
@@ -29,12 +27,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
   void initState() {
     super.initState();
     final searchState = ref.read(searchProvider);
-    _workingFilter = searchState.activeFilters;
-
-    // Initialize the toggle filters from the active filters
+    _workingFilter = searchState.activeFilters;    // Initialize the toggle filters from the active filters
     _toggleFilters['inStockOnly'] = _workingFilter.inStockOnly ?? false;
     _toggleFilters['onSaleOnly'] = _workingFilter.onSaleOnly ?? false;
-    _toggleFilters['featuredOnly'] = _workingFilter.featuredOnly ?? false;
     
     _calculateActiveFilterCount();
   }
@@ -62,11 +57,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     if (_workingFilter.minRating != null && _workingFilter.minRating! > 0) {
       count += 1;
     }
-    
-    // Count toggle filters
+      // Count toggle filters
     if (_workingFilter.inStockOnly == true) count += 1;
     if (_workingFilter.onSaleOnly == true) count += 1;
-    if (_workingFilter.featuredOnly == true) count += 1;
     
     setState(() {
       _activeFilterCount = count;
@@ -91,8 +84,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     final searchState = ref.watch(searchProvider);
     final mediaQuery = MediaQuery.of(context);
     final bottomPadding = mediaQuery.padding.bottom;
-    
-    // Define our toggle filter options
+      // Define our toggle filter options
     final List<ToggleFilterOption> toggleOptions = [
       const ToggleFilterOption(
         id: 'inStockOnly',
@@ -105,12 +97,6 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
         label: 'On Sale',
         icon: Icons.local_offer,
         description: 'Show only items with active discounts',
-      ),
-      const ToggleFilterOption(
-        id: 'featuredOnly',
-        label: 'Featured',
-        icon: Icons.star,
-        description: 'Show only featured products',
       ),
     ];
 
@@ -177,8 +163,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     onToggleChanged: (optionId, isActive) {
                       setState(() {
                         _toggleFilters[optionId] = isActive;
-                        
-                        switch (optionId) {
+                          switch (optionId) {
                           case 'inStockOnly':
                             _workingFilter = _workingFilter.copyWith(
                               inStockOnly: isActive,
@@ -187,11 +172,6 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                           case 'onSaleOnly':
                             _workingFilter = _workingFilter.copyWith(
                               onSaleOnly: isActive,
-                            );
-                            break;
-                          case 'featuredOnly':
-                            _workingFilter = _workingFilter.copyWith(
-                              featuredOnly: isActive,
                             );
                             break;
                         }

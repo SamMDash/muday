@@ -366,34 +366,16 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
               decoration: BoxDecoration(
                 color: statusColor.withValues(alpha: 0.2),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              ),
-              child: Row(
+              ),              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    product.status.toUpperCase(),
-                    style: TextStyle(
+                    product.status.toUpperCase(),                    style: TextStyle(
                       color: statusColor,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
                   ),
-                  if (product.isFeatured)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.amber,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Text(
-                        'FEATURED',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),

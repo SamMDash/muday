@@ -171,16 +171,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
     // Apply in-stock filter
     if (filter.inStockOnly == true) {
       filteredProducts = ProductFilter.filterByAvailability(filteredProducts);
-    }
-
-    // Apply on-sale filter
+    }    // Apply on-sale filter
     if (filter.onSaleOnly == true) {
       filteredProducts = ProductFilter.filterByDiscount(filteredProducts);
-    }
-
-    // Apply featured filter
-    if (filter.featuredOnly == true) {
-      filteredProducts = filteredProducts.where((product) => product.isFeatured).toList();
     }
 
     // Apply sorting

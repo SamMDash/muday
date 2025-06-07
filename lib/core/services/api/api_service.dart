@@ -291,11 +291,9 @@ class ApiService {
         images: [], // Still empty for offline mode
         colors: index % 2 == 0 ? ['Black', 'White'] : ['Blue', 'Red'],
         material: index % 3 == 0 ? 'Cotton' : 'Polyester',
-        discount: index % 3 == 0 ? 15 : 0,
-        specifications: ['Mock Specification 1', 'Mock Specification 2'],
+        discount: index % 3 == 0 ? 15 : 0,        specifications: ['Mock Specification 1', 'Mock Specification 2'],
         reviews: [],
         thumbnailUrl: null,
-        isFeatured: index < 3, // First 3 items are featured
         isNew: index < 3, // First 3 items are new
         status: 'approved', // Approved so buyers can see them
         sellerId: null, // No specific seller for mock data

@@ -21,14 +21,12 @@ class Product {
   final double rating;
   final int numReviews;
   final String material;
-  final String style; // NEW: Product style (e.g., "Casual", "Formal")
-  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
+  final String style; // NEW: Product style (e.g., "Casual", "Formal")  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
   final List<String> tags; // NEW: Product tags for search and categorization
   final double? discount;
   final List<String> specifications;
   final List<Review> reviews;
   final String? thumbnailUrl;
-  final bool isFeatured;
   final bool isNew;
   final String? selectedColor; // For tracking selected color
   final String? selectedSize; // For tracking selected size
@@ -76,16 +74,13 @@ class Product {
     required this.images,
     required this.countInStock,
     required this.rating,
-    required this.numReviews,
-    required this.material,
+    required this.numReviews,    required this.material,
     this.style = '',
-    this.occasion = const [],
     this.tags = const [],
     this.discount,
     required this.specifications,
     required this.reviews,
     this.thumbnailUrl,
-    required this.isFeatured,
     required this.isNew,
     this.selectedColor,
     this.selectedSize,
@@ -117,16 +112,13 @@ class Product {
         images: _toStringList(json['images']),
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
-        numReviews: _toInt(json['numReviews']),
-        material: json['material']?.toString() ?? '',
+        numReviews: _toInt(json['numReviews']),        material: json['material']?.toString() ?? '',
         style: json['style']?.toString() ?? '',
-        occasion: _toStringList(json['occasion']),
         tags: _toStringList(json['tags']),
         discount: json['discount'] != null ? _toDouble(json['discount']) : null,
         specifications: _toStringList(json['specifications']),
         reviews: (json['reviews'] as List<dynamic>?)?.map((reviewJson) => Review.fromJson(reviewJson)).toList() ?? [],
         thumbnailUrl: json['thumbnailUrl']?.toString(),
-        isFeatured: json['featured'] ?? json['isFeatured'] ?? false, // Handle both field names
         isNew: json['isNew'] ?? false,
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
@@ -163,16 +155,13 @@ class Product {
       'images': images,
       'countInStock': countInStock,
       'rating': rating,
-      'numReviews': numReviews,
-      'material': material,
+      'numReviews': numReviews,      'material': material,
       'style': style,
-      'occasion': occasion,
       'tags': tags,
       'discount': discount,
       'specifications': specifications,
       'reviews': reviews.map((review) => review.toJson()).toList(),
       'thumbnailUrl': thumbnailUrl,
-      'featured': isFeatured, // Use server field name
       'isNew': isNew,
       'selectedColor': selectedColor,
       'selectedSize': selectedSize,
@@ -203,16 +192,13 @@ class Product {
     List<String>? images,
     int? countInStock,
     double? rating,
-    int? numReviews,
-    String? material,
+    int? numReviews,    String? material,
     String? style,
-    List<String>? occasion,
     List<String>? tags,
     double? discount,
     List<String>? specifications,
     List<Review>? reviews,
     String? thumbnailUrl,
-    bool? isFeatured,
     bool? isNew,
     String? selectedColor,
     String? selectedSize,
@@ -241,16 +227,13 @@ class Product {
       images: images ?? this.images,
       countInStock: countInStock ?? this.countInStock,
       rating: rating ?? this.rating,
-      numReviews: numReviews ?? this.numReviews,
-      material: material ?? this.material,
+      numReviews: numReviews ?? this.numReviews,      material: material ?? this.material,
       style: style ?? this.style,
-      occasion: occasion ?? this.occasion,
       tags: tags ?? this.tags,
       discount: discount ?? this.discount,
       specifications: specifications ?? this.specifications,
       reviews: reviews ?? this.reviews,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      isFeatured: isFeatured ?? this.isFeatured,
       isNew: isNew ?? this.isNew,
       selectedColor: selectedColor ?? this.selectedColor,
       selectedSize: selectedSize ?? this.selectedSize,

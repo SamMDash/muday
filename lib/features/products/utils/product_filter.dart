@@ -24,9 +24,6 @@ class ProductFilter {
   /// Whether to show only products marked as on sale
   final bool? onSaleOnly;
   
-  /// Whether to show only products marked as featured
-  final bool? featuredOnly;
-  
   /// Whether to show only products that are in stock
   final bool? inStockOnly;
   
@@ -35,7 +32,6 @@ class ProductFilter {
   
   /// Filter by seller ID
   String? sellerId;
-
   /// Constructor with named optional parameters
   ProductFilter({
     this.priceRange,
@@ -45,7 +41,6 @@ class ProductFilter {
     this.minRating,
     this.sortBy,
     this.onSaleOnly,
-    this.featuredOnly,
     this.inStockOnly,
     this.status,
     this.sellerId,
@@ -82,15 +77,10 @@ class ProductFilter {
     }
     
     if (sortBy != null) {
-      params['sort_by'] = sortBy;
-    }
+      params['sort_by'] = sortBy;    }
     
     if (onSaleOnly == true) {
       params['on_sale'] = 'true';
-    }
-    
-    if (featuredOnly == true) {
-      params['featured'] = 'true';
     }
     
     if (inStockOnly == true) {
@@ -112,12 +102,10 @@ class ProductFilter {
   ProductFilter copyWith({
     RangeValues? priceRange,
     List<String>? categoryIds,
-    List<String>? tags,
-    String? searchQuery,
+    List<String>? tags,    String? searchQuery,
     double? minRating,
     String? sortBy,
     bool? onSaleOnly,
-    bool? featuredOnly,
     bool? inStockOnly,
     String? status,
     String? sellerId,
@@ -130,7 +118,6 @@ class ProductFilter {
       minRating: minRating ?? this.minRating,
       sortBy: sortBy ?? this.sortBy,
       onSaleOnly: onSaleOnly ?? this.onSaleOnly,
-      featuredOnly: featuredOnly ?? this.featuredOnly,
       inStockOnly: inStockOnly ?? this.inStockOnly,
       status: status ?? this.status,
       sellerId: sellerId ?? this.sellerId,

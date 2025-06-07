@@ -51,7 +51,7 @@ final subcategoriesProvider = FutureProvider.family<List<CategoryTreeModel>, Str
 
 // State notifier for managing category selection
 class SelectedCategoryNotifier extends StateNotifier<AsyncValue<List<CategoryTreeModel>>> {
-  SelectedCategoryNotifier(AsyncValue<List<CategoryTreeModel>> initialState) : super(initialState);
+  SelectedCategoryNotifier(super.initialState);
   
   void selectCategory(String categoryId) {
     state = state.when(

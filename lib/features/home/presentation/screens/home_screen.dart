@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
-import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/category_navigation.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
@@ -59,11 +58,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       });
     }
   }
-  
-  void _initializeData() {
+    void _initializeData() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(productProvider.notifier).fetchProducts();
-      ref.read(recommendationProvider.notifier).fetchRecommendations(limit: 10);
     });
   }
   

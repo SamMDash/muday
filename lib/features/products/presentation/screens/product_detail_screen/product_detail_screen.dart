@@ -7,7 +7,6 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
-import 'package:zemen/features/products/presentation/providers/recommendation_provider.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
@@ -52,17 +51,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with 
     _tabController = TabController(length: 3, vsync: this);
     _productFuture = _fetchProductDetails();
     _initRelatedProducts();
-    
-    // Add to recently viewed and record view for recommendations when product details load
+      // Add to recently viewed when product details load
     _productFuture.then((product) {
       // Add to recently viewed products
       ref.read(recentlyViewedProvider.notifier).addProduct(product);
-      
-      // Record product view for recommendation engine if user is logged in
-      final authState = ref.read(authServiceProvider);
-      if (authState.isAuthenticated) {
-        ref.read(recommendationProvider.notifier).recordProductView(product.id);
-      }
     });
   }
   

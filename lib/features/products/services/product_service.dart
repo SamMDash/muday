@@ -119,14 +119,6 @@ class ProductService {
       rethrow;
     }
   }
-
-  /// Fetch featured products
-  Future<List<Product>> fetchFeaturedProducts({int limit = 10}) async {
-    final filter = ProductFilter(featuredOnly: true);
-    final result = await fetchProducts(filter: filter, limit: limit);
-    return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
-  }
-
   /// Fetch products on sale
   Future<List<Product>> fetchOnSaleProducts({int limit = 10}) async {
     final filter = ProductFilter(onSaleOnly: true);
@@ -378,7 +370,6 @@ class ProductService {
       rethrow;
     }
   }
-
   /// Get comprehensive product options for sellers
   Future<Map<String, dynamic>> getProductOptions({bool useCache = true}) async {
     try {
@@ -401,13 +392,364 @@ class ProductService {
         }
         return data;
       } else {
-        logger.e('Failed to load product options: ${response.statusCode}');
-        throw Exception('Failed to load product options');
+        logger.w('Failed to load product options from main endpoint: ${response.statusCode}. Falling back to individual endpoints.');
+        // Fallback to individual endpoints
+        return await _getProductOptionsFallback(useCache: useCache);
       }
     } catch (e) {
-      logger.e('Error fetching product options: $e');
-      rethrow;
+      logger.w('Error fetching product options from main endpoint: $e. Falling back to individual endpoints.');
+      // Fallback to individual endpoints
+      return await _getProductOptionsFallback(useCache: useCache);
     }
+  }
+  /// Fallback method to get product options from individual endpoints
+  Future<Map<String, dynamic>> _getProductOptionsFallback({bool useCache = true}) async {
+    try {
+      logger.i('Loading product options from individual endpoints...');
+      
+      // Use Future.wait to fetch all options concurrently for better performance
+      final results = await Future.wait([
+        getCategories(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch categories: $e');
+          return _getDefaultCategories();
+        }),
+        getBrands(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch brands: $e');
+          return _getDefaultBrands();
+        }),
+        getSizes(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch sizes: $e');
+          return _getDefaultSizes();
+        }),
+        getColors(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch colors: $e');
+          return _getDefaultColors();
+        }),
+        getMaterials(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch materials: $e');
+          return _getDefaultMaterials();
+        }),
+        getMainCategories(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch main categories: $e');
+          return _getDefaultMainCategories();
+        }),
+        getSubCategories(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch sub categories: $e');
+          return _getDefaultSubCategories();
+        }),
+        getSections(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch sections: $e');
+          return _getDefaultSections();
+        }),
+        getStyles(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch styles: $e');
+          return _getDefaultStyles();
+        }),
+        getOccasions(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch occasions: $e');
+          return _getDefaultOccasions();
+        }),
+        getTags(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch tags: $e');
+          return _getDefaultTags();
+        }),
+        getHierarchicalCategories(useCache: useCache).catchError((e) {
+          logger.w('Failed to fetch hierarchical categories: $e');
+          return _getDefaultHierarchicalCategories();
+        }),
+      ]);
+
+      final productOptions = {
+        'categories': results[0],
+        'brands': results[1],
+        'sizes': results[2],
+        'colors': results[3],
+        'materials': results[4],
+        'mainCategories': results[5],
+        'subCategories': results[6],
+        'sections': results[7],
+        'styles': results[8],
+        'occasions': results[9],
+        'tags': results[10],
+        'hierarchicalCategories': results[11],
+      };
+
+      // Cache the aggregated result
+      if (useCache) {
+        await _cacheData('product_options_fallback', productOptions);
+      }
+
+      logger.i('Successfully loaded product options from individual endpoints');
+      return productOptions;
+    } catch (e) {
+      logger.e('Error in product options fallback: $e');
+      // Return default empty options to prevent complete failure
+      return _getDefaultProductOptions();
+    }
+  }
+
+  /// Get default categories as fallback
+  List<String> _getDefaultCategories() {
+    return [
+      'Men\'s Clothing',
+      'Women\'s Clothing',
+      'Children\'s Clothing',
+      'Shoes',
+      'Accessories',
+      'Electronics',
+      'Home & Garden',
+      'Sports & Outdoors',
+      'Beauty & Personal Care',
+      'Books & Media',
+      'Toys & Games',
+      'Health & Wellness',
+    ];
+  }
+
+  /// Get default brands as fallback
+  List<String> _getDefaultBrands() {
+    return [
+      'Nike',
+      'Adidas',
+      'H&M',
+      'Zara',
+      'Uniqlo',
+      'Gap',
+      'Levi\'s',
+      'Calvin Klein',
+      'Tommy Hilfiger',
+      'Puma',
+      'Reebok',
+      'Under Armour',
+      'The North Face',
+      'Patagonia',
+      'Columbia',
+      'Generic Brand',
+      'Local Brand',
+      'Other',
+    ];
+  }
+
+  /// Get default sizes as fallback
+  List<String> _getDefaultSizes() {
+    return [
+      'XXS',
+      'XS',
+      'S',
+      'M',
+      'L',
+      'XL',
+      'XXL',
+      'XXXL',
+      '28',
+      '30',
+      '32',
+      '34',
+      '36',
+      '38',
+      '40',
+      '42',
+      '44',
+      '46',
+      '48',
+      '50',
+      'One Size',
+      'Free Size',
+    ];
+  }
+
+  /// Get default colors as fallback
+  List<String> _getDefaultColors() {
+    return [
+      'Black',
+      'White',
+      'Red',
+      'Blue',
+      'Green',
+      'Yellow',
+      'Orange',
+      'Purple',
+      'Pink',
+      'Brown',
+      'Gray',
+      'Navy',
+      'Beige',
+      'Khaki',
+      'Maroon',
+      'Turquoise',
+      'Lavender',
+      'Gold',
+      'Silver',
+      'Multi-color',
+    ];
+  }
+
+  /// Get default materials as fallback
+  List<String> _getDefaultMaterials() {
+    return [
+      'Cotton',
+      'Polyester',
+      'Denim',
+      'Leather',
+      'Silk',
+      'Wool',
+      'Linen',
+      'Spandex',
+      'Nylon',
+      'Rayon',
+      'Cashmere',
+      'Velvet',
+      'Chiffon',
+      'Satin',
+      'Canvas',
+      'Fleece',
+      'Mesh',
+      'Synthetic',
+      'Blend',
+      'Other',
+    ];
+  }
+
+  /// Get default main categories as fallback
+  List<String> _getDefaultMainCategories() {
+    return [
+      'Men',
+      'Women',
+      'Kids',
+      'Unisex',
+    ];
+  }
+
+  /// Get default sub categories as fallback
+  List<String> _getDefaultSubCategories() {
+    return [
+      'Clothing',
+      'Shoes',
+      'Accessories',
+      'Bags',
+      'Jewelry',
+      'Watches',
+      'Sunglasses',
+      'Hats',
+      'Belts',
+      'Scarves',
+    ];
+  }
+
+  /// Get default sections as fallback
+  List<String> _getDefaultSections() {
+    return [
+      'Tops',
+      'Bottoms',
+      'Dresses',
+      'Outerwear',
+      'Underwear',
+      'Sleepwear',
+      'Activewear',
+      'Swimwear',
+      'Formal',
+      'Casual',
+    ];
+  }
+
+  /// Get default styles as fallback
+  List<String> _getDefaultStyles() {
+    return [
+      'Casual',
+      'Formal',
+      'Business',
+      'Sporty',
+      'Trendy',
+      'Classic',
+      'Vintage',
+      'Bohemian',
+      'Minimalist',
+      'Edgy',
+      'Romantic',
+      'Urban',
+      'Preppy',
+      'Gothic',
+      'Hip Hop',
+    ];
+  }
+
+  /// Get default occasions as fallback
+  List<String> _getDefaultOccasions() {
+    return [
+      'Everyday',
+      'Work',
+      'Party',
+      'Wedding',
+      'Date Night',
+      'Vacation',
+      'Sports',
+      'Gym',
+      'Beach',
+      'Shopping',
+      'School',
+      'Travel',
+      'Festival',
+      'Holiday',
+      'Special Event',
+    ];
+  }
+  /// Get default tags as fallback
+  List<String> _getDefaultTags() {
+    return [
+      'new',
+      'bestseller',
+      'sale',
+      'limited edition',
+      'eco-friendly',
+      'organic',
+      'handmade',
+      'imported',
+      'local',
+      'premium',
+      'budget-friendly',
+      'designer',
+      'vintage',
+      'seasonal',
+    ];
+  }
+
+  /// Get default hierarchical categories as fallback
+  Map<String, dynamic> _getDefaultHierarchicalCategories() {
+    return {
+      'Men': {
+        'Clothing': ['Shirts', 'Pants', 'Suits', 'Outerwear', 'Underwear'],
+        'Shoes': ['Sneakers', 'Dress Shoes', 'Boots', 'Sandals'],
+        'Accessories': ['Watches', 'Belts', 'Wallets', 'Ties'],
+      },
+      'Women': {
+        'Clothing': ['Tops', 'Dresses', 'Skirts', 'Pants', 'Outerwear'],
+        'Shoes': ['Heels', 'Flats', 'Sneakers', 'Boots', 'Sandals'],
+        'Accessories': ['Jewelry', 'Bags', 'Scarves', 'Sunglasses'],
+      },
+      'Kids': {
+        'Clothing': ['Tops', 'Bottoms', 'Outerwear', 'Underwear'],
+        'Shoes': ['Sneakers', 'Sandals', 'Boots'],
+        'Accessories': ['Hats', 'Bags', 'Toys'],
+      },
+    };
+  }
+
+  /// Get complete default product options
+  Map<String, dynamic> _getDefaultProductOptions() {
+    return {
+      'categories': _getDefaultCategories(),
+      'brands': _getDefaultBrands(),
+      'sizes': _getDefaultSizes(),
+      'colors': _getDefaultColors(),
+      'materials': _getDefaultMaterials(),
+      'mainCategories': _getDefaultMainCategories(),
+      'subCategories': _getDefaultSubCategories(),
+      'sections': _getDefaultSections(),
+      'styles': _getDefaultStyles(),
+      'occasions': _getDefaultOccasions(),
+      'tags': _getDefaultTags(),
+      'hierarchicalCategories': _getDefaultHierarchicalCategories(),
+    };
   }
 
   /// Get products with the given filter - convenience method
