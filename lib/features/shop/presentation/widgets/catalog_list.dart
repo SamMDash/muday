@@ -8,10 +8,9 @@ class CatalogList extends ConsumerWidget {
   final List<CatalogItem> categories;
   
   const CatalogList({super.key, required this.categories});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedBrand = ref.watch(selectedBrandProvider);
+    final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
 
     if (categories.isEmpty) {
       return const Center(
@@ -28,13 +27,12 @@ class CatalogList extends ConsumerWidget {
 
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          child: InkWell(
-            onTap: () {
-              // Navigate to category detail screen using selected brand
+          child: InkWell(            onTap: () {
+              // Navigate to category detail screen using selected primary category
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => CatalogDetailScreen(
-                    brand: selectedBrand,
+                    brand: selectedPrimaryCategory,
                     category: category.name,
                   ),
                 ),

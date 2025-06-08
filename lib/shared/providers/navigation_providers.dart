@@ -191,15 +191,6 @@ class NavigationFilterNotifier extends StateNotifier<List<String>> {
   }
 }
 
-/// Selected Brand Notifier - manages the currently selected brand name (legacy compatibility)
-class SelectedBrandNotifier extends StateNotifier<String> {
-  SelectedBrandNotifier() : super('WOMEN'); // Default to women
-  
-  void selectBrand(String brandName) {
-    state = brandName;
-  }
-}
-
 /// Selected Category Notifier - manages the currently selected category name (legacy compatibility)
 class SelectedCategoryNotifier extends StateNotifier<String?> {
   SelectedCategoryNotifier() : super(null);
@@ -382,11 +373,6 @@ class CategoryFilterNotifier extends StateNotifier<List<String>> {
   }
 }
 
-/// Selected Brand Provider - for backward compatibility
-final selectedBrandProvider = StateNotifierProvider<SelectedBrandNotifier, String>((ref) {
-  return SelectedBrandNotifier();
-});
-
 /// Backward compatibility providers (for existing code)
 final shopLatestFilterProvider = StateNotifierProvider<CategoryNotifier, List<CatalogItem>>((ref) {
   return CategoryNotifier('WOMEN'); // Default to women's categories
@@ -394,7 +380,7 @@ final shopLatestFilterProvider = StateNotifierProvider<CategoryNotifier, List<Ca
 
 /// Helper provider to get highlighted categories
 final highlightedCategoriesProvider = FutureProvider<List<CatalogItem>>((ref) async {
-  final selectedBrand = ref.watch(selectedBrandProvider);
-  final categories = await NavigationService.getSecondaryCategories(selectedBrand);
+  final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
+  final categories = await NavigationService.getSecondaryCategories(selectedPrimaryCategory);
   return categories.where((cat) => cat.isHighlighted).toList();
 });

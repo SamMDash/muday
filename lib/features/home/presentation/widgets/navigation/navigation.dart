@@ -5,26 +5,20 @@ import '../../../../../shared/providers/navigation_providers.dart';
 
 class CatalogNavigation extends ConsumerWidget {
   final List<CatalogItem> categories;
-  final bool showPrimaryCategories;
   final bool showTertiaryCategories;
   
   const CatalogNavigation({
     super.key,
     required this.categories,
-    this.showPrimaryCategories = true,
     this.showTertiaryCategories = true,
   });
-    @override
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
     
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Primary Categories (Brands)
-        if (showPrimaryCategories)
-          _buildPrimaryCategories(context, ref),
-          
         // Secondary Categories (Current Implementation)
         _buildSecondaryCategories(context, ref),
         
@@ -34,67 +28,6 @@ class CatalogNavigation extends ConsumerWidget {
       ],
     );
   }
-
-  Widget _buildPrimaryCategories(BuildContext context, WidgetRef ref) {
-    return ref.watch(primaryCategoryProvider).when(
-      data: (primaryCategories) {
-        if (primaryCategories.isEmpty) return const SizedBox.shrink();
-        
-        return Container(
-          height: 50,
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: primaryCategories.length,
-            itemBuilder: (context, index) {
-              final category = primaryCategories[index];
-              final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-              final isSelected = selectedPrimaryCategory.toLowerCase() == category.name.toLowerCase();
-              
-              return Padding(
-                padding: EdgeInsets.only(
-                  left: index == 0 ? 16 : 8,
-                  right: index == primaryCategories.length - 1 ? 16 : 8,
-                ),
-                child: GestureDetector(
-                  onTap: () {
-                    ref.read(selectedPrimaryCategoryProvider.notifier).selectPrimaryCategory(category.name);
-                    // Clear secondary and tertiary selections when primary changes
-                    ref.read(selectedSecondaryCategoryProvider.notifier).clearSelection();
-                    ref.read(selectedTertiaryCategoryProvider.notifier).clearSelection();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? Colors.black : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isSelected ? Colors.black : Colors.grey.shade300,
-                      ),
-                    ),
-                    child: Text(
-                      category.name,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.black,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        );
-      },
-      loading: () => const SizedBox(
-        height: 50,
-        child: Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, stack) => const SizedBox.shrink(),
-    );
-  }
-
   Widget _buildSecondaryCategories(BuildContext context, WidgetRef ref) {
     return SizedBox(
       height: 40,

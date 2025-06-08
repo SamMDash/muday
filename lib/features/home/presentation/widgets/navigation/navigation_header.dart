@@ -654,10 +654,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                       fontSize: 12, // Reduced font size
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.6, // Reduced letter spacing
-                    ),
-                    onTap: (index) {
+                    ),                    onTap: (index) {
                       if (onTabChanged != null) onTabChanged!(index);
-                      ref.read(selectedBrandProvider.notifier).selectBrand(brands[index].name);
+                      ref.read(selectedPrimaryCategoryProvider.notifier).selectPrimaryCategory(brands[index].name);
                     },
                   ),
                 ),
@@ -802,10 +801,9 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       setState(() {
         _selectedTabIndex = _tabController.index;
       });
-      
-      // Update the brand provider if we have brands loaded
+        // Update the primary category provider if we have brands loaded
       if (_brands.isNotEmpty && _tabController.index < _brands.length) {
-        ref.read(selectedBrandProvider.notifier).selectBrand(_brands[_tabController.index].name);
+        ref.read(selectedPrimaryCategoryProvider.notifier).selectPrimaryCategory(_brands[_tabController.index].name);
       }
       
       // Call the onTabChanged callback if provided
@@ -851,9 +849,8 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
         
         // Update tab controller if brands length changes
         _updateTabControllerIfNeeded(brands);
-        
-        // Sync with selected brand in provider
-        _syncWithSelectedBrand(brands);
+          // Sync with selected primary category in provider
+        _syncWithSelectedPrimaryCategory(brands);
         
         return _buildTabBar(brands);
       },
@@ -882,10 +879,11 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       _addTabListener();
     }
   }
-  
-  /// Sync tab controller with the selected brand
-  void _syncWithSelectedBrand(List<CatalogItem> brands) {
-    final selectedBrandIndex = brands.indexWhere((brand) => brand.isSelected);
+    /// Sync tab controller with the selected primary category
+  void _syncWithSelectedPrimaryCategory(List<CatalogItem> brands) {
+    final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
+    final selectedBrandIndex = brands.indexWhere((brand) => 
+      brand.name.toLowerCase() == selectedPrimaryCategory.toLowerCase());
     if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
       _tabController.animateTo(selectedBrandIndex);
     }
@@ -915,7 +913,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
         letterSpacing: 0.6,
       ),      onTap: (index) {
         if (_brands.isNotEmpty && index < _brands.length) {
-          ref.read(selectedBrandProvider.notifier).selectBrand(_brands[index].name);
+          ref.read(selectedPrimaryCategoryProvider.notifier).selectPrimaryCategory(_brands[index].name);
         }
       },
     );
