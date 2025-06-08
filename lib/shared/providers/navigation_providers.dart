@@ -23,20 +23,43 @@ final selectedSecondaryCategoryProvider = StateNotifierProvider<SelectedSecondar
   return SelectedSecondaryCategoryNotifier();
 });
 
+/// Current Selected Tertiary Category Provider - manages tertiary category selection state
+final selectedTertiaryCategoryProvider = StateNotifierProvider<SelectedTertiaryCategoryNotifier, String?>((ref) {
+  return SelectedTertiaryCategoryNotifier();
+});
+
 /// Tertiary Categories Provider - provides tertiary categories for a specific secondary category
 final tertiaryCategoriesProvider = FutureProvider.family<List<CatalogItem>, String>((ref, secondaryCategoryName) async {
   final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
   return await NavigationService.getTertiaryCategories(selectedPrimaryCategory, secondaryCategoryName);
 });
 
-/// Navigation Search Provider - for searching navigation items
-final navigationSearchProvider = StateNotifierProvider<NavigationSearchNotifier, NavigationSearchState>((ref) {
-  return NavigationSearchNotifier();
+/// Dynamic Tertiary Categories Provider - provides tertiary categories for current selection
+final currentTertiaryCategoriesProvider = FutureProvider<List<CatalogItem>>((ref) async {
+  final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
+  final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
+  
+  if (selectedSecondaryCategory == null) return [];
+  
+  return await NavigationService.getTertiaryCategories(selectedPrimaryCategory, selectedSecondaryCategory);
 });
 
-/// Navigation Filter Provider - for filtering items by navigation criteria
-final navigationFilterProvider = StateNotifierProvider<NavigationFilterNotifier, List<String>>((ref) {
-  return NavigationFilterNotifier();
+/// Navigation Breadcrumb Provider - provides breadcrumb navigation
+final navigationBreadcrumbProvider = FutureProvider<List<Map<String, String>>>((ref) async {
+  final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
+  final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
+  final selectedTertiaryCategory = ref.watch(selectedTertiaryCategoryProvider);
+  
+  return await NavigationService.getNavigationBreadcrumb(
+    selectedPrimaryCategory,
+    selectedSecondaryCategory,
+    selectedTertiaryCategory,
+  );
+});
+
+/// Sitemap Provider - provides sitemap data for SEO
+final sitemapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  return await NavigationService.getSitemap();
 });
 
 /// Selected Primary Category Notifier - manages the currently selected primary category
@@ -53,6 +76,19 @@ class SelectedSecondaryCategoryNotifier extends StateNotifier<String?> {
   SelectedSecondaryCategoryNotifier() : super(null);
   
   void selectSecondaryCategory(String? categoryName) {
+    state = categoryName;
+  }
+  
+  void clearSelection() {
+    state = null;
+  }
+}
+
+/// Selected Tertiary Category Notifier - manages the currently selected tertiary category
+class SelectedTertiaryCategoryNotifier extends StateNotifier<String?> {
+  SelectedTertiaryCategoryNotifier() : super(null);
+  
+  void selectTertiaryCategory(String? categoryName) {
     state = categoryName;
   }
   

@@ -414,4 +414,172 @@ class ApiService {
       throw Exception('Network error while searching navigation: $e');
     }
   }
+
+  /// Get navigation data for a specific primary category (brand)
+  Future<Map<String, dynamic>> getPrimaryCategoryNavigation(
+    String primaryCategory, {
+    bool useCache = true,
+  }) async {
+    final cacheKey = 'navigation_primary_$primaryCategory';
+    
+    // Try to get data from cache if useCache is true
+    if (useCache) {
+      final cachedData = await CacheService.get<Map<String, dynamic>>(
+        cacheKey,
+        fromJson: (json) => json,
+        logExpiration: false,
+      );
+      
+      if (cachedData != null) {
+        return cachedData;
+      }
+    }
+    
+    try {
+      final response = await get('${ApiConfig.navigationUrl}/$primaryCategory');
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final navigationData = response.data['data'] as Map<String, dynamic>;
+        
+        // Cache the data
+        await CacheService.set(
+          cacheKey,
+          navigationData,
+          expiration: _cacheExpiration,
+        );
+        
+        return navigationData;
+      } else {
+        throw Exception('Failed to load primary category navigation: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while fetching primary category navigation: $e');
+    }
+  }
+
+  /// Get navigation data for a specific secondary category
+  Future<Map<String, dynamic>> getSecondaryCategoryNavigation(
+    String primaryCategory,
+    String secondaryCategory, {
+    bool useCache = true,
+  }) async {
+    final cacheKey = 'navigation_secondary_${primaryCategory}_$secondaryCategory';
+    
+    // Try to get data from cache if useCache is true
+    if (useCache) {
+      final cachedData = await CacheService.get<Map<String, dynamic>>(
+        cacheKey,
+        fromJson: (json) => json,
+        logExpiration: false,
+      );
+      
+      if (cachedData != null) {
+        return cachedData;
+      }
+    }
+    
+    try {
+      final response = await get('${ApiConfig.navigationUrl}/$primaryCategory/$secondaryCategory');
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final navigationData = response.data['data'] as Map<String, dynamic>;
+        
+        // Cache the data
+        await CacheService.set(
+          cacheKey,
+          navigationData,
+          expiration: _cacheExpiration,
+        );
+        
+        return navigationData;
+      } else {
+        throw Exception('Failed to load secondary category navigation: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while fetching secondary category navigation: $e');
+    }
+  }
+
+  /// Get navigation data for a specific tertiary category
+  Future<Map<String, dynamic>> getTertiaryCategoryNavigation(
+    String primaryCategory,
+    String secondaryCategory,
+    String tertiaryCategory, {
+    bool useCache = true,
+  }) async {
+    final cacheKey = 'navigation_tertiary_${primaryCategory}_${secondaryCategory}_$tertiaryCategory';
+    
+    // Try to get data from cache if useCache is true
+    if (useCache) {
+      final cachedData = await CacheService.get<Map<String, dynamic>>(
+        cacheKey,
+        fromJson: (json) => json,
+        logExpiration: false,
+      );
+      
+      if (cachedData != null) {
+        return cachedData;
+      }
+    }
+    
+    try {
+      final response = await get('${ApiConfig.navigationUrl}/$primaryCategory/$secondaryCategory/$tertiaryCategory');
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final navigationData = response.data['data'] as Map<String, dynamic>;
+        
+        // Cache the data
+        await CacheService.set(
+          cacheKey,
+          navigationData,
+          expiration: _cacheExpiration,
+        );
+        
+        return navigationData;
+      } else {
+        throw Exception('Failed to load tertiary category navigation: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while fetching tertiary category navigation: $e');
+    }
+  }
+
+  /// Get sitemap data for SEO purposes
+  Future<List<Map<String, dynamic>>> getSitemap({bool useCache = true}) async {
+    const cacheKey = 'navigation_sitemap';
+    
+    // Try to get data from cache if useCache is true
+    if (useCache) {
+      final cachedData = await CacheService.get<List<Map<String, dynamic>>>(
+        cacheKey,
+        fromJson: (json) => List<Map<String, dynamic>>.from(json as List),
+        logExpiration: false,
+      );
+      
+      if (cachedData != null) {
+        return cachedData;
+      }
+    }
+    
+    try {
+      final response = await get('${ApiConfig.navigationUrl}/sitemap');
+      
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final sitemapData = List<Map<String, dynamic>>.from(response.data['data']);
+        
+        // Cache the data
+        await CacheService.set(
+          cacheKey,
+          sitemapData,
+          expiration: _cacheExpiration,
+        );
+        
+        return sitemapData;
+      } else {
+        throw Exception('Failed to load sitemap: ${response.data['message']}');
+      }
+    } catch (e) {
+      throw Exception('Network error while fetching sitemap: $e');
+    }
+  }
 }
