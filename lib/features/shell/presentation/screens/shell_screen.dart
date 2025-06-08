@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
-import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/home/presentation/screens/home_screen.dart';
 import 'package:zemen/features/shop/presentation/screens/shop_screen.dart';
 import 'package:zemen/features/wishlist/presentation/screens/wishlist_screen.dart';

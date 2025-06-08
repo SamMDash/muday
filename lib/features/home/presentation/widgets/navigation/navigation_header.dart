@@ -557,7 +557,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     this.isScrolled = false,
   });  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brandsAsync = ref.watch(brandProvider);
+    final brandsAsync = ref.watch(primaryCategoryProvider);
     
     return brandsAsync.when(
       data: (brands) => _buildHeader(context, ref, brands),
@@ -842,7 +842,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     super.dispose();
   }  @override
   Widget build(BuildContext context) {
-    final brandsAsync = ref.watch(brandProvider);
+    final brandsAsync = ref.watch(primaryCategoryProvider);
     
     return brandsAsync.when(
       data: (brands) {

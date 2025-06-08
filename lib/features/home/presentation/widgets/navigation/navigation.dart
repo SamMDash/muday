@@ -24,7 +24,7 @@ class CatalogNavigation extends ConsumerWidget {
               padding: const EdgeInsets.only(right: 16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),                onTap: () {
-                  ref.read(selectedCategoryProvider.notifier).selectCategory(category.name);
+                  ref.read(selectedSecondaryCategoryProvider.notifier).selectSecondaryCategory(category.name);
                 },
                 child: Ink(
                   decoration: BoxDecoration(

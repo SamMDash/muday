@@ -1,18 +1,18 @@
 import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
 
-/// Catalog Service for store navigation
-/// Handles API calls to fetch navigation data from server
-class CatalogService {
+/// Navigation Service for store navigation
+/// Handles API calls to fetch hierarchical navigation data from server
+/// Aligned with backend navigationUtils.js terminology and structure
+class NavigationService {
   static final ApiService _apiService = ApiService();
-  
-  // Fallback brand mappings (used when server is unavailable)
-  static const Map<String, String> _fallbackBrandMappings = {
+    // Fallback primary category mappings (used when server is unavailable)
+  static const Map<String, String> _fallbackPrimaryCategoryMappings = {
     'WOMEN': 'women',
     'MEN': 'men',
     'KIDS': 'kids',
     'BEAUTY': 'beauty',
-    'PLUS+CURVE': 'women', // Uses same categories as women
+    'CURVE': 'curve',
   };
 
   // Cache for navigation data
@@ -47,9 +47,8 @@ class CatalogService {
       return {'brands': {}};
     }
   }
-
-  /// Get all available brands from server
-  static Future<List<String>> getAllBrands() async {
+  /// Get all available primary categories from server
+  static Future<List<String>> getAllPrimaryCategories() async {
     if (_cachedBrands != null && _isCacheValid()) {
       return _cachedBrands!;
     }
@@ -60,55 +59,53 @@ class CatalogService {
       _lastFetched = DateTime.now();
       return brands;
     } catch (e) {
-      // Fallback to cached data or default brands
+      // Fallback to cached data or default primary categories
       if (_cachedBrands != null) {
         return _cachedBrands!;
       }
-      return _fallbackBrandMappings.keys.toList();
+      return _fallbackPrimaryCategoryMappings.keys.toList();
     }
   }
-
-  /// Get main categories for a brand from server
-  static Future<List<CatalogItem>> getCategoriesForBrand(String brand) async {
+  /// Get secondary categories for a primary category from server
+  static Future<List<CatalogItem>> getSecondaryCategories(String primaryCategory) async {
     try {
       final navigationData = await _getNavigationData();
       final brands = navigationData['brands'] as Map<String, dynamic>? ?? {};
       
-      // Find the brand data (handle case variations)
-      final brandKey = _findBrandKey(brands, brand);
-      if (brandKey == null) return [];
+      // Find the primary category data (handle case variations)
+      final categoryKey = _findPrimaryCategoryKey(brands, primaryCategory);
+      if (categoryKey == null) return [];
 
-      final brandData = brands[brandKey] as Map<String, dynamic>?;
-      if (brandData == null) return [];
+      final categoryData = brands[categoryKey] as Map<String, dynamic>?;
+      if (categoryData == null) return [];
 
-      final primaryCategory = brandData['primaryCategory'] as Map<String, dynamic>?;
-      if (primaryCategory == null) return [];
+      final primaryCategoryData = categoryData['primaryCategory'] as Map<String, dynamic>?;
+      if (primaryCategoryData == null) return [];
 
-      final secondaryCategories = primaryCategory['secondaryCategories'] as List<dynamic>? ?? [];
+      final secondaryCategories = primaryCategoryData['secondaryCategories'] as List<dynamic>? ?? [];
       
       return secondaryCategories.map((categoryData) {
         final category = categoryData as Map<String, dynamic>;
-        return _createCatalogItemFromServer(category, brand);
+        return _createCatalogItemFromServer(category, primaryCategory);
       }).toList();
     } catch (e) {
       // Return empty list on error
       return [];
     }
   }
-
-  /// Find brand key in server data (case-insensitive)
-  static String? _findBrandKey(Map<String, dynamic> brands, String brand) {
-    final normalizedBrand = brand.toLowerCase().replaceAll('+', '-');
+  /// Find primary category key in server data (case-insensitive)
+  static String? _findPrimaryCategoryKey(Map<String, dynamic> categories, String primaryCategory) {
+    final normalizedCategory = primaryCategory.toLowerCase().replaceAll('+', '-');
     
-    for (String key in brands.keys) {
-      if (key.toLowerCase() == normalizedBrand) {
+    for (String key in categories.keys) {
+      if (key.toLowerCase() == normalizedCategory) {
         return key;
       }
     }
     
     // Try fallback mapping
-    final fallbackKey = _fallbackBrandMappings[brand.toUpperCase()];
-    if (fallbackKey != null && brands.containsKey(fallbackKey)) {
+    final fallbackKey = _fallbackPrimaryCategoryMappings[primaryCategory.toUpperCase()];
+    if (fallbackKey != null && categories.containsKey(fallbackKey)) {
       return fallbackKey;
     }
     
@@ -144,63 +141,59 @@ class CatalogService {
       sections: sections,
     );
   }
-
-  /// Get specific category structure from server
-  static Future<CatalogItem?> getCategoryStructure(String brand, String categoryName) async {
-    final categories = await getCategoriesForBrand(brand);
+  /// Get specific secondary category structure from server
+  static Future<CatalogItem?> getSecondaryCategoryStructure(String primaryCategory, String secondaryCategoryName) async {
+    final categories = await getSecondaryCategories(primaryCategory);
     try {
       return categories.firstWhere(
-        (cat) => cat.name.toUpperCase() == categoryName.toUpperCase(),
+        (cat) => cat.name.toUpperCase() == secondaryCategoryName.toUpperCase(),
       );
     } catch (e) {
       return categories.isNotEmpty ? categories.first : null;
     }
   }
-
-  /// Get all subcategories for a category (flattened) from server
-  static Future<List<CatalogItem>> getSubcategories(String brand, String categoryName) async {
-    final category = await getCategoryStructure(brand, categoryName);
+  /// Get all tertiary categories for a secondary category (flattened) from server
+  static Future<List<CatalogItem>> getTertiaryCategories(String primaryCategory, String secondaryCategoryName) async {
+    final category = await getSecondaryCategoryStructure(primaryCategory, secondaryCategoryName);
     if (category == null) return [];
 
-    List<CatalogItem> subcategories = [];
+    List<CatalogItem> tertiaryCategories = [];
 
     // Add meta items
     for (String metaItem in category.metaItems) {
-      subcategories.add(CatalogItem.fromMetaItem(metaItem, categoryName, brand));
+      tertiaryCategories.add(CatalogItem.fromMetaItem(metaItem, secondaryCategoryName, primaryCategory));
     }
 
     // Add section items
     category.sections.forEach((sectionName, items) {
       for (String item in items) {
-        subcategories.add(CatalogItem.fromSectionItem(item, categoryName, sectionName, brand));
+        tertiaryCategories.add(CatalogItem.fromSectionItem(item, secondaryCategoryName, sectionName, primaryCategory));
       }
     });
 
-    return subcategories;
-  }  /// Get flat list of all categories and subcategories from server
-  static Future<List<CatalogItem>> getFlatCategoriesList(String brand) async {
-    final categories = await getCategoriesForBrand(brand);
+    return tertiaryCategories;
+  }  /// Get flat list of all secondary and tertiary categories from server
+  static Future<List<CatalogItem>> getFlatNavigationList(String primaryCategory) async {
+    final categories = await getSecondaryCategories(primaryCategory);
     List<CatalogItem> flatList = [];
 
-    // Add main categories
+    // Add secondary categories
     flatList.addAll(categories);
 
-    // Add all subcategories
+    // Add all tertiary categories
     for (CatalogItem category in categories) {
-      final subcategories = await getSubcategories(brand, category.name);
-      flatList.addAll(subcategories);
+      final tertiaryCategories = await getTertiaryCategories(primaryCategory, category.name);
+      flatList.addAll(tertiaryCategories);
     }
 
     return flatList;
+  }  /// Get all primary categories as CatalogItem list
+  static Future<List<CatalogItem>> getPrimaryCategories() async {
+    return await getPrimaryCategoryNavigationItems();
   }
-  /// Get all brands as CatalogItem list
-  static Future<List<CatalogItem>> getBrands() async {
-    return await getBrandNavigationCategories();
-  }
-
-  /// Get sections for a specific brand and category from server
-  static Future<List<CatalogItem>> getSectionsForCategory(String brand, String categoryName) async {
-    final category = await getCategoryStructure(brand, categoryName);
+  /// Get sections for a specific primary category and secondary category from server
+  static Future<List<CatalogItem>> getSectionsForSecondaryCategory(String primaryCategory, String secondaryCategoryName) async {
+    final category = await getSecondaryCategoryStructure(primaryCategory, secondaryCategoryName);
     if (category == null) return [];
 
     List<CatalogItem> sections = [];
@@ -208,67 +201,64 @@ class CatalogService {
     // Add section items
     category.sections.forEach((sectionName, items) {
       for (String item in items) {
-        sections.add(CatalogItem.fromSectionItem(item, categoryName, sectionName, brand));
+        sections.add(CatalogItem.fromSectionItem(item, secondaryCategoryName, sectionName, primaryCategory));
       }
     });
 
     return sections;
-  }
-  /// Get brand categories for navigation from server
-  static Future<List<CatalogItem>> getBrandNavigationCategories() async {
-    final brands = await getAllBrands();
+  }  /// Get primary category navigation items
+  static Future<List<CatalogItem>> getPrimaryCategoryNavigationItems() async {
+    final primaryCategories = await getAllPrimaryCategories();
     
-    return brands.asMap().entries.map((entry) {
+    return primaryCategories.asMap().entries.map((entry) {
       int index = entry.key;
-      String brand = entry.value;
+      String category = entry.value;
       
       return CatalogItem(
-        id: brand.toLowerCase().replaceAll('+', '_').replaceAll(' ', '_'),
-        name: brand.toUpperCase(),
-        isSelected: index == 0, // First brand is selected by default
-        categoryType: 'brand',
+        id: category.toLowerCase().replaceAll('+', '_').replaceAll(' ', '_'),
+        name: category.toUpperCase(),
+        isSelected: index == 0, // First primary category is selected by default
+        categoryType: 'primary',
       );
     }).toList();
   }
-
-  /// Search categories by name from server
-  static Future<List<CatalogItem>> searchCategories(String query, {String? brand}) async {
+  /// Search navigation items by name from server
+  static Future<List<CatalogItem>> searchNavigationItems(String query, {String? primaryCategory}) async {
     if (query.isEmpty) return [];
 
     try {
-      final searchResults = await _apiService.searchNavigation(query, brand: brand);
+      final searchResults = await _apiService.searchNavigation(query, brand: primaryCategory);
       
       return searchResults.map((result) {
         return CatalogItem(
           id: result['slug'] ?? result['name'] ?? '',
           name: result['displayName'] ?? result['name'] ?? '',
-          brand: brand ?? result['brand'] ?? '',
+          brand: primaryCategory ?? result['brand'] ?? '',
           categoryType: result['type'] ?? 'search_result',
         );
       }).toList();
     } catch (e) {
       // Fallback: search in cached data if available
       if (_cachedNavigationData != null) {
-        return _searchInCachedData(query, brand);
+        return _searchInCachedData(query, primaryCategory);
       }
       return [];
     }
   }
-
   /// Fallback search in cached data
-  static List<CatalogItem> _searchInCachedData(String query, String? brand) {
+  static List<CatalogItem> _searchInCachedData(String query, String? primaryCategory) {
     final searchQuery = query.toLowerCase();
     List<CatalogItem> results = [];
     
     final brands = _cachedNavigationData?['brands'] as Map<String, dynamic>? ?? {};
     
     brands.forEach((brandKey, brandData) {
-      if (brand != null && !brandKey.toLowerCase().contains(brand.toLowerCase())) {
-        return; // Skip if specific brand requested and doesn't match
+      if (primaryCategory != null && !brandKey.toLowerCase().contains(primaryCategory.toLowerCase())) {
+        return; // Skip if specific primary category requested and doesn't match
       }
       
-      final primaryCategory = brandData['primaryCategory'] as Map<String, dynamic>?;
-      final secondaryCategories = primaryCategory?['secondaryCategories'] as List<dynamic>? ?? [];
+      final primaryCategoryData = brandData['primaryCategory'] as Map<String, dynamic>?;
+      final secondaryCategories = primaryCategoryData?['secondaryCategories'] as List<dynamic>? ?? [];
       
       for (var categoryData in secondaryCategories) {
         final category = categoryData as Map<String, dynamic>;
@@ -287,19 +277,18 @@ class CatalogService {
     
     return results;
   }
-
-  /// Check if category should be highlighted
-  static bool shouldHighlightCategory(String categoryName) {
-    const highlightedCategories = ['SALE', 'NOVA DEALS', 'SWIM', 'BEAUTY'];
-    return highlightedCategories.contains(categoryName.toUpperCase());
+  /// Check if secondary category should be highlighted
+  static bool shouldHighlightSecondaryCategory(String secondaryCategoryName) {
+    const highlightedCategories = ['SALE', 'NEW IN', 'SWIM', 'BEAUTY'];
+    return highlightedCategories.contains(secondaryCategoryName.toUpperCase());
   }
 
-  /// Get highlight color for special categories
-  static String? getHighlightColor(String categoryName) {
-    switch (categoryName.toUpperCase()) {
+  /// Get highlight color for special secondary categories
+  static String? getHighlightColor(String secondaryCategoryName) {
+    switch (secondaryCategoryName.toUpperCase()) {
       case 'SALE':
         return '#FF0000'; // Red
-      case 'NOVA DEALS':
+      case 'NEW IN':
         return '#FF8C00'; // Orange
       case 'SWIM':
         return '#0080FF'; // Blue

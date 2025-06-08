@@ -129,7 +129,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final brandsAsyncValue = ref.watch(brandProvider);
+    final brandsAsyncValue = ref.watch(primaryCategoryProvider);
     
     return Scaffold(
       backgroundColor: Colors.white,
@@ -205,9 +205,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
               body: TabBarView(
                 controller: _tabController!,
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: brands.map((brand) {
-                  return FutureBuilder<List<CatalogItem>>(
-                    future: CatalogService.getCategoriesForBrand(brand.name),
+                children: brands.map((brand) {                  return FutureBuilder<List<CatalogItem>>(
+                    future: NavigationService.getSecondaryCategories(brand.name),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
@@ -255,7 +254,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
                 ),
                 const SizedBox(height: 8),
                 ElevatedButton(
-                  onPressed: () => ref.invalidate(brandProvider),
+                  onPressed: () => ref.invalidate(primaryCategoryProvider),
                   child: const Text('Retry'),
                 ),
               ],

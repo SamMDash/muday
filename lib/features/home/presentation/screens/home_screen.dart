@@ -136,13 +136,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   @override
   bool get wantKeepAlive => true;
     @override
-  Widget build(BuildContext context) {
-    super.build(context);
+  Widget build(BuildContext context) {    super.build(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     final trends = ref.watch(trendProvider);
-    final brandsAsync = ref.watch(brandProvider);
+    final brandsAsync = ref.watch(primaryCategoryProvider);
     
     // Convert model objects to maps for compatibility with existing components
     final trendMaps = _convertTrendsToMaps(trends);
@@ -169,7 +168,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
               Text('Error loading brands: $error'),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () => ref.refresh(brandProvider),
+                onPressed: () => ref.refresh(primaryCategoryProvider),
                 child: const Text('Retry'),
               ),
             ],
@@ -260,9 +259,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
           },          body: TabBarView(
             controller: _tabController,
             physics: const AlwaysScrollableScrollPhysics(),
-            children: brands.map((brand) {
+            children: brands.map<Widget>((brand) {
               // Use the categoryProvider to get categories for the selected brand
-              final categoriesAsync = ref.watch(categoryProvider);
+              final categoriesAsync = ref.watch(secondaryCategoryProvider);
               
               return categoriesAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -274,7 +273,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       const SizedBox(height: 16),
                       Text('Error loading categories: $error'),
                       ElevatedButton(
-                        onPressed: () => ref.refresh(categoryProvider),
+                        onPressed: () => ref.refresh(secondaryCategoryProvider),
                         child: const Text('Retry'),
                       ),
                     ],

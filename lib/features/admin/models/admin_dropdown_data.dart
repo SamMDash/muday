@@ -1,11 +1,11 @@
-// Admin dropdown options provider that uses CatalogService to fetch data from server
+// Admin dropdown options provider that uses NavigationService to fetch data from server
 import '../../../shared/services/navigation_service.dart';
 import '../../../shared/models/navigation_model.dart';
 class AdminDropdownData {
   /// Get all available brands
   static Future<List<String>> getBrands() async {
     try {
-      return await CatalogService.getAllBrands();
+      return await NavigationService.getAllPrimaryCategories();
     } catch (e) {
       return [];
     }
@@ -14,7 +14,7 @@ class AdminDropdownData {
   /// Get all brands with metadata as CatalogItems
   static Future<List<CatalogItem>> getBrandCatalogItems() async {
     try {
-      return await CatalogService.getBrands();
+      return await NavigationService.getPrimaryCategoryNavigationItems();
     } catch (e) {
       return [];
     }
@@ -23,31 +23,29 @@ class AdminDropdownData {
   /// Get main categories for a specific brand
   static Future<List<String>> getCategoriesForBrand(String brand) async {
     try {
-      final catalogItems = await CatalogService.getCategoriesForBrand(brand);
+      final catalogItems = await NavigationService.getSecondaryCategories(brand);
       return catalogItems.map((item) => item.name).toList();
     } catch (e) {
       return [];
     }
   }
-  
-  /// Get subcategories for a specific brand and category
+    /// Get subcategories for a specific brand and category
   static Future<List<String>> getSubcategoriesForBrand(String brand, String category) async {
     try {
-      final subcats = await CatalogService.getSubcategories(brand, category);
+      final subcats = await NavigationService.getTertiaryCategories(brand, category);
       return subcats.map((item) => item.name).toList();
     } catch (e) {
       return [];
     }
   }
-  
-  /// Get category structure with sections and subcategories
+    /// Get category structure with sections and subcategories
   static Future<Map<String, List<String>>> getCategoryStructure(String brand, String category) async {
     try {
-      final catalogItem = await CatalogService.getCategoryStructure(brand, category);
-      if (catalogItem != null) {
-        return catalogItem.sections;
-      }
-      return {};
+      final tertiaryCategories = await NavigationService.getTertiaryCategories(brand, category);
+      // For now, return a simple structure - this can be enhanced based on backend structure
+      final Map<String, List<String>> structure = {};
+      structure[category] = tertiaryCategories.map((item) => item.name).toList();
+      return structure;
     } catch (e) {
       return {};
     }
@@ -56,8 +54,8 @@ class AdminDropdownData {
   /// Check if a category has sections
   static Future<bool> hasSections(String brand, String category) async {
     try {
-      final catalogItem = await CatalogService.getCategoryStructure(brand, category);
-      return catalogItem != null && catalogItem.sections.isNotEmpty;
+      final tertiaryCategories = await NavigationService.getTertiaryCategories(brand, category);
+      return tertiaryCategories.isNotEmpty;
     } catch (e) {
       return false;
     }
@@ -74,11 +72,21 @@ class AdminDropdownData {
     } catch (e) {
       return false;
     }
-  }  /// Get flat list of all categories and subcategories for a brand
+  }
+  
+  /// Get flat list of all categories and subcategories for a brand
   static Future<List<String>> getAllCategoriesAndSubcategories(String brand) async {
     try {
-      final items = await CatalogService.getFlatCategoriesList(brand);
-      return items.map((item) => item.name).toList();
+      final categories = await NavigationService.getSecondaryCategories(brand);
+      final allItems = <String>[];
+      
+      for (final category in categories) {
+        allItems.add(category.name);
+        final tertiary = await NavigationService.getTertiaryCategories(brand, category.name);
+        allItems.addAll(tertiary.map((item) => item.name));
+      }
+      
+      return allItems;
     } catch (e) {
       return [];
     }
@@ -87,7 +95,7 @@ class AdminDropdownData {
   /// Search categories by query text
   static Future<List<String>> searchCategories(String query, {String? brand}) async {
     try {
-      final results = await CatalogService.searchCategories(query, brand: brand);
+      final results = await NavigationService.searchNavigationItems(query, primaryCategory: brand);
       return results.map((item) => item.name).toList();
     } catch (e) {
       return [];

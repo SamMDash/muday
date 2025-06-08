@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/utils/responsive_layout.dart';
 import 'package:zemen/shared/widgets/added_to_bag_sheet.dart';
-import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 
 class FashionProductCard extends ConsumerStatefulWidget {
   final String? id; // Add unique identifier

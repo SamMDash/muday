@@ -17,14 +17,13 @@ void main() {
       // Then the URL should be formatted correctly
       expect(url, '/pages/women');
     });
-    
-    test('Should generate subcategory URL', () {
-      // Given a subcategory and primary category
-      const subcategory = 'dresses';
+      test('Should generate secondary category URL', () {
+      // Given a secondary category and primary category
+      const secondaryCategory = 'dresses';
       const primaryCategory = 'women';
       
-      // When generating a subcategory URL
-      final url = UrlService.generateSubcategoryUrl(subcategory, primaryCategory);
+      // When generating a secondary category URL
+      final url = UrlService.generateSecondaryCategoryUrl(secondaryCategory, primaryCategory);
       
       // Then the URL should be formatted correctly
       expect(url, '/collections/dresses?division=women');
@@ -32,18 +31,17 @@ void main() {
     
     test('Should sanitize URL parts', () {
       // Given input with spaces and special characters
-      const subcategory = 'Summer Dresses & Skirts';
+      const secondaryCategory = 'Summer Dresses & Skirts';
       const primaryCategory = 'WOMEN';
       
       // When generating a URL
-      final url = UrlService.generateSubcategoryUrl(subcategory, primaryCategory);
+      final url = UrlService.generateSecondaryCategoryUrl(secondaryCategory, primaryCategory);
       
       // Then the URL should be sanitized
       expect(url, '/collections/summer-dresses-skirts?division=women');
     });
     
-    test('Should generate URL for primary catalog item', () {
-      // Given a primary category catalog item
+    test('Should generate URL for primary catalog item', () {      // Given a primary category catalog item
       final item = CatalogItem(
         id: '1',
         name: 'Women',
@@ -52,7 +50,7 @@ void main() {
       );
       
       // When generating a URL
-      final url = UrlService.generateUrlForCatalogItem(item);
+      final url = UrlService.generateUrlForNavigationItem(item);
       
       // Then the URL should be of primary category type
       expect(url, '/pages/women');
@@ -67,9 +65,8 @@ void main() {
         brand: 'Women',
         categoryType: 'subcategory',
       );
-      
-      // When generating a URL
-      final url = UrlService.generateUrlForCatalogItem(item);
+        // When generating a URL
+      final url = UrlService.generateUrlForNavigationItem(item);
       
       // Then the URL should be of subcategory type
       expect(url, '/collections/dresses?division=women');
@@ -89,13 +86,11 @@ void main() {
       // Then the URL should contain all parameters - note that filter values are lowercased
       expect(url, '/collections/dresses?division=women&sort=newest&filter=instock');
     });
-    
-    test('Should parse primary category URL', () {
+      test('Should parse primary category URL', () {
       // Given a primary category URL
       const url = '/pages/women';
-      
-      // When parsing the URL
-      final result = UrlService.parseUrl(url);
+        // When parsing the URL
+      final result = UrlService.parseNavigationUrl(url);
       
       // Then the result should contain correct category data
       expect(result['category'], 'women');
@@ -106,9 +101,8 @@ void main() {
     test('Should parse subcategory URL with parameters', () {
       // Given a subcategory URL with parameters
       const url = '/collections/dresses?division=women&sort=newest';
-      
-      // When parsing the URL
-      final result = UrlService.parseUrl(url);
+        // When parsing the URL
+      final result = UrlService.parseNavigationUrl(url);
       
       // Then the result should contain correct category and parameter data
       expect(result['category'], 'women');

@@ -26,9 +26,8 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
         title: Text(widget.category),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-      ),
-      body: FutureBuilder<List<CatalogItem>>(
-        future: CatalogService.getSubcategories(widget.brand, widget.category),
+      ),      body: FutureBuilder<List<CatalogItem>>(
+        future: NavigationService.getTertiaryCategories(widget.brand, widget.category),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

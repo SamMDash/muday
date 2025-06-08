@@ -117,10 +117,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       _searchFocusNode.requestFocus();
     });
   }
-
   Future<void> _initializeTabController() async {
     try {
-      final brands = await CatalogService.getAllBrands();
+      final brands = await NavigationService.getAllPrimaryCategories();
       setState(() {
         _brandNames = brands;
         _tabController = TabController(length: brands.length, vsync: this);
@@ -729,11 +728,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         );
       }).toList(),
     );
-  }
-  Future<List<Product>> _filterProductsForTab(List<Product> products, String tabName) async {
+  }  Future<List<Product>> _filterProductsForTab(List<Product> products, String tabName) async {
     try {
       // Get categories from server for the specified brand/tab
-      final categories = await CatalogService.getCategoriesForBrand(tabName.toLowerCase());
+      final categories = await NavigationService.getSecondaryCategories(tabName.toLowerCase());
       
       // Extract category names and keywords from server data
       List<String> categoryKeywords = [];

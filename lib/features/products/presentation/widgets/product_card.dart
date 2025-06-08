@@ -6,7 +6,7 @@ import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/shared/widgets/added_to_bag_sheet.dart';
-import 'package:zemen/features/shell/presentation/providers/navigation_state_provider.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 
 class ProductCard extends StatefulWidget {
   final String id;

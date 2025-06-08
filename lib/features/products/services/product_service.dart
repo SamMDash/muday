@@ -921,21 +921,20 @@ class ProductService {
       rethrow;
     }
   }
-
   /// Get all available categories for a specific brand from the catalog service
   Future<List<String>> getSubCategories({String? brand, bool useCache = true}) async {
     try {
-      // Use CatalogService to get categories for the brand
+      // Use NavigationService to get categories for the brand
       if (brand != null && brand.isNotEmpty) {
-        final categories = await CatalogService.getCategoriesForBrand(brand);
+        final categories = await NavigationService.getSecondaryCategories(brand);
         return categories.map((cat) => cat.name).toList();
       } else {
         // If no brand specified, get all brands' categories
-        final brands = await CatalogService.getBrands();
+        final brands = await NavigationService.getPrimaryCategoryNavigationItems();
         final allCategories = <String>{};
         
         for (final brandItem in brands) {
-          final categories = await CatalogService.getCategoriesForBrand(brandItem.name);
+          final categories = await NavigationService.getSecondaryCategories(brandItem.name);
           allCategories.addAll(categories.map((cat) => cat.name));
         }
         
@@ -950,33 +949,32 @@ class ProductService {
   Future<List<String>> getSections({
     String? brand, 
     String? category, 
-    bool useCache = true
-  }) async {
+    bool useCache = true  }) async {
     try {
       if (brand != null && category != null) {
         // Get sections for specific brand and category
-        final sections = await CatalogService.getSectionsForCategory(brand, category);
+        final sections = await NavigationService.getTertiaryCategories(brand, category);
         return sections.map((section) => section.name).toList();
       } else if (brand != null) {
         // Get all sections for a brand
-        final categories = await CatalogService.getCategoriesForBrand(brand);
+        final categories = await NavigationService.getSecondaryCategories(brand);
         final allSections = <String>{};
         
         for (final cat in categories) {
-          final sections = await CatalogService.getSectionsForCategory(brand, cat.name);
+          final sections = await NavigationService.getTertiaryCategories(brand, cat.name);
           allSections.addAll(sections.map((section) => section.name));
         }
         
         return allSections.toList();
       } else {
         // Get all sections across all brands
-        final brands = await CatalogService.getBrands();
+        final brands = await NavigationService.getPrimaryCategoryNavigationItems();
         final allSections = <String>{};
         
         for (final brandItem in brands) {
-          final categories = await CatalogService.getCategoriesForBrand(brandItem.name);
+          final categories = await NavigationService.getSecondaryCategories(brandItem.name);
           for (final cat in categories) {
-            final sections = await CatalogService.getSectionsForCategory(brandItem.name, cat.name);
+            final sections = await NavigationService.getTertiaryCategories(brandItem.name, cat.name);
             allSections.addAll(sections.map((section) => section.name));
           }
         }
