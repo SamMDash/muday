@@ -149,14 +149,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               onTap: () {
                 // Already on users page
               },
-            ),
-            _buildDashboardMenuItem(
+            ),            _buildDashboardMenuItem(
               theme,
               icon: Icons.inventory,
               label: 'Products',
               isActive: false,
               onTap: () {
-                context.go('/manage/products');
+                context.pushNamed('manageProducts');
+              },
+            ),            _buildDashboardMenuItem(
+              theme,
+              icon: Icons.add_box,
+              label: 'Add Product',
+              isActive: false,
+              onTap: () {
+                context.pushNamed('addProduct');
               },
             ),
             _buildDashboardMenuItem(

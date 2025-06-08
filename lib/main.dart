@@ -18,6 +18,7 @@ import 'features/orders/presentation/screens/order_history_screen.dart'; // Upda
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'features/products/presentation/screens/manage_products_screen.dart'; // Added import for ManageProductsScreen
+import 'features/products/presentation/screens/add_product_screen.dart'; // Added import for AddProductScreen
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
 import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
@@ -217,11 +218,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           final orderId = state.queryParameters['orderId'];
           return OrderSuccessScreen(orderId: orderId);
         },
-      ),
-      // Product Management Routes
+      ),      // Product Management Routes
       GoRoute(
         path: '/manage/products',
         name: 'manageProducts',        builder: (context, state) => const ManageProductsScreen(),
+      ),
+      GoRoute(
+        path: '/add-product',
+        name: 'addProduct',
+        builder: (context, state) => const AddProductScreen(),
       ),
       // Profile Related Routes
       GoRoute(

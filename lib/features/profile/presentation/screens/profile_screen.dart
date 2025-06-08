@@ -267,6 +267,70 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 32),
           
+          // Quick Actions for sellers and admins
+          if (authState.user?.isSeller == true || authState.user?.isAdmin == true) ...[
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 24),
+              child: Card(
+                elevation: 2,
+                color: Colors.blue.shade50,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        authState.user?.isAdmin == true ? 'Admin Tools' : 'Seller Tools',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () => context.pushNamed('addProduct'),
+                              icon: const Icon(Icons.add, size: 18),
+                              label: const Text('Add Product'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () => context.pushNamed('manageProducts'),
+                              icon: const Icon(Icons.inventory_outlined, size: 18),
+                              label: const Text('Manage'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          
           // Menu items
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,

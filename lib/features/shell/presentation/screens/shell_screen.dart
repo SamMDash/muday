@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/home/presentation/screens/home_screen.dart';
@@ -75,6 +76,26 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         children: _screens,
       ),
       bottomNavigationBar: const ShellNavigation(),
+      floatingActionButton: _buildFloatingActionButton(),
     );
+  }
+  Widget? _buildFloatingActionButton() {
+    final authState = ref.watch(authServiceProvider);
+    final user = authState.user;
+    
+    // Only show FloatingActionButton for sellers and admins
+    if (user?.isSeller == true || user?.isAdmin == true) {
+      return FloatingActionButton(
+        onPressed: () {
+          context.pushNamed('addProduct');
+        },
+        tooltip: 'Add Product',
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        child: const Icon(Icons.add),
+      );
+    }
+    
+    return null; // Return null to hide the button
   }
 }

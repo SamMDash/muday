@@ -1,0 +1,656 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../presentation/providers/product_management_provider.dart';
+import '../widgets/category_selection_widget.dart';
+
+class AddProductScreen extends ConsumerStatefulWidget {
+  const AddProductScreen({super.key});
+
+  @override
+  ConsumerState<AddProductScreen> createState() => _AddProductScreenState();
+}
+
+class _AddProductScreenState extends ConsumerState<AddProductScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _materialController = TextEditingController();
+  final _styleController = TextEditingController();
+  final _countInStockController = TextEditingController();
+  final _discountController = TextEditingController();
+  final _skuController = TextEditingController();
+  final _metaDescriptionController = TextEditingController();
+
+  // Category selection
+  String? _selectedPrimaryCategory;
+  String? _selectedSecondaryCategory;
+  String? _selectedSection;
+  String? _selectedTertiaryCategory;
+
+  // Product attributes
+  List<String> _selectedColors = [];
+  List<String> _selectedSizes = [];
+  List<String> _selectedTags = [];
+  List<String> _selectedOccasions = [];
+  List<String> _selectedKeywords = [];
+  List<String> _specifications = [];
+  List<File> _selectedImages = [];
+
+  // UI state
+  bool _isLoading = false;
+  bool _showAdvancedFields = false;
+
+  // Predefined options
+  final List<String> _availableColors = [
+    'Black', 'White', 'Red', 'Blue', 'Green', 'Yellow', 'Pink', 'Purple', 
+    'Orange', 'Brown', 'Gray', 'Navy', 'Beige', 'Maroon', 'Gold', 'Silver'
+  ];
+
+  final List<String> _availableSizes = [
+    'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL',
+    '28', '30', '32', '34', '36', '38', '40', '42', '44',
+    '6', '7', '8', '9', '10', '11', '12', '13', '14'
+  ];
+
+  final List<String> _availableTags = [
+    'trending', 'new-arrival', 'bestseller', 'sale', 'limited-edition',
+    'casual', 'formal', 'party', 'work', 'weekend', 'vacation',
+    'comfortable', 'stylish', 'elegant', 'sporty', 'classic'
+  ];
+
+  final List<String> _availableOccasions = [
+    'Casual', 'Work', 'Party', 'Date Night', 'Wedding', 'Vacation',
+    'Sports', 'Formal', 'Weekend', 'Holiday', 'Business'
+  ];
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    _priceController.dispose();
+    _materialController.dispose();
+    _styleController.dispose();
+    _countInStockController.dispose();
+    _discountController.dispose();
+    _skuController.dispose();
+    _metaDescriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add Product'),
+        elevation: 0,
+        actions: [
+          TextButton(
+            onPressed: _isLoading ? null : _submitProduct,
+            child: _isLoading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+      body: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildBasicInfoSection(),
+              const SizedBox(height: 24),
+              _buildCategorySection(),
+              const SizedBox(height: 24),
+              _buildAttributesSection(),
+              const SizedBox(height: 24),
+              _buildImageSection(),
+              const SizedBox(height: 24),
+              _buildAdvancedSection(),
+              const SizedBox(height: 32),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBasicInfoSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Basic Information',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Product Name *',
+                hintText: 'Enter product name',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Product name is required';
+                }
+                if (value.trim().length < 3) {
+                  return 'Product name must be at least 3 characters';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _descriptionController,
+              decoration: const InputDecoration(
+                labelText: 'Description *',
+                hintText: 'Enter product description',
+                border: OutlineInputBorder(),
+              ),
+              maxLines: 4,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Description is required';
+                }
+                if (value.trim().length < 10) {
+                  return 'Description must be at least 10 characters';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _priceController,
+                    decoration: const InputDecoration(
+                      labelText: 'Price *',
+                      hintText: '0.00',
+                      border: OutlineInputBorder(),
+                      prefixText: '\$ ',
+                    ),
+                    keyboardType: TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                    ],
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Price is required';
+                      }
+                      final price = double.tryParse(value);
+                      if (price == null || price <= 0) {
+                        return 'Enter a valid price';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: TextFormField(
+                    controller: _countInStockController,
+                    decoration: const InputDecoration(
+                      labelText: 'Stock Quantity *',
+                      hintText: '0',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Stock quantity is required';
+                      }
+                      final stock = int.tryParse(value);
+                      if (stock == null || stock < 0) {
+                        return 'Enter a valid quantity';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _materialController,
+                    decoration: const InputDecoration(
+                      labelText: 'Material',
+                      hintText: 'e.g., Cotton, Polyester',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: TextFormField(
+                    controller: _styleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Style',
+                      hintText: 'e.g., Casual, Formal',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategorySection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Category & Classification',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            CategorySelectionWidget(
+              selectedPrimaryCategory: _selectedPrimaryCategory,
+              selectedSecondaryCategory: _selectedSecondaryCategory,
+              selectedSection: _selectedSection,
+              selectedTertiaryCategory: _selectedTertiaryCategory,
+              onPrimaryCategoryChanged: (category) {
+                setState(() {
+                  _selectedPrimaryCategory = category;
+                  _selectedSecondaryCategory = null;
+                  _selectedSection = null;
+                  _selectedTertiaryCategory = null;
+                });
+              },
+              onSecondaryCategoryChanged: (category) {
+                setState(() {
+                  _selectedSecondaryCategory = category;
+                  _selectedSection = null;
+                  _selectedTertiaryCategory = null;
+                });
+              },
+              onSectionChanged: (section) {
+                setState(() {
+                  _selectedSection = section;
+                  _selectedTertiaryCategory = null;
+                });
+              },
+              onTertiaryCategoryChanged: (category) {
+                setState(() {
+                  _selectedTertiaryCategory = category;
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttributesSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Product Attributes',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            _buildMultiSelectField(
+              'Colors',
+              _availableColors,
+              _selectedColors,
+              (colors) => setState(() => _selectedColors = colors),
+            ),
+            const SizedBox(height: 16),
+            _buildMultiSelectField(
+              'Sizes',
+              _availableSizes,
+              _selectedSizes,
+              (sizes) => setState(() => _selectedSizes = sizes),
+            ),
+            const SizedBox(height: 16),
+            _buildMultiSelectField(
+              'Tags',
+              _availableTags,
+              _selectedTags,
+              (tags) => setState(() => _selectedTags = tags),
+            ),
+            const SizedBox(height: 16),
+            _buildMultiSelectField(
+              'Occasions',
+              _availableOccasions,
+              _selectedOccasions,
+              (occasions) => setState(() => _selectedOccasions = occasions),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Product Images',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                TextButton.icon(
+                  onPressed: _pickImages,
+                  icon: const Icon(Icons.add_a_photo),
+                  label: const Text('Add Images'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_selectedImages.isEmpty)
+              Container(
+                width: double.infinity,
+                height: 120,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.image, size: 48, color: Colors.grey),
+                      SizedBox(height: 8),
+                      Text('No images selected'),
+                    ],
+                  ),
+                ),
+              )
+            else
+              SizedBox(
+                height: 120,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _selectedImages.length,
+                  itemBuilder: (context, index) {
+                    return Container(
+                      width: 120,
+                      margin: const EdgeInsets.only(right: 8),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              _selectedImages[index],
+                              width: 120,
+                              height: 120,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            top: 4,
+                            right: 4,
+                            child: GestureDetector(
+                              onTap: () => _removeImage(index),
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdvancedSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Advanced Options',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _showAdvancedFields = !_showAdvancedFields;
+                    });
+                  },
+                  child: Text(_showAdvancedFields ? 'Hide' : 'Show'),
+                ),
+              ],
+            ),
+            if (_showAdvancedFields) ...[
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _discountController,
+                decoration: const InputDecoration(
+                  labelText: 'Discount (%)',
+                  hintText: '0',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _skuController,
+                decoration: const InputDecoration(
+                  labelText: 'SKU',
+                  hintText: 'Product identifier',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _metaDescriptionController,
+                decoration: const InputDecoration(
+                  labelText: 'Meta Description',
+                  hintText: 'SEO meta description',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMultiSelectField(
+    String label,
+    List<String> options,
+    List<String> selectedItems,
+    Function(List<String>) onChanged,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8.0,
+          runSpacing: 4.0,
+          children: options.map((option) {
+            final isSelected = selectedItems.contains(option);
+            return FilterChip(
+              label: Text(option),
+              selected: isSelected,
+              onSelected: (selected) {
+                final newList = List<String>.from(selectedItems);
+                if (selected) {
+                  newList.add(option);
+                } else {
+                  newList.remove(option);
+                }
+                onChanged(newList);
+              },
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pickImages() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final List<XFile> images = await picker.pickMultiImage();
+      
+      if (images.isNotEmpty) {
+        setState(() {
+          _selectedImages.addAll(images.map((xFile) => File(xFile.path)));
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error picking images: $e')),
+        );
+      }
+    }
+  }
+
+  void _removeImage(int index) {
+    setState(() {
+      _selectedImages.removeAt(index);
+    });
+  }
+
+  Future<void> _submitProduct() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (_selectedPrimaryCategory == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a primary category')),
+      );
+      return;
+    }
+
+    if (_selectedImages.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please add at least one product image')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final productData = {
+        'name': _nameController.text.trim(),
+        'description': _descriptionController.text.trim(),
+        'price': double.parse(_priceController.text),
+        'brand': _selectedPrimaryCategory!,
+        'category': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
+        'section': _selectedSection ?? '',
+        'color': _selectedColors,
+        'size': _selectedSizes,
+        'countInStock': int.parse(_countInStockController.text),
+        'material': _materialController.text.trim(),
+        'style': _styleController.text.trim(),
+        'tags': _selectedTags,
+        'occasion': _selectedOccasions,
+        'discount': _discountController.text.isNotEmpty 
+            ? double.parse(_discountController.text) 
+            : null,
+        'sku': _skuController.text.trim(),
+        'metaDescription': _metaDescriptionController.text.trim(),
+        'keywords': _selectedKeywords,
+        'images': [], // Images will be uploaded separately
+        'specifications': _specifications,
+        'isNew': true,
+        'status': 'pending', // Products start as pending approval
+      };
+
+      final product = await ref.read(productManagementProvider.notifier)
+          .addProduct(productData);
+
+      if (product != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Product added successfully! It will be reviewed by our team.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        context.pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error adding product: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+}
