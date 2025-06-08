@@ -98,8 +98,12 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 """;
     Share.share(message);
   }
-
   void _openImageGallery(List<String> images, int initialIndex) {
+    // Don't open gallery if no images or index is out of bounds
+    if (images.isEmpty || initialIndex >= images.length || initialIndex < 0) {
+      return;
+    }
+    
     Navigator.push(
       context, 
       MaterialPageRoute(
@@ -328,9 +332,29 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ),
     );
   }
-  
-  Widget _buildImageCarousel(Product product) {
+    Widget _buildImageCarousel(Product product) {
     final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0; // Increased image height
+    
+    // Handle empty images array
+    if (product.images.isEmpty) {
+      return Container(
+        height: imageHeight,
+        color: Colors.grey[200],
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.image_not_supported, 
+                 color: Colors.grey.shade400, 
+                 size: 80),
+            const SizedBox(height: 16),
+            Text(
+              'No images available',
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+            ),
+          ],
+        ),
+      );
+    }
     
     return Stack(
       children: [
@@ -350,6 +374,16 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             enlargeCenterPage: true,
           ),
           itemBuilder: (context, index, realIndex) {
+            // Ensure index is within bounds
+            if (index >= product.images.length) {
+              return Container(
+                color: Colors.grey[200],
+                child: const Center(
+                  child: Icon(Icons.error_outline, color: Colors.grey),
+                ),
+              );
+            }
+            
             // Use Hero animation if heroTag is provided
             Widget imageWidget = GestureDetector(
               onTap: () => _openImageGallery(product.images, index),
@@ -454,14 +488,23 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ],
     );
   }
-
   Widget _buildThumbnailGallery(List<String> images) {
+    // Handle empty images array
+    if (images.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    
     return SizedBox(
       height: 80,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: images.length,
         itemBuilder: (context, index) {
+          // Ensure index is within bounds
+          if (index >= images.length) {
+            return const SizedBox.shrink();
+          }
+          
           return GestureDetector(
             onTap: () {
               setState(() {
@@ -535,8 +578,12 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   height: 50,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: product.colors.length,
-                    itemBuilder: (context, index) {
+                    itemCount: product.colors.length,                    itemBuilder: (context, index) {
+                      // Ensure index is within bounds
+                      if (index >= product.colors.length) {
+                        return const SizedBox.shrink();
+                      }
+                      
                       final colorName = product.colors[index];
                       final color = ColorUtils.mapColorNameToColor(colorName);
                       
@@ -937,12 +984,13 @@ class _FullScreenGallery extends StatefulWidget {
 class _FullScreenGalleryState extends State<_FullScreenGallery> {
   late int _currentIndex;
   late PageController _pageController;
-
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
-    _pageController = PageController(initialPage: widget.initialIndex);
+    // Ensure initial index is within bounds
+    _currentIndex = widget.images.isEmpty ? 0 : 
+                   (widget.initialIndex >= widget.images.length ? 0 : widget.initialIndex);
+    _pageController = PageController(initialPage: _currentIndex);
   }
 
   @override
@@ -965,10 +1013,17 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
         ),
       ),
       body: Stack(
-        children: [
-          PhotoViewGallery.builder(
+        children: [          PhotoViewGallery.builder(
             scrollPhysics: const BouncingScrollPhysics(),
             builder: (BuildContext context, int index) {
+              // Ensure index is within bounds
+              if (index >= widget.images.length || widget.images.isEmpty) {
+                return PhotoViewGalleryPageOptions(
+                  imageProvider: const AssetImage('assets/images/placeholder.png'),
+                  initialScale: PhotoViewComputedScale.contained,
+                );
+              }
+              
               return PhotoViewGalleryPageOptions(
                 imageProvider: NetworkImage(widget.images[index]),
                 initialScale: PhotoViewComputedScale.contained,

@@ -635,16 +635,78 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       },
     );
   }
-
   Future<void> _pickImages() async {
     try {
       final ImagePicker picker = ImagePicker();
-      final List<XFile> images = await picker.pickMultiImage();
+      
+      // Show options for camera or gallery
+      final source = await showDialog<ImageSource>(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Select Image Source'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.photo_library),
+                  title: const Text('Gallery'),
+                  onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.camera_alt),
+                  title: const Text('Camera'),
+                  onTap: () => Navigator.of(context).pop(ImageSource.camera),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      
+      if (source == null) return;
+      
+      List<XFile> images = [];
+      
+      if (source == ImageSource.gallery) {
+        // Multiple images from gallery
+        images = await picker.pickMultiImage(
+          maxWidth: 1920,
+          maxHeight: 1920,
+          imageQuality: 85,
+        );
+      } else {
+        // Single image from camera
+        final XFile? image = await picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: 1920,
+          maxHeight: 1920,
+          imageQuality: 85,
+        );
+        if (image != null) {
+          images = [image];
+        }
+      }
       
       if (images.isNotEmpty) {
         setState(() {
           _selectedImages.addAll(images.map((xFile) => File(xFile.path)));
         });
+      }
+    } on PlatformException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Permission denied: ${e.message ?? "Please enable camera and storage permissions in app settings"}'),
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Settings',
+              onPressed: () {
+                // You can add app settings navigation here if needed
+              },
+            ),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
