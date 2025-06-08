@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../home/presentation/widgets/navigation/navigation_header.dart';
-import '../../../../shared/providers/catalog_providers.dart';
-import '../../../../shared/services/catalog_service.dart';
-import '../../../../shared/models/catalog_item.dart';
+import '../../../../shared/providers/navigation_providers.dart';
+import '../../../../shared/services/navigation_service.dart';
+import '../../../../shared/models/navigation_model.dart';
 import '../widgets/catalog_list.dart';
 
 // Import the missing delegate classes

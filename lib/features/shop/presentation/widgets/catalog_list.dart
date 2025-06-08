@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../shared/providers/catalog_providers.dart';
-import '../../../../shared/models/catalog_item.dart';
-import '../screens/catalog_detail_screen.dart';
+import '../../../../shared/providers/navigation_providers.dart';
+import '../../../../shared/models/navigation_model.dart';
+import '../screens/shop_detail_screen.dart';
 
 class CatalogList extends ConsumerWidget {
   final List<CatalogItem> categories;

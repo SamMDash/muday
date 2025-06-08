@@ -1,8 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../shared/providers/catalog_providers.dart';
-import '../../../../../shared/models/catalog_item.dart';
+import '../../../../../shared/providers/navigation_providers.dart';
+import '../../../../../shared/models/navigation_model.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
 
 /// A stylish search bar component with hover effects and animations.

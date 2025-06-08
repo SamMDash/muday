@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/catalog_item.dart';
-import '../services/catalog_service.dart';
+import '../models/navigation_model.dart';
+import '../services/navigation_service.dart';
 
 /// Brand Provider - provides brands from server
 final brandProvider = FutureProvider<List<CatalogItem>>((ref) async {

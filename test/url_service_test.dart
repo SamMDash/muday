@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 
-import 'package:zemen/shared/models/catalog_item.dart';
+import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/shared/services/url_service.dart';
 
 @GenerateMocks([])

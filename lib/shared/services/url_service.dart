@@ -1,4 +1,4 @@
-import '../models/catalog_item.dart';
+import '../models/navigation_model.dart';
 
 /// URL Service for generating consistent URLs based on category hierarchy
 /// 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../shared/services/catalog_service.dart';
-import '../../../../shared/models/catalog_item.dart';
+import '../../../../shared/services/navigation_service.dart';
+import '../../../../shared/models/navigation_model.dart';
 import 'product_grid_screen.dart';
 
 class CatalogDetailScreen extends ConsumerStatefulWidget {

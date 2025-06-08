@@ -6,7 +6,7 @@ import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
-import 'package:zemen/shared/services/catalog_service.dart';
+import 'package:zemen/shared/services/navigation_service.dart';
 
 final logger = Logger();
 

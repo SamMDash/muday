@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../../shared/models/catalog_item.dart';
+import '../../../../../shared/models/navigation_model.dart';
 
 class QuickFilters extends StatefulWidget {
   final List<dynamic> filters;

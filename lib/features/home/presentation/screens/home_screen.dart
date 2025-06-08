@@ -4,10 +4,10 @@ import 'package:zemen/features/products/presentation/providers/product_provider.
 import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/catalog_navigation.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
-import 'package:zemen/shared/providers/catalog_providers.dart';
+import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
-import 'package:zemen/shared/models/catalog_item.dart';
+import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';

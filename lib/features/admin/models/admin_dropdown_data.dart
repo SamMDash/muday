@@ -1,6 +1,6 @@
 // Admin dropdown options provider that uses CatalogService to fetch data from server
-import '../../../shared/services/catalog_service.dart';
-import '../../../shared/models/catalog_item.dart';
+import '../../../shared/services/navigation_service.dart';
+import '../../../shared/models/navigation_model.dart';
 class AdminDropdownData {
   /// Get all available brands
   static Future<List<String>> getBrands() async {

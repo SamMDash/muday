@@ -6,7 +6,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
-import 'package:zemen/shared/services/catalog_service.dart';
+import 'package:zemen/shared/services/navigation_service.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
