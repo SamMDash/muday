@@ -325,7 +325,7 @@ class ApiService {
     }
     
     try {
-      final response = await get('${ApiConfig.navigationUrl}');
+      final response = await get(ApiConfig.navigationUrl);
       
       if (response.statusCode == 200 && response.data['success'] == true) {
         final navigationData = response.data['data'] as Map<String, dynamic>;

@@ -181,21 +181,26 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    labelText: 'Brand',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  items: ['All', ...AdminDropdownData.brands].map((brand) {
-                    return DropdownMenuItem(value: brand, child: Text(brand));
-                  }).toList(),
-                  onChanged: (value) {
-                    // Filter by brand
-                  },
+              const SizedBox(width: 16),              Expanded(
+                child: FutureBuilder<List<String>>(
+                  future: AdminDropdownData.getBrands(),
+                  builder: (context, snapshot) {
+                    final brands = snapshot.hasData ? snapshot.data! : [];
+                    return DropdownButtonFormField<String>(
+                      decoration: InputDecoration(
+                        labelText: 'Brand',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        errorText: snapshot.hasError ? 'Failed to load brands' : null,
+                      ),                      items: ['All', ...brands].map<DropdownMenuItem<String>>((brand) {
+                        return DropdownMenuItem<String>(value: brand, child: Text(brand));
+                      }).toList(),
+                      onChanged: (value) {
+                        // Filter by brand
+                      },
+                    );
+                  }
                 ),
               ),
               const SizedBox(width: 16),
@@ -245,13 +250,26 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             ),
           ),
           const SizedBox(height: 24),
-          
-          // Brand-Category Structure
+            // Brand-Category Structure
           Expanded(
-            child: ListView(
-              children: AdminDropdownData.brands.map((brand) {
-                return _buildBrandSection(brand);
-              }).toList(),
+            child: FutureBuilder<List<String>>(
+              future: AdminDropdownData.getBrands(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Error loading brands: ${snapshot.error}'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text('No brands available'));
+                } else {
+                  final brands = snapshot.data!;
+                  return ListView(
+                    children: brands.map((brand) {
+                      return _buildBrandSection(brand);
+                    }).toList(),
+                  );
+                }
+              }
             ),
           ),
         ],
@@ -419,30 +437,53 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
       ),
     );
   }
-
   Widget _buildBrandSection(String brand) {
-    final categories = AdminDropdownData.getCategoriesForBrand(brand);
-    
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      child: ExpansionTile(
-        title: Text(
-          brand,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        subtitle: Text('${categories.length} categories'),
-        children: categories.map((category) {
-          final subcategories = AdminDropdownData.getSubcategoriesForCategory(category);
-          return ListTile(
-            title: Text(category),
-            subtitle: Text('${subcategories.length} subcategories: ${subcategories.take(3).join(', ')}${subcategories.length > 3 ? '...' : ''}'),
-            trailing: IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () {
-                // Edit category
-              },
+      child: FutureBuilder<List<String>>(
+        future: AdminDropdownData.getCategoriesForBrand(brand),
+        builder: (context, snapshot) {
+          final categories = snapshot.data ?? [];
+          final isLoading = snapshot.connectionState == ConnectionState.waiting;
+          
+          return ExpansionTile(
+            title: Text(
+              brand,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
-          );        }).toList(),
+            subtitle: isLoading 
+              ? const Text("Loading categories...")
+              : Text('${categories.length} categories'),
+            children: isLoading 
+              ? [const ListTile(title: Text('Loading...'))]
+              : categories.map((category) {
+                return FutureBuilder<List<String>>(
+                  future: AdminDropdownData.getSubcategoriesForBrand(brand, category),
+                  builder: (context, subSnapshot) {
+                    final subcategories = subSnapshot.data ?? [];
+                    final isSubLoading = subSnapshot.connectionState == ConnectionState.waiting;
+                    
+                    return ListTile(
+                      title: Text(category),
+                      subtitle: isSubLoading
+                        ? const Text("Loading subcategories...")
+                        : Text(
+                            subcategories.isEmpty 
+                              ? 'No subcategories' 
+                              : '${subcategories.length} subcategories: ${subcategories.take(3).join(', ')}${subcategories.length > 3 ? '...' : ''}',
+                          ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.edit),
+                        onPressed: () {
+                          // Edit category
+                        },
+                      ),
+                    );
+                  },
+                );
+              }).toList(),
+          );
+        },
       ),
     );
   }

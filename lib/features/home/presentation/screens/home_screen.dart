@@ -11,6 +11,7 @@ import 'package:zemen/shared/models/catalog_item.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
+import 'package:zemen/features/navigation/presentation/screens/navigation_demo_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -288,9 +289,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   isMobile,
                 ),
               );
-            }).toList(),
-          ),
+            }).toList(),          ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const NavigationDemoScreen(),
+            ),
+          );
+        },
+        backgroundColor: Colors.black,
+        child: const Icon(
+          Icons.explore,
+          color: Colors.white,
+        ),
+        tooltip: 'New Navigation Demo',
       ),
     );
   }
