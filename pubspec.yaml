@@ -83,9 +83,9 @@ dependencies:
   flutter_cache_manager: any
   logger: ^2.5.0
   flutter_secure_storage: ^9.2.4
-  flutter_stripe: ^9.4.0  # Added Stripe package
-  uuid: ^3.0.7  # Add uuid package dependency
+  flutter_stripe: ^9.4.0  # Added Stripe package  uuid: ^3.0.7  # Add uuid package dependency
   logging: ^1.2.0
+  flutter_colorpicker: ^1.1.0  # Full spectrum color picker
 
 dev_dependencies:
   flutter_test:

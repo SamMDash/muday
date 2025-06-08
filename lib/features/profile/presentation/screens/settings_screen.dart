@@ -130,10 +130,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          _buildSettingItem(
-            title: 'Notify Me List',
-            onTap: () => context.push('/notify-me-list'),
-          ),
         ],
       ),
     );

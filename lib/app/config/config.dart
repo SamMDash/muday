@@ -23,12 +23,14 @@ class ApiConfig {
   static String get paymentsUrl => '$apiUrl/payment';
   static String get navigationUrl => '$apiUrl/navigation';
   static String get catalogUrl => '$apiUrl/catalog';
-  
-  // Timeout duration for API requests in seconds
+    // Timeout duration for API requests in seconds
   static const int timeoutSeconds = 30;
   
   // Set to true to enable API request/response logging
   static const bool enableLogging = true;
+
+  // Helper method to construct URLs for endpoints not defined above
+  static String getUrl(String endpoint) => '$apiUrl$endpoint';
 }
 
 // OAuth configuration for social authentication

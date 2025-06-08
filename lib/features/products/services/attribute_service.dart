@@ -1,0 +1,172 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../data/models/attribute_models.dart';
+import 'package:zemen/app/config/config.dart';
+
+/// Service for managing product attributes (colors, sizes, materials, etc.)
+/// Loads data from the server API
+class AttributeService {
+  static String get _baseUrl => '${ApiConfig.apiUrl}/attributes';
+
+  /// Get all available colors
+  Future<List<AttributeValue>> getColors() async {
+    try {
+      final response = await http.get(Uri.parse('$_baseUrl/colors'));
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          final List<dynamic> colorsJson = data['data'];
+          return colorsJson.map((json) => AttributeValue.fromJson(json)).toList();
+        }
+      }
+      throw Exception('Failed to load colors: ${response.statusCode}');
+    } catch (e) {
+      print('Error loading colors from API: $e');
+      // Fallback to empty list instead of mock data
+      return [];
+    }
+  }
+  /// Get sizes for a specific category
+  Future<List<AttributeValue>> getSizes(String category) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$_baseUrl/sizes').replace(queryParameters: {'category': category})
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          final List<dynamic> sizesJson = data['data'];
+          return sizesJson.map((json) => AttributeValue.fromJson(json)).toList();
+        }
+      }
+      throw Exception('Failed to load sizes: ${response.statusCode}');
+    } catch (e) {
+      print('Error loading sizes from API: $e');
+      // Fallback to empty list
+      return [];
+    }
+  }
+  /// Get materials for a specific category
+  Future<List<AttributeValue>> getMaterials(String category) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$_baseUrl/materials').replace(queryParameters: {'category': category})
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          final List<dynamic> materialsJson = data['data'];
+          return materialsJson.map((json) => AttributeValue.fromJson(json)).toList();
+        }
+      }
+      throw Exception('Failed to load materials: ${response.statusCode}');
+    } catch (e) {
+      print('Error loading materials from API: $e');
+      // Fallback to empty list
+      return [];
+    }
+  }  /// Get all attributes for a specific category
+  Future<Map<String, AttributeDefinition>> getCategoryAttributes(String category) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$_baseUrl/categories/$category/attributes')
+      );
+        if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        
+        if (data['success'] == true && data['attributes'] != null) {
+          final Map<String, dynamic> attributesJson = data['attributes'];
+          Map<String, AttributeDefinition> attributes = {};
+          
+          attributesJson.forEach((key, value) {
+            // The API response has 'definition' and 'values' fields
+            // We need to merge them for the AttributeDefinition model
+            final definition = value['definition'];
+            final values = value['values'] as List<dynamic>;
+            
+            // Create a merged JSON object for AttributeDefinition
+            final mergedJson = Map<String, dynamic>.from(definition);
+            mergedJson['values'] = values;
+            
+            attributes[key] = AttributeDefinition.fromJson(mergedJson);
+          });
+          
+          return attributes;
+        } else {
+          print('DEBUG: Invalid response structure: ${data.keys.toList()}');
+        }
+      }
+      throw Exception('Failed to load category attributes: ${response.statusCode}');
+    } catch (e) {
+      print('Error loading category attributes from API: $e');
+      // Fallback to empty map
+      return {};
+    }
+  }
+  /// Generate product variants based on selected attributes
+  Future<List<ProductVariant>> generateVariants({
+    required List<String> colorIds,
+    required List<String> sizeIds,
+    List<String> materialIds = const [],
+    double basePrice = 0.0,
+  }) async {
+    try {
+      final requestBody = {
+        'colorIds': colorIds,
+        'sizeIds': sizeIds,
+        'materialIds': materialIds,
+        'basePrice': basePrice,
+      };
+
+      final response = await http.post(
+        Uri.parse('$_baseUrl/variants/generate'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(requestBody),
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final List<dynamic> variantsJson = data['data'] ?? [];
+        return variantsJson.map((json) => ProductVariant.fromJson(json)).toList();
+      }
+      throw Exception('Failed to generate variants: ${response.statusCode}');
+    } catch (e) {
+      print('Error generating variants from API: $e');
+      return [];
+    }
+  }
+  /// Add a custom color to the server
+  Future<AttributeValue?> addCustomColor(String colorName, String hexCode) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/colors/custom'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({
+          'colorName': colorName,
+          'hexCode': hexCode,
+        }),
+      );
+
+      if (response.statusCode == 201) {
+        final data = json.decode(response.body);
+        return AttributeValue.fromJson(data['data']);
+      }
+      throw Exception('Failed to add custom color: ${response.statusCode}');
+    } catch (e) {
+      print('Error adding custom color: $e');
+      return null;
+    }
+  }
+  /// Remove a custom color from the server
+  Future<bool> removeCustomColor(String colorId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('$_baseUrl/colors/custom/$colorId'),
+      );
+
+      return response.statusCode == 200;
+    } catch (e) {      print('Error removing custom color: $e');
+      return false;
+    }
+  }
+}

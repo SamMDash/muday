@@ -5,7 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
+import '../../presentation/providers/attribute_provider.dart';
 import '../widgets/category_selection_widget.dart';
+import '../widgets/spectrum_color_picker.dart';
+import '../widgets/simple_size_picker.dart';
+import '../widgets/simple_material_picker.dart';
+
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key});
@@ -15,48 +20,33 @@ class AddProductScreen extends ConsumerStatefulWidget {
 }
 
 class _AddProductScreenState extends ConsumerState<AddProductScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();  final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
-  final _materialController = TextEditingController();
   final _styleController = TextEditingController();
   final _countInStockController = TextEditingController();
   final _discountController = TextEditingController();
   final _skuController = TextEditingController();
   final _metaDescriptionController = TextEditingController();
-
   // Category selection
   String? _selectedPrimaryCategory;
   String? _selectedSecondaryCategory;
   String? _selectedSection;
   String? _selectedTertiaryCategory;
-
-  // Product attributes
-  List<String> _selectedColors = [];
-  List<String> _selectedSizes = [];
+  
+  // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
   List<String> _selectedOccasions = [];
   List<String> _selectedKeywords = [];
   List<String> _specifications = [];
   List<File> _selectedImages = [];
+  
+  // UI state
+  bool _isGeneratingVariants = false;
 
   // UI state
   bool _isLoading = false;
-  bool _showAdvancedFields = false;
-
-  // Predefined options
-  final List<String> _availableColors = [
-    'Black', 'White', 'Red', 'Blue', 'Green', 'Yellow', 'Pink', 'Purple', 
-    'Orange', 'Brown', 'Gray', 'Navy', 'Beige', 'Maroon', 'Gold', 'Silver'
-  ];
-
-  final List<String> _availableSizes = [
-    'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL',
-    '28', '30', '32', '34', '36', '38', '40', '42', '44',
-    '6', '7', '8', '9', '10', '11', '12', '13', '14'
-  ];
-
+  bool _showAdvancedFields = false;  // Predefined options for non-attribute fields
   final List<String> _availableTags = [
     'trending', 'new-arrival', 'bestseller', 'sale', 'limited-edition',
     'casual', 'formal', 'party', 'work', 'weekend', 'vacation',
@@ -69,11 +59,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   ];
 
   @override
-  void dispose() {
-    _nameController.dispose();
+  void initState() {
+    super.initState();
+    // Load default category attributes (if any default category is available)
+    // This will ensure colors are available when the widget first loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Load attributes for 'all' category by default to show standard colors
+      ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes('all');
+    });
+  }
+
+  @override
+  void dispose() {    _nameController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
-    _materialController.dispose();
     _styleController.dispose();
     _countInStockController.dispose();
     _discountController.dispose();
@@ -118,6 +117,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               const SizedBox(height: 24),
               _buildAdvancedSection(),
               const SizedBox(height: 32),
+              _buildVariantsSection(),
             ],
           ),
         ),
@@ -227,33 +227,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                 ),
               ],
+            ),            const SizedBox(height: 16),
+            TextFormField(
+              controller: _styleController,
+              decoration: const InputDecoration(
+                labelText: 'Style',
+                hintText: 'e.g., Casual, Formal',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _materialController,
-                    decoration: const InputDecoration(
-                      labelText: 'Material',
-                      hintText: 'e.g., Cotton, Polyester',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextFormField(
-                    controller: _styleController,
-                    decoration: const InputDecoration(
-                      labelText: 'Style',
-                      hintText: 'e.g., Casual, Formal',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            _buildEnhancedMaterialSelector(),
           ],
         ),
       ),
@@ -276,14 +260,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               selectedPrimaryCategory: _selectedPrimaryCategory,
               selectedSecondaryCategory: _selectedSecondaryCategory,
               selectedSection: _selectedSection,
-              selectedTertiaryCategory: _selectedTertiaryCategory,
-              onPrimaryCategoryChanged: (category) {
+              selectedTertiaryCategory: _selectedTertiaryCategory,              onPrimaryCategoryChanged: (category) {
                 setState(() {
                   _selectedPrimaryCategory = category;
                   _selectedSecondaryCategory = null;
                   _selectedSection = null;
                   _selectedTertiaryCategory = null;
                 });
+                // Load attributes for the selected category using provider
+                if (category != null) {
+                  ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(category);
+                  ref.read(productAttributesProvider.notifier).clearSelections();
+                } else {
+                  ref.read(categoryAttributesProvider.notifier).clearAttributes();
+                }
               },
               onSecondaryCategoryChanged: (category) {
                 setState(() {
@@ -320,21 +310,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             const Text(
               'Product Attributes',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            _buildMultiSelectField(
-              'Colors',
-              _availableColors,
-              _selectedColors,
-              (colors) => setState(() => _selectedColors = colors),
-            ),
-            const SizedBox(height: 16),
-            _buildMultiSelectField(
-              'Sizes',
-              _availableSizes,
-              _selectedSizes,
-              (sizes) => setState(() => _selectedSizes = sizes),
-            ),
+            ),            const SizedBox(height: 16),            // Enhanced Color Selection
+            _buildEnhancedColorSelector(),
+            const SizedBox(height: 16),            // Enhanced Size Selection  
+            _buildEnhancedSizeSelector(),
             const SizedBox(height: 16),
             _buildMultiSelectField(
               'Tags',
@@ -348,6 +327,87 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               _availableOccasions,
               _selectedOccasions,
               (occasions) => setState(() => _selectedOccasions = occasions),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVariantsSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Product Variants',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),                ElevatedButton(
+                  onPressed: () {
+                    final productAttrs = ref.read(productAttributesProvider);
+                    return (productAttrs.selectedColorIds.isNotEmpty && 
+                            productAttrs.selectedSizeIds.isNotEmpty && 
+                            !_isGeneratingVariants)
+                        ? _generateVariants
+                        : null;
+                  }(),
+                  child: _isGeneratingVariants
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Generate Variants'),
+                ),
+              ],
+            ),            const SizedBox(height: 16),
+            Consumer(
+              builder: (context, ref, child) {
+                final generatedVariants = ref.watch(productVariantsProvider);
+                
+                if (generatedVariants.isEmpty) {
+                  return const Text(
+                    'Select colors and sizes, then click "Generate Variants" to create product variations.',
+                    style: TextStyle(color: Colors.grey),
+                  );
+                } else {
+                  return Column(
+                    children: [
+                      Text(
+                        '${generatedVariants.length} variants generated',
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(height: 16),
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: generatedVariants.length,
+                        itemBuilder: (context, index) {
+                          final variant = generatedVariants[index];
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              title: Text(variant.sku.isEmpty ? 'SKU-${variant.id}' : variant.sku),
+                              subtitle: Text(
+                                'Color: ${variant.attributes['color']} | Size: ${variant.attributes['size']}',
+                              ),
+                              trailing: Text(
+                                'Stock: ${variant.stock}',
+                                style: const TextStyle(fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                }
+              },
             ),
           ],
         ),
@@ -547,6 +607,33 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         ),
       ],
     );
+  }  /// Full spectrum color selector using server-managed colors and custom colors
+  Widget _buildEnhancedColorSelector() {
+    return SpectrumColorPicker(
+      onColorsChanged: (List<String> colorIds) {
+        // Update the selected colors in the provider
+        ref.read(productAttributesProvider.notifier)
+            .updateSelectedColors(colorIds);
+      },
+    );
+  }/// Enhanced size selector using server-managed sizes
+  Widget _buildEnhancedSizeSelector() {
+    return SimpleSizePicker(
+      onSizesChanged: (List<String> sizeIds) {
+        // Update the selected sizes in the provider
+        ref.read(productAttributesProvider.notifier)
+            .updateSelectedSizes(sizeIds);
+      },
+    );
+  }/// Enhanced material selector using server-managed materials
+  Widget _buildEnhancedMaterialSelector() {
+    return SimpleMaterialPicker(
+      onMaterialChanged: (String? materialId) {
+        // Update the selected material in the provider
+        ref.read(productAttributesProvider.notifier)
+            .updateSelectedMaterials(materialId != null ? [materialId] : []);
+      },
+    );
   }
 
   Future<void> _pickImages() async {
@@ -595,25 +682,24 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     setState(() {
       _isLoading = true;
-    });
-
-    try {
+    });    try {
+      final productAttributes = ref.read(productAttributesProvider);
+      
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
         'brand': _selectedPrimaryCategory!,
         'category': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
-        'section': _selectedSection ?? '',
-        'color': _selectedColors,
-        'size': _selectedSizes,
+        'section': _selectedSection ?? '',        'color': productAttributes.selectedColorIds,
+        'size': productAttributes.selectedSizeIds,
+        'material': productAttributes.selectedMaterialIds,
         'countInStock': int.parse(_countInStockController.text),
-        'material': _materialController.text.trim(),
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
         'occasion': _selectedOccasions,
         'discount': _discountController.text.isNotEmpty 
-            ? double.parse(_discountController.text) 
+            ? double.parse(_discountController.text)
             : null,
         'sku': _skuController.text.trim(),
         'metaDescription': _metaDescriptionController.text.trim(),
@@ -651,6 +737,39 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _isLoading = false;
         });
       }
+    }  }
+
+  /// Load attributes when category changes  /// Generate product variants from selected attributes
+  Future<void> _generateVariants() async {
+    final productAttributes = ref.read(productAttributesProvider);
+    
+    if (productAttributes.selectedColorIds.isEmpty || productAttributes.selectedSizeIds.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select colors and sizes to generate variants')),
+      );
+      return;
+    }
+
+    setState(() => _isGeneratingVariants = true);
+
+    try {      // Use the provider to generate variants
+      final variants = ref.read(productAttributesProvider.notifier).generateVariants();
+      
+      setState(() {
+        _isGeneratingVariants = false;
+      });
+      
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Generated ${variants.length} variants')),
+      );
+    } catch (e) {
+      setState(() => _isGeneratingVariants = false);
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to generate variants: $e')),
+        );      }
     }
   }
 }

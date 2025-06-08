@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+import 'package:zemen/app/config/config.dart';
 
 final logger = Logger();
 
 class CartService {
-  static const String _apiUrl = 'https://fakestoreapi.com/carts';
+  static String get _apiUrl => ApiConfig.cartUrl;
 
   static Future<List<dynamic>> getCart() async {
     try {

@@ -9,7 +9,7 @@ import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 
 class OrderService {
-  static const String _ordersEndpoint = '${ApiConfig.baseUrl}/api/v1/orders';
+  static String get _ordersEndpoint => ApiConfig.ordersUrl;
   final Logger _logger = Logger();
   
   // Keep track of order status update streams

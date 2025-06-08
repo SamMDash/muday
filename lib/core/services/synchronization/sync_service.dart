@@ -141,10 +141,9 @@ class SyncService {
   
   // Download latest data from server
   Future<void> _downloadLatestData() async {
-    try {
-      // Get products
+    try {      // Get products
       final productsResponse = await http.get(
-        Uri.parse('$_baseUrl/api/v1/products?limit=50'),
+        Uri.parse('${ApiConfig.productsUrl}?limit=50'),
       );
       
       if (productsResponse.statusCode == 200) {
