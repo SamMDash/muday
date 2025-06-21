@@ -623,7 +623,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               text: TextSpan(
                 children: [
                   TextSpan(
-                    text: 'FASHION',
+                    text: 'ZEMEN',
                     style: TextStyle(
                       fontSize: 16, // Reduced font size
                       fontWeight: FontWeight.w400,
