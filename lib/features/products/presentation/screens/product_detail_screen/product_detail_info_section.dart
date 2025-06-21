@@ -70,7 +70,6 @@ class _ProductDetailRightSectionState
       });
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -79,22 +78,19 @@ class _ProductDetailRightSectionState
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
     final isMobile = screenWidth <= 768;
 
-    return SizedBox(
-      height: isMobile ? null : (isTablet ? 500.0 : 700.0),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProductHeader(widget.product, theme),
-            const SizedBox(height: 16),
-            if (isMobile || isTablet) ...[
-              _buildDetailsContentForSmallScreens(widget.product, theme),
-            ] else ...[
-              _buildDetailsContent(widget.product, theme, mediaQuery),
-            ],
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildProductHeader(widget.product, theme),
+          const SizedBox(height: 16),
+          if (isMobile || isTablet) ...[
+            _buildDetailsContentForSmallScreens(widget.product, theme),
+          ] else ...[
+            _buildDetailsContent(widget.product, theme, mediaQuery),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -458,12 +454,14 @@ class _ProductDetailRightSectionState
       ],
     );
   }
-
   Widget _buildDetailsContent(
     Product product,
     ThemeData theme,
     MediaQueryData mediaQuery,
   ) {
+    final screenWidth = mediaQuery.size.width;
+    final isDesktop = screenWidth > 1024;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -473,9 +471,11 @@ class _ProductDetailRightSectionState
         const SizedBox(height: 24),
         // Style It With section
         _buildStyleItWithSection(product, theme),
-        const SizedBox(height: 24),
-        // Reviews section
-        ReviewsSection(productId: product.id),
+        // Reviews section - only show on non-desktop screens
+        if (!isDesktop) ...[
+          const SizedBox(height: 24),
+          ReviewsSection(productId: product.id),
+        ],
       ],
     );
   }

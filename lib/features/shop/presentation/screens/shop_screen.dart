@@ -6,101 +6,6 @@ import '../../../../shared/services/navigation_service.dart';
 import '../../../../shared/models/navigation_model.dart';
 import '../widgets/catalog_list.dart';
 
-// Import the missing delegate classes
-class CustomSliverAppBar extends StatelessWidget {
-  final Function(bool) onScroll;
-  final bool isScrolled;
-  
-  const CustomSliverAppBar({
-    super.key,
-    required this.onScroll,
-    required this.isScrolled,
-  });
-  
-  @override
-  Widget build(BuildContext context) {
-    return SliverAppBar(
-      title: const Text('Shop'),
-      floating: true,
-      snap: true,
-    );
-  }
-}
-
-class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
-  final bool isScrolled;
-  final VoidCallback onHistoryTap;
-  final Widget child;
-
-  StickySearchBarDelegate({
-    required this.isScrolled,
-    required this.onHistoryTap,
-    required this.child,
-  });
-
-  @override
-  double get minExtent => 60.0;
-
-  @override
-  double get maxExtent => 60.0;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      height: 60,
-      color: Colors.white,
-      child: child,
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
-  }
-}
-
-class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-
-  StickyNavigationDelegate({required this.child});
-
-  @override
-  double get minExtent => 100.0;
-
-  @override
-  double get maxExtent => 100.0;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return child;
-  }
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
-  }
-}
-
-class NavigationSection extends StatelessWidget {
-  final TabController tabController;
-  final Function(int) onTabChanged;
-
-  const NavigationSection({
-    super.key,
-    required this.tabController,
-    required this.onTabChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 100,
-      color: Colors.white,
-      child: const Center(child: Text('Navigation Section')),
-    );
-  }
-}
-
 class ShopScreen extends ConsumerStatefulWidget {
   const ShopScreen({super.key});
 
@@ -108,7 +13,7 @@ class ShopScreen extends ConsumerStatefulWidget {
   ConsumerState<ShopScreen> createState() => _ShopScreenState();
 }
 
-class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProviderStateMixin {
+class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStateMixin {
   TabController? _tabController;
   bool _isScrolled = false;
 
@@ -116,6 +21,16 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
   void dispose() {
     _tabController?.dispose();
     super.dispose();
+  }
+
+  void _updateTabController(int length) {
+    if (_tabController?.length != length) {
+      _tabController?.dispose();
+      _tabController = TabController(
+        length: length,
+        vsync: this,
+      );
+    }
   }
 
   // Update scroll state
@@ -126,7 +41,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
       });
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final brandsAsyncValue = ref.watch(primaryCategoryProvider);
@@ -136,14 +50,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
       body: SafeArea(
         child: brandsAsyncValue.when(
           data: (brands) {
-            // Initialize tab controller if needed
-            if (_tabController == null || _tabController!.length != brands.length) {
-              _tabController?.dispose();
-              _tabController = TabController(
-                length: brands.length,
-                vsync: this,
-              );
-            }
+            // Update tab controller if brands length changes
+            _updateTabController(brands.length);
 
             return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -205,7 +113,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with SingleTickerProvid
               body: TabBarView(
                 controller: _tabController!,
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: brands.map((brand) {                  return FutureBuilder<List<CatalogItem>>(
+                children: brands.map((brand) {
+                  return FutureBuilder<List<CatalogItem>>(
                     future: NavigationService.getSecondaryCategories(brand.name),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {

@@ -152,20 +152,30 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         },
       ),
     );
-  }
-
-  Widget _buildDesktopLayout(BuildContext context, Product product) {
+  }  Widget _buildDesktopLayout(BuildContext context, Product product) {
     return SingleChildScrollView(
       child: Column(
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Left Column: Image Carousel
+              // Left Column: Image Carousel and Reviews
               Expanded(
                 flex: 2,
-                child: _buildImageCarousel(product),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildImageCarousel(product),
+                    const SizedBox(height: 24),                    // Reviews section - using single source of truth
+                    _buildSectionTitle('Customer Reviews', Theme.of(context)),
+                    const SizedBox(height: 16),
+                    // Reviews content that expands based on content
+                    ReviewsSection(productId: product.id),
+                  ],
+                ),
               ),
+              
+              const SizedBox(width: 24),
 
               // Right Column: Product Details - Using the new component
               Expanded(
@@ -822,23 +832,22 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   Widget _buildRelatedProductsSection(ThemeData theme) {
     return FutureBuilder<List<Product>>(
       future: _relatedProductsFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+      builder: (context, snapshot) {        if (snapshot.connectionState == ConnectionState.waiting) {
           return SkeletonLoading.productGrid(
             crossAxisCount: 4,
             itemCount: 8,
             aspectRatio: 0.7,
-          );        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          );} else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
         }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
+          children: [            Padding(
               padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
               child: _buildSectionTitle('You May Also Like', theme),
-            ),            ProductGrid(
+            ),
+            ProductGrid(
               products: snapshot.data!,
               isLoading: false,
               createCartItemCallback: (product) => ProductGrid.createDefaultCartItem(product),
