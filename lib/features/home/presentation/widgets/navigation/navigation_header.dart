@@ -4,12 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
+import '../../constants/design_system.dart';
+import '../../../../../core/design/app_design_system.dart';
 
-/// A stylish search bar component with hover effects and animations.
-///
-/// This component displays a search input field with appropriate visual feedback
-/// and animations when the user hovers over it. It navigates to the search screen
-/// when tapped.
+/// A minimalist search bar component with modern black and white design
 class CustomSearchBar extends StatefulWidget {
   /// Callback when the notification icon is tapped
   final VoidCallback? onNotificationTap;
@@ -19,7 +17,8 @@ class CustomSearchBar extends StatefulWidget {
   
   /// Whether the parent container is scrolled
   final bool isScrolled;
-    /// Width factor for animated sizing (1.0 = full width)
+  
+  /// Width factor for animated sizing (1.0 = full width)
   final double widthFactor;
 
   /// Custom height for the search bar
@@ -38,7 +37,8 @@ class CustomSearchBar extends StatefulWidget {
   State<CustomSearchBar> createState() => _CustomSearchBarState();
 }
 
-class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProviderStateMixin {
+class _CustomSearchBarState extends State<CustomSearchBar> 
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   bool _isHovering = false;
   
@@ -46,7 +46,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
+      duration: DesignSystem.animationMedium,
       vsync: this,
     );
   }
@@ -60,20 +60,25 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration: DesignSystem.animationMedium,
       width: double.infinity,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => _updateHoverState(true),
-        onExit: (_) => _updateHoverState(false),        child: GestureDetector(
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const SearchScreen(),
-              ),
-            );
-          },
-          child: _buildSearchBarContainer(),
+        onExit: (_) => _updateHoverState(false),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const SearchScreen(),
+                ),
+              );
+            },
+            borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            child: _buildSearchBarContainer(),
+          ),
         ),
       ),
     );
@@ -83,56 +88,70 @@ class _CustomSearchBarState extends State<CustomSearchBar> with SingleTickerProv
   void _updateHoverState(bool isHovering) {
     if (_isHovering != isHovering) {
       setState(() => _isHovering = isHovering);
+      if (isHovering) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+      }
     }
   }
   
-  /// Builds the main search bar container with its decorations
+  /// Builds the main search bar container with modern styling
   Widget _buildSearchBarContainer() {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      height: widget.height ?? 38.0,      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular((widget.height ?? 38.0) / 2),
+      duration: DesignSystem.animationMedium,
+      height: widget.height ?? DesignSystem.searchBarHeight,
+      decoration: BoxDecoration(
+        color: _isHovering 
+            ? DesignSystem.surfaceVariant 
+            : DesignSystem.surface,
+        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+        border: Border.all(
+          color: _isHovering 
+              ? DesignSystem.primary.withValues(alpha: 0.2)
+              : DesignSystem.outline,
+          width: 1,
+        ),
+        boxShadow: _isHovering ? DesignSystem.shadowSM : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+        padding: EdgeInsets.symmetric(horizontal: DesignSystem.spaceMD),
         child: _buildSearchBarContent(),
       ),
     );
   }
-  
-  /// Builds the content inside the search bar (icons and text)
+    /// Builds the content inside the search bar (icons and text)
   Widget _buildSearchBarContent() {
     return Row(
-      children: [        Icon(
-          Icons.search,
-          color: Colors.grey[600],
-          size: 18,
+      children: [
+        Icon(
+          Icons.search_rounded,
+          color: DesignSystem.onSurfaceVariant,
+          size: DesignSystem.iconSizeSM,
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: DesignSystem.spaceSM),
         Expanded(
           child: Text(
             'Search for products, brands and more',
-            overflow: TextOverflow.ellipsis,            style: TextStyle(
-              color: Colors.grey[500],
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
+            overflow: TextOverflow.ellipsis,
+            style: DesignSystem.bodyMedium.copyWith(
+              color: DesignSystem.onSurfaceVariant,
             ),
           ),
         ),
         Icon(
-          Icons.qr_code_scanner,
-          color: _isHovering ? Colors.black87 : Colors.grey.shade400,
-          size: 18,
+          Icons.qr_code_scanner_rounded,
+          color: _isHovering 
+              ? DesignSystem.primary 
+              : DesignSystem.onSurfaceVariant,
+          size: DesignSystem.iconSizeSM,
         ),
-      ],    );
+      ],
+    );
   }
 }
 
-/// A custom sliver app bar for the mobile view of the home screen.
-///
-/// This widget provides the top app bar with the app title and refresh button.
-/// It communicates scroll state changes to parent widgets.
+/// A custom sliver app bar for the mobile view with modern design
 class CustomSliverAppBar extends StatelessWidget {
   /// Callback to notify when scroll state changes
   final ValueChanged<bool> onScroll;
@@ -152,32 +171,30 @@ class CustomSliverAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Used only in mobile view
     return SliverAppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: DesignSystem.background,
+      surfaceTintColor: DesignSystem.background,
       elevation: 0,
       title: _buildAppTitle(),
       actions: _buildActions(),
       floating: true,
       snap: true,
       onStretchTrigger: () async {
-        onScroll(false); // Notify app bar is visible
+        onScroll(false);
       },
     );
   }
   
-  /// Builds the app title with its styling
+  /// Builds the app title with modern typography
   Widget _buildAppTitle() {
     return RichText(
       text: TextSpan(
         children: [
           TextSpan(
-            text: 'FASHION',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w400,
-              color: Colors.black,
-              letterSpacing: 1.0,
+            text: 'ZEMEN',
+            style: DesignSystem.headlineMedium.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: 2.0,
             ),
           ),
           TextSpan(
@@ -185,7 +202,7 @@ class CustomSliverAppBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.black,
+              color: AppDesignSystem.onSurface,
               letterSpacing: 1.0,
             ),
           ),
@@ -198,7 +215,7 @@ class CustomSliverAppBar extends StatelessWidget {
   List<Widget> _buildActions() {
     return [
       IconButton(
-        icon: const Icon(Icons.refresh, color: Colors.black, size: 20),
+        icon: const Icon(Icons.refresh, color: AppDesignSystem.onSurface, size: 20),
         onPressed: () {
           // Refresh functionality
         },
@@ -228,7 +245,7 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
     // Full opacity to completely hide what's underneath
     final bool currentlyScrolled = isScrolled || shrinkOffset > 0;
       return Container(
-      color: Colors.white, // Ensure white background
+      color: AppDesignSystem.surface, // Ensure white background
       child: ResponsiveNavigationHeader(
         tabController: tabController,
         onTabChanged: onTabChanged,
@@ -418,10 +435,10 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
       height: maxExtent,
       width: double.infinity,      child: Container(
         decoration: BoxDecoration(
-          color: Colors.white, // Ensure white background
+          color: AppDesignSystem.surface, // Ensure white background
           boxShadow: currentlyScrolled ? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: AppDesignSystem.overlay,
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -462,7 +479,7 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
 
   @override  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: Colors.white, // Ensure white background
+      color: AppDesignSystem.surface, // Ensure white background
       child: child,
     );
   }  @override
@@ -506,7 +523,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
         isScrolled: isScrolled,
       );    } else {      // Mobile layout with white background
       return Container(
-        color: Colors.white, // Ensure white background
+        color: AppDesignSystem.surface, // Ensure white background
         child: Column(
           children: [
             SizedBox(
@@ -563,12 +580,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
       data: (brands) => _buildHeader(context, ref, brands),
       loading: () => Container(
         height: 55,
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         child: const Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => Container(
         height: 55,
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         child: Center(child: Text('Error: $error')),
       ),
     );
@@ -578,10 +595,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     return Container(
       height: 55, // Reduced height
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: AppDesignSystem.overlay,
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),
@@ -595,10 +612,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: Colors.grey.shade200,
+                color: AppDesignSystem.surfaceVariant,
                 width: 1,
               ),
             ),
@@ -610,7 +627,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 16, // Reduced font size
                       fontWeight: FontWeight.w400,
-                      color: Colors.black87,
+                      color: AppDesignSystem.onSurface,
                       letterSpacing: 0.8, // Reduced letter spacing
                     ),
                   ),
@@ -619,7 +636,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 16, // Reduced font size
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: AppDesignSystem.onSurface,
                       letterSpacing: 0.8, // Reduced letter spacing
                     ),
                   ),
@@ -639,7 +656,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     controller: tabController,
                     tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
                     labelColor: Colors.black,
-                    unselectedLabelColor: Colors.grey.shade600,
+                    unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
                     indicatorColor: Colors.black,
                     dividerColor: Colors.transparent, // Remove the divider
                     indicatorSize: TabBarIndicatorSize.label,
@@ -705,7 +722,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2),
       child: Material(
-        color: Colors.white, // Ensure white background
+        color: AppDesignSystem.surface, // Ensure white background
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () {
@@ -714,10 +731,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: Colors.white, // Ensure white background
+              color: AppDesignSystem.surface, // Ensure white background
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: Colors.grey.shade200,
+                color: AppDesignSystem.surfaceVariant,
                 width: 0.5,
               ),
             ),
@@ -895,7 +912,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       controller: _tabController,
       tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
       labelColor: Colors.black,
-      unselectedLabelColor: Colors.grey.shade600,
+      unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
       indicatorColor: Colors.black,
       indicatorSize: TabBarIndicatorSize.label,
       indicatorWeight: 2.5,
@@ -919,3 +936,8 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     );
   }
 }
+
+
+
+
+

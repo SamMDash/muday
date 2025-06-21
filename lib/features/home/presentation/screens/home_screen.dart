@@ -7,6 +7,7 @@ import 'package:zemen/features/home/presentation/controllers/home_scroll_manager
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
+import 'package:zemen/features/home/presentation/constants/design_system.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
@@ -135,30 +136,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
-    
-    return brandsAsync.when(
-      loading: () => const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator()),
+      return brandsAsync.when(
+      loading: () => Scaffold(
+        backgroundColor: DesignSystem.background,
+        body: Center(
+          child: CircularProgressIndicator(
+            color: DesignSystem.primary,
+            strokeWidth: 2,
+          ),
+        ),
       ),
       error: (error, stack) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: DesignSystem.background,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error, size: 64, color: Colors.red),
-              const SizedBox(height: 16),
-              Text('Error loading brands: $error'),
-              const SizedBox(height: 16),
-              ElevatedButton(
+              Icon(
+                Icons.error_outline_rounded,
+                size: DesignSystem.iconSizeLG * 2,
+                color: DesignSystem.error,
+              ),
+              SizedBox(height: DesignSystem.spaceMD),
+              Text(
+                'Error loading brands',
+                style: DesignSystem.headlineSmall,
+              ),
+              SizedBox(height: DesignSystem.spaceSM),
+              Text(
+                error.toString(),
+                style: DesignSystem.bodyMedium.copyWith(
+                  color: DesignSystem.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: DesignSystem.spaceLG),
+              FilledButton(
                 onPressed: () => ref.refresh(primaryCategoryProvider),
+                style: FilledButton.styleFrom(
+                  backgroundColor: DesignSystem.primary,
+                  foregroundColor: DesignSystem.onPrimary,
+                ),
                 child: const Text('Retry'),
               ),
             ],
           ),
         ),
-      ),      data: (brands) {
+      ),
+      data: (brands) {
         return _buildScaffoldContent(context, brands, trendMaps, shopLatestFilterMaps, isMobile);
       },
     );
@@ -180,9 +205,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         initialIndex: oldIndex < brands.length ? oldIndex : 0,
       );
     }
-    
-    return Scaffold(
-      backgroundColor: Colors.white,
+      return Scaffold(
+      backgroundColor: DesignSystem.background,
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -247,16 +271,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
               // Use the categoryProvider to get categories for the selected brand
               final categoriesAsync = ref.watch(secondaryCategoryProvider);
               
-              return categoriesAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+              return categoriesAsync.when(                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    color: DesignSystem.primary,
+                    strokeWidth: 2,
+                  ),
+                ),
                 error: (error, stack) => Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.error, size: 48, color: Colors.red),
-                      const SizedBox(height: 16),
-                      Text('Error loading categories: $error'),
-                      ElevatedButton(
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: DesignSystem.iconSizeLG,
+                        color: DesignSystem.error,
+                      ),
+                      SizedBox(height: DesignSystem.spaceMD),
+                      Text(
+                        'Error loading categories',
+                        style: DesignSystem.titleMedium,
+                      ),
+                      SizedBox(height: DesignSystem.spaceSM),
+                      TextButton(
                         onPressed: () => ref.refresh(secondaryCategoryProvider),
                         child: const Text('Retry'),
                       ),
@@ -299,11 +335,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         CustomScrollView(
           // Remove the separate scroll controller to work with NestedScrollView
           physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            // Add category navigation at the top of the content
+          slivers: [            // Add category navigation at the top of the content
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: 8.0),
+                padding: EdgeInsets.only(top: DesignSystem.spaceSM),
                 child: CatalogNavigation(categories: categories),
               ),
             ),
@@ -312,7 +347,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                // Ensure full width content with no horizontal constraints
                 children: [
                   PromotionBanner(
                     title: "NEW STYLES ADDED",
@@ -328,12 +362,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                         subtitle: "60-90% OFF SALE",
                         products: productState.products,
                         createCartItemCallback: _createCartItem,
-                        backgroundColor: Colors.grey.shade100,
+                        backgroundColor: DesignSystem.surfaceVariant,
                       );
                     },
                   ),
                   
-                  const SizedBox(height: HomeScreenConstants.sectionSpacing),
+                  SizedBox(height: HomeScreenConstants.sectionSpacing),
                   
                   // Pass the converted trend maps instead of the TrendModel objects
                   TrendReport(
@@ -381,7 +415,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                         subtitle: "Get 50% off on your first purchase!",
                         products: exclusiveProducts,
                         createCartItemCallback: _createCartItem,
-                        backgroundColor: Colors.blue.shade50,
+                        backgroundColor: DesignSystem.surface,
                       );
                     },
                   ),
@@ -467,8 +501,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     subtitle: "Swim, linens, florals—basically a vacation in your closet.",
                     products: islandProducts.isEmpty ? productState.products : islandProducts,
                     createCartItemCallback: _createCartItem,
-                    backgroundImageUrl: "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",
-                    backgroundColor: Colors.blue.shade50,
+                    backgroundImageUrl: "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",                        backgroundColor: DesignSystem.surface,
                   );
                 },
               ),
@@ -564,35 +597,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             curve: Curves.easeInOut,
             child: AnimatedOpacity(
               opacity: _isScrolled ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),
-              child: Container(
-                height: 36.0, // Fixed height to avoid layout shifts
+              duration: const Duration(milliseconds: 200),              child: Container(
+                height: 36.0,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: _isScrolled ? [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(20),
-                      blurRadius: 4.0,
-                      offset: const Offset(0, 2),
-                    ),
-                  ] : null,
+                  color: DesignSystem.background,
+                  boxShadow: _isScrolled ? DesignSystem.shadowSM : null,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 4.0),
+                  padding: EdgeInsets.only(top: DesignSystem.spaceXS),
                   child: QuickFilters(
                     filters: shopLatestFilterMaps,
                     onFilterSelected: (index) {
                       ref.read(shopLatestFilterProvider.notifier).selectCategory(index);
                     },
                     usePills: true,
-                    backgroundColor: Colors.white,
+                    backgroundColor: DesignSystem.background,
                     useElevation: false,
-                    activeColor: Colors.black,
-                    inactiveColor: Colors.grey.shade700,
+                    activeColor: DesignSystem.primary,
+                    inactiveColor: DesignSystem.onSurfaceVariant,
                     fontSize: 10.0,
-                    pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    alignment: Alignment.centerLeft,
-                  ),
+                    pillPadding: EdgeInsets.symmetric(
+                      horizontal: DesignSystem.spaceSM,
+                      vertical: DesignSystem.spaceXS,
+                    ),
+                    alignment: Alignment.centerLeft,                  ),
                 ),
               ),
             ),

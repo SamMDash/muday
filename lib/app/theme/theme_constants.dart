@@ -1,151 +1,63 @@
+// DEPRECATED: Use ../../core/design/app_design_system.dart and ../../core/theme/app_theme_provider.dart instead
+// This file is kept for backward compatibility during migration
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/design/app_design_system.dart';
+import '../../core/theme/app_theme_provider.dart';
 
-/// UI and Theme constants used throughout the app
+/// Legacy theme constants - Use AppDesignSystem and AppThemeProvider instead
+/// This class is deprecated and will be removed in future versions
+@Deprecated('Use AppDesignSystem and AppThemeProvider instead')
 class ThemeConstants {
-  // UI Padding and margin values
-  static const double paddingXS = 4.0;
-  static const double paddingS = 8.0;
-  static const double paddingM = 16.0;
-  static const double paddingL = 24.0;
-  static const double paddingXL = 32.0;
+  // UI Padding and margin values - Forward to design system
+  static const double paddingXS = AppDesignSystem.spaceXS;
+  static const double paddingS = AppDesignSystem.spaceSM;
+  static const double paddingM = AppDesignSystem.spaceMD;
+  static const double paddingL = AppDesignSystem.spaceLG;
+  static const double paddingXL = AppDesignSystem.spaceXL;
   
-  // Border radius values
-  static const double radiusXS = 4.0;
-  static const double radiusS = 8.0;
-  static const double radiusM = 12.0;
-  static const double radiusL = 16.0;
-  static const double radiusXL = 24.0;
+  // Border radius values - Forward to design system
+  static const double radiusXS = AppDesignSystem.radiusXS;
+  static const double radiusS = AppDesignSystem.radiusSM;
+  static const double radiusM = AppDesignSystem.radiusMD;
+  static const double radiusL = AppDesignSystem.radiusLG;
+  static const double radiusXL = AppDesignSystem.radiusXL;
   
-  // Animation durations
-  static const int animFast = 200;
-  static const int animNormal = 300;
-  static const int animSlow = 500;
+  // Animation durations - Forward to design system
+  static const int animFast = 150; // AppDesignSystem.durationFast.inMilliseconds
+  static const int animNormal = 300; // AppDesignSystem.durationMedium.inMilliseconds
+  static const int animSlow = 500; // AppDesignSystem.durationSlow.inMilliseconds
   
-  // Theme colors
-  static final Color primaryColor = Color(0xFF3F51B5);
-  static final Color accentColor = Color(0xFF00BCD4);
-  static final Color backgroundColor = Color(0xFFF5F5F5);
-  static final Color errorColor = Color(0xFFE53935);
-  static final Color textColor = Color(0xFF212121);
-  static final Color secondaryTextColor = Color(0xFF757575);
-  static final Color dividerColor = Color(0xFFBDBDBD);
+  // Theme colors - Forward to design system
+  static const Color primaryColor = AppDesignSystem.primary;
+  static const Color accentColor = AppDesignSystem.secondary;
+  static const Color backgroundColor = AppDesignSystem.background;
+  static const Color errorColor = AppDesignSystem.error;
+  static const Color textColor = AppDesignSystem.onSurface;
+  static const Color secondaryTextColor = AppDesignSystem.onSurfaceVariant;
+  static const Color dividerColor = AppDesignSystem.outline;
 
-  // Dark theme colors
-  static final Color darkPrimaryColor = Color(0xFF303F9F);
-  static final Color darkAccentColor = Color(0xFF0097A7);
-  static final Color darkBackgroundColor = Color(0xFF121212);
-  static final Color darkTextColor = Color(0xFFFFFFFF);
-  static final Color darkSecondaryTextColor = Color(0xFFB0B0B0);
+  // Dark theme colors - Forward to design system (same for monochromatic theme)
+  static const Color darkPrimaryColor = AppDesignSystem.primary;
+  static const Color darkAccentColor = AppDesignSystem.secondary;
+  static const Color darkBackgroundColor = AppDesignSystem.background;
+  static const Color darkTextColor = AppDesignSystem.onSurface;
+  static const Color darkSecondaryTextColor = AppDesignSystem.onSurfaceVariant;
 
-  // Text styles
-  static final TextStyle headingStyle = TextStyle(
-    fontSize: 24,
-    fontWeight: FontWeight.bold,
-    fontFamily: 'Inter',
-    color: textColor,
-  );
-
-  static final TextStyle subheadingStyle = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    fontFamily: 'Inter',
-    color: textColor,
-  );
-
-  static final TextStyle bodyStyle = TextStyle(
-    fontSize: 16,
-    fontFamily: 'Inter',
-    color: textColor,
-  );
+  // Text styles - Forward to design system
+  static const TextStyle headingStyle = AppDesignSystem.headlineLarge;
+  static const TextStyle subheadingStyle = AppDesignSystem.headlineMedium;
+  static const TextStyle bodyStyle = AppDesignSystem.bodyLarge;
 }
 
-// Theme data
-final ThemeData lightTheme = ThemeData(
-  primaryColor: ThemeConstants.primaryColor,
-  colorScheme: ColorScheme.light(
-    primary: ThemeConstants.primaryColor,
-    secondary: ThemeConstants.accentColor,
-    surface: ThemeConstants.backgroundColor,
-    error: ThemeConstants.errorColor,
-  ),
-  scaffoldBackgroundColor: ThemeConstants.backgroundColor,
-  fontFamily: 'Inter',
-  appBarTheme: AppBarTheme(
-    backgroundColor: ThemeConstants.primaryColor,
-    elevation: 0,
-    iconTheme: IconThemeData(color: Colors.white),
-    titleTextStyle: TextStyle(
-      color: Colors.white,
-      fontSize: 20,
-      fontWeight: FontWeight.w600,
-      fontFamily: 'Inter',
-    ),
-  ),
-  textTheme: TextTheme(
-    displayLarge: ThemeConstants.headingStyle,
-    displayMedium: ThemeConstants.subheadingStyle,
-    bodyLarge: ThemeConstants.bodyStyle,
-  ),
-  elevatedButtonTheme: ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      backgroundColor: ThemeConstants.primaryColor,
-      foregroundColor: Colors.white,
-      padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(ThemeConstants.radiusS),
-      ),
-    ),
-  ),
-  bottomNavigationBarTheme: BottomNavigationBarThemeData(
-    backgroundColor: Colors.white,
-    selectedItemColor: ThemeConstants.primaryColor,
-    unselectedItemColor: ThemeConstants.secondaryTextColor,
-  ),
-);
+// Legacy theme data - Use AppTheme.getThemeData() instead
+@Deprecated('Use AppTheme.getThemeData() instead')
+final ThemeData lightTheme = AppTheme.getThemeData(ThemeMode.light);
 
-final ThemeData darkTheme = ThemeData(
-  primaryColor: ThemeConstants.darkPrimaryColor,
-  colorScheme: ColorScheme.dark(
-    primary: ThemeConstants.darkPrimaryColor,
-    secondary: ThemeConstants.darkAccentColor,
-    surface: ThemeConstants.darkBackgroundColor,
-    error: ThemeConstants.errorColor,
-  ),
-  scaffoldBackgroundColor: ThemeConstants.darkBackgroundColor,
-  fontFamily: 'Inter',
-  appBarTheme: AppBarTheme(
-    backgroundColor: ThemeConstants.darkPrimaryColor,
-    elevation: 0,
-    iconTheme: IconThemeData(color: Colors.white),
-    titleTextStyle: TextStyle(
-      color: Colors.white,
-      fontSize: 20,
-      fontWeight: FontWeight.w600,
-      fontFamily: 'Inter',
-    ),
-  ),
-  textTheme: TextTheme(
-    displayLarge: ThemeConstants.headingStyle.copyWith(color: ThemeConstants.darkTextColor),
-    displayMedium: ThemeConstants.subheadingStyle.copyWith(color: ThemeConstants.darkTextColor),
-    bodyLarge: ThemeConstants.bodyStyle.copyWith(color: ThemeConstants.darkTextColor),
-  ),
-  elevatedButtonTheme: ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      backgroundColor: ThemeConstants.darkPrimaryColor,
-      foregroundColor: Colors.white,
-      padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(ThemeConstants.radiusS),
-      ),
-    ),
-  ),
-  bottomNavigationBarTheme: BottomNavigationBarThemeData(
-    backgroundColor: Color(0xFF1E1E1E),
-    selectedItemColor: ThemeConstants.darkAccentColor,
-    unselectedItemColor: ThemeConstants.darkSecondaryTextColor,
-  ),
-);
+@Deprecated('Use AppTheme.getThemeData() instead')
+final ThemeData darkTheme = AppTheme.getThemeData(ThemeMode.dark);
 
-// Theme provider
+// Legacy theme provider - Use themeModeProvider instead
+@Deprecated('Use themeModeProvider instead')
 final themeProvider = StateProvider<bool>((ref) => false);

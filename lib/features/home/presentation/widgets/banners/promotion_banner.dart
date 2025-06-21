@@ -16,14 +16,16 @@ class PromotionBanner extends StatelessWidget {
     required this.onTap,
     required this.routePath,
   });
+
   @override
   Widget build(BuildContext context) {
     return BannerBase(
       title: title,
       subtitle: subtitle,
       buttonText: buttonText,
-      onTap: onTap, // Use the provided onTap callback
-      imageUrl: 'https://images.pexels.com/photos/2325447/pexels-photo-2325447.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+      onTap: onTap,
+      isDark: true,
+      backgroundColor: Colors.black,
     );
   }
 }

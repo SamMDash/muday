@@ -7,7 +7,7 @@ import 'package:zemen/features/orders/presentation/providers/order_provider.dart
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
-import 'package:zemen/app/constants/app_constants.dart';
+import 'package:zemen/core/constants/app_constants.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {

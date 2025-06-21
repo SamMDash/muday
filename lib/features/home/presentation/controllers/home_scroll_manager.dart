@@ -131,14 +131,13 @@ class HomeScrollManager {
         ? HomeScreenConstants.stickyTopOffset 
         : HomeScreenConstants.defaultTopOffset;
   }
-  
-  /// Animates scrolling to the top of the screen
+    /// Animates scrolling to the top of the screen
   void scrollToTop() {
     if (!scrollController.hasClients) return;
     
     scrollController.animateTo(
       0,
-      duration: Duration(milliseconds: HomeScreenConstants.scrollAnimationDuration),
+      duration: HomeScreenConstants.scrollAnimationDuration,
       curve: Curves.easeInOut,
     );
   }
@@ -149,7 +148,7 @@ class HomeScrollManager {
     
     scrollController.animateTo(
       position,
-      duration: Duration(milliseconds: HomeScreenConstants.scrollAnimationDuration),
+      duration: HomeScreenConstants.scrollAnimationDuration,
       curve: Curves.easeInOut,
     );
   }

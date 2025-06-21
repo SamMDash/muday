@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/app/theme/theme_constants.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class SectionBar extends StatelessWidget {
   final List<String> categories;
@@ -96,13 +96,12 @@ class SectionBar extends StatelessWidget {
               bottom: 0,
               width: 40,
               child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                decoration: BoxDecoration(                  gradient: LinearGradient(
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      isDark ? ThemeConstants.darkBackgroundColor.withAlpha((0 * 255).toInt()) : ThemeConstants.backgroundColor.withAlpha((0 * 255).toInt()),
-                      isDark ? ThemeConstants.darkBackgroundColor : ThemeConstants.backgroundColor,
+                      isDark ? AppDesignSystem.background.withAlpha((0 * 255).toInt()) : AppDesignSystem.surface.withAlpha((0 * 255).toInt()),
+                      isDark ? AppDesignSystem.background : AppDesignSystem.surface,
                     ],
                   ),
                 ),
@@ -116,13 +115,12 @@ class SectionBar extends StatelessWidget {
               bottom: 0,
               width: 40,
               child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                decoration: BoxDecoration(                  gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      isDark ? ThemeConstants.darkBackgroundColor.withAlpha((0 * 255).toInt()) : ThemeConstants.backgroundColor.withAlpha((0 * 255).toInt()),
-                      isDark ? ThemeConstants.darkBackgroundColor : ThemeConstants.backgroundColor,
+                      isDark ? AppDesignSystem.background.withAlpha((0 * 255).toInt()) : AppDesignSystem.surface.withAlpha((0 * 255).toInt()),
+                      isDark ? AppDesignSystem.background : AppDesignSystem.surface,
                     ],
                   ),
                 ),
@@ -149,3 +147,4 @@ class SectionBar extends StatelessWidget {
     }
   }
 }
+

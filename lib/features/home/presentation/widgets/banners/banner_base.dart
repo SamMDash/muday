@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../constants/design_system.dart';
 
 class BannerBase extends StatelessWidget {
   final String title;
   final String subtitle;
   final String buttonText;
   final VoidCallback onTap;
-  final String imageUrl;
+  final String? imageUrl;
+  final Color? backgroundColor;
+  final bool isDark;
 
   const BannerBase({
     super.key,
@@ -13,136 +16,148 @@ class BannerBase extends StatelessWidget {
     required this.subtitle,
     required this.buttonText,
     required this.onTap,
-    required this.imageUrl,
+    this.imageUrl,
+    this.backgroundColor,
+    this.isDark = false,
   });
-  @override
-  Widget build(BuildContext context) {    
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final isPortrait = screenHeight > screenWidth;
-    final isDesktop = screenWidth > 1024;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
-    final isMobile = screenWidth <= 768;
 
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = DesignSystem.isMobile(context);
+    
     return Container(
-      margin: EdgeInsets.symmetric(
-        // No horizontal padding for mobile screens to span 100%
-        horizontal: isDesktop ? 32.0 : (isTablet ? 24.0 : 0.0),
-        vertical: isDesktop ? 16.0 : (isTablet ? 12.0 : 8.0),
+      margin: DesignSystem.getResponsivePadding(context).copyWith(
+        top: DesignSystem.spaceMD,
+        bottom: DesignSystem.spaceMD,
       ),
-      // Make entire banner clickable
-      child: GestureDetector(
-        onTap: onTap,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
           child: Container(
             width: double.infinity,
-            height: isPortrait ? screenWidth * 1.2 : screenWidth / 3,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+            height: DesignSystem.getResponsiveValue(
+              context,
+              mobile: 280,
+              tablet: 320,
+              desktop: 360,
             ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Image with subtle zoom animation
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 1.0, end: 1.05),
-                  duration: const Duration(seconds: 10),
-                  curve: Curves.easeInOut,
-                  builder: (context, scale, child) {
-                    return Transform.scale(
-                      scale: scale,
-                      child: Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
+            decoration: BoxDecoration(
+              color: backgroundColor ?? 
+                     (isDark ? DesignSystem.primary : DesignSystem.surface),
+              borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
+              boxShadow: DesignSystem.shadowMD,
+              image: imageUrl != null
+                  ? DecorationImage(
+                      image: NetworkImage(imageUrl!),
+                      fit: BoxFit.cover,                      colorFilter: ColorFilter.mode(
+                        (isDark ? Colors.black : Colors.white).withValues(alpha: 0.7),
+                        BlendMode.overlay,
                       ),
-                    );
-                  },
+                    )
+                  : null,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
+                gradient: imageUrl != null
+                    ? LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,                        colors: [
+                          Colors.transparent,
+                          (isDark ? Colors.black : Colors.white).withValues(alpha: 0.8),
+                        ],
+                      )
+                    : null,
+              ),
+              padding: EdgeInsets.all(
+                DesignSystem.getResponsiveValue(
+                  context,
+                  mobile: DesignSystem.spaceLG,
+                  tablet: DesignSystem.spaceXL,
+                  desktop: DesignSystem.space2XL,
                 ),
-
-                // Gradient overlay
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.1),
-                        Colors.black.withValues(alpha: 0.5),
-                      ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: (isMobile 
+                        ? DesignSystem.headlineMedium 
+                        : DesignSystem.displaySmall)
+                        .copyWith(
+                      color: _getTextColor(),
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
                     ),
                   ),
-                ),                // Content with animations
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: isMobile ? 20 : (isTablet ? 26 : 32),
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: isMobile ? 16 : (isTablet ? 20 : 24),
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      // Button visual but doesn't need its own tap handler now
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            )
-                          ],
-                        ),
-                        child: Text(
-                          buttonText,
-                          style: TextStyle(
-                            fontSize: isMobile ? 14 : (isTablet ? 16 : 18),
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black87,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'PRICES AS MARKED | T&C\'S APPLY',
-                        style: TextStyle(
-                          fontSize: isMobile ? 10 : (isTablet ? 12 : 14),
-                          color: Colors.white,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                    ],
+                  SizedBox(height: DesignSystem.spaceSM),
+                  Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: (isMobile 
+                        ? DesignSystem.bodyMedium 
+                        : DesignSystem.bodyLarge)                        .copyWith(
+                      color: _getTextColor().withValues(alpha: 0.8),
+                    ),
                   ),
+                  SizedBox(height: DesignSystem.spaceLG),
+                  _buildButton(context),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _getTextColor() {
+    if (imageUrl != null) {
+      return isDark ? DesignSystem.onPrimary : DesignSystem.onBackground;
+    }
+    return isDark ? DesignSystem.onPrimary : DesignSystem.onSurface;
+  }
+
+  Widget _buildButton(BuildContext context) {
+    final isMobile = DesignSystem.isMobile(context);
+    
+    return Container(
+      height: isMobile ? DesignSystem.buttonHeightSM : DesignSystem.buttonHeight,
+      decoration: BoxDecoration(
+        color: isDark ? DesignSystem.background : DesignSystem.primary,
+        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+        boxShadow: DesignSystem.shadowSM,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: DesignSystem.getResponsiveValue(
+                context,
+                mobile: DesignSystem.spaceLG,
+                tablet: DesignSystem.spaceXL,
+                desktop: DesignSystem.space2XL,
+              ),
+            ),
+            child: Center(
+              child: Text(
+                buttonText,                style: (isMobile 
+                    ? DesignSystem.labelMedium 
+                    : DesignSystem.labelLarge)
+                    .copyWith(
+                  color: isDark ? DesignSystem.onSurface : DesignSystem.onPrimary,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.0,
                 ),
-              ],
+              ),
             ),
           ),
         ),

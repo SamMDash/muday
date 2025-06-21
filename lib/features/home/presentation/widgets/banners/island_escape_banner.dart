@@ -14,7 +14,6 @@ class IslandEscapeBanner extends StatelessWidget {
     required this.buttonText,
     required this.onTap,
   });
-
   @override
   Widget build(BuildContext context) {
     return BannerBase(
@@ -22,7 +21,7 @@ class IslandEscapeBanner extends StatelessWidget {
       subtitle: subtitle,
       buttonText: buttonText,
       onTap: onTap,
-      imageUrl: 'https://images.pexels.com/photos/2325447/pexels-photo-2325447.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+      backgroundColor: Colors.grey[100],
     );
   }
 }

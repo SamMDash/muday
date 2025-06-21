@@ -59,15 +59,14 @@ class AppConstants {
   // App-wide constants
   static const String appName = 'Zemen';
   static const String appVersion = '1.0.0';
-  
-  // Local storage keys
-  static const String tokenKey = 'auth_token';
-  static const String userKey = 'user_data';
+    // Local storage keys (new unified naming convention)
+  static const String accessTokenKey = 'access_token';
+  static const String userDataKey = 'user_data';
   static const String themeKey = 'app_theme';
   static const String localeKey = 'app_locale';
   static const String cartKey = 'shopping_cart';
   static const String wishlistKey = 'wishlist_items';
-  static const String recentSearchesKey = 'recent_searches';
+  static const String searchHistoryKey = 'search_history';
   
   // Default values
   static const String defaultCurrency = 'USD';
@@ -77,4 +76,12 @@ class AppConstants {
   static const double taxRate = 0.05; // 5% tax rate
   static const double shippingCost = 5.0; // $5 shipping fee
   static const double freeShippingThreshold = 50.0; // Free shipping for orders over $50
+
+  // Backward compatibility - deprecated key names (for legacy code)
+  @Deprecated('Use accessTokenKey instead')
+  static const String tokenKey = accessTokenKey;
+  @Deprecated('Use userDataKey instead') 
+  static const String userKey = userDataKey;
+  @Deprecated('Use searchHistoryKey instead')
+  static const String recentSearchesKey = searchHistoryKey;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../shared/models/navigation_model.dart';
+import '../../constants/design_system.dart';
 
 class QuickFilters extends StatefulWidget {
   final List<dynamic> filters;
@@ -10,10 +11,10 @@ class QuickFilters extends StatefulWidget {
   final bool useElevation;
   final Color? activeColor;
   final Color? inactiveColor;
-  final double? height;         // Added parameter for custom height
-  final double? fontSize;       // Added parameter for custom font size
-  final EdgeInsets? pillPadding; // Added parameter for custom pill padding
-  final Alignment alignment;    // Added parameter for custom alignment
+  final double? height;
+  final double? fontSize;
+  final EdgeInsets? pillPadding;
+  final Alignment alignment;
 
   const QuickFilters({
     super.key,
@@ -24,17 +25,18 @@ class QuickFilters extends StatefulWidget {
     this.useElevation = false,
     this.activeColor,
     this.inactiveColor,
-    this.height,            // Added parameter
-    this.fontSize,          // Added parameter
-    this.pillPadding,       // Added parameter
-    this.alignment = Alignment.center, // Default center alignment
+    this.height,
+    this.fontSize,
+    this.pillPadding,
+    this.alignment = Alignment.center,
   });
   
   @override
   State<QuickFilters> createState() => _QuickFiltersState();
 }
 
-class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderStateMixin {
+class _QuickFiltersState extends State<QuickFilters> 
+    with SingleTickerProviderStateMixin {
   late final ScrollController _scrollController;
   int _hoveredIndex = -1;
   double _scrollPosition = 0.0;
@@ -44,8 +46,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
   late final Animation<double> _bounceAnimation;
   
   // Cached widgets to reduce rebuilds
-  final Map<String, Widget> _cachedPillFilters = {};
-  final Map<String, Widget> _cachedUnderlinedFilters = {};
+  final Map<String, Widget> _cachedFilters = {};
   
   @override
   void initState() {
@@ -54,14 +55,14 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     _scrollController.addListener(_updateScrollArrows);
     
     _bounceController = AnimationController(
-      duration: const Duration(milliseconds: 400),
+      duration: DesignSystem.animationMedium,
       vsync: this,
     );
     
     _bounceAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -3.0), weight: 1.0),
-      TweenSequenceItem(tween: Tween(begin: -3.0, end: 3.0), weight: 1.0),
-      TweenSequenceItem(tween: Tween(begin: 3.0, end: 0.0), weight: 1.0),
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: -2.0), weight: 1.0),
+      TweenSequenceItem(tween: Tween(begin: -2.0, end: 2.0), weight: 1.0),
+      TweenSequenceItem(tween: Tween(begin: 2.0, end: 0.0), weight: 1.0),
     ]).animate(CurvedAnimation(
       parent: _bounceController,
       curve: Curves.easeInOut,
@@ -73,8 +74,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     _scrollController.removeListener(_updateScrollArrows);
     _scrollController.dispose();
     _bounceController.dispose();
-    _cachedPillFilters.clear();
-    _cachedUnderlinedFilters.clear();
+    _cachedFilters.clear();
     super.dispose();
   }
   
@@ -82,15 +82,14 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
   void didUpdateWidget(QuickFilters oldWidget) {
     super.didUpdateWidget(oldWidget);
     
-    // Clear caches if relevant properties changed
+    // Clear cache if relevant properties changed
     if (widget.filters != oldWidget.filters ||
         widget.activeColor != oldWidget.activeColor ||
         widget.inactiveColor != oldWidget.inactiveColor ||
         widget.fontSize != oldWidget.fontSize ||
         widget.pillPadding != oldWidget.pillPadding ||
         widget.usePills != oldWidget.usePills) {
-      _cachedPillFilters.clear();
-      _cachedUnderlinedFilters.clear();
+      _cachedFilters.clear();
     }
   }
   
@@ -100,7 +99,9 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     final showRightArrow = _scrollController.position.maxScrollExtent - scrollPosition > 10;
     
     // Only update state if values have changed
-    if (_showLeftArrow != showLeftArrow || _showRightArrow != showRightArrow || _scrollPosition != scrollPosition) {
+    if (_showLeftArrow != showLeftArrow || 
+        _showRightArrow != showRightArrow || 
+        _scrollPosition != scrollPosition) {
       setState(() {
         _scrollPosition = scrollPosition;
         _showLeftArrow = showLeftArrow;
@@ -110,7 +111,6 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
   }
   
   void _scrollTo(bool scrollLeft) {
-    // Use BuildContext.size instead of MediaQuery for better performance
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
     final scrollAmount = size.width * 0.3;
@@ -122,7 +122,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
       );
       _scrollController.animateTo(
         newPosition,
-        duration: const Duration(milliseconds: 400),
+        duration: DesignSystem.animationMedium,
         curve: Curves.easeOutCubic,
       );
     } else {
@@ -132,7 +132,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
       );
       _scrollController.animateTo(
         newPosition,
-        duration: const Duration(milliseconds: 400),
+        duration: DesignSystem.animationMedium,
         curve: Curves.easeOutCubic,
       );
     }
@@ -141,41 +141,39 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     _bounceController.forward();
   }
   
-  // Play haptic feedback on filter selection
   void _onFilterTap(int index) {
     HapticFeedback.lightImpact();
     widget.onFilterSelected(index);
   }
-
   @override
   Widget build(BuildContext context) {
-    // Calculate responsiveness values only once
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
-    final isDesktop = screenWidth > 1024;
+    final isMobile = DesignSystem.isMobile(context);
     
-    // Dynamic container sizing
-    final height = widget.height ?? (isMobile ? 50.0 : isTablet ? 60.0 : 64.0);
-    final horizontalPadding = isMobile ? 8.0 : isTablet ? 16.0 : 24.0;
+    final height = widget.height ?? DesignSystem.getResponsiveValue(
+      context,
+      mobile: 50.0,
+      tablet: 56.0,
+      desktop: 60.0,
+    );
+    
+    final horizontalPadding = DesignSystem.getResponsiveValue(
+      context,
+      mobile: DesignSystem.spaceSM,
+      tablet: DesignSystem.spaceMD,
+      desktop: DesignSystem.spaceLG,
+    );
     
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: widget.backgroundColor,
-        boxShadow: widget.useElevation ? [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ] : null,
+        boxShadow: widget.useElevation ? DesignSystem.shadowSM : null,
       ),
       child: Align(
-        alignment: widget.alignment, // Use the alignment property
+        alignment: widget.alignment,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: isDesktop ? 1200 : double.infinity,
+            maxWidth: DesignSystem.maxContentWidth,
           ),
           child: SizedBox(
             height: height,
@@ -185,7 +183,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
                 children: [
                   _buildFilterNavigation(context, height),
                   
-                  // Left arrow for scrolling - only create when needed
+                  // Left arrow for scrolling
                   if (!isMobile && _showLeftArrow)
                     Positioned(
                       left: 0,
@@ -194,7 +192,7 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
                       child: _buildScrollArrow(true),
                     ),
                   
-                  // Right arrow for scrolling - only create when needed
+                  // Right arrow for scrolling
                   if (!isMobile && _showRightArrow)
                     Positioned(
                       right: 0,
@@ -253,45 +251,39 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     );
   }
 
-  // Scroll arrow with animation optimization
   Widget _buildScrollArrow(bool isLeft) {
     return AnimatedBuilder(
       animation: _bounceAnimation,
       builder: (context, child) {
-        final offset = isLeft ? -_bounceAnimation.value : _bounceAnimation.value;
-        
         return Transform.translate(
-          offset: Offset(offset, 0),
-          child: child!,
-        );
-      },
-      // Child is passed to builder to avoid rebuilding stable parts
-      child: GestureDetector(
-        onTap: () => _scrollTo(isLeft),
-        child: Container(
-          width: 36,
-          height: 36,
-          margin: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+          offset: Offset(isLeft ? _bounceAnimation.value : -_bounceAnimation.value, 0),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _scrollTo(isLeft),
+              borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+              child: Container(
+                width: DesignSystem.iconSizeLG,
+                height: DesignSystem.iconSizeLG,
+                decoration: BoxDecoration(
+                  color: DesignSystem.background,
+                  borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+                  border: Border.all(
+                    color: DesignSystem.outline,
+                    width: 1,
+                  ),
+                  boxShadow: DesignSystem.shadowSM,
+                ),
+                child: Icon(
+                  isLeft ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                  color: DesignSystem.primary,
+                  size: DesignSystem.iconSizeSM,
+                ),
               ),
-            ],
-          ),
-          child: Center(
-            child: Icon(
-              isLeft ? Icons.chevron_left : Icons.chevron_right,
-              size: 20,
-              color: Colors.black87,
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
   
@@ -340,21 +332,20 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
       ),
     );
   }
-  
-  // Caching mechanism for pill filters
+    // Caching mechanism for pill filters
   Widget _getCachedPillFilter(BuildContext context, String name, bool isSelected, int index, String cacheKey) {
-    if (!_cachedPillFilters.containsKey(cacheKey)) {
-      _cachedPillFilters[cacheKey] = _buildPillFilter(context, name, isSelected, index);
+    if (!_cachedFilters.containsKey(cacheKey)) {
+      _cachedFilters[cacheKey] = _buildPillFilter(context, name, isSelected, index);
     }
-    return _cachedPillFilters[cacheKey]!;
+    return _cachedFilters[cacheKey]!;
   }
   
   // Caching mechanism for underlined filters
   Widget _getCachedUnderlinedFilter(BuildContext context, String name, bool isSelected, int index, String cacheKey) {
-    if (!_cachedUnderlinedFilters.containsKey(cacheKey)) {
-      _cachedUnderlinedFilters[cacheKey] = _buildUnderlinedFilter(context, name, isSelected, index);
+    if (!_cachedFilters.containsKey(cacheKey)) {
+      _cachedFilters[cacheKey] = _buildUnderlinedFilter(context, name, isSelected, index);
     }
-    return _cachedUnderlinedFilters[cacheKey]!;
+    return _cachedFilters[cacheKey]!;
   }
   
   // Helper method to extract the name from either a CatalogItem or Map
@@ -376,48 +367,47 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
     }
     return false;
   }
-  
-  Widget _buildPillFilter(BuildContext context, String name, bool isSelected, int index) {
-    final primaryColor = widget.activeColor ?? Theme.of(context).primaryColor;
+    Widget _buildPillFilter(BuildContext context, String name, bool isSelected, int index) {
+    final primaryColor = widget.activeColor ?? DesignSystem.primary;
     final isHovered = _hoveredIndex == index;
     
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _onFilterTap(index),
-        borderRadius: BorderRadius.circular(24),
-        splashColor: primaryColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),        splashColor: primaryColor.withValues(alpha: 0.1),
         highlightColor: primaryColor.withValues(alpha: 0.05),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: widget.pillPadding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          duration: DesignSystem.animationFast,
+          padding: widget.pillPadding ?? EdgeInsets.symmetric(
+            horizontal: DesignSystem.spaceMD,
+            vertical: DesignSystem.spaceSM,
+          ),
           decoration: BoxDecoration(
             color: isSelected 
                 ? primaryColor
-                : (isHovered ? Colors.grey.withValues(alpha: 0.1) : Colors.transparent),
+                : (isHovered ? DesignSystem.surfaceVariant : Colors.transparent),
             border: Border.all(
               color: isSelected 
                   ? primaryColor
-                  : (isHovered ? primaryColor.withValues(alpha: 0.5) : Colors.grey.withValues(alpha: 0.3)),
-              width: 1.5,
+                  : (isHovered ? primaryColor.withValues(alpha: 0.3) : DesignSystem.outline),
+              width: 1,
             ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: isSelected || isHovered ? [
-              BoxShadow(
-                color: primaryColor.withValues(alpha: 0.15),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              )
-            ] : null,
+            borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            boxShadow: isSelected ? DesignSystem.shadowSM : null,
           ),
           child: Text(
             name,
-            style: TextStyle(
-              fontSize: widget.fontSize ?? 14,
+            style: (widget.fontSize != null 
+                ? DesignSystem.labelMedium.copyWith(fontSize: widget.fontSize)
+                : DesignSystem.labelMedium)
+                .copyWith(
               fontWeight: isSelected || isHovered ? FontWeight.w600 : FontWeight.w500,
               color: isSelected 
-                  ? Colors.white 
-                  : (isHovered ? primaryColor : (widget.inactiveColor ?? Colors.grey.shade700)),
+                  ? DesignSystem.onPrimary
+                  : (isHovered 
+                      ? primaryColor 
+                      : (widget.inactiveColor ?? DesignSystem.onSurfaceVariant)),
               letterSpacing: 0.3,
             ),
           ),
@@ -427,8 +417,8 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
   }
   
   Widget _buildUnderlinedFilter(BuildContext context, String name, bool isSelected, int index) {
-    final textColor = widget.activeColor ?? Colors.black;
-    final inactiveTextColor = widget.inactiveColor ?? Colors.grey.shade600;
+    final textColor = widget.activeColor ?? DesignSystem.primary;
+    final inactiveTextColor = widget.inactiveColor ?? DesignSystem.onSurfaceVariant;
     final isHovered = _hoveredIndex == index;
     
     return Material(
@@ -438,38 +428,39 @@ class _QuickFiltersState extends State<QuickFilters> with SingleTickerProviderSt
         splashColor: Colors.transparent,
         highlightColor: Colors.transparent,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          duration: DesignSystem.animationFast,
+          padding: EdgeInsets.symmetric(
+            vertical: DesignSystem.spaceSM,
+            horizontal: DesignSystem.spaceXS,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 name,
-                style: TextStyle(
-                  fontSize: 15,
+                style: DesignSystem.labelLarge.copyWith(
                   fontWeight: isSelected 
-                      ? FontWeight.bold 
-                      : (isHovered ? FontWeight.w600 : FontWeight.normal),
+                      ? FontWeight.w600
+                      : (isHovered ? FontWeight.w500 : FontWeight.w400),
                   color: isSelected 
                       ? textColor 
                       : (isHovered ? textColor.withValues(alpha: 0.8) : inactiveTextColor),
-                  letterSpacing: 0.2,
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: DesignSystem.spaceXS),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: DesignSystem.animationMedium,
                 curve: Curves.easeInOut,
-                height: 2.5,
+                height: 2,
                 width: isSelected 
-                    ? name.length * 5.0 // Width based on text length
+                    ? name.length * 4.0
                     : (isHovered ? name.length * 2.0 : 0),
                 decoration: BoxDecoration(
                   color: isSelected 
                       ? textColor 
                       : (isHovered ? textColor.withValues(alpha: 0.5) : Colors.transparent),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(1),
                 ),
               ),
             ],

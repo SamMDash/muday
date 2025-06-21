@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:badges/badges.dart' as badges;
-import 'package:zemen/app/theme/theme_provider.dart';
+import 'package:zemen/core/theme/app_theme_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
@@ -24,7 +24,7 @@ class HeaderWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isDarkMode = ref.watch(themeProvider);
+    final isDarkMode = ref.watch(themeModeProvider) == ThemeMode.dark;
     final isSmallScreen = MediaQuery.of(context).size.width < 768;
 
     return Material(
