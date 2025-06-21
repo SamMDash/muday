@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/design_system.dart';
-import '../../../../../core/design/app_design_system.dart';
 
 class FashionProductCard extends ConsumerStatefulWidget {
   final String? id;
@@ -60,38 +59,34 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
               boxShadow: _isHovered ? DesignSystem.shadowSM : null,
             ),            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product Image
+              children: [                // Product Image
                 Expanded(
-                  flex: isMobile ? 3 : 4,
+                  flex: isMobile ? 5 : 6,
                   child: Stack(
                     children: [
                       _buildProductImage(),
                       _buildBadges(),
-                      if (!isMobile) _buildHoverActions(),
+                      if (isMobile) 
+                        _buildAlwaysVisibleActions()
+                      else 
+                        _buildHoverActions(),
                     ],
                   ),
                 ),
-                
-                // Product Details
+                  // Product Details
                 Flexible(
-                  flex: isMobile ? 3 : 2,
+                  flex: isMobile ? 3 : 3,
                   child: Padding(
                     padding: EdgeInsets.all(DesignSystem.spaceSM),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildProductName(),
+                      mainAxisSize: MainAxisSize.min,                      children: [
+                        _buildProductNameRow(),
                         SizedBox(height: DesignSystem.spaceXS),
                         _buildPriceRow(),
                         if (widget.colors != null && widget.colors!.isNotEmpty) ...[
                           SizedBox(height: DesignSystem.spaceXS),
                           _buildColorOptions(),
-                        ],
-                        if (isMobile) ...[
-                          SizedBox(height: DesignSystem.spaceSM),
-                          _buildMobileActions(),
                         ],
                       ],
                     ),
@@ -117,9 +112,8 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(DesignSystem.radiusSM),
-        ),
-        child: AspectRatio(
-          aspectRatio: 0.75,
+        ),        child: AspectRatio(
+          aspectRatio: 0.55,
           child: Image.network(
             widget.imageUrl,
             fit: BoxFit.cover,
@@ -174,7 +168,6 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       ),
     );
   }
-
   Widget _buildHoverActions() {
     return Positioned(
       top: DesignSystem.spaceSM,
@@ -199,6 +192,20 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           ],
         ),
       ),
+    );
+  }  Widget _buildAlwaysVisibleActions() {
+    return Stack(
+      children: [
+        // Cart icon - bottom right (only cart icon now)
+        Positioned(
+          bottom: DesignSystem.spaceSM,
+          right: DesignSystem.spaceSM,
+          child: _buildActionButton(
+            icon: Icons.shopping_bag_outlined,
+            onTap: widget.onAddToCart,
+          ),
+        ),
+      ],
     );
   }
 
@@ -228,18 +235,46 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
         ),
       ),
     );
-  }
-
-  Widget _buildProductName() {
-    return Text(
-      widget.name,
-      style: DesignSystem.titleMedium,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-
-  Widget _buildPriceRow() {
+  }  Widget _buildProductNameRow() {
+    final isMobile = DesignSystem.isMobile(context);
+    
+    if (isMobile) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.name,
+              style: DesignSystem.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SizedBox(width: DesignSystem.spaceXS),
+          InkWell(
+            onTap: widget.onFavorite,
+            borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            child: Padding(
+              padding: EdgeInsets.all(DesignSystem.spaceXS),
+              child: Icon(
+                widget.isWishlisted
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                size: DesignSystem.iconSizeSM,
+                color: widget.isWishlisted ? DesignSystem.error : DesignSystem.onSurface,
+              ),
+            ),
+          ),
+        ],
+      );
+    } else {
+      return Text(
+        widget.name,
+        style: DesignSystem.titleMedium,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+  }Widget _buildPriceRow() {
     final hasDiscount = widget.discount > 0;
     final discountedPrice = hasDiscount 
         ? widget.price * (1 - widget.discount / 100)
@@ -254,10 +289,10 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           ),
         ),
         if (hasDiscount) ...[
-          SizedBox(width: DesignSystem.spaceSM),
+          SizedBox(width: DesignSystem.spaceXS),
           Text(
             '\$${widget.price.toStringAsFixed(2)}',
-            style: DesignSystem.bodyMedium.copyWith(
+            style: DesignSystem.bodySmall.copyWith(
               color: DesignSystem.onSurfaceVariant,
               decoration: TextDecoration.lineThrough,
             ),
@@ -285,56 +320,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
               width: 1,
             ),
           ),
-        );
-      }).toList(),
-    );
-  }
-  Widget _buildMobileActions() {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: widget.onFavorite,            icon: Icon(
-              widget.isWishlisted
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-              size: AppDesignSystem.iconSizeXS,
-              color: widget.isWishlisted ? DesignSystem.error : null,
-            ),
-            label: const Text('Save'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: DesignSystem.primary,
-              side: BorderSide(color: DesignSystem.outline),
-              padding: EdgeInsets.symmetric(
-                horizontal: DesignSystem.spaceSM,
-                vertical: DesignSystem.spaceXS,
-              ),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ),
-        ),
-        SizedBox(width: DesignSystem.spaceSM),
-        Expanded(
-          child: FilledButton.icon(
-            onPressed: widget.onAddToCart,            icon: Icon(
-              Icons.add_shopping_cart_rounded,
-              size: AppDesignSystem.iconSizeXS,
-            ),
-            label: const Text('Add'),
-            style: FilledButton.styleFrom(
-              backgroundColor: DesignSystem.primary,
-              foregroundColor: DesignSystem.onPrimary,
-              padding: EdgeInsets.symmetric(
-                horizontal: DesignSystem.spaceSM,
-                vertical: DesignSystem.spaceXS,
-              ),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ),
-        ),
-      ],
+        );      }).toList(),
     );
   }
 
