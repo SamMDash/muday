@@ -6,9 +6,9 @@ import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
-import 'package:logger/logger.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
-final logger = Logger();
+final logger = AppLogger.getModuleLogger('ProductMgmt');
 
 final productManagementServiceProvider = Provider<ProductManagementService>((ref) {
   return ProductManagementService();

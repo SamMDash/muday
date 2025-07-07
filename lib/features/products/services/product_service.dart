@@ -3,12 +3,12 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
-import 'package:logger/logger.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
 
-final logger = Logger();
+final logger = AppLogger.getModuleLogger('ProductService');
 
 /// Unified ProductService for managing product-related operations
 class ProductService {

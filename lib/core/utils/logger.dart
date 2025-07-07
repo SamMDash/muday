@@ -1,28 +1,17 @@
-import 'package:flutter/foundation.dart';
+import 'app_logger.dart' as app_logger;
 
-/// A simple logger class for the application
+/// Legacy AppLogger class for backward compatibility
+/// Consider migrating to app_logger.AppLogger for better control
 class AppLogger {
   static void info(String message) {
-    if (kDebugMode) {
-      debugPrint('INFO: $message');
-    }
+    app_logger.AppLogger.info(message);
   }
 
   static void error(String message, [dynamic error, StackTrace? stackTrace]) {
-    if (kDebugMode) {
-      debugPrint('ERROR: $message');
-      if (error != null) {
-        debugPrint('ERROR DETAILS: $error');
-      }
-      if (stackTrace != null) {
-        debugPrint('STACK TRACE: $stackTrace');
-      }
-    }
+    app_logger.AppLogger.error(message, error, stackTrace);
   }
 
   static void warning(String message) {
-    if (kDebugMode) {
-      debugPrint('WARNING: $message');
-    }
+    app_logger.AppLogger.warning(message);
   }
 }

@@ -5,12 +5,11 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/providers/product_management_provider.dart';
 import 'package:zemen/features/products/services/product_service.dart';
-import 'package:zemen/features/products/services/product_management_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/utils/product_notification_helper.dart'; // Added for notifications
-import 'package:logger/logger.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
-final logger = Logger();
+final logger = AppLogger.getModuleLogger('ManageProducts');
 
 class ManageProductsScreen extends ConsumerStatefulWidget {
   const ManageProductsScreen({super.key});
@@ -26,7 +25,6 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   String? _error;
   String _selectedStatus = 'all'; // Default to showing all products
   final ProductService _productService = ProductService();
-  final ProductManagementService _productManagementService = ProductManagementService();
   
   @override
   void initState() {
@@ -113,6 +111,10 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             _products = allProducts;
             logger.i('Showing all ${_products.length} products');
           }
+          
+          // Update the provider with loaded products
+          final notifier = ref.read(productManagementProvider.notifier);
+          notifier.loadProducts(allProducts);
           
           _isLoading = false;
         });
@@ -214,22 +216,37 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         _isLoading = true;
       });
       
-      final updatedProduct = await _productManagementService.updateProductStatus(productId, 'approved');
-      logger.i('Product approved successfully: ${updatedProduct.id}');
+      // Use the provider instead of calling service directly
+      final notifier = ref.read(productManagementProvider.notifier);
+      final updatedProduct = await notifier.updateProductStatus(productId, 'approved');
       
-      // Show local notification for the product approval
-      await ProductNotificationHelper.showProductApprovedNotification(updatedProduct);
-      
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product approved successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
+      if (updatedProduct != null) {
+        logger.i('Product approved successfully: ${updatedProduct.id}');
         
-        // Reload products to reflect the status change
-        await _loadProducts();
+        // Show local notification for the product approval
+        await ProductNotificationHelper.showProductApprovedNotification(updatedProduct);
+        
+        if (mounted) {
+          // Update the local products list immediately
+          setState(() {
+            final index = _products.indexWhere((p) => p.id == productId);
+            if (index != -1) {
+              _products[index] = updatedProduct;
+            }
+          });
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Product approved successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          
+          // Reload products to ensure consistency
+          await _loadProducts();
+        }
+      } else {
+        throw Exception('Failed to approve product');
       }
     } catch (e) {
       logger.e('Error approving product: $e');
@@ -243,6 +260,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             backgroundColor: Colors.red,
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }
@@ -304,22 +327,37 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         _isLoading = true;
       });
       
-      final updatedProduct = await _productManagementService.updateProductStatus(productId, 'rejected', reason);
-      logger.i('Product rejected successfully: ${updatedProduct.id}');
+      // Use the provider instead of calling service directly
+      final notifier = ref.read(productManagementProvider.notifier);
+      final updatedProduct = await notifier.updateProductStatus(productId, 'rejected', reason);
       
-      // Show local notification for the product rejection
-      await ProductNotificationHelper.showProductRejectedNotification(updatedProduct);
-      
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product rejected'),
-            backgroundColor: Colors.orange,
-          ),
-        );
+      if (updatedProduct != null) {
+        logger.i('Product rejected successfully: ${updatedProduct.id}');
         
-        // Reload products to reflect the status change
-        await _loadProducts();
+        // Show local notification for the product rejection
+        await ProductNotificationHelper.showProductRejectedNotification(updatedProduct);
+        
+        if (mounted) {
+          // Update the local products list immediately
+          setState(() {
+            final index = _products.indexWhere((p) => p.id == productId);
+            if (index != -1) {
+              _products[index] = updatedProduct;
+            }
+          });
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Product rejected'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+          
+          // Reload products to ensure consistency
+          await _loadProducts();
+        }
+      } else {
+        throw Exception('Failed to reject product');
       }
     } catch (e) {
       logger.e('Error rejecting product: $e');
@@ -333,6 +371,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             backgroundColor: Colors.red,
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }

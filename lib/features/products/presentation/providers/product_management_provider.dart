@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_management_service.dart';
-import 'package:logger/logger.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
-final logger = Logger();
+final logger = AppLogger.getModuleLogger('ProductMgmtProvider');
 
 /// States for the product management process
 enum ProductManagementState {
@@ -161,6 +161,45 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
       );
       return null;
     }
+  }
+
+  /// Update product status (approve/reject)
+  Future<Product?> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+    state = state.copyWith(
+      state: ProductManagementState.loading,
+      errorMessage: null,
+    );
+
+    try {
+      final product = await _productService.updateProductStatus(productId, status, rejectionReason);
+      
+      // Update the product in the list
+      final updatedProducts = state.managedProducts.map((p) {
+        return p.id == productId ? product : p;
+      }).toList();
+      
+      state = state.copyWith(
+        state: ProductManagementState.success,
+        managedProducts: updatedProducts,
+      );
+      
+      return product;
+    } catch (e) {
+      logger.e('Error updating product status: $e');
+      state = state.copyWith(
+        state: ProductManagementState.error,
+        errorMessage: e.toString(),
+      );
+      return null;
+    }
+  }
+
+  /// Load products and update the managed products list
+  void loadProducts(List<Product> products) {
+    state = state.copyWith(
+      state: ProductManagementState.success,
+      managedProducts: products,
+    );
   }
 
   /// Reset the state

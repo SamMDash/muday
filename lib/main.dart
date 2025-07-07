@@ -27,7 +27,7 @@ import 'features/profile/presentation/screens/reset_password_screen.dart'; // Ad
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'firebase_options.dart';
 import 'package:path_provider/path_provider.dart' as path_provider;
 import 'features/notifications/presentation/screens/notifications_screen.dart';
@@ -39,9 +39,53 @@ import 'features/help/presentation/screens/help_center_screen.dart';
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
 
+/// Configure silent logging to reduce console noise
+void _configureSilentLogging() {
+  if (kDebugMode) {
+    // Override debugPrint to filter out verbose logger output
+    final originalDebugPrint = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      // Filter out the specific verbose logs that are cluttering the console
+      if (message != null) {
+        // Skip GSI_LOGGER messages
+        if (message.contains('[GSI_LOGGER]')) return;
+        
+        // Skip the extremely verbose logger box output
+        if (message.contains('┌───────────────────') || 
+            message.contains('├┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄') ||
+            message.contains('└───────────────────')) return;
+            
+        // Skip verbose product loading logs
+        if (message.contains('💡 Loading products for user') ||
+            message.contains('💡 User is admin') ||
+            message.contains('💡 Filter parameters') ||
+            message.contains('💡 API result keys') ||
+            message.contains('💡 Total products received') ||
+            message.contains('💡 Parsed') ||
+            message.contains('💡 Product:') ||
+            message.contains('💡 Showing all') ||
+            message.contains('💡 Product cache cleared') ||
+            message.contains('💡 Scheduling token refresh') ||
+            message.contains('💡 Analytics error') ||
+            message.contains('🐛 Scheduling token refresh') ||
+            message.contains('🐛 Analytics error')) return;
+      }
+      
+      // Allow other debug messages through
+      originalDebugPrint(message, wrapWidth: wrapWidth);
+    };
+    
+    log('🔇 Verbose logging filtered - only important messages will show');
+  }
+}
+
 void main() async {
   // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // IMMEDIATE FIX: Disable verbose logging
+  _configureSilentLogging();
+  
     // Initialize path_provider for persistent storage
   if (!kIsWeb) {
     try {

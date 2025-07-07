@@ -13,6 +13,7 @@ import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/core/services/http/default_http_client.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/features/auth/services/wrappers/google_sign_in_wrapper.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
 /// Provider for the authentication service
 final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) {
@@ -21,7 +22,7 @@ final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) 
 
 /// A centralized service for handling user authentication
 class AuthService extends StateNotifier<AuthState> {
-  final Logger _logger = Logger();
+  final Logger _logger = AppLogger.getModuleLogger('AuthService');
   final String _baseUrl = ApiConfig.authUrl;
   final String _userDataKey = 'user_data';
   Timer? _autoRefreshTimer;
