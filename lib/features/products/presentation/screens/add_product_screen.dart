@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +6,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
 import '../widgets/category_selection_widget.dart';
-import '../widgets/spectrum_color_picker.dart';
-import '../widgets/simple_size_picker.dart';
-import '../widgets/simple_material_picker.dart';
+import '../widgets/advanced_color_picker.dart';
+import '../widgets/advanced_size_selector.dart';
+import '../widgets/advanced_material_selector.dart';
 
 
 class AddProductScreen extends ConsumerStatefulWidget {
@@ -37,9 +36,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
   List<String> _selectedOccasions = [];
-  List<String> _selectedKeywords = [];
-  List<String> _specifications = [];
-  List<File> _selectedImages = [];
+  final List<String> _selectedKeywords = [];
+  final List<String> _specifications = [];
+  final List<XFile> _selectedImages = [];  // Changed from File to XFile for web compatibility
   
   // UI state
   bool _isGeneratingVariants = false;
@@ -470,11 +469,27 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.file(
-                              _selectedImages[index],
-                              width: 120,
-                              height: 120,
-                              fit: BoxFit.cover,
+                            child: FutureBuilder<Uint8List>(
+                              future: _selectedImages[index].readAsBytes(),
+                              builder: (context, snapshot) {
+                                if (snapshot.hasData) {
+                                  return Image.memory(
+                                    snapshot.data!,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  );
+                                } else {
+                                  return Container(
+                                    width: 120,
+                                    height: 120,
+                                    color: Colors.grey[300],
+                                    child: const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                           ),
                           Positioned(
@@ -607,31 +622,46 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         ),
       ],
     );
-  }  /// Full spectrum color selector using server-managed colors and custom colors
+  }  /// Advanced color selector using server-managed colors and custom colors
   Widget _buildEnhancedColorSelector() {
-    return SpectrumColorPicker(
-      onColorsChanged: (List<String> colorIds) {
+    final productAttributes = ref.watch(productAttributesProvider);
+    final category = _selectedPrimaryCategory ?? 'all';
+    
+    return AdvancedColorPicker(
+      category: category,
+      selectedColorIds: productAttributes.selectedColorIds,
+      onSelectionChanged: (List<String> colorIds) {
         // Update the selected colors in the provider
         ref.read(productAttributesProvider.notifier)
             .updateSelectedColors(colorIds);
       },
     );
-  }/// Enhanced size selector using server-managed sizes
+  }/// Advanced size selector using server-managed sizes
   Widget _buildEnhancedSizeSelector() {
-    return SimpleSizePicker(
-      onSizesChanged: (List<String> sizeIds) {
+    final productAttributes = ref.watch(productAttributesProvider);
+    final category = _selectedPrimaryCategory ?? 'all';
+    
+    return AdvancedSizeSelector(
+      category: category,
+      selectedSizeIds: productAttributes.selectedSizeIds,
+      onSelectionChanged: (List<String> sizeIds) {
         // Update the selected sizes in the provider
         ref.read(productAttributesProvider.notifier)
             .updateSelectedSizes(sizeIds);
       },
     );
-  }/// Enhanced material selector using server-managed materials
+  }/// Advanced material selector using server-managed materials
   Widget _buildEnhancedMaterialSelector() {
-    return SimpleMaterialPicker(
-      onMaterialChanged: (String? materialId) {
-        // Update the selected material in the provider
+    final productAttributes = ref.watch(productAttributesProvider);
+    final category = _selectedPrimaryCategory ?? 'all';
+    
+    return AdvancedMaterialSelector(
+      category: category,
+      selectedMaterialIds: productAttributes.selectedMaterialIds,
+      onSelectionChanged: (List<String> materialIds) {
+        // Update the selected materials in the provider
         ref.read(productAttributesProvider.notifier)
-            .updateSelectedMaterials(materialId != null ? [materialId] : []);
+            .updateSelectedMaterials(materialIds);
       },
     );
   }
@@ -690,7 +720,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       
       if (images.isNotEmpty) {
         setState(() {
-          _selectedImages.addAll(images.map((xFile) => File(xFile.path)));
+          _selectedImages.addAll(images);  // Directly add XFile objects
         });
       }
     } on PlatformException catch (e) {
@@ -723,6 +753,35 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     });
   }
 
+  /// Generate a unique SKU based on product details and timestamp
+  String _generateUniqueSKU() {
+    final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+    final categoryPrefix = _selectedPrimaryCategory?.substring(0, 3).toUpperCase() ?? 'PRD';
+    final namePrefix = _nameController.text.trim().isNotEmpty 
+        ? _nameController.text.trim().substring(0, 3).toUpperCase() 
+        : 'ITM';
+    return '$categoryPrefix-$namePrefix-$timestamp';
+  }
+
+  /// Generate a URL-friendly slug from the product name
+  String _generateSlug() {
+    final productName = _nameController.text.trim();
+    if (productName.isEmpty) {
+      return 'product-${DateTime.now().millisecondsSinceEpoch}';
+    }
+    
+    // Convert to lowercase, replace spaces and special characters with hyphens
+    String slug = productName.toLowerCase()
+        .replaceAll(RegExp(r'[^\w\s-]'), '') // Remove special characters except spaces and hyphens
+        .replaceAll(RegExp(r'\s+'), '-') // Replace spaces with hyphens
+        .replaceAll(RegExp(r'-+'), '-') // Replace multiple hyphens with single hyphen
+        .replaceAll(RegExp(r'^-|-$'), ''); // Remove leading/trailing hyphens
+    
+    // Add timestamp to ensure uniqueness
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    return '$slug-$timestamp';
+  }
+
   Future<void> _submitProduct() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -747,6 +806,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     });    try {
       final productAttributes = ref.read(productAttributesProvider);
       
+      // Generate unique SKU if not provided
+      final sku = _skuController.text.trim().isNotEmpty 
+          ? _skuController.text.trim()
+          : _generateUniqueSKU();
+      
+      // Generate unique slug for SEO
+      final slug = _generateSlug();
+      
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
@@ -755,18 +822,23 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'category': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
         'section': _selectedSection ?? '',        'color': productAttributes.selectedColorIds,
         'size': productAttributes.selectedSizeIds,
-        'material': productAttributes.selectedMaterialIds,
+        'material': productAttributes.selectedMaterialIds.isNotEmpty 
+            ? productAttributes.selectedMaterialIds.first 
+            : '',  // Take first material or empty string
         'countInStock': int.parse(_countInStockController.text),
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
-        'occasion': _selectedOccasions,
+        'occasion': _selectedOccasions.isNotEmpty 
+            ? _selectedOccasions.first 
+            : '',  // Take first occasion or empty string
         'discount': _discountController.text.isNotEmpty 
             ? double.parse(_discountController.text)
             : null,
-        'sku': _skuController.text.trim(),
+        'sku': sku,
+        'slug': slug,  // Add unique slug
         'metaDescription': _metaDescriptionController.text.trim(),
         'keywords': _selectedKeywords,
-        'images': [], // Images will be uploaded separately
+        'images': [], // XFile images will be processed and uploaded separately via _selectedImages
         'specifications': _specifications,
         'isNew': true,
         'status': 'pending', // Products start as pending approval
@@ -780,16 +852,33 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           const SnackBar(
             content: Text('Product added successfully! It will be reviewed by our team.'),
             backgroundColor: Colors.green,
+            duration: Duration(seconds: 3),
           ),
         );
-        context.pop();
+        
+        // Navigate to manage products screen after successful addition
+        try {
+          context.pushReplacementNamed('manageProducts');
+        } catch (e) {
+          // Fallback navigation if named route fails
+          context.pop();
+        }
       }
     } catch (e) {
       if (mounted) {
+        // Handle specific error types
+        String errorMessage = 'Error adding product: $e';
+        if (e.toString().toLowerCase().contains('duplicate')) {
+          errorMessage = 'A product with similar details already exists. Please check your product information.';
+        } else if (e.toString().toLowerCase().contains('validation')) {
+          errorMessage = 'Please check all required fields and try again.';
+        }
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error adding product: $e'),
+            content: Text(errorMessage),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
           ),
         );
       }

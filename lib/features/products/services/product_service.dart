@@ -781,11 +781,15 @@ class ProductService {
   /// Update product approval status
   Future<Product> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
     try {
+      logger.i('Updating product $productId status to: $status');
       final headers = await _getAuthHeaders();
       final body = {
         'status': status,
         if (rejectionReason != null) 'rejectionReason': rejectionReason,
       };
+      
+      logger.i('Request body: $body');
+      logger.i('Request URL: $baseUrl/products/$productId/status');
       
       final response = await _client.put(
         Uri.parse('$baseUrl/products/$productId/status'),
@@ -793,8 +797,13 @@ class ProductService {
         body: json.encode(body),
       );
 
+      logger.i('Response status: ${response.statusCode}');
+      logger.i('Response body: ${response.body}');
+
       if (response.statusCode == 200) {
-        return Product.fromJson(json.decode(response.body));
+        final product = Product.fromJson(json.decode(response.body));
+        logger.i('Successfully updated product status to: ${product.status}');
+        return product;
       } else {
         logger.e('Failed to update product status: ${response.statusCode}');
         throw Exception('Failed to update product status: ${response.statusCode}');
@@ -816,6 +825,25 @@ class ProductService {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
+  }
+
+  /// Clear all cached product data
+  Future<void> clearCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final keys = prefs.getKeys();
+      
+      // Remove all product cache entries
+      for (final key in keys) {
+        if (key.startsWith('product_cache_')) {
+          await prefs.remove(key);
+        }
+      }
+      
+      logger.i('Product cache cleared');
+    } catch (e) {
+      logger.e('Error clearing cache: $e');
+    }
   }
 
   /// Cache API response data

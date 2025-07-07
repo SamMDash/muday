@@ -5,6 +5,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/providers/product_management_provider.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/products/services/product_management_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'package:logger/logger.dart';
@@ -21,14 +22,35 @@ class ManageProductsScreen extends ConsumerStatefulWidget {
 class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   bool _isLoading = false;
   List<Product> _products = [];
+  List<Product> _allProducts = []; // Store all products for statistics
   String? _error;
   String _selectedStatus = 'all'; // Default to showing all products
   final ProductService _productService = ProductService();
+  final ProductManagementService _productManagementService = ProductManagementService();
   
   @override
   void initState() {
     super.initState();
-    _loadProducts();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Clear cache and load fresh products when screen initializes
+      _productService.clearCache().then((_) => _loadProducts());
+    });
+  }
+
+  /// Map server status to our expected status
+  String _mapServerStatus(String serverStatus) {
+    switch (serverStatus.toLowerCase()) {
+      case 'active':
+        return 'approved';
+      case 'pending':
+        return 'pending';
+      case 'rejected':
+        return 'rejected';
+      case 'approved':
+        return 'approved';
+      default:
+        return 'pending'; // Default to pending for unknown statuses
+    }
   }  Future<void> _loadProducts() async {
     setState(() {
       _isLoading = true;
@@ -39,6 +61,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       final authState = ref.read(authServiceProvider);
       final user = authState.user;
       
+      logger.i('Loading products for user: ${user?.id}, isAdmin: ${user?.isAdmin}, isSeller: ${user?.isSeller}');
+      
       // Create a filter for products
       final filter = ProductFilter();
       
@@ -47,22 +71,49 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         if (user.isSeller && !user.isAdmin) {
           // Sellers can only see their own products
           filter.sellerId = user.id;
-        } else if (user.isAdmin) {
-          // Admins can see all products
-          // Optionally filter by status if needed
-          if (_selectedStatus != 'all') {
-            filter.status = _selectedStatus;
-          }
+          logger.i('Setting seller filter to: ${user.id}');
         }
+        // For admins, don't apply status filter here - get all products first
+        logger.i('User is admin: ${user.isAdmin}, will see all products');
       }
       
-      final result = await _productService.fetchProducts(filter: filter, limit: 50);
+      logger.i('Filter parameters: ${filter.toQueryParameters()}');
+      
+      // Force refresh without cache to get the latest products
+      final result = await _productService.fetchProducts(filter: filter, limit: 100, useCache: false);
+      
+      logger.i('API result keys: ${result.keys.toList()}');
+      logger.i('Total products received: ${(result['products'] as List<dynamic>?)?.length ?? 0}');
+      
       if (mounted) {
         setState(() {
-          final productsList = (result['products'] as List<dynamic>?)
+          List<Product> allProducts = (result['products'] as List<dynamic>?)
               ?.map((item) => Product.fromJson(item))
               .toList() ?? [];
-          _products = productsList;
+          
+          logger.i('Parsed ${allProducts.length} products');
+          
+          // Log status information for debugging
+          for (final product in allProducts.take(5)) { // Log first 5 products for debugging
+            logger.i('Product: ${product.name}, Status: ${product.status}, Mapped: ${_mapServerStatus(product.status)}');
+          }
+          
+          // Store all products for statistics
+          _allProducts = allProducts;
+          
+          // Apply status filtering for display
+          if (_selectedStatus != 'all') {
+            _products = allProducts.where((product) {
+              // Map server status to our expected status
+              String mappedStatus = _mapServerStatus(product.status);
+              return mappedStatus == _selectedStatus;
+            }).toList();
+            logger.i('Filtered to ${_products.length} products with status: $_selectedStatus');
+          } else {
+            _products = allProducts;
+            logger.i('Showing all ${_products.length} products');
+          }
+          
           _isLoading = false;
         });
       }
@@ -79,20 +130,35 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
   Future<void> _deleteProduct(String productId) async {
     try {
+      setState(() {
+        _isLoading = true;
+      });
+      
       final notifier = ref.read(productManagementProvider.notifier);
       final success = await notifier.deleteProduct(productId);
       
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Product deleted successfully')),
+          const SnackBar(
+            content: Text('Product deleted successfully'),
+            backgroundColor: Colors.green,
+          ),
         );
-        _loadProducts(); // Reload the products list
+        
+        // Reload the products list
+        await _loadProducts();
       }
     } catch (e) {
       logger.e('Error deleting product: $e');
       if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error deleting product: $e')),
+          SnackBar(
+            content: Text('Error deleting product: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -100,19 +166,25 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
   // Add product approval/rejection UI controls for admins
   Widget _buildAdminControls(Product product) {
-    if (ref.read(authServiceProvider).user?.isAdmin != true || product.status != 'pending') {
+    final user = ref.read(authServiceProvider).user;
+    final mappedStatus = _mapServerStatus(product.status);
+    
+    // Only show admin controls if:
+    // 1. User is admin
+    // 2. Product mapped status is pending
+    if (user?.isAdmin != true || mappedStatus != 'pending') {
       return const SizedBox.shrink();
     }
     
     return Padding(
-      padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
       child: Row(
         children: [
           Expanded(
             child: OutlinedButton.icon(
               icon: const Icon(Icons.check_circle_outline, color: Colors.green),
               label: const Text('Approve'),
-              onPressed: () => _approveProduct(product.id),
+              onPressed: _isLoading ? null : () => _approveProduct(product.id),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.green,
                 side: const BorderSide(color: Colors.green),
@@ -124,7 +196,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             child: OutlinedButton.icon(
               icon: const Icon(Icons.cancel_outlined, color: Colors.red),
               label: const Text('Reject'),
-              onPressed: () => _showRejectDialog(product.id),
+              onPressed: _isLoading ? null : () => _showRejectDialog(product.id),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.red,
                 side: const BorderSide(color: Colors.red),
@@ -137,22 +209,39 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   }
     Future<void> _approveProduct(String productId) async {
     try {
-      final updatedProduct = await _productService.updateProductStatus(productId, 'approved');
+      logger.i('Attempting to approve product: $productId');
+      setState(() {
+        _isLoading = true;
+      });
+      
+      final updatedProduct = await _productManagementService.updateProductStatus(productId, 'approved');
+      logger.i('Product approved successfully: ${updatedProduct.id}');
       
       // Show local notification for the product approval
       await ProductNotificationHelper.showProductApprovedNotification(updatedProduct);
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Product approved successfully')),
+          const SnackBar(
+            content: Text('Product approved successfully'),
+            backgroundColor: Colors.green,
+          ),
         );
-        _loadProducts();
+        
+        // Reload products to reflect the status change
+        await _loadProducts();
       }
     } catch (e) {
       logger.e('Error approving product: $e');
       if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error approving product: $e')),
+          SnackBar(
+            content: Text('Error approving product: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -210,22 +299,39 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   }
     Future<void> _rejectProduct(String productId, String reason) async {
     try {
-      final updatedProduct = await _productService.updateProductStatus(productId, 'rejected', reason);
+      logger.i('Attempting to reject product: $productId with reason: $reason');
+      setState(() {
+        _isLoading = true;
+      });
+      
+      final updatedProduct = await _productManagementService.updateProductStatus(productId, 'rejected', reason);
+      logger.i('Product rejected successfully: ${updatedProduct.id}');
       
       // Show local notification for the product rejection
       await ProductNotificationHelper.showProductRejectedNotification(updatedProduct);
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Product rejected')),
+          const SnackBar(
+            content: Text('Product rejected'),
+            backgroundColor: Colors.orange,
+          ),
         );
-        _loadProducts();
+        
+        // Reload products to reflect the status change
+        await _loadProducts();
       }
     } catch (e) {
       logger.e('Error rejecting product: $e');
       if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error rejecting product: $e')),
+          SnackBar(
+            content: Text('Error rejecting product: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -256,13 +362,35 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          if (ref.read(authServiceProvider).user?.isAdmin == true) ...[
-            _buildStatusFilter(),
-            _buildProductStats(),
-          ],
-          Expanded(child: _buildBody()),
+          Column(
+            children: [
+              if (ref.read(authServiceProvider).user?.isAdmin == true)
+                _buildStatusFilter(),
+              Expanded(child: _buildBody()),
+            ],
+          ),
+          // Loading overlay
+          if (_isLoading && _products.isNotEmpty)
+            Container(
+              color: Colors.black.withValues(alpha: 0.3),
+              child: const Center(
+                child: Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(20.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text('Processing...'),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
       floatingActionButton: _buildAddButton(),
@@ -270,7 +398,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   }
 
   Widget _buildBody() {
-    if (_isLoading) {
+    if (_isLoading && _products.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -281,7 +409,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           children: [
             const Icon(Icons.error_outline, size: 48, color: Colors.red),
             const SizedBox(height: 16),
-            Text('Error: $_error', style: TextStyle(color: Colors.red)),
+            Text('Error: $_error', style: const TextStyle(color: Colors.red)),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _loadProducts,
@@ -293,32 +421,54 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     }
 
     if (_products.isEmpty) {
+      final isFiltered = _selectedStatus != 'all';
+      
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey),
             const SizedBox(height: 16),
-            const Text('No products found', style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () {
-                context.pushNamed('addProduct');
-              },
-              child: const Text('Add Your First Product'),
+            Text(
+              isFiltered 
+                  ? 'No $_selectedStatus products found' 
+                  : 'No products found',
+              style: const TextStyle(color: Colors.grey),
             ),
+            const SizedBox(height: 16),
+            if (!isFiltered)
+              ElevatedButton(
+                onPressed: () {
+                  context.pushNamed('addProduct');
+                },
+                child: const Text('Add Your First Product'),
+              )
+            else
+              OutlinedButton(
+                onPressed: () {
+                  setState(() {
+                    _selectedStatus = 'all';
+                  });
+                  _loadProducts();
+                },
+                child: const Text('Show All Products'),
+              ),
           ],
         ),
       );
     }
 
-    return ListView.builder(
-      itemCount: _products.length,
-      padding: const EdgeInsets.all(16),
-      itemBuilder: (context, index) {
-        final product = _products[index];
-        return _buildProductCard(product);
-      },
+    return RefreshIndicator(
+      onRefresh: _loadProducts,
+      child: ListView.builder(
+        itemCount: _products.length,
+        padding: const EdgeInsets.all(16),
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          final product = _products[index];
+          return _buildProductCard(product);
+        },
+      ),
     );
   }
   Widget _buildProductCard(Product product) {
@@ -331,9 +481,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     // Determine if the user can edit this product
     final canEdit = isAdmin || isProductOwner;
     
-    // Determine status color
+    // Use mapped status for display
+    final mappedStatus = _mapServerStatus(product.status);
+    
+    // Determine status color based on mapped status
     Color statusColor;
-    switch (product.status) {
+    switch (mappedStatus) {
       case 'approved':
         statusColor = Colors.green;
         break;
@@ -370,7 +523,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    product.status.toUpperCase(),                    style: TextStyle(
+                    mappedStatus.toUpperCase(),
+                    style: TextStyle(
                       color: statusColor,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
@@ -437,20 +591,72 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
+                    'Brand: ${product.brand}',
+                    style: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text(
                     'Category: ${product.category}',
                     style: TextStyle(
                       color: Colors.grey[600],
+                      fontSize: 14,
                     ),
                   ),
+                  if (product.section.isNotEmpty)
+                    Text(
+                      'Section: ${product.section}',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                      ),
+                    ),
+                  if (product.material.isNotEmpty)
+                    Text(
+                      'Material: ${product.material}',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                      ),
+                    ),
                   Text(
                     'In Stock: ${product.countInStock}',
                     style: TextStyle(
                       color: product.countInStock > 0 ? Colors.green : Colors.red,
                       fontWeight: FontWeight.w500,
                     ),
-                  ),                  const SizedBox(height: 16),
+                  ),
+                  if (product.colors.isNotEmpty)
+                    Text(
+                      'Colors: ${product.colors.join(", ")}',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (product.sizes.isNotEmpty)
+                    Text(
+                      'Sizes: ${product.sizes.join(", ")}',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (product.sku != null && product.sku!.isNotEmpty)
+                    Text(
+                      'SKU: ${product.sku}',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                      ),
+                    ),                  const SizedBox(height: 16),
                   // Status message for rejected products
-                  if (product.status == 'rejected' && product.rejectionReason != null)
+                  if (mappedStatus == 'rejected' && product.rejectionReason != null)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(8),
@@ -477,12 +683,13 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                         ],
                       ),
                     ),
-                  if (product.status == 'rejected' && product.rejectionReason != null)
+                  if (mappedStatus == 'rejected' && product.rejectionReason != null)
                     const SizedBox(height: 16),
-                  // Admin controls for approval/rejection
-                  _buildAdminControls(product),
-                  // Only show edit/delete to product owner or admin
-                  if ((isProductOwner || isAdmin) && product.status != 'pending')
+                  // Admin controls for approval/rejection (only for pending products)
+                  if (mappedStatus == 'pending')
+                    _buildAdminControls(product),
+                  // Edit/Delete controls for non-pending products
+                  if ((isProductOwner || isAdmin) && mappedStatus != 'pending')
                     Row(
                       children: [
                         Expanded(
@@ -509,10 +716,21 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                         ),
                       ],
                     ),
+                  // View only controls for approved/rejected products by non-owners
+                  if (!canEdit && (mappedStatus == 'approved' || mappedStatus == 'rejected'))
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.visibility),
+                      label: const Text('View Details'),
+                      onPressed: () {
+                        // You can add a view-only product details page here
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('View details feature coming soon')),
+                        );
+                      },
+                    ),
                 ],
               ),
             ),
-            _buildAdminControls(product),
           ],
         ),
       ),
@@ -548,31 +766,60 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   }
 
   Widget _buildStatusFilter() {
+    // Calculate counts for each status using mapped status
+    final allCount = _allProducts.length;
+    final pendingCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'pending').length;
+    final approvedCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'approved').length;
+    final rejectedCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'rejected').length;
+    
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildFilterChip('All', 'all'),
+            _buildFilterChip('All', 'all', allCount),
             const SizedBox(width: 8),
-            _buildFilterChip('Pending', 'pending'),
+            _buildFilterChip('Pending', 'pending', pendingCount),
             const SizedBox(width: 8),
-            _buildFilterChip('Approved', 'approved'),
+            _buildFilterChip('Approved', 'approved', approvedCount),
             const SizedBox(width: 8),
-            _buildFilterChip('Rejected', 'rejected'),
+            _buildFilterChip('Rejected', 'rejected', rejectedCount),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildFilterChip(String label, String status) {
+  Widget _buildFilterChip(String label, String status, int count) {
     final isSelected = _selectedStatus == status;
     
     return FilterChip(
       selected: isSelected,
-      label: Text(label),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(label)),
+          const SizedBox(width: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            decoration: BoxDecoration(
+              color: isSelected 
+                  ? Theme.of(context).colorScheme.primary
+                  : Colors.grey.shade600,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              count.toString(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
       selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
       checkmarkColor: Theme.of(context).colorScheme.primary,
       onSelected: (selected) {
@@ -603,72 +850,4 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     return const SizedBox.shrink(); // No button for other roles
   }
 
-  // Build product statistics panel for admin users
-  Widget _buildProductStats() {
-    // Count products by status
-    final pendingCount = _products.where((p) => p.status == 'pending').length;
-    final approvedCount = _products.where((p) => p.status == 'approved').length;
-    final rejectedCount = _products.where((p) => p.status == 'rejected').length;
-    
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Card(
-        elevation: 2,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Product Statistics',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildStatItem('Pending', pendingCount, Colors.orange),
-                  _buildStatItem('Approved', approvedCount, Colors.green),
-                  _buildStatItem('Rejected', rejectedCount, Colors.red),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-  
-  Widget _buildStatItem(String label, int count, Color color) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            count.toString(),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
 }

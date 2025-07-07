@@ -1,5 +1,6 @@
 /// Advanced attribute models for the new attribute management system
 /// These models support server-managed attributes with rich metadata
+library;
 
 class AttributeDefinition {
   final String id;
@@ -28,16 +29,16 @@ class AttributeDefinition {
 
   factory AttributeDefinition.fromJson(Map<String, dynamic> json) {
     return AttributeDefinition(
-      id: json['id'],
-      name: json['name'],
+      id: json['id'] ?? json['_id'] ?? '',
+      name: json['name'] ?? '',
       type: AttributeType.values.firstWhere(
         (t) => t.toString().split('.').last == json['type'],
         orElse: () => AttributeType.text,
       ),
       category: json['category'] ?? 'all',
-      values: (json['values'] as List<dynamic>)
-          .map((v) => AttributeValue.fromJson(v))
-          .toList(),
+      values: (json['values'] as List<dynamic>?)
+          ?.map((v) => AttributeValue.fromJson(v as Map<String, dynamic>))
+          .toList() ?? [],
       isRequired: json['isRequired'] ?? false,
       allowMultiSelect: json['allowMultiSelect'] ?? true,
       isActive: json['isActive'] ?? true,
@@ -84,12 +85,12 @@ class AttributeValue {
 
   factory AttributeValue.fromJson(Map<String, dynamic> json) {
     return AttributeValue(
-      id: json['id'],
-      value: json['value'],
-      displayName: json['displayName'],
+      id: json['id'] ?? json['_id'] ?? '',
+      value: json['value'] ?? '',
+      displayName: json['displayName'] ?? json['value'] ?? '',
       hexCode: json['hexCode'],
       imageUrl: json['imageUrl'],
-      metadata: json['metadata'],
+      metadata: json['metadata'] as Map<String, dynamic>?,
       sortOrder: json['sortOrder'] ?? 0,
       isActive: json['isActive'] ?? true,
     );
@@ -131,28 +132,19 @@ class ColorAttribute extends AttributeValue {
   final List<String> complementaryColors;
 
   ColorAttribute({
-    required String id,
-    required String value,
-    required String displayName,
-    required String hexCode,
+    required super.id,
+    required super.value,
+    required super.displayName,
+    required String super.hexCode,
     required this.colorFamily,
     this.brightness = 0.5,
     this.saturation = 0.5,
     this.complementaryColors = const [],
-    String? imageUrl,
-    Map<String, dynamic>? metadata,
-    int sortOrder = 0,
-    bool isActive = true,
-  }) : super(
-          id: id,
-          value: value,
-          displayName: displayName,
-          hexCode: hexCode,
-          imageUrl: imageUrl,
-          metadata: metadata,
-          sortOrder: sortOrder,
-          isActive: isActive,
-        );
+    super.imageUrl,
+    super.metadata,
+    super.sortOrder,
+    super.isActive,
+  });
 
   factory ColorAttribute.fromJson(Map<String, dynamic> json) {
     return ColorAttribute(
@@ -191,25 +183,17 @@ class SizeAttribute extends AttributeValue {
   final List<String> internationalSizes; // US, EU, UK equivalents
 
   SizeAttribute({
-    required String id,
-    required String value,
-    required String displayName,
+    required super.id,
+    required super.value,
+    required super.displayName,
     this.measurements = const {},
     this.sizeChart,
     this.internationalSizes = const [],
-    String? imageUrl,
-    Map<String, dynamic>? metadata,
-    int sortOrder = 0,
-    bool isActive = true,
-  }) : super(
-          id: id,
-          value: value,
-          displayName: displayName,
-          imageUrl: imageUrl,
-          metadata: metadata,
-          sortOrder: sortOrder,
-          isActive: isActive,
-        );
+    super.imageUrl,
+    super.metadata,
+    super.sortOrder,
+    super.isActive,
+  });
 
   factory SizeAttribute.fromJson(Map<String, dynamic> json) {
     return SizeAttribute(

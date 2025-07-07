@@ -1,3 +1,4 @@
+it was working correctely displyrng the pending item, but when i try to aprove or rejetc it says sucessful, but it is not approving or rejecting: 
 womens tab:
 new in: Shop All New In
 New In This Week

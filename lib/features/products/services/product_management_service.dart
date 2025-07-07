@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/services/product_service.dart';
 import 'package:logger/logger.dart';
 
 final logger = Logger();
@@ -16,13 +17,16 @@ final productManagementServiceProvider = Provider<ProductManagementService>((ref
 class ProductManagementService {
   final String baseUrl;
   final http.Client _client;
+  final ProductService _productService;
 
   ProductManagementService({
     String? baseUrl,
     http.Client? client,
+    ProductService? productService,
   }) : 
     baseUrl = baseUrl ?? ApiConfig.apiUrl,
-    _client = client ?? http.Client();
+    _client = client ?? http.Client(),
+    _productService = productService ?? ProductService();
 
   /// Get auth headers for requests
   Future<Map<String, String>> _getAuthHeaders() async {
@@ -52,8 +56,16 @@ class ProductManagementService {
         final payload = TokenStorage.parseJwt(token);
         if (payload != null && payload.containsKey('id')) {
           productData['seller'] = payload['id'];
+          logger.i('Setting product seller to: ${payload['id']}');
+        } else {
+          logger.w('No user ID found in token payload');
         }
+      } else {
+        logger.w('No authentication token found');
       }
+      
+      logger.i('Creating product with data: ${productData.keys.toList()}');
+      logger.i('Product status: ${productData['status']}');
       
       final response = await _client.post(
         Uri.parse('$baseUrl/products'),
@@ -62,10 +74,26 @@ class ProductManagementService {
       );
 
       if (response.statusCode == 201) {
-        return Product.fromJson(json.decode(response.body));
+        final product = Product.fromJson(json.decode(response.body));
+        
+        // Clear the cache to ensure fresh data is loaded
+        await _productService.clearCache();
+        
+        return product;
       } else {
         final errorData = json.decode(response.body);
-        throw Exception(errorData['message'] ?? 'Failed to add product');
+        String errorMessage = errorData['message'] ?? 'Failed to add product';
+        
+        // Handle specific error cases
+        if (response.statusCode == 409) {
+          // Conflict - duplicate product
+          errorMessage = 'Product already exists. Please check your product details.';
+        } else if (response.statusCode == 400) {
+          // Bad request - validation error
+          errorMessage = errorData['message'] ?? 'Invalid product data. Please check all fields.';
+        }
+        
+        throw Exception(errorMessage);
       }
     } catch (e) {
       logger.e('Add product error: $e');
@@ -113,6 +141,46 @@ class ProductManagementService {
     } catch (e) {
       logger.e('Delete product error: $e');
       rethrow;
+    }
+  }
+
+  /// Update product status (approve/reject)
+  Future<Product> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+    try {
+      logger.i('Updating product $productId status to: $status');
+      final headers = await _getAuthHeaders();
+      final body = {
+        'status': status,
+        if (rejectionReason != null) 'rejectionReason': rejectionReason,
+      };
+      
+      logger.i('Request body: $body');
+      logger.i('Request URL: $baseUrl/products/$productId/status');
+      
+      final response = await _client.put(
+        Uri.parse('$baseUrl/products/$productId/status'),
+        headers: headers,
+        body: json.encode(body),
+      );
+
+      logger.i('Response status: ${response.statusCode}');
+      logger.i('Response body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final product = Product.fromJson(json.decode(response.body));
+        logger.i('Successfully updated product status to: ${product.status}');
+        
+        // Clear the cache to ensure fresh data is loaded
+        await _productService.clearCache();
+        
+        return product;
+      } else {
+        logger.e('Failed to update product status: ${response.statusCode}');
+        throw Exception('Failed to update product status: ${response.statusCode}');
+      }
+    } catch (e) {
+      logger.e('Error updating product status: $e');
+      throw Exception('Failed to update product status: $e');
     }
   }
 
