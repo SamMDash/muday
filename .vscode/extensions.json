@@ -1,0 +1,45 @@
+{
+    "recommendations": [
+        // GitHub Copilot and AI assistance
+        "github.copilot",
+        "github.copilot-chat",
+        
+        // Flutter and Dart development essentials
+        "dart-code.dart-code",
+        "dart-code.flutter",
+        
+        // Code quality and formatting
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "ms-vscode.vscode-json",
+        
+        // Git and collaboration
+        "eamodio.gitlens",
+        "github.vscode-pull-request-github",
+        "github.vscode-github-actions",
+        
+        // Development productivity
+        "ms-vscode.vscode-todo-highlight",
+        "gruntfuggly.todo-tree",
+        "streetsidesoftware.code-spell-checker",
+        
+        // Flutter specific extensions
+        "nash.awesome-flutter-snippets",
+        "alexisvt.flutter-snippets",
+        "ricardo-emerson.create-flutter-widgets-and-classes",
+        
+        // API and HTTP development
+        "humao.rest-client",
+        "postman.postman-for-vscode",
+        
+        // Documentation and markdown
+        "yzhang.markdown-all-in-one",
+        "davidanson.vscode-markdownlint",
+        
+        // Useful utilities
+        "formulahendry.auto-rename-tag",
+        "ms-vscode.vscode-typescript-next",
+        "christian-kohler.path-intellisense",
+        "ms-vscode-remote.remote-containers"
+    ]
+}

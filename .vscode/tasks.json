@@ -2,6 +2,107 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
+			"label": "Flutter: Analyze",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["analyze"],
+			"group": "build",
+			"isBackground": false,
+			"problemMatcher": ["$dart-analyze"],
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Flutter: Test",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["test"],
+			"group": "test",
+			"isBackground": false,
+			"problemMatcher": ["$dart-test"],
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Flutter: Test with Coverage",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["test", "--coverage"],
+			"group": "test",
+			"isBackground": false,
+			"problemMatcher": ["$dart-test"]
+		},
+		{
+			"label": "Flutter: Clean and Get",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["clean"],
+			"group": "build",
+			"isBackground": false,
+			"runOptions": {
+				"runOn": "folderOpen"
+			},
+			"dependsOrder": "sequence",
+			"dependsOn": "Flutter: Get Dependencies"
+		},
+		{
+			"label": "Flutter: Get Dependencies",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["pub", "get"],
+			"group": "build",
+			"isBackground": false
+		},
+		{
+			"label": "Flutter: Build Runner",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["packages", "pub", "run", "build_runner", "build", "--delete-conflicting-outputs"],
+			"group": "build",
+			"isBackground": false,
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Flutter: Format Code",
+			"type": "shell",
+			"command": "dart",
+			"args": ["format", "lib", "test"],
+			"group": "build",
+			"isBackground": false
+		},
+		{
+			"label": "Dart: Fix Apply",
+			"type": "shell",
+			"command": "dart",
+			"args": ["fix", "--apply"],
+			"group": "build",
+			"isBackground": false
+		},
+		{
+			"label": "Development: Full Check",
+			"dependsOrder": "sequence",
+			"dependsOn": [
+				"Flutter: Get Dependencies",
+				"Flutter: Build Runner", 
+				"Flutter: Format Code",
+				"Flutter: Analyze",
+				"Flutter: Test"
+			],
+			"group": "build",
+			"isBackground": false,
+			"presentation": {
+				"reveal": "always",
+				"panel": "new"
+			}
+		},
+		{
 			"label": "Build and Test Unified Category System",
 			"type": "shell",
 			"command": "flutter",

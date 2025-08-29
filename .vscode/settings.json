@@ -1,3 +1,66 @@
 {
-    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows"
+    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows",
+    
+    // GitHub Copilot optimizations
+    "github.copilot.enable": {
+        "*": true,
+        "yaml": true,
+        "plaintext": false,
+        "markdown": true
+    },
+    "github.copilot.advanced": {
+        "debug.overrideEngine": "copilot-chat",
+        "length": 500
+    },
+    
+    // Dart/Flutter specific settings
+    "dart.previewFlutterUiGuides": true,
+    "dart.previewFlutterUiGuidesCustomTracking": true,
+    "dart.showTodos": true,
+    "dart.completeFunctionCalls": true,
+    "dart.enableSdkFormatter": true,
+    "dart.lineLength": 120,
+    "dart.showMainCodeLens": false,
+    "dart.showTestCodeLens": true,
+    
+    // Code formatting and quality
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.codeActionsOnSave": {
+        "source.fixAll": true,
+        "source.organizeImports": true
+    },
+    "editor.rulers": [80, 120],
+    
+    // File associations for better Copilot context
+    "files.associations": {
+        "*.dart": "dart",
+        "*.yaml": "yaml",
+        "*.yml": "yaml",
+        "analysis_options.yaml": "yaml",
+        "pubspec.yaml": "yaml"
+    },
+    
+    // Search and file exclusions for cleaner workspace
+    "search.exclude": {
+        "**/build/**": true,
+        "**/.dart_tool/**": true,
+        "**/.pub-cache/**": true,
+        "**/node_modules/**": true,
+        "**/*.g.dart": true,
+        "**/*.freezed.dart": true,
+        "**/*.mocks.dart": true
+    },
+    
+    // Better IntelliSense for Copilot
+    "editor.suggestSelection": "first",
+    "editor.acceptSuggestionOnEnter": "on",
+    "editor.tabCompletion": "on",
+    "editor.wordBasedSuggestions": false,
+    "editor.parameterHints.enabled": true,
+    
+    // Flutter specific
+    "flutter.openDevTools": "flutter",
+    "flutter.debugExternalPackageLibraries": false,
+    "flutter.debugSdkLibraries": false
 }

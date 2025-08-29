@@ -1,3 +1,27 @@
+// main.dart
+// 
+// Zemen Flutter E-commerce App Entry Point
+// 
+// This file serves as the main entry point for the Zemen e-commerce application.
+// It configures Firebase, sets up routing with GoRouter, and initializes the
+// app with Riverpod state management.
+//
+// Key Architecture Components:
+// - Firebase integration for authentication and analytics
+// - GoRouter for declarative navigation
+// - Riverpod for state management with ProviderScope
+// - Material Design 3 theming system
+// - Multi-platform support (iOS, Android, Web, Desktop)
+//
+// The app follows a feature-first architecture pattern:
+// - /features/auth - Authentication and user management
+// - /features/products - Product catalog and management  
+// - /features/cart - Shopping cart functionality
+// - /features/wishlist - Wishlist management
+// - /features/orders - Order tracking and history
+// - /features/profile - User profile management
+// - /features/checkout - Payment and order processing
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,7 +60,8 @@ import 'features/notifications/presentation/screens/notify_me_list_screen.dart';
 import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
 import 'features/help/presentation/screens/help_center_screen.dart';
 
-// Create a global ProviderContainer to persist state during hot reloads
+/// Global ProviderContainer for state persistence during hot reloads
+/// This container maintains the app's global state and providers
 final providerContainer = ProviderContainer();
 
 /// Configure silent logging to reduce console noise

@@ -1,0 +1,73 @@
+# Build outputs and generated files
+build/
+.dart_tool/
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+*.config.dart
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# Platform-specific files
+android/app/src/main/java/io/flutter/plugins/
+ios/.symlinks/
+linux/flutter/
+macos/Flutter/
+web/icons/
+windows/flutter/
+
+# Dependencies
+node_modules/
+.pub-cache/
+.pub/
+
+# IDE files
+.vscode/extensions.json
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Temporary and cache files
+.tmp/
+tmp/
+.cache/
+*.log
+*.tmp
+*.temp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Firebase and secrets
+firebase_options.dart
+.env
+*.env
+google-services.json
+GoogleService-Info.plist
+
+# Large data files
+*.json.bak
+products_data.json
+*.csv
+*.xlsx
+
+# Test coverage
+coverage/
+lcov.info
+
+# Documentation build
+doc/api/
+
+# Backup files
+*.bak
+*.backup
+*~

@@ -1,42 +1,287 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
+# Enhanced Flutter CI/CD Pipeline with GitHub Copilot Integration
+# This workflow provides comprehensive testing, analysis, and deployment
+# for the Zemen Flutter e-commerce application.
 
-name: Dart
+name: Flutter CI/CD
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "develop" ]
   pull_request:
     branches: [ "main" ]
+  # Manual trigger for deployments
+  workflow_dispatch:
+
+# Global environment variables
+env:
+  FLUTTER_VERSION: '3.24.3'
+  JAVA_VERSION: '17'
 
 jobs:
-  build:
+  # Code quality and analysis
+  analyze:
+    name: "Code Analysis & Formatting"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      # Note: This workflow uses the latest stable version of the Dart SDK.
-      # You can specify other versions if desired, see documentation here:
-      # https://github.com/dart-lang/setup-dart/blob/main/README.md
-      # - uses: dart-lang/setup-dart@v1
-      - uses: dart-lang/setup-dart@9a04e6d73cca37bd455e0608d7e5092f881fd603
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
 
       - name: Install dependencies
-        run: dart pub get
+        run: flutter pub get
 
-      # Uncomment this step to verify the use of 'dart format' on each commit.
-      # - name: Verify formatting
-      #   run: dart format --output=none --set-exit-if-changed .
+      - name: Generate build files
+        run: flutter packages pub run build_runner build --delete-conflicting-outputs
 
-      # Consider passing '--fatal-infos' for slightly stricter analysis.
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed .
+
       - name: Analyze project source
-        run: dart analyze
+        run: flutter analyze --fatal-infos
 
-      # Your project will need to have tests in test/ and a dependency on
-      # package:test for this step to succeed. Note that Flutter projects will
-      # want to change this to 'flutter test'.
-      - name: Run tests
-        run: dart test
+      - name: Check for outdated dependencies
+        run: flutter pub outdated
+
+  # Unit and widget tests
+  test:
+    name: "Unit & Widget Tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: analyze
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate build files
+        run: flutter packages pub run build_runner build --delete-conflicting-outputs
+
+      - name: Run tests with coverage
+        run: flutter test --coverage --test-randomize-ordering-seed random
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          file: coverage/lcov.info
+          name: zemen-flutter-coverage
+          fail_ci_if_error: false
+
+  # Build for different platforms
+  build:
+    name: "Build Applications"
+    runs-on: ${{ matrix.os }}
+    needs: [analyze, test]
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+            build-targets: "apk,web"
+          - os: macos-latest  
+            build-targets: "ios"
+          - os: windows-latest
+            build-targets: "windows"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java (Android)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate build files
+        run: flutter packages pub run build_runner build --delete-conflicting-outputs
+
+      # Android builds
+      - name: Build Android APK
+        if: contains(matrix.build-targets, 'apk')
+        run: flutter build apk --release --split-per-abi
+
+      # Web builds
+      - name: Build Web
+        if: contains(matrix.build-targets, 'web')
+        run: flutter build web --release --web-renderer canvaskit
+
+      # iOS builds (macOS only)
+      - name: Build iOS
+        if: contains(matrix.build-targets, 'ios')
+        run: flutter build ios --release --no-codesign
+
+      # Windows builds
+      - name: Build Windows
+        if: contains(matrix.build-targets, 'windows')
+        run: flutter build windows --release
+
+      # Upload build artifacts
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: builds-${{ matrix.os }}
+          path: |
+            build/app/outputs/flutter-apk/*.apk
+            build/web/
+            build/ios/iphoneos/
+            build/windows/runner/Release/
+
+  # Integration tests (if they exist)
+  integration-test:
+    name: "Integration Tests"
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 20
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate build files
+        run: flutter packages pub run build_runner build --delete-conflicting-outputs
+
+      - name: Run integration tests
+        run: |
+          if [ -d "integration_test" ] && [ "$(ls -A integration_test)" ]; then
+            flutter test integration_test
+          else
+            echo "No integration tests found, skipping..."
+          fi
+
+  # Security and dependency scanning
+  security-scan:
+    name: "Security Scan"
+    runs-on: ubuntu-latest
+    needs: analyze
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # Deployment (example for web deployment)
+  deploy-web:
+    name: "Deploy Web App"
+    runs-on: ubuntu-latest
+    needs: [build, integration-test]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate build files
+        run: flutter packages pub run build_runner build --delete-conflicting-outputs
+
+      - name: Build Web
+        run: flutter build web --release --web-renderer canvaskit
+
+      # Example deployment to GitHub Pages
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
+
+  # Notify on completion
+  notify:
+    name: "Notify Completion"
+    runs-on: ubuntu-latest
+    needs: [analyze, test, build, security-scan]
+    if: always()
+
+    steps:
+      - name: Notification
+        run: |
+          if [[ "${{ needs.analyze.result }}" == "success" && 
+                "${{ needs.test.result }}" == "success" && 
+                "${{ needs.build.result }}" == "success" ]]; then
+            echo "✅ All checks passed! Ready for deployment."
+          else
+            echo "❌ Some checks failed. Please review the results."
+            exit 1
+          fi
