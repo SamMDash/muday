@@ -1,3 +1,32 @@
 {
-    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows"
+    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows",
+    "dart.previewHotReloadOnSaveWatcher": true,
+    "dart.previewEmbeddedSourceMaps": true,
+    "dart.previewLsp": true,
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+        "source.fixAll": true
+    },
+    "dart.lineLength": 100,
+    "dart.analysisExcludedFolders": [
+        ".dart_tool/**",
+        "build/**"
+    ],
+    "[dart]": {
+        "editor.formatOnSave": true,
+        "editor.rulers": [100],
+        "editor.selectionHighlight": false,
+        "editor.suggestSelection": "first",
+        "editor.wordBasedSuggestions": "off"
+    },
+    "editor.inlineSuggest.enabled": true,
+    "github.copilot.enable": {
+        "*": true,
+        "dart": true,
+        "yaml": true,
+        "markdown": true
+    },
+    "files.associations": {
+        "*.dart": "dart"
+    }
 }

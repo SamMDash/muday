@@ -3,16 +3,31 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "settings": {
-    "terminal.integrated.defaultProfile.linux": "bash"
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "dart.previewLsp": true,
+        "editor.formatOnSave": true,
+        "editor.inlineSuggest.enabled": true,
+        "github.copilot.enable": {
+          "*": true,
+          "dart": true
+        }
+      },
+      "extensions": [
+        "Dart-Code.flutter",
+        "dart-code.dart-code",
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "alexisvt.flutter-snippets"
+      ]
+    }
   },
-  "postCreateCommand": "flutter doctor",
-  "extensions": [
-    "Dart-Code.flutter",
-    "dart-code.dart-code"
-  ],
+  "postCreateCommand": "flutter doctor && flutter pub get",
   "forwardPorts": [
-    8080
+    8080,
+    3000
   ],
   "remoteUser": "flutter"
 }
