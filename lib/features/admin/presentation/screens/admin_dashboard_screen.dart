@@ -36,15 +36,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
     try {
       final authService = ref.read(authServiceProvider.notifier);
-      
+
       // Ensure we wait for authentication to be properly loaded
       final authState = ref.read(authServiceProvider);
       if (authState.isLoading) {
         await Future.delayed(const Duration(milliseconds: 200));
       }
-      
+
       final users = await authService.getAllUsers();
-      
+
       if (mounted) {
         setState(() {
           _users = users;
@@ -65,7 +65,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
-    
+
     // If still loading authentication, show loading screen
     if (authState.isLoading) {
       return Scaffold(
@@ -84,7 +84,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         ),
       );
     }
-    
+
     // Check if user is admin, redirect to auth gate if not
     if (authState.user == null || !authState.user!.isAdmin) {
       return const AuthGate(
@@ -202,7 +202,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
     );
   }
-  
+
   Widget _buildDashboardMenuItem(
     ThemeData theme, {
     required IconData icon,
@@ -221,8 +221,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             color: isActive ? theme.colorScheme.primary.withValues(alpha: 0.1) : null,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isActive 
-                ? theme.colorScheme.primary 
+              color: isActive
+                ? theme.colorScheme.primary
                 : theme.colorScheme.outline.withValues(alpha: 0.5),
               width: 1,
             ),
@@ -230,7 +230,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           child: Row(
             children: [
               Icon(
-                icon, 
+                icon,
                 color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
                 size: 20,
               ),
@@ -298,7 +298,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     // Determine if this is the current logged in user
     final currentUser = ref.read(authServiceProvider).user;
     final isCurrentUser = currentUser?.id == user.id;
-    
+
     Color roleColor;
     switch (user.role) {
       case 'admin':
@@ -393,7 +393,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 OutlinedButton.icon(
                   icon: const Icon(Icons.delete_outline, size: 16),
                   label: const Text('Delete'),
-                  onPressed: isCurrentUser 
+                  onPressed: isCurrentUser
                       ? null // Disable for current user
                       : () => _showDeleteConfirmation(user),
                   style: OutlinedButton.styleFrom(
@@ -483,7 +483,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
   Future<void> _updateUserRole(String userId, String role) async {
     logger.i('Updating user role - userId: $userId, role: $role');
-    
+
     setState(() {
       _isLoading = true;
     });
@@ -491,10 +491,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     try {
       final authService = ref.read(authServiceProvider.notifier);
       await authService.updateUserRole(userId, role);
-      
+
       // Refresh the user list
       await _loadUsers();
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Role updated successfully')),
@@ -524,10 +524,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     try {
       final authService = ref.read(authServiceProvider.notifier);
       await authService.deleteUser(userId);
-      
+
       // Refresh the user list
       await _loadUsers();
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('User deleted successfully')),

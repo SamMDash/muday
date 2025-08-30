@@ -25,7 +25,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   String? _error;
   String _selectedStatus = 'all'; // Default to showing all products
   final ProductService _productService = ProductService();
-  
+
   @override
   void initState() {
     super.initState();
@@ -58,12 +58,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     try {
       final authState = ref.read(authServiceProvider);
       final user = authState.user;
-      
+
       logger.i('Loading products for user: ${user?.id}, isAdmin: ${user?.isAdmin}, isSeller: ${user?.isSeller}');
-      
+
       // Create a filter for products
       final filter = ProductFilter();
-      
+
       // Apply role-specific filters
       if (user != null) {
         if (user.isSeller && !user.isAdmin) {
@@ -74,31 +74,31 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         // For admins, don't apply status filter here - get all products first
         logger.i('User is admin: ${user.isAdmin}, will see all products');
       }
-      
+
       logger.i('Filter parameters: ${filter.toQueryParameters()}');
-      
+
       // Force refresh without cache to get the latest products
       final result = await _productService.fetchProducts(filter: filter, limit: 100, useCache: false);
-      
+
       logger.i('API result keys: ${result.keys.toList()}');
       logger.i('Total products received: ${(result['products'] as List<dynamic>?)?.length ?? 0}');
-      
+
       if (mounted) {
         setState(() {
           List<Product> allProducts = (result['products'] as List<dynamic>?)
               ?.map((item) => Product.fromJson(item))
               .toList() ?? [];
-          
+
           logger.i('Parsed ${allProducts.length} products');
-          
+
           // Log status information for debugging
           for (final product in allProducts.take(5)) { // Log first 5 products for debugging
             logger.i('Product: ${product.name}, Status: ${product.status}, Mapped: ${_mapServerStatus(product.status)}');
           }
-          
+
           // Store all products for statistics
           _allProducts = allProducts;
-          
+
           // Apply status filtering for display
           if (_selectedStatus != 'all') {
             _products = allProducts.where((product) {
@@ -111,11 +111,11 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             _products = allProducts;
             logger.i('Showing all ${_products.length} products');
           }
-          
+
           // Update the provider with loaded products
           final notifier = ref.read(productManagementProvider.notifier);
           notifier.loadProducts(allProducts);
-          
+
           _isLoading = false;
         });
       }
@@ -135,10 +135,10 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       setState(() {
         _isLoading = true;
       });
-      
+
       final notifier = ref.read(productManagementProvider.notifier);
       final success = await notifier.deleteProduct(productId);
-      
+
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -146,7 +146,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        
+
         // Reload the products list
         await _loadProducts();
       }
@@ -170,14 +170,14 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   Widget _buildAdminControls(Product product) {
     final user = ref.read(authServiceProvider).user;
     final mappedStatus = _mapServerStatus(product.status);
-    
+
     // Only show admin controls if:
     // 1. User is admin
     // 2. Product mapped status is pending
     if (user?.isAdmin != true || mappedStatus != 'pending') {
       return const SizedBox.shrink();
     }
-    
+
     return Padding(
       padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
       child: Row(
@@ -215,17 +215,17 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       setState(() {
         _isLoading = true;
       });
-      
+
       // Use the provider instead of calling service directly
       final notifier = ref.read(productManagementProvider.notifier);
       final updatedProduct = await notifier.updateProductStatus(productId, 'approved');
-      
+
       if (updatedProduct != null) {
         logger.i('Product approved successfully: ${updatedProduct.id}');
-        
+
         // Show local notification for the product approval
         await ProductNotificationHelper.showProductApprovedNotification(updatedProduct);
-        
+
         if (mounted) {
           // Update the local products list immediately
           setState(() {
@@ -234,14 +234,14 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
               _products[index] = updatedProduct;
             }
           });
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Product approved successfully'),
               backgroundColor: Colors.green,
             ),
           );
-          
+
           // Reload products to ensure consistency
           await _loadProducts();
         }
@@ -272,7 +272,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
   Future<void> _showRejectDialog(String productId) async {
     final TextEditingController reasonController = TextEditingController();
-    
+
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -306,7 +306,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                 );
                 return;
               }
-              
+
               Navigator.pop(context);
               _rejectProduct(productId, reasonController.text.trim());
             },
@@ -326,17 +326,17 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       setState(() {
         _isLoading = true;
       });
-      
+
       // Use the provider instead of calling service directly
       final notifier = ref.read(productManagementProvider.notifier);
       final updatedProduct = await notifier.updateProductStatus(productId, 'rejected', reason);
-      
+
       if (updatedProduct != null) {
         logger.i('Product rejected successfully: ${updatedProduct.id}');
-        
+
         // Show local notification for the product rejection
         await ProductNotificationHelper.showProductRejectedNotification(updatedProduct);
-        
+
         if (mounted) {
           // Update the local products list immediately
           setState(() {
@@ -345,14 +345,14 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
               _products[index] = updatedProduct;
             }
           });
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Product rejected'),
               backgroundColor: Colors.orange,
             ),
           );
-          
+
           // Reload products to ensure consistency
           await _loadProducts();
         }
@@ -385,7 +385,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
-    
+
     // Check if user is admin or seller
     if (user == null || !(user.isAdmin || user.isSeller)) {
       return const Scaffold(
@@ -466,7 +466,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
     if (_products.isEmpty) {
       final isFiltered = _selectedStatus != 'all';
-      
+
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -474,8 +474,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             const Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey),
             const SizedBox(height: 16),
             Text(
-              isFiltered 
-                  ? 'No $_selectedStatus products found' 
+              isFiltered
+                  ? 'No $_selectedStatus products found'
                   : 'No products found',
               style: const TextStyle(color: Colors.grey),
             ),
@@ -521,13 +521,13 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     final isAdmin = user?.isAdmin == true;
     final isSeller = user?.isSeller == true;
     final isProductOwner = isSeller && user?.id == product.sellerId;
-    
+
     // Determine if the user can edit this product
     final canEdit = isAdmin || isProductOwner;
-    
+
     // Use mapped status for display
     final mappedStatus = _mapServerStatus(product.status);
-    
+
     // Determine status color based on mapped status
     Color statusColor;
     switch (mappedStatus) {
@@ -541,7 +541,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       default:
         statusColor = Colors.orange;
     }
-    
+
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
@@ -815,7 +815,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     final pendingCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'pending').length;
     final approvedCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'approved').length;
     final rejectedCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'rejected').length;
-    
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: SingleChildScrollView(
@@ -837,7 +837,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
   Widget _buildFilterChip(String label, String status, int count) {
     final isSelected = _selectedStatus == status;
-    
+
     return FilterChip(
       selected: isSelected,
       label: Row(
@@ -848,7 +848,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
-              color: isSelected 
+              color: isSelected
                   ? Theme.of(context).colorScheme.primary
                   : Colors.grey.shade600,
               borderRadius: BorderRadius.circular(8),
@@ -890,7 +890,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         child: const Icon(Icons.add),
       );
     }
-    
+
     return const SizedBox.shrink(); // No button for other roles
   }
 

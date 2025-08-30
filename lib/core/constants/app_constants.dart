@@ -5,14 +5,14 @@ class ApiConstants {
   /// Base URL for API requests
   static String get baseUrl => ApiConfig.apiUrl;
   static const String baseUrlFallback = 'https://api.zemen.com'; // Fallback URL if config is missing
-  
+
   // Timeout durations
   static const int connectionTimeout = 30000; // milliseconds
   static const int receiveTimeout = 30000; // milliseconds
-  
+
   // Pagination defaults
   static const int defaultPageSize = 10;
-  
+
   // Cache durations
   static const int productCacheDuration = 3600; // seconds (1 hour)
 
@@ -43,12 +43,12 @@ class ApiConstants {
 
   /// Wishlist endpoints
   static const String wishlist = '/wishlist';
-  
+
   /// Order endpoints
   static const String orders = '/orders';
   static const String ordersEndpoint = '/api/orders'; // Legacy endpoint
   static const String orderDetails = '/orders/{id}';
-  
+
   /// Payment endpoints
   static const String paymentIntent = '/payment/create-payment-intent';
   static const String paymentMethods = '/payment/methods';
@@ -67,11 +67,11 @@ class AppConstants {
   static const String cartKey = 'shopping_cart';
   static const String wishlistKey = 'wishlist_items';
   static const String searchHistoryKey = 'search_history';
-  
+
   // Default values
   static const String defaultCurrency = 'USD';
   static const String currencySymbol = '\$';
-  
+
   // Order constants
   static const double taxRate = 0.05; // 5% tax rate
   static const double shippingCost = 5.0; // $5 shipping fee
@@ -80,7 +80,7 @@ class AppConstants {
   // Backward compatibility - deprecated key names (for legacy code)
   @Deprecated('Use accessTokenKey instead')
   static const String tokenKey = accessTokenKey;
-  @Deprecated('Use userDataKey instead') 
+  @Deprecated('Use userDataKey instead')
   static const String userKey = userDataKey;
   @Deprecated('Use searchHistoryKey instead')
   static const String recentSearchesKey = searchHistoryKey;

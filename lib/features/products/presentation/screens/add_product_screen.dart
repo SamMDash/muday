@@ -32,14 +32,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String? _selectedSecondaryCategory;
   String? _selectedSection;
   String? _selectedTertiaryCategory;
-  
+
   // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
   List<String> _selectedOccasions = [];
   final List<String> _selectedKeywords = [];
   final List<String> _specifications = [];
   final List<XFile> _selectedImages = [];  // Changed from File to XFile for web compatibility
-  
+
   // UI state
   bool _isGeneratingVariants = false;
 
@@ -311,7 +311,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),            const SizedBox(height: 16),            // Enhanced Color Selection
             _buildEnhancedColorSelector(),
-            const SizedBox(height: 16),            // Enhanced Size Selection  
+            const SizedBox(height: 16),            // Enhanced Size Selection
             _buildEnhancedSizeSelector(),
             const SizedBox(height: 16),
             _buildMultiSelectField(
@@ -349,8 +349,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 ),                ElevatedButton(
                   onPressed: () {
                     final productAttrs = ref.read(productAttributesProvider);
-                    return (productAttrs.selectedColorIds.isNotEmpty && 
-                            productAttrs.selectedSizeIds.isNotEmpty && 
+                    return (productAttrs.selectedColorIds.isNotEmpty &&
+                            productAttrs.selectedSizeIds.isNotEmpty &&
                             !_isGeneratingVariants)
                         ? _generateVariants
                         : null;
@@ -368,7 +368,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             Consumer(
               builder: (context, ref, child) {
                 final generatedVariants = ref.watch(productVariantsProvider);
-                
+
                 if (generatedVariants.isEmpty) {
                   return const Text(
                     'Select colors and sizes, then click "Generate Variants" to create product variations.',
@@ -626,7 +626,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildEnhancedColorSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
     final category = _selectedPrimaryCategory ?? 'all';
-    
+
     return AdvancedColorPicker(
       category: category,
       selectedColorIds: productAttributes.selectedColorIds,
@@ -640,7 +640,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildEnhancedSizeSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
     final category = _selectedPrimaryCategory ?? 'all';
-    
+
     return AdvancedSizeSelector(
       category: category,
       selectedSizeIds: productAttributes.selectedSizeIds,
@@ -654,7 +654,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildEnhancedMaterialSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
     final category = _selectedPrimaryCategory ?? 'all';
-    
+
     return AdvancedMaterialSelector(
       category: category,
       selectedMaterialIds: productAttributes.selectedMaterialIds,
@@ -668,7 +668,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Future<void> _pickImages() async {
     try {
       final ImagePicker picker = ImagePicker();
-      
+
       // Show options for camera or gallery
       final source = await showDialog<ImageSource>(
         context: context,
@@ -693,11 +693,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           );
         },
       );
-      
+
       if (source == null) return;
-      
+
       List<XFile> images = [];
-      
+
       if (source == ImageSource.gallery) {
         // Multiple images from gallery
         images = await picker.pickMultiImage(
@@ -717,7 +717,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           images = [image];
         }
       }
-      
+
       if (images.isNotEmpty) {
         setState(() {
           _selectedImages.addAll(images);  // Directly add XFile objects
@@ -757,8 +757,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String _generateUniqueSKU() {
     final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
     final categoryPrefix = _selectedPrimaryCategory?.substring(0, 3).toUpperCase() ?? 'PRD';
-    final namePrefix = _nameController.text.trim().isNotEmpty 
-        ? _nameController.text.trim().substring(0, 3).toUpperCase() 
+    final namePrefix = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim().substring(0, 3).toUpperCase()
         : 'ITM';
     return '$categoryPrefix-$namePrefix-$timestamp';
   }
@@ -769,14 +769,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (productName.isEmpty) {
       return 'product-${DateTime.now().millisecondsSinceEpoch}';
     }
-    
+
     // Convert to lowercase, replace spaces and special characters with hyphens
     String slug = productName.toLowerCase()
         .replaceAll(RegExp(r'[^\w\s-]'), '') // Remove special characters except spaces and hyphens
         .replaceAll(RegExp(r'\s+'), '-') // Replace spaces with hyphens
         .replaceAll(RegExp(r'-+'), '-') // Replace multiple hyphens with single hyphen
         .replaceAll(RegExp(r'^-|-$'), ''); // Remove leading/trailing hyphens
-    
+
     // Add timestamp to ensure uniqueness
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     return '$slug-$timestamp';
@@ -805,15 +805,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isLoading = true;
     });    try {
       final productAttributes = ref.read(productAttributesProvider);
-      
+
       // Generate unique SKU if not provided
-      final sku = _skuController.text.trim().isNotEmpty 
+      final sku = _skuController.text.trim().isNotEmpty
           ? _skuController.text.trim()
           : _generateUniqueSKU();
-      
+
       // Generate unique slug for SEO
       final slug = _generateSlug();
-      
+
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
@@ -822,16 +822,16 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'category': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
         'section': _selectedSection ?? '',        'color': productAttributes.selectedColorIds,
         'size': productAttributes.selectedSizeIds,
-        'material': productAttributes.selectedMaterialIds.isNotEmpty 
-            ? productAttributes.selectedMaterialIds.first 
+        'material': productAttributes.selectedMaterialIds.isNotEmpty
+            ? productAttributes.selectedMaterialIds.first
             : '',  // Take first material or empty string
         'countInStock': int.parse(_countInStockController.text),
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
-        'occasion': _selectedOccasions.isNotEmpty 
-            ? _selectedOccasions.first 
+        'occasion': _selectedOccasions.isNotEmpty
+            ? _selectedOccasions.first
             : '',  // Take first occasion or empty string
-        'discount': _discountController.text.isNotEmpty 
+        'discount': _discountController.text.isNotEmpty
             ? double.parse(_discountController.text)
             : null,
         'sku': sku,
@@ -855,7 +855,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             duration: Duration(seconds: 3),
           ),
         );
-        
+
         // Navigate to manage products screen after successful addition
         try {
           context.pushReplacementNamed('manageProducts');
@@ -873,7 +873,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         } else if (e.toString().toLowerCase().contains('validation')) {
           errorMessage = 'Please check all required fields and try again.';
         }
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
@@ -893,7 +893,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Load attributes when category changes  /// Generate product variants from selected attributes
   Future<void> _generateVariants() async {
     final productAttributes = ref.read(productAttributesProvider);
-    
+
     if (productAttributes.selectedColorIds.isEmpty || productAttributes.selectedSizeIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select colors and sizes to generate variants')),
@@ -905,18 +905,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     try {      // Use the provider to generate variants
       final variants = ref.read(productAttributesProvider.notifier).generateVariants();
-      
+
       setState(() {
         _isGeneratingVariants = false;
       });
-      
+
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Generated ${variants.length} variants')),
       );
     } catch (e) {
       setState(() => _isGeneratingVariants = false);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to generate variants: $e')),

@@ -22,7 +22,7 @@ class FilterToggleWidget extends StatelessWidget {
         vertical: 4.0,
       ),
       elevation: 0,
-      color: value 
+      color: value
           ? Theme.of(context).colorScheme.primary.withAlpha(26)
           : Theme.of(context).colorScheme.surfaceContainerHighest,
       child: InkWell(
@@ -40,7 +40,7 @@ class FilterToggleWidget extends StatelessWidget {
                 Icon(
                   icon,
                   size: 20,
-                  color: value 
+                  color: value
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -49,7 +49,7 @@ class FilterToggleWidget extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: value 
+                  color: value
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: value ? FontWeight.bold : FontWeight.normal,

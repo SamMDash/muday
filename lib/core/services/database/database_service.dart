@@ -6,9 +6,9 @@ import 'package:zemen/features/products/data/models/product.dart';
 class DatabaseService {
   static final DatabaseService _instance = DatabaseService._internal();
   static DatabaseService get instance => _instance;
-  
+
   DatabaseService._internal();
-  
+
   Database? _database;
 
   Future<Database> get database async {
@@ -35,7 +35,7 @@ class DatabaseService {
         lastUpdated INTEGER NOT NULL
       )
     ''');
-    
+
     // Create cart table
     await db.execute('''
       CREATE TABLE cart(
@@ -45,7 +45,7 @@ class DatabaseService {
         lastUpdated INTEGER NOT NULL
       )
     ''');
-    
+
     // Create wishlist table
     await db.execute('''
       CREATE TABLE wishlist(
@@ -54,7 +54,7 @@ class DatabaseService {
         lastUpdated INTEGER NOT NULL
       )
     ''');
-    
+
     // Create orders table
     await db.execute('''
       CREATE TABLE orders(
@@ -64,7 +64,7 @@ class DatabaseService {
         lastUpdated INTEGER NOT NULL
       )
     ''');
-    
+
     // Create sync queue table
     await db.execute('''
       CREATE TABLE sync_queue(
@@ -78,14 +78,14 @@ class DatabaseService {
       )
     ''');
   }
-  
+
   // PRODUCT METHODS
-  
+
   Future<void> saveProducts(List<Product> products) async {
     final db = await database;
     final batch = db.batch();
     final now = DateTime.now().millisecondsSinceEpoch;
-    
+
     for (var product in products) {
       final productMap = {
         'id': product.id,
@@ -105,14 +105,14 @@ class DatabaseService {
         }),
         'lastUpdated': now,
       };
-      
+
       batch.insert(
         'products',
         productMap,
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }
-    
+
     await batch.commit(noResult: true);
   }
 
@@ -123,74 +123,74 @@ class DatabaseService {
     int? page,
   }) async {
     final db = await database;
-    
+
     var products = <Product>[];
     List<Map<String, dynamic>> maps = await db.query('products');
-    
+
     products = maps.map((map) {
       final data = jsonDecode(map['data']);
       return Product.fromJson(data);
     }).toList();
-    
+
     // Apply filters if provided
     if (keyword != null && keyword.isNotEmpty) {
       final lowercaseKeyword = keyword.toLowerCase();
-      products = products.where((p) => 
-        p.name.toLowerCase().contains(lowercaseKeyword) || 
+      products = products.where((p) =>
+        p.name.toLowerCase().contains(lowercaseKeyword) ||
         p.description.toLowerCase().contains(lowercaseKeyword)
       ).toList();
     }
-    
+
     if (category != null && category.isNotEmpty) {
       products = products.where((p) => p.category == category).toList();
     }
-    
+
     // Apply pagination if provided
     if (page != null && limit != null) {
       final startIndex = (page - 1) * limit;
       if (startIndex < products.length) {
         final endIndex = startIndex + limit;
         products = products.sublist(
-          startIndex, 
+          startIndex,
           endIndex < products.length ? endIndex : products.length
         );
       } else {
         products = [];
       }
     }
-    
+
     return products;
   }
 
   Future<Product?> getOfflineProductById(String id) async {
     final db = await database;
-    
+
     final List<Map<String, dynamic>> maps = await db.query(
       'products',
       where: 'id = ?',
       whereArgs: [id],
     );
-    
+
     if (maps.isNotEmpty) {
       final data = jsonDecode(maps.first['data']);
       return Product.fromJson(data);
     }
-    
+
     return null;
   }
-  
+
   // CART METHODS
-  
+
   Future<void> addToCart(String productId, int quantity) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
-    
+
     // Check if product exists in offline database first
     final productExists = await getOfflineProductById(productId);
     if (productExists == null) {
       throw Exception('Product not available offline');
     }
-    
+
     // Add to cart
     await db.insert(
       'cart',
@@ -202,7 +202,7 @@ class DatabaseService {
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
-    
+
     // Add sync operation to queue
     await addToSyncQueue(
       endpoint: '/api/v1/cart',
@@ -210,9 +210,9 @@ class DatabaseService {
       data: {'productId': productId, 'quantity': quantity},
     );
   }
-  
+
   // SYNC QUEUE METHODS
-  
+
   Future<void> addToSyncQueue({
     required String endpoint,
     required String method,
@@ -221,7 +221,7 @@ class DatabaseService {
   }) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
-    
+
     await db.insert(
       'sync_queue',
       {
@@ -234,10 +234,10 @@ class DatabaseService {
       },
     );
   }
-  
+
   Future<List<Map<String, dynamic>>> getPendingSyncOperations() async {
     final db = await database;
-    
+
     final List<Map<String, dynamic>> maps = await db.query('sync_queue');
     return maps.map((map) {
       return {
@@ -251,7 +251,7 @@ class DatabaseService {
       };
     }).toList();
   }
-  
+
   Future<void> removeSyncOperation(int id) async {
     final db = await database;
     await db.delete(
@@ -260,7 +260,7 @@ class DatabaseService {
       whereArgs: [id],
     );
   }
-  
+
   Future<void> incrementSyncRetryCount(int id) async {
     final db = await database;
     await db.rawUpdate(
@@ -268,9 +268,9 @@ class DatabaseService {
       [id],
     );
   }
-  
+
   // Helper methods
-  
+
   Future<void> clearAllData() async {
     final db = await database;
     await db.delete('products');

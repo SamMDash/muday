@@ -6,16 +6,16 @@ import 'package:zemen/features/products/services/review_service.dart';
 class ReviewForm extends StatefulWidget {
   /// Product ID being reviewed
   final String productId;
-  
+
   /// Current user's authentication token
   final String authToken;
-  
+
   /// Optional existing review to edit (null for new review)
   final Review? existingReview;
-  
+
   /// Callback when review is submitted
   final Function(Review) onReviewSubmitted;
-  
+
   /// Constructor
   const ReviewForm({
     super.key,
@@ -33,14 +33,14 @@ class ReviewFormState extends State<ReviewForm> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _commentController = TextEditingController();
-  
+
   late final ReviewService _reviewService;
-  
+
   double _rating = 0.0;
   bool _isSubmitting = false;
-  
+
   bool get _isEditing => widget.existingReview != null;
-  
+
   @override
   void initState() {
     super.initState();
@@ -66,12 +66,12 @@ class ReviewFormState extends State<ReviewForm> {
     _commentController.dispose();
     super.dispose();
   }
-  
+
   /// Submit the form
   Future<void> _submitForm() async {
     // Validate form
     if (_formKey.currentState?.validate() != true) return;
-    
+
     // Ensure rating is selected
     if (_rating == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -82,14 +82,14 @@ class ReviewFormState extends State<ReviewForm> {
       );
       return;
     }
-    
+
     setState(() {
       _isSubmitting = true;
     });
-    
+
     try {
       Review review;
-      
+
       // Either edit existing review or submit new one
       if (_isEditing) {
         review = await _reviewService.editReview(
@@ -108,34 +108,34 @@ class ReviewFormState extends State<ReviewForm> {
           token: widget.authToken,
         );
       }
-      
+
       // Reset form if not editing
       if (!_isEditing) {
         _titleController.clear();
         _commentController.clear();
         _rating = 0.0;
       }
-      
+
       // Check if widget is still mounted before updating state or using context
       if (!mounted) return;
-      
+
       setState(() {
         _isSubmitting = false;
       });
-      
+
       // Notify parent with new review
       widget.onReviewSubmitted(review);
-      
+
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isEditing 
-              ? 'Your review has been updated!' 
+          content: Text(_isEditing
+              ? 'Your review has been updated!'
               : 'Thank you for your review!'),
           backgroundColor: Colors.green,
         ),
       );
-      
+
       // Close the form if editing (likely in a dialog/bottom sheet)
       if (_isEditing) {
         if (!mounted) return;
@@ -143,11 +143,11 @@ class ReviewFormState extends State<ReviewForm> {
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         _isSubmitting = false;
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to submit review: $e'),
@@ -156,11 +156,11 @@ class ReviewFormState extends State<ReviewForm> {
       );
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Form(
       key: _formKey,
       child: Column(
@@ -173,9 +173,9 @@ class ReviewFormState extends State<ReviewForm> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          
+
           const SizedBox(height: 24.0),
-          
+
           // Rating stars
           Text(
             'Your Rating',
@@ -183,9 +183,9 @@ class ReviewFormState extends State<ReviewForm> {
           ),
           const SizedBox(height: 8.0),
           _buildRatingSelector(theme),
-          
+
           const SizedBox(height: 24.0),
-          
+
           // Review title field
           TextFormField(
             controller: _titleController,
@@ -207,9 +207,9 @@ class ReviewFormState extends State<ReviewForm> {
               return null;
             },
           ),
-          
+
           const SizedBox(height: 16.0),
-          
+
           // Review comment field
           TextFormField(
             controller: _commentController,
@@ -233,9 +233,9 @@ class ReviewFormState extends State<ReviewForm> {
               return null;
             },
           ),
-          
+
           const SizedBox(height: 24.0),
-          
+
           // Submit button
           Center(
             child: SizedBox(
@@ -267,7 +267,7 @@ class ReviewFormState extends State<ReviewForm> {
       ),
     );
   }
-  
+
   /// Build the star rating selector
   Widget _buildRatingSelector(ThemeData theme) {
     return Row(
@@ -275,8 +275,8 @@ class ReviewFormState extends State<ReviewForm> {
       children: List.generate(5, (index) {
         final starPosition = index + 1;
         return GestureDetector(
-          onTap: _isSubmitting 
-              ? null 
+          onTap: _isSubmitting
+              ? null
               : () => setState(() => _rating = starPosition.toDouble()),
           child: Padding(
             padding: const EdgeInsets.all(4.0),

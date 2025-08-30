@@ -7,10 +7,10 @@ class User {
   final String? photoUrl;  // Adding optional photo URL field
 
   User({
-    required this.id, 
-    required this.name, 
-    required this.email, 
-    required this.displayName, 
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.displayName,
     required this.role,
     this.photoUrl,  // Optional parameter for profile photo
   });  factory User.fromJson(Map<String, dynamic> json) {
@@ -37,7 +37,7 @@ class User {
       'photoUrl': photoUrl,  // Added photoUrl field
     };
   }
-  
+
   bool get isAdmin => role == 'admin';
   bool get isSeller => role == 'seller';
   bool get isBuyer => role == 'buyer';

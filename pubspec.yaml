@@ -31,7 +31,7 @@ dependencies:
   flutter_rating_bar: ^4.0.1
   
   # Authentication
-  google_sign_in: 6.2.1
+  google_sign_in: ^6.2.1
   firebase_auth: ^4.15.3
   
   # State management
@@ -76,11 +76,11 @@ dependencies:
   flutter_map: ^6.0.1
   latlong2: ^0.9.0
 
-  firebase_analytics: any
-  firebase_crashlytics: any
-  path: any
+  firebase_analytics: ^10.7.4
+  firebase_crashlytics: ^3.4.9
+  path: ^1.8.3
   # google_fonts: any  # Commented out to improve web performance
-  flutter_cache_manager: any
+  flutter_cache_manager: ^3.3.1
   logger: ^2.5.0
   flutter_secure_storage: ^9.2.4
   flutter_stripe: ^9.4.0  # Added Stripe package

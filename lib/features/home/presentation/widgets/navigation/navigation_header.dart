@@ -11,13 +11,13 @@ import '../../../../../core/design/app_design_system.dart';
 class CustomSearchBar extends StatefulWidget {
   /// Callback when the notification icon is tapped
   final VoidCallback? onNotificationTap;
-  
+
   /// Whether to show the history button
   final bool showHistoryButton;
-  
+
   /// Whether the parent container is scrolled
   final bool isScrolled;
-  
+
   /// Width factor for animated sizing (1.0 = full width)
   final double widthFactor;
 
@@ -37,11 +37,11 @@ class CustomSearchBar extends StatefulWidget {
   State<CustomSearchBar> createState() => _CustomSearchBarState();
 }
 
-class _CustomSearchBarState extends State<CustomSearchBar> 
+class _CustomSearchBarState extends State<CustomSearchBar>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   bool _isHovering = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -50,13 +50,13 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       vsync: this,
     );
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -83,7 +83,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       ),
     );
   }
-  
+
   /// Updates the hover state with setState only when needed
   void _updateHoverState(bool isHovering) {
     if (_isHovering != isHovering) {
@@ -95,19 +95,19 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       }
     }
   }
-  
+
   /// Builds the main search bar container with modern styling
   Widget _buildSearchBarContainer() {
     return AnimatedContainer(
       duration: DesignSystem.animationMedium,
       height: widget.height ?? DesignSystem.searchBarHeight,
       decoration: BoxDecoration(
-        color: _isHovering 
-            ? DesignSystem.surfaceVariant 
+        color: _isHovering
+            ? DesignSystem.surfaceVariant
             : DesignSystem.surface,
         borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
         border: Border.all(
-          color: _isHovering 
+          color: _isHovering
               ? DesignSystem.primary.withValues(alpha: 0.2)
               : DesignSystem.outline,
           width: 1,
@@ -141,8 +141,8 @@ class _CustomSearchBarState extends State<CustomSearchBar>
         ),
         Icon(
           Icons.qr_code_scanner_rounded,
-          color: _isHovering 
-              ? DesignSystem.primary 
+          color: _isHovering
+              ? DesignSystem.primary
               : DesignSystem.onSurfaceVariant,
           size: DesignSystem.iconSizeSM,
         ),
@@ -155,10 +155,10 @@ class _CustomSearchBarState extends State<CustomSearchBar>
 class CustomSliverAppBar extends StatelessWidget {
   /// Callback to notify when scroll state changes
   final ValueChanged<bool> onScroll;
-  
+
   /// Whether to show the history button
   final bool showHistoryButton;
-  
+
   /// Whether the header is in scrolled state
   final bool isScrolled;
 
@@ -184,7 +184,7 @@ class CustomSliverAppBar extends StatelessWidget {
       },
     );
   }
-  
+
   /// Builds the app title with modern typography
   Widget _buildAppTitle() {
     return RichText(
@@ -210,7 +210,7 @@ class CustomSliverAppBar extends StatelessWidget {
       ),
     );
   }
-  
+
   /// Builds the action buttons for the app bar
   List<Widget> _buildActions() {
     return [
@@ -282,10 +282,10 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
 class AnimatedSearchBarWithHistory extends StatefulWidget {
   /// The search bar widget to display
   final Widget child;
-  
+
   /// Whether the parent container is scrolled (controls animation)
   final bool isScrolled;
-  
+
   /// Callback when the history icon is tapped
   final VoidCallback? onHistoryTap;
 
@@ -300,11 +300,11 @@ class AnimatedSearchBarWithHistory extends StatefulWidget {
   State<AnimatedSearchBarWithHistory> createState() => _AnimatedSearchBarWithHistoryState();
 }
 
-class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHistory> 
+class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHistory>
     with SingleTickerProviderStateMixin {
   /// Controller for the animation
   late final AnimationController _animController;
-  
+
   /// Animation for the history button opacity
   late final Animation<double> _opacityAnimation;
 
@@ -313,7 +313,7 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
     super.initState();
     _initAnimations();
   }
-  
+
   /// Initialize animations with proper curve and duration
   void _initAnimations() {
     // Create animation controller
@@ -321,7 +321,7 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
+
     // Create opacity animation with delayed start for smoother effect
     _opacityAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
@@ -329,23 +329,23 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
         curve: const Interval(0.5, 1.0, curve: Curves.easeInOut),
       ),
     );
-    
+
     // Set initial animation state
     if (widget.isScrolled) {
       _animController.value = 1.0;
     }
   }
-  
+
   @override
   void didUpdateWidget(AnimatedSearchBarWithHistory oldWidget) {
     super.didUpdateWidget(oldWidget);
-    
+
     // Update animation when scroll state changes
     if (widget.isScrolled != oldWidget.isScrolled) {
       _updateAnimationState();
     }
   }
-  
+
   /// Update animation based on current scroll state
   void _updateAnimationState() {
     if (widget.isScrolled) {
@@ -354,13 +354,13 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
       _animController.reverse();
     }
   }
-  
+
   @override
   void dispose() {
     _animController.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -368,13 +368,13 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
       children: [
         // Search bar with flexible width
         Expanded(child: widget.child),
-        
+
         // Animated history button
         _buildAnimatedHistoryButton(),
       ],
     );
   }
-  
+
   /// Build the animated history button with size and opacity transitions
   Widget _buildAnimatedHistoryButton() {
     return ClipRect(
@@ -391,7 +391,7 @@ class _AnimatedSearchBarWithHistoryState extends State<AnimatedSearchBarWithHist
       ),
     );
   }
-  
+
   /// Build the history button with proper styling
   Widget _buildHistoryButton() {
     return Center(
@@ -415,14 +415,14 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
   final bool isScrolled;
   final VoidCallback? onHistoryTap;
-  
+
   // Height constants for better maintainability
   static const double _searchBarHeight = 48.0;
   static const double _verticalPadding = 6.0;
   static const double _totalHeight = _searchBarHeight + (_verticalPadding * 2);
-  
+
   StickySearchBarDelegate({
-    required this.child, 
+    required this.child,
     this.isScrolled = false,
     this.onHistoryTap,
   });
@@ -575,7 +575,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   });  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brandsAsync = ref.watch(primaryCategoryProvider);
-    
+
     return brandsAsync.when(
       data: (brands) => _buildHeader(context, ref, brands),
       loading: () => Container(
@@ -644,7 +644,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           const SizedBox(width: 16), // Reduced spacing between logo and tabs
           // Brand navigation tabs in the middle - adjust to take appropriate space
           Expanded(
@@ -698,7 +698,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // Action icons with cool styling
           const SizedBox(width: 12), // Reduced spacing
           Container(
@@ -758,12 +758,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
 class NavigationSection extends ConsumerStatefulWidget {
   /// Callback when a tab is changed
   final Function(int)? onTabChanged;
-  
+
   /// Optional external tab controller
   final TabController? tabController;
 
   const NavigationSection({
-    super.key, 
+    super.key,
     this.onTabChanged,
     this.tabController,
   });
@@ -775,13 +775,13 @@ class NavigationSection extends ConsumerStatefulWidget {
 class _NavigationSectionState extends ConsumerState<NavigationSection> with SingleTickerProviderStateMixin {
   /// Tab controller for managing tab state
   late TabController _tabController;
-  
+
   /// Track selected tab index for state management
   int _selectedTabIndex = 0;
-  
+
   /// Track whether we own the tab controller
   bool _ownsTabController = false;
-  
+
   /// Store the current brands list for tab change handling
   List<CatalogItem> _brands = [];
 
@@ -798,16 +798,16 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     } else {
       // Initialize with default length - will be updated when brands load
       _tabController = TabController(
-        length: 1, 
+        length: 1,
         vsync: this,
         initialIndex: 0
       );
       _ownsTabController = true;
     }
-    
+
     _addTabListener();
   }
-  
+
   /// Add listener to sync tab state with brand selection
   void _addTabListener() {
     _tabController.addListener(_onTabChange);
@@ -822,53 +822,53 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       if (_brands.isNotEmpty && _tabController.index < _brands.length) {
         ref.read(selectedPrimaryCategoryProvider.notifier).selectPrimaryCategory(_brands[_tabController.index].name);
       }
-      
+
       // Call the onTabChanged callback if provided
       if (widget.onTabChanged != null) {
         widget.onTabChanged!(_tabController.index);
       }
     }
   }
-  
+
   @override
   void didUpdateWidget(NavigationSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    
+
     // Handle tab controller changes from parent
     if (widget.tabController != oldWidget.tabController) {
       if (_ownsTabController) {
         _tabController.removeListener(_onTabChange);
         _tabController.dispose();
       }
-      
+
       _initializeTabController();
     }
   }
-  
+
   @override
   void dispose() {
     _tabController.removeListener(_onTabChange);
-    
+
     // Only dispose the controller if we created it
     if (_ownsTabController) {
       _tabController.dispose();
     }
-    
+
     super.dispose();
   }  @override
   Widget build(BuildContext context) {
     final brandsAsync = ref.watch(primaryCategoryProvider);
-    
+
     return brandsAsync.when(
       data: (brands) {
         // Store brands for tab change handling
         _brands = brands;
-        
+
         // Update tab controller if brands length changes
         _updateTabControllerIfNeeded(brands);
           // Sync with selected primary category in provider
         _syncWithSelectedPrimaryCategory(brands);
-        
+
         return _buildTabBar(brands);
       },
       loading: () => const SizedBox(
@@ -886,26 +886,26 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
     if (_tabController.length != brands.length && _ownsTabController) {
       _tabController.removeListener(_onTabChange);
       _tabController.dispose();
-      
+
       _tabController = TabController(
         length: brands.length,
         vsync: this,
         initialIndex: _selectedTabIndex < brands.length ? _selectedTabIndex : 0,
       );
-      
+
       _addTabListener();
     }
   }
     /// Sync tab controller with the selected primary category
   void _syncWithSelectedPrimaryCategory(List<CatalogItem> brands) {
     final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-    final selectedBrandIndex = brands.indexWhere((brand) => 
+    final selectedBrandIndex = brands.indexWhere((brand) =>
       brand.name.toLowerCase() == selectedPrimaryCategory.toLowerCase());
     if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
       _tabController.animateTo(selectedBrandIndex);
     }
   }
-  
+
   /// Build the tab bar UI
   Widget _buildTabBar(List<CatalogItem> brands) {
     return TabBar(

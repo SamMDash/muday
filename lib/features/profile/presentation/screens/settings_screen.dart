@@ -71,15 +71,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: 'My Info',
             onTap: () => context.push('/my-info'),
           ),
-          
+
           // Push Notifications
           _buildSettingItem(
             title: 'Push Notifications',
             onTap: () => context.push('/push-notifications'),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Your Privacy Choices with shield icon and toggle
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),

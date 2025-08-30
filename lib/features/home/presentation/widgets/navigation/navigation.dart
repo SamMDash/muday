@@ -6,7 +6,7 @@ import '../../../../../shared/providers/navigation_providers.dart';
 class CatalogNavigation extends ConsumerWidget {
   final List<CatalogItem> categories;
   final bool showTertiaryCategories;
-  
+
   const CatalogNavigation({
     super.key,
     required this.categories,
@@ -15,13 +15,13 @@ class CatalogNavigation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
-    
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Secondary Categories (Current Implementation)
         _buildSecondaryCategories(context, ref),
-        
+
         // Tertiary Categories
         if (showTertiaryCategories && selectedSecondaryCategory != null)
           _buildTertiaryCategories(context, ref),
@@ -39,7 +39,7 @@ class CatalogNavigation extends ConsumerWidget {
             final category = entry.value;
             final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
             final isSelected = selectedSecondaryCategory?.toLowerCase() == category.name.toLowerCase();
-            
+
             return Padding(
               padding: const EdgeInsets.only(right: 16),
               child: InkWell(
@@ -83,7 +83,7 @@ class CatalogNavigation extends ConsumerWidget {
     return ref.watch(currentTertiaryCategoriesProvider).when(
       data: (tertiaryCategories) {
         if (tertiaryCategories.isEmpty) return const SizedBox.shrink();
-        
+
         return Container(
           height: 35,
           margin: const EdgeInsets.only(top: 8),
@@ -94,7 +94,7 @@ class CatalogNavigation extends ConsumerWidget {
               final category = tertiaryCategories[index];
               final selectedTertiaryCategory = ref.watch(selectedTertiaryCategoryProvider);
               final isSelected = selectedTertiaryCategory?.toLowerCase() == category.name.toLowerCase();
-              
+
               return Padding(
                 padding: EdgeInsets.only(
                   left: index == 0 ? 16 : 6,

@@ -47,7 +47,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       if (checkoutState.shippingAddress == null) {
         throw Exception('Shipping address is required');
       }
-      
+
       if (checkoutState.paymentMethod == null) {
         throw Exception('Payment method is required');
       }
@@ -134,7 +134,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     final checkoutState = ref.watch(checkoutProviderNotifier);
     final cartNotifier = ref.watch(cartProviderNotifier.notifier);
     final cartItems = cartNotifier.cartItems;
-    
+
     final subtotal = cartNotifier.cartTotal;
     final tax = checkoutState.taxPrice;
     final shipping = checkoutState.shippingPrice;

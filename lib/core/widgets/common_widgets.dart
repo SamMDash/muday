@@ -34,7 +34,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isInteractive = !isDisabled && !isLoading && onPressed != null;
-    
+
     return SizedBox(
       width: fullWidth ? double.infinity : null,
       height: _getButtonHeight(),
@@ -334,7 +334,7 @@ class AppCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: backgroundColor ?? AppDesignSystem.surface,
-        borderRadius: borderRadius ?? 
+        borderRadius: borderRadius ??
             BorderRadius.circular(AppDesignSystem.radiusLG),
         boxShadow: boxShadow ?? AppDesignSystem.shadowSM,
         border: border,
@@ -350,7 +350,7 @@ class AppCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: borderRadius ?? 
+          borderRadius: borderRadius ??
               BorderRadius.circular(AppDesignSystem.radiusLG),
           child: card,
         ),
@@ -544,22 +544,22 @@ class AppSpacing {
     width: AppDesignSystem.spaceXS,
     height: AppDesignSystem.spaceXS,
   );
-  
+
   static const Widget sm = SizedBox(
     width: AppDesignSystem.spaceSM,
     height: AppDesignSystem.spaceSM,
   );
-  
+
   static const Widget md = SizedBox(
     width: AppDesignSystem.spaceMD,
     height: AppDesignSystem.spaceMD,
   );
-  
+
   static const Widget lg = SizedBox(
     width: AppDesignSystem.spaceLG,
     height: AppDesignSystem.spaceLG,
   );
-  
+
   static const Widget xl = SizedBox(
     width: AppDesignSystem.spaceXL,
     height: AppDesignSystem.spaceXL,

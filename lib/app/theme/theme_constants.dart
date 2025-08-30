@@ -16,19 +16,19 @@ class ThemeConstants {
   static const double paddingM = AppDesignSystem.spaceMD;
   static const double paddingL = AppDesignSystem.spaceLG;
   static const double paddingXL = AppDesignSystem.spaceXL;
-  
+
   // Border radius values - Forward to design system
   static const double radiusXS = AppDesignSystem.radiusXS;
   static const double radiusS = AppDesignSystem.radiusSM;
   static const double radiusM = AppDesignSystem.radiusMD;
   static const double radiusL = AppDesignSystem.radiusLG;
   static const double radiusXL = AppDesignSystem.radiusXL;
-  
+
   // Animation durations - Forward to design system
   static const int animFast = 150; // AppDesignSystem.durationFast.inMilliseconds
   static const int animNormal = 300; // AppDesignSystem.durationMedium.inMilliseconds
   static const int animSlow = 500; // AppDesignSystem.durationSlow.inMilliseconds
-  
+
   // Theme colors - Forward to design system
   static const Color primaryColor = AppDesignSystem.primary;
   static const Color accentColor = AppDesignSystem.secondary;

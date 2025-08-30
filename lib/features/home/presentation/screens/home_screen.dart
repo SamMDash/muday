@@ -31,20 +31,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   void initState() {
     super.initState();
     _scrollManager = HomeScrollManager();
-    
+
     // Initialize TabController with default length - will be updated when brands load
     _tabController = TabController(
       length: 1,
       vsync: this,
     );
-    
+
     _initializeData();
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
   }
-  
+
   // Update scroll state
   void _handleScrollChange(bool isScrolled) {
     if (_isScrolled != isScrolled) {
@@ -58,12 +58,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       ref.read(productProvider.notifier).fetchProducts();
     });
   }
-  
+
   void _loadMoreProducts() {
     setState(() {
       _isLoadingMore = true;
     });
-    
+
     Future.delayed(const Duration(milliseconds: 500), () {
       setState(() {
         _isLoadingMore = false;
@@ -78,7 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       'isSelected': category.isSelected,
     }).toList();
   }
-  
+
   // Helper method to convert TrendModel to Map<String, String>
   List<Map<String, String>> _convertTrendsToMaps(List<TrendModel> trends) {
     return trends.map((trend) => {
@@ -111,10 +111,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   void dispose() {
     _tabController.dispose();
     _scrollManager.dispose();
-    
+
     // Clear maps to release any references
     _tabKeys.clear();
-    
+
     super.dispose();
   }
 
@@ -127,11 +127,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     final trends = ref.watch(trendProvider);
     final brandsAsync = ref.watch(primaryCategoryProvider);
-    
+
     // Convert model objects to maps for compatibility with existing components
     final trendMaps = _convertTrendsToMaps(trends);
     final shopLatestFilterMaps = _convertCategoriesToMaps(shopLatestFilters);
-    
+
     // Refresh positions on every build to ensure we've captured the shop latest position
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
@@ -212,10 +212,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
           headerSliverBuilder: (context, innerBoxIsScrolled) {
             // Update scroll state directly - don't schedule it for later
             _isScrolled = innerBoxIsScrolled;
-            
+
             final screenWidth = MediaQuery.of(context).size.width;
             final isLargeScreen = screenWidth > 1024;
-            
+
             if (isLargeScreen) {
               return [
                 // Combined responsive navigation header for large screens
@@ -232,7 +232,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
               ];
             }
-            
+
             return [
               // Custom App Bar that stays at the top (mobile only)
               CustomSliverAppBar(
@@ -250,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
                 pinned: true,
               ),
-              
+
               // Navigation section with brand tabs and categories (mobile only)
               SliverPersistentHeader(
                 delegate: StickyNavigationDelegate(
@@ -270,7 +270,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             children: brands.map<Widget>((brand) {
               // Use the categoryProvider to get categories for the selected brand
               final categoriesAsync = ref.watch(secondaryCategoryProvider);
-              
+
               return categoriesAsync.when(                loading: () => Center(
                   child: CircularProgressIndicator(
                     color: DesignSystem.primary,
@@ -319,7 +319,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     bool isMobile,
   ) {
     // Generate a truly unique identifier for this tab content
-    final String tabIdentifier = categories.isNotEmpty 
+    final String tabIdentifier = categories.isNotEmpty
         ? '${categories[0].name}-${categories.length}-${categories.hashCode}'
         : 'default-${DateTime.now().millisecondsSinceEpoch}';
       // Create or reuse keys for this specific tab
@@ -328,7 +328,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     }
       // Get the persistent references for this tab
     final shopLatestKey = _tabKeys[tabIdentifier]!;
-    
+
     return Stack(
       children: [
         // Use CustomScrollView that works with NestedScrollView
@@ -366,9 +366,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
-                  
+
                   SizedBox(height: HomeScreenConstants.sectionSpacing),
-                  
+
                   // Pass the converted trend maps instead of the TrendModel objects
                   TrendReport(
                     trends: trendMaps,
@@ -376,17 +376,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       final productState = ref.read(productProvider);
                       // Filter products based on the trend category
                       final trendProducts = productState.products
-                          .where((product) => 
+                          .where((product) =>
                               (product.category.toLowerCase()).contains(category.toLowerCase()) ||
                               (product.description.toLowerCase()).contains(category.toLowerCase()) ||
                               (product.name.toLowerCase()).contains(category.toLowerCase()))
                           .toList();
-                      
+
                       // Use all products if no matching products are found
-                      final productsToShow = trendProducts.isNotEmpty 
-                          ? trendProducts 
+                      final productsToShow = trendProducts.isNotEmpty
+                          ? trendProducts
                           : productState.products;
-                          
+
                       SectionNavigator.navigateToSection(
                         context,
                         title: title,
@@ -397,7 +397,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
-                  
+
                   TopPromotionBanner(
                     title: "Exclusive Offer",
                     subtitle: "Get 50% off on your first purchase!",
@@ -408,7 +408,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       final exclusiveProducts = productState.products
                           .where((product) => (product.discount ?? 0) >= 50)
                           .toList();
-                      
+
                       SectionNavigator.navigateToSection(
                         context,
                         title: "Exclusive Offer",
@@ -419,7 +419,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
-                  
+
                   VacationBanner(
                     title: "VACATION",
                     subtitle: "Effortless pieces for wherever you land.",
@@ -428,11 +428,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       final productState = ref.read(productProvider);
                       // Filter products for vacation collection (could be based on category)
                       final vacationProducts = productState.products
-                          .where((product) => 
-                              product.category.toLowerCase().contains('vacation') || 
+                          .where((product) =>
+                              product.category.toLowerCase().contains('vacation') ||
                               product.category.toLowerCase().contains('summer'))
                           .toList();
-                      
+
                       SectionNavigator.navigateToSection(
                         context,
                         title: "VACATION COLLECTION",
@@ -446,7 +446,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ],
               ),
             ),
-            
+
             // Shop by Brand Section
             SliverToBoxAdapter(
               child: ShopByBrandSection(
@@ -478,7 +478,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ],
               ),
             ),
-            
+
             // Island Escape Banner
             SliverToBoxAdapter(
               child: IslandEscapeBanner(
@@ -489,12 +489,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   final productState = ref.read(productProvider);
                   // Filter products for island escape collection
                   final islandProducts = productState.products
-                      .where((product) => 
-                          product.category.toLowerCase().contains('swim') || 
+                      .where((product) =>
+                          product.category.toLowerCase().contains('swim') ||
                           product.category.toLowerCase().contains('beach') ||
                           product.material.toLowerCase().contains('linen'))
                       .toList();
-                  
+
                   SectionNavigator.navigateToSection(
                     context,
                     title: "ISLAND ESCAPE",
@@ -506,7 +506,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 },
               ),
             ),
-            
+
             // Shop by Category Section
             SliverToBoxAdapter(
               child: ShopByCatalogSection(
@@ -542,15 +542,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ],
                 onCategoryTap: (categoryName, imageUrl) {
                   final productState = ref.read(productProvider);
-                  
+
                   // Filter products based on the selected category
                   final categoryProducts = productState.products
-                      .where((product) => 
+                      .where((product) =>
                         (product.category.toLowerCase()).contains(categoryName.toLowerCase()) ||
                         (product.name.toLowerCase()).contains(categoryName.toLowerCase()) ||
                         (product.description.toLowerCase()).contains(categoryName.toLowerCase()))
                       .toList();
-                  
+
                   // Navigate to section detail screen
                   SectionNavigator.navigateToSection(
                     context,
@@ -576,12 +576,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 sectionKey: shopLatestKey,
               ),
             ),
-            
+
             // Bottom padding
             SliverToBoxAdapter(
               child: SizedBox(
-                height: isMobile 
-                    ? HomeScreenConstants.mobileBottomPadding 
+                height: isMobile
+                    ? HomeScreenConstants.mobileBottomPadding
                     : HomeScreenConstants.bottomPadding
               ),
             ),

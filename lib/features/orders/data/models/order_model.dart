@@ -47,13 +47,13 @@ class OrderModel {
   }
 
   bool get isInProgress => isPaid && !isDelivered;
-  
+
   String get formattedDate => DateFormat('MMM d, yyyy').format(createdAt);
-  
+
   String get formattedTotal => '\$${totalPrice.toStringAsFixed(2)}';
 
   // Returns true if the status values match any of the shipping statuses
-  bool get isShipped => status.toLowerCase() == 'shipped' || 
+  bool get isShipped => status.toLowerCase() == 'shipped' ||
                        trackingNumber != null;
 
   // Returns a user-friendly order ID (first 8 chars)
@@ -83,7 +83,7 @@ class OrderModel {
           paidAt = null;
         }
       }
-      
+
       DateTime? deliveredAt;
       if (json['deliveredAt'] != null) {
         try {
@@ -93,7 +93,7 @@ class OrderModel {
           deliveredAt = null;
         }
       }
-      
+
       DateTime createdAt;
       if (json['createdAt'] != null) {
         try {
@@ -161,10 +161,10 @@ class OrderModel {
   // Helper method to safely parse doubles
   static double _parseDouble(dynamic value, double defaultValue) {
     if (value == null) return defaultValue;
-    
+
     if (value is double) return value;
     if (value is int) return value.toDouble();
-    
+
     try {
       return double.tryParse(value.toString()) ?? defaultValue;
     } catch (e) {
@@ -328,23 +328,23 @@ class ShippingAddress {
   String get fullAddress {
     final buffer = StringBuffer();
     buffer.write(address);
-    
+
     if (city.isNotEmpty) {
       buffer.write(', $city');
     }
-    
+
     if (state != null && state!.isNotEmpty) {
       buffer.write(', $state');
     }
-    
+
     if (postalCode.isNotEmpty) {
       buffer.write(', $postalCode');
     }
-    
+
     if (country.isNotEmpty) {
       buffer.write(', $country');
     }
-    
+
     return buffer.toString();
   }
 

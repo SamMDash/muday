@@ -188,7 +188,7 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
 
   Widget _buildMaterialInfoContent(AttributeValue material) {
     final metadata = material.metadata ?? {};
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -260,7 +260,7 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
 
   Widget _buildSustainabilityInfo(AttributeValue material) {
     final sustainabilityInfo = _getSustainabilityInfo(material);
-    
+
     if (sustainabilityInfo == null) {
       return const Text('No sustainability information available.');
     }
@@ -308,10 +308,10 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
   Map<String, dynamic>? _getSustainabilityInfo(AttributeValue material) {
     final metadata = material.metadata;
     if (metadata == null) return null;
-    
+
     final sustainability = metadata['sustainability'] as Map<String, dynamic>?;
     if (sustainability == null) return null;
-    
+
     final rating = sustainability['rating'] as String? ?? 'unknown';
     final labels = {
       'excellent': 'Eco-Friendly',
@@ -320,7 +320,7 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
       'poor': 'Low Sustainability',
       'unknown': 'Sustainability Unknown',
     };
-    
+
     return {
       'rating': rating,
       'label': labels[rating] ?? 'Unknown',
@@ -331,10 +331,10 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
   String? _getCareInfo(AttributeValue material) {
     final metadata = material.metadata;
     if (metadata == null) return null;
-    
+
     final careInstructions = metadata['careInstructions'] as List<dynamic>?;
     if (careInstructions == null || careInstructions.isEmpty) return null;
-    
+
     return careInstructions.take(2).join(', ');
   }
 

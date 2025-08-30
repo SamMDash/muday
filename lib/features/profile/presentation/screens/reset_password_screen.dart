@@ -68,7 +68,7 @@ class ResetPasswordScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 40),
-            
+
             // Main Title
             const Text(
               'WE SENT A RESET LINK\nTO YOUR EMAIL.',
@@ -79,9 +79,9 @@ class ResetPasswordScreen extends ConsumerWidget {
                 height: 1.2,
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Description
             RichText(
               text: TextSpan(
@@ -103,9 +103,9 @@ class ResetPasswordScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            
+
             const Spacer(),
-            
+
             // Close Button
             SizedBox(
               width: double.infinity,
@@ -132,7 +132,7 @@ class ResetPasswordScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 40),
           ],
         ),

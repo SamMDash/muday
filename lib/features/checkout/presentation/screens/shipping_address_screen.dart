@@ -29,7 +29,7 @@ class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final checkoutState = ref.read(checkoutProviderNotifier);
       final shippingAddress = checkoutState.shippingAddress;
-      
+
       if (shippingAddress != null) {
         _addressController.text = shippingAddress['address'] ?? '';
         _cityController.text = shippingAddress['city'] ?? '';
@@ -69,7 +69,7 @@ class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
 
       // Navigate to payment method screen
       Navigator.of(context).pushNamed(PaymentMethodScreen.routeName);
-      
+
       setState(() {
         _isLoading = false;
       });

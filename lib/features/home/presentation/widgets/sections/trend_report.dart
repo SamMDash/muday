@@ -6,8 +6,8 @@ class TrendReport extends StatelessWidget {
   final Function(String title, String category, String imageUrl)? onTrendTap;
 
   const TrendReport({
-    super.key, 
-    required this.trends, 
+    super.key,
+    required this.trends,
     this.onTrendTap,
   });
   @override
@@ -80,7 +80,7 @@ class TrendReport extends StatelessWidget {
       (trend) => trend['title'] == title,
       orElse: () => {'category': ''},
     )['category'] ?? '';
-    
+
     return GestureDetector(
       onTap: () {
         if (onTrendTap != null) {

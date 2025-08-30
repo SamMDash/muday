@@ -54,9 +54,9 @@ class StickyCheckoutBar extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Clickable total price (centered)
             GestureDetector(
               onTap: () => _showPriceBreakdown(context),
@@ -151,26 +151,26 @@ class _PriceBreakdownSheet extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Price breakdown items
           _buildBreakdownItem('Subtotal', subtotal),
           const SizedBox(height: 16),
           _buildBreakdownItem('Shipping', shipping, isCalculated: true),
           const SizedBox(height: 16),
           _buildBreakdownItem('Estimated Taxes', estimatedTaxes, isCalculated: true),
-          
+
           const SizedBox(height: 24),
-          
+
           // Divider
           Container(
             height: 1,
             color: Colors.grey[300],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Total
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -193,9 +193,9 @@ class _PriceBreakdownSheet extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Payment options text
           const Text(
             'Express payment options available at checkout',
@@ -205,9 +205,9 @@ class _PriceBreakdownSheet extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Payment method icons
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -219,7 +219,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
               _buildPaymentIcon('Amazon Pay', Colors.orange[800]!),
             ],
           ),
-          
+
           const SizedBox(height: 32),
         ],
       ),
@@ -238,7 +238,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
           ),
         ),
         Text(
-          isCalculated 
+          isCalculated
             ? 'Calculated at Checkout'
             : 'KYD \$${amount.toStringAsFixed(2)}',
           style: TextStyle(

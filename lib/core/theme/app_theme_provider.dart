@@ -17,8 +17,8 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
 /// Current theme data provider
 final themeDataProvider = Provider<ThemeData>((ref) {
   final themeMode = ref.watch(themeModeProvider);
-  return themeMode == ThemeMode.dark 
-      ? AppDesignSystem.darkTheme 
+  return themeMode == ThemeMode.dark
+      ? AppDesignSystem.darkTheme
       : AppDesignSystem.lightTheme;
 });
 
@@ -216,10 +216,10 @@ class AppTheme {  /// Get theme data for specific mode
   /// Adjust color brightness
   static Color adjustBrightness(Color color, double factor) {
     assert(factor >= 0.0 && factor <= 2.0);
-    
+
     final hsl = HSLColor.fromColor(color);
     final adjustedLightness = (hsl.lightness * factor).clamp(0.0, 1.0);
-    
+
     return hsl.withLightness(adjustedLightness).toColor();
   }
 
@@ -317,7 +317,7 @@ class ThemeBuilder extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(themeDataProvider);
     final isDark = ref.watch(isDarkModeProvider);
-    
+
     return builder(context, theme, isDark);
   }
 }
@@ -343,8 +343,8 @@ class ThemeToggleButton extends ConsumerWidget {
     if (showLabel) {
       return TextButton.icon(
         onPressed: themeNotifier.toggleTheme,
-        icon: Icon(isDark 
-            ? (lightIcon ?? Icons.light_mode) 
+        icon: Icon(isDark
+            ? (lightIcon ?? Icons.light_mode)
             : (darkIcon ?? Icons.dark_mode)),
         label: Text(isDark ? 'Light Mode' : 'Dark Mode'),
       );
@@ -352,8 +352,8 @@ class ThemeToggleButton extends ConsumerWidget {
 
     return IconButton(
       onPressed: themeNotifier.toggleTheme,
-      icon: Icon(isDark 
-          ? (lightIcon ?? Icons.light_mode) 
+      icon: Icon(isDark
+          ? (lightIcon ?? Icons.light_mode)
           : (darkIcon ?? Icons.dark_mode)),
       tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
     );

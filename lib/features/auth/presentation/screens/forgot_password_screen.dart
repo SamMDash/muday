@@ -28,7 +28,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       _errorMessage = null;
       _successMessage = null;
     });
-    
+
     // Use form validation
     if (!_formKey.currentState!.validate()) {
       return;
@@ -78,7 +78,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Forgot Password'),
@@ -129,7 +129,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
               ),
               const SizedBox(height: 40),
-              
+
               // Email Field with validation
               TextFormField(
                 controller: _emailController,
@@ -157,7 +157,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   return null;
                 },
               ),
-              
+
               // Error message
               if (_errorMessage != null)
                 Container(
@@ -181,7 +181,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ],
                   ),
                 ),
-                
+
               // Success message
               if (_successMessage != null)
                 Container(
@@ -205,13 +205,13 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ],
                   ),
                 ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Reset Password Button
               SizedBox(
                 height: 55,
-                child: _isLoading 
+                child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : ElevatedButton(
                         onPressed: _handleResetPassword,
@@ -226,9 +226,9 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         child: const Text('Send Reset Link', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Back to Login Link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -254,7 +254,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       ),
     );
   }
-  
+
   @override
   void dispose() {
     _emailController.dispose();

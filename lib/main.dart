@@ -49,12 +49,12 @@ void _configureSilentLogging() {
       if (message != null) {
         // Skip GSI_LOGGER messages
         if (message.contains('[GSI_LOGGER]')) return;
-        
+
         // Skip the extremely verbose logger box output
-        if (message.contains('┌───────────────────') || 
+        if (message.contains('┌───────────────────') ||
             message.contains('├┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄') ||
             message.contains('└───────────────────')) return;
-            
+
         // Skip verbose product loading logs
         if (message.contains('💡 Loading products for user') ||
             message.contains('💡 User is admin') ||
@@ -70,11 +70,11 @@ void _configureSilentLogging() {
             message.contains('🐛 Scheduling token refresh') ||
             message.contains('🐛 Analytics error')) return;
       }
-      
+
       // Allow other debug messages through
       originalDebugPrint(message, wrapWidth: wrapWidth);
     };
-    
+
     log('🔇 Verbose logging filtered - only important messages will show');
   }
 }
@@ -82,11 +82,11 @@ void _configureSilentLogging() {
 void main() async {
   // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // IMMEDIATE FIX: Disable verbose logging
   _configureSilentLogging();
-  
-    // Initialize path_provider for persistent storage
+
+  // Initialize path_provider for persistent storage
   if (!kIsWeb) {
     try {
       await path_provider.getApplicationDocumentsDirectory();
@@ -96,7 +96,8 @@ void main() async {
       // This is not a critical error, continue with app initialization
     }
   }
-    // Initialize Firebase with proper error handling
+
+  // Initialize Firebase with proper error handling
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -107,7 +108,7 @@ void main() async {
     log('Stack trace: $stackTrace');
     log('Continuing without Firebase initialization');
   }
-  
+
   // Initialize notifications
   try {
     await ProductNotificationHelper.init();
@@ -116,10 +117,10 @@ void main() async {
     log('Error initializing notifications: $e');
     log('Continuing without notifications');
   }
-  
+
   // Initialize authentication state explicitly before rendering the app
   await _preloadAuthState();
-  
+
   runApp(
     ProviderScope(
       child: MyApp(),
@@ -130,12 +131,12 @@ void main() async {
 // Function to preload authentication state
 Future<void> _preloadAuthState() async {
   log('Preloading authentication state...');
-  
+
   try {
     // Use the provider container to read the auth service provider
     // This will trigger the auth service initialization
     providerContainer.read(authServiceProvider.notifier);
-    
+
     log('Authentication state initialized');
   } catch (e, stackTrace) {
     log('Error initializing authentication: $e');
@@ -152,7 +153,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         name: 'home',
         builder: (context, state) => TabsScreen(),
-      ),      GoRoute(
+      ),
+      GoRoute(
         path: '/login',
         name: 'login',
         builder: (context, state) {
@@ -186,7 +188,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/products/:type',
-        name: 'products',        builder: (context, state) {
+        name: 'products',
+        builder: (context, state) {
           final type = state.pathParameters['type'];
           switch (type) {
             case 'new-arrivals':
@@ -208,7 +211,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               );
           }
         },
-      ),      // Product Detail Route
+      ),
+      // Product Detail Route
       GoRoute(
         path: '/product/:id',
         name: 'productDetail',
@@ -263,11 +267,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           final orderId = state.queryParameters['orderId'];
           return OrderSuccessScreen(orderId: orderId);
         },
-      ),      // Product Management Routes
+      ),
+      // Product Management Routes
       GoRoute(
         path: '/manage/products',
-        name: 'manageProducts',        builder: (context, state) => const ManageProductsScreen(),
-      ),      GoRoute(
+        name: 'manageProducts',
+        builder: (context, state) => const ManageProductsScreen(),
+      ),
+      GoRoute(
         path: '/add-product',
         name: 'addProduct',
         builder: (context, state) => const AddProductScreen(),
@@ -282,7 +289,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/my-info',
         name: 'myInfo',
         builder: (context, state) => const MyInfoScreen(),
-      ),      GoRoute(
+      ),
+      GoRoute(
         path: '/reset-password',
         name: 'resetPassword',
         builder: (context, state) => const ResetPasswordScreen(),
@@ -336,7 +344,8 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDarkMode = ref.watch(themeProvider);    final router = ref.watch(routerProvider);
+    final isDarkMode = ref.watch(themeProvider);
+    final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
       title: 'Zemen',

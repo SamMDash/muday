@@ -28,7 +28,7 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -104,7 +104,7 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(6, (index) {
         final isSelected = _selectedRating == index.toDouble();
-        
+
         return GestureDetector(
           onTap: () {
             setState(() {
@@ -141,13 +141,13 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
         style: TextStyle(
           fontSize: 12,
           fontWeight: _selectedRating == 0 ? FontWeight.bold : FontWeight.normal,
-          color: _selectedRating == 0 
-              ? Theme.of(context).colorScheme.primary 
+          color: _selectedRating == 0
+              ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onSurface,
         ),
       );
     }
-    
+
     return Row(
       children: List.generate(5, (starIndex) {
         return Icon(
@@ -155,8 +155,8 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
           size: 16,
           color: _selectedRating == rating
               ? Theme.of(context).colorScheme.primary
-              : starIndex < rating 
-                  ? Colors.amber 
+              : starIndex < rating
+                  ? Colors.amber
                   : Colors.grey,
         );
       }),

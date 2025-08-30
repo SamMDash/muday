@@ -91,7 +91,7 @@ class CartItemWidget extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 4),
-        
+
         // Price info
         Row(
           children: [
@@ -177,7 +177,7 @@ class CartItemWidget extends ConsumerWidget {
                   ],
                 ),
               ),
-              
+
               // Color selector (if available)
               if (item.color.isNotEmpty) ...[
                 const SizedBox(width: 16),
@@ -339,9 +339,9 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               // Confirmation text
               const Text(
                 'Are you sure?',
@@ -351,9 +351,9 @@ class CartItemWidget extends ConsumerWidget {
                   color: Colors.black,
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Remove button
               SizedBox(
                 width: double.infinity,
@@ -379,9 +379,9 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 12),
-              
+
               // Move to Wishlist button
               SizedBox(
                 width: double.infinity,
@@ -408,7 +408,7 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 16),
             ],
           ),
@@ -469,7 +469,7 @@ class _EditItemSheet extends StatefulWidget {
 class _EditItemSheetState extends State<_EditItemSheet> {
   String selectedColor = 'White';
   String selectedSize = 'M';
-  
+
   // Available colors and sizes
   final List<Map<String, dynamic>> availableColors = [
     {'name': 'White', 'color': Colors.white},
@@ -480,9 +480,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
     {'name': 'Red', 'color': Colors.red},
     {'name': 'Black', 'color': Colors.black},
   ];
-  
+
   final List<String> availableSizes = ['XS', 'S', 'M', 'L', 'XL', '1X'];
-  
+
   @override
   void initState() {
     super.initState();
@@ -520,9 +520,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Product images gallery
           SizedBox(
             height: 120,
@@ -565,9 +565,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               },
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Product info
           Text(
             widget.item.name,
@@ -577,9 +577,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               color: Colors.black,
             ),
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           Row(
             children: [
               Text(
@@ -602,9 +602,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           GestureDetector(
             onTap: () {
               // Navigate to full product details
@@ -618,9 +618,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Color selection
           Text(
             selectedColor,
@@ -630,9 +630,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               color: Colors.black,
             ),
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           Wrap(
             spacing: 12,
             children: availableColors.map((colorData) {
@@ -657,7 +657,7 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                   child: isSelected
                       ? Icon(
                           Icons.check,
-                          color: colorData['color'] == Colors.white || 
+                          color: colorData['color'] == Colors.white ||
                                  colorData['color'] == Colors.yellow
                               ? Colors.black
                               : Colors.white,
@@ -668,9 +668,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               );
             }).toList(),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Size selection
           const Text(
             'Size',
@@ -680,16 +680,16 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               color: Colors.black,
             ),
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: availableSizes.map((size) {
               final isSelected = selectedSize == size;
               final isDisabled = size == 'XS' || size == 'S'; // Mock disabled sizes
-              
+
               return GestureDetector(
                 onTap: isDisabled ? null : () {
                   setState(() {
@@ -700,12 +700,12 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                   width: 60,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: isDisabled 
-                        ? Colors.grey[100] 
+                    color: isDisabled
+                        ? Colors.grey[100]
                         : (isSelected ? Colors.black : Colors.white),
                     border: Border.all(
-                      color: isDisabled 
-                          ? Colors.grey[300]! 
+                      color: isDisabled
+                          ? Colors.grey[300]!
                           : (isSelected ? Colors.black : Colors.grey[300]!),
                     ),
                     borderRadius: BorderRadius.circular(8),
@@ -718,7 +718,7 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: isDisabled 
+                            color: isDisabled
                                 ? Colors.grey[400]
                                 : (isSelected ? Colors.white : Colors.black),
                           ),
@@ -741,9 +741,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               );
             }).toList(),
           ),
-          
+
           const Spacer(),
-          
+
           // Bottom buttons
           Row(
             children: [
@@ -778,9 +778,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                   ),
                 ),
               ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Wishlist button
               GestureDetector(
                 onTap: () {
@@ -809,7 +809,7 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
         ],
       ),
@@ -824,7 +824,7 @@ class _DiagonalLinePainter extends CustomPainter {
     final paint = Paint()
       ..color = Colors.grey[400]!
       ..strokeWidth = 1;
-    
+
     canvas.drawLine(
       Offset(0, size.height),
       Offset(size.width, 0),

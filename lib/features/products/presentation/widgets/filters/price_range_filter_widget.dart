@@ -26,7 +26,7 @@ class _PriceRangeFilterWidgetState extends ConsumerState<PriceRangeFilterWidget>
   void initState() {
     super.initState();
     final searchState = ref.read(searchProvider);
-    
+
     if (searchState.activeFilters.priceRange != null) {
       _currentRangeValues = searchState.activeFilters.priceRange!;
     } else {
@@ -37,7 +37,7 @@ class _PriceRangeFilterWidgetState extends ConsumerState<PriceRangeFilterWidget>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

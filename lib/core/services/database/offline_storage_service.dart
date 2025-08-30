@@ -11,21 +11,21 @@ import 'package:zemen/features/products/services/product_service.dart';
 class OfflineStorageService {
   static const String dbName = 'zemen_offline.db';
   static const int dbVersion = 1;
-  
+
   /// Singleton instance
   static OfflineStorageService? _instance;
-  
+
   /// Database instance
   Database? _database;
-  
-  
+
+
   /// Connectivity instance for network monitoring
   final Connectivity _connectivity;
-  
+
   /// Private constructor
   OfflineStorageService._({
     Connectivity? connectivity,
-  }) : 
+  }) :
     _connectivity = connectivity ?? Connectivity();
 
   /// Get singleton instance of the service
@@ -41,15 +41,15 @@ class OfflineStorageService {
   OfflineStorageService({
     ProductService? productService,
     Connectivity? connectivity,
-  }) : 
+  }) :
     _connectivity = connectivity ?? Connectivity() {
     _initDatabase();
   }
-  
+
   /// Initialize the SQLite database
   Future<void> _initDatabase() async {
     if (_database != null) return;
-    
+
     try {
       // Check if we're on web platform - use in-memory database
       if (kIsWeb) {
@@ -63,21 +63,21 @@ class OfflineStorageService {
         }
         return;
       }
-      
+
       // For mobile/desktop platforms, use persistent storage
       try {
         final documentsDirectory = await getApplicationDocumentsDirectory();
         final dbPath = path.join(documentsDirectory.path, dbName);
-        
+
         _database = await openDatabase(
           dbPath,
           version: dbVersion,
           onCreate: _createTables,
         );
-        
+
         // Setup connectivity monitoring for auto-sync
         _connectivity.onConnectivityChanged.listen(_handleConnectivityChange);
-        
+
       } catch (pathProviderError) {
         // Fallback to in-memory database if path_provider fails
         if (kDebugMode) {
@@ -89,7 +89,7 @@ class OfflineStorageService {
           onCreate: _createTables,
         );
       }
-      
+
     } catch (e) {
       debugPrint('Database initialization error: $e');
       // Create a minimal in-memory database as final fallback
@@ -107,7 +107,7 @@ class OfflineStorageService {
       }
     }
   }
-  
+
   /// Create database tables
   Future<void> _createTables(Database db, int version) async {
     // Create products table
@@ -131,7 +131,7 @@ class OfflineStorageService {
         lastUpdated INTEGER NOT NULL
       )
     ''');
-    
+
     // Create categories table
     await db.execute('''
       CREATE TABLE categories(
@@ -143,7 +143,7 @@ class OfflineStorageService {
         lastUpdated INTEGER NOT NULL
       )
     ''');
-    
+
     // Create sync_queue table for pending changes
     await db.execute('''
       CREATE TABLE sync_queue(
@@ -179,7 +179,7 @@ class OfflineStorageService {
       )
     ''');
   }
-  
+
   /// Handle connectivity changes
   Future<void> _handleConnectivityChange(ConnectivityResult result) async {
     if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
@@ -192,9 +192,9 @@ class OfflineStorageService {
   Future<void> syncPendingChanges() async {
     final db = _database;
     if (db == null || !await isOnline()) return;
-    
+
     final pendingOperations = await db.query('sync_queue', orderBy: 'createdAt ASC');
-    
+
     for (final operation in pendingOperations) {
       try {
         // Process each operation
@@ -227,7 +227,7 @@ class OfflineStorageService {
   }) async {
     final db = _database;
     if (db == null) return;
-    
+
     await db.insert('sync_queue', {
       'entityType': entityType,
       'entityId': entityId,
@@ -252,7 +252,7 @@ class OfflineStorageService {
   }) async {
     final db = _database;
     if (db == null) return [];
-    
+
     try {
       return await db.query(
         table,
@@ -281,7 +281,7 @@ class OfflineStorageService {
   }) async {
     final db = _database;
     if (db == null) return -1;
-    
+
     try {
       return await db.insert(
         table,
@@ -305,7 +305,7 @@ class OfflineStorageService {
   }) async {
     final db = _database;
     if (db == null) return 0;
-    
+
     try {
       return await db.update(
         table,
@@ -328,7 +328,7 @@ class OfflineStorageService {
   }) async {
     final db = _database;
     if (db == null) return 0;
-    
+
     try {
       return await db.delete(
         table,
@@ -345,7 +345,7 @@ class OfflineStorageService {
   Future<List<Map<String, dynamic>>> rawQuery(String sql, [List<dynamic>? arguments]) async {
     final db = _database;
     if (db == null) return [];
-    
+
     try {
       return await db.rawQuery(sql, arguments);
     } catch (e) {
@@ -358,7 +358,7 @@ class OfflineStorageService {
   Future<void> rawExecute(String sql, [List<dynamic>? arguments]) async {
     final db = _database;
     if (db == null) return;
-    
+
     try {
       await db.execute(sql, arguments);
     } catch (e) {
@@ -381,10 +381,10 @@ class OfflineStorageService {
   Future<void> saveProductsOffline(List<Product> products) async {
     final db = _database;
     if (db == null) return;
-    
+
     final batch = db.batch();
     final now = DateTime.now().millisecondsSinceEpoch;
-    
+
     for (final product in products) {
       batch.insert(
         'products',
@@ -406,7 +406,7 @@ class OfflineStorageService {
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }
-    
+
     await batch.commit();
   }
 
@@ -418,20 +418,20 @@ class OfflineStorageService {
   }) async {
     final db = _database;
     if (db == null) return [];
-    
+
     String query = 'SELECT data FROM products';
     List<dynamic> arguments = [];
-    
+
     if (categoryId != null) {
       query += ' WHERE category = ?';
       arguments.add(categoryId);
     }
-    
+
     query += ' ORDER BY lastUpdated DESC LIMIT ? OFFSET ?';
     arguments.addAll([limit, (page - 1) * limit]);
-    
+
     final results = await db.rawQuery(query, arguments);
-    
+
     return results.map((row) {
       final data = jsonDecode(row['data'] as String);
       return Product.fromJson(data);

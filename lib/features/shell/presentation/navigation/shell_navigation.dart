@@ -13,7 +13,7 @@ class ShellNavigation extends ConsumerWidget {
     final navigationState = ref.watch(navigationStateProvider);
     final selectedIndex = navigationState.selectedTabIndex;
     final theme = Theme.of(context);
-    
+
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
 
@@ -92,13 +92,13 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    
-    final iconColor = isSelected 
-        ? Colors.black 
+
+    final iconColor = isSelected
+        ? Colors.black
         : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
-    
-    final textColor = isSelected 
-        ? Colors.black 
+
+    final textColor = isSelected
+        ? Colors.black
         : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
 
     return Expanded(

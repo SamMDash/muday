@@ -92,13 +92,13 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
   Widget _buildSizeGrid(List<AttributeValue> sizes) {
     // Group sizes by category if needed
     final groupedSizes = _groupSizesByCategory(sizes);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: groupedSizes.entries.map((entry) {
         final categoryName = entry.key;
         final categorySizes = entry.value;
-        
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -126,7 +126,7 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
 
   Widget _buildSizeChip(AttributeValue sizeAttribute) {
     final isSelected = widget.selectedSizeIds.contains(sizeAttribute.id);
-    
+
     return FilterChip(
       label: Text(
         sizeAttribute.displayName,
@@ -141,8 +141,8 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
       checkmarkColor: Colors.white,
       backgroundColor: Colors.grey[100],
       side: BorderSide(
-        color: isSelected 
-            ? Theme.of(context).primaryColor 
+        color: isSelected
+            ? Theme.of(context).primaryColor
             : Colors.grey[300]!,
         width: isSelected ? 2 : 1,
       ),
@@ -152,14 +152,14 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
 
   Map<String, List<AttributeValue>> _groupSizesByCategory(List<AttributeValue> sizes) {
     final Map<String, List<AttributeValue>> grouped = {};
-    
+
     for (final size in sizes) {
       // Extract category from metadata or use default
       final category = size.metadata?['category'] as String? ?? widget.category;
-      
+
       grouped.putIfAbsent(category, () => []).add(size);
     }
-    
+
     return grouped;
   }
 
@@ -218,7 +218,7 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
-        
+
         // Build size chart table
         Table(
           border: TableBorder.all(color: Colors.grey[300]!),
@@ -244,7 +244,7 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
             )),
           ],
         ),
-        
+
         const SizedBox(height: 16),
         Text(
           'Note: Measurements may vary slightly between brands. Please refer to individual product pages for specific sizing information.',
@@ -273,12 +273,12 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
   String _formatMeasurements(AttributeValue size) {
     final metadata = size.metadata;
     if (metadata == null) return 'No measurements available';
-    
+
     final measurements = metadata['measurements'] as Map<String, dynamic>?;
     if (measurements == null || measurements.isEmpty) {
       return 'No measurements available';
     }
-    
+
     return measurements.entries
         .map((entry) => '${entry.key}: ${entry.value}')
         .join(', ');

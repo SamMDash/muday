@@ -98,7 +98,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
             else ...[
               // Color grid
               _buildColorGrid(availableColors),
-              
+
               // Custom color picker
               if (_showCustomColorPicker) ...[
                 const SizedBox(height: 16),
@@ -125,7 +125,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
       itemBuilder: (context, index) {
         final color = colors[index];
         final isSelected = widget.selectedColorIds.contains(color.id);
-        
+
         return _buildColorSwatch(color, isSelected);
       },
     );
@@ -142,8 +142,8 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
           color: color,
           shape: BoxShape.circle,
           border: Border.all(
-            color: isSelected 
-                ? Theme.of(context).primaryColor 
+            color: isSelected
+                ? Theme.of(context).primaryColor
                 : Colors.grey[300]!,
             width: isSelected ? 3 : 1,
           ),
@@ -191,7 +191,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Color preview and picker
           Row(
             children: [
@@ -213,9 +213,9 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Color name input
           TextField(
             controller: _colorNameController,
@@ -225,9 +225,9 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
               border: OutlineInputBorder(),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Action buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -307,7 +307,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
     }
 
     final hexCode = '#${_customColor.value.toRadixString(16).substring(2).toUpperCase()}';
-    
+
     try {
       final attributeService = ref.read(attributeServiceProvider);
       final customColor = await attributeService.addCustomColor(
@@ -319,7 +319,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
         // Refresh the attributes to include the new custom color
         await ref.read(categoryAttributesProvider.notifier)
             .loadCategoryAttributes(widget.category);
-        
+
         // Add the new color to selection
         final newSelection = [...widget.selectedColorIds, customColor.id];
         widget.onSelectionChanged(newSelection);

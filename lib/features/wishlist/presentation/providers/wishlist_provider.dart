@@ -40,7 +40,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     if (localItems.isNotEmpty) {
       state = WishlistState(items: localItems);
     }
-    
+
     // Then try to fetch from server to sync
     fetchWishlist();
   }
@@ -49,10 +49,10 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     if (state.items.isEmpty) {
       state = WishlistState(isLoading: true, items: state.items);
     }
-    
+
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         // User not signed in - just use local storage
         final localItems = await WishlistStorage.getLocalWishlist();
@@ -62,7 +62,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         );
         return;
       }
-      
+
       final response = await http.get(
         Uri.parse(ApiConfig.wishlistUrl),
         headers: {
@@ -70,14 +70,14 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           'Authorization': 'Bearer $token'
         },
       ).timeout(const Duration(seconds: 10));
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         // Check the structure of the response
         if (data['wishlistItems'] != null) {
           final wishlistItems = data['wishlistItems'] as List;
-          
+
           final serverItems = wishlistItems.map((json) {
             try {
               return CartItem.fromJson(json);
@@ -85,12 +85,12 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
               return null;
             }
           }).whereType<CartItem>().toList();
-          
+
           // Merge server items with local items
           final mergedItems = await WishlistStorage.mergeWithServerWishlist(serverItems);
-          
+
           state = WishlistState(items: mergedItems);
-          
+
           // Update local storage with merged items
           await WishlistStorage.saveLocalWishlist(mergedItems);
         } else {
@@ -101,7 +101,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       } else if (response.statusCode == 401) {
         // Handle unauthorized - likely token expired
         await TokenStorage.deleteTokens();
-        
+
         // Fall back to local storage
         final localItems = await WishlistStorage.getLocalWishlist();
         state = WishlistState(
@@ -127,20 +127,20 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   }  Future<void> addToWishlist(CartItem item) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       // Always add to local storage first for immediate UI feedback
       await WishlistStorage.addToLocalWishlist(item);
-      
+
       // Update state with local items
       final localItems = await WishlistStorage.getLocalWishlist();
       state = WishlistState(items: localItems);
-      
+
       if (token != null) {
         // If user is signed in, also add to server
         final requestBody = {
           'productId': item.productId
         };
-        
+
         final response = await http.post(
           Uri.parse(ApiConfig.wishlistUrl),
           headers: {
@@ -149,7 +149,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           },
           body: json.encode(requestBody),
         );
-        
+
         if (response.statusCode == 201 || response.statusCode == 200) {
           // Successfully added to server, refresh to get updated data
           fetchWishlist();
@@ -172,11 +172,11 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final item = state.items.firstWhere(
         (item) => item.id == itemId || item.productId == itemId,
         orElse: () => CartItem(
-          id: '', 
-          productId: '', 
-          name: '', 
-          price: 0, 
-          quantity: 0, 
+          id: '',
+          productId: '',
+          name: '',
+          price: 0,
+          quantity: 0,
           imageUrl: '',
           description: '',
           category: '',
@@ -191,18 +191,18 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           isNew: false,
         ),
       );
-      
+
       String productId = item.productId.isNotEmpty ? item.productId : itemId;
-      
+
       // Always remove from local storage first for immediate UI feedback
       await WishlistStorage.removeFromLocalWishlist(productId);
-      
+
       // Update state with local items
       final localItems = await WishlistStorage.getLocalWishlist();
       state = WishlistState(items: localItems);
-      
+
       final token = await TokenStorage.getToken();
-      
+
       if (token != null) {
         // If user is signed in, also remove from server
         final response = await http.delete(
@@ -211,7 +211,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
             'Authorization': 'Bearer $token'
           },
         );
-        
+
         if (response.statusCode == 200) {
           // Successfully removed from server
           fetchWishlist();
@@ -231,7 +231,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   Future<void> moveToCart(String itemId) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         state = WishlistState(
           error: 'Please sign in to move items to cart',
@@ -239,16 +239,16 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         );
         return;
       }
-      
+
       // Find the item in the wishlist
       final item = state.items.firstWhere((item) => item.id == itemId);
-      
+
       // Create request body for the cart API
       final requestBody = {
         'productId': item.productId,
         'qty': 1 // Default quantity when adding to cart
       };
-      
+
       final response = await http.post(
         Uri.parse(ApiConfig.cartUrl),
         headers: {
@@ -257,7 +257,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         },
         body: json.encode(requestBody),
       );
-      
+
       if (response.statusCode == 201 || response.statusCode == 200) {
         // After successfully adding to cart, remove from wishlist
         removeFromWishlist(itemId);
@@ -279,13 +279,13 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       if (token == null) return;
 
       final localItems = await WishlistStorage.getLocalWishlist();
-      
+
       // Add each local item to server
       for (final item in localItems) {
         final requestBody = {
           'productId': item.productId
         };
-        
+
         await http.post(
           Uri.parse(ApiConfig.wishlistUrl),
           headers: {
@@ -295,7 +295,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           body: json.encode(requestBody),
         );
       }
-      
+
       // After syncing, fetch fresh data from server
       fetchWishlist();
     } catch (e) {

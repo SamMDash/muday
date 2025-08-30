@@ -10,7 +10,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool automaticallyImplyLeading;
   final Widget? leading;
   final double elevation;
-  
+
   const CustomAppBar({
     super.key,
     required this.title,
@@ -32,14 +32,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: backgroundColor ?? Theme.of(context).appBarTheme.backgroundColor,
       elevation: elevation,
       automaticallyImplyLeading: automaticallyImplyLeading,
-      leading: !automaticallyImplyLeading ? 
-        null : 
-        (leading ?? 
-          (showBackButton ? 
+      leading: !automaticallyImplyLeading ?
+        null :
+        (leading ??
+          (showBackButton ?
             IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).pop(),
-            ) : 
+            ) :
             null
           )
         ),
@@ -49,8 +49,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(bottom != null ? 
-    kToolbarHeight + bottom!.preferredSize.height : 
+  Size get preferredSize => Size.fromHeight(bottom != null ?
+    kToolbarHeight + bottom!.preferredSize.height :
     kToolbarHeight
   );
 }

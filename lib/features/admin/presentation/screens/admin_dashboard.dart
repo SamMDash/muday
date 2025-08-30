@@ -84,7 +84,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           // Stats Cards
           Row(
             children: [
@@ -97,9 +97,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               Expanded(child: _buildStatCard('Revenue', '\$45,678', Icons.attach_money, Colors.purple)),
             ],
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Quick Actions
           Text(
             'Quick Actions',
@@ -165,7 +165,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             ],
           ),
           const SizedBox(height: 24),
-          
+
           // Search and Filters
           Row(
             children: [
@@ -225,9 +225,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Products Table/Grid
           Expanded(
             child: _buildProductsTable(),
@@ -445,16 +445,16 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         builder: (context, snapshot) {
           final categories = snapshot.data ?? [];
           final isLoading = snapshot.connectionState == ConnectionState.waiting;
-          
+
           return ExpansionTile(
             title: Text(
               brand,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
-            subtitle: isLoading 
+            subtitle: isLoading
               ? const Text("Loading categories...")
               : Text('${categories.length} categories'),
-            children: isLoading 
+            children: isLoading
               ? [const ListTile(title: Text('Loading...'))]
               : categories.map((category) {
                 return FutureBuilder<List<String>>(
@@ -462,14 +462,14 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   builder: (context, subSnapshot) {
                     final subcategories = subSnapshot.data ?? [];
                     final isSubLoading = subSnapshot.connectionState == ConnectionState.waiting;
-                    
+
                     return ListTile(
                       title: Text(category),
                       subtitle: isSubLoading
                         ? const Text("Loading subcategories...")
                         : Text(
-                            subcategories.isEmpty 
-                              ? 'No subcategories' 
+                            subcategories.isEmpty
+                              ? 'No subcategories'
                               : '${subcategories.length} subcategories: ${subcategories.take(3).join(', ')}${subcategories.length > 3 ? '...' : ''}',
                           ),
                       trailing: IconButton(

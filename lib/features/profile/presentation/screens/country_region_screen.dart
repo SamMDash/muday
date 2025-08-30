@@ -12,7 +12,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
   String selectedCountry = 'European Union';
   String selectedCurrency = 'EUR €';
   final TextEditingController _searchController = TextEditingController();
-  
+
   final List<Map<String, String>> countries = [
     {'name': 'European Union', 'currency': 'EUR €', 'flag': '🇪🇺'},
     {'name': 'United Arab Emirates', 'currency': 'AED د.إ', 'flag': '🇦🇪'},
@@ -130,7 +130,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Current selection
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -171,7 +171,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Search field
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -192,7 +192,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
               ],
             ),
           ),
-          
+
           // Countries list
           Expanded(
             child: ListView(
@@ -217,7 +217,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   ),
                   const Divider(),
                 ],
-                
+
                 // All countries
                 ...filteredCountries.map((country) => _buildCountryTile(
                   flag: country['flag']!,
@@ -239,7 +239,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
     bool isRecommended = false,
   }) {
     final isSelected = name == selectedCountry;
-    
+
     return InkWell(
       onTap: () {
         setState(() {

@@ -207,7 +207,7 @@ class _ProductDetailRightSectionState
                   )
                   .toList(),
         ),        const SizedBox(height: 24),
-        
+
         // Color section if product has color options
         if (product.colors.isNotEmpty) ...[
           Text(            product.selectedColor != null ? product.selectedColor! : product.colors.first,
@@ -461,7 +461,7 @@ class _ProductDetailRightSectionState
   ) {
     final screenWidth = mediaQuery.size.width;
     final isDesktop = screenWidth > 1024;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -562,7 +562,7 @@ class _ProductDetailRightSectionState
                               const SnackBar(content: Text('Removed from wishlist')),
                             );                          } else {
                             wishlistNotifier.addToWishlist(_createCartItem(product, 1));
-                            
+
                             // Show promotional bottom sheet for guest users
                             if (!authState.isAuthenticated) {
                               // Use a slight delay to ensure the action is processed first

@@ -628,7 +628,7 @@ class AuthService extends StateNotifier<AuthState> {
     if (user == null) return false;
     return user.role == 'admin';
   }
-  
+
   /// Check if user has admin privileges, with proper loading state handling
   Future<bool> get isAdminAsync async {
     // If still loading, wait a bit and check again
@@ -673,7 +673,7 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       final url = '${ApiConfig.apiUrl}/users/$userId/role';
       _logger.i('Updating user role - URL: $url, userId: $userId, role: $role');
-      
+
       final response = await _httpClient.patch(
         url,
         data: {'role': role},
@@ -746,7 +746,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       // Use our custom wrapper that prevents "Future already completed" errors
       final result = await _googleSignInWrapper.signIn();
-      
+
       if (!result.success || result.idToken == null) {
         state = AuthState.withError(result.errorMessage ?? 'Sign in failed');
         _logAnalyticsEvent('social_login', {
@@ -756,7 +756,7 @@ class AuthService extends StateNotifier<AuthState> {
         });
         return false;
       }
-      
+
       // Authenticate with our backend using the obtained tokens
       return await _authenticateWithBackend(
         idToken: result.idToken!,
@@ -791,7 +791,7 @@ class AuthService extends StateNotifier<AuthState> {
         state = AuthState.withError('ID token is missing');
         return false;
       }
-      
+
       // Add appropriate headers and timeout - safely handle platform detection for web
       final response = await _httpClient.post(
         '$_baseUrl/social-login',
@@ -810,14 +810,14 @@ class AuthService extends StateNotifier<AuthState> {
           },
         ),
       ).timeout(Duration(seconds: ApiConfig.timeoutSeconds));
-      
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         final responseData = response.data;
-        
+
         // Get tokens from response
         final accessToken = responseData['accessToken'] ?? responseData['token'];
         final refreshToken = responseData['refreshToken'];
-        
+
         if (accessToken == null) {
           state = AuthState.withError('Invalid social login response: missing access token');
           _logAnalyticsEvent('social_login', {
@@ -827,13 +827,13 @@ class AuthService extends StateNotifier<AuthState> {
           });
           return false;
         }
-        
+
         // Save tokens using the TokenStorage
         await TokenStorage.saveAccessToken(accessToken);
         if (refreshToken != null) {
           await TokenStorage.saveRefreshToken(refreshToken);
         }
-        
+
         // Create user object
         final user = User(
           id: responseData['user']?['_id'] ?? responseData['user']?['id'] ?? responseData['_id'] ?? responseData['userId'] ?? 'unknown',
@@ -843,55 +843,55 @@ class AuthService extends StateNotifier<AuthState> {
           role: responseData['user']?['role'] ?? 'buyer',
           photoUrl: responseData['user']?['photoUrl'] ?? photoUrl,
         );
-        
+
         // Save user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_userDataKey, json.encode(user.toJson()));
-        
+
         // Get token expiry
-        final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ?? 
+        final tokenExpiry = TokenStorage.getTokenExpiry(accessToken) ??
                            DateTime.now().add(const Duration(minutes: 15));
-        
+
         // Update state
         state = AuthState(
           isAuthenticated: true,
           user: user,
           tokenExpiry: tokenExpiry,
         );
-        
+
         // Setup token refresh
         _setupAutoRefresh();
-        
+
         _logAnalyticsEvent('social_login', {
           'provider': authProvider,
           'success': 'true', // Changed from boolean true to string 'true'
         });
-        
+
         return true;
       } else {
         // Using response.data instead of response.body (Dio uses data, not body)
         final errorMessage = response.data?['message'] ?? '$authProvider authentication failed';
         state = AuthState.withError(errorMessage);
-        
+
         _logAnalyticsEvent('social_login', {
           'provider': authProvider,
           'success': 'false', // Changed from boolean false to string 'false'
           'error': errorMessage,
           'status_code': response.statusCode
         });
-        
+
         return false;
       }
     } catch (e) {
       _logger.e('Backend authentication error: $e');
       state = AuthState.withError('Network error during social authentication');
-      
+
       _logAnalyticsEvent('social_login', {
         'provider': authProvider,
         'success': 'false', // Changed from boolean false to string 'false'
         'error': e.toString()
       });
-      
+
       return false;
     }
   }

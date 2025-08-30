@@ -44,7 +44,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     final brandsAsyncValue = ref.watch(primaryCategoryProvider);
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -57,10 +57,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
               headerSliverBuilder: (context, innerBoxIsScrolled) {
                 // Update scroll state
                 _isScrolled = innerBoxIsScrolled;
-                
+
                 final screenWidth = MediaQuery.of(context).size.width;
                 final isLargeScreen = screenWidth > 1024;
-                
+
                 if (isLargeScreen) {
                   return [
                     // Combined responsive navigation header for large screens
@@ -77,7 +77,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                     ),
                   ];
                 }
-                
+
                 return [
                   // Custom App Bar that stays at the top (mobile only)
                   CustomSliverAppBar(
@@ -95,7 +95,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                     ),
                     pinned: true,
                   ),
-                  
+
                   // Navigation section with brand tabs and categories (mobile only)
                   SliverPersistentHeader(
                     delegate: StickyNavigationDelegate(
@@ -120,7 +120,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      
+
                       if (snapshot.hasError) {
                         return Center(
                           child: Column(
@@ -141,7 +141,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                           ),
                         );
                       }
-                      
+
                       final categories = snapshot.data ?? [];
                       return CatalogList(categories: categories);
                     },

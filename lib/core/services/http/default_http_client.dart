@@ -15,13 +15,13 @@ class DefaultHttpClient {
 
   late final Dio _dio;
   final Logger _logger = Logger();
-  
+
   // Private constructor for singleton pattern
   DefaultHttpClient._internal() {
     _dio = _createDio();
     _addInterceptors();
   }
-  
+
   /// Create and configure Dio instance with default settings
   Dio _createDio() {
     return Dio(BaseOptions(
@@ -35,7 +35,7 @@ class DefaultHttpClient {
       validateStatus: (status) => true,
     ));
   }
-  
+
   /// Enhanced error handling for Dio requests with fallback logic
   void _addInterceptors() {
     _dio.interceptors.addAll([
@@ -64,7 +64,7 @@ class DefaultHttpClient {
       ),
     ]);
   }
-  
+
   /// Auth interceptor to add authentication tokens to requests
   /// and handle token refresh on 401 errors
   Interceptor _authInterceptor() {
@@ -72,12 +72,12 @@ class DefaultHttpClient {
       onRequest: (options, handler) async {
         // Get access token from storage
         final accessToken = await TokenStorage.getAccessToken() ?? await TokenStorage.getToken();
-        
+
         // Add token to the request header if available
         if (accessToken != null && accessToken.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $accessToken';
         }
-        
+
         return handler.next(options);
       },
       onError: (error, handler) async {
@@ -90,7 +90,7 @@ class DefaultHttpClient {
               // Retry the original request with the new token
               final accessToken = await TokenStorage.getAccessToken();
               error.requestOptions.headers['Authorization'] = 'Bearer $accessToken';
-              
+
               // Create a new request with the original parameters
               final response = await _dio.request(
                 error.requestOptions.path,
@@ -102,7 +102,7 @@ class DefaultHttpClient {
                   contentType: error.requestOptions.contentType,
                 ),
               );
-              
+
               return handler.resolve(response);
             }
           } catch (e) {
@@ -110,52 +110,52 @@ class DefaultHttpClient {
             // Let the error propagate
           }
         }
-        
+
         return handler.next(error);
       },
     );
   }
-  
+
   /// Attempt to refresh the authentication token
   Future<bool> _refreshToken() async {
     final refreshToken = await TokenStorage.getRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
       return false;
     }
-    
+
     try {
       // Create a clean Dio instance for token refresh to avoid interceptor loops
       final refreshDio = Dio(BaseOptions(
         baseUrl: ApiConfig.authUrl,
         contentType: 'application/json',
       ));
-      
+
       final response = await refreshDio.post(
         '/auth/refresh-token',
         data: {'refreshToken': refreshToken},
       );
-      
+
       if (response.statusCode == 200) {
         final newAccessToken = response.data['accessToken'];
         final newRefreshToken = response.data['refreshToken'];
-        
+
         // Store the new tokens
         await TokenStorage.saveAccessToken(newAccessToken);
         if (newRefreshToken != null) {
           await TokenStorage.saveRefreshToken(newRefreshToken);
         }
-        
+
         _logger.d('Token refreshed successfully');
         return true;
       }
-      
+
       return false;
     } catch (e) {
       _logger.e('Error refreshing token: $e');
       return false;
     }
   }
-  
+
   /// Make a GET request
   Future<Response> get(
     String path, {
@@ -177,7 +177,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a POST request
   Future<Response> post(
     String path, {
@@ -203,7 +203,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a PUT request
   Future<Response> put(
     String path, {
@@ -229,7 +229,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a PATCH request
   Future<Response> patch(
     String path, {
@@ -255,7 +255,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a DELETE request
   Future<Response> delete(
     String path, {

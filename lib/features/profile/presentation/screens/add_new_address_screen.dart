@@ -18,7 +18,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final _cityController = TextEditingController();
   final _zipCodeController = TextEditingController();
   final _phoneController = TextEditingController();
-  
+
   String _selectedCountry = 'Country/Region';
   String _selectedState = 'State';
   bool _setAsDefault = false;
@@ -108,7 +108,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              
+
               // First Name and Last Name Row
               Row(
                 children: [
@@ -128,35 +128,35 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              
+
               // Company
               _buildTextField(
                 controller: _companyController,
                 hint: 'Company',
               ),
               const SizedBox(height: 16),
-              
+
               // Address
               _buildTextField(
                 controller: _addressController,
                 hint: 'Address',
               ),
               const SizedBox(height: 16),
-              
+
               // Apartment, suite, etc
               _buildTextField(
                 controller: _apartmentController,
                 hint: 'Apartment, suite, etc',
               ),
               const SizedBox(height: 16),
-              
+
               // City
               _buildTextField(
                 controller: _cityController,
                 hint: 'City',
               ),
               const SizedBox(height: 16),
-              
+
               // State and Zip Code Row
               Row(
                 children: [
@@ -180,7 +180,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              
+
               // Phone
               _buildTextField(
                 controller: _phoneController,
@@ -188,7 +188,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 24),
-              
+
               // Set as default toggle
               Row(
                 children: [
@@ -217,7 +217,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 ],
               ),
               const SizedBox(height: 32),
-              
+
               // Save Button
               SizedBox(
                 width: double.infinity,

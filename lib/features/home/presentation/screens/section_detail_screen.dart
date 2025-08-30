@@ -54,7 +54,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
         _filteredProducts = widget.products;
       } else {
         _filteredProducts = widget.products
-            .where((product) => 
+            .where((product) =>
                 product.name.toLowerCase().contains(query.toLowerCase()) ||
                 (product.description?.toLowerCase() ?? "").contains(query.toLowerCase()) ||
                 (product.brand?.toLowerCase() ?? "").contains(query.toLowerCase()))
@@ -78,11 +78,11 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     final isMobile = screenWidth <= 768;
     final cartState = ref.watch(cartProviderNotifier);
     final cartItemCount = cartState.items.length;
-    
+
     // Get theme for this section
     final sectionTheme = SectionStyles.getThemeForSection(widget.title);
     final titleColor = widget.backgroundColor != null ? Colors.black : sectionTheme.titleColor;
-    
+
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? sectionTheme.backgroundColor,
       body: SafeArea(
@@ -100,7 +100,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                 children: [
                   // Back button
                   IconButton(
-                    icon: Icon(Icons.arrow_back, 
+                    icon: Icon(Icons.arrow_back,
                       size: isMobile ? 22.0 : 24.0,
                       color: Colors.black,
                     ),
@@ -108,7 +108,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                       Navigator.of(context).pop();
                     },
                   ),
-                  
+
                   // Section title
                   Expanded(
                     child: Text(
@@ -121,7 +121,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  
+
                   // Action buttons
                   Row(
                     children: [
@@ -220,7 +220,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                 ),
               ) : null,
             ),
-            
+
             // Section subtitle and item count
             if (widget.subtitle != null || widget.products.isNotEmpty)
               SliverToBoxAdapter(
@@ -253,7 +253,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                   ),
                 ),
               ),
-            
+
             // Optional background image
             if (widget.backgroundImageUrl != null)
               SliverToBoxAdapter(

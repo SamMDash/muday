@@ -25,11 +25,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   final ProductService _productService = ProductService();
   List<String> _searchSuggestions = [];
   bool _isLoadingSuggestions = false;
-  
+
   // Tab controller for category tabs - will be initialized dynamically
   TabController? _tabController;
   List<String> _brandNames = [];
-  
+
   // Mock data for hot searches and trending
   final List<String> _hotSearches = [
     'Graduation',
@@ -42,7 +42,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     'Skirt Sets',
     'One Piece Swimsuit'
   ];
-  
+
   // Mock data for top searches and trending items
   final List<Map<String, dynamic>> _topSearches = [
     {
@@ -66,7 +66,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       'image': 'assets/images/swimwear.jpg',
     },
   ];
-  
+
   final List<Map<String, dynamic>> _trendingItems = [
     {
       'rank': 1,
@@ -92,7 +92,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   void initState() {
     super.initState();
     _searchController.text = widget.initialQuery ?? '';
-    
+
     // Initialize tab controller dynamically after getting brands
     _initializeTabController();
 
@@ -146,7 +146,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     try {
       final products = await _productService.getProducts();
       ref.read(searchProvider.notifier).setProducts(products);
-      
+
       // If initial query was provided, perform search
       if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
         ref.read(searchProvider.notifier).updateQuery(widget.initialQuery!);
@@ -163,10 +163,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   }
   void _onSearchChanged() {
     final query = _searchController.text;
-    
+
     if (query.isNotEmpty) {
       ref.read(searchProvider.notifier).updateQuery(query);
-      
+
       // Fetch suggestions when user is typing
       _fetchSearchSuggestions(query);
     } else {
@@ -180,7 +180,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
   Future<void> _fetchSearchSuggestions(String query) async {
     if (query.isEmpty) return;
-    
+
     // Don't fetch for very short queries
     if (query.length < 2) {
       setState(() {
@@ -216,7 +216,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
     // Remove focus from search field
     _searchFocusNode.unfocus();
-    
+
     // Update search query in provider
     final searchNotifier = ref.read(searchProvider.notifier);
     searchNotifier.updateQuery(query);
@@ -365,11 +365,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 ? _buildSuggestionsList()
                 : _searchController.text.isNotEmpty
                     ? _buildSearchResultsWithTabs(searchState)
-                    : _tabController == null 
+                    : _tabController == null
                         ? const Center(child: CircularProgressIndicator())
                         : TabBarView(
                             controller: _tabController!,
-                            children: _brandNames.map((brand) => 
+                            children: _brandNames.map((brand) =>
                               _buildBrandTab(brand)
                             ).toList(),
                           ),
@@ -438,7 +438,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     if (searchState.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    
+
     if (searchState.hasError) {
       return Center(
         child: Column(
@@ -486,10 +486,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     if (_tabController == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    
+
     return TabBarView(
       controller: _tabController!,
-      children: _brandNames.map((brand) => 
+      children: _brandNames.map((brand) =>
         _buildSearchResultsForTab(searchState, brand.toUpperCase())
       ).toList(),
     );
@@ -501,13 +501,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        
+
         if (snapshot.hasError) {
           // On error, show all products for this tab without filtering
           return _buildProductGrid(searchState.searchResults);
         }
           final filteredProducts = snapshot.data ?? [];
-        
+
         return _buildTabContent(filteredProducts, tabName);
       },
     );
@@ -534,7 +534,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         ),
       );
     }
-    
+
     return Column(
       children: [        // Search categories section (like in the image)
         Container(
@@ -556,7 +556,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
             ],
           ),
         ),
-        
+
         // Popular searches section
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -577,7 +577,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
             ],
           ),
         ),
-        
+
         // Pages section (like in the screenshot)
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -622,10 +622,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
             ],
           ),
         ),
-        
+
         // Product list (like in the image)
         Expanded(
-          child: filteredProducts.isEmpty 
+          child: filteredProducts.isEmpty
             ? _buildExampleProducts(tabName)
             : _buildProductGrid(filteredProducts),
         ),
@@ -636,7 +636,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   Widget _buildCategoryChips(List<Product> products, String tabName) {
     // Get unique categories from filtered products
     Set<String> categories = products.map((p) => p.category).toSet();
-    
+
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -664,7 +664,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   }
   Widget _buildPopularSearches(String tabName) {
     List<String> popularSearches = _getPopularSearchesForTab(tabName);
-    
+
     return Column(
       children: popularSearches.map((search) {
         int count = _getSearchCount(search, tabName);
@@ -702,7 +702,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
   Widget _buildPagesSection(String tabName) {
     List<Map<String, String>> pages = _getPagesForTab(tabName);
-    
+
     return Column(
       children: pages.map((page) {
         return Padding(
@@ -732,27 +732,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     try {
       // Get categories from server for the specified brand/tab
       final categories = await NavigationService.getSecondaryCategories(tabName.toLowerCase());
-      
+
       // Extract category names and keywords from server data
       List<String> categoryKeywords = [];
       List<String> brandKeywords = [];
-      
+
       for (var category in categories) {
         categoryKeywords.add(category.name.toLowerCase());
         categoryKeywords.addAll(category.tags.map((tag) => tag.toLowerCase()));
-        
+
         // Extract brand information if available
         if (category.brand != null) {
           brandKeywords.add(category.brand!.toLowerCase());
         }
-        
+
         // Add subcategory names
         for (var subcategory in category.subcategories) {
           categoryKeywords.add(subcategory.name.toLowerCase());
           categoryKeywords.addAll(subcategory.tags.map((tag) => tag.toLowerCase()));
         }
       }
-      
+
       // Fallback to hardcoded mappings if server data is unavailable
       if (categoryKeywords.isEmpty) {
         Map<String, List<String>> fallbackCategories = {
@@ -763,7 +763,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         };
         categoryKeywords = fallbackCategories[tabName] ?? [];
       }
-      
+
       if (brandKeywords.isEmpty) {
         Map<String, List<String>> fallbackBrands = {
           'WOMEN': ['zara', 'h&m', 'forever 21', 'mango', 'uniqlo', 'cos', 'massimo dutti'],
@@ -776,13 +776,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
       return products.where((product) {
         // Check if product brand matches the tab
-        bool brandMatch = brandKeywords.any((brand) => 
+        bool brandMatch = brandKeywords.any((brand) =>
           product.brand.toLowerCase().contains(brand.toLowerCase()));
-        
+
         // Check if product category matches the tab
-        bool categoryMatch = categoryKeywords.any((category) => 
+        bool categoryMatch = categoryKeywords.any((category) =>
           product.category.toLowerCase().contains(category.toLowerCase()));
-        
+
         return brandMatch || categoryMatch;
       }).toList();
     } catch (e) {
@@ -798,7 +798,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       'KIDS': ['kids jeans', 'boys jeans', 'girls jeans', 'denim shorts'],
       'BEAUTY': ['lipstick', 'foundation', 'mascara', 'skincare', 'fragrance'],
     };
-    
+
     return popularSearches[tabName] ?? [];
   }
 
@@ -833,7 +833,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         'fragrance': 987,
       },
     };
-    
+
     return searchCounts[tabName]?[search] ?? 0;
   }
 
@@ -865,7 +865,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
   Widget _buildExampleProducts(String tabName) {
     List<Map<String, dynamic>> exampleProducts = _getExampleProductsForTab(tabName);
-    
+
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: exampleProducts.length,
@@ -919,7 +919,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                         ),
                 ),
               ),
-              
+
               // Product details
               Expanded(
                 child: Padding(
@@ -1029,14 +1029,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         },
       ],
     };
-    
+
     return examples[tabName] ?? [];
   }
 
   Widget _buildProductGrid(List<Product> products) {
     final isSmallScreen = MediaQuery.of(context).size.width < 768;
     final crossAxisCount = isSmallScreen ? 2 : 3;
-    
+
     return GridView.builder(
       padding: const EdgeInsets.all(8),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1118,9 +1118,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
               );
             }).toList(),
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Top Searches and Trending Section
           Row(
             children: [
@@ -1140,9 +1140,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                   ],
                 ),
               ),
-              
+
               const SizedBox(width: 32),
-              
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1165,7 +1165,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       ),
     );
   }
-  
+
   Widget _buildRankedItem(Map<String, dynamic> item) {
     return GestureDetector(
       onTap: () => _performSearch(item['title']),
@@ -1203,9 +1203,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 ),
               ),
             ),
-            
+
             const SizedBox(width: 12),
-            
+
             // Product image placeholder
             Container(
               width: 40,
@@ -1220,9 +1220,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 size: 20,
               ),
             ),
-            
+
             const SizedBox(width: 12),
-            
+
             // Title
             Expanded(
               child: Text(
@@ -1237,7 +1237,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         ),
       ),
     );  }
-  
+
   void _performSearch(String query) {
     _searchController.text = query;
     _onSearchSubmitted(query);

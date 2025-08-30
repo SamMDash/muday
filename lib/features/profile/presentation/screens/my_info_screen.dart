@@ -32,7 +32,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   @override
   Widget build(BuildContext context) {    final authState = ref.watch(authServiceProvider);
     final userEmail = authState.user?.email ?? 'No email';
-    final userName = authState.user?.displayName ?? 
+    final userName = authState.user?.displayName ??
                      (userEmail != 'No email' ? userEmail.split('@')[0] : 'User');
 
     return Scaffold(
@@ -117,43 +117,43 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Social Media Links
             _buildSocialMediaItem(
               icon: _buildInstagramIcon(),
               title: 'Add Instagram',
               onTap: () {},
             ),
-            
+
             _buildSocialMediaItem(
               icon: _buildTikTokIcon(),
               title: 'Add TikTok',
               onTap: () {},
             ),
-            
+
             _buildSocialMediaItem(
               icon: _buildTwitterIcon(),
               title: 'Add Twitter',
               onTap: () {},
             ),
-            
+
             _buildSocialMediaItem(
               icon: _buildBirthdayIcon(),
               title: 'Add Birthday',
               subtitle: 'We\'ll send you a surprise on your birthday! 🎉',
               onTap: () {},
             ),
-            
+
             _buildSocialMediaItem(
               icon: _buildGenderIcon(),
               title: 'Add Gender',
               onTap: () {},
             ),
-            
+
             const SizedBox(height: 40),
-            
+
             // Contact Details Section
             const Text(
               'CONTACT DETAILS',
@@ -163,23 +163,23 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 color: Colors.black,
               ),
             ),
-            
+
             const SizedBox(height: 24),            // Name Field
             _buildContactField(
               label: 'Your Name',
               value: userName,
               onEdit: () => _showEditNameBottomSheet(context, userName),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Email Field
             _buildContactField(
               label: 'Email Address',
               value: userEmail,
               onEdit: () {},
             ),
-            
+
             const SizedBox(height: 32),
               // Reset Password
             InkWell(
@@ -206,9 +206,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 40),
-            
+
             // Addresses Section
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -235,7 +235,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 100), // Extra space at bottom
           ],
         ),
@@ -483,7 +483,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 ],
               ),
             ),
-            
+
             // Form Content
             Expanded(
               child: Padding(
@@ -495,9 +495,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                       controller: _firstNameController,
                       hintText: 'First Name',
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // Last Name Field
                     _buildBottomSheetTextField(
                       controller: _lastNameController,
@@ -507,7 +507,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 ),
               ),
             ),
-            
+
             // Bottom Buttons
             Container(
               padding: const EdgeInsets.all(16),
@@ -611,7 +611,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                   ],
                 ),
               ),
-              
+
               // Form Content
               Expanded(
                 child: SingleChildScrollView(
@@ -623,33 +623,33 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                         controller: _instagramController,
                         hintText: 'Instagram',
                       ),
-                      
+
                       const SizedBox(height: 16),
-                      
+
                       // TikTok Field
                       _buildBottomSheetTextField(
                         controller: _tiktokController,
                         hintText: 'TikTok',
                       ),
-                      
+
                       const SizedBox(height: 16),
-                      
+
                       // Twitter Field
                       _buildBottomSheetTextField(
                         controller: _twitterController,
                         hintText: 'Twitter',
                       ),
-                      
+
                       const SizedBox(height: 16),
-                      
+
                       // Birthday Field
                       _buildBottomSheetTextField(
                         controller: _birthdayController,
                         hintText: 'Your Birthday (MM/DD/YYYY)',
                       ),
-                      
+
                       const SizedBox(height: 24),
-                      
+
                       // Gender Section
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -696,7 +696,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                   ),
                 ),
               ),
-              
+
               // Bottom Buttons
               Container(
                 padding: const EdgeInsets.all(16),

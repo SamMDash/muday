@@ -93,13 +93,13 @@ class CacheService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final keys = prefs.getKeys();
-      
+
       for (final key in keys) {
         if (key.startsWith(prefix)) {
           await prefs.remove(key);
         }
       }
-      
+
       return true;
     } catch (e) {
       return false;
@@ -133,7 +133,7 @@ class CacheService {
 
       final cacheEntry = json.decode(encodedData);
       final timestamp = cacheEntry[_timestampKey];
-      
+
       // If timestamp is 0, it never expires
       if (timestamp == 0) {
         return true;

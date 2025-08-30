@@ -134,7 +134,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
       child: Consumer(
         builder: (context, ref, child) {
           final authState = ref.watch(authServiceProvider);
-          
+
           return Container(
             padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 32),
             child: Column(
@@ -150,7 +150,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  authState.isAuthenticated 
+                  authState.isAuthenticated
                       ? 'Ready to start shopping?'
                       : 'Have an account? Sign in to view your bag',
                   style: TextStyle(
@@ -159,7 +159,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   ),
                 ),
                 const SizedBox(height: 32),
-                
+
                 // Start shopping button
                 SizedBox(
                   width: double.infinity,
@@ -184,11 +184,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
                 ),
-                
+
                 // Only show sign in button if user is not authenticated
                 if (!authState.isAuthenticated) ...[
                   const SizedBox(height: 16),
-                  
+
                   // Sign in button
                   SizedBox(
                     width: double.infinity,
@@ -224,7 +224,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   // Cart content as sliver
   Widget _buildCartContentSliver(cartState, cartNotifier) {
     final authState = ref.watch(authServiceProvider);
-    
+
     return SliverList(
       delegate: SliverChildListDelegate([
         // Sync notification - only show if user is not authenticated
@@ -326,7 +326,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
               },
             ),
           ),
-          
+
           // See all button
           if (products.length > 4)
             Container(

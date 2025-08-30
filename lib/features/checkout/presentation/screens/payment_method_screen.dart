@@ -12,12 +12,12 @@ import 'package:zemen/shared/widgets/app_bar_widget.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
   static const routeName = '/payment-method';
-  
+
   final double? amount;
   final bool directCheckout;
 
   const PaymentMethodScreen({
-    super.key, 
+    super.key,
     this.amount,
     this.directCheckout = false,
   });
@@ -82,22 +82,22 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       });
       return;
     }
-    
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-    
+
     ref.read(checkoutProviderNotifier.notifier)
         .savePaymentMethod(_selectedMethod!);
-    
+
     setState(() {
       _isLoading = false;
     });
-    
+
     Navigator.of(context).pushNamed(OrderReviewScreen.routeName);
   }
-  
+
   Future<void> _processPayment() async {
     if (_selectedMethod == null) {
       setState(() {
@@ -116,7 +116,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
 
       final cartState = ref.read(cartProviderNotifier);
       final cartItems = cartState.items;
-      
+
       if (cartItems.isEmpty) {
         throw Exception('Your cart is empty. Please add products to continue.');
       }
@@ -154,7 +154,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
 
       if (orderResult != null) {
         ref.read(cartProviderNotifier.notifier).clearCart();
-        
+
         try {
           final analyticsService = await AnalyticsService.getInstance();
           await analyticsService.logPurchase(
@@ -169,7 +169,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
           debugPrint('Analytics error: $e');
         }
       }
-      
+
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -220,7 +220,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       appBar: const CustomAppBar(title: 'Payment Method'),
       body: Column(
@@ -248,7 +248,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                 ],
               ),
             ),
-            
+
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -256,7 +256,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
               itemBuilder: (context, index) {
                 final method = _paymentMethods[index];
                 final isSelected = method['id'] == _selectedMethod;
-                
+
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   elevation: isSelected ? 3 : 1,
@@ -336,14 +336,14 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: _selectedMethod == null 
-                    ? null 
+                onPressed: _selectedMethod == null
+                    ? null
                     : (widget.directCheckout ? _processPayment : _continueToReview),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.primaryColor,
                   disabledBackgroundColor: Colors.grey[300],
                 ),
-                child: _isLoading 
+                child: _isLoading
                   ? const CircularProgressIndicator(color: Colors.white)
                   : Text(
                       widget.directCheckout ? 'Pay Now' : 'Continue to Review',

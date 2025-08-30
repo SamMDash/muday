@@ -34,7 +34,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
   List<CatalogItem> _secondaryCategories = [];
   List<String> _sections = [];
   List<String> _tertiaryCategories = [];
-  
+
   bool _isLoadingPrimary = false;
   bool _isLoadingSecondary = false;
   bool _isLoadingSections = false;
@@ -49,7 +49,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
   @override
   void didUpdateWidget(CategorySelectionWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    
+
     // Reload secondary categories if primary category changed
     if (widget.selectedPrimaryCategory != oldWidget.selectedPrimaryCategory) {
       if (widget.selectedPrimaryCategory != null) {
@@ -58,7 +58,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         _clearSecondaryCategories();
       }
     }
-    
+
     // Reload sections if secondary category changed
     if (widget.selectedSecondaryCategory != oldWidget.selectedSecondaryCategory) {
       if (widget.selectedSecondaryCategory != null && widget.selectedPrimaryCategory != null) {
@@ -67,7 +67,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         _clearSections();
       }
     }
-    
+
     // Reload tertiary categories if section changed
     if (widget.selectedSection != oldWidget.selectedSection) {
       if (widget.selectedSection != null && widget.selectedSecondaryCategory != null) {
@@ -135,7 +135,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         (category) => category.name == secondaryCategory,
         orElse: () => const CatalogItem(id: '', name: ''),
       );
-      
+
       if (selectedCategory.name.isNotEmpty) {
         setState(() {
           _sections = selectedCategory.sections.keys.toList();
@@ -165,7 +165,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         (category) => category.name == secondaryCategory,
         orElse: () => const CatalogItem(id: '', name: ''),
       );
-      
+
       if (selectedCategory.name.isNotEmpty && selectedCategory.sections.containsKey(section)) {
         setState(() {
           _tertiaryCategories = selectedCategory.sections[section] ?? [];
@@ -222,9 +222,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
           },
           isLoading: _isLoadingPrimary,
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // Secondary Category Selection
         _buildDropdownField(
           label: 'Secondary Category',
@@ -239,9 +239,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
           isLoading: _isLoadingSecondary,
           enabled: widget.selectedPrimaryCategory != null,
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // Section Selection
         _buildDropdownField(
           label: 'Section',
@@ -256,9 +256,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
           isLoading: _isLoadingSections,
           enabled: widget.selectedSecondaryCategory != null,
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // Tertiary Category Selection
         _buildDropdownField(
           label: 'Tertiary Category',
@@ -268,9 +268,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
           isLoading: _isLoadingTertiary,
           enabled: widget.selectedSection != null,
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // Category breadcrumb display
         if (widget.selectedPrimaryCategory != null) _buildCategoryBreadcrumb(),
       ],
@@ -298,7 +298,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
             enabled: enabled && !isLoading,
-            suffixIcon: isLoading 
+            suffixIcon: isLoading
                 ? const SizedBox(
                     width: 20,
                     height: 20,
@@ -310,9 +310,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
                 : null,
           ),
           hint: Text(
-            isLoading 
-                ? 'Loading...' 
-                : enabled 
+            isLoading
+                ? 'Loading...'
+                : enabled
                     ? 'Select $label'
                     : 'Select previous category first',
           ),
@@ -336,7 +336,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
 
   Widget _buildCategoryBreadcrumb() {
     final breadcrumbs = <String>[];
-    
+
     if (widget.selectedPrimaryCategory != null) {
       breadcrumbs.add(widget.selectedPrimaryCategory!);
     }

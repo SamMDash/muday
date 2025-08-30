@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 class MultiSelectWidget<T> extends StatefulWidget {
   /// The list of selected values
   final List<T> selectedValues;
-  
+
   /// The available items to select from
   final List<MultiSelectItem<T>> items;
-  
+
   /// Callback when selection changes
   final Function(List<T>) onChanged;
-  
+
   /// Optional title for the bottom sheet
   final String? title;
-  
+
   /// Optional button text
   final String buttonText;
-  
+
   /// Optional hint text
   final String? hintText;
 
@@ -164,7 +164,7 @@ class _MultiSelectWidgetState<T> extends State<MultiSelectWidget<T>> {
             final display = widget.items
                 .firstWhere((element) => element.value == item)
                 .display;
-            
+
             return Chip(
               label: Text(display),
               onDeleted: () {

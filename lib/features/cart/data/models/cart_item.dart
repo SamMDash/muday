@@ -93,7 +93,7 @@ class CartItem {
     String imageUrl = '';
     double discount = 0.0; // Added discount field
     bool isNew = false; // Added isNew field
-    
+
     // If product is a Map (full object), extract all the data from it
     if (productData is Map<String, dynamic>) {
       productId = productData['_id'] ?? '';
@@ -101,17 +101,17 @@ class CartItem {
       price = _toDouble(productData['price']);
       description = productData['description'] ?? '';
       category = productData['category'] ?? '';
-      
+
       // Handle color array
       if (productData['color'] is List) {
         color = List<String>.from(productData['color'].map((c) => c?.toString() ?? ''));
       }
-      
+
       // Handle images array
       if (productData['images'] is List) {
         images = List<String>.from(productData['images'].map((img) => img?.toString() ?? ''));
       }
-      
+
       brand = productData['brand'] ?? '';
       countInStock = _toInt(productData['countInStock']);
       numReviews = _toInt(productData['numReviews']);
@@ -119,7 +119,7 @@ class CartItem {
       material = productData['material'] ?? '';
       discount = _toDouble(productData['discount']); // Extract discount
       isNew = productData['isNew'] ?? false; // Extract isNew
-      
+
       // Set imageUrl from the first image if available
       if (images.isNotEmpty) {
         imageUrl = images[0];
@@ -127,22 +127,22 @@ class CartItem {
     } else {
       // If product is just an ID string
       productId = productData?.toString() ?? '';
-      
+
       // Use other fields directly from the json if available
       name = json['name'] ?? '';
       price = _toDouble(json['price']);
       description = json['description'] ?? '';
       category = json['category'] ?? '';
-      
+
       // Handle possible null for arrays
       if (json['color'] is List) {
         color = List<String>.from(json['color'].map((c) => c?.toString() ?? ''));
       }
-      
+
       if (json['images'] is List) {
         images = List<String>.from(json['images'].map((img) => img?.toString() ?? ''));
       }
-      
+
       brand = json['brand'] ?? '';
       countInStock = _toInt(json['countInStock']);
       numReviews = _toInt(json['numReviews']);
@@ -182,7 +182,7 @@ class CartItem {
     if (value is double) return value.toInt();
     return 0;
   }
-  
+
   static double _toDouble(dynamic value) {
     if (value is double) return value;
     if (value is int) return value.toDouble();

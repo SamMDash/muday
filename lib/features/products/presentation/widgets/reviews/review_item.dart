@@ -27,7 +27,7 @@ class ReviewItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
@@ -56,7 +56,7 @@ class ReviewItem extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          
+
           // Review tags (if any)
           if (reviewTag != null) ...[
             Row(
@@ -84,7 +84,7 @@ class ReviewItem extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          
+
           // Fit and Size information (if provided)
           if (fitType != null || sizePurchased != null)
             Row(
@@ -104,14 +104,14 @@ class ReviewItem extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 12),
-          
+
           // Comment text
           Text(
             comment,
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
-          
+
           // Reviewer name and helpful button
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -138,7 +138,7 @@ class ReviewItem extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildStarRating(double rating) {
     return Row(
       mainAxisSize: MainAxisSize.min,

@@ -6,7 +6,7 @@ import '../screens/shop_detail_screen.dart';
 
 class CatalogList extends ConsumerWidget {
   final List<CatalogItem> categories;
-  
+
   const CatalogList({super.key, required this.categories});
   @override
   Widget build(BuildContext context, WidgetRef ref) {

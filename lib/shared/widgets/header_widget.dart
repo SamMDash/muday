@@ -73,7 +73,7 @@ class HeaderWidget extends ConsumerWidget {
       children: [
         // Brand and logo section
         _buildBrandLogo(theme),
-        
+
         // Action buttons
         Row(
           children: [
@@ -87,7 +87,7 @@ class HeaderWidget extends ConsumerWidget {
               builder: (context, ref, _) {
                 final wishlistState = ref.watch(wishlistProvider);
                 final totalWishlistItems = wishlistState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.favorite_border_outlined,
                   badgeCount: totalWishlistItems,
@@ -104,7 +104,7 @@ class HeaderWidget extends ConsumerWidget {
               builder: (context, ref, _) {
                 final cartState = ref.watch(cartProviderNotifier);
                 final totalCartItems = cartState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.shopping_cart_outlined,
                   badgeCount: totalCartItems,
@@ -131,7 +131,7 @@ class HeaderWidget extends ConsumerWidget {
       children: [
         // Brand logo
         _buildBrandLogo(theme),
-        
+
         // Search field - expanded in the middle
         Expanded(
           child: Padding(
@@ -139,7 +139,7 @@ class HeaderWidget extends ConsumerWidget {
             child: _buildSearchField(theme, isDarkMode, context: context),
           ),
         ),
-        
+
         // Action buttons
         Row(
           children: [
@@ -148,7 +148,7 @@ class HeaderWidget extends ConsumerWidget {
               builder: (context, ref, _) {
                 final wishlistState = ref.watch(wishlistProvider);
                 final totalWishlistItems = wishlistState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.favorite_border_outlined,
                   theme: theme,
@@ -163,7 +163,7 @@ class HeaderWidget extends ConsumerWidget {
               },
             ),
             const SizedBox(width: 8),
-            
+
             // Notifications
             _buildActionButton(
               icon: Icons.notifications_outlined,
@@ -174,13 +174,13 @@ class HeaderWidget extends ConsumerWidget {
               label: 'Notifications',
             ),
             const SizedBox(width: 8),
-            
+
             // Cart
             Consumer(
               builder: (context, ref, _) {
                 final cartState = ref.watch(cartProviderNotifier);
                 final totalCartItems = cartState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.shopping_cart_outlined,
                   theme: theme,
@@ -195,7 +195,7 @@ class HeaderWidget extends ConsumerWidget {
               },
             ),
             const SizedBox(width: 8),
-            
+
             // User profile
             _buildUserAvatar(context, theme),
           ],
@@ -240,12 +240,12 @@ class HeaderWidget extends ConsumerWidget {
     return Consumer(
       builder: (context, ref, _) {
         final authState = ref.watch(authServiceProvider);
-        
+
         // Get first letter of user name for avatar, if available
         final String avatarText = authState.isAuthenticated && authState.user?.name != null
             ? authState.user!.name[0].toUpperCase()
             : '';
-            
+
         return Hero(
           tag: 'profileAvatar_${authState.user?.id.hashCode ?? ''}',
           child: GestureDetector(
@@ -258,10 +258,10 @@ class HeaderWidget extends ConsumerWidget {
                     const begin = Offset(0.0, 1.0);
                     const end = Offset.zero;
                     const curve = Curves.easeOutQuint;
-                    
+
                     var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
                     var offsetAnimation = animation.drive(tween);
-                    
+
                     return SlideTransition(
                       position: offsetAnimation,
                       child: FadeTransition(
@@ -276,7 +276,7 @@ class HeaderWidget extends ConsumerWidget {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(
-                gradient: authState.isAuthenticated 
+                gradient: authState.isAuthenticated
                     ? LinearGradient(
                         colors: [
                           theme.colorScheme.primary.withAlpha(179), // 0.7 * 255 ~= 179
@@ -284,10 +284,10 @@ class HeaderWidget extends ConsumerWidget {
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                      ) 
+                      )
                     : null,
-                color: authState.isAuthenticated 
-                    ? null 
+                color: authState.isAuthenticated
+                    ? null
                     : theme.colorScheme.surface,
                 shape: BoxShape.circle,
                 boxShadow: [
@@ -391,7 +391,7 @@ class HeaderWidget extends ConsumerWidget {
       ),
     );
   }
-  
+
   Widget _buildSearchSuffixButton(ThemeData theme, BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(6),
@@ -427,7 +427,7 @@ class HeaderWidget extends ConsumerWidget {
     return badges.Badge(
       showBadge: badgeCount > 0,
       position: badges.BadgePosition.topEnd(top: -2, end: -2),
-      badgeContent: badgeCount > 0 
+      badgeContent: badgeCount > 0
           ? Text(
               badgeCount > 99 ? '99+' : badgeCount.toString(),
               style: const TextStyle(
@@ -435,7 +435,7 @@ class HeaderWidget extends ConsumerWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),
-            ) 
+            )
           : null,
       padding: const EdgeInsets.all(5),
       badgeColor: theme.colorScheme.error,

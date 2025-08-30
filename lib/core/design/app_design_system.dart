@@ -8,36 +8,36 @@ class AppDesignSystem {
   // ===========================================================================
   // COLOR PALETTE
   // ===========================================================================
-  
+
   /// Primary color palette - monochromatic black & white theme
   static const Color primary = Colors.black;
   static const Color primaryVariant = Color(0xFF1A1A1A);
   static const Color secondary = Color(0xFF666666);
   static const Color tertiary = Color(0xFF999999);
-  
+
   /// Surface colors
   static const Color surface = Colors.white;
   static const Color surfaceVariant = Color(0xFFFAFAFA);
   static const Color surfaceContainer = Color(0xFFF5F5F5);
   static const Color surfaceContainerHigh = Color(0xFFEEEEEE);
-  
+
   /// Background colors
   static const Color background = Colors.white;
   static const Color backgroundVariant = Color(0xFFFCFCFC);
-  
+
   /// Border and outline colors
   static const Color outline = Color(0xFFE0E0E0);
   static const Color outlineVariant = Color(0xFFF0F0F0);
   static const Color border = Color(0xFFDDDDDD);
   static const Color borderLight = Color(0xFFF0F0F0);
-  
+
   /// Text colors
   static const Color onPrimary = Colors.white;
   static const Color onSurface = Colors.black;
   static const Color onSurfaceVariant = Color(0xFF666666);
   static const Color onSurfaceSecondary = Color(0xFF888888);
   static const Color onBackground = Colors.black;
-  
+
   /// Semantic colors
   static const Color success = Color(0xFF2E7D32);
   static const Color successContainer = Color(0xFFE8F5E8);
@@ -47,22 +47,22 @@ class AppDesignSystem {
   static const Color errorContainer = Color(0xFFFFEBEE);
   static const Color info = Color(0xFF1976D2);
   static const Color infoContainer = Color(0xFFE3F2FD);
-  
+
   /// Interactive states
   static const Color hover = Color(0xFFF5F5F5);
   static const Color pressed = Color(0xFFEEEEEE);
   static const Color focused = Color(0xFFE0E0E0);
   static const Color selected = Color(0xFFE8F4FD);
   static const Color disabled = Color(0xFFBDBDBD);
-  
+
   /// Overlay colors
   static Color get scrim => Colors.black.withValues(alpha: 0.6);
   static Color get overlay => Colors.black.withValues(alpha: 0.05);
   static Color get overlayLight => Colors.white.withValues(alpha: 0.8);
-  
+
   // ===========================================================================
   // TYPOGRAPHY
-  // ===========================================================================  
+  // ===========================================================================
   static const String fontFamily = 'Inter';
   static const String fontFamilyFallback = 'system-ui';  static const List<String> fontFamilyFallbacks = [
     'Material Icons', // For Material Icons
@@ -78,7 +78,7 @@ class AppDesignSystem {
     'Arial',
     'sans-serif',
   ];
-  
+
   /// Display text styles (for large headers and hero content)
   static const TextStyle displayLarge = TextStyle(
     fontFamily: fontFamily,
@@ -89,7 +89,7 @@ class AppDesignSystem {
     height: 1.1,
     color: onSurface,
   );
-  
+
   static const TextStyle displayMedium = TextStyle(
     fontFamily: fontFamily,
     fontFamilyFallback: fontFamilyFallbacks,
@@ -99,7 +99,7 @@ class AppDesignSystem {
     height: 1.2,
     color: onSurface,
   );
-  
+
   static const TextStyle displaySmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 36,
@@ -108,7 +108,7 @@ class AppDesignSystem {
     height: 1.2,
     color: onSurface,
   );
-  
+
   /// Headline text styles (for section headers)
   static const TextStyle headlineLarge = TextStyle(
     fontFamily: fontFamily,
@@ -118,7 +118,7 @@ class AppDesignSystem {
     height: 1.25,
     color: onSurface,
   );
-  
+
   static const TextStyle headlineMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 28,
@@ -127,7 +127,7 @@ class AppDesignSystem {
     height: 1.3,
     color: onSurface,
   );
-  
+
   static const TextStyle headlineSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 24,
@@ -136,7 +136,7 @@ class AppDesignSystem {
     height: 1.3,
     color: onSurface,
   );
-  
+
   /// Title text styles (for component headers)
   static const TextStyle titleLarge = TextStyle(
     fontFamily: fontFamily,
@@ -146,7 +146,7 @@ class AppDesignSystem {
     height: 1.4,
     color: onSurface,
   );
-  
+
   static const TextStyle titleMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16,
@@ -155,7 +155,7 @@ class AppDesignSystem {
     height: 1.5,
     color: onSurface,
   );
-  
+
   static const TextStyle titleSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
@@ -164,7 +164,7 @@ class AppDesignSystem {
     height: 1.4,
     color: onSurface,
   );
-  
+
   /// Body text styles (for main content)
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: fontFamily,
@@ -174,7 +174,7 @@ class AppDesignSystem {
     height: 1.6,
     color: onSurface,
   );
-  
+
   static const TextStyle bodyMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
@@ -183,7 +183,7 @@ class AppDesignSystem {
     height: 1.6,
     color: onSurface,
   );
-  
+
   static const TextStyle bodySmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
@@ -192,7 +192,7 @@ class AppDesignSystem {
     height: 1.5,
     color: onSurfaceVariant,
   );
-  
+
   /// Label text styles (for UI elements, buttons, etc.)
   static const TextStyle labelLarge = TextStyle(
     fontFamily: fontFamily,
@@ -202,7 +202,7 @@ class AppDesignSystem {
     height: 1.4,
     color: onSurface,
   );
-  
+
   static const TextStyle labelMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
@@ -211,7 +211,7 @@ class AppDesignSystem {
     height: 1.3,
     color: onSurface,
   );
-  
+
   static const TextStyle labelSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 11,
@@ -220,14 +220,14 @@ class AppDesignSystem {
     height: 1.3,
     color: onSurfaceVariant,
   );
-  
+
   // ===========================================================================
   // SPACING SYSTEM
   // ===========================================================================
-  
+
   /// Base spacing unit (4px grid system)
   static const double spaceUnit = 4.0;
-  
+
   /// Spacing values following 4px grid
   static const double space1 = spaceUnit;       // 4px
   static const double space2 = spaceUnit * 2;   // 8px
@@ -240,7 +240,7 @@ class AppDesignSystem {
   static const double space12 = spaceUnit * 12; // 48px
   static const double space16 = spaceUnit * 16; // 64px
   static const double space20 = spaceUnit * 20; // 80px
-  
+
   /// Semantic spacing aliases
   static const double spaceXS = space1;   // 4px
   static const double spaceSM = space2;   // 8px
@@ -249,11 +249,11 @@ class AppDesignSystem {
   static const double spaceXL = space8;   // 32px
   static const double space2XL = space12; // 48px
   static const double space3XL = space16; // 64px
-  
+
   // ===========================================================================
   // BORDER RADIUS
   // ===========================================================================
-  
+
   static const double radiusNone = 0.0;
   static const double radiusXS = 2.0;
   static const double radiusSM = 4.0;
@@ -263,13 +263,13 @@ class AppDesignSystem {
   static const double radius2XL = 20.0;
   static const double radius3XL = 24.0;
   static const double radiusFull = 999.0;
-  
+
   // ===========================================================================
   // ELEVATION & SHADOWS
   // ===========================================================================
-  
+
   static List<BoxShadow> get shadowNone => [];
-  
+
   static List<BoxShadow> get shadowXS => [
     BoxShadow(
       color: primary.withValues(alpha: 0.03),
@@ -277,7 +277,7 @@ class AppDesignSystem {
       offset: const Offset(0, 1),
     ),
   ];
-  
+
   static List<BoxShadow> get shadowSM => [
     BoxShadow(
       color: primary.withValues(alpha: 0.05),
@@ -285,7 +285,7 @@ class AppDesignSystem {
       offset: const Offset(0, 1),
     ),
   ];
-  
+
   static List<BoxShadow> get shadowMD => [
     BoxShadow(
       color: primary.withValues(alpha: 0.08),
@@ -293,7 +293,7 @@ class AppDesignSystem {
       offset: const Offset(0, 2),
     ),
   ];
-  
+
   static List<BoxShadow> get shadowLG => [
     BoxShadow(
       color: primary.withValues(alpha: 0.1),
@@ -301,7 +301,7 @@ class AppDesignSystem {
       offset: const Offset(0, 4),
     ),
   ];
-  
+
   static List<BoxShadow> get shadowXL => [
     BoxShadow(
       color: primary.withValues(alpha: 0.12),
@@ -309,54 +309,54 @@ class AppDesignSystem {
       offset: const Offset(0, 8),
     ),
   ];
-  
+
   // ===========================================================================
   // ANIMATION & MOTION
   // ===========================================================================
-  
+
   static const Duration durationInstant = Duration(milliseconds: 0);
   static const Duration durationFast = Duration(milliseconds: 150);
   static const Duration durationMedium = Duration(milliseconds: 300);
   static const Duration durationSlow = Duration(milliseconds: 500);
   static const Duration durationSlower = Duration(milliseconds: 750);
-  
+
   /// Animation curves
   static const Curve curveDefault = Curves.easeInOut;
   static const Curve curveEaseOut = Curves.easeOut;
   static const Curve curveEaseIn = Curves.easeIn;
   static const Curve curveBounce = Curves.bounceOut;
-  
+
   // ===========================================================================
   // BREAKPOINTS & RESPONSIVE DESIGN
   // ===========================================================================
-  
+
   static const double breakpointXS = 480.0;   // Small phones
   static const double breakpointSM = 640.0;   // Large phones
   static const double breakpointMD = 768.0;   // Tablets
   static const double breakpointLG = 1024.0;  // Small laptops
   static const double breakpointXL = 1280.0;  // Laptops
   static const double breakpoint2XL = 1536.0; // Large screens
-  
+
   /// Legacy breakpoints for compatibility
   static const double breakpointMobile = breakpointMD;
   static const double breakpointTablet = breakpointLG;
   static const double breakpointDesktop = breakpointXL;
-  
+
   // ===========================================================================
   // COMPONENT DIMENSIONS
   // ===========================================================================
-  
+
   /// Button dimensions
   static const double buttonHeightSM = 32.0;
   static const double buttonHeightMD = 40.0;
   static const double buttonHeightLG = 48.0;
   static const double buttonHeightXL = 56.0;
-  
+
   /// Input field dimensions
   static const double inputHeight = 48.0;
   static const double inputHeightSM = 40.0;
   static const double inputHeightLG = 56.0;
-  
+
   /// Icon sizes
   static const double iconSizeXS = 12.0;
   static const double iconSizeSM = 16.0;
@@ -364,75 +364,75 @@ class AppDesignSystem {
   static const double iconSizeLG = 24.0;
   static const double iconSizeXL = 32.0;
   static const double iconSize2XL = 40.0;
-  
+
   /// Avatar sizes
   static const double avatarSizeSM = 32.0;
   static const double avatarSizeMD = 40.0;
   static const double avatarSizeLG = 48.0;
   static const double avatarSizeXL = 64.0;
-  
+
   /// Card dimensions
   static const double cardMinHeight = 120.0;
   static const double cardElevation = 2.0;
-  
+
   /// App bar dimensions
   static const double appBarHeight = 56.0;
   static const double appBarHeightLG = 64.0;
-  
+
   /// Navigation dimensions
   static const double navBarHeight = 60.0;
   static const double tabBarHeight = 48.0;
   static const double sidebarWidth = 280.0;
-  
+
   /// Layout constraints
   static const double maxContentWidth = 1200.0;
   static const double maxMobileWidth = 480.0;
   static const double gridGutter = spaceMD;
-  
+
   // ===========================================================================
   // RESPONSIVE HELPERS
   // ===========================================================================
-  
+
   static bool isXS(BuildContext context) {
     return MediaQuery.of(context).size.width < breakpointXS;
   }
-  
+
   static bool isSM(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return width >= breakpointXS && width < breakpointSM;
   }
-  
+
   static bool isMD(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return width >= breakpointSM && width < breakpointMD;
   }
-  
+
   static bool isLG(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return width >= breakpointMD && width < breakpointLG;
   }
-  
+
   static bool isXL(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return width >= breakpointLG && width < breakpointXL;
   }
-  
+
   static bool is2XL(BuildContext context) {
     return MediaQuery.of(context).size.width >= breakpointXL;
   }
-  
+
   /// Legacy methods for compatibility
-  static bool isMobile(BuildContext context) => 
+  static bool isMobile(BuildContext context) =>
       MediaQuery.of(context).size.width <= breakpointMobile;
-  
+
   static bool isTablet(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return width > breakpointMobile && width <= breakpointTablet;
   }
-  
-  static bool isDesktop(BuildContext context) => 
+
+  static bool isDesktop(BuildContext context) =>
       MediaQuery.of(context).size.width > breakpointTablet;
-  
+
   /// Get responsive value based on screen size
   static T getResponsiveValue<T>(
     BuildContext context, {
@@ -444,7 +444,7 @@ class AppDesignSystem {
     if (isTablet(context) && tablet != null) return tablet;
     return mobile;
   }
-  
+
   /// Get responsive padding
   static EdgeInsets getResponsivePadding(BuildContext context) {
     return EdgeInsets.symmetric(
@@ -456,7 +456,7 @@ class AppDesignSystem {
       ),
     );
   }
-  
+
   /// Get responsive grid column count
   static int getGridColumns(BuildContext context, {
     int mobile = 2,
@@ -470,7 +470,7 @@ class AppDesignSystem {
       desktop: desktop,
     );
   }
-  
+
   // ===========================================================================
   // THEME GENERATION
   // ===========================================================================
@@ -552,7 +552,7 @@ class AppDesignSystem {
         ),
       ),
     );  }
-  
+
   /// Get TextTheme with proper font fallbacks using GoogleFonts
   static TextTheme getTextTheme() {
     try {
@@ -595,7 +595,7 @@ class AppDesignSystem {
       );
     }
   }
-  
+
   /// Generate dark theme data (placeholder for future implementation)
   static ThemeData get darkTheme {
     // TODO: Implement dark theme when needed

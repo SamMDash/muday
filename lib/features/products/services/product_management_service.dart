@@ -23,7 +23,7 @@ class ProductManagementService {
     String? baseUrl,
     http.Client? client,
     ProductService? productService,
-  }) : 
+  }) :
     baseUrl = baseUrl ?? ApiConfig.apiUrl,
     _client = client ?? http.Client(),
     _productService = productService ?? ProductService();
@@ -44,12 +44,12 @@ class ProductManagementService {
   Future<Product> addProduct(Map<String, dynamic> productData) async {
     try {
       final headers = await _getAuthHeaders();
-      
+
       // Ensure the product is set to pending status when created
       if (!productData.containsKey('status')) {
         productData['status'] = 'pending';
       }
-      
+
       // Get the current user's ID from the token to set as seller
       final token = await TokenStorage.getToken();
       if (token != null) {
@@ -63,10 +63,10 @@ class ProductManagementService {
       } else {
         logger.w('No authentication token found');
       }
-      
+
       logger.i('Creating product with data: ${productData.keys.toList()}');
       logger.i('Product status: ${productData['status']}');
-      
+
       final response = await _client.post(
         Uri.parse('$baseUrl/products'),
         headers: headers,
@@ -75,15 +75,15 @@ class ProductManagementService {
 
       if (response.statusCode == 201) {
         final product = Product.fromJson(json.decode(response.body));
-        
+
         // Clear the cache to ensure fresh data is loaded
         await _productService.clearCache();
-        
+
         return product;
       } else {
         final errorData = json.decode(response.body);
         String errorMessage = errorData['message'] ?? 'Failed to add product';
-        
+
         // Handle specific error cases
         if (response.statusCode == 409) {
           // Conflict - duplicate product
@@ -92,7 +92,7 @@ class ProductManagementService {
           // Bad request - validation error
           errorMessage = errorData['message'] ?? 'Invalid product data. Please check all fields.';
         }
-        
+
         throw Exception(errorMessage);
       }
     } catch (e) {
@@ -153,10 +153,10 @@ class ProductManagementService {
         'status': status,
         if (rejectionReason != null) 'rejectionReason': rejectionReason,
       };
-      
+
       logger.i('Request body: $body');
       logger.i('Request URL: $baseUrl/products/$productId/status');
-      
+
       final response = await _client.put(
         Uri.parse('$baseUrl/products/$productId/status'),
         headers: headers,
@@ -169,10 +169,10 @@ class ProductManagementService {
       if (response.statusCode == 200) {
         final product = Product.fromJson(json.decode(response.body));
         logger.i('Successfully updated product status to: ${product.status}');
-        
+
         // Clear the cache to ensure fresh data is loaded
         await _productService.clearCache();
-        
+
         return product;
       } else {
         logger.e('Failed to update product status: ${response.statusCode}');
@@ -188,28 +188,28 @@ class ProductManagementService {
   Future<String> uploadProductImage(File imageFile) async {
     try {
       final headers = await _getAuthHeaders();
-      
+
       // Create a multipart request
       final request = http.MultipartRequest(
         'POST',
         Uri.parse('$baseUrl/products/upload'),
       );
-      
+
       // Add authorization header
       request.headers.addAll({
         'Authorization': headers['Authorization']!,
       });
-      
+
       // Add file to request
       request.files.add(await http.MultipartFile.fromPath(
-        'image', 
+        'image',
         imageFile.path,
       ));
-      
+
       // Send the request
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
-      
+
       if (response.statusCode == 201) {
         final responseData = json.decode(response.body);
         return responseData['url'];

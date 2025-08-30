@@ -32,7 +32,7 @@ class ColorUtils {
         return Colors.transparent; // Fallback for unknown colors
     }
   }
-  
+
   // Alias for backward compatibility with existing code
   static Color mapColorNameToColor(String colorName) => mapNameToColor(colorName);
 
@@ -46,12 +46,12 @@ class ColorUtils {
   static Color contrastingTextColor(Color backgroundColor) {
     return isLightColor(backgroundColor) ? Colors.black : Colors.white;
   }
-  
+
   /// Create a color with opacity using the custom 'withValues' method
   static Color withOpacity(Color color, double opacity) {
     return color.withValues(alpha: opacity);
   }
-  
+
   /// Create a color with alpha (0-255)
   static Color withAlpha(Color color, int alpha) {
     return color.withAlpha(alpha);

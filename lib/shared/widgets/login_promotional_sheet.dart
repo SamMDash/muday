@@ -45,9 +45,9 @@ class LoginPromotionalSheet extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Title
           const Text(
             "We're glad you like it!",
@@ -58,9 +58,9 @@ class LoginPromotionalSheet extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Subtitle
           Text(
             'You have a limit of 40 items that you can access by clicking on the heart icon at the bottom of the page.',
@@ -71,9 +71,9 @@ class LoginPromotionalSheet extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Sign in text with clickable buttons
           RichText(
             textAlign: TextAlign.center,
@@ -115,13 +115,13 @@ class LoginPromotionalSheet extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // Extra padding for safe area
           SizedBox(height: MediaQuery.of(context).padding.bottom + 32),
         ],
       ),
     );}
-  
+
   /// Shows the login promotional bottom sheet
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet<void>(

@@ -12,7 +12,7 @@ final logger = Logger();
 
 class RegisterScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
-  
+
   const RegisterScreen({super.key, this.initialEmail});
 
   @override
@@ -43,11 +43,11 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() {
       _errorMessage = null;
     });
-    
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    
+
     if (_passwordController.text != _confirmPasswordController.text) {
       setState(() {
         _errorMessage = "Passwords don't match";
@@ -67,7 +67,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         password: _passwordController.text,
         role: _selectedRole,
       );
-      
+
       if (success) {
         if (mounted) {
           GoRouter.of(context).goNamed('home');
@@ -88,7 +88,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         if (e is SocketException) {
           _errorMessage = "No internet connection. Please try again when you're online.";
@@ -98,8 +98,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
           _errorMessage = "Unexpected response from server. Please try again.";
         } else {
           final message = e.toString();
-          _errorMessage = message.contains('Exception:') 
-              ? message.split('Exception:')[1].trim() 
+          _errorMessage = message.contains('Exception:')
+              ? message.split('Exception:')[1].trim()
               : "An unexpected error occurred. Please try again.";
         }
       });
@@ -117,7 +117,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
-    
+
     if (authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         GoRouter.of(context).goNamed('home');
@@ -135,7 +135,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 60),
-                
+
                 // Simple brand text
                 Center(
                   child: Text(
@@ -149,7 +149,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 60),
-                
+
                 // Name Field
                 TextFormField(
                   controller: _nameController,
@@ -372,7 +372,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Login Link
                 Center(
                   child: TextButton(

@@ -23,20 +23,20 @@ class CatalogItem {
   final List<String> tags;
   final DateTime? createdAt;
   final DateTime? updatedAt;
-  
+
   // Navigation-specific fields aligned with backend
   final List<String> metaItems; // "Shop All", "New In", etc.
   final Map<String, List<String>> sections; // Grouped tertiary categories
   final String? categoryType; // 'primary', 'secondary', 'tertiary', 'meta'
   final String? sectionName; // Which section this tertiary category belongs to
-  
+
   // URL generation data (matching backend urls object)
   final Map<String, dynamic>? urls; // Generated URLs for different contexts
   final List<Map<String, String>> breadcrumbs; // Navigation breadcrumbs
-  
+
   // Parent hierarchy information
   final Map<String, String>? parent; // primary, secondary, section info
-  
+
   // Hierarchical structure (for backward compatibility)
   final List<CatalogItem> subcategories;
     const CatalogItem({
@@ -69,24 +69,24 @@ class CatalogItem {
   });
     /// Create from backend Navigation structure (secondary category)
   factory CatalogItem.fromNavigationJson(
-    String secondaryCategoryName, 
-    Map<String, dynamic> secondaryCategoryData, 
+    String secondaryCategoryName,
+    Map<String, dynamic> secondaryCategoryData,
     String primaryCategory,
   ) {
     final displayName = secondaryCategoryData['displayName'] ?? secondaryCategoryName;
     final slug = secondaryCategoryData['slug'] ?? secondaryCategoryName.toLowerCase().replaceAll(' ', '-');
     final metaItems = List<String>.from(secondaryCategoryData['metaItems'] ?? []);
     final urls = secondaryCategoryData['urls'] as Map<String, dynamic>?;
-    
+
     // Parse sections
     final sectionsData = secondaryCategoryData['sections'] as List<dynamic>? ?? [];
     final sections = <String, List<String>>{};
-    
+
     for (var sectionData in sectionsData) {
       final section = sectionData as Map<String, dynamic>;
       final sectionName = section['name'] ?? section['displayName'] ?? '';
       final tertiaryCategories = section['tertiaryCategories'] as List<dynamic>? ?? [];
-      
+
       sections[sectionName] = tertiaryCategories.map((item) {
         if (item is Map<String, dynamic>) {
           return item['displayName'] ?? item['name'] ?? '';
@@ -119,7 +119,7 @@ class CatalogItem {
     String primaryCategory,
   ) {
     final slug = '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${itemName.toLowerCase()}'.replaceAll(' ', '-');
-    
+
     return CatalogItem(
       id: slug,
       name: itemName,
@@ -143,7 +143,7 @@ class CatalogItem {
     String primaryCategory,
   ) {
     final slug = '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${metaItemName.toLowerCase()}'.replaceAll(' ', '-');
-    
+
     return CatalogItem(
       id: slug,
       name: metaItemName,
@@ -180,7 +180,7 @@ class CatalogItem {
       createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
       updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
       metaItems: List<String>.from(json['metaItems'] ?? []),
-      sections: json['sections'] != null 
+      sections: json['sections'] != null
         ? Map<String, List<String>>.from(
             json['sections'].map(
               (key, value) => MapEntry(key, List<String>.from(value ?? [])),
@@ -190,14 +190,14 @@ class CatalogItem {
       categoryType: json['categoryType'],
       sectionName: json['sectionName'] ?? json['parent']?['section'],
       urls: json['urls'],
-      breadcrumbs: json['breadcrumbs'] != null 
+      breadcrumbs: json['breadcrumbs'] != null
         ? List<Map<String, String>>.from(
             (json['breadcrumbs'] as List).map(
               (item) => Map<String, String>.from(item),
             ),
           )
         : [],
-      parent: json['parent'] != null 
+      parent: json['parent'] != null
         ? Map<String, String>.from(json['parent'])
         : null,
       subcategories: json['subcategories'] != null
@@ -207,7 +207,7 @@ class CatalogItem {
         : [],
     );
   }
-  
+
   /// Convert to JSON for API requests
   Map<String, dynamic> toJson() {
     return {
@@ -287,42 +287,42 @@ class CatalogItem {
       parent: parent ?? this.parent,
       subcategories: subcategories ?? this.subcategories,
     );  }
-  
+
   /// Get all child categories recursively
   List<CatalogItem> getAllChildren() {
     List<CatalogItem> children = [];
-    
+
     // Add direct subcategories
     children.addAll(subcategories);
-    
+
     // Add children from sections
     sections.forEach((sectionName, items) {
       for (String item in items) {
         children.add(CatalogItem.fromSectionItem(item, name, sectionName, brand ?? ''));
       }
     });
-    
+
     // Add meta items
     for (String metaItem in metaItems) {
       children.add(CatalogItem.fromMetaItem(metaItem, name, brand ?? ''));
     }
-    
+
     // Recursively add children of children
     for (CatalogItem child in List.from(children)) {
       children.addAll(child.getAllChildren());
     }
-    
+
     return children;
   }
     /// Check if this category has children (tertiary categories)
   bool get hasChildren => subcategories.isNotEmpty || sections.isNotEmpty || metaItems.isNotEmpty;
-  
+
   /// Check if secondary category should be highlighted (for special styling)
   bool get isHighlighted {
     const highlightedCategories = ['SALE', 'NEW IN', 'SWIM', 'BEAUTY'];
     return highlightedCategories.contains(name.toUpperCase());
   }
-  
+
   /// Get highlight color for special secondary categories
   String? get highlightColor {
     switch (name.toUpperCase()) {
@@ -338,19 +338,19 @@ class CatalogItem {
         return null;
     }
   }
-  
+
   /// Check if this is a primary category (top level)
   bool get isPrimaryCategory => categoryType == 'primary' || parentId == null;
-  
+
   /// Check if this is a secondary category
   bool get isSecondaryCategory => categoryType == 'secondary';
-  
+
   /// Check if this is a tertiary category
   bool get isTertiaryCategory => categoryType == 'tertiary';
-  
+
   /// Check if this is a meta item (like "Shop All", "New In")
   bool get isMetaItem => categoryType == 'meta';
-  
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -360,7 +360,7 @@ class CatalogItem {
 
   @override
   int get hashCode => id.hashCode;
-  
+
   @override
   String toString() => 'CatalogItem(id: $id, name: $name, brand: $brand, type: $categoryType)';
 }

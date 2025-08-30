@@ -100,7 +100,7 @@ class AddedToBagSheet extends ConsumerWidget {
                   ),
                 ],
               ),
-              
+
               // Close button
               GestureDetector(
                 onTap: () => Navigator.pop(context),
@@ -112,9 +112,9 @@ class AddedToBagSheet extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Product details
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,9 +140,9 @@ class AddedToBagSheet extends ConsumerWidget {
                       )
                     : _buildPlaceholderImage(),
               ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Product info
               Expanded(
                 child: Column(
@@ -159,9 +159,9 @@ class AddedToBagSheet extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Price
                     Row(
                       children: [
@@ -187,7 +187,7 @@ class AddedToBagSheet extends ConsumerWidget {
                         ],
                       ],
                     ),
-                    
+
                     // Discount text (if applicable)
                     if (hasDiscount) ...[
                       const SizedBox(height: 4),
@@ -200,9 +200,9 @@ class AddedToBagSheet extends ConsumerWidget {
                         ),
                       ),
                     ],
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Size and Color info
                     if (size != null || color != null)
                       Text(
@@ -220,9 +220,9 @@ class AddedToBagSheet extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // View Bag button
           SizedBox(
             width: double.infinity,
@@ -248,9 +248,9 @@ class AddedToBagSheet extends ConsumerWidget {
                 ),
               ),
             ),
-          ),          
+          ),
           const SizedBox(height: 16),
-          
+
           // Sync message - only show if user is not authenticated
           if (!authState.isAuthenticated) ...[
             const Text(

@@ -84,23 +84,23 @@ final orderHistoryProvider = StateNotifierProvider<OrderHistoryNotifier, OrderHi
 
 class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   final Connectivity _connectivity = Connectivity();
-  
+
   OrderHistoryNotifier() : super(OrderHistoryState()) {
     // Check connectivity when initialized
     _checkConnectivity();
-    
+
     // Subscribe to connectivity changes
     _connectivity.onConnectivityChanged.listen((result) {
       final isOffline = result == ConnectivityResult.none;
       state = state.copyWith(isOffline: isOffline);
-      
+
       // If we're back online and haven't fetched in a while, refresh
       if (!isOffline && _shouldRefresh()) {
         fetchOrderHistory();
       }
     });
   }
-  
+
   Future<void> _checkConnectivity() async {
     try {
       final result = await _connectivity.checkConnectivity();
@@ -110,10 +110,10 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       // Silently handle connectivity check errors
     }
   }
-  
+
   bool _shouldRefresh() {
     if (state.lastFetched == null) return true;
-    
+
     // Refresh if it's been over 15 minutes since last fetch
     final now = DateTime.now();
     final difference = now.difference(state.lastFetched!);
@@ -122,9 +122,9 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
 
   Future<void> fetchOrderHistory() async {
     if (state.isLoading) return;
-    
+
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       // First try to fetch from the API with authentication
       if (!state.isOffline) {
@@ -144,15 +144,15 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       }
     }
   }
-  
+
   Future<void> fetchFromApi() async {
     final token = await TokenStorage.getToken();
-    
+
     if (token == null) {
       state = state.copyWith(isLoading: false, error: 'Authentication required');
       return;
     }
-    
+
     final response = await http.get(
       Uri.parse('${ApiConfig.ordersUrl}/my/orders'),
       headers: {
@@ -168,32 +168,32 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       if (response.statusCode == 200) {
       final responseData = json.decode(response.body);
       final List<dynamic> ordersData = responseData['orders'] ?? responseData;
-      
+
       // Convert API response to Order objects
       final orders = ordersData.map((orderData) {
         // Store the original MongoDB ID as a string for navigation to order details
         final originalId = orderData['_id'].toString();
-        
+
         // Convert server data format to our Order model
         return Order(
           id: int.parse(orderData['_id'].toString().substring(0, 8), radix: 16),
           date: orderData['createdAt'] ?? DateTime.now().toIso8601String(),
           total: (orderData['totalPrice'] as num?)?.toDouble() ?? 0.0,
-          items: (orderData['orderItems'] as List<dynamic>).map((item) => 
+          items: (orderData['orderItems'] as List<dynamic>).map((item) =>
             item as Map<String, dynamic>
           ).toList(),
           originalId: originalId,
           status: orderData['status']?.toString(),
         );
       }).toList();
-      
+
       state = state.copyWith(
-        orders: orders, 
+        orders: orders,
         isLoading: false,
         lastFetched: DateTime.now(),
         error: null,
       );
-      
+
       // Save to local storage for offline access
       _saveToLocalStorage(orders);
     } else if (response.statusCode == 401) {
@@ -201,7 +201,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
         isLoading: false,
         error: 'Your session has expired. Please log in again.',
       );
-      
+
       // Attempt to handle token refresh or logout the user
       await TokenStorage.deleteTokens();
     } else {
@@ -213,18 +213,18 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final orderHistory = prefs.getString('orderHistory');
-      
+
       if (orderHistory != null) {
         final List<dynamic> decodedOrders = jsonDecode(orderHistory);
         final orders = decodedOrders.map((order) => Order.fromJson(order)).toList();
         state = state.copyWith(
-          orders: orders, 
+          orders: orders,
           isLoading: false,
           error: state.isOffline ? 'You are offline. Showing saved orders.' : null,
         );
       } else {
         state = state.copyWith(
-          orders: [], 
+          orders: [],
           isLoading: false,
           error: state.isOffline ? 'You are offline. No saved orders found.' : null,
         );
@@ -255,7 +255,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
 
   Future<void> clearOrderHistory() async {
     state = state.copyWith(orders: []);
-    
+
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('orderHistory');
@@ -270,7 +270,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     state = state.copyWith(orders: updatedOrders);
     await _saveToLocalStorage(updatedOrders);
   }
-  
+
   // Get a specific order by its ID
   Order? getOrderById(int orderId) {
     try {
@@ -279,7 +279,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       return null;
     }
   }
-  
+
   // Get a specific order by its original MongoDB ID
   Order? getOrderByOriginalId(String originalId) {
     try {

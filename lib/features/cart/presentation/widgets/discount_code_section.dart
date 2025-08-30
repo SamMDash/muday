@@ -130,9 +130,9 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
             ),
           ),
         ),
-        
+
         const SizedBox(width: 8),
-        
+
         // Apply button
         Container(
           decoration: BoxDecoration(
@@ -144,7 +144,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
               if (_discountController.text.isNotEmpty) {
                 // Handle discount code application
                 widget.onApplyDiscount?.call();
-                
+
                 // Show feedback
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -155,7 +155,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
                     backgroundColor: Colors.green[700],
                   ),
                 );
-                
+
                 // Clear the input
                 _discountController.clear();
               }

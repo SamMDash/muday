@@ -16,10 +16,10 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
   final bool isLoadingMore;
   final ValueNotifier<bool>? isFilterStickyNotifier; // Added for sticky functionality
   final GlobalKey? sectionKey; // Added to track section position
-  
+
   // Static cache to prevent duplicate keys
   static final Map<String, GlobalKey> _keyCache = {};
-  
+
   // Factory to get a unique key based on filters - ensures consistent keys across rebuilds
   static GlobalKey getSectionKey(String identifier) {
     if (!_keyCache.containsKey(identifier)) {
@@ -46,13 +46,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
   late final AnimationController _filterAnimationController;
   late final Animation<double> _filterOffsetAnimation;
   bool _isFilterSticky = false;
-  
+
   // Cache widget reference for reuse to avoid rebuilds
   QuickFilters? _cachedFilters;
   List<Map<String, dynamic>>? _lastFilters;  @override
   void initState() {
     super.initState();
-    
+
     // Use Future.microtask to safely fetch products after the current build cycle
     // This prevents the "provider update during build" error
     Future.microtask(() {
@@ -97,13 +97,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
   @override
   void didUpdateWidget(ShopTheLatestSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    
+
     // Update listener if the notifier changes
     if (widget.isFilterStickyNotifier != oldWidget.isFilterStickyNotifier) {
       oldWidget.isFilterStickyNotifier?.removeListener(_handleFilterStickyChange);
       widget.isFilterStickyNotifier?.addListener(_handleFilterStickyChange);
     }
-    
+
     // Reset cached filters if quickFilters changes
     if (widget.quickFilters != oldWidget.quickFilters) {
       _cachedFilters = null;
@@ -134,7 +134,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
     if (_cachedFilters != null && _lastFilters == widget.quickFilters) {
       return _cachedFilters!;
     }
-    
+
     final filters = QuickFilters(
       filters: widget.quickFilters,
       onFilterSelected: widget.onFilterSelected,
@@ -147,11 +147,11 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
       pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Even smaller padding
       alignment: Alignment.centerLeft, // Left alignment
     );
-    
+
     // Cache for reuse
     _cachedFilters = filters;
     _lastFilters = widget.quickFilters;
-    
+
     return filters;
   }
 
@@ -217,11 +217,11 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
           : const SizedBox.shrink(key: ValueKey('sticky_filter_hidden')),
     );
   }
-  
+
   // Section title widget extracted for clarity and reusability
   Widget _buildSectionTitle(BuildContext context, bool isMobile) {
     final productState = ref.read(productProvider);
-    
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 0.0 : 24.0,
@@ -280,15 +280,15 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
     return Stack(
       children: [
     // Position tracking container - placed at the top of the shop latest section for proper scroll detection
-        if (widget.sectionKey != null) 
+        if (widget.sectionKey != null)
           RepaintBoundary(
             child: SizedBox(
-              key: widget.sectionKey, 
+              key: widget.sectionKey,
               height: 2, // Slight height to ensure render box exists, but not visible
               width: double.infinity,
             ),
           ),
-          
+
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -157,7 +157,7 @@ class ProductGrid extends ConsumerWidget {
                     createCartItemCallback != null
                         ? createCartItemCallback!(product)
                         : ProductGrid.createDefaultCartItem(product);                wishlistNotifier.addToWishlist(cartItem);
-                
+
                 // Show promotional bottom sheet for guest users
                 if (!authState.isAuthenticated) {
                   // Use a slight delay to ensure the action is processed first

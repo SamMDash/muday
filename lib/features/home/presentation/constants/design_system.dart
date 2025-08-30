@@ -20,15 +20,15 @@ class DesignSystem {
   static const Color onBackground = AppDesignSystem.onBackground;
   static const Color onSurface = AppDesignSystem.onSurface;
   static const Color onSurfaceVariant = AppDesignSystem.onSurfaceVariant;
-  
+
   // Semantic Colors
   static const Color success = AppDesignSystem.success;
   static const Color warning = AppDesignSystem.warning;
   static const Color error = AppDesignSystem.error;
-  
+
   // Typography
   static const String fontFamily = AppDesignSystem.fontFamily;
-  
+
   // Text Styles - Forward to AppDesignSystem
   static const TextStyle displayLarge = AppDesignSystem.displayLarge;
   static const TextStyle displayMedium = AppDesignSystem.displayMedium;
@@ -45,7 +45,7 @@ class DesignSystem {
   static const TextStyle labelLarge = AppDesignSystem.labelLarge;
   static const TextStyle labelMedium = AppDesignSystem.labelMedium;
   static const TextStyle labelSmall = AppDesignSystem.labelSmall;
-  
+
   // Spacing
   static const double spaceXS = AppDesignSystem.spaceXS;
   static const double spaceSM = AppDesignSystem.spaceSM;
@@ -54,7 +54,7 @@ class DesignSystem {
   static const double spaceXL = AppDesignSystem.spaceXL;
   static const double space2XL = AppDesignSystem.space2XL;
   static const double space3XL = AppDesignSystem.space3XL;
-  
+
   // Border Radius
   static const double radiusXS = AppDesignSystem.radiusXS;
   static const double radiusSM = AppDesignSystem.radiusSM;
@@ -62,22 +62,22 @@ class DesignSystem {
   static const double radiusLG = AppDesignSystem.radiusLG;
   static const double radiusXL = AppDesignSystem.radiusXL;
   static const double radiusFull = AppDesignSystem.radiusFull;
-  
+
   // Elevation/Shadows
   static List<BoxShadow> get shadowSM => AppDesignSystem.shadowSM;
   static List<BoxShadow> get shadowMD => AppDesignSystem.shadowMD;
   static List<BoxShadow> get shadowLG => AppDesignSystem.shadowLG;
-  
+
   // Animation Durations
   static const Duration animationFast = AppDesignSystem.durationFast;
   static const Duration animationMedium = AppDesignSystem.durationMedium;
   static const Duration animationSlow = AppDesignSystem.durationSlow;
-  
+
   // Breakpoints
   static const double breakpointMobile = AppDesignSystem.breakpointMobile;
   static const double breakpointTablet = AppDesignSystem.breakpointTablet;
   static const double breakpointDesktop = AppDesignSystem.breakpointDesktop;
-  
+
   // Component Dimensions
   static const double buttonHeight = AppDesignSystem.buttonHeightMD;
   static const double buttonHeightSM = AppDesignSystem.buttonHeightSM;
@@ -86,21 +86,21 @@ class DesignSystem {
   static const double iconSize = AppDesignSystem.iconSizeLG;
   static const double iconSizeSM = AppDesignSystem.iconSizeMD;
   static const double iconSizeLG = AppDesignSystem.iconSizeXL;
-  
+
   // Layout
   static const double maxContentWidth = AppDesignSystem.maxContentWidth;
   static const double sidebarWidth = AppDesignSystem.sidebarWidth;
   static const double appBarHeight = AppDesignSystem.appBarHeight;
-  
+
   // Grid
   static const double gridGap = AppDesignSystem.gridGutter;
   static const double gridGapSM = AppDesignSystem.spaceSM;
-  
+
   // Helper methods for responsive design
   static bool isMobile(BuildContext context) => AppDesignSystem.isMobile(context);
   static bool isTablet(BuildContext context) => AppDesignSystem.isTablet(context);
   static bool isDesktop(BuildContext context) => AppDesignSystem.isDesktop(context);
-  
+
   static double getResponsiveValue(
     BuildContext context, {
     required double mobile,
@@ -112,7 +112,7 @@ class DesignSystem {
     tablet: tablet,
     desktop: desktop,
   );
-  
-  static EdgeInsets getResponsivePadding(BuildContext context) => 
+
+  static EdgeInsets getResponsivePadding(BuildContext context) =>
       AppDesignSystem.getResponsivePadding(context);
 }

@@ -23,7 +23,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: authState.isAuthenticated ? AppBar(
@@ -75,7 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ],
       ) : null,
-      body: authState.isAuthenticated 
+      body: authState.isAuthenticated
           ? _buildAuthenticatedProfile(context, ref, authState)
           : _buildUnauthenticatedProfile(context, ref),
     );
@@ -88,7 +88,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 40),
-          
+
           // Sign in header
           const Text(
             'SIGN IN OR\nCREATE ACCOUNT',
@@ -99,9 +99,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               height: 1.2,
             ),
           ),
-          
+
           const SizedBox(height: 40),
-          
+
           // Email input
           TextField(
             controller: _emailController,
@@ -127,7 +127,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             keyboardType: TextInputType.emailAddress,
           ),
-          
+
           const SizedBox(height: 24),
             // Continue button
           SizedBox(
@@ -152,9 +152,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Privacy policy text
           Text(
             'By selecting Create Account you agree to our Privacy Policy and Terms & Conditions',
@@ -164,9 +164,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               height: 1.4,
             ),
           ),
-          
+
           const SizedBox(height: 40),
-          
+
           // Menu items for unauthenticated users
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,
@@ -194,7 +194,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onTap: () => context.push('/help-center'),
           ),
             const SizedBox(height: 24),
-          
+
           // European Union section
           InkWell(
             onTap: () => context.push('/country-region'),
@@ -266,7 +266,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 32),
-          
+
           // Quick Actions for sellers and admins
           if (authState.user?.isSeller == true || authState.user?.isAdmin == true) ...[
             Container(
@@ -330,7 +330,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ],
-          
+
           // Menu items
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,
@@ -363,7 +363,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onTap: () => context.push('/help-center'),
           ),
             const SizedBox(height: 32),
-          
+
           // European Union section
           InkWell(
             onTap: () => context.push('/country-region'),
@@ -415,9 +415,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Sign out
           _buildMenuItem(
             icon: Icons.logout,
@@ -426,7 +426,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             showArrow: false,
             iconColor: Colors.red,
           ),
-          
+
           // Show manage products for sellers
           if (authState.user?.isSeller == true) ...[
             const SizedBox(height: 16),
@@ -488,7 +488,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _handleEmailContinue(BuildContext context, WidgetRef ref) async {
     final email = _emailController.text.trim();
-    
+
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter your email address')),
@@ -507,9 +507,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       // Check if email exists
       final emailExists = await ref.read(authServiceProvider.notifier).checkEmailExists(email);
-      
+
       if (!context.mounted) return;
-      
+
       if (emailExists) {
         // Email exists, navigate to login screen
         context.push('/login', extra: email);

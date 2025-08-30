@@ -30,7 +30,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'CLOTHING': CategoryStructure(
       metaItems: [
         'All Clothing',
@@ -92,7 +92,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'SALE': CategoryStructure(
       metaItems: [
         'Shop All Sale',
@@ -123,7 +123,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'NOVA DEALS': CategoryStructure(
       metaItems: [
         'Shop All Deals',
@@ -152,7 +152,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'SWIM': CategoryStructure(
       metaItems: [
         'Shop All Swimwear',
@@ -193,7 +193,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'WEDDING SUITES': CategoryStructure(
       metaItems: [
         'Shop All Bridal Suite',
@@ -221,7 +221,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'DRESSES': CategoryStructure(
       metaItems: [
         'Shop All Dresses',
@@ -274,7 +274,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'MATCHING SETS': CategoryStructure(
       metaItems: [
         'Shop All Matching Sets',
@@ -320,7 +320,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'TOPS': CategoryStructure(
       metaItems: [
         'Shop All Tops',
@@ -373,7 +373,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'JEANS': CategoryStructure(
       metaItems: [
         'Shop All Jeans',
@@ -422,7 +422,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'SHOES': CategoryStructure(
       metaItems: [
         'Shop All Shoes',
@@ -473,7 +473,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'BOTTOMS': CategoryStructure(
       metaItems: [
         'Shop All Bottoms',
@@ -523,7 +523,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'JUMPSUITS & ROMPERS': CategoryStructure(
       metaItems: [
         'Shop All Jumpsuits & Rompers',
@@ -569,7 +569,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'JACKETS': CategoryStructure(
       metaItems: [
         'Shop All Jackets',
@@ -614,7 +614,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'LINGERIE & SLEEP': CategoryStructure(
       metaItems: [
         'Shop All Lingerie & Intimates',
@@ -660,7 +660,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'ACCESSORIES': CategoryStructure(
       metaItems: [
         'Shop All Accessories',
@@ -710,7 +710,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'ACTIVEWEAR': CategoryStructure(
       metaItems: [
         'Shop All Activewear',
@@ -748,7 +748,7 @@ class FashionNovaCategories {
         ],
       },
     ),
-    
+
     'NOVA LUXE': CategoryStructure(
       metaItems: [
         'Shop All Nova Luxe',
@@ -1428,13 +1428,13 @@ class FashionNovaCategories {
     final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(brand);
     return brandCategories?[category.toUpperCase()];
   }
-  
+
   /// Get all category names for a brand
   static List<String> getAllCategoryNames(String brand) {
     final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(brand);
     return brandCategories?.keys.toList() ?? [];
   }
-  
+
   /// Check if category has structured data for a brand
   static bool hasStructuredCategory(String category, String brand) {
     final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(brand);
@@ -1463,7 +1463,7 @@ class FashionNovaCategories {
 class CategoryStructure {
   final List<String> metaItems;
   final Map<String, List<String>> sections;
-  
+
   const CategoryStructure({
     this.metaItems = const [],
     required this.sections,

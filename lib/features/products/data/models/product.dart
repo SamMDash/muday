@@ -39,21 +39,21 @@ class Product {
 
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
-  
+
   /// Returns number of reviews
   int get reviewsCount => numReviews;
-  
+
   /// Returns available stock
   int get stock => countInStock;
-  
+
   /// Returns the discounted price if a discount is available
-  double get finalPrice => discount != null && discount! > 0 
+  double get finalPrice => discount != null && discount! > 0
       ? price - (price * (discount! / 100))
       : price;
-  
+
   /// Returns true if the product is in stock
   bool get isInStock => countInStock > 0;
-  
+
   /// Backward compatibility getter for color (renamed to colors)
   List<String> get color => colors;  Product({
     required this.id,
@@ -163,7 +163,7 @@ class Product {
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),    };
   }
-  
+
   /// Creates a copy of this Product with the given fields replaced with new values
   Product copyWith({
     String? id,
@@ -231,7 +231,7 @@ class Product {
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
-  
+
   // Helper methods to safely convert values
   static int _toInt(dynamic value) {
     if (value == null) return 0;
@@ -240,7 +240,7 @@ class Product {
     if (value is double) return value.toInt();
     return 0;
   }
-  
+
   static double _toDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is double) return value;
@@ -248,7 +248,7 @@ class Product {
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
-  
+
   static List<String> _toStringList(dynamic value) {
     if (value == null) return [];
     if (value is List) return value.map((item) => item?.toString() ?? '').toList();

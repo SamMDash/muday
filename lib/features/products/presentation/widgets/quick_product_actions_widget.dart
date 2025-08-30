@@ -55,7 +55,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, authState) {
     final isAdmin = authState.user?.isAdmin == true;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -105,7 +105,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
       } else {
         buttons.add(const SizedBox(height: 12));
       }
-      
+
       buttons.add(
         Expanded(
           child: ElevatedButton.icon(

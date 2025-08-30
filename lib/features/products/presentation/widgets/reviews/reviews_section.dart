@@ -27,7 +27,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
     'averageRating': 3.5,
     'totalReviews': 210,
   });
-  
+
   // Sample review data - expanded to show multiple reviews for horizontal scrolling
   final List<Map<String, dynamic>> _sampleReviews = [
     {
@@ -62,26 +62,26 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
       'sizePurchased': 'M',
     },
   ];
-  
+
   final PageController _pageController = PageController();
   int _currentReviewPage = 0;
-  
+
   @override
   void initState() {
     super.initState();
     _reviewServiceFuture = ReviewService.create();
     _initReviewData();
   }
-  
+
   @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
   }
-  
+
   Future<void> _initReviewData() async {
     final reviewService = await _reviewServiceFuture;
-    
+
     setState(() {
       _reviewStatsFuture = reviewService.getReviewStats(widget.productId);
     });
@@ -90,18 +90,18 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    
+
     return FutureBuilder<Map<String, dynamic>>(
       future: _reviewStatsFuture,
       builder: (context, snapshot) {
         double rating = 3.5; // Default value matching the image
         int reviewCount = 210; // Default value matching the image
-        
+
         if (snapshot.hasData) {
           rating = snapshot.data!['averageRating'] ?? rating;
           reviewCount = snapshot.data!['totalReviews'] ?? reviewCount;
         }
-        
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -115,9 +115,9 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                 _showWriteReviewDialog(context);
               },
             ),
-            
+
             const Divider(height: 40),
-            
+
             // Horizontally scrollable reviews with PageView
             AspectRatio(
               aspectRatio: 1.3, // Adjust based on your needs
@@ -153,7 +153,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                 },
               ),
             ),
-            
+
             // Pagination indicators
             const SizedBox(height: 12),
             Row(
@@ -166,16 +166,16 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                   margin: const EdgeInsets.symmetric(horizontal: 4.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4.0),
-                    color: _currentReviewPage == index 
-                        ? Colors.black 
+                    color: _currentReviewPage == index
+                        ? Colors.black
                         : Colors.grey.shade300,
                   ),
                 );
               }),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // See all reviews button
             Center(
               child: OutlinedButton(
@@ -202,14 +202,14 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
 
   void _showWriteReviewDialog(BuildContext context) {
     final isLoggedIn = ref.read(authServiceProvider).isAuthenticated;
-    
+
     if (!isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please sign in to write a review')),
       );
       return;
     }
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

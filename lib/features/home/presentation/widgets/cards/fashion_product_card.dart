@@ -42,7 +42,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   @override
   Widget build(BuildContext context) {
     final isMobile = DesignSystem.isMobile(context);
-    
+
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
@@ -66,9 +66,9 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                     children: [
                       _buildProductImage(),
                       _buildBadges(),
-                      if (isMobile) 
+                      if (isMobile)
                         _buildAlwaysVisibleActions()
-                      else 
+                      else
                         _buildHoverActions(),
                     ],
                   ),
@@ -237,7 +237,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     );
   }  Widget _buildProductNameRow() {
     final isMobile = DesignSystem.isMobile(context);
-    
+
     if (isMobile) {
       return Row(
         children: [
@@ -276,7 +276,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     }
   }Widget _buildPriceRow() {
     final hasDiscount = widget.discount > 0;
-    final discountedPrice = hasDiscount 
+    final discountedPrice = hasDiscount
         ? widget.price * (1 - widget.discount / 100)
         : widget.price;
 
@@ -314,8 +314,8 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
             color: color,
             borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
             border: Border.all(
-              color: color == Colors.white 
-                  ? DesignSystem.outline 
+              color: color == Colors.white
+                  ? DesignSystem.outline
                   : Colors.transparent,
               width: 1,
             ),

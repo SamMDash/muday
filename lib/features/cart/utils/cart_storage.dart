@@ -11,11 +11,11 @@ class CartStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cartJson = prefs.getString(_cartKey);
-      
+
       if (cartJson == null) {
         return [];
       }
-      
+
       final List<dynamic> cartData = json.decode(cartJson);
       final items = cartData
           .map((json) => CartItem.fromJson(json))
@@ -38,10 +38,10 @@ class CartStorage {
   /// Add item to local cart
   static Future<void> addToLocalCart(CartItem item) async {
     final currentItems = await getLocalCart();
-    
+
     // Check if item already exists
     final existingIndex = currentItems.indexWhere((existing) => existing.productId == item.productId);
-    
+
     if (existingIndex != -1) {
       // Update quantity if item exists
       currentItems[existingIndex] = currentItems[existingIndex].copyWith(
@@ -51,7 +51,7 @@ class CartStorage {
       // Add new item
       currentItems.add(item);
     }
-    
+
     await saveLocalCart(currentItems);
   }
 
@@ -66,7 +66,7 @@ class CartStorage {
   static Future<void> updateLocalCartQuantity(String productId, int quantity) async {
     final currentItems = await getLocalCart();
     final itemIndex = currentItems.indexWhere((item) => item.productId == productId || item.id == productId);
-    
+
     if (itemIndex != -1) {
       if (quantity <= 0) {
         // Remove item if quantity is 0 or less

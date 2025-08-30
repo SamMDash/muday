@@ -112,7 +112,7 @@ class CheckoutScreen extends ConsumerWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Subtotal (${cartItems.length} items)', 
+                                    Text('Subtotal (${cartItems.length} items)',
                                         style: TextStyle(color: Colors.grey[600])),
                                     Text('\$${cartTotal.toStringAsFixed(2)}',
                                         style: const TextStyle(fontWeight: FontWeight.w500)),

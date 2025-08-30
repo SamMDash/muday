@@ -73,24 +73,24 @@ class AttributeService {
       );
         if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true && data['attributes'] != null) {
           final Map<String, dynamic> attributesJson = data['attributes'];
           Map<String, AttributeDefinition> attributes = {};
-          
+
           attributesJson.forEach((key, value) {
             // The API response has 'definition' and 'values' fields
             // We need to merge them for the AttributeDefinition model
             final definition = value['definition'];
             final values = value['values'] as List<dynamic>;
-            
+
             // Create a merged JSON object for AttributeDefinition
             final mergedJson = Map<String, dynamic>.from(definition);
             mergedJson['values'] = values;
-            
+
             attributes[key] = AttributeDefinition.fromJson(mergedJson);
           });
-          
+
           return attributes;
         } else {
           print('DEBUG: Invalid response structure: ${data.keys.toList()}');

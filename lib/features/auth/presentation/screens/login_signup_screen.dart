@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 /// This screen is displayed when a user tries to access features that require authentication.
 class LoginSignupScreen extends ConsumerWidget {
   final String message;
-  
+
   const LoginSignupScreen({
     super.key,
     this.message = 'Please log in or sign up to continue',
@@ -14,7 +14,7 @@ class LoginSignupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Zemen'),
@@ -48,9 +48,9 @@ class LoginSignupScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Login and signup buttons
               Row(
                 children: [

@@ -59,7 +59,7 @@ class MockProduct {
       name: data['name'] ?? 'Product',
       price: data['price']?.toDouble() ?? 0.0,
       images: data['image'] != null ? [data['image']] : [],
-      discount: data['originalPrice'] != null 
+      discount: data['originalPrice'] != null
           ? ((data['originalPrice'] - data['price']) / data['originalPrice'] * 100).toDouble()
           : null,
       isNew: data['isNew'] ?? false,
@@ -134,7 +134,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   maxHeight: 48,
                 ),
               ),
-              
+
               // Tab content using consistent approach like wishlist
               SliverToBoxAdapter(
                 child: SizedBox(
@@ -149,7 +149,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   ),
                 ),
               ),
-              
+
               // Bottom padding for checkout bar (only when cart has items)
               SliverToBoxAdapter(
                 child: SizedBox(height: cartState.items.isNotEmpty ? 120 : 20), // Space for sticky checkout bar or just padding
@@ -180,7 +180,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
       child: Consumer(
         builder: (context, ref, child) {
           final authState = ref.watch(authServiceProvider);
-          
+
           return Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 32),
@@ -203,7 +203,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  authState.isAuthenticated 
+                  authState.isAuthenticated
                       ? 'Ready to start shopping?'
                       : 'Have an account? Sign in to view your bag',
                   style: TextStyle(
@@ -237,7 +237,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
                 ),
-                
+
                 // Only show sign in button if user is not authenticated
                 if (!authState.isAuthenticated) ...[
                   const SizedBox(height: 16),
@@ -277,7 +277,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   // Cart content as sliver
   Widget _buildCartContentSliver(cartState, cartNotifier) {
     final authState = ref.watch(authServiceProvider);
-    
+
     return SliverList(
       delegate: SliverChildListDelegate([        // Sync notification - only show if user is not authenticated
         if (!authState.isAuthenticated)
@@ -377,7 +377,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   /// Build add-ons tab using mock data (same pattern as wishlist screen)
   Widget _buildAddOnsTab() {
     final addOnProductsData = _getAddOnProducts();
-    
+
     if (addOnProductsData.isEmpty) {
       return const Center(
         child: Text(
@@ -410,7 +410,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   /// Build recommended tab using mock data (same pattern as wishlist screen)
   Widget _buildRecommendedTab() {
     final recommendedProductsData = _getRecommendedProducts();
-    
+
     if (recommendedProductsData.isEmpty) {
       return const Center(
         child: Text(

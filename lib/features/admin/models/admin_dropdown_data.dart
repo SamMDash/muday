@@ -10,7 +10,7 @@ class AdminDropdownData {
       return [];
     }
   }
-  
+
   /// Get all brands with metadata as CatalogItems
   static Future<List<CatalogItem>> getBrandCatalogItems() async {
     try {
@@ -19,7 +19,7 @@ class AdminDropdownData {
       return [];
     }
   }
-  
+
   /// Get main categories for a specific brand
   static Future<List<String>> getCategoriesForBrand(String brand) async {
     try {
@@ -66,32 +66,32 @@ class AdminDropdownData {
     try {
       final categories = await getCategoriesForBrand(brand);
       if (!categories.contains(category)) return false;
-      
+
       final subcategories = await getSubcategoriesForBrand(brand, category);
       return subcategories.contains(subcategory);
     } catch (e) {
       return false;
     }
   }
-  
+
   /// Get flat list of all categories and subcategories for a brand
   static Future<List<String>> getAllCategoriesAndSubcategories(String brand) async {
     try {
       final categories = await NavigationService.getSecondaryCategories(brand);
       final allItems = <String>[];
-      
+
       for (final category in categories) {
         allItems.add(category.name);
         final tertiary = await NavigationService.getTertiaryCategories(brand, category.name);
         allItems.addAll(tertiary.map((item) => item.name));
       }
-      
+
       return allItems;
     } catch (e) {
       return [];
     }
   }
-  
+
   /// Search categories by query text
   static Future<List<String>> searchCategories(String query, {String? brand}) async {
     try {
@@ -101,14 +101,14 @@ class AdminDropdownData {
       return [];
     }
   }
-  
+
   /// Get structured subcategories with grouping (for backward compatibility)
   static Future<Map<String, List<String>>> getStructuredSubcategories(String brand, String category) async {
     return await getCategoryStructure(brand, category);
   }
 
   // Static data for elements that don't typically come from the server
-  
+
   /// Standard product sizes
   static const List<String> sizes = [
     'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL',
@@ -130,12 +130,12 @@ class AdminDropdownData {
     'eco-friendly', 'premium', 'basic', 'statement', 'versatile',
     'party', 'work', 'casual', 'formal', 'vacation', 'date-night',
   ];
-  
+
   /// Product status options
   static const List<String> statusOptions = [
     'active', 'inactive', 'pending', 'rejected', 'draft'
   ];
-  
+
   /// Product condition options
   static const List<String> conditionOptions = [
     'New', 'Like New', 'Good', 'Fair'

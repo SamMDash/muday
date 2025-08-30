@@ -59,12 +59,12 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
 
     try {
       final product = await _productService.addProduct(productData);
-      
+
       state = state.copyWith(
         state: ProductManagementState.success,
         managedProducts: [...state.managedProducts, product],
       );
-      
+
       return product;
     } catch (e) {
       logger.e('Error adding product: $e');
@@ -85,17 +85,17 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
 
     try {
       final product = await _productService.updateProduct(productId, productData);
-      
+
       // Update the product in the list
       final updatedProducts = state.managedProducts.map((p) {
         return p.id == productId ? product : p;
       }).toList();
-      
+
       state = state.copyWith(
         state: ProductManagementState.success,
         managedProducts: updatedProducts,
       );
-      
+
       return product;
     } catch (e) {
       logger.e('Error updating product: $e');
@@ -116,17 +116,17 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
 
     try {
       final success = await _productService.deleteProduct(productId);
-      
+
       if (success) {
         // Remove the product from the list
         final updatedProducts = state.managedProducts.where((p) => p.id != productId).toList();
-        
+
         state = state.copyWith(
           state: ProductManagementState.success,
           managedProducts: updatedProducts,
         );
       }
-      
+
       return success;
     } catch (e) {
       logger.e('Error deleting product: $e');
@@ -147,11 +147,11 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
 
     try {
       final imageUrl = await _productService.uploadProductImage(imageFile);
-      
+
       state = state.copyWith(
         state: ProductManagementState.success,
       );
-      
+
       return imageUrl;
     } catch (e) {
       logger.e('Error uploading image: $e');
@@ -172,17 +172,17 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
 
     try {
       final product = await _productService.updateProductStatus(productId, status, rejectionReason);
-      
+
       // Update the product in the list
       final updatedProducts = state.managedProducts.map((p) {
         return p.id == productId ? product : p;
       }).toList();
-      
+
       state = state.copyWith(
         state: ProductManagementState.success,
         managedProducts: updatedProducts,
       );
-      
+
       return product;
     } catch (e) {
       logger.e('Error updating product status: $e');

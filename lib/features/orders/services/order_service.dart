@@ -11,10 +11,10 @@ import 'package:zemen/features/auth/utils/token_storage.dart';
 class OrderService {
   static String get _ordersEndpoint => ApiConfig.ordersUrl;
   final Logger _logger = Logger();
-  
+
   // Keep track of order status update streams
   final Map<String, StreamController<OrderModel>> _orderStreamControllers = {};
-  
+
   // Create a new order
   Future<OrderModel> createOrder({
     required List<Map<String, dynamic>> orderItems,
@@ -26,12 +26,12 @@ class OrderService {
   }) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('createOrder: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final orderData = {
         'orderItems': orderItems,
         'shippingAddress': shippingAddress,
@@ -40,7 +40,7 @@ class OrderService {
         'shippingPrice': shippingPrice,
         'totalPrice': totalPrice,
       };
-      
+
       final response = await http.post(
         Uri.parse(_ordersEndpoint),
         headers: {
@@ -49,14 +49,14 @@ class OrderService {
         },
         body: jsonEncode(orderData),
       );
-      
+
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final orderJson = jsonDecode(response.body);
         final order = OrderModel.fromJson(orderJson);
-        
+
         // Start tracking the order
         _startOrderTracking(order.id);
-        
+
         return order;
       } else {
         _handleErrorResponse(response);
@@ -68,17 +68,17 @@ class OrderService {
       throw ApiException('Network error: ${e.toString()}');
     }
   }
-  
+
   // Get order by ID
   Future<OrderModel> getOrderById(String orderId) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('getOrderById: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final response = await http.get(
         Uri.parse('$_ordersEndpoint/$orderId'),
         headers: {
@@ -86,7 +86,7 @@ class OrderService {
           'Authorization': 'Bearer $token',
         },
       );
-      
+
       if (response.statusCode == 200) {
         final orderData = jsonDecode(response.body);
         return OrderModel.fromJson(orderData);
@@ -100,17 +100,17 @@ class OrderService {
       throw ApiException('Network error: ${e.toString()}');
     }
   }
-  
+
   // Update order to paid
   Future<OrderModel> updateOrderToPaid(String orderId, Map<String, dynamic> paymentResult) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('updateOrderToPaid: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final response = await http.put(
         Uri.parse('$_ordersEndpoint/$orderId/pay'),
         headers: {
@@ -119,14 +119,14 @@ class OrderService {
         },
         body: jsonEncode(paymentResult),
       );
-      
+
       if (response.statusCode == 200) {
         final orderJson = jsonDecode(response.body);
         final updatedOrder = OrderModel.fromJson(orderJson);
-        
+
         // Update order status in the stream
         _updateOrderStatus(updatedOrder);
-        
+
         return updatedOrder;
       } else {
         _handleErrorResponse(response);
@@ -138,17 +138,17 @@ class OrderService {
       throw ApiException('Network error: ${e.toString()}');
     }
   }
-  
+
   // Get current user's orders
   Future<List<OrderModel>> getMyOrders() async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('getMyOrders: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final response = await http.get(
         Uri.parse('$_ordersEndpoint/my/orders'),
         headers: {
@@ -175,12 +175,12 @@ class OrderService {
   Future<List<dynamic>> getOrderHistory() async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('getOrderHistory: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final response = await http.get(
         Uri.parse('$_ordersEndpoint/history'),
         headers: {
@@ -188,7 +188,7 @@ class OrderService {
           'Authorization': 'Bearer $token'
         },
       );
-      
+
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
@@ -201,23 +201,23 @@ class OrderService {
       throw ApiException('Network error: ${e.toString()}');
     }
   }
-  
+
   // Stream for tracking order status
   Stream<OrderModel> trackOrder(String orderId) {
     // Create a stream controller if one doesn't exist
     if (!_orderStreamControllers.containsKey(orderId)) {
       _startOrderTracking(orderId);
     }
-    
+
     return _orderStreamControllers[orderId]!.stream;
   }
-  
+
   // Start tracking an order
   void _startOrderTracking(String orderId) {
     // Create a stream controller
     final controller = StreamController<OrderModel>.broadcast();
     _orderStreamControllers[orderId] = controller;
-    
+
     // Fetch initial order state
     getOrderById(orderId).then((order) {
       if (!controller.isClosed) {
@@ -228,20 +228,20 @@ class OrderService {
         controller.addError(error);
       }
     });
-    
+
     // Set up periodic polling for order updates
     Timer.periodic(const Duration(minutes: 2), (timer) async {
       if (controller.isClosed) {
         timer.cancel();
         return;
       }
-      
+
       try {
         final updatedOrder = await getOrderById(orderId);
         if (!controller.isClosed) {
           controller.add(updatedOrder);
         }
-        
+
         // If order is delivered, we can stop polling
         if (updatedOrder.isDelivered) {
           timer.cancel();
@@ -253,7 +253,7 @@ class OrderService {
       }
     });
   }
-  
+
   // Update the status of an order in its stream
   void _updateOrderStatus(OrderModel order) {
     final controller = _orderStreamControllers[order.id];
@@ -261,7 +261,7 @@ class OrderService {
       controller.add(order);
     }
   }
-  
+
   // Cancel tracking for an order
   void cancelOrderTracking(String orderId) {
     final controller = _orderStreamControllers[orderId];
@@ -270,17 +270,17 @@ class OrderService {
       _orderStreamControllers.remove(orderId);
     }
   }
-  
+
   // Update order status (for admin or testing purposes)
   Future<OrderModel> updateOrderStatus(String orderId, String status) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('updateOrderStatus: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final response = await http.put(
         Uri.parse('$_ordersEndpoint/$orderId/status'),
         headers: {
@@ -289,14 +289,14 @@ class OrderService {
         },
         body: jsonEncode({'status': status}),
       );
-      
+
       if (response.statusCode == 200) {
         final orderJson = jsonDecode(response.body);
         final updatedOrder = OrderModel.fromJson(orderJson);
-        
+
         // Update order status in the stream
         _updateOrderStatus(updatedOrder);
-        
+
         return updatedOrder;
       } else {
         _handleErrorResponse(response);
@@ -308,17 +308,17 @@ class OrderService {
       throw ApiException('Network error: ${e.toString()}');
     }
   }
-  
+
   // Mark order as delivered (for admin or testing purposes)
   Future<OrderModel> markOrderAsDelivered(String orderId) async {
     try {
       final token = await TokenStorage.getToken();
-      
+
       if (token == null) {
         _logger.w('markOrderAsDelivered: No authentication token found');
         throw ApiException('Not authenticated');
       }
-      
+
       final response = await http.put(
         Uri.parse('$_ordersEndpoint/$orderId/deliver'),
         headers: {
@@ -326,14 +326,14 @@ class OrderService {
           'Authorization': 'Bearer $token'
         },
       );
-      
+
       if (response.statusCode == 200) {
         final orderJson = jsonDecode(response.body);
         final updatedOrder = OrderModel.fromJson(orderJson);
-        
+
         // Update order status in the stream
         _updateOrderStatus(updatedOrder);
-        
+
         return updatedOrder;
       } else {
         _handleErrorResponse(response);
@@ -345,28 +345,28 @@ class OrderService {
       throw ApiException('Network error: ${e.toString()}');
     }
   }
-  
+
   // Handle error responses from API
   void _handleErrorResponse(http.Response response) {
     if (kDebugMode) {
       print('API Error: Status ${response.statusCode}, Body: ${response.body}');
     }
-    
+
     _logger.e('API Error: Status ${response.statusCode}, Body: ${response.body}');
-    
+
     try {
       final errorData = jsonDecode(response.body);
       final errorMessage = errorData['message'] ?? 'Unknown error occurred';
       throw ApiException(errorMessage);
     } catch (e) {
       if (e is ApiException) rethrow;
-      
+
       // If can't parse error message, use status code
       final statusMessage = _getStatusCodeMessage(response.statusCode);
       throw ApiException(statusMessage);
     }
   }
-  
+
   // Get message for HTTP status code
   String _getStatusCodeMessage(int statusCode) {
     switch (statusCode) {
@@ -384,7 +384,7 @@ class OrderService {
         return 'Error: HTTP $statusCode';
     }
   }
-  
+
   // Dispose all stream controllers when service is disposed
   void dispose() {
     for (var controller in _orderStreamControllers.values) {

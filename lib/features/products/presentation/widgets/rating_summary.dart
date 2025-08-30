@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 class RatingSummary extends StatelessWidget {
   /// Overall average rating
   final double averageRating;
-  
+
   /// Total number of reviews
   final int reviewCount;
-  
+
   /// Distribution of ratings (map keys should be '1' to '5' as strings)
   final Map<String, int> ratingCounts;
-  
+
   /// Maximum height of the rating bars
   final double barHeight;
-  
+
   /// Color of the filled rating bars
   final Color? barColor;
 
@@ -31,12 +31,12 @@ class RatingSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final actualBarColor = barColor ?? theme.colorScheme.primary;
-    
+
     // Find the highest count for scaling
-    final maxCount = ratingCounts.values.isEmpty 
-        ? 1 
+    final maxCount = ratingCounts.values.isEmpty
+        ? 1
         : ratingCounts.values.reduce((max, value) => max > value ? max : value);
-    
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
@@ -73,8 +73,8 @@ class RatingSummary extends StatelessWidget {
                       for (int i = 1; i <= 5; i++)
                         Icon(
                           i <= averageRating ? Icons.star : Icons.star_border,
-                          color: i <= averageRating 
-                              ? Colors.amber 
+                          color: i <= averageRating
+                              ? Colors.amber
                               : theme.colorScheme.onSurface.withAlpha((0.3 * 255).toInt()),
                           size: 16.0,
                         ),
@@ -82,9 +82,9 @@ class RatingSummary extends StatelessWidget {
                   ),
                 ],
               ),
-              
+
               const SizedBox(width: 16.0),
-              
+
               // Right side - review count
               Text(
                 '$reviewCount ${reviewCount == 1 ? 'review' : 'reviews'}',
@@ -94,14 +94,14 @@ class RatingSummary extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20.0),
-          
+
           // Rating distribution bars
           Column(
             children: [
               // Map through each rating from 5 to 1
-              for (int rating = 5; rating >= 1; rating--) 
+              for (int rating = 5; rating >= 1; rating--)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
                   child: Row(
@@ -114,9 +114,9 @@ class RatingSummary extends StatelessWidget {
                           style: theme.textTheme.bodyMedium,
                         ),
                       ),
-                      
+
                       const SizedBox(width: 8.0),
-                      
+
                       // Progress bar
                       Expanded(
                         child: LayoutBuilder(
@@ -125,7 +125,7 @@ class RatingSummary extends StatelessWidget {
                             final count = ratingCounts['$rating'] ?? 0;
                             final ratio = maxCount > 0 ? count / maxCount : 0.0;
                             final width = ratio * constraints.maxWidth;
-                            
+
                             return Stack(
                               children: [
                                 // Background bar
@@ -150,9 +150,9 @@ class RatingSummary extends StatelessWidget {
                           },
                         ),
                       ),
-                      
+
                       const SizedBox(width: 8.0),
-                      
+
                       // Count label
                       SizedBox(
                         width: 40.0,

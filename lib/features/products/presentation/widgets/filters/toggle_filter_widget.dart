@@ -30,7 +30,7 @@ class ToggleFiltersWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -50,7 +50,7 @@ class ToggleFiltersWidget extends StatelessWidget {
           itemBuilder: (context, index) {
             final option = options[index];
             final isActive = currentValues[option.id] ?? false;
-            
+
             return SwitchListTile(
               title: Text(
                 option.label,
@@ -109,8 +109,8 @@ class QuickFilterChips extends StatelessWidget {
                   Icon(
                     option.icon,
                     size: 16,
-                    color: isActive 
-                        ? Colors.white 
+                    color: isActive
+                        ? Colors.white
                         : Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 6),
@@ -124,8 +124,8 @@ class QuickFilterChips extends StatelessWidget {
               backgroundColor: Colors.transparent,
               selectedColor: Theme.of(context).colorScheme.primary,
               labelStyle: TextStyle(
-                color: isActive 
-                    ? Colors.white 
+                color: isActive
+                    ? Colors.white
                     : Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w500,
               ),

@@ -4,14 +4,14 @@ import 'package:zemen/core/services/api/api_service.dart';
 
 class PaymentService {
   final ApiService _apiService;
-  
+
   PaymentService(this._apiService);
-  
+
   /// Fetches available payment methods from the server
   Future<List<Map<String, dynamic>>> getPaymentMethods() async {
     try {
       final response = await _apiService.get('/api/payment/methods');
-      
+
       if (response.statusCode == 200) {
         final data = response.data;
         return List<Map<String, dynamic>>.from(data['methods']);
@@ -41,7 +41,7 @@ class PaymentService {
           'description': 'Purchase from Zemen app'
         },
       );
-      
+
       if (response.statusCode == 200) {
         return {
           'clientSecret': response.data['clientSecret'],
@@ -55,14 +55,14 @@ class PaymentService {
       throw Exception('Payment service unavailable. Please try again later.');
     }
   }
-  
+
   /// Process a card payment with Stripe
   Future<Map<String, dynamic>> processCardPayment(double amount, {String currency = 'usd'}) async {
     try {
       // 1. Create payment intent on the server
       final paymentIntentData = await createPaymentIntent(amount, currency);
       final clientSecret = paymentIntentData['clientSecret']!;
-      
+
       // 2. Initialize the payment sheet
       await Stripe.instance.initPaymentSheet(
         paymentSheetParameters: SetupPaymentSheetParameters(
@@ -82,13 +82,13 @@ class PaymentService {
           ),
         ),
       );
-      
+
       // 3. Present the payment sheet to the user
       await Stripe.instance.presentPaymentSheet();
-      
+
       // 4. If we get here, payment was successful - confirm with Stripe
       await Stripe.instance.confirmPaymentSheetPayment();
-      
+
       // Return success result
       return {
         'success': true,
@@ -105,7 +105,7 @@ class PaymentService {
       }
     }
   }
-  
+
   /// Confirm payment success with the server
   Future<Map<String, dynamic>> confirmPayment(String paymentIntentId) async {
     try {
@@ -113,7 +113,7 @@ class PaymentService {
         '/api/payment/confirm-payment',
         data: {'paymentIntentId': paymentIntentId},
       );
-      
+
       if (response.statusCode == 200) {
         return response.data;
       } else {
@@ -131,31 +131,31 @@ class PaymentService {
     // In a real implementation, you would:
     // 1. Use the PayPal SDK to process the payment
     // 2. Verify the payment with your server
-    
+
     // This is a simulated success for demonstration
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
-  
+
   /// Process Apple Pay payment
   /// This is a placeholder that would be implemented with Apple Pay
   Future<bool> processApplePayment(double amount) async {
     // In a real implementation, you would:
     // 1. Configure Apple Pay through Stripe or directly
     // 2. Process the payment
-    
+
     // This is a simulated success for demonstration
     await Future.delayed(const Duration(seconds: 2));
     return true;
   }
-  
+
   /// Process Google Pay payment
   /// This is a placeholder that would be implemented with Google Pay
   Future<bool> processGooglePayment(double amount) async {
     // In a real implementation, you would:
     // 1. Configure Google Pay through Stripe or directly
     // 2. Process the payment
-    
+
     // This is a simulated success for demonstration
     await Future.delayed(const Duration(seconds: 2));
     return true;

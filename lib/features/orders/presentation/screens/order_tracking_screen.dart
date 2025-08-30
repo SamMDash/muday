@@ -30,16 +30,16 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   String? _errorMessage;
   StreamSubscription<OrderModel>? _orderSubscription;
   final MapController _mapController = MapController();
-  
+
   // Mock delivery location - would be replaced with real tracking data in production
   final LatLng _deliveryLocation = LatLng(37.7749, -122.4194); // San Francisco
   final LatLng _warehouseLocation = LatLng(37.3382, -121.8863); // San Jose
   LatLng? _courierLocation;
-  
+
   // Estimated delivery times - would come from backend in real app
   DateTime? _estimatedDeliveryDate;
   String _deliveryTimeRemaining = '';
-  
+
   // Order tracking statuses (would be synced with backend in real app)
   final List<OrderTrackingStatus> _trackingStatuses = [
     OrderTrackingStatus(
@@ -90,12 +90,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     super.initState();
     _loadOrderDetails();
     _startOrderTracking();
-    
+
     // Set up mock delivery data
     _estimatedDeliveryDate = DateTime.now().add(const Duration(hours: 2));
     _updateDeliveryTimeRemaining();
     _simulateDelivery();
-    
+
     // Update countdown timer every minute
     Timer.periodic(const Duration(minutes: 1), (timer) {
       if (mounted) {
@@ -116,14 +116,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   Future<void> _loadOrderDetails() async {
     try {
       final orderNotifier = ref.read(orderProvider.notifier);
-      
+
       // Check if the orderId is numeric (timestamp) and needs to be converted
-      final String orderIdToUse = _isNumericId(widget.orderId) 
+      final String orderIdToUse = _isNumericId(widget.orderId)
           ? _convertToValidObjectId(widget.orderId)
           : widget.orderId;
-          
+
       final order = await orderNotifier.getOrderDetails(orderIdToUse);
-      
+
       if (order != null) {
         setState(() {
           _order = order;
@@ -142,7 +142,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       });
     }
   }
-  
+
   // Check if the ID is numeric (like a timestamp)
   bool _isNumericId(String id) {
     return int.tryParse(id) != null;
@@ -154,7 +154,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     if (numericId.length == 24) {
       return numericId;
     }
-    
+
     // Convert to hex to match MongoDB ObjectId format
     // MongoDB ObjectIds are 24 character hex strings
     final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
@@ -169,13 +169,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         timer.cancel();
         return;
       }
-      
+
       ref.read(orderProvider.notifier).getOrderDetails(widget.orderId).then(
         (updatedOrder) {
           if (updatedOrder != null && mounted) {
             setState(() {
               _order = updatedOrder;
-              
+
               // Update tracking statuses based on order status
               _updateTrackingStatuses(updatedOrder);
             });
@@ -191,14 +191,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       );
     });
   }
-  
+
   // Update tracking statuses based on order state
   void _updateTrackingStatuses(OrderModel order) {
     if (order.isPaid && !_trackingStatuses[1].isCompleted) {
       _trackingStatuses[1].isCompleted = true;
       _trackingStatuses[1].time = order.paidAt ?? DateTime.now();
     }
-    
+
     if (order.isDelivered) {
       for (var status in _trackingStatuses) {
         status.isCompleted = true;
@@ -206,13 +206,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       _trackingStatuses.last.time = order.deliveredAt ?? DateTime.now();
     }
   }
-  
+
   // Calculate and update the time remaining until delivery
   void _updateDeliveryTimeRemaining() {
     if (_estimatedDeliveryDate != null) {
       final now = DateTime.now();
       final difference = _estimatedDeliveryDate!.difference(now);
-      
+
       if (difference.isNegative) {
         setState(() {
           _deliveryTimeRemaining = 'Delivery expected soon';
@@ -220,28 +220,28 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       } else {
         final hours = difference.inHours;
         final minutes = difference.inMinutes % 60;
-        
+
         setState(() {
           _deliveryTimeRemaining = '$hours h $minutes min';
         });
       }
     }
   }
-  
+
   // Simulate courier movement for demo purposes
   void _simulateDelivery() {
     // Start at warehouse location
     setState(() {
       _courierLocation = _warehouseLocation;
     });
-    
+
     // Update courier location every few seconds to simulate movement
     Timer.periodic(const Duration(seconds: 3), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
-      
+
       // If already delivered, stop updating
       if (_order?.isDelivered == true) {
         timer.cancel();
@@ -250,28 +250,28 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         });
         return;
       }
-      
+
       // Move courier location slightly closer to delivery location
       if (_courierLocation != null) {
-        final lat = _courierLocation!.latitude + 
+        final lat = _courierLocation!.latitude +
             (_deliveryLocation.latitude - _courierLocation!.latitude) * 0.05;
-        final lng = _courierLocation!.longitude + 
+        final lng = _courierLocation!.longitude +
             (_deliveryLocation.longitude - _courierLocation!.longitude) * 0.05;
-        
+
         setState(() {
           _courierLocation = LatLng(lat, lng);
         });
-        
+
         // If courier is close to delivery location, mark as "out for delivery"
         final distanceToDestination = _calculateDistance(
-          _courierLocation!, 
+          _courierLocation!,
           _deliveryLocation
         );
-        
+
         if (distanceToDestination < 0.05) {
           // Courier has arrived
           timer.cancel();
-          
+
           // In a real app, this would be triggered by a server event
           if (_trackingStatuses[4].isCompleted && !_trackingStatuses[5].isCompleted) {
             setState(() {
@@ -283,10 +283,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       }
     });
   }
-  
+
   // Simple distance calculation for demo
   double _calculateDistance(LatLng point1, LatLng point2) {
-    return (point1.latitude - point2.latitude).abs() + 
+    return (point1.latitude - point2.latitude).abs() +
            (point1.longitude - point2.longitude).abs();
   }
 
@@ -297,7 +297,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       path: 'support@zemen.com',
       query: 'subject=Order ${widget.orderId} Support Request',
     );
-    
+
     if (await canLaunchUrl(emailUri)) {
       await launchUrl(emailUri);
     } else {
@@ -353,13 +353,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         children: [
           // Delivery estimate card
           _buildDeliveryEstimateCard(),
-          
+
           // Map view
           _buildMapView(),
-          
+
           // Detailed tracking timeline
           _buildDetailedTrackingTimeline(),
-          
+
           // Order summary
           _buildOrderSummary(),
         ],
@@ -369,12 +369,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
   Widget _buildDeliveryEstimateCard() {
     final currentStatus = _trackingStatuses
-        .lastWhere((status) => status.isCompleted, 
+        .lastWhere((status) => status.isCompleted,
                   orElse: () => _trackingStatuses.first)
         .status;
-        
+
     final bool isDelivered = _order?.isDelivered ?? false;
-    
+
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -398,8 +398,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: isDelivered 
-                        ? Colors.green 
+                    color: isDelivered
+                        ? Colors.green
                         : Theme.of(context).primaryColor,
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -538,7 +538,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     if (_courierLocation == null) {
       return const SizedBox.shrink();
     }
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       height: 200,
@@ -638,7 +638,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 itemBuilder: (ctx, i) {
                   final status = _trackingStatuses[i];
                   final isLast = i == _trackingStatuses.length - 1;
-                  
+
                   return TimelineTile(
                     isFirst: i == 0,
                     isLast: isLast,
@@ -661,9 +661,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       color: status.isCompleted ? Colors.green : Colors.grey.shade300,
                     ),
                     afterLineStyle: LineStyle(
-                      color: i < _trackingStatuses.length - 1 && 
-                             _trackingStatuses[i + 1].isCompleted 
-                          ? Colors.green 
+                      color: i < _trackingStatuses.length - 1 &&
+                             _trackingStatuses[i + 1].isCompleted
+                          ? Colors.green
                           : Colors.grey.shade300,
                     ),
                     endChild: Container(
@@ -733,7 +733,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     if (_order == null) {
       return const SizedBox.shrink();
     }
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Card(

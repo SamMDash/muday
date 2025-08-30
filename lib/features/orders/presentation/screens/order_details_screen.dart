@@ -68,17 +68,17 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
 
   Future<void> _shareOrderDetails() async {
     if (_order == null) return;
-    
+
     final orderDate = DateFormat.yMMMd().format(_order!.createdAt);
     final orderTotal = _order!.totalPrice.toStringAsFixed(2);
     final orderStatus = _order!.status.toUpperCase();
-    
+
     final shareText = 'Order #${widget.orderId.substring(0, math.min(8, widget.orderId.length))}'
         '\nDate: $orderDate'
         '\nStatus: $orderStatus'
         '\nTotal: \$$orderTotal'
         '\n\nThank you for shopping with Zemen!';
-        
+
     await Share.share(shareText, subject: 'Order Details');
   }
 
@@ -87,7 +87,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     // Create a more meaningful title that includes the order ID/number
     final String displayId = widget.orderId.substring(0, math.min(8, widget.orderId.length)).toUpperCase();
     final String title = 'Order #$displayId';
-        
+
     return Scaffold(
       appBar: CustomAppBar(
         title: title,
@@ -100,10 +100,10 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             ),
           if (_order != null && !_order!.isDelivered)
             IconButton(
-              icon: _isRefreshing 
+              icon: _isRefreshing
                 ? const SizedBox(
-                    width: 20, 
-                    height: 20, 
+                    width: 20,
+                    height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
@@ -188,7 +188,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
 
   Widget _buildOrderHeader() {
     final formattedDate = DateFormat.yMMMd().format(_order!.createdAt);
-    
+
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -671,7 +671,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             _buildSummaryRow('Tax', '\$${_order!.taxPrice.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
             _buildSummaryRow(
-              'Shipping', 
+              'Shipping',
               _order!.shippingPrice > 0
                 ? '\$${_order!.shippingPrice.toStringAsFixed(2)}'
                 : 'Free',
@@ -856,7 +856,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       'orderId': widget.orderId,
                     },
                   );
-                  
+
                   if (result == true && mounted) {
                     // Payment was successful, refresh order details
                     _fetchOrderDetails();

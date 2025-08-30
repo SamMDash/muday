@@ -23,7 +23,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   late Map<String, dynamic> _activeFilters;
   String _sortBy = 'newest';
   String _viewMode = 'grid'; // 'grid' or 'list'
-  
+
   // Mock products - in real app, this would come from your API
   late List<_MockProduct> _allProducts;
   late List<_MockProduct> _filteredProducts;
@@ -110,7 +110,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     String title = widget.subcategory ?? widget.category;
-    
+
     return AppBar(
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +139,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
   Widget _buildFilterBar() {
     final activeFilterCount = _countActiveFilters();
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -466,7 +466,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
   Widget _buildProductBadges(_MockProduct product) {
     final badges = <Widget>[];
-    
+
     if (product.isNewIn) {
       badges.add(_buildBadge('NEW', Colors.green));
     }

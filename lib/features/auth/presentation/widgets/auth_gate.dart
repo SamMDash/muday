@@ -8,7 +8,7 @@ import '../screens/login_signup_screen.dart';
 class AuthGate extends ConsumerWidget {
   /// The child widget to display if the user is authenticated
   final Widget child;
-  
+
   /// Optional message to display on the login/signup screen
   final String? message;
 
@@ -22,12 +22,12 @@ class AuthGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Use the new unified auth service instead of the old auth provider
     final authState = ref.watch(authServiceProvider);
-    
+
     // If authenticated, show the child content
     if (authState.isAuthenticated) {
       return child;
     }
-    
+
     // If not authenticated, show the login/signup screen
     return LoginSignupScreen(
       message: message ?? 'Please log in or sign up to continue',

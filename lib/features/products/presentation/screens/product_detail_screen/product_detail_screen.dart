@@ -26,7 +26,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
   final String? heroTag;
 
   const ProductDetailScreen({
-    super.key, 
+    super.key,
     required this.productId,
     this.heroTag,
   });
@@ -57,7 +57,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with 
       ref.read(recentlyViewedProvider.notifier).addProduct(product);
     });
   }
-  
+
   @override
   void dispose() {
     _tabController.dispose();
@@ -103,9 +103,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     if (images.isEmpty || initialIndex >= images.length || initialIndex < 0) {
       return;
     }
-    
+
     Navigator.push(
-      context, 
+      context,
       MaterialPageRoute(
         builder: (context) => _FullScreenGallery(
           images: images,
@@ -174,7 +174,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   ],
                 ),
               ),
-              
+
               const SizedBox(width: 24),
 
               // Right Column: Product Details - Using the new component
@@ -247,7 +247,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                       color: isInWishlist ? Colors.red : null,
                     ),                    onPressed: () async {
                       final authState = ref.read(authServiceProvider);
-                      
+
                       if (isInWishlist) {
                         wishlistNotifier.removeFromWishlist(product.id);
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -256,7 +256,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                         wishlistNotifier.addToWishlist(
                           ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
                         );
-                        
+
                         // Show promotional bottom sheet for guest users
                         if (!authState.isAuthenticated) {
                           // Use a slight delay to ensure the action is processed first
@@ -344,7 +344,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   }
     Widget _buildImageCarousel(Product product) {
     final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0; // Increased image height
-    
+
     // Handle empty images array
     if (product.images.isEmpty) {
       return Container(
@@ -353,8 +353,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.image_not_supported, 
-                 color: Colors.grey.shade400, 
+            Icon(Icons.image_not_supported,
+                 color: Colors.grey.shade400,
                  size: 80),
             const SizedBox(height: 16),
             Text(
@@ -365,7 +365,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         ),
       );
     }
-    
+
     return Stack(
       children: [
         // Main carousel
@@ -393,7 +393,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 ),
               );
             }
-            
+
             // Use Hero animation if heroTag is provided
             Widget imageWidget = GestureDetector(
               onTap: () => _openImageGallery(product.images, index),
@@ -418,7 +418,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 ),
               ),
             );
-            
+
             if (widget.heroTag != null && index == 0) {
               imageWidget = Hero(
                 tag: '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
@@ -429,7 +429,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             return imageWidget;
           },
         ),
-        
+
         // Carousel indicators
         if (product.images.length > 1)
           Positioned(
@@ -456,7 +456,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               }).toList(),
             ),
           ),
-          
+
         // Small thumbnail preview selector
         Positioned(
           bottom: 16,
@@ -479,7 +479,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             ),
           ),
         ),
-        
+
         // Gradient overlay for better readability of app bar elements
         Positioned.fill(
           child: Container(
@@ -503,7 +503,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     if (images.isEmpty) {
       return const SizedBox.shrink();
     }
-    
+
     return SizedBox(
       height: 80,
       child: ListView.builder(
@@ -514,7 +514,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           if (index >= images.length) {
             return const SizedBox.shrink();
           }
-          
+
           return GestureDetector(
             onTap: () {
               setState(() {
@@ -562,9 +562,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           // Thumbnail gallery
           if (product.images.length > 1)
             _buildThumbnailGallery(product.images),
-            
+
           const SizedBox(height: 16),
-          
+
           // Use components from ProductDetailRightSection
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,7 +578,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   height: 1.5,
                 ),
               ),
-              
+
               const SizedBox(height: 24),
                 // Color options if available
               if (product.colors.isNotEmpty) ...[
@@ -593,10 +593,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                       if (index >= product.colors.length) {
                         return const SizedBox.shrink();
                       }
-                      
+
                       final colorName = product.colors[index];
                       final color = ColorUtils.mapColorNameToColor(colorName);
-                      
+
                       return Container(
                         width: 40,
                         height: 40,
@@ -653,10 +653,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Additional specifications
                 if (product.specifications.isNotEmpty) ...[
-                  for (String spec in product.specifications) 
+                  for (String spec in product.specifications)
                     _buildSpecificationItem(spec, theme),
                 ] else ...[
                   Center(
@@ -676,7 +676,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ],
     );
   }
-  
+
   Widget _buildSpecificationRow(String label, String value, ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -705,7 +705,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ),
     );
   }
-  
+
   Widget _buildSpecificationItem(String spec, ThemeData theme) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -736,15 +736,15 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       children: [
         // Reviews rating summary
         _buildRatingSummary(product, theme),
-        
+
         const SizedBox(height: 20),
-        
+
         // Customer reviews list
         ReviewsSection(productId: product.id),
       ],
     );
   }
-  
+
   Widget _buildRatingSummary(Product product, ThemeData theme) {
     return Card(
       elevation: 0,
@@ -798,7 +798,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ),
     );
   }
-  
+
   Widget _buildRatingBar(ThemeData theme, int stars, double percentage) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -875,7 +875,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     if (MediaQuery.of(context).size.width > 1024) {
       return const SizedBox.shrink();
     }
-    
+
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -899,14 +899,14 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 ),
                 icon: const Icon(Icons.shopping_cart),
                 label: const Text('Add to Cart'),
-                onPressed: product.countInStock > 0 
+                onPressed: product.countInStock > 0
                   ? () {
                       final cartItem = ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity);
                       ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Added to cart')),
                       );
-                    } 
+                    }
                   : null,
               ),
             ),
@@ -923,10 +923,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   ? () {
                       // Create the cart item
                       final item = ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity);
-                      
+
                       // Add to cart
                       ref.read(cartProviderNotifier.notifier).addToCart(item);
-                      
+
                       // Navigate directly to payment screen
                       Navigator.push(
                         context,
@@ -955,8 +955,8 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-    BuildContext context, 
-    double shrinkOffset, 
+    BuildContext context,
+    double shrinkOffset,
     bool overlapsContent,
   ) {
     return Container(
@@ -997,7 +997,7 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
   void initState() {
     super.initState();
     // Ensure initial index is within bounds
-    _currentIndex = widget.images.isEmpty ? 0 : 
+    _currentIndex = widget.images.isEmpty ? 0 :
                    (widget.initialIndex >= widget.images.length ? 0 : widget.initialIndex);
     _pageController = PageController(initialPage: _currentIndex);
   }
@@ -1032,7 +1032,7 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
                   initialScale: PhotoViewComputedScale.contained,
                 );
               }
-              
+
               return PhotoViewGalleryPageOptions(
                 imageProvider: NetworkImage(widget.images[index]),
                 initialScale: PhotoViewComputedScale.contained,

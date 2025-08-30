@@ -32,7 +32,7 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          
+
           if (snapshot.hasError) {
             return Center(
               child: Column(
@@ -50,10 +50,10 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
               ),
             );
           }
-          
+
           final subcategories = snapshot.data ?? [];
-          
-          return subcategories.isEmpty 
+
+          return subcategories.isEmpty
             ? _buildNoSubcategoriesMessage()
             : _buildSubcategoryList(subcategories);
         },

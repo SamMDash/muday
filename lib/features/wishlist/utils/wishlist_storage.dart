@@ -10,11 +10,11 @@ class WishlistStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final wishlistJson = prefs.getString(_wishlistKey);
-      
+
       if (wishlistJson == null) {
         return [];
       }
-      
+
       final List<dynamic> wishlistData = json.decode(wishlistJson);
       final items = wishlistData
           .map((json) => CartItem.fromJson(json))
@@ -35,10 +35,10 @@ class WishlistStorage {
   }  /// Add item to local wishlist
   static Future<void> addToLocalWishlist(CartItem item) async {
     final currentItems = await getLocalWishlist();
-    
+
     // Check if item already exists
     final existingIndex = currentItems.indexWhere((existing) => existing.productId == item.productId);
-    
+
     if (existingIndex == -1) {
       currentItems.add(item);
       await saveLocalWishlist(currentItems);

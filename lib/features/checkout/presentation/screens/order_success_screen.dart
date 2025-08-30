@@ -25,7 +25,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize with the provided orderId if available
     if (widget.orderId != null) {
       _orderId = widget.orderId!;
@@ -35,7 +35,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+
     // If orderId wasn't provided as a parameter, check route arguments
     if (_orderId.isEmpty) {
       final args = ModalRoute.of(context)?.settings.arguments;
@@ -43,7 +43,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
         _orderId = args;
       }
     }
-    
+
     if (_orderId.isNotEmpty) {
       _loadOrderDetails();
     } else {
@@ -57,9 +57,9 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   Future<void> _loadOrderDetails() async {
     try {
       final orderNotifier = ref.read(orderProvider.notifier);
-      
+
       final order = await orderNotifier.getOrderDetails(_orderId);
-      
+
       if (order != null) {
         setState(() {
           _orderNumber = order.id;
@@ -89,7 +89,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
 
   void _continueShopping() {
     Navigator.of(context).popUntil((route) => route.isFirst);
-    
+
     // Navigate to the home tab (index 0)
     TabsScreen.navigateToTab(context, 0);
   }

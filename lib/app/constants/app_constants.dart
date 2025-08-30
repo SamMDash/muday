@@ -18,11 +18,11 @@ class AppConstants {
   static const String cartKey = core_constants.AppConstants.cartKey;
   static const String wishlistKey = core_constants.AppConstants.wishlistKey;
   static const String recentSearchesKey = core_constants.AppConstants.searchHistoryKey;
-  
+
   // Default values - Forward to core
   static const String defaultCurrency = core_constants.AppConstants.defaultCurrency;
   static const String currencySymbol = core_constants.AppConstants.currencySymbol;
-  
+
   // Order constants - Forward to core
   static const double taxRate = core_constants.AppConstants.taxRate;
   static const double shippingCost = core_constants.AppConstants.shippingCost;

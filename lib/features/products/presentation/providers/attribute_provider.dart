@@ -45,7 +45,7 @@ class CategoryAttributesNotifier extends StateNotifier<CategoryAttributesState> 
   /// Load attributes for a specific category
   Future<void> loadCategoryAttributes(String category) async {
     if (category.isEmpty) return;
-    
+
     // Don't reload if we already have data for this category
     if (state.currentCategory == category && state.attributes.isNotEmpty) {
       return;
@@ -173,7 +173,7 @@ class ProductAttributesNotifier extends StateNotifier<ProductAttributesState> {
   /// Generate variants based on selected attributes
   List<ProductVariant> generateVariants() {
     final variants = <ProductVariant>[];
-    
+
     // Generate variants for color and size combinations
     for (final colorId in state.selectedColorIds) {
       for (final sizeId in state.selectedSizeIds) {
@@ -192,7 +192,7 @@ class ProductAttributesNotifier extends StateNotifier<ProductAttributesState> {
         variants.add(variant);
       }
     }
-    
+
     return variants;
   }
 }

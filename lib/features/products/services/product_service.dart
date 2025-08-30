@@ -20,7 +20,7 @@ class ProductService {
     String? baseUrl,
     this.cacheExpiryMinutes = 15,
     http.Client? client,
-  }) : 
+  }) :
     baseUrl = baseUrl ?? ApiConfig.apiUrl,
     _client = client ?? http.Client();
 
@@ -34,7 +34,7 @@ class ProductService {
           'limit': limit.toString(),
         },
       );
-      
+
       final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
 
       if (response.statusCode == 200) {
@@ -144,12 +144,12 @@ class ProductService {
   }) async {
     try {
       final queryParameters = <String, String>{'q': query};
-      
+
       if (category != null) queryParameters['category'] = category;
       if (brand != null) queryParameters['brand'] = brand;
       if (minPrice != null) queryParameters['minPrice'] = minPrice.toString();
       if (maxPrice != null) queryParameters['maxPrice'] = maxPrice.toString();
-      
+
       final uri = Uri.parse('$baseUrl/products/search').replace(
         queryParameters: queryParameters
       );
@@ -200,7 +200,7 @@ class ProductService {
         if (useCache) {
           await _cacheData(uri.toString(), data);
         }
-        
+
         // Handle both formats: list of strings or list of objects with 'name' property
         return (data as List).map<String>((item) {
           if (item is String) {
@@ -407,7 +407,7 @@ class ProductService {
   Future<Map<String, dynamic>> _getProductOptionsFallback({bool useCache = true}) async {
     try {
       logger.i('Loading product options from individual endpoints...');
-      
+
       // Use Future.wait to fetch all options concurrently for better performance
       final results = await Future.wait([
         getCategories(useCache: useCache).catchError((e) {
@@ -787,10 +787,10 @@ class ProductService {
         'status': status,
         if (rejectionReason != null) 'rejectionReason': rejectionReason,
       };
-      
+
       logger.i('Request body: $body');
       logger.i('Request URL: $baseUrl/products/$productId/status');
-      
+
       final response = await _client.put(
         Uri.parse('$baseUrl/products/$productId/status'),
         headers: headers,
@@ -816,11 +816,11 @@ class ProductService {
     /// Get auth headers for requests
   Future<Map<String, String>> _getAuthHeaders() async {
     final token = await TokenStorage.getAccessToken();
-    
+
     if (token == null) {
       throw Exception('Not authenticated');
     }
-    
+
     return {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
@@ -832,14 +832,14 @@ class ProductService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final keys = prefs.getKeys();
-      
+
       // Remove all product cache entries
       for (final key in keys) {
         if (key.startsWith('product_cache_')) {
           await prefs.remove(key);
         }
       }
-      
+
       logger.i('Product cache cleared');
     } catch (e) {
       logger.e('Error clearing cache: $e');
@@ -960,12 +960,12 @@ class ProductService {
         // If no brand specified, get all brands' categories
         final brands = await NavigationService.getPrimaryCategoryNavigationItems();
         final allCategories = <String>{};
-        
+
         for (final brandItem in brands) {
           final categories = await NavigationService.getSecondaryCategories(brandItem.name);
           allCategories.addAll(categories.map((cat) => cat.name));
         }
-        
+
         return allCategories.toList();
       }
     } catch (e) {
@@ -975,8 +975,8 @@ class ProductService {
   }
   /// Get all available sections, optionally filtered by brand and category
   Future<List<String>> getSections({
-    String? brand, 
-    String? category, 
+    String? brand,
+    String? category,
     bool useCache = true  }) async {
     try {
       if (brand != null && category != null) {
@@ -987,18 +987,18 @@ class ProductService {
         // Get all sections for a brand
         final categories = await NavigationService.getSecondaryCategories(brand);
         final allSections = <String>{};
-        
+
         for (final cat in categories) {
           final sections = await NavigationService.getTertiaryCategories(brand, cat.name);
           allSections.addAll(sections.map((section) => section.name));
         }
-        
+
         return allSections.toList();
       } else {
         // Get all sections across all brands
         final brands = await NavigationService.getPrimaryCategoryNavigationItems();
         final allSections = <String>{};
-        
+
         for (final brandItem in brands) {
           final categories = await NavigationService.getSecondaryCategories(brandItem.name);
           for (final cat in categories) {

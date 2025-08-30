@@ -109,7 +109,7 @@ class SkeletonLoading {
       ),
     );
   }
-  
+
   /// Horizontal list skeleton
   static Widget horizontalList({
     int itemCount = 6,
@@ -130,7 +130,7 @@ class SkeletonLoading {
       ),
     );
   }
-  
+
   /// Product detail skeleton
   static Widget productDetail(BuildContext context) {
     return SingleChildScrollView(

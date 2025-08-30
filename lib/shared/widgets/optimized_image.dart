@@ -11,7 +11,7 @@ class OptimizedImage extends StatelessWidget {
   final BorderRadius? borderRadius;
   final bool useShimmerEffect;
   final Widget? errorWidget;
-  final bool blurThumbnail; 
+  final bool blurThumbnail;
   final int? cacheWidth;
   final int? cacheHeight;
   final Map<String, String>? httpHeaders;
@@ -70,7 +70,7 @@ class OptimizedImage extends StatelessWidget {
           );
         }
       },
-      errorWidget: (context, url, error) => errorWidget ?? 
+      errorWidget: (context, url, error) => errorWidget ??
         Container(
           width: width,
           height: height,
@@ -209,13 +209,13 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
 
   void _checkVisibility() {
     if (!mounted) return;
-    
+
     final renderObject = context.findRenderObject();
     if (renderObject == null || !renderObject.attached) return;
-    
+
     final RenderBox box = renderObject as RenderBox;
     final Offset position = box.localToGlobal(Offset.zero);
-    
+
     final Size size = box.size;
     final Rect objectRect = Rect.fromLTWH(
       position.dx,
@@ -223,19 +223,19 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
       size.width,
       size.height,
     );
-    
+
     final MediaQueryData mediaQuery = MediaQuery.of(context);
     final Size screenSize = mediaQuery.size;
     final Rect screenRect = Rect.fromLTWH(0, 0, screenSize.width, screenSize.height);
-    
+
     final Rect intersection = objectRect.intersect(screenRect);
     final double visibleArea = intersection.width * intersection.height;
     final double totalArea = size.width * size.height;
-    
+
     final double visibleFraction = totalArea > 0 ? visibleArea / totalArea : 0;
-    
+
     final bool isCurrentlyVisible = visibleFraction > 0;
-    
+
     if (isCurrentlyVisible != _isVisible) {
       _isVisible = isCurrentlyVisible;
       widget.onVisibilityChanged(VisibilityInfo(visibleFraction: visibleFraction));
@@ -250,6 +250,6 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
 
 class VisibilityInfo {
   final double visibleFraction;
-  
+
   VisibilityInfo({required this.visibleFraction});
 }

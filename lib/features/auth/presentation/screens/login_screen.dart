@@ -13,7 +13,7 @@ final logger = Logger();
 
 class LoginScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
-  
+
   const LoginScreen({super.key, this.initialEmail});
 
   @override
@@ -27,7 +27,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
-  
+
   @override
   void initState() {
     super.initState();
@@ -35,12 +35,12 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       _emailController.text = widget.initialEmail!;
     }
   }
-  
+
   Future<void> _login() async {
     setState(() {
       _errorMessage = null;
     });
-    
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -54,7 +54,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         email: _emailController.text,
         password: _passwordController.text
       );
-      
+
       if (success && mounted) {
         GoRouter.of(context).goNamed('home');
       } else if (!success && mounted) {
@@ -71,7 +71,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         if (e is SocketException) {
           _errorMessage = "No internet connection. Please try again when you're online.";
@@ -81,8 +81,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           _errorMessage = "Unexpected response from server. Please try again.";
         } else {
           final message = e.toString();
-          _errorMessage = message.contains('Exception:') 
-              ? message.split('Exception:')[1].trim() 
+          _errorMessage = message.contains('Exception:')
+              ? message.split('Exception:')[1].trim()
               : "An unexpected error occurred. Please try again.";
         }
       });
@@ -100,7 +100,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
-    
+
     if (authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         GoRouter.of(context).goNamed('home');
@@ -118,7 +118,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 80),
-                
+
                 // Simple brand text
                 Center(
                   child: Text(
@@ -132,7 +132,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 80),
-                
+
                 // Email Field
                 TextFormField(
                   controller: _emailController,
@@ -155,7 +155,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Password Field
                 TextFormField(
                   controller: _passwordController,
@@ -189,7 +189,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 32),
-                
+
                 // Login Button
                 SizedBox(
                   height: 50,
@@ -208,7 +208,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                           child: const Text('Sign In', style: TextStyle(fontSize: 16)),
                         ),
                 ),
-                
+
                 // Error Message
                 if (_errorMessage != null || authState.errorMessage != null)
                   Padding(
@@ -220,7 +220,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 const SizedBox(height: 32),
-                
+
                 // Register Link
                 Center(
                   child: TextButton(

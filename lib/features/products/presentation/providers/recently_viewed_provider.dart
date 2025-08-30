@@ -29,7 +29,7 @@ class RecentlyViewedState {
 class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
   static const String _storageKey = 'recently_viewed_products';
   static const int _maxItems = 10; // Maximum number of items to store
-  
+
   RecentlyViewedNotifier() : super(RecentlyViewedState()) {
     loadRecentlyViewed();
   }
@@ -38,22 +38,22 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
   Future<void> loadRecentlyViewed() async {
     try {
       state = state.copyWith(isLoading: true);
-      
+
       final prefs = await SharedPreferences.getInstance();
       final String? storedData = prefs.getString(_storageKey);
-      
+
       if (storedData != null) {
         final List<dynamic> jsonData = jsonDecode(storedData);
         final products = jsonData
             .map((item) => Product.fromJson(item))
             .toList();
-        
+
         state = state.copyWith(products: products, isLoading: false);
       } else {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
-      developer.log('Error loading recently viewed products: $e', 
+      developer.log('Error loading recently viewed products: $e',
           name: 'RecentlyViewedNotifier');
       state = state.copyWith(isLoading: false);
     }
@@ -64,31 +64,31 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
     try {
       // Get current list
       final currentList = List<Product>.from(state.products);
-      
+
       // Remove the product if it already exists to avoid duplicates
       currentList.removeWhere((item) => item.id == product.id);
-      
+
       // Add the new product at the beginning of the list
       currentList.insert(0, product);
-      
+
       // Keep only the latest _maxItems
-      final updatedList = currentList.length > _maxItems 
-          ? currentList.sublist(0, _maxItems) 
+      final updatedList = currentList.length > _maxItems
+          ? currentList.sublist(0, _maxItems)
           : currentList;
-      
+
       // Update state
       state = state.copyWith(products: updatedList);
-      
+
       // Save to persistent storage
       final jsonData = updatedList.map((item) => item.toJson()).toList();
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_storageKey, jsonEncode(jsonData));
     } catch (e) {
-      developer.log('Error adding product to recently viewed: $e', 
+      developer.log('Error adding product to recently viewed: $e',
           name: 'RecentlyViewedNotifier');
     }
   }
-  
+
   /// Clear recently viewed products
   Future<void> clearRecentlyViewed() async {
     try {
@@ -96,7 +96,7 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_storageKey);
     } catch (e) {
-      developer.log('Error clearing recently viewed products: $e', 
+      developer.log('Error clearing recently viewed products: $e',
           name: 'RecentlyViewedNotifier');
     }
   }

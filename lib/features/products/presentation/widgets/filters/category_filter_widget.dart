@@ -41,7 +41,7 @@ class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -61,7 +61,7 @@ class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
           itemBuilder: (context, index) {
             final category = widget.categories[index];
             final isSelected = _selectedCategories.contains(category);
-            
+
             return CheckboxListTile(
               title: Text(
                 category,

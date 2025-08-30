@@ -4,7 +4,7 @@ import 'package:zemen/core/utils/responsive_layout.dart';
 class LoadMoreButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
-  
+
   const LoadMoreButton({
     super.key,
     required this.onPressed,
@@ -16,7 +16,7 @@ class LoadMoreButton extends StatelessWidget {
     final isMobile = context.isMobile;
     final isTablet = context.isTablet;
     final isDesktop = context.isDesktop;
-    
+
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -24,7 +24,7 @@ class LoadMoreButton extends StatelessWidget {
         ),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveLayout.getHorizontalPadding(context).left, 
+            horizontal: ResponsiveLayout.getHorizontalPadding(context).left,
             vertical: isMobile ? 24 : 32
           ),
           child: ElevatedButton(
@@ -41,15 +41,15 @@ class LoadMoreButton extends StatelessWidget {
               ),
               minimumSize: Size(double.infinity, isMobile ? 50 : 60),
             ),
-            child: isLoading 
+            child: isLoading
               ? SizedBox(
-                  width: isMobile ? 20 : 24, 
-                  height: isMobile ? 20 : 24, 
+                  width: isMobile ? 20 : 24,
+                  height: isMobile ? 20 : 24,
                   child: CircularProgressIndicator(
                     color: Colors.white,
                     strokeWidth: isMobile ? 2 : 3,
                   ),
-                ) 
+                )
               : Text(
                   "Load more",
                   style: TextStyle(

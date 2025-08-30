@@ -24,7 +24,7 @@ class BannerBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = DesignSystem.isMobile(context);
-    
+
     return Container(
       margin: DesignSystem.getResponsivePadding(context).copyWith(
         top: DesignSystem.spaceMD,
@@ -44,7 +44,7 @@ class BannerBase extends StatelessWidget {
               desktop: 360,
             ),
             decoration: BoxDecoration(
-              color: backgroundColor ?? 
+              color: backgroundColor ??
                      (isDark ? DesignSystem.primary : DesignSystem.surface),
               borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
               boxShadow: DesignSystem.shadowMD,
@@ -86,8 +86,8 @@ class BannerBase extends StatelessWidget {
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: (isMobile 
-                        ? DesignSystem.headlineMedium 
+                    style: (isMobile
+                        ? DesignSystem.headlineMedium
                         : DesignSystem.displaySmall)
                         .copyWith(
                       color: _getTextColor(),
@@ -99,8 +99,8 @@ class BannerBase extends StatelessWidget {
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: (isMobile 
-                        ? DesignSystem.bodyMedium 
+                    style: (isMobile
+                        ? DesignSystem.bodyMedium
                         : DesignSystem.bodyLarge)                        .copyWith(
                       color: _getTextColor().withValues(alpha: 0.8),
                     ),
@@ -125,7 +125,7 @@ class BannerBase extends StatelessWidget {
 
   Widget _buildButton(BuildContext context) {
     final isMobile = DesignSystem.isMobile(context);
-    
+
     return Container(
       height: isMobile ? DesignSystem.buttonHeightSM : DesignSystem.buttonHeight,
       decoration: BoxDecoration(
@@ -149,8 +149,8 @@ class BannerBase extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                buttonText,                style: (isMobile 
-                    ? DesignSystem.labelMedium 
+                buttonText,                style: (isMobile
+                    ? DesignSystem.labelMedium
                     : DesignSystem.labelLarge)
                     .copyWith(
                   color: isDark ? DesignSystem.onSurface : DesignSystem.onPrimary,

@@ -20,7 +20,7 @@ class SortOption {
 class SortOptionsWidget extends ConsumerWidget {
   final Function(String) onSortOptionSelected;
   final bool showAsPopup;
-  
+
   static const List<SortOption> sortOptions = [
     SortOption(
       id: 'popularity',
@@ -83,20 +83,20 @@ class SortOptionsWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     final searchState = ref.watch(searchProvider);
     final currentSortOption = searchState.activeFilters.sortBy ?? 'popularity';
-    
+
     // Find the current sort option for display
     final currentOption = sortOptions.firstWhere(
       (option) => option.id == currentSortOption,
       orElse: () => sortOptions[0],
     );
-    
+
     if (showAsPopup) {
       return _buildSortPopupMenu(context, theme, currentOption);
     }
-    
+
     return _buildSortSelector(context, theme, currentSortOption);
   }
-  
+
   Widget _buildSortPopupMenu(BuildContext context, ThemeData theme, SortOption currentOption) {
     return PopupMenuButton<String>(
       tooltip: 'Sort products',
@@ -108,8 +108,8 @@ class SortOptionsWidget extends ConsumerWidget {
           child: Row(
             children: [
               Icon(
-                option.icon, 
-                size: 18, 
+                option.icon,
+                size: 18,
                 color: option.id == currentOption.id
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurface,
@@ -181,7 +181,7 @@ class SortOptionsWidget extends ConsumerWidget {
           itemBuilder: (context, index) {
             final option = sortOptions[index];
             final isSelected = option.id == currentSortOption;
-            
+
             return RadioListTile<String>(
               title: Text(
                 option.label,
@@ -189,7 +189,7 @@ class SortOptionsWidget extends ConsumerWidget {
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
               ),
-              subtitle: option.description != null 
+              subtitle: option.description != null
                   ? Text(
                       option.description!,
                       style: theme.textTheme.bodySmall?.copyWith(

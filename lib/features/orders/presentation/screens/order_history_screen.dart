@@ -36,7 +36,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   void _navigateToOrderDetails(Order order) {
     // Use the original MongoDB ObjectId for navigation
     final String orderIdString = order.originalId;
-    
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -67,8 +67,8 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: isLoading 
-                ? null 
+            onPressed: isLoading
+                ? null
                 : () {
                     ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
                   },
@@ -200,10 +200,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     // Format date
     DateTime orderDate = DateTime.parse(order.date);
     String formattedDate = DateFormat('MMM d, yyyy').format(orderDate);
-    
+
     // Get item count
     final itemCount = order.items.length;
-    
+
     // Determine the order status
     final statusName = _getOrderStatusName(order);
     final statusColor = _getStatusColor(statusName);
@@ -237,7 +237,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 ],
               ),
               const Divider(height: 24),
-              
+
               // Order info
               Row(
                 children: [
@@ -262,7 +262,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              
+
               // First item preview if available
               if (order.items.isNotEmpty)
                 Container(
@@ -312,9 +312,9 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     ],
                   ),
                 ),
-              
+
               const SizedBox(height: 16),
-              
+
               // View details button
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -386,21 +386,21 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       ),
     );
   }
-  
+
   String _getOrderStatusName(Order order) {
     // Here you would determine the status based on order properties
     // For now, we'll return a placeholder
     if (order.items.isEmpty) return 'Empty';
-    
+
     // Try to extract status from data
     if (order.items[0].containsKey('status')) {
       return order.items[0]['status'] ?? 'Processing';
     }
-    
+
     // Default value
     return 'Processing';
   }
-  
+
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'delivered':

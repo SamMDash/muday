@@ -24,20 +24,20 @@ class SimpleProductCard extends ConsumerWidget {
   });  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasDiscount = originalPrice != null && originalPrice! > price;
-    
+
     return LayoutBuilder(
       builder: (context, constraints) {
         // Adjust sizes based on card width for responsive design
         final cardWidth = constraints.maxWidth;
         final isSmallCard = cardWidth < 120; // Small card threshold
-        
+
         final nameFontSize = isSmallCard ? 11.0 : 13.0;
         final priceFontSize = isSmallCard ? 12.0 : 14.0;
         final originalPriceFontSize = isSmallCard ? 10.0 : 12.0;
         final padding = isSmallCard ? 8.0 : 12.0;
         final buttonSize = isSmallCard ? 28.0 : 32.0;
         final buttonIconSize = isSmallCard ? 14.0 : 18.0;
-        
+
         return GestureDetector(
           onTap: onTap,
           child: Container(
@@ -60,15 +60,15 @@ class SimpleProductCard extends ConsumerWidget {
                   flex: 5,
                   child: _buildProductImage(context, ref, buttonSize, buttonIconSize),
                 ),
-                
+
                 // Product details
                 Expanded(
                   flex: 2,
                   child: _buildProductDetails(
-                    hasDiscount, 
-                    nameFontSize, 
-                    priceFontSize, 
-                    originalPriceFontSize, 
+                    hasDiscount,
+                    nameFontSize,
+                    priceFontSize,
+                    originalPriceFontSize,
                     padding
                   ),
                 ),
@@ -115,7 +115,7 @@ class SimpleProductCard extends ConsumerWidget {
             right: 8,            child: GestureDetector(              onTap: () {
                 // Call the original callback
                 onAddToBag?.call();
-                
+
                 // Show the added to bag sheet
                 AddedToBagSheet.show(
                   context,
@@ -192,8 +192,8 @@ class SimpleProductCard extends ConsumerWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          
-          const SizedBox(height: 4),          
+
+          const SizedBox(height: 4),
           // Price information
           Row(
             children: [
@@ -206,7 +206,7 @@ class SimpleProductCard extends ConsumerWidget {
                   color: Colors.black,
                 ),
               ),
-              
+
               // Original price (if discounted)
               if (hasDiscount) ...[
                 const SizedBox(width: 6),
