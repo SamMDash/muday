@@ -19,17 +19,20 @@ class ShellNavigation extends ConsumerWidget {
 
     return Material(
       elevation: 8.0,
-      color: theme.scaffoldBackgroundColor,      child: SafeArea(
+      color: theme.scaffoldBackgroundColor,
+      child: SafeArea(
         child: SizedBox(
           height: 72.0,
-          child: Row(            children: [
+          child: Row(
+            children: [
               _NavItem(
                 activeIcon: Icons.home,
                 inactiveIcon: Icons.home_outlined,
                 label: 'Home',
                 isSelected: selectedIndex == 0,
                 onTap: () => _selectTab(ref, 0),
-              ),              _NavItem(
+              ),
+              _NavItem(
                 activeIcon: Icons.store,
                 inactiveIcon: Icons.store_outlined,
                 label: 'Shop',
@@ -63,7 +66,8 @@ class ShellNavigation extends ConsumerWidget {
           ),
         ),
       ),
-    );  }
+    );
+  }
 
   void _selectTab(WidgetRef ref, int index) {
     ref.read(navigationStateProvider.notifier).setSelectedTab(index);
@@ -104,7 +108,8 @@ class _NavItem extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),        child: Padding(
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -126,7 +131,8 @@ class _NavItem extends StatelessWidget {
     );
   }
 
-  Widget _buildIconWithBadge(Color iconColor) {    final icon = Icon(
+  Widget _buildIconWithBadge(Color iconColor) {
+    final icon = Icon(
       isSelected ? activeIcon : inactiveIcon,
       color: iconColor,
       size: 22,
@@ -149,10 +155,7 @@ class _NavItem extends StatelessWidget {
               color: Colors.red,
               shape: BoxShape.circle,
             ),
-            constraints: const BoxConstraints(
-              minWidth: 16,
-              minHeight: 16,
-            ),
+            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
             child: Text(
               badgeCount! > 99 ? '99+' : badgeCount.toString(),
               style: const TextStyle(

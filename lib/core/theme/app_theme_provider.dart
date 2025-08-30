@@ -114,11 +114,7 @@ extension ThemeExtension on BuildContext {
   bool get isLightMode => theme.brightness == Brightness.light;
 
   /// Get responsive value based on screen size
-  T responsive<T>({
-    required T mobile,
-    T? tablet,
-    T? desktop,
-  }) {
+  T responsive<T>({required T mobile, T? tablet, T? desktop}) {
     return AppDesignSystem.getResponsiveValue(
       this,
       mobile: mobile,
@@ -128,7 +124,8 @@ extension ThemeExtension on BuildContext {
   }
 
   /// Get responsive padding
-  EdgeInsets get responsivePadding => AppDesignSystem.getResponsivePadding(this);
+  EdgeInsets get responsivePadding =>
+      AppDesignSystem.getResponsivePadding(this);
 
   /// Check if screen is mobile
   bool get isMobile => AppDesignSystem.isMobile(this);
@@ -156,7 +153,8 @@ extension ThemeExtension on BuildContext {
 // THEME UTILITIES
 // ===========================================================================
 
-class AppTheme {  /// Get theme data for specific mode
+class AppTheme {
+  /// Get theme data for specific mode
   static ThemeData getThemeData(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.dark:
@@ -186,6 +184,7 @@ class AppTheme {  /// Get theme data for specific mode
       brightness: brightness,
     );
   }
+
   /// Apply theme to specific component
   static ThemeData applyComponentTheme(
     ThemeData baseTheme, {
@@ -197,7 +196,8 @@ class AppTheme {  /// Get theme data for specific mode
     return baseTheme.copyWith(
       appBarTheme: appBarTheme ?? baseTheme.appBarTheme,
       elevatedButtonTheme: elevatedButtonTheme ?? baseTheme.elevatedButtonTheme,
-      inputDecorationTheme: inputDecorationTheme ?? baseTheme.inputDecorationTheme,
+      inputDecorationTheme:
+          inputDecorationTheme ?? baseTheme.inputDecorationTheme,
       cardTheme: cardTheme ?? baseTheme.cardTheme,
     );
   }
@@ -306,12 +306,10 @@ class ThemeState {
 
 /// Widget that rebuilds when theme changes
 class ThemeBuilder extends ConsumerWidget {
-  final Widget Function(BuildContext context, ThemeData theme, bool isDark) builder;
+  final Widget Function(BuildContext context, ThemeData theme, bool isDark)
+  builder;
 
-  const ThemeBuilder({
-    super.key,
-    required this.builder,
-  });
+  const ThemeBuilder({super.key, required this.builder});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -343,18 +341,22 @@ class ThemeToggleButton extends ConsumerWidget {
     if (showLabel) {
       return TextButton.icon(
         onPressed: themeNotifier.toggleTheme,
-        icon: Icon(isDark
-            ? (lightIcon ?? Icons.light_mode)
-            : (darkIcon ?? Icons.dark_mode)),
+        icon: Icon(
+          isDark
+              ? (lightIcon ?? Icons.light_mode)
+              : (darkIcon ?? Icons.dark_mode),
+        ),
         label: Text(isDark ? 'Light Mode' : 'Dark Mode'),
       );
     }
 
     return IconButton(
       onPressed: themeNotifier.toggleTheme,
-      icon: Icon(isDark
-          ? (lightIcon ?? Icons.light_mode)
-          : (darkIcon ?? Icons.dark_mode)),
+      icon: Icon(
+        isDark
+            ? (lightIcon ?? Icons.light_mode)
+            : (darkIcon ?? Icons.dark_mode),
+      ),
       tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
     );
   }

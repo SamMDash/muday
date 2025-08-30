@@ -9,7 +9,8 @@ class SkeletonLoading {
     double? width,
     double? height,
     double borderRadius = 8.0,
-  }) {    return Shimmer.fromColors(
+  }) {
+    return Shimmer.fromColors(
       baseColor: AppDesignSystem.outline,
       highlightColor: AppDesignSystem.surfaceVariant,
       child: Container(
@@ -24,7 +25,8 @@ class SkeletonLoading {
           children: [
             // Image placeholder
             Expanded(
-              flex: 3,              child: Container(
+              flex: 3,
+              child: Container(
                 decoration: BoxDecoration(
                   color: AppDesignSystem.surface,
                   borderRadius: BorderRadius.only(
@@ -284,5 +286,3 @@ class SkeletonLoading {
     );
   }
 }
-
-

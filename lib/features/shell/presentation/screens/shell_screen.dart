@@ -46,6 +46,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       ref.read(wishlistProvider.notifier).fetchWishlist();
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
@@ -56,29 +57,28 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       if (previous != null &&
           !previous.isAuthenticated &&
           current.isAuthenticated &&
-          !_hasSignedIn) {        // User just signed in, sync local data to server
+          !_hasSignedIn) {
+        // User just signed in, sync local data to server
         _hasSignedIn = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           ref.read(wishlistProvider.notifier).syncLocalWishlistToServer();
           ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
         });
       } else if (previous != null &&
-                 previous.isAuthenticated &&
-                 !current.isAuthenticated) {
+          previous.isAuthenticated &&
+          !current.isAuthenticated) {
         // User signed out, reset the flag
         _hasSignedIn = false;
       }
     });
 
     return Scaffold(
-      body: IndexedStack(
-        index: selectedIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: selectedIndex, children: _screens),
       bottomNavigationBar: const ShellNavigation(),
       floatingActionButton: _buildFloatingActionButton(),
     );
   }
+
   Widget? _buildFloatingActionButton() {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;

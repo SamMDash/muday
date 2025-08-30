@@ -24,16 +24,18 @@ class DefaultHttpClient {
 
   /// Create and configure Dio instance with default settings
   Dio _createDio() {
-    return Dio(BaseOptions(
-      // No base URL - each service will provide complete URLs
-      connectTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
-      receiveTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
-      sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
-      contentType: 'application/json',
-      responseType: ResponseType.json,
-      // Allow all status codes to pass through and handle them in request methods
-      validateStatus: (status) => true,
-    ));
+    return Dio(
+      BaseOptions(
+        // No base URL - each service will provide complete URLs
+        connectTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        receiveTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        contentType: 'application/json',
+        responseType: ResponseType.json,
+        // Allow all status codes to pass through and handle them in request methods
+        validateStatus: (status) => true,
+      ),
+    );
   }
 
   /// Enhanced error handling for Dio requests with fallback logic
@@ -71,7 +73,9 @@ class DefaultHttpClient {
     return InterceptorsWrapper(
       onRequest: (options, handler) async {
         // Get access token from storage
-        final accessToken = await TokenStorage.getAccessToken() ?? await TokenStorage.getToken();
+        final accessToken =
+            await TokenStorage.getAccessToken() ??
+            await TokenStorage.getToken();
 
         // Add token to the request header if available
         if (accessToken != null && accessToken.isNotEmpty) {
@@ -89,7 +93,8 @@ class DefaultHttpClient {
             if (refreshed) {
               // Retry the original request with the new token
               final accessToken = await TokenStorage.getAccessToken();
-              error.requestOptions.headers['Authorization'] = 'Bearer $accessToken';
+              error.requestOptions.headers['Authorization'] =
+                  'Bearer $accessToken';
 
               // Create a new request with the original parameters
               final response = await _dio.request(
@@ -125,10 +130,12 @@ class DefaultHttpClient {
 
     try {
       // Create a clean Dio instance for token refresh to avoid interceptor loops
-      final refreshDio = Dio(BaseOptions(
-        baseUrl: ApiConfig.authUrl,
-        contentType: 'application/json',
-      ));
+      final refreshDio = Dio(
+        BaseOptions(
+          baseUrl: ApiConfig.authUrl,
+          contentType: 'application/json',
+        ),
+      );
 
       final response = await refreshDio.post(
         '/auth/refresh-token',

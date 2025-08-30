@@ -26,10 +26,12 @@ class CategorySelectionWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CategorySelectionWidget> createState() => _CategorySelectionWidgetState();
+  ConsumerState<CategorySelectionWidget> createState() =>
+      _CategorySelectionWidgetState();
 }
 
-class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidget> {
+class _CategorySelectionWidgetState
+    extends ConsumerState<CategorySelectionWidget> {
   List<String> _primaryCategories = [];
   List<CatalogItem> _secondaryCategories = [];
   List<String> _sections = [];
@@ -60,9 +62,14 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     }
 
     // Reload sections if secondary category changed
-    if (widget.selectedSecondaryCategory != oldWidget.selectedSecondaryCategory) {
-      if (widget.selectedSecondaryCategory != null && widget.selectedPrimaryCategory != null) {
-        _loadSections(widget.selectedPrimaryCategory!, widget.selectedSecondaryCategory!);
+    if (widget.selectedSecondaryCategory !=
+        oldWidget.selectedSecondaryCategory) {
+      if (widget.selectedSecondaryCategory != null &&
+          widget.selectedPrimaryCategory != null) {
+        _loadSections(
+          widget.selectedPrimaryCategory!,
+          widget.selectedSecondaryCategory!,
+        );
       } else {
         _clearSections();
       }
@@ -70,8 +77,12 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
 
     // Reload tertiary categories if section changed
     if (widget.selectedSection != oldWidget.selectedSection) {
-      if (widget.selectedSection != null && widget.selectedSecondaryCategory != null) {
-        _loadTertiaryCategories(widget.selectedSecondaryCategory!, widget.selectedSection!);
+      if (widget.selectedSection != null &&
+          widget.selectedSecondaryCategory != null) {
+        _loadTertiaryCategories(
+          widget.selectedSecondaryCategory!,
+          widget.selectedSection!,
+        );
       } else {
         _clearTertiaryCategories();
       }
@@ -90,9 +101,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading categories: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error loading categories: $e')));
       }
     } finally {
       setState(() {
@@ -107,7 +118,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     });
 
     try {
-      final categories = await NavigationService.getSecondaryCategories(primaryCategory);
+      final categories = await NavigationService.getSecondaryCategories(
+        primaryCategory,
+      );
       setState(() {
         _secondaryCategories = categories;
       });
@@ -124,7 +137,10 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     }
   }
 
-  Future<void> _loadSections(String primaryCategory, String secondaryCategory) async {
+  Future<void> _loadSections(
+    String primaryCategory,
+    String secondaryCategory,
+  ) async {
     setState(() {
       _isLoadingSections = true;
     });
@@ -143,9 +159,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading sections: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error loading sections: $e')));
       }
     } finally {
       setState(() {
@@ -154,7 +170,10 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     }
   }
 
-  Future<void> _loadTertiaryCategories(String secondaryCategory, String section) async {
+  Future<void> _loadTertiaryCategories(
+    String secondaryCategory,
+    String section,
+  ) async {
     setState(() {
       _isLoadingTertiary = true;
     });
@@ -166,7 +185,8 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         orElse: () => const CatalogItem(id: '', name: ''),
       );
 
-      if (selectedCategory.name.isNotEmpty && selectedCategory.sections.containsKey(section)) {
+      if (selectedCategory.name.isNotEmpty &&
+          selectedCategory.sections.containsKey(section)) {
         setState(() {
           _tertiaryCategories = selectedCategory.sections[section] ?? [];
         });
@@ -288,10 +308,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w500),
-        ),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: value,
@@ -313,22 +330,21 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
             isLoading
                 ? 'Loading...'
                 : enabled
-                    ? 'Select $label'
-                    : 'Select previous category first',
+                ? 'Select $label'
+                : 'Select previous category first',
           ),
           items: items.map((item) {
-            return DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
-            );
+            return DropdownMenuItem<String>(value: item, child: Text(item));
           }).toList(),
           onChanged: enabled && !isLoading ? onChanged : null,
-          validator: label.contains('*') ? (value) {
-            if (value == null || value.isEmpty) {
-              return '$label is required';
-            }
-            return null;
-          } : null,
+          validator: label.contains('*')
+              ? (value) {
+                  if (value == null || value.isEmpty) {
+                    return '$label is required';
+                  }
+                  return null;
+                }
+              : null,
         ),
       ],
     );
@@ -371,10 +387,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
           const SizedBox(height: 4),
           Text(
             breadcrumbs.join(' > '),
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
           ),
         ],
       ),

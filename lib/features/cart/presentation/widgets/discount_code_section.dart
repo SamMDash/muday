@@ -4,10 +4,7 @@ import 'package:flutter/material.dart';
 class DiscountCodeSection extends StatefulWidget {
   final VoidCallback? onApplyDiscount;
 
-  const DiscountCodeSection({
-    super.key,
-    this.onApplyDiscount,
-  });
+  const DiscountCodeSection({super.key, this.onApplyDiscount});
 
   @override
   State<DiscountCodeSection> createState() => _DiscountCodeSectionState();
@@ -45,20 +42,14 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
       decoration: BoxDecoration(
         color: Colors.red[50],
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Colors.red[100]!,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.red[100]!, width: 1),
       ),
       child: Row(
         children: [
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
-                ),
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
                 children: [
                   const TextSpan(
                     text: 'Buy One, Get One FREE Tops & Bottoms! Use Code: ',
@@ -101,10 +92,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
             controller: _discountController,
             decoration: InputDecoration(
               hintText: 'Enter discount code',
-              hintStyle: TextStyle(
-                color: Colors.grey[500],
-                fontSize: 14,
-              ),
+              hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(color: Colors.grey[300]!),
@@ -124,10 +112,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
               filled: true,
               fillColor: Colors.white,
             ),
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.black87,
-            ),
+            style: const TextStyle(fontSize: 14, color: Colors.black87),
           ),
         ),
 
@@ -161,10 +146,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
               }
             },
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
             child: const Text(
               'Apply',

@@ -106,16 +106,20 @@ extension ResponsiveUI on BuildContext {
   Size get screenSize => MediaQuery.of(this).size;
 
   // Check if current device is mobile
-  bool get isMobile => ResponsiveLayout.getDeviceType(this) == DeviceType.mobile;
+  bool get isMobile =>
+      ResponsiveLayout.getDeviceType(this) == DeviceType.mobile;
 
   // Check if current device is tablet
-  bool get isTablet => ResponsiveLayout.getDeviceType(this) == DeviceType.tablet;
+  bool get isTablet =>
+      ResponsiveLayout.getDeviceType(this) == DeviceType.tablet;
 
   // Check if current device is desktop
-  bool get isDesktop => ResponsiveLayout.getDeviceType(this) == DeviceType.desktop;
+  bool get isDesktop =>
+      ResponsiveLayout.getDeviceType(this) == DeviceType.desktop;
 
   // Get appropriate font size
-  double responsiveFontSize(double size) => ResponsiveLayout.getFontSize(this, size);
+  double responsiveFontSize(double size) =>
+      ResponsiveLayout.getFontSize(this, size);
 }
 
 // Custom responsive grid delegate
@@ -127,9 +131,15 @@ class ResponsiveGridDelegate extends SliverGridDelegateWithFixedCrossAxisCount {
     double? mainAxisSpacing,
     double? crossAxisSpacing,
   }) : super(
-    crossAxisCount: ResponsiveLayout.getCrossAxisCount(context, defaultCount: defaultCrossAxisCount),
-    childAspectRatio: childAspectRatio ?? ResponsiveLayout.getChildAspectRatio(context),
-    mainAxisSpacing: mainAxisSpacing ?? ResponsiveLayout.getGridSpacing(context),
-    crossAxisSpacing: crossAxisSpacing ?? ResponsiveLayout.getGridSpacing(context),
-  );
+         crossAxisCount: ResponsiveLayout.getCrossAxisCount(
+           context,
+           defaultCount: defaultCrossAxisCount,
+         ),
+         childAspectRatio:
+             childAspectRatio ?? ResponsiveLayout.getChildAspectRatio(context),
+         mainAxisSpacing:
+             mainAxisSpacing ?? ResponsiveLayout.getGridSpacing(context),
+         crossAxisSpacing:
+             crossAxisSpacing ?? ResponsiveLayout.getGridSpacing(context),
+       );
 }

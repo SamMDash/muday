@@ -19,7 +19,8 @@ class AdvancedSizeSelector extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<AdvancedSizeSelector> createState() => _AdvancedSizeSelectorState();
+  ConsumerState<AdvancedSizeSelector> createState() =>
+      _AdvancedSizeSelectorState();
 }
 
 class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
@@ -28,7 +29,9 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
     super.initState();
     // Load attributes for the category when widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(widget.category);
+      ref
+          .read(categoryAttributesProvider.notifier)
+          .loadCategoryAttributes(widget.category);
     });
   }
 
@@ -78,9 +81,7 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
                 ),
               )
             else if (availableSizes.isEmpty)
-              const Center(
-                child: Text('No sizes available for this category'),
-              )
+              const Center(child: Text('No sizes available for this category'))
             else
               _buildSizeGrid(availableSizes),
           ],
@@ -115,7 +116,9 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: categorySizes.map((size) => _buildSizeChip(size)).toList(),
+              children: categorySizes
+                  .map((size) => _buildSizeChip(size))
+                  .toList(),
             ),
             if (groupedSizes.length > 1) const SizedBox(height: 16),
           ],
@@ -141,16 +144,16 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
       checkmarkColor: Colors.white,
       backgroundColor: Colors.grey[100],
       side: BorderSide(
-        color: isSelected
-            ? Theme.of(context).primaryColor
-            : Colors.grey[300]!,
+        color: isSelected ? Theme.of(context).primaryColor : Colors.grey[300]!,
         width: isSelected ? 2 : 1,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     );
   }
 
-  Map<String, List<AttributeValue>> _groupSizesByCategory(List<AttributeValue> sizes) {
+  Map<String, List<AttributeValue>> _groupSizesByCategory(
+    List<AttributeValue> sizes,
+  ) {
     final Map<String, List<AttributeValue>> grouped = {};
 
     for (final size in sizes) {
@@ -188,9 +191,7 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildSizeGuideContent(),
-            ],
+            children: [_buildSizeGuideContent()],
           ),
         ),
         actions: [
@@ -222,10 +223,7 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
         // Build size chart table
         Table(
           border: TableBorder.all(color: Colors.grey[300]!),
-          columnWidths: const {
-            0: FlexColumnWidth(1),
-            1: FlexColumnWidth(2),
-          },
+          columnWidths: const {0: FlexColumnWidth(1), 1: FlexColumnWidth(2)},
           children: [
             // Header
             TableRow(
@@ -236,12 +234,14 @@ class _AdvancedSizeSelectorState extends ConsumerState<AdvancedSizeSelector> {
               ],
             ),
             // Size rows
-            ...availableSizes.map((size) => TableRow(
-              children: [
-                _buildTableCell(size.displayName),
-                _buildTableCell(_formatMeasurements(size)),
-              ],
-            )),
+            ...availableSizes.map(
+              (size) => TableRow(
+                children: [
+                  _buildTableCell(size.displayName),
+                  _buildTableCell(_formatMeasurements(size)),
+                ],
+              ),
+            ),
           ],
         ),
 

@@ -4,7 +4,7 @@ class User {
   final String email;
   final String displayName;
   final String role;
-  final String? photoUrl;  // Adding optional photo URL field
+  final String? photoUrl; // Adding optional photo URL field
 
   User({
     required this.id,
@@ -12,8 +12,9 @@ class User {
     required this.email,
     required this.displayName,
     required this.role,
-    this.photoUrl,  // Optional parameter for profile photo
-  });  factory User.fromJson(Map<String, dynamic> json) {
+    this.photoUrl, // Optional parameter for profile photo
+  });
+  factory User.fromJson(Map<String, dynamic> json) {
     print('User.fromJson - Raw JSON: $json');
     final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
     print('User.fromJson - Extracted ID: $id');
@@ -21,7 +22,8 @@ class User {
       id: id,
       name: json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
-      displayName: json['displayName']?.toString() ?? json['name']?.toString() ?? '',
+      displayName:
+          json['displayName']?.toString() ?? json['name']?.toString() ?? '',
       role: json['role']?.toString() ?? 'buyer',
       photoUrl: json['photoUrl']?.toString(),
     );
@@ -34,7 +36,7 @@ class User {
       'email': email,
       'displayName': displayName,
       'role': role,
-      'photoUrl': photoUrl,  // Added photoUrl field
+      'photoUrl': photoUrl, // Added photoUrl field
     };
   }
 

@@ -18,15 +18,12 @@ class OfflineStorageService {
   /// Database instance
   Database? _database;
 
-
   /// Connectivity instance for network monitoring
   final Connectivity _connectivity;
 
   /// Private constructor
-  OfflineStorageService._({
-    Connectivity? connectivity,
-  }) :
-    _connectivity = connectivity ?? Connectivity();
+  OfflineStorageService._({Connectivity? connectivity})
+    : _connectivity = connectivity ?? Connectivity();
 
   /// Get singleton instance of the service
   static Future<OfflineStorageService> getInstance() async {
@@ -41,8 +38,7 @@ class OfflineStorageService {
   OfflineStorageService({
     ProductService? productService,
     Connectivity? connectivity,
-  }) :
-    _connectivity = connectivity ?? Connectivity() {
+  }) : _connectivity = connectivity ?? Connectivity() {
     _initDatabase();
   }
 
@@ -77,11 +73,12 @@ class OfflineStorageService {
 
         // Setup connectivity monitoring for auto-sync
         _connectivity.onConnectivityChanged.listen(_handleConnectivityChange);
-
       } catch (pathProviderError) {
         // Fallback to in-memory database if path_provider fails
         if (kDebugMode) {
-          print('Path provider failed: $pathProviderError. Using in-memory database.');
+          print(
+            'Path provider failed: $pathProviderError. Using in-memory database.',
+          );
         }
         _database = await openDatabase(
           inMemoryDatabasePath,
@@ -89,7 +86,6 @@ class OfflineStorageService {
           onCreate: _createTables,
         );
       }
-
     } catch (e) {
       debugPrint('Database initialization error: $e');
       // Create a minimal in-memory database as final fallback
@@ -100,7 +96,9 @@ class OfflineStorageService {
           onCreate: _createTables,
         );
         if (kDebugMode) {
-          print('Fallback to in-memory database due to initialization error: $e');
+          print(
+            'Fallback to in-memory database due to initialization error: $e',
+          );
         }
       } catch (fallbackError) {
         debugPrint('Failed to initialize fallback database: $fallbackError');
@@ -182,7 +180,8 @@ class OfflineStorageService {
 
   /// Handle connectivity changes
   Future<void> _handleConnectivityChange(ConnectivityResult result) async {
-    if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+    if (result == ConnectivityResult.mobile ||
+        result == ConnectivityResult.wifi) {
       // Trigger sync when connection is available
       syncPendingChanges();
     }
@@ -193,13 +192,20 @@ class OfflineStorageService {
     final db = _database;
     if (db == null || !await isOnline()) return;
 
-    final pendingOperations = await db.query('sync_queue', orderBy: 'createdAt ASC');
+    final pendingOperations = await db.query(
+      'sync_queue',
+      orderBy: 'createdAt ASC',
+    );
 
     for (final operation in pendingOperations) {
       try {
         // Process each operation
         // This would typically involve calling the appropriate API endpoints
-        await db.delete('sync_queue', where: 'id = ?', whereArgs: [operation['id']]);
+        await db.delete(
+          'sync_queue',
+          where: 'id = ?',
+          whereArgs: [operation['id']],
+        );
       } catch (e) {
         debugPrint('Error syncing operation ${operation['id']}: $e');
         // Keep the operation in queue for retry
@@ -330,11 +336,7 @@ class OfflineStorageService {
     if (db == null) return 0;
 
     try {
-      return await db.delete(
-        table,
-        where: where,
-        whereArgs: whereArgs,
-      );
+      return await db.delete(table, where: where, whereArgs: whereArgs);
     } catch (e) {
       debugPrint('Delete error: $e');
       return 0;
@@ -342,7 +344,10 @@ class OfflineStorageService {
   }
 
   /// Execute raw SQL query
-  Future<List<Map<String, dynamic>>> rawQuery(String sql, [List<dynamic>? arguments]) async {
+  Future<List<Map<String, dynamic>>> rawQuery(
+    String sql, [
+    List<dynamic>? arguments,
+  ]) async {
     final db = _database;
     if (db == null) return [];
 
@@ -386,25 +391,23 @@ class OfflineStorageService {
     final now = DateTime.now().millisecondsSinceEpoch;
 
     for (final product in products) {
-      batch.insert(
-        'products',
-        {
-          'id': product.id,
-          'name': product.name,
-          'brand': product.brand,
-          'category': product.category,
-          'description': product.description,
-          'price': product.price,
-          'discount': product.discount,
-          'rating': product.rating,          'numReviews': product.numReviews,
-          'countInStock': product.countInStock,
-          'imageUrl': product.images.isNotEmpty ? product.images[0] : '',          'thumbnailUrl': product.images.length > 1 ? product.images[1] : null,
-          'color': jsonEncode(product.colors),
-          'data': jsonEncode(product.toJson()),
-          'lastUpdated': now,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      batch.insert('products', {
+        'id': product.id,
+        'name': product.name,
+        'brand': product.brand,
+        'category': product.category,
+        'description': product.description,
+        'price': product.price,
+        'discount': product.discount,
+        'rating': product.rating,
+        'numReviews': product.numReviews,
+        'countInStock': product.countInStock,
+        'imageUrl': product.images.isNotEmpty ? product.images[0] : '',
+        'thumbnailUrl': product.images.length > 1 ? product.images[1] : null,
+        'color': jsonEncode(product.colors),
+        'data': jsonEncode(product.toJson()),
+        'lastUpdated': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
     await batch.commit();

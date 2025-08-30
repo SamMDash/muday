@@ -6,27 +6,43 @@ import '../../core/design/app_design_system.dart';
 
 /// Legacy dimensions - Use AppDesignSystem instead
 /// This class is deprecated and will be removed in future versions
-@Deprecated('Use AppDesignSystem from core/design/app_design_system.dart instead')
+@Deprecated(
+  'Use AppDesignSystem from core/design/app_design_system.dart instead',
+)
 class AppSizes {
   // Edge insets - Forward to design system
-  static EdgeInsets get padding4 => const EdgeInsets.all(AppDesignSystem.spaceXS);
-  static EdgeInsets get padding8 => const EdgeInsets.all(AppDesignSystem.spaceSM);
-  static EdgeInsets get padding12 => const EdgeInsets.all(12.0); // Custom value, no direct equivalent
-  static EdgeInsets get padding16 => const EdgeInsets.all(AppDesignSystem.spaceMD);
-  static EdgeInsets get padding24 => const EdgeInsets.all(AppDesignSystem.spaceLG);
-  static EdgeInsets get padding32 => const EdgeInsets.all(AppDesignSystem.spaceXL);
+  static EdgeInsets get padding4 =>
+      const EdgeInsets.all(AppDesignSystem.spaceXS);
+  static EdgeInsets get padding8 =>
+      const EdgeInsets.all(AppDesignSystem.spaceSM);
+  static EdgeInsets get padding12 =>
+      const EdgeInsets.all(12.0); // Custom value, no direct equivalent
+  static EdgeInsets get padding16 =>
+      const EdgeInsets.all(AppDesignSystem.spaceMD);
+  static EdgeInsets get padding24 =>
+      const EdgeInsets.all(AppDesignSystem.spaceLG);
+  static EdgeInsets get padding32 =>
+      const EdgeInsets.all(AppDesignSystem.spaceXL);
 
   // Horizontal edge insets
-  static EdgeInsets get paddingH4 => const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS);
-  static EdgeInsets get paddingH8 => const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceSM);
-  static EdgeInsets get paddingH16 => const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD);
-  static EdgeInsets get paddingH24 => const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG);
+  static EdgeInsets get paddingH4 =>
+      const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS);
+  static EdgeInsets get paddingH8 =>
+      const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceSM);
+  static EdgeInsets get paddingH16 =>
+      const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD);
+  static EdgeInsets get paddingH24 =>
+      const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG);
 
   // Vertical edge insets
-  static EdgeInsets get paddingV4 => const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceXS);
-  static EdgeInsets get paddingV8 => const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceSM);
-  static EdgeInsets get paddingV16 => const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceMD);
-  static EdgeInsets get paddingV24 => const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG);
+  static EdgeInsets get paddingV4 =>
+      const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceXS);
+  static EdgeInsets get paddingV8 =>
+      const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceSM);
+  static EdgeInsets get paddingV16 =>
+      const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceMD);
+  static EdgeInsets get paddingV24 =>
+      const EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG);
 
   // Spacers
   static const SizedBox gapW4 = SizedBox(width: AppDesignSystem.spaceXS);

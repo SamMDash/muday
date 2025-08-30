@@ -25,7 +25,9 @@ class HomeScrollManager {
   final ValueNotifier<bool> isQuickFilterSticky = ValueNotifier<bool>(false);
 
   /// Stores the vertical position of the Shop The Latest section
-  final ValueNotifier<double> shopTheLatestPosition = ValueNotifier<double>(double.infinity);
+  final ValueNotifier<double> shopTheLatestPosition = ValueNotifier<double>(
+    double.infinity,
+  );
 
   /// Stores the last known scroll position for restoration
   double _lastKnownScrollPosition = 0;
@@ -74,14 +76,16 @@ class HomeScrollManager {
     _logDebug('Current scroll position: $currentScrollPosition');
 
     // Update scroll-to-top button visibility
-    final newShowScrollToTop = currentScrollPosition > HomeScreenConstants.scrollToTopThreshold;
+    final newShowScrollToTop =
+        currentScrollPosition > HomeScreenConstants.scrollToTopThreshold;
     if (showScrollToTop.value != newShowScrollToTop) {
       showScrollToTop.value = newShowScrollToTop;
       _logDebug('Show scroll to top: $newShowScrollToTop');
     }
 
     // Update category sticky state
-    final newIsCategorySticky = currentScrollPosition > HomeScreenConstants.stickyHeaderThreshold;
+    final newIsCategorySticky =
+        currentScrollPosition > HomeScreenConstants.stickyHeaderThreshold;
     if (isCategorySticky.value != newIsCategorySticky) {
       isCategorySticky.value = newIsCategorySticky;
       _logDebug('Is category sticky: $newIsCategorySticky');
@@ -97,12 +101,15 @@ class HomeScrollManager {
     final dynamicOffset = _calculateDynamicTopOffset();
     final stickyThreshold = shopLatestPos - dynamicOffset;
 
-    final newIsQuickFilterSticky = scrollController.position.hasPixels &&
+    final newIsQuickFilterSticky =
+        scrollController.position.hasPixels &&
         currentScrollPosition >= stickyThreshold;
 
     if (isQuickFilterSticky.value != newIsQuickFilterSticky) {
       isQuickFilterSticky.value = newIsQuickFilterSticky;
-      _logDebug('Is quick filter sticky: $newIsQuickFilterSticky (threshold: $stickyThreshold)');
+      _logDebug(
+        'Is quick filter sticky: $newIsQuickFilterSticky (threshold: $stickyThreshold)',
+      );
     }
   }
 
@@ -116,8 +123,8 @@ class HomeScrollManager {
   /// Returns a safe position value for Shop The Latest section
   double _getSafeShopLatestPosition() {
     return shopTheLatestPosition.value != double.infinity
-      ? shopTheLatestPosition.value
-      : 2000; // Default fallback position
+        ? shopTheLatestPosition.value
+        : 2000; // Default fallback position
   }
 
   /// This method is called to capture the position of Shop The Latest section
@@ -131,7 +138,8 @@ class HomeScrollManager {
         ? HomeScreenConstants.stickyTopOffset
         : HomeScreenConstants.defaultTopOffset;
   }
-    /// Animates scrolling to the top of the screen
+
+  /// Animates scrolling to the top of the screen
   void scrollToTop() {
     if (!scrollController.hasClients) return;
 
@@ -165,7 +173,9 @@ class HomeScrollManager {
   void saveScrollPosition(String tabId) {
     if (scrollController.hasClients) {
       _tabScrollPositions[tabId] = scrollController.position.pixels;
-      _logDebug('Saved scroll position for tab $tabId: ${_tabScrollPositions[tabId]}');
+      _logDebug(
+        'Saved scroll position for tab $tabId: ${_tabScrollPositions[tabId]}',
+      );
     }
   }
 
@@ -188,7 +198,9 @@ class HomeScrollManager {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scrollController.jumpTo(_lastKnownScrollPosition);
-      _logDebug('Restored last known scroll position: $_lastKnownScrollPosition');
+      _logDebug(
+        'Restored last known scroll position: $_lastKnownScrollPosition',
+      );
     });
   }
 

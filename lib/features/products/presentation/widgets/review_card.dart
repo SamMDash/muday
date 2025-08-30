@@ -143,7 +143,7 @@ class _ReviewCardState extends State<ReviewCard> {
       builder: (context) => AlertDialog(
         title: const Text('Delete Review'),
         content: const Text(
-          'Are you sure you want to delete this review? This action cannot be undone.'
+          'Are you sure you want to delete this review? This action cannot be undone.',
         ),
         actions: [
           TextButton(
@@ -152,9 +152,7 @@ class _ReviewCardState extends State<ReviewCard> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('DELETE'),
           ),
         ],
@@ -201,9 +199,7 @@ class _ReviewCardState extends State<ReviewCard> {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       elevation: 1.0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -219,9 +215,11 @@ class _ReviewCardState extends State<ReviewCard> {
                       : null,
                   onBackgroundImageError: (_, __) => {},
                   child: _review.userImage == null
-                      ? Text(_review.userName.isNotEmpty
-                          ? _review.userName[0].toUpperCase()
-                          : '?')
+                      ? Text(
+                          _review.userName.isNotEmpty
+                              ? _review.userName[0].toUpperCase()
+                              : '?',
+                        )
                       : Icon(Icons.error, color: Colors.red),
                 ),
                 const SizedBox(width: 12.0),
@@ -251,7 +249,9 @@ class _ReviewCardState extends State<ReviewCard> {
                 Text(
                   _formatDate(_review.updatedAt),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
+                    color: theme.colorScheme.onSurface.withAlpha(
+                      (0.6 * 255).toInt(),
+                    ),
                   ),
                 ),
               ],
@@ -267,7 +267,9 @@ class _ReviewCardState extends State<ReviewCard> {
                     i <= _review.rating ? Icons.star : Icons.star_border,
                     color: i <= _review.rating
                         ? Colors.amber
-                        : theme.colorScheme.onSurface.withAlpha((0.3 * 255).toInt()),
+                        : theme.colorScheme.onSurface.withAlpha(
+                            (0.3 * 255).toInt(),
+                          ),
                     size: 18.0,
                   ),
                 const SizedBox(width: 8.0),
@@ -293,10 +295,7 @@ class _ReviewCardState extends State<ReviewCard> {
             const SizedBox(height: 8.0),
 
             // Review content
-            Text(
-              _review.comment,
-              style: theme.textTheme.bodyMedium,
-            ),
+            Text(_review.comment, style: theme.textTheme.bodyMedium),
 
             const SizedBox(height: 16.0),
 
@@ -308,18 +307,24 @@ class _ReviewCardState extends State<ReviewCard> {
                   TextButton.icon(
                     onPressed: _isLoading ? null : _toggleHelpful,
                     icon: Icon(
-                      _review.isHelpful ? Icons.thumb_up : Icons.thumb_up_outlined,
+                      _review.isHelpful
+                          ? Icons.thumb_up
+                          : Icons.thumb_up_outlined,
                       size: 16.0,
                       color: _review.isHelpful
                           ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
+                          : theme.colorScheme.onSurface.withAlpha(
+                              (0.6 * 255).toInt(),
+                            ),
                     ),
                     label: Text(
                       'Helpful (${_review.helpfulCount})',
                       style: TextStyle(
                         color: _review.isHelpful
                             ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface.withAlpha((0.6 * 255).toInt()),
+                            : theme.colorScheme.onSurface.withAlpha(
+                                (0.6 * 255).toInt(),
+                              ),
                       ),
                     ),
                   ),
@@ -344,9 +349,7 @@ class _ReviewCardState extends State<ReviewCard> {
                     icon: const Icon(Icons.delete_outline, size: 16.0),
                     label: Text(
                       'Delete',
-                      style: TextStyle(
-                        color: theme.colorScheme.error,
-                      ),
+                      style: TextStyle(color: theme.colorScheme.error),
                     ),
                     style: TextButton.styleFrom(
                       foregroundColor: theme.colorScheme.error,

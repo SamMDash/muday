@@ -40,13 +40,14 @@ class AppLogger {
     } else {
       // Use pretty printer but with very limited formatting
       return PrettyPrinter(
-        methodCount: 0,      // No stack traces
+        methodCount: 0, // No stack traces
         errorMethodCount: 2, // Minimal stack traces for errors
-        lineLength: 50,      // Shorter lines
-        colors: false,       // No colors to reduce clutter
-        printEmojis: false,  // No emojis
-        printTime: false,    // No timestamps
-        excludeBox: {        // No boxes for any level
+        lineLength: 50, // Shorter lines
+        colors: false, // No colors to reduce clutter
+        printEmojis: false, // No emojis
+        printTime: false, // No timestamps
+        excludeBox: {
+          // No boxes for any level
           Level.debug: true,
           Level.info: true,
           Level.warning: true,
@@ -124,13 +125,19 @@ class ModuleLogger extends Logger {
     required Level level,
     required this.enabled,
   }) : super(
-    level: level,
-    printer: SimplePrinter(colors: false),
-    filter: ProductionFilter(),
-  );
+         level: level,
+         printer: SimplePrinter(colors: false),
+         filter: ProductionFilter(),
+       );
 
   @override
-  void log(Level level, dynamic message, {Object? error, StackTrace? stackTrace, DateTime? time}) {
+  void log(
+    Level level,
+    dynamic message, {
+    Object? error,
+    StackTrace? stackTrace,
+    DateTime? time,
+  }) {
     // Don't log anything if module is disabled
     if (!enabled) return;
 
@@ -139,6 +146,12 @@ class ModuleLogger extends Logger {
       return;
     }
 
-    super.log(level, '[$module] $message', error: error, stackTrace: stackTrace, time: time);
+    super.log(
+      level,
+      '[$module] $message',
+      error: error,
+      stackTrace: stackTrace,
+      time: time,
+    );
   }
 }

@@ -12,11 +12,7 @@ class AuthGate extends ConsumerWidget {
   /// Optional message to display on the login/signup screen
   final String? message;
 
-  const AuthGate({
-    super.key,
-    required this.child,
-    this.message,
-  });
+  const AuthGate({super.key, required this.child, this.message});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

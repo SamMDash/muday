@@ -53,11 +53,12 @@ class OrderModel {
   String get formattedTotal => '\$${totalPrice.toStringAsFixed(2)}';
 
   // Returns true if the status values match any of the shipping statuses
-  bool get isShipped => status.toLowerCase() == 'shipped' ||
-                       trackingNumber != null;
+  bool get isShipped =>
+      status.toLowerCase() == 'shipped' || trackingNumber != null;
 
   // Returns a user-friendly order ID (first 8 chars)
-  String get shortId => id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
+  String get shortId =>
+      id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
 
   // Check if order has been completed (either delivered or cancelled)
   bool get isCompleted => isDelivered || status.toLowerCase() == 'cancelled';
@@ -122,7 +123,9 @@ class OrderModel {
       return OrderModel(
         id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
         orderItems: items,
-        shippingAddress: ShippingAddress.fromJson(json['shippingAddress'] ?? {}),
+        shippingAddress: ShippingAddress.fromJson(
+          json['shippingAddress'] ?? {},
+        ),
         paymentMethod: json['paymentMethod'] ?? 'Not specified',
         paymentResult: json['paymentResult'] != null
             ? PaymentResult.fromJson(json['paymentResult'])

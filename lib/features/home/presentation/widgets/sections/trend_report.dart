@@ -5,11 +5,7 @@ class TrendReport extends StatelessWidget {
   final List<Map<String, String>> trends;
   final Function(String title, String category, String imageUrl)? onTrendTap;
 
-  const TrendReport({
-    super.key,
-    required this.trends,
-    this.onTrendTap,
-  });
+  const TrendReport({super.key, required this.trends, this.onTrendTap});
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -53,13 +49,17 @@ class TrendReport extends StatelessWidget {
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: crossAxisCount,
               childAspectRatio: itemWidth / itemHeight,
-              mainAxisSpacing: 0.0, // Remove grid spacing, handle with containers
-              crossAxisSpacing: 0.0, // Remove grid spacing, handle with containers
+              mainAxisSpacing:
+                  0.0, // Remove grid spacing, handle with containers
+              crossAxisSpacing:
+                  0.0, // Remove grid spacing, handle with containers
             ),
             itemCount: trends.length,
             itemBuilder: (context, index) {
               return Container(
-                margin: EdgeInsets.all(4.0), // Control spacing through container margins
+                margin: EdgeInsets.all(
+                  4.0,
+                ), // Control spacing through container margins
                 color: Colors.white,
                 child: _buildTrendItem(
                   context,
@@ -74,44 +74,60 @@ class TrendReport extends StatelessWidget {
         ],
       ),
     );
-  }  Widget _buildTrendItem(BuildContext context, String title, String imagePath, double width, double height) {
+  }
+
+  Widget _buildTrendItem(
+    BuildContext context,
+    String title,
+    String imagePath,
+    double width,
+    double height,
+  ) {
     // Get the category from the trend data
-    final category = trends.firstWhere(
-      (trend) => trend['title'] == title,
-      orElse: () => {'category': ''},
-    )['category'] ?? '';
+    final category =
+        trends.firstWhere(
+          (trend) => trend['title'] == title,
+          orElse: () => {'category': ''},
+        )['category'] ??
+        '';
 
     return GestureDetector(
       onTap: () {
         if (onTrendTap != null) {
           onTrendTap!(title, category, imagePath);
         }
-      },      child: MouseRegion(
+      },
+      child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-          ),
+          decoration: BoxDecoration(color: Colors.white),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded( // Use Expanded to prevent overflow
+              Expanded(
+                // Use Expanded to prevent overflow
                 child: Stack(
                   children: [
                     SizedBox(
                       width: width,
-                      height: double.infinity,                      child: ClipRRect(
+                      height: double.infinity,
+                      child: ClipRRect(
                         child: Image.network(
                           imagePath,
                           width: width,
                           height: double.infinity,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {                            return Container(
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
                               width: width,
                               height: double.infinity,
                               color: Colors.white,
-                              child: Icon(Icons.broken_image, color: Colors.grey[500], size: 40),
+                              child: Icon(
+                                Icons.broken_image,
+                                color: Colors.grey[500],
+                                size: 40,
+                              ),
                             );
                           },
                         ),
@@ -121,7 +137,10 @@ class TrendReport extends StatelessWidget {
                       bottom: 8,
                       right: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.7),
                           borderRadius: BorderRadius.circular(8),

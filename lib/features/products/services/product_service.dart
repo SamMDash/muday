@@ -20,22 +20,21 @@ class ProductService {
     String? baseUrl,
     this.cacheExpiryMinutes = 15,
     http.Client? client,
-  }) :
-    baseUrl = baseUrl ?? ApiConfig.apiUrl,
-    _client = client ?? http.Client();
+  }) : baseUrl = baseUrl ?? ApiConfig.apiUrl,
+       _client = client ?? http.Client();
 
   /// Fetch all products from the API
   /// Optional [page] and [limit] parameters for pagination
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
     try {
       final uri = Uri.parse('$baseUrl/products').replace(
-        queryParameters: {
-          'page': page.toString(),
-          'limit': limit.toString(),
-        },
+        queryParameters: {'page': page.toString(), 'limit': limit.toString()},
       );
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
@@ -65,7 +64,9 @@ class ProductService {
         if (filter != null) ...filter.toQueryParameters(),
       };
 
-      final uri = Uri.parse('$baseUrl/products').replace(queryParameters: queryParams);
+      final uri = Uri.parse(
+        '$baseUrl/products',
+      ).replace(queryParameters: queryParams);
 
       if (useCache) {
         final cachedData = await _getCachedData(uri.toString());
@@ -74,7 +75,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -91,7 +95,6 @@ class ProductService {
     }
   }
 
-
   /// Fetch a single product by ID
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
     try {
@@ -104,7 +107,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -120,19 +126,33 @@ class ProductService {
       rethrow;
     }
   }
+
   /// Fetch products on sale
   Future<List<Product>> fetchOnSaleProducts({int limit = 10}) async {
     final filter = ProductFilter(onSaleOnly: true);
     final result = await fetchProducts(filter: filter, limit: limit);
-    return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
+    return (result['products'] as List)
+        .map((json) => Product.fromJson(json))
+        .toList();
   }
 
   /// Fetch products by category
-  Future<List<Product>> fetchProductsByCategory(String categoryId, {int page = 1, int limit = 20}) async {
+  Future<List<Product>> fetchProductsByCategory(
+    String categoryId, {
+    int page = 1,
+    int limit = 20,
+  }) async {
     final filter = ProductFilter(categoryIds: [categoryId]);
-    final result = await fetchProducts(filter: filter, page: page, limit: limit);
-    return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
+    final result = await fetchProducts(
+      filter: filter,
+      page: page,
+      limit: limit,
+    );
+    return (result['products'] as List)
+        .map((json) => Product.fromJson(json))
+        .toList();
   }
+
   /// Search products with the given query and optional filters
   Future<List<Product>> searchProducts(
     String query, {
@@ -150,18 +170,23 @@ class ProductService {
       if (minPrice != null) queryParameters['minPrice'] = minPrice.toString();
       if (maxPrice != null) queryParameters['maxPrice'] = maxPrice.toString();
 
-      final uri = Uri.parse('$baseUrl/products/search').replace(
-        queryParameters: queryParameters
-      );
+      final uri = Uri.parse(
+        '$baseUrl/products/search',
+      ).replace(queryParameters: queryParameters);
 
       if (useCache) {
         final cachedData = await _getCachedData(uri.toString());
         if (cachedData != null) {
-          return (cachedData as List).map((json) => Product.fromJson(json)).toList();
+          return (cachedData as List)
+              .map((json) => Product.fromJson(json))
+              .toList();
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -180,20 +205,28 @@ class ProductService {
   }
 
   /// Get product search suggestions based on partial query
-  Future<List<String>> getSearchSuggestions(String query, {bool useCache = true}) async {
+  Future<List<String>> getSearchSuggestions(
+    String query, {
+    bool useCache = true,
+  }) async {
     try {
-      final uri = Uri.parse('$baseUrl/products/search-suggestions').replace(
-        queryParameters: {'q': query}
-      );
+      final uri = Uri.parse(
+        '$baseUrl/products/search-suggestions',
+      ).replace(queryParameters: {'q': query});
 
       if (useCache) {
         final cachedData = await _getCachedData(uri.toString());
         if (cachedData != null) {
-          return (cachedData as List).map((item) => item is String ? item : item['name'] as String).toList();
+          return (cachedData as List)
+              .map((item) => item is String ? item : item['name'] as String)
+              .toList();
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -234,7 +267,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -264,7 +300,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -294,7 +333,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -324,7 +366,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -354,7 +399,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -371,6 +419,7 @@ class ProductService {
       rethrow;
     }
   }
+
   /// Get comprehensive product options for sellers
   Future<Map<String, dynamic>> getProductOptions({bool useCache = true}) async {
     try {
@@ -393,18 +442,25 @@ class ProductService {
         }
         return data;
       } else {
-        logger.w('Failed to load product options from main endpoint: ${response.statusCode}. Falling back to individual endpoints.');
+        logger.w(
+          'Failed to load product options from main endpoint: ${response.statusCode}. Falling back to individual endpoints.',
+        );
         // Fallback to individual endpoints
         return await _getProductOptionsFallback(useCache: useCache);
       }
     } catch (e) {
-      logger.w('Error fetching product options from main endpoint: $e. Falling back to individual endpoints.');
+      logger.w(
+        'Error fetching product options from main endpoint: $e. Falling back to individual endpoints.',
+      );
       // Fallback to individual endpoints
       return await _getProductOptionsFallback(useCache: useCache);
     }
   }
+
   /// Fallback method to get product options from individual endpoints
-  Future<Map<String, dynamic>> _getProductOptionsFallback({bool useCache = true}) async {
+  Future<Map<String, dynamic>> _getProductOptionsFallback({
+    bool useCache = true,
+  }) async {
     try {
       logger.i('Loading product options from individual endpoints...');
 
@@ -613,12 +669,7 @@ class ProductService {
 
   /// Get default main categories as fallback
   List<String> _getDefaultMainCategories() {
-    return [
-      'Men',
-      'Women',
-      'Kids',
-      'Unisex',
-    ];
+    return ['Men', 'Women', 'Kids', 'Unisex'];
   }
 
   /// Get default sub categories as fallback
@@ -694,6 +745,7 @@ class ProductService {
       'Special Event',
     ];
   }
+
   /// Get default tags as fallback
   List<String> _getDefaultTags() {
     return [
@@ -754,13 +806,27 @@ class ProductService {
   }
 
   /// Get products with the given filter - convenience method
-  Future<List<Product>> getProductsWithFilter(ProductFilter filter, {int page = 1, int limit = 20}) async {
-    final result = await fetchProducts(filter: filter, page: page, limit: limit);
-    return (result['products'] as List).map((json) => Product.fromJson(json)).toList();
+  Future<List<Product>> getProductsWithFilter(
+    ProductFilter filter, {
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final result = await fetchProducts(
+      filter: filter,
+      page: page,
+      limit: limit,
+    );
+    return (result['products'] as List)
+        .map((json) => Product.fromJson(json))
+        .toList();
   }
 
   /// Post a review for a product
-  Future<void> postReview(String productId, String reviewText, int rating) async {
+  Future<void> postReview(
+    String productId,
+    String reviewText,
+    int rating,
+  ) async {
     try {
       final uri = Uri.parse('$baseUrl/products/$productId/reviews');
       final response = await _client.post(
@@ -779,7 +845,11 @@ class ProductService {
   }
 
   /// Update product approval status
-  Future<Product> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+  Future<Product> updateProductStatus(
+    String productId,
+    String status, [
+    String? rejectionReason,
+  ]) async {
     try {
       logger.i('Updating product $productId status to: $status');
       final headers = await _getAuthHeaders();
@@ -806,14 +876,17 @@ class ProductService {
         return product;
       } else {
         logger.e('Failed to update product status: ${response.statusCode}');
-        throw Exception('Failed to update product status: ${response.statusCode}');
+        throw Exception(
+          'Failed to update product status: ${response.statusCode}',
+        );
       }
     } catch (e) {
       logger.e('Error updating product status: $e');
       throw Exception('Failed to update product status: $e');
     }
   }
-    /// Get auth headers for requests
+
+  /// Get auth headers for requests
   Future<Map<String, String>> _getAuthHeaders() async {
     final token = await TokenStorage.getAccessToken();
 
@@ -854,7 +927,10 @@ class ProductService {
         'data': data,
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       };
-      await prefs.setString('product_cache_${url.hashCode}', json.encode(cacheEntry));
+      await prefs.setString(
+        'product_cache_${url.hashCode}',
+        json.encode(cacheEntry),
+      );
     } catch (e) {
       logger.e('Error caching data: $e');
     }
@@ -873,7 +949,8 @@ class ProductService {
       final timestamp = cacheEntry['timestamp'];
       final data = cacheEntry['data'];
 
-      final cacheAgeMinutes = (DateTime.now().millisecondsSinceEpoch - timestamp) / (60 * 1000);
+      final cacheAgeMinutes =
+          (DateTime.now().millisecondsSinceEpoch - timestamp) / (60 * 1000);
       if (cacheAgeMinutes <= cacheExpiryMinutes) {
         return data;
       } else {
@@ -892,7 +969,9 @@ class ProductService {
   }
 
   /// Get the hierarchical category structure (Fashion Nova style)
-  Future<Map<String, dynamic>> getHierarchicalCategories({bool useCache = true}) async {
+  Future<Map<String, dynamic>> getHierarchicalCategories({
+    bool useCache = true,
+  }) async {
     try {
       final uri = Uri.parse('$baseUrl/products/hierarchical-categories');
 
@@ -903,7 +982,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as Map<String, dynamic>;
@@ -912,7 +994,9 @@ class ProductService {
         }
         return data;
       } else {
-        logger.e('Failed to load hierarchical categories: ${response.statusCode}');
+        logger.e(
+          'Failed to load hierarchical categories: ${response.statusCode}',
+        );
         throw Exception('Failed to load hierarchical categories');
       }
     } catch (e) {
@@ -933,7 +1017,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -944,25 +1031,35 @@ class ProductService {
       } else {
         logger.e('Failed to load main categories: ${response.statusCode}');
         throw Exception('Failed to load main categories');
-      }    } catch (e) {
+      }
+    } catch (e) {
       logger.e('Error fetching main categories: $e');
       rethrow;
     }
   }
+
   /// Get all available categories for a specific brand from the catalog service
-  Future<List<String>> getSubCategories({String? brand, bool useCache = true}) async {
+  Future<List<String>> getSubCategories({
+    String? brand,
+    bool useCache = true,
+  }) async {
     try {
       // Use NavigationService to get categories for the brand
       if (brand != null && brand.isNotEmpty) {
-        final categories = await NavigationService.getSecondaryCategories(brand);
+        final categories = await NavigationService.getSecondaryCategories(
+          brand,
+        );
         return categories.map((cat) => cat.name).toList();
       } else {
         // If no brand specified, get all brands' categories
-        final brands = await NavigationService.getPrimaryCategoryNavigationItems();
+        final brands =
+            await NavigationService.getPrimaryCategoryNavigationItems();
         final allCategories = <String>{};
 
         for (final brandItem in brands) {
-          final categories = await NavigationService.getSecondaryCategories(brandItem.name);
+          final categories = await NavigationService.getSecondaryCategories(
+            brandItem.name,
+          );
           allCategories.addAll(categories.map((cat) => cat.name));
         }
 
@@ -973,36 +1070,52 @@ class ProductService {
       rethrow;
     }
   }
+
   /// Get all available sections, optionally filtered by brand and category
   Future<List<String>> getSections({
     String? brand,
     String? category,
-    bool useCache = true  }) async {
+    bool useCache = true,
+  }) async {
     try {
       if (brand != null && category != null) {
         // Get sections for specific brand and category
-        final sections = await NavigationService.getTertiaryCategories(brand, category);
+        final sections = await NavigationService.getTertiaryCategories(
+          brand,
+          category,
+        );
         return sections.map((section) => section.name).toList();
       } else if (brand != null) {
         // Get all sections for a brand
-        final categories = await NavigationService.getSecondaryCategories(brand);
+        final categories = await NavigationService.getSecondaryCategories(
+          brand,
+        );
         final allSections = <String>{};
 
         for (final cat in categories) {
-          final sections = await NavigationService.getTertiaryCategories(brand, cat.name);
+          final sections = await NavigationService.getTertiaryCategories(
+            brand,
+            cat.name,
+          );
           allSections.addAll(sections.map((section) => section.name));
         }
 
         return allSections.toList();
       } else {
         // Get all sections across all brands
-        final brands = await NavigationService.getPrimaryCategoryNavigationItems();
+        final brands =
+            await NavigationService.getPrimaryCategoryNavigationItems();
         final allSections = <String>{};
 
         for (final brandItem in brands) {
-          final categories = await NavigationService.getSecondaryCategories(brandItem.name);
+          final categories = await NavigationService.getSecondaryCategories(
+            brandItem.name,
+          );
           for (final cat in categories) {
-            final sections = await NavigationService.getTertiaryCategories(brandItem.name, cat.name);
+            final sections = await NavigationService.getTertiaryCategories(
+              brandItem.name,
+              cat.name,
+            );
             allSections.addAll(sections.map((section) => section.name));
           }
         }
@@ -1026,7 +1139,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -1056,7 +1172,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -1086,7 +1205,10 @@ class ProductService {
         }
       }
 
-      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);

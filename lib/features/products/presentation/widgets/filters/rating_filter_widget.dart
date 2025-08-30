@@ -6,10 +6,7 @@ import 'package:zemen/features/products/presentation/providers/search_provider.d
 class RatingFilterWidget extends ConsumerStatefulWidget {
   final Function(double) onRatingSelected;
 
-  const RatingFilterWidget({
-    required this.onRatingSelected,
-    super.key,
-  });
+  const RatingFilterWidget({required this.onRatingSelected, super.key});
 
   @override
   ConsumerState<RatingFilterWidget> createState() => _RatingFilterWidgetState();
@@ -53,10 +50,7 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
               AppSizes.gapH12,
               Row(
                 children: [
-                  Text(
-                    'Any',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text('Any', style: theme.textTheme.bodySmall),
                   Expanded(
                     child: Slider(
                       value: _selectedRating,
@@ -64,7 +58,9 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
                       max: 5,
                       divisions: 5,
                       activeColor: theme.colorScheme.primary,
-                      inactiveColor: theme.colorScheme.primary.withAlpha((0.2 * 255).round()),
+                      inactiveColor: theme.colorScheme.primary.withAlpha(
+                        (0.2 * 255).round(),
+                      ),
                       label: _getLabelText(_selectedRating),
                       onChanged: (value) {
                         setState(() {
@@ -140,7 +136,9 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
         'Any',
         style: TextStyle(
           fontSize: 12,
-          fontWeight: _selectedRating == 0 ? FontWeight.bold : FontWeight.normal,
+          fontWeight: _selectedRating == 0
+              ? FontWeight.bold
+              : FontWeight.normal,
           color: _selectedRating == 0
               ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onSurface,
@@ -156,8 +154,8 @@ class _RatingFilterWidgetState extends ConsumerState<RatingFilterWidget> {
           color: _selectedRating == rating
               ? Theme.of(context).colorScheme.primary
               : starIndex < rating
-                  ? Colors.amber
-                  : Colors.grey,
+              ? Colors.amber
+              : Colors.grey,
         );
       }),
     );

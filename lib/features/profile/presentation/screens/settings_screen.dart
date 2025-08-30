@@ -51,10 +51,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     child: const Text(
                       '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -66,7 +63,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(0),
-        children: [          // My Info
+        children: [
+          // My Info
           _buildSettingItem(
             title: 'My Info',
             onTap: () => context.push('/my-info'),
@@ -102,10 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Expanded(
                   child: Text(
                     'Your Privacy Choices',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.black),
                   ),
                 ),
                 // Toggle switch
@@ -123,10 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey,
-                ),
+                const Icon(Icons.chevron_right, color: Colors.grey),
               ],
             ),
           ),
@@ -146,10 +138,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         decoration: const BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: Colors.transparent,
-              width: 1,
-            ),
+            bottom: BorderSide(color: Colors.transparent, width: 1),
           ),
         ),
         child: Row(
@@ -157,17 +146,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
+                style: const TextStyle(fontSize: 16, color: Colors.black),
               ),
             ),
-            trailing ??
-                const Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey,
-                ),
+            trailing ?? const Icon(Icons.chevron_right, color: Colors.grey),
           ],
         ),
       ),

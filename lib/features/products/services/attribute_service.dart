@@ -16,7 +16,9 @@ class AttributeService {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> colorsJson = data['data'];
-          return colorsJson.map((json) => AttributeValue.fromJson(json)).toList();
+          return colorsJson
+              .map((json) => AttributeValue.fromJson(json))
+              .toList();
         }
       }
       throw Exception('Failed to load colors: ${response.statusCode}');
@@ -26,17 +28,22 @@ class AttributeService {
       return [];
     }
   }
+
   /// Get sizes for a specific category
   Future<List<AttributeValue>> getSizes(String category) async {
     try {
       final response = await http.get(
-        Uri.parse('$_baseUrl/sizes').replace(queryParameters: {'category': category})
+        Uri.parse(
+          '$_baseUrl/sizes',
+        ).replace(queryParameters: {'category': category}),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> sizesJson = data['data'];
-          return sizesJson.map((json) => AttributeValue.fromJson(json)).toList();
+          return sizesJson
+              .map((json) => AttributeValue.fromJson(json))
+              .toList();
         }
       }
       throw Exception('Failed to load sizes: ${response.statusCode}');
@@ -46,17 +53,22 @@ class AttributeService {
       return [];
     }
   }
+
   /// Get materials for a specific category
   Future<List<AttributeValue>> getMaterials(String category) async {
     try {
       final response = await http.get(
-        Uri.parse('$_baseUrl/materials').replace(queryParameters: {'category': category})
+        Uri.parse(
+          '$_baseUrl/materials',
+        ).replace(queryParameters: {'category': category}),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> materialsJson = data['data'];
-          return materialsJson.map((json) => AttributeValue.fromJson(json)).toList();
+          return materialsJson
+              .map((json) => AttributeValue.fromJson(json))
+              .toList();
         }
       }
       throw Exception('Failed to load materials: ${response.statusCode}');
@@ -65,13 +77,17 @@ class AttributeService {
       // Fallback to empty list
       return [];
     }
-  }  /// Get all attributes for a specific category
-  Future<Map<String, AttributeDefinition>> getCategoryAttributes(String category) async {
+  }
+
+  /// Get all attributes for a specific category
+  Future<Map<String, AttributeDefinition>> getCategoryAttributes(
+    String category,
+  ) async {
     try {
       final response = await http.get(
-        Uri.parse('$_baseUrl/categories/$category/attributes')
+        Uri.parse('$_baseUrl/categories/$category/attributes'),
       );
-        if (response.statusCode == 200) {
+      if (response.statusCode == 200) {
         final data = json.decode(response.body);
 
         if (data['success'] == true && data['attributes'] != null) {
@@ -96,13 +112,16 @@ class AttributeService {
           print('DEBUG: Invalid response structure: ${data.keys.toList()}');
         }
       }
-      throw Exception('Failed to load category attributes: ${response.statusCode}');
+      throw Exception(
+        'Failed to load category attributes: ${response.statusCode}',
+      );
     } catch (e) {
       print('Error loading category attributes from API: $e');
       // Fallback to empty map
       return {};
     }
   }
+
   /// Generate product variants based on selected attributes
   Future<List<ProductVariant>> generateVariants({
     required List<String> colorIds,
@@ -127,7 +146,9 @@ class AttributeService {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final List<dynamic> variantsJson = data['data'] ?? [];
-        return variantsJson.map((json) => ProductVariant.fromJson(json)).toList();
+        return variantsJson
+            .map((json) => ProductVariant.fromJson(json))
+            .toList();
       }
       throw Exception('Failed to generate variants: ${response.statusCode}');
     } catch (e) {
@@ -135,16 +156,17 @@ class AttributeService {
       return [];
     }
   }
+
   /// Add a custom color to the server
-  Future<AttributeValue?> addCustomColor(String colorName, String hexCode) async {
+  Future<AttributeValue?> addCustomColor(
+    String colorName,
+    String hexCode,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('$_baseUrl/colors/custom'),
         headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'colorName': colorName,
-          'hexCode': hexCode,
-        }),
+        body: json.encode({'colorName': colorName, 'hexCode': hexCode}),
       );
 
       if (response.statusCode == 201) {
@@ -157,6 +179,7 @@ class AttributeService {
       return null;
     }
   }
+
   /// Remove a custom color from the server
   Future<bool> removeCustomColor(String colorId) async {
     try {
@@ -165,7 +188,8 @@ class AttributeService {
       );
 
       return response.statusCode == 200;
-    } catch (e) {      print('Error removing custom color: $e');
+    } catch (e) {
+      print('Error removing custom color: $e');
       return false;
     }
   }

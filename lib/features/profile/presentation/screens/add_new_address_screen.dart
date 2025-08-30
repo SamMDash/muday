@@ -99,7 +99,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
-            children: [              // Country/Region Dropdown
+            children: [
+              // Country/Region Dropdown
               _buildDropdownField(
                 value: _selectedCountry,
                 hint: 'Country/Region',
@@ -130,17 +131,11 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
               const SizedBox(height: 16),
 
               // Company
-              _buildTextField(
-                controller: _companyController,
-                hint: 'Company',
-              ),
+              _buildTextField(controller: _companyController, hint: 'Company'),
               const SizedBox(height: 16),
 
               // Address
-              _buildTextField(
-                controller: _addressController,
-                hint: 'Address',
-              ),
+              _buildTextField(controller: _addressController, hint: 'Address'),
               const SizedBox(height: 16),
 
               // Apartment, suite, etc
@@ -151,10 +146,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
               const SizedBox(height: 16),
 
               // City
-              _buildTextField(
-                controller: _cityController,
-                hint: 'City',
-              ),
+              _buildTextField(controller: _cityController, hint: 'City'),
               const SizedBox(height: 16),
 
               // State and Zip Code Row
@@ -209,10 +201,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                   const SizedBox(width: 8),
                   const Text(
                     'Set as default',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.black),
                   ),
                 ],
               ),
@@ -263,10 +252,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
         keyboardType: keyboardType,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(
-            color: Colors.grey[500],
-            fontSize: 16,
-          ),
+          hintStyle: TextStyle(color: Colors.grey[500], fontSize: 16),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
@@ -301,11 +287,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 fontSize: 16,
               ),
             ),
-            Icon(
-              Icons.keyboard_arrow_down,
-              color: Colors.grey[600],
-              size: 20,
-            ),
+            Icon(Icons.keyboard_arrow_down, color: Colors.grey[600], size: 20),
           ],
         ),
       ),
@@ -357,24 +339,21 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
               const SizedBox(height: 20),
               const Text(
                 'Select State',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 20),
               // Sample states - you can expand this list
-              ...['California', 'Texas', 'New York', 'Florida', 'Illinois']
-                  .map((state) => ListTile(
-                        title: Text(state),
-                        onTap: () {
-                          setState(() {
-                            _selectedState = state;
-                          });
-                          Navigator.pop(context);
-                        },
-                      ))
-                  ,
+              ...['California', 'Texas', 'New York', 'Florida', 'Illinois'].map(
+                (state) => ListTile(
+                  title: Text(state),
+                  onTap: () {
+                    setState(() {
+                      _selectedState = state;
+                    });
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
             ],
           ),
         );

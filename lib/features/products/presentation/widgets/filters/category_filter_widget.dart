@@ -14,7 +14,8 @@ class CategoryFilterWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CategoryFilterWidget> createState() => _CategoryFilterWidgetState();
+  ConsumerState<CategoryFilterWidget> createState() =>
+      _CategoryFilterWidgetState();
 }
 
 class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
@@ -72,10 +73,7 @@ class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
               value: isSelected,
               onChanged: (_) => _toggleCategory(category),
               activeColor: theme.colorScheme.primary,
-              contentPadding: AppSizes.paddingH16.copyWith(
-                top: 4,
-                bottom: 4,
-              ),
+              contentPadding: AppSizes.paddingH16.copyWith(top: 4, bottom: 4),
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
             );

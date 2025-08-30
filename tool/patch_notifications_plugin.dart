@@ -7,24 +7,25 @@ import 'package:logger/logger.dart';
 
 Future<void> main() async {
   final logger = Logger();
-  
+
   // Get the path to the notification plugin file
   final cacheDir = await getTemporaryDirectory();
   final pluginPath = join(
-      cacheDir.path,
-      '..',
-      'Cache',
-      'hosted',
-      'pub.dev',
-      'flutter_local_notifications-16.3.3',
-      'android',
-      'src',
-      'main',
-      'java',
-      'com',
-      'dexterous',
-      'flutterlocalnotifications',
-      'FlutterLocalNotificationsPlugin.java');
+    cacheDir.path,
+    '..',
+    'Cache',
+    'hosted',
+    'pub.dev',
+    'flutter_local_notifications-16.3.3',
+    'android',
+    'src',
+    'main',
+    'java',
+    'com',
+    'dexterous',
+    'flutterlocalnotifications',
+    'FlutterLocalNotificationsPlugin.java',
+  );
 
   // Read the file content
   final file = File(pluginPath);
@@ -34,7 +35,7 @@ Future<void> main() async {
     // Fix the ambiguous reference by explicitly specifying Bitmap type
     content = content.replaceAll(
       'bigPictureStyle.bigLargeIcon(null);',
-      'bigPictureStyle.bigLargeIcon((android.graphics.Bitmap) null);'
+      'bigPictureStyle.bigLargeIcon((android.graphics.Bitmap) null);',
     );
 
     // Write back the modified content

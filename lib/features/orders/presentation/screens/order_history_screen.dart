@@ -78,7 +78,9 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          return await ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+          return await ref
+              .read(orderHistoryProvider.notifier)
+              .fetchOrderHistory();
         },
         child: isLoading
             ? _buildLoadingShimmer()
@@ -112,11 +114,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 60,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 60),
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -133,7 +131,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               icon: const Icon(Icons.refresh),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
           ],
@@ -211,9 +212,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: () => _navigateToOrderDetails(order),
         borderRadius: BorderRadius.circular(12),
@@ -283,7 +282,8 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: Image.network(
-                            order.items[0]['image'] ?? 'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                            order.items[0]['image'] ??
+                                'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) =>
                                 const Icon(Icons.image, size: 24),
@@ -297,14 +297,19 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                           children: [
                             Text(
                               order.items[0]['name'] ?? 'Product',
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             if (order.items.length > 1)
                               Text(
                                 '+ ${order.items.length - 1} more ${order.items.length == 2 ? 'item' : 'items'}',
-                                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                ),
                               ),
                           ],
                         ),
@@ -325,8 +330,15 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     label: const Text('View Details'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).primaryColor,
-                      side: BorderSide(color: Theme.of(context).primaryColor.withAlpha((0.5 * 255).toInt())),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      side: BorderSide(
+                        color: Theme.of(
+                          context,
+                        ).primaryColor.withAlpha((0.5 * 255).toInt()),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ],
@@ -338,7 +350,12 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     );
   }
 
-  Widget _buildInfoColumn(String title, String value, {bool isHighlighted = false, IconData? icon}) {
+  Widget _buildInfoColumn(
+    String title,
+    String value, {
+    bool isHighlighted = false,
+    IconData? icon,
+  }) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

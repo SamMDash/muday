@@ -47,13 +47,15 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
         filteredCountries = countries;
       } else {
         filteredCountries = countries
-            .where((country) =>
-                country['name']!
-                    .toLowerCase()
-                    .contains(_searchController.text.toLowerCase()) ||
-                country['currency']!
-                    .toLowerCase()
-                    .contains(_searchController.text.toLowerCase()))
+            .where(
+              (country) =>
+                  country['name']!.toLowerCase().contains(
+                    _searchController.text.toLowerCase(),
+                  ) ||
+                  country['currency']!.toLowerCase().contains(
+                    _searchController.text.toLowerCase(),
+                  ),
+            )
             .toList();
       }
     });
@@ -99,10 +101,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                     ),
                     child: const Text(
                       '2',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -165,10 +164,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'Your order will be billed in $selectedCurrency.',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
                 ),
                 const SizedBox(height: 24),
 
@@ -203,10 +199,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Text(
                       'Recommended based on your current location.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                   ),
                   _buildCountryTile(
@@ -219,11 +212,13 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                 ],
 
                 // All countries
-                ...filteredCountries.map((country) => _buildCountryTile(
-                  flag: country['flag']!,
-                  name: country['name']!,
-                  currency: country['currency']!,
-                )),
+                ...filteredCountries.map(
+                  (country) => _buildCountryTile(
+                    flag: country['flag']!,
+                    name: country['name']!,
+                    currency: country['currency']!,
+                  ),
+                ),
               ],
             ),
           ),

@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class ShopByBrandSection extends StatelessWidget {
   final List<Map<String, String>> brands;
 
-  const ShopByBrandSection({
-    super.key,
-    required this.brands,
-  });
+  const ShopByBrandSection({super.key, required this.brands});
 
   @override
   Widget build(BuildContext context) {

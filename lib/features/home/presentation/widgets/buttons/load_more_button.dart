@@ -25,7 +25,7 @@ class LoadMoreButton extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(
             horizontal: ResponsiveLayout.getHorizontalPadding(context).left,
-            vertical: isMobile ? 24 : 32
+            vertical: isMobile ? 24 : 32,
           ),
           child: ElevatedButton(
             onPressed: isLoading ? null : onPressed,
@@ -36,27 +36,25 @@ class LoadMoreButton extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(30),
               ),
-              padding: EdgeInsets.symmetric(
-                vertical: isMobile ? 16 : 20
-              ),
+              padding: EdgeInsets.symmetric(vertical: isMobile ? 16 : 20),
               minimumSize: Size(double.infinity, isMobile ? 50 : 60),
             ),
             child: isLoading
-              ? SizedBox(
-                  width: isMobile ? 20 : 24,
-                  height: isMobile ? 20 : 24,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: isMobile ? 2 : 3,
+                ? SizedBox(
+                    width: isMobile ? 20 : 24,
+                    height: isMobile ? 20 : 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: isMobile ? 2 : 3,
+                    ),
+                  )
+                : Text(
+                    "Load more",
+                    style: TextStyle(
+                      fontSize: context.responsiveFontSize(16),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                )
-              : Text(
-                  "Load more",
-                  style: TextStyle(
-                    fontSize: context.responsiveFontSize(16),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
           ),
         ),
       ),

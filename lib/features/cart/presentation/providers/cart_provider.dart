@@ -14,17 +14,9 @@ class CartState {
   final bool isLoading;
   final String? error;
 
-  CartState({
-    this.items = const [],
-    this.isLoading = false,
-    this.error,
-  });
+  CartState({this.items = const [], this.isLoading = false, this.error});
 
-  CartState copyWith({
-    List<CartItem>? items,
-    bool? isLoading,
-    String? error,
-  }) {
+  CartState copyWith({List<CartItem>? items, bool? isLoading, String? error}) {
     return CartState(
       items: items ?? this.items,
       isLoading: isLoading ?? this.isLoading,
@@ -32,14 +24,14 @@ class CartState {
     );
   }
 
-  double get total => items.fold(
-        0,
-        (sum, item) => sum + (item.price * item.quantity),
-      );
+  double get total =>
+      items.fold(0, (sum, item) => sum + (item.price * item.quantity));
 }
 
 // Creating the provider
-final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((ref) {
+final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((
+  ref,
+) {
   return CartNotifier();
 });
 
@@ -67,7 +59,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
   // Get cart total
   double get cartTotal => state.total;
-    // Fetch cart data from server or local storage
+  // Fetch cart data from server or local storage
   Future<void> fetchCart() async {
     // Don't set isLoading if we already have items to prevent UI flicker
     if (state.items.isEmpty) {
@@ -80,20 +72,19 @@ class CartNotifier extends StateNotifier<CartState> {
       if (token == null) {
         // User not signed in - just use local storage
         final localItems = await CartStorage.getLocalCart();
-        state = CartState(
-          items: localItems,
-          isLoading: false
-        );
+        state = CartState(items: localItems, isLoading: false);
         return;
       }
 
-      final response = await http.get(
-        Uri.parse(ApiConfig.cartUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
-        },
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(
+            Uri.parse(ApiConfig.cartUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -102,16 +93,21 @@ class CartNotifier extends StateNotifier<CartState> {
         if (data['cartItems'] != null) {
           final cartItems = data['cartItems'] as List;
 
-          final serverItems = cartItems.map((json) {
-            try {
-              return CartItem.fromJson(json);
-            } catch (e) {
-              return null;
-            }
-          }).whereType<CartItem>().toList();
+          final serverItems = cartItems
+              .map((json) {
+                try {
+                  return CartItem.fromJson(json);
+                } catch (e) {
+                  return null;
+                }
+              })
+              .whereType<CartItem>()
+              .toList();
 
           // Merge server items with local items
-          final mergedItems = await CartStorage.mergeWithServerCart(serverItems);
+          final mergedItems = await CartStorage.mergeWithServerCart(
+            serverItems,
+          );
 
           state = CartState(items: mergedItems);
 
@@ -128,16 +124,13 @@ class CartNotifier extends StateNotifier<CartState> {
 
         // Fall back to local storage
         final localItems = await CartStorage.getLocalCart();
-        state = CartState(
-          items: localItems,
-          isLoading: false
-        );
+        state = CartState(items: localItems, isLoading: false);
       } else {
         // Keep existing items if we have them, or fall back to local
         final localItems = await CartStorage.getLocalCart();
         state = CartState(
           error: 'Failed to refresh cart',
-          items: state.items.isNotEmpty ? state.items : localItems
+          items: state.items.isNotEmpty ? state.items : localItems,
         );
       }
     } catch (e) {
@@ -145,10 +138,11 @@ class CartNotifier extends StateNotifier<CartState> {
       final localItems = await CartStorage.getLocalCart();
       state = CartState(
         error: 'Connection error',
-        items: state.items.isNotEmpty ? state.items : localItems
+        items: state.items.isNotEmpty ? state.items : localItems,
       );
     }
   }
+
   // Add item to cart with CartItem directly
   Future<void> addToCart(CartItem item) async {
     try {
@@ -163,16 +157,13 @@ class CartNotifier extends StateNotifier<CartState> {
 
       if (token != null) {
         // If user is signed in, also add to server
-        final requestBody = {
-          'productId': item.productId,
-          'qty': item.quantity
-        };
+        final requestBody = {'productId': item.productId, 'qty': item.quantity};
 
         final response = await http.post(
           Uri.parse(ApiConfig.cartUrl),
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token'
+            'Authorization': 'Bearer $token',
           },
           body: json.encode(requestBody),
         );
@@ -187,12 +178,11 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       // If not signed in, item is saved locally and will sync when they sign in
     } catch (e) {
-      state = state.copyWith(
-        error: e.toString(),
-      );
+      state = state.copyWith(error: e.toString());
     }
   }
-    // Remove item from cart by id
+
+  // Remove item from cart by id
   Future<void> removeFromCart(String id) async {
     try {
       // Find the item to get productId
@@ -232,9 +222,7 @@ class CartNotifier extends StateNotifier<CartState> {
         // If user is signed in, also remove from server
         final response = await http.delete(
           Uri.parse('${ApiConfig.cartUrl}/$productId'),
-          headers: {
-            'Authorization': 'Bearer $token'
-          },
+          headers: {'Authorization': 'Bearer $token'},
         );
 
         if (response.statusCode == 200) {
@@ -247,11 +235,10 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       // If not signed in, item is removed locally
     } catch (e) {
-      state = state.copyWith(
-        error: e.toString(),
-      );
+      state = state.copyWith(error: e.toString());
     }
   }
+
   // Add item to cart
   Future<void> addItem(Product product, int quantity) async {
     final cartItem = CartItem(
@@ -274,6 +261,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
     await addToCart(cartItem);
   }
+
   // Update item quantity
   Future<void> updateQuantity(String productId, int quantity) async {
     try {
@@ -288,16 +276,13 @@ class CartNotifier extends StateNotifier<CartState> {
 
       if (token != null) {
         // If user is signed in, also update on server
-        final requestBody = {
-          'productId': productId,
-          'qty': quantity
-        };
+        final requestBody = {'productId': productId, 'qty': quantity};
 
         final response = await http.put(
           Uri.parse(ApiConfig.cartUrl),
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token'
+            'Authorization': 'Bearer $token',
           },
           body: json.encode(requestBody),
         );
@@ -312,11 +297,10 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       // If not signed in, item is updated locally
     } catch (e) {
-      state = state.copyWith(
-        error: e.toString(),
-      );
+      state = state.copyWith(error: e.toString());
     }
   }
+
   // Remove item from cart
   Future<void> removeItem(String productId) async {
     await removeFromCart(productId);
@@ -333,15 +317,14 @@ class CartNotifier extends StateNotifier<CartState> {
       try {
         await http.delete(
           Uri.parse(ApiConfig.cartUrl),
-          headers: {
-            'Authorization': 'Bearer $token'
-          },
+          headers: {'Authorization': 'Bearer $token'},
         );
       } catch (e) {
         // Server clear failed, but local is cleared
       }
     }
   }
+
   // Increase item quantity by 1
   Future<void> increaseQuantity(String itemId) async {
     final item = state.items.firstWhere((item) => item.id == itemId);
@@ -370,16 +353,13 @@ class CartNotifier extends StateNotifier<CartState> {
 
       // Add each local item to server
       for (final item in localItems) {
-        final requestBody = {
-          'productId': item.productId,
-          'qty': item.quantity
-        };
+        final requestBody = {'productId': item.productId, 'qty': item.quantity};
 
         await http.post(
           Uri.parse(ApiConfig.cartUrl),
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token'
+            'Authorization': 'Bearer $token',
           },
           body: json.encode(requestBody),
         );

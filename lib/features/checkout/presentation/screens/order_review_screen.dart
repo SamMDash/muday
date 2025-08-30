@@ -57,13 +57,17 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       }
 
       // Prepare order items
-      final orderItems = cartNotifier.cartItems.map((item) => {
-            'product': item.productId,
-            'name': item.name,
-            'qty': item.quantity,
-            'price': item.price,
-            'image': item.imageUrl
-          }).toList();
+      final orderItems = cartNotifier.cartItems
+          .map(
+            (item) => {
+              'product': item.productId,
+              'name': item.name,
+              'qty': item.quantity,
+              'price': item.price,
+              'image': item.imageUrl,
+            },
+          )
+          .toList();
 
       // Place the order
       final order = await orderNotifier.createOrder(
@@ -72,7 +76,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         paymentMethod: checkoutState.paymentMethod!,
         taxPrice: checkoutState.taxPrice,
         shippingPrice: checkoutState.shippingPrice,
-        totalPrice: cartNotifier.cartTotal +
+        totalPrice:
+            cartNotifier.cartTotal +
             checkoutState.taxPrice +
             checkoutState.shippingPrice,
       );
@@ -96,7 +101,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       } else {
         // Show error
         if (mounted) {
-          final errorText = ref.read(orderProvider).error ?? 'Failed to place order. Please try again.';
+          final errorText =
+              ref.read(orderProvider).error ??
+              'Failed to place order. Please try again.';
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -183,8 +190,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                               height: 60,
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, __, ___) =>
-                                                  const Icon(Icons.image,
-                                                      size: 60),
+                                                  const Icon(
+                                                    Icons.image,
+                                                    size: 60,
+                                                  ),
                                             )
                                           : const Icon(Icons.image, size: 60),
                                     ),
@@ -198,7 +207,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           Text(
                                             item.name,
                                             style: const TextStyle(
-                                                fontWeight: FontWeight.bold),
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -206,7 +216,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           Text(
                                             '${item.quantity} × \$${item.price.toStringAsFixed(2)}',
                                             style: TextStyle(
-                                                color: Colors.grey[600]),
+                                              color: Colors.grey[600],
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -215,7 +226,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     Text(
                                       '\$${(item.quantity * item.price).toStringAsFixed(2)}',
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.bold),
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -241,13 +253,16 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                    '${checkoutState.shippingAddress!['address']}'),
+                                  '${checkoutState.shippingAddress!['address']}',
+                                ),
                                 Text(
-                                    '${checkoutState.shippingAddress!['city']}, '
-                                    '${checkoutState.shippingAddress!['state']} '
-                                    '${checkoutState.shippingAddress!['postalCode']}'),
+                                  '${checkoutState.shippingAddress!['city']}, '
+                                  '${checkoutState.shippingAddress!['state']} '
+                                  '${checkoutState.shippingAddress!['postalCode']}',
+                                ),
                                 Text(
-                                    '${checkoutState.shippingAddress!['country']}'),
+                                  '${checkoutState.shippingAddress!['country']}',
+                                ),
                               ],
                             ),
                           ),
@@ -271,34 +286,33 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                 Icon(
                                   checkoutState.paymentMethod == 'card'
                                       ? Icons.credit_card
+                                      : checkoutState.paymentMethod == 'paypal'
+                                      ? Icons.paypal
                                       : checkoutState.paymentMethod ==
-                                              'paypal'
-                                          ? Icons.paypal
-                                          : checkoutState.paymentMethod ==
-                                                  'apple_pay'
-                                              ? Icons.apple
-                                              : checkoutState.paymentMethod ==
-                                                      'google_pay'
-                                                  ? Icons.g_mobiledata
-                                                  : Icons.money,
+                                            'apple_pay'
+                                      ? Icons.apple
+                                      : checkoutState.paymentMethod ==
+                                            'google_pay'
+                                      ? Icons.g_mobiledata
+                                      : Icons.money,
                                   color: Theme.of(context).primaryColor,
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
                                   checkoutState.paymentMethod == 'card'
                                       ? 'Credit/Debit Card'
+                                      : checkoutState.paymentMethod == 'paypal'
+                                      ? 'PayPal'
                                       : checkoutState.paymentMethod ==
-                                              'paypal'
-                                          ? 'PayPal'
-                                          : checkoutState.paymentMethod ==
-                                                  'apple_pay'
-                                              ? 'Apple Pay'
-                                              : checkoutState.paymentMethod ==
-                                                      'google_pay'
-                                                  ? 'Google Pay'
-                                                  : 'Cash on Delivery',
+                                            'apple_pay'
+                                      ? 'Apple Pay'
+                                      : checkoutState.paymentMethod ==
+                                            'google_pay'
+                                      ? 'Google Pay'
+                                      : 'Cash on Delivery',
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ],
                             ),
@@ -324,9 +338,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Subtotal',
-                                        style:
-                                            TextStyle(color: Colors.grey[600])),
+                                    Text(
+                                      'Subtotal',
+                                      style: TextStyle(color: Colors.grey[600]),
+                                    ),
                                     Text('\$${subtotal.toStringAsFixed(2)}'),
                                   ],
                                 ),
@@ -335,9 +350,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Tax',
-                                        style:
-                                            TextStyle(color: Colors.grey[600])),
+                                    Text(
+                                      'Tax',
+                                      style: TextStyle(color: Colors.grey[600]),
+                                    ),
                                     Text('\$${tax.toStringAsFixed(2)}'),
                                   ],
                                 ),
@@ -346,15 +362,20 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Shipping',
-                                        style:
-                                            TextStyle(color: Colors.grey[600])),
+                                    Text(
+                                      'Shipping',
+                                      style: TextStyle(color: Colors.grey[600]),
+                                    ),
                                     shipping == 0
-                                        ? const Text('Free',
-                                            style:
-                                                TextStyle(color: Colors.green))
+                                        ? const Text(
+                                            'Free',
+                                            style: TextStyle(
+                                              color: Colors.green,
+                                            ),
+                                          )
                                         : Text(
-                                            '\$${shipping.toStringAsFixed(2)}'),
+                                            '\$${shipping.toStringAsFixed(2)}',
+                                          ),
                                   ],
                                 ),
                                 const Divider(height: 16),
@@ -362,9 +383,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text('Total',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold)),
+                                    const Text(
+                                      'Total',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                     Text(
                                       '\$${total.toStringAsFixed(2)}',
                                       style: TextStyle(

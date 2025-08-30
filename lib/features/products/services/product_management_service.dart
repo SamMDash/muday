@@ -10,7 +10,9 @@ import 'package:zemen/core/utils/app_logger.dart';
 
 final logger = AppLogger.getModuleLogger('ProductMgmt');
 
-final productManagementServiceProvider = Provider<ProductManagementService>((ref) {
+final productManagementServiceProvider = Provider<ProductManagementService>((
+  ref,
+) {
   return ProductManagementService();
 });
 
@@ -23,10 +25,9 @@ class ProductManagementService {
     String? baseUrl,
     http.Client? client,
     ProductService? productService,
-  }) :
-    baseUrl = baseUrl ?? ApiConfig.apiUrl,
-    _client = client ?? http.Client(),
-    _productService = productService ?? ProductService();
+  }) : baseUrl = baseUrl ?? ApiConfig.apiUrl,
+       _client = client ?? http.Client(),
+       _productService = productService ?? ProductService();
 
   /// Get auth headers for requests
   Future<Map<String, String>> _getAuthHeaders() async {
@@ -87,10 +88,13 @@ class ProductManagementService {
         // Handle specific error cases
         if (response.statusCode == 409) {
           // Conflict - duplicate product
-          errorMessage = 'Product already exists. Please check your product details.';
+          errorMessage =
+              'Product already exists. Please check your product details.';
         } else if (response.statusCode == 400) {
           // Bad request - validation error
-          errorMessage = errorData['message'] ?? 'Invalid product data. Please check all fields.';
+          errorMessage =
+              errorData['message'] ??
+              'Invalid product data. Please check all fields.';
         }
 
         throw Exception(errorMessage);
@@ -102,7 +106,10 @@ class ProductManagementService {
   }
 
   /// Update an existing product
-  Future<Product> updateProduct(String productId, Map<String, dynamic> productData) async {
+  Future<Product> updateProduct(
+    String productId,
+    Map<String, dynamic> productData,
+  ) async {
     try {
       final headers = await _getAuthHeaders();
       final response = await _client.put(
@@ -145,7 +152,11 @@ class ProductManagementService {
   }
 
   /// Update product status (approve/reject)
-  Future<Product> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+  Future<Product> updateProductStatus(
+    String productId,
+    String status, [
+    String? rejectionReason,
+  ]) async {
     try {
       logger.i('Updating product $productId status to: $status');
       final headers = await _getAuthHeaders();
@@ -176,7 +187,9 @@ class ProductManagementService {
         return product;
       } else {
         logger.e('Failed to update product status: ${response.statusCode}');
-        throw Exception('Failed to update product status: ${response.statusCode}');
+        throw Exception(
+          'Failed to update product status: ${response.statusCode}',
+        );
       }
     } catch (e) {
       logger.e('Error updating product status: $e');
@@ -196,15 +209,12 @@ class ProductManagementService {
       );
 
       // Add authorization header
-      request.headers.addAll({
-        'Authorization': headers['Authorization']!,
-      });
+      request.headers.addAll({'Authorization': headers['Authorization']!});
 
       // Add file to request
-      request.files.add(await http.MultipartFile.fromPath(
-        'image',
-        imageFile.path,
-      ));
+      request.files.add(
+        await http.MultipartFile.fromPath('image', imageFile.path),
+      );
 
       // Send the request
       final streamedResponse = await request.send();

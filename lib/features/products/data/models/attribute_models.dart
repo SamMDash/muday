@@ -36,14 +36,20 @@ class AttributeDefinition {
         orElse: () => AttributeType.text,
       ),
       category: json['category'] ?? 'all',
-      values: (json['values'] as List<dynamic>?)
-          ?.map((v) => AttributeValue.fromJson(v as Map<String, dynamic>))
-          .toList() ?? [],
+      values:
+          (json['values'] as List<dynamic>?)
+              ?.map((v) => AttributeValue.fromJson(v as Map<String, dynamic>))
+              .toList() ??
+          [],
       isRequired: json['isRequired'] ?? false,
       allowMultiSelect: json['allowMultiSelect'] ?? true,
       isActive: json['isActive'] ?? true,
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : null,
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'])
+          : null,
     );
   }
   Map<String, dynamic> toJson() {

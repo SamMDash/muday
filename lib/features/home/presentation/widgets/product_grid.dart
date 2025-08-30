@@ -26,6 +26,7 @@ class ProductGrid extends ConsumerWidget {
   final EdgeInsetsGeometry? padding;
   final ScrollPhysics? physics;
   final String? heroTagPrefix;
+
   /// Creates a responsive product grid that can be reused across the app
   ///
   /// [products] - The list of product objects to display
@@ -47,6 +48,7 @@ class ProductGrid extends ConsumerWidget {
     this.physics,
     this.heroTagPrefix,
   });
+
   /// Helper method to create a CartItem from a product
   ///
   /// This is the default implementation that can be used if createCartItemCallback is not provided
@@ -81,12 +83,11 @@ class ProductGrid extends ConsumerWidget {
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
     // Calculate dimensions for the grid and cards
-    final crossAxisCount =
-        isMobile
-            ? 2
-            : isTablet
-            ? 3
-            : 4;
+    final crossAxisCount = isMobile
+        ? 2
+        : isTablet
+        ? 3
+        : 4;
     final cardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0);
     final availableHeight =
         screenHeight - 300; // Subtracting space for other UI elements
@@ -97,10 +98,9 @@ class ProductGrid extends ConsumerWidget {
         maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
 
     // Determine final item count
-    final itemCount =
-        products.length > calculatedMaxItems
-            ? calculatedMaxItems
-            : products.length;
+    final itemCount = products.length > calculatedMaxItems
+        ? calculatedMaxItems
+        : products.length;
 
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -121,27 +121,32 @@ class ProductGrid extends ConsumerWidget {
         itemCount: itemCount,
         itemBuilder: (context, index) {
           final product = products[index];
-          final isInWishlist = wishlistState.isInWishlist(product.id);          // Create unique hero tag for each product in grid
-          final heroTag = '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
+          final isInWishlist = wishlistState.isInWishlist(
+            product.id,
+          ); // Create unique hero tag for each product in grid
+          final heroTag =
+              '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
           return FashionProductCard(
             id: product.id,
             name: product.name,
             price: product.price,
             imageUrl: product.images.isNotEmpty ? product.images[0] : '',
             discount: product.discount ?? 0.0,
-            isNew: product.isNew ?? false,            isWishlisted: isInWishlist,
+            isNew: product.isNew ?? false,
+            isWishlisted: isInWishlist,
             colors: product.colors,
-            heroTag: heroTag,            onTap: () {
+            heroTag: heroTag,
+            onTap: () {
               // Navigate to product detail page
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ProductDetailScreen(
-                    productId: product.id,
-                  ),
+                  builder: (context) =>
+                      ProductDetailScreen(productId: product.id),
                 ),
               );
-            },onFavorite: () async {
+            },
+            onFavorite: () async {
               final wishlistNotifier = ref.read(wishlistProvider.notifier);
               final authState = ref.read(authServiceProvider);
 
@@ -153,10 +158,10 @@ class ProductGrid extends ConsumerWidget {
                 );
               } else {
                 // Add to wishlist - use provided callback or default
-                final cartItem =
-                    createCartItemCallback != null
-                        ? createCartItemCallback!(product)
-                        : ProductGrid.createDefaultCartItem(product);                wishlistNotifier.addToWishlist(cartItem);
+                final cartItem = createCartItemCallback != null
+                    ? createCartItemCallback!(product)
+                    : ProductGrid.createDefaultCartItem(product);
+                wishlistNotifier.addToWishlist(cartItem);
 
                 // Show promotional bottom sheet for guest users
                 if (!authState.isAuthenticated) {
@@ -173,10 +178,9 @@ class ProductGrid extends ConsumerWidget {
             onAddToCart: () {
               // Add to cart - use provided callback or default
               final cartNotifier = ref.read(cartProviderNotifier.notifier);
-              final cartItem =
-                  createCartItemCallback != null
-                      ? createCartItemCallback!(product)
-                      : ProductGrid.createDefaultCartItem(product);
+              final cartItem = createCartItemCallback != null
+                  ? createCartItemCallback!(product)
+                  : ProductGrid.createDefaultCartItem(product);
               cartNotifier.addToCart(cartItem);
 
               ScaffoldMessenger.of(

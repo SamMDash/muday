@@ -20,87 +20,83 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       ref.read(wishlistProvider.notifier).fetchWishlist();
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return _buildWishlistScreen();
   }
+
   Widget _buildWishlistScreen() {
     final wishlistState = ref.watch(wishlistProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Wishlist'),
-      ),
+      appBar: AppBar(title: Text('Wishlist')),
       body: wishlistState.isLoading
           ? Center(child: CircularProgressIndicator())
           : wishlistState.error != null
-              ? Center(child: Text('Error: ${wishlistState.error}'))              : wishlistState.items.isEmpty
-                  ? Container(
-                      color: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 32),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.favorite_border,
-                              size: 80,
-                              color: Colors.black,
-                            ),
-                            SizedBox(height: 24),
-                            Text(
-                              'Your wishlist is empty',
-                              style: TextStyle(
-                                fontSize: 24,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'Save items you like for later',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey[600],
-                              ),
-                            ),                            SizedBox(height: 32),
-                            SizedBox(
-                              width: 200,
-                              height: 50,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  TabsScreen.navigateToTab(context, 0);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.black,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(25),
-                                  ),
-                                ),
-                                child: Text(
-                                  'Start shopping',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ): SingleChildScrollView(
-                      padding: EdgeInsets.all(16),
-                      child: ProductGrid(
-                        products: wishlistState.items,
-                        isLoading: false,
-                        createCartItemCallback: (item) => item as CartItem,
-                        physics: NeverScrollableScrollPhysics(),
-                        heroTagPrefix: 'wishlist',
+          ? Center(child: Text('Error: ${wishlistState.error}'))
+          : wishlistState.items.isEmpty
+          ? Container(
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 32),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.favorite_border, size: 80, color: Colors.black),
+                    SizedBox(height: 24),
+                    Text(
+                      'Your wishlist is empty',
+                      style: TextStyle(
+                        fontSize: 24,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Save items you like for later',
+                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                    ),
+                    SizedBox(height: 32),
+                    SizedBox(
+                      width: 200,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          TabsScreen.navigateToTab(context, 0);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                        ),
+                        child: Text(
+                          'Start shopping',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : SingleChildScrollView(
+              padding: EdgeInsets.all(16),
+              child: ProductGrid(
+                products: wishlistState.items,
+                isLoading: false,
+                createCartItemCallback: (item) => item as CartItem,
+                physics: NeverScrollableScrollPhysics(),
+                heroTagPrefix: 'wishlist',
+              ),
+            ),
     );
   }
 }

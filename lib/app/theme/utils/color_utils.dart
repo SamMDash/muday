@@ -34,7 +34,8 @@ class ColorUtils {
   }
 
   // Alias for backward compatibility with existing code
-  static Color mapColorNameToColor(String colorName) => mapNameToColor(colorName);
+  static Color mapColorNameToColor(String colorName) =>
+      mapNameToColor(colorName);
 
   /// Determines if a color is light (useful for choosing contrasting text color)
   static bool isLightColor(Color color) {

@@ -52,7 +52,8 @@ class ProductCard extends StatefulWidget {
   ProductCardState createState() => ProductCardState();
 }
 
-class ProductCardState extends State<ProductCard> with SingleTickerProviderStateMixin {
+class ProductCardState extends State<ProductCard>
+    with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
@@ -65,9 +66,10 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
       duration: const Duration(milliseconds: 200),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -168,7 +170,10 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                               top: 12,
                               left: 12,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: theme.colorScheme.primary,
                                   borderRadius: BorderRadius.circular(4),
@@ -189,15 +194,24 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                             top: 12,
                             right: 12,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: widget.countInStock > 0
-                                    ? Colors.green.withAlpha(204) // 0.8 * 255 ~= 204
-                                    : Colors.red.withAlpha(204), // 0.8 * 255 ~= 204
+                                    ? Colors.green.withAlpha(
+                                        204,
+                                      ) // 0.8 * 255 ~= 204
+                                    : Colors.red.withAlpha(
+                                        204,
+                                      ), // 0.8 * 255 ~= 204
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                widget.countInStock > 0 ? 'In Stock' : 'Out of Stock',
+                                widget.countInStock > 0
+                                    ? 'In Stock'
+                                    : 'Out of Stock',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w500,
@@ -220,44 +234,71 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                 children: [
                                   // Wishlist Button
                                   _buildActionButton(
-                                    icon: isInWishlist ? Icons.favorite : Icons.favorite_border,
-                                    color: isInWishlist ? Colors.red : Colors.white,
+                                    icon: isInWishlist
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    color: isInWishlist
+                                        ? Colors.red
+                                        : Colors.white,
                                     onTap: () {
                                       if (isInWishlist) {
-                                        wishlistNotifier.removeFromWishlist(widget.id);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Removed from wishlist')),
+                                        wishlistNotifier.removeFromWishlist(
+                                          widget.id,
+                                        );
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Removed from wishlist',
+                                            ),
+                                          ),
                                         );
                                       } else {
-                                        wishlistNotifier.addToWishlist(_createCartItem());
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Added to wishlist')),
+                                        wishlistNotifier.addToWishlist(
+                                          _createCartItem(),
+                                        );
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Added to wishlist'),
+                                          ),
                                         );
                                       }
                                     },
                                   ),
 
                                   const SizedBox(width: 8),
-                                    // Add to Cart Button
+                                  // Add to Cart Button
                                   _buildActionButton(
                                     icon: Icons.shopping_bag_outlined,
                                     color: Colors.white,
                                     onTap: () {
                                       final cartItem = _createCartItem();
                                       cartNotifier.addToCart(cartItem);
-                                        // Show the added to bag sheet
+                                      // Show the added to bag sheet
                                       AddedToBagSheet.show(
                                         context,
                                         productName: widget.name,
                                         price: widget.price,
-                                        originalPrice: widget.discount != null && widget.discount! > 0
+                                        originalPrice:
+                                            widget.discount != null &&
+                                                widget.discount! > 0
                                             ? widget.price + widget.discount!
                                             : null,
                                         imageUrl: widget.imageUrl,
-                                        cartItemCount: cartNotifier.cartItems.length + 1, // Current count + the item being added
+                                        cartItemCount:
+                                            cartNotifier.cartItems.length +
+                                            1, // Current count + the item being added
                                         onViewBag: () {
                                           // Navigate to cart screen (index 2 in the shell)
-                                          ref.read(navigationStateProvider.notifier).setSelectedTab(2);
+                                          ref
+                                              .read(
+                                                navigationStateProvider
+                                                    .notifier,
+                                              )
+                                              .setSelectedTab(2);
                                         },
                                       );
                                     },
@@ -355,7 +396,8 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                               ),
 
                               // Color Options
-                              if (widget.color.isNotEmpty && !isSmallScreen) ...[
+                              if (widget.color.isNotEmpty &&
+                                  !isSmallScreen) ...[
                                 const SizedBox(height: 8),
                                 SizedBox(
                                   height: 22,
@@ -365,8 +407,11 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                     shrinkWrap: true,
                                     itemBuilder: (context, index) {
                                       final colorName = widget.color[index];
-                                      final color = _mapColorNameToColor(colorName);
-                                      final isSelected = index == selectedColorIndex;
+                                      final color = _mapColorNameToColor(
+                                        colorName,
+                                      );
+                                      final isSelected =
+                                          index == selectedColorIndex;
 
                                       return GestureDetector(
                                         onTap: () {
@@ -377,21 +422,32 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                         child: Container(
                                           width: 22,
                                           height: 22,
-                                          margin: const EdgeInsets.only(right: 6),
+                                          margin: const EdgeInsets.only(
+                                            right: 6,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: color,
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
+                                              color: isSelected
+                                                  ? theme.colorScheme.primary
+                                                  : Colors.grey.shade300,
                                               width: 2,
                                             ),
-                                            boxShadow: isSelected ? [
-                                              BoxShadow(
-                                                color: theme.colorScheme.primary.withAlpha(77), // 0.3 * 255 ~= 77
-                                                blurRadius: 4,
-                                                spreadRadius: 1,
-                                              ),
-                                            ] : null,
+                                            boxShadow: isSelected
+                                                ? [
+                                                    BoxShadow(
+                                                      color: theme
+                                                          .colorScheme
+                                                          .primary
+                                                          .withAlpha(
+                                                            77,
+                                                          ), // 0.3 * 255 ~= 77
+                                                      blurRadius: 4,
+                                                      spreadRadius: 1,
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
                                         ),
                                       );
@@ -405,21 +461,30 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                 Row(
                                   children: [
                                     ...List.generate(
-                                      widget.color.length > 3 ? 3 : widget.color.length,
+                                      widget.color.length > 3
+                                          ? 3
+                                          : widget.color.length,
                                       (index) {
                                         final colorName = widget.color[index];
-                                        final color = _mapColorNameToColor(colorName);
-                                        final isSelected = index == selectedColorIndex;
+                                        final color = _mapColorNameToColor(
+                                          colorName,
+                                        );
+                                        final isSelected =
+                                            index == selectedColorIndex;
 
                                         return Container(
                                           width: 16,
                                           height: 16,
-                                          margin: const EdgeInsets.only(right: 4),
+                                          margin: const EdgeInsets.only(
+                                            right: 4,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: color,
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color: isSelected ? theme.colorScheme.primary : Colors.grey.shade300,
+                                              color: isSelected
+                                                  ? theme.colorScheme.primary
+                                                  : Colors.grey.shade300,
                                               width: 1,
                                             ),
                                           ),
@@ -475,11 +540,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
             color: Colors.black.withAlpha(128), // 0.5 * 255 ~= 128
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 18,
-          ),
+          child: Icon(icon, color: color, size: 18),
         ),
       ),
     );
@@ -497,7 +558,11 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
           return const Icon(Icons.star_half, color: Colors.amber, size: 14);
         } else {
           // Empty star
-          return Icon(Icons.star_border, color: Colors.amber.withAlpha(179), size: 14); // 0.7 * 255 ~= 179
+          return Icon(
+            Icons.star_border,
+            color: Colors.amber.withAlpha(179),
+            size: 14,
+          ); // 0.7 * 255 ~= 179
         }
       }),
     );
@@ -509,16 +574,16 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
       height: imageHeight,
       width: double.infinity,
       child: CachedNetworkImage(
-        imageUrl: widget.images.isNotEmpty && selectedColorIndex < widget.images.length
+        imageUrl:
+            widget.images.isNotEmpty &&
+                selectedColorIndex < widget.images.length
             ? widget.images[selectedColorIndex]
             : widget.imageUrl,
         fit: BoxFit.cover,
         placeholder: (context, url) => Shimmer.fromColors(
           baseColor: Colors.grey[300]!,
           highlightColor: Colors.grey[200]!,
-          child: Container(
-            color: Colors.white,
-          ),
+          child: Container(color: Colors.white),
         ),
         errorWidget: (context, url, error) => Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -527,10 +592,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
             const SizedBox(height: 4),
             Text(
               'Image not available',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade400,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
             ),
           ],
         ),

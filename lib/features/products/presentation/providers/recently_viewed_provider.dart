@@ -9,15 +9,9 @@ class RecentlyViewedState {
   final List<Product> products;
   final bool isLoading;
 
-  RecentlyViewedState({
-    this.products = const [],
-    this.isLoading = false,
-  });
+  RecentlyViewedState({this.products = const [], this.isLoading = false});
 
-  RecentlyViewedState copyWith({
-    List<Product>? products,
-    bool? isLoading,
-  }) {
+  RecentlyViewedState copyWith({List<Product>? products, bool? isLoading}) {
     return RecentlyViewedState(
       products: products ?? this.products,
       isLoading: isLoading ?? this.isLoading,
@@ -53,8 +47,10 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
-      developer.log('Error loading recently viewed products: $e',
-          name: 'RecentlyViewedNotifier');
+      developer.log(
+        'Error loading recently viewed products: $e',
+        name: 'RecentlyViewedNotifier',
+      );
       state = state.copyWith(isLoading: false);
     }
   }
@@ -84,8 +80,10 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_storageKey, jsonEncode(jsonData));
     } catch (e) {
-      developer.log('Error adding product to recently viewed: $e',
-          name: 'RecentlyViewedNotifier');
+      developer.log(
+        'Error adding product to recently viewed: $e',
+        name: 'RecentlyViewedNotifier',
+      );
     }
   }
 
@@ -96,13 +94,16 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_storageKey);
     } catch (e) {
-      developer.log('Error clearing recently viewed products: $e',
-          name: 'RecentlyViewedNotifier');
+      developer.log(
+        'Error clearing recently viewed products: $e',
+        name: 'RecentlyViewedNotifier',
+      );
     }
   }
 }
 
 /// Provider for recently viewed products
-final recentlyViewedProvider = StateNotifierProvider<RecentlyViewedNotifier, RecentlyViewedState>((ref) {
-  return RecentlyViewedNotifier();
-});
+final recentlyViewedProvider =
+    StateNotifierProvider<RecentlyViewedNotifier, RecentlyViewedState>((ref) {
+      return RecentlyViewedNotifier();
+    });

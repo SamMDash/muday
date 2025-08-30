@@ -16,7 +16,8 @@ class SectionStyles {
       backgroundColor: Colors.blue.shade50,
       titleColor: Colors.indigo.shade900,
       accentColor: Colors.amber.shade700,
-      backgroundImageUrl: "https://images.pexels.com/photos/3935702/pexels-photo-3935702.jpeg"
+      backgroundImageUrl:
+          "https://images.pexels.com/photos/3935702/pexels-photo-3935702.jpeg",
     ),
 
     // Island escape
@@ -24,7 +25,8 @@ class SectionStyles {
       backgroundColor: Colors.cyan.shade50,
       titleColor: Colors.teal.shade900,
       accentColor: Colors.orange,
-      backgroundImageUrl: "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg"
+      backgroundImageUrl:
+          "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",
     ),
 
     // Exclusive offers

@@ -54,14 +54,13 @@ class _ProductDetailRightSectionState
       // Open bottom sheet on mobile
       showModalBottomSheet(
         context: context,
-        builder:
-            (context) => Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                'Available In Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise\nDisclaimer: Due To The Distressing Process, Each Garment Is Unique\n100% Cotton\nImported',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
+        builder: (context) => Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text(
+            'Available In Medium Wash\nStraight Leg Jean\nNon Stretch Denim\nRipped\nHidden Button Fly\n5 Pocket\n31.5" Inseam\n12" High Rise\nDisclaimer: Due To The Distressing Process, Each Garment Is Unique\n100% Cotton\nImported',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
       );
     } else {
       // Toggle accordion on web and other platforms
@@ -70,6 +69,7 @@ class _ProductDetailRightSectionState
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -121,8 +121,8 @@ class _ProductDetailRightSectionState
                       index < product.rating.floor()
                           ? Icons.star
                           : (index < product.rating
-                              ? Icons.star_half
-                              : Icons.star_outline),
+                                ? Icons.star_half
+                                : Icons.star_outline),
                       color: Colors.amber,
                       size: 20,
                     );
@@ -186,64 +186,63 @@ class _ProductDetailRightSectionState
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children:
-              sizeOptions
-                  .map(
-                    (size) => OutlinedButton(
-                      onPressed: () {
-                        // Handle size selection
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      child: Text(size),
+          children: sizeOptions
+              .map(
+                (size) => OutlinedButton(
+                  onPressed: () {
+                    // Handle size selection
+                  },
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
                     ),
-                  )
-                  .toList(),
-        ),        const SizedBox(height: 24),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  child: Text(size),
+                ),
+              )
+              .toList(),
+        ),
+        const SizedBox(height: 24),
 
         // Color section if product has color options
         if (product.colors.isNotEmpty) ...[
-          Text(            product.selectedColor != null ? product.selectedColor! : product.colors.first,
+          Text(
+            product.selectedColor != null
+                ? product.selectedColor!
+                : product.colors.first,
             style: theme.textTheme.titleMedium!.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
           Row(
-            children:
-                product.colors.map((color) {
-                  final isSelected = color == product.selectedColor;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Container(
-                      padding: isSelected ? const EdgeInsets.all(2) : null,
-                      decoration:
-                          isSelected
-                              ? BoxDecoration(
-                                border: Border.all(
-                                  color: theme.colorScheme.primary,
-                                ),
-                                shape: BoxShape.circle,
-                              )
-                              : null,
-                      child: Container(
-                        width: isSelected ? 24 : 28,
-                        height: isSelected ? 24 : 28,
-                        decoration: BoxDecoration(
-                          color: _getColorFromString(color),
+            children: product.colors.map((color) {
+              final isSelected = color == product.selectedColor;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Container(
+                  padding: isSelected ? const EdgeInsets.all(2) : null,
+                  decoration: isSelected
+                      ? BoxDecoration(
+                          border: Border.all(color: theme.colorScheme.primary),
                           shape: BoxShape.circle,
-                        ),
-                      ),
+                        )
+                      : null,
+                  child: Container(
+                    width: isSelected ? 24 : 28,
+                    height: isSelected ? 24 : 28,
+                    decoration: BoxDecoration(
+                      color: _getColorFromString(color),
+                      shape: BoxShape.circle,
                     ),
-                  );
-                }).toList(),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
         ],
       ],
@@ -454,6 +453,7 @@ class _ProductDetailRightSectionState
       ],
     );
   }
+
   Widget _buildDetailsContent(
     Product product,
     ThemeData theme,
@@ -513,7 +513,9 @@ class _ProductDetailRightSectionState
             itemCount: 4,
             aspectRatio: 1.5,
           );
-        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+        } else if (snapshot.hasError ||
+            !snapshot.hasData ||
+            snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
         }
 
@@ -538,45 +540,64 @@ class _ProductDetailRightSectionState
                       child: FashionProductCard(
                         name: product.name,
                         price: product.price,
-                        imageUrl: product.images.isNotEmpty ? product.images.first : product.imageUrl,
-                        discount: product.discount ?? 0,                        isNew: false,
-                        isWishlisted: ref.read(wishlistProvider).isInWishlist(product.id),
+                        imageUrl: product.images.isNotEmpty
+                            ? product.images.first
+                            : product.imageUrl,
+                        discount: product.discount ?? 0,
+                        isNew: false,
+                        isWishlisted: ref
+                            .read(wishlistProvider)
+                            .isInWishlist(product.id),
                         colors: product.colors,
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => ProductDetailScreen(
-                                productId: product.id,
-                              ),
+                              builder: (context) =>
+                                  ProductDetailScreen(productId: product.id),
                             ),
                           );
-                        },                        onFavorite: () async {
-                          final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                          final isInWishlist = ref.read(wishlistProvider).isInWishlist(product.id);
+                        },
+                        onFavorite: () async {
+                          final wishlistNotifier = ref.read(
+                            wishlistProvider.notifier,
+                          );
+                          final isInWishlist = ref
+                              .read(wishlistProvider)
+                              .isInWishlist(product.id);
                           final authState = ref.read(authServiceProvider);
 
                           if (isInWishlist) {
                             wishlistNotifier.removeFromWishlist(product.id);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Removed from wishlist')),
-                            );                          } else {
-                            wishlistNotifier.addToWishlist(_createCartItem(product, 1));
+                              const SnackBar(
+                                content: Text('Removed from wishlist'),
+                              ),
+                            );
+                          } else {
+                            wishlistNotifier.addToWishlist(
+                              _createCartItem(product, 1),
+                            );
 
                             // Show promotional bottom sheet for guest users
                             if (!authState.isAuthenticated) {
                               // Use a slight delay to ensure the action is processed first
-                              Future.delayed(const Duration(milliseconds: 100), () {
-                                if (mounted) {
-                                  LoginPromotionalSheet.show(context);
-                                }
-                              });
+                              Future.delayed(
+                                const Duration(milliseconds: 100),
+                                () {
+                                  if (mounted) {
+                                    LoginPromotionalSheet.show(context);
+                                  }
+                                },
+                              );
                             }
                           }
                         },
                         onAddToCart: () {
                           final cartItem = _createCartItem(product, 1);
-                          ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
+                          ref
+                              .read(cartProviderNotifier.notifier)
+                              .addToCart(cartItem);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Added to cart')),
                           );
@@ -606,7 +627,8 @@ class _ProductDetailRightSectionState
       name: product.name,
       price: product.price,
       quantity: quantity,
-      imageUrl: product.imageUrl,      description: product.description,
+      imageUrl: product.imageUrl,
+      description: product.description,
       category: product.category,
       color: product.colors,
       images: product.images,

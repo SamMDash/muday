@@ -118,7 +118,10 @@ class CacheService {
   }
 
   /// Check if a cache key exists and is not expired
-  static Future<bool> exists(String key, {bool ignoreExpiration = false}) async {
+  static Future<bool> exists(
+    String key, {
+    bool ignoreExpiration = false,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final encodedData = prefs.getString(key);
@@ -164,7 +167,9 @@ class CacheService {
         final dynamic dynamicData = data;
         return dynamicData.toJson();
       } catch (e) {
-        throw ArgumentError('Unsupported type for caching: ${data.runtimeType}');
+        throw ArgumentError(
+          'Unsupported type for caching: ${data.runtimeType}',
+        );
       }
     }
   }

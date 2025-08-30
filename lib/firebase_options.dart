@@ -64,8 +64,10 @@ class DefaultFirebaseOptions {
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
-    androidClientId: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
-    iosClientId: '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
+    androidClientId:
+        '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
+    iosClientId:
+        '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
     iosBundleId: 'com.zemen.zemen',
   );
 
@@ -75,8 +77,10 @@ class DefaultFirebaseOptions {
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
-    androidClientId: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
-    iosClientId: '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
+    androidClientId:
+        '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
+    iosClientId:
+        '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
     iosBundleId: 'com.zemen.zemen',
   );
 

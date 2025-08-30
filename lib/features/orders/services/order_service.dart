@@ -45,7 +45,7 @@ class OrderService {
         Uri.parse(_ordersEndpoint),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
+          'Authorization': 'Bearer $token',
         },
         body: jsonEncode(orderData),
       );
@@ -102,7 +102,10 @@ class OrderService {
   }
 
   // Update order to paid
-  Future<OrderModel> updateOrderToPaid(String orderId, Map<String, dynamic> paymentResult) async {
+  Future<OrderModel> updateOrderToPaid(
+    String orderId,
+    Map<String, dynamic> paymentResult,
+  ) async {
     try {
       final token = await TokenStorage.getToken();
 
@@ -156,10 +159,12 @@ class OrderService {
           'Authorization': 'Bearer $token',
         },
       );
-        if (response.statusCode == 200) {
+      if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
         final List<dynamic> ordersData = responseData['orders'] ?? responseData;
-        return ordersData.map((orderJson) => OrderModel.fromJson(orderJson)).toList();
+        return ordersData
+            .map((orderJson) => OrderModel.fromJson(orderJson))
+            .toList();
       } else {
         _handleErrorResponse(response);
         throw ApiException('Failed to fetch orders');
@@ -185,7 +190,7 @@ class OrderService {
         Uri.parse('$_ordersEndpoint/history'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
+          'Authorization': 'Bearer $token',
         },
       );
 
@@ -219,15 +224,17 @@ class OrderService {
     _orderStreamControllers[orderId] = controller;
 
     // Fetch initial order state
-    getOrderById(orderId).then((order) {
-      if (!controller.isClosed) {
-        controller.add(order);
-      }
-    }).catchError((error) {
-      if (!controller.isClosed) {
-        controller.addError(error);
-      }
-    });
+    getOrderById(orderId)
+        .then((order) {
+          if (!controller.isClosed) {
+            controller.add(order);
+          }
+        })
+        .catchError((error) {
+          if (!controller.isClosed) {
+            controller.addError(error);
+          }
+        });
 
     // Set up periodic polling for order updates
     Timer.periodic(const Duration(minutes: 2), (timer) async {
@@ -285,7 +292,7 @@ class OrderService {
         Uri.parse('$_ordersEndpoint/$orderId/status'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
+          'Authorization': 'Bearer $token',
         },
         body: jsonEncode({'status': status}),
       );
@@ -323,7 +330,7 @@ class OrderService {
         Uri.parse('$_ordersEndpoint/$orderId/deliver'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token'
+          'Authorization': 'Bearer $token',
         },
       );
 
@@ -352,7 +359,9 @@ class OrderService {
       print('API Error: Status ${response.statusCode}, Body: ${response.body}');
     }
 
-    _logger.e('API Error: Status ${response.statusCode}, Body: ${response.body}');
+    _logger.e(
+      'API Error: Status ${response.statusCode}, Body: ${response.body}',
+    );
 
     try {
       final errorData = jsonDecode(response.body);

@@ -13,10 +13,7 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-details';
   final String orderId;
 
-  const OrderDetailsScreen({
-    super.key,
-    required this.orderId,
-  });
+  const OrderDetailsScreen({super.key, required this.orderId});
 
   @override
   ConsumerState<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
@@ -41,13 +38,16 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     }
 
     setState(() {
-      _isLoading = !_isRefreshing; // Don't show full loading spinner during refresh
+      _isLoading =
+          !_isRefreshing; // Don't show full loading spinner during refresh
       _isRefreshing = true;
       _errorMessage = null;
     });
 
     try {
-      final order = await ref.read(orderProvider.notifier).getOrderDetails(widget.orderId);
+      final order = await ref
+          .read(orderProvider.notifier)
+          .getOrderDetails(widget.orderId);
       if (mounted) {
         setState(() {
           _order = order;
@@ -73,7 +73,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     final orderTotal = _order!.totalPrice.toStringAsFixed(2);
     final orderStatus = _order!.status.toUpperCase();
 
-    final shareText = 'Order #${widget.orderId.substring(0, math.min(8, widget.orderId.length))}'
+    final shareText =
+        'Order #${widget.orderId.substring(0, math.min(8, widget.orderId.length))}'
         '\nDate: $orderDate'
         '\nStatus: $orderStatus'
         '\nTotal: \$$orderTotal'
@@ -85,7 +86,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     // Create a more meaningful title that includes the order ID/number
-    final String displayId = widget.orderId.substring(0, math.min(8, widget.orderId.length)).toUpperCase();
+    final String displayId = widget.orderId
+        .substring(0, math.min(8, widget.orderId.length))
+        .toUpperCase();
     final String title = 'Order #$displayId';
 
     return Scaffold(
@@ -101,15 +104,15 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           if (_order != null && !_order!.isDelivered)
             IconButton(
               icon: _isRefreshing
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
                     )
-                  )
-                : const Icon(Icons.refresh),
+                  : const Icon(Icons.refresh),
               tooltip: 'Refresh',
               onPressed: _isRefreshing ? null : _fetchOrderDetails,
             ),
@@ -118,10 +121,10 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? _buildErrorView()
-              : _order != null
-                  ? _buildOrderDetails()
-                  : _buildOrderNotFoundView(),
+          ? _buildErrorView()
+          : _order != null
+          ? _buildOrderDetails()
+          : _buildOrderNotFoundView(),
       bottomNavigationBar: _order != null ? _buildBottomBar() : null,
     );
   }
@@ -131,11 +134,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: Colors.red,
-            size: 60,
-          ),
+          const Icon(Icons.error_outline, color: Colors.red, size: 60),
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32.0),
@@ -206,10 +205,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     children: [
                       const Text(
                         'Order ID',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       SelectableText(
@@ -249,10 +245,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     children: [
                       const Text(
                         'Date Placed',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       Text(formattedDate),
@@ -265,10 +258,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     children: [
                       const Text(
                         'Items',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       Text('${_order!.orderItems.length}'),
@@ -281,10 +271,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     children: [
                       const Text(
                         'Total',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -316,10 +303,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           children: [
             const Text(
               'Order Status',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             _buildTimeline(),
@@ -349,7 +333,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         ),
         _buildTimelineTile(
           title: 'Processing',
-          subtitle: _order!.isPaid ? 'Your order is being processed' : 'Waiting for payment',
+          subtitle: _order!.isPaid
+              ? 'Your order is being processed'
+              : 'Waiting for payment',
           isComplete: _order!.isPaid,
           icon: Icons.inventory_2_outlined,
         ),
@@ -357,7 +343,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           title: 'Shipped',
           subtitle: _order!.trackingNumber != null
               ? 'Tracking: ${_order!.trackingNumber}'
-              : _order!.isPaid ? 'Preparing for shipment' : 'Waiting for processing',
+              : _order!.isPaid
+              ? 'Preparing for shipment'
+              : 'Waiting for processing',
           isComplete: _order!.trackingNumber != null,
           icon: Icons.local_shipping_outlined,
         ),
@@ -416,10 +404,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           children: [
             Text(
               title,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
             ),
             const SizedBox(height: 4),
             Text(
@@ -446,10 +431,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           children: [
             const Text(
               'Items',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ListView.separated(
@@ -472,11 +454,13 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
                                   Container(
-                                width: 60,
-                                height: 60,
-                                color: Colors.grey[200],
-                                child: const Icon(Icons.image_not_supported),
-                              ),
+                                    width: 60,
+                                    height: 60,
+                                    color: Colors.grey[200],
+                                    child: const Icon(
+                                      Icons.image_not_supported,
+                                    ),
+                                  ),
                             )
                           : Container(
                               width: 60,
@@ -546,10 +530,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               children: [
                 const Text(
                   'Shipping Information',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 if (_order!.trackingNumber != null)
                   TextButton.icon(
@@ -557,9 +538,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => OrderTrackingScreen(
-                            orderId: widget.orderId,
-                          ),
+                          builder: (context) =>
+                              OrderTrackingScreen(orderId: widget.orderId),
                         ),
                       );
                     },
@@ -610,10 +590,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           children: [
             const Text(
               'Payment Information',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             _buildInfoRow(
@@ -660,21 +637,21 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           children: [
             const Text(
               'Order Summary',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            _buildSummaryRow('Items Total', '\$${_calculateItemsTotal().toStringAsFixed(2)}'),
+            _buildSummaryRow(
+              'Items Total',
+              '\$${_calculateItemsTotal().toStringAsFixed(2)}',
+            ),
             const SizedBox(height: 8),
             _buildSummaryRow('Tax', '\$${_order!.taxPrice.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
             _buildSummaryRow(
               'Shipping',
               _order!.shippingPrice > 0
-                ? '\$${_order!.shippingPrice.toStringAsFixed(2)}'
-                : 'Free',
+                  ? '\$${_order!.shippingPrice.toStringAsFixed(2)}'
+                  : 'Free',
               valueColor: _order!.shippingPrice > 0 ? null : Colors.green,
             ),
             const Divider(height: 24),
@@ -703,10 +680,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           width: 120,
           child: Text(
             title,
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey[600], fontSize: 14),
           ),
         ),
         Expanded(
@@ -740,7 +714,12 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     );
   }
 
-  Widget _buildSummaryRow(String title, String value, {bool isBold = false, Color? valueColor}) {
+  Widget _buildSummaryRow(
+    String title,
+    String value, {
+    bool isBold = false,
+    Color? valueColor,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -829,9 +808,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => OrderTrackingScreen(
-                        orderId: widget.orderId,
-                      ),
+                      builder: (context) =>
+                          OrderTrackingScreen(orderId: widget.orderId),
                     ),
                   );
                 },
@@ -892,11 +870,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.search_off,
-            color: Colors.grey,
-            size: 60,
-          ),
+          const Icon(Icons.search_off, color: Colors.grey, size: 60),
           const SizedBox(height: 16),
           const Text(
             'Order not found',

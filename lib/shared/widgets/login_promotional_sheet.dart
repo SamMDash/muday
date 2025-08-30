@@ -10,9 +10,7 @@ class LoginPromotionalSheet extends StatelessWidget {
       padding: const EdgeInsets.all(24.0),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20.0),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -36,11 +34,7 @@ class LoginPromotionalSheet extends StatelessWidget {
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
                   padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.close,
-                    size: 20,
-                    color: Colors.grey[600],
-                  ),
+                  child: Icon(Icons.close, size: 20, color: Colors.grey[600]),
                 ),
               ),
             ],
@@ -111,7 +105,10 @@ class LoginPromotionalSheet extends StatelessWidget {
                       context.push('/signup');
                     },
                 ),
-                const TextSpan(text: ' to get unlimited favorites that you can access from anywhere!'),
+                const TextSpan(
+                  text:
+                      ' to get unlimited favorites that you can access from anywhere!',
+                ),
               ],
             ),
           ),
@@ -120,7 +117,8 @@ class LoginPromotionalSheet extends StatelessWidget {
           SizedBox(height: MediaQuery.of(context).padding.bottom + 32),
         ],
       ),
-    );}
+    );
+  }
 
   /// Shows the login promotional bottom sheet
   static Future<void> show(BuildContext context) {

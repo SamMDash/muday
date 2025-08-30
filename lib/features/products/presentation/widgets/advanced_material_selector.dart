@@ -19,16 +19,20 @@ class AdvancedMaterialSelector extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<AdvancedMaterialSelector> createState() => _AdvancedMaterialSelectorState();
+  ConsumerState<AdvancedMaterialSelector> createState() =>
+      _AdvancedMaterialSelectorState();
 }
 
-class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelector> {
+class _AdvancedMaterialSelectorState
+    extends ConsumerState<AdvancedMaterialSelector> {
   @override
   void initState() {
     super.initState();
     // Load attributes for the category when widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(widget.category);
+      ref
+          .read(categoryAttributesProvider.notifier)
+          .loadCategoryAttributes(widget.category);
     });
   }
 
@@ -46,9 +50,9 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
           children: [
             Text(
               'Materials',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
 
@@ -81,18 +85,24 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
 
   Widget _buildMaterialList(List<AttributeValue> materials) {
     return Column(
-      children: materials.map((material) => _buildMaterialTile(material)).toList(),
+      children: materials
+          .map((material) => _buildMaterialTile(material))
+          .toList(),
     );
   }
 
   Widget _buildMaterialTile(AttributeValue materialAttribute) {
-    final isSelected = widget.selectedMaterialIds.contains(materialAttribute.id);
+    final isSelected = widget.selectedMaterialIds.contains(
+      materialAttribute.id,
+    );
     final sustainabilityInfo = _getSustainabilityInfo(materialAttribute);
     final careInfo = _getCareInfo(materialAttribute);
 
     return Card(
       elevation: isSelected ? 2 : 0,
-      color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.1) : null,
+      color: isSelected
+          ? Theme.of(context).primaryColor.withOpacity(0.1)
+          : null,
       child: CheckboxListTile(
         value: isSelected,
         onChanged: (selected) => _onMaterialTap(materialAttribute.id),
@@ -112,14 +122,18 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
                   Icon(
                     _getSustainabilityIcon(sustainabilityInfo['rating']),
                     size: 16,
-                    color: _getSustainabilityColor(sustainabilityInfo['rating']),
+                    color: _getSustainabilityColor(
+                      sustainabilityInfo['rating'],
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     sustainabilityInfo['label'],
                     style: TextStyle(
                       fontSize: 12,
-                      color: _getSustainabilityColor(sustainabilityInfo['rating']),
+                      color: _getSustainabilityColor(
+                        sustainabilityInfo['rating'],
+                      ),
                     ),
                   ),
                 ],
@@ -129,10 +143,7 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
               const SizedBox(height: 4),
               Text(
                 careInfo,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
             ],
           ],
@@ -171,9 +182,7 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildMaterialInfoContent(material),
-            ],
+            children: [_buildMaterialInfoContent(material)],
           ),
         ),
         actions: [
@@ -211,17 +220,24 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
           ),
           const SizedBox(height: 8),
           ...((metadata['properties'] as List<dynamic>?)
-              ?.map<Widget>((prop) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.check, size: 16, color: Colors.green),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(prop.toString())),
-                      ],
+                  ?.map<Widget>(
+                    (prop) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.check,
+                            size: 16,
+                            color: Colors.green,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(prop.toString())),
+                        ],
+                      ),
                     ),
-                  ))
-              .toList() ?? []),
+                  )
+                  .toList() ??
+              []),
           const SizedBox(height: 16),
         ],
 
@@ -233,17 +249,20 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
           ),
           const SizedBox(height: 8),
           ...((metadata['careInstructions'] as List<dynamic>?)
-              ?.map<Widget>((instruction) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.local_laundry_service, size: 16),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(instruction.toString())),
-                      ],
+                  ?.map<Widget>(
+                    (instruction) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.local_laundry_service, size: 16),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(instruction.toString())),
+                        ],
+                      ),
                     ),
-                  ))
-              .toList() ?? []),
+                  )
+                  .toList() ??
+              []),
           const SizedBox(height: 16),
         ],
 
@@ -268,10 +287,14 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _getSustainabilityColor(sustainabilityInfo['rating']).withOpacity(0.1),
+        color: _getSustainabilityColor(
+          sustainabilityInfo['rating'],
+        ).withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: _getSustainabilityColor(sustainabilityInfo['rating']).withOpacity(0.3),
+          color: _getSustainabilityColor(
+            sustainabilityInfo['rating'],
+          ).withOpacity(0.3),
         ),
       ),
       child: Row(
@@ -289,7 +312,9 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
                   sustainabilityInfo['label'],
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: _getSustainabilityColor(sustainabilityInfo['rating']),
+                    color: _getSustainabilityColor(
+                      sustainabilityInfo['rating'],
+                    ),
                   ),
                 ),
                 if (sustainabilityInfo['description'] != null)

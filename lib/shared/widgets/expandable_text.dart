@@ -80,10 +80,7 @@ class _ExpandableTextState extends State<ExpandableText>
 
   void _checkIfExpandable() {
     // Create a TextPainter to check if the text overflows
-    final textSpan = TextSpan(
-      text: widget.text,
-      style: widget.style,
-    );
+    final textSpan = TextSpan(text: widget.text, style: widget.style);
 
     _textPainter = TextPainter(
       text: textSpan,

@@ -14,7 +14,8 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
   final Function(int) onFilterSelected;
   final VoidCallback onLoadMore;
   final bool isLoadingMore;
-  final ValueNotifier<bool>? isFilterStickyNotifier; // Added for sticky functionality
+  final ValueNotifier<bool>?
+  isFilterStickyNotifier; // Added for sticky functionality
   final GlobalKey? sectionKey; // Added to track section position
 
   // Static cache to prevent duplicate keys
@@ -42,14 +43,16 @@ class ShopTheLatestSection extends ConsumerStatefulWidget {
   ShopTheLatestSectionState createState() => ShopTheLatestSectionState();
 }
 
-class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with SingleTickerProviderStateMixin {
+class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _filterAnimationController;
   late final Animation<double> _filterOffsetAnimation;
   bool _isFilterSticky = false;
 
   // Cache widget reference for reuse to avoid rebuilds
   QuickFilters? _cachedFilters;
-  List<Map<String, dynamic>>? _lastFilters;  @override
+  List<Map<String, dynamic>>? _lastFilters;
+  @override
   void initState() {
     super.initState();
 
@@ -68,16 +71,17 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
     );
 
     // Animation that moves the filter from its normal position to the top
-    _filterOffsetAnimation = Tween<double>(
-      begin: 0.0,
-      end: -32.0, // Negative value to move up
-    ).animate(
-      CurvedAnimation(
-        parent: _filterAnimationController,
-        curve: Curves.easeOut,
-        reverseCurve: Curves.easeIn,
-      ),
-    );
+    _filterOffsetAnimation =
+        Tween<double>(
+          begin: 0.0,
+          end: -32.0, // Negative value to move up
+        ).animate(
+          CurvedAnimation(
+            parent: _filterAnimationController,
+            curve: Curves.easeOut,
+            reverseCurve: Curves.easeIn,
+          ),
+        );
 
     // Listen to the sticky notifier if provided
     if (widget.isFilterStickyNotifier != null) {
@@ -100,7 +104,9 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
     // Update listener if the notifier changes
     if (widget.isFilterStickyNotifier != oldWidget.isFilterStickyNotifier) {
-      oldWidget.isFilterStickyNotifier?.removeListener(_handleFilterStickyChange);
+      oldWidget.isFilterStickyNotifier?.removeListener(
+        _handleFilterStickyChange,
+      );
       widget.isFilterStickyNotifier?.addListener(_handleFilterStickyChange);
     }
 
@@ -144,7 +150,10 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
       activeColor: Colors.black, // Black for selected filter
       inactiveColor: Colors.grey.shade700, // Dark grey for inactive filters
       fontSize: 10.0, // Further reduced font size
-      pillPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Even smaller padding
+      pillPadding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 5,
+      ), // Even smaller padding
       alignment: Alignment.centerLeft, // Left alignment
     );
 
@@ -166,21 +175,28 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
           height: 32.0, // Even smaller container height
           decoration: BoxDecoration(
             color: Colors.white, // White background
-            boxShadow: _isFilterSticky ? [
-              BoxShadow(
-                color: Colors.black.withAlpha(20),
-                blurRadius: 4.0,
-                offset: const Offset(0, 2),
-              ),
-            ] : null,
+            boxShadow: _isFilterSticky
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(20),
+                      blurRadius: 4.0,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
           // Apply the transform based on animation
-          transform: Matrix4.translationValues(0, _filterOffsetAnimation.value, 0),
+          transform: Matrix4.translationValues(
+            0,
+            _filterOffsetAnimation.value,
+            0,
+          ),
           child: _getQuickFiltersWidget(),
         );
       },
     );
   }
+
   // Build method that includes sticky filter - using AnimatedSwitcher instead of AnimatedOpacity
   Widget _buildStickyFilter() {
     return AnimatedSwitcher(
@@ -192,10 +208,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
             begin: const Offset(0, -1),
             end: Offset.zero,
           ).animate(animation),
-          child: FadeTransition(
-            opacity: animation,
-            child: child,
-          ),
+          child: FadeTransition(opacity: animation, child: child),
         );
       },
       child: _isFilterSticky
@@ -279,12 +292,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
     return Stack(
       children: [
-    // Position tracking container - placed at the top of the shop latest section for proper scroll detection
+        // Position tracking container - placed at the top of the shop latest section for proper scroll detection
         if (widget.sectionKey != null)
           RepaintBoundary(
             child: SizedBox(
               key: widget.sectionKey,
-              height: 2, // Slight height to ensure render box exists, but not visible
+              height:
+                  2, // Slight height to ensure render box exists, but not visible
               width: double.infinity,
             ),
           ),
@@ -297,13 +311,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
             // Filter section
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 0.0 : 24.0,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 0.0 : 24.0),
               child: _buildCompactFilters(context),
             ),
 
-            const SizedBox(height: 8.0),            // Product grid - using RepaintBoundary for better performance
+            const SizedBox(
+              height: 8.0,
+            ), // Product grid - using RepaintBoundary for better performance
             RepaintBoundary(
               child: ProductGrid(
                 products: productState.products,
@@ -329,12 +343,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> with
 
         // Sticky filter that appears when scrolling - use Positioned.fill for better layout performance
         if (widget.isFilterStickyNotifier != null)
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: _buildStickyFilter(),
-          ),
+          Positioned(left: 0, right: 0, top: 0, child: _buildStickyFilter()),
       ],
     );
   }

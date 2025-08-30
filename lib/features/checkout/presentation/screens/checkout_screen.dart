@@ -56,18 +56,24 @@ class CheckoutScreen extends ConsumerWidget {
                                               height: 70,
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, __, ___) =>
-                                                  const Icon(Icons.image, size: 70),
+                                                  const Icon(
+                                                    Icons.image,
+                                                    size: 70,
+                                                  ),
                                             )
                                           : const Icon(Icons.image, size: 70),
                                     ),
                                     const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             item.name,
-                                            style: const TextStyle(fontWeight: FontWeight.bold),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -76,7 +82,9 @@ class CheckoutScreen extends ConsumerWidget {
                                             children: [
                                               Text(
                                                 '\$${item.price.toStringAsFixed(2)}',
-                                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                               const SizedBox(width: 16),
                                               Text('Qty: ${item.quantity}'),
@@ -87,7 +95,9 @@ class CheckoutScreen extends ConsumerWidget {
                                     ),
                                     Text(
                                       '\$${(item.quantity * item.price).toStringAsFixed(2)}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -110,34 +120,53 @@ class CheckoutScreen extends ConsumerWidget {
                             child: Column(
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Subtotal (${cartItems.length} items)',
-                                        style: TextStyle(color: Colors.grey[600])),
-                                    Text('\$${cartTotal.toStringAsFixed(2)}',
-                                        style: const TextStyle(fontWeight: FontWeight.w500)),
+                                    Text(
+                                      'Subtotal (${cartItems.length} items)',
+                                      style: TextStyle(color: Colors.grey[600]),
+                                    ),
+                                    Text(
+                                      '\$${cartTotal.toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 const Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Shipping & Tax', style: TextStyle(color: Colors.grey)),
+                                    Text(
+                                      'Shipping & Tax',
+                                      style: TextStyle(color: Colors.grey),
+                                    ),
                                     Text('Calculated at next step'),
                                   ],
                                 ),
                                 const Divider(height: 24),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text('Estimated Total',
-                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                    Text('\$${cartTotal.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 18,
-                                          color: Theme.of(context).primaryColor,
-                                        )),
+                                    const Text(
+                                      'Estimated Total',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    Text(
+                                      '\$${cartTotal.toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                        color: Theme.of(context).primaryColor,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -165,7 +194,9 @@ class CheckoutScreen extends ConsumerWidget {
                     height: 54,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.of(context).pushNamed(ShippingAddressScreen.routeName);
+                        Navigator.of(
+                          context,
+                        ).pushNamed(ShippingAddressScreen.routeName);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(context).primaryColor,
@@ -204,19 +235,13 @@ class CheckoutScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             const Text(
               'Your cart is empty',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
               'Browse our products and add items to your cart to continue checkout.',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
@@ -226,7 +251,10 @@ class CheckoutScreen extends ConsumerWidget {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).primaryColor,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
               ),
               child: const Text(
                 'Start Shopping',

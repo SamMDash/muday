@@ -48,19 +48,22 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
       if (response.statusCode == 200) {
         setState(() {
-          _successMessage = 'Password reset link sent to ${_emailController.text}. Please check your inbox.';
+          _successMessage =
+              'Password reset link sent to ${_emailController.text}. Please check your inbox.';
         });
       } else {
         // Handle error based on response
         setState(() {
-          _errorMessage = 'Failed to send reset link. Please check your email and try again.';
+          _errorMessage =
+              'Failed to send reset link. Please check your email and try again.';
         });
       }
     } catch (e) {
       setState(() {
         // Provide more specific error messages based on exception type
         if (e is SocketException) {
-          _errorMessage = "No internet connection. Please try again when you're online.";
+          _errorMessage =
+              "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
           _errorMessage = "Connection problem. Please try again later.";
         } else {
@@ -80,10 +83,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Forgot Password'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Forgot Password'), elevation: 0),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Form(
@@ -98,7 +98,9 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withAlpha((0.1 * 255).toInt()),
+                    color: theme.colorScheme.primary.withAlpha(
+                      (0.1 * 255).toInt(),
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -142,7 +144,10 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   filled: true,
                   fillColor: Colors.grey[50],
                   prefixIcon: const Icon(Icons.email_outlined),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
                 ),
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
@@ -223,7 +228,13 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Send Reset Link', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Send Reset Link',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
               ),
 

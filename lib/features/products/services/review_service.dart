@@ -10,7 +10,6 @@ final logger = Logger();
 
 /// Service for managing product reviews
 class ReviewService {
-
   /// HTTP client
   final http.Client _client;
 
@@ -26,7 +25,8 @@ class ReviewService {
     final service = ReviewService._internal(
       baseUrl: baseUrl,
       client: client,
-      offlineStorageService: offlineStorageService ?? await OfflineStorageService.getInstance(),
+      offlineStorageService:
+          offlineStorageService ?? await OfflineStorageService.getInstance(),
     );
     return service;
   }
@@ -36,25 +36,33 @@ class ReviewService {
     required String? baseUrl,
     required http.Client? client,
     required OfflineStorageService offlineStorageService,
-  })  : _client = client ?? http.Client(),
-        _offlineStorageService = offlineStorageService;
+  }) : _client = client ?? http.Client(),
+       _offlineStorageService = offlineStorageService;
 
   /// Get reviews for a specific product
-  Future<List<Review>> getProductReviews(String productId, {int page = 1, int limit = 10}) async {
+  Future<List<Review>> getProductReviews(
+    String productId, {
+    int page = 1,
+    int limit = 10,
+  }) async {
     try {
       // Check if we're online
       bool isOnline = await _offlineStorageService.isOnline();
 
       if (isOnline) {
         final response = await _client.get(
-          Uri.parse('${ApiConfig.apiUrl}/products/$productId/reviews?page=$page&limit=$limit'),
+          Uri.parse(
+            '${ApiConfig.apiUrl}/products/$productId/reviews?page=$page&limit=$limit',
+          ),
           headers: {'Content-Type': 'application/json'},
         );
 
         if (response.statusCode == 200) {
           final Map<String, dynamic> data = jsonDecode(response.body);
           final List<dynamic> reviewsJson = data['reviews'];
-          final List<Review> reviews = reviewsJson.map((json) => Review.fromJson(json)).toList();
+          final List<Review> reviews = reviewsJson
+              .map((json) => Review.fromJson(json))
+              .toList();
 
           // Save reviews to offline storage
           await _saveReviewsOffline(reviews);
@@ -259,7 +267,11 @@ class ReviewService {
   }
 
   /// Mark a review as helpful or not
-  Future<void> markReviewHelpful(String reviewId, bool isHelpful, String token) async {
+  Future<void> markReviewHelpful(
+    String reviewId,
+    bool isHelpful,
+    String token,
+  ) async {
     try {
       final response = await _client.post(
         Uri.parse('${ApiConfig.apiUrl}/reviews/$reviewId/helpful'),
@@ -271,7 +283,9 @@ class ReviewService {
       );
 
       if (response.statusCode != 200) {
-        throw Exception('Failed to mark review as helpful: ${response.statusCode}');
+        throw Exception(
+          'Failed to mark review as helpful: ${response.statusCode}',
+        );
       }
     } catch (e) {
       logger.e('Error marking review as helpful: $e');
@@ -340,37 +354,31 @@ class ReviewService {
 
       for (final review in reviews) {
         // Insert or replace the review in database
-        batch.insert(
-          'reviews',
-          {
-            'id': review.id,
-            'userId': review.userId,
-            'userName': review.userName,
-            'productId': review.productId,
-            'rating': review.rating,
-            'title': review.title,
-            'comment': review.comment,
-            'userImage': review.userImage ?? '', // Handle null userImage by providing a default empty string
-            'createdAt': review.createdAt.toIso8601String(),
-            'updatedAt': review.updatedAt.toIso8601String(),
-            'helpfulCount': review.helpfulCount,
-            'isHelpful': review.isHelpful ? 1 : 0,
-            'isVerifiedPurchase': review.isVerifiedPurchase ? 1 : 0,
-            'data': jsonEncode(review.toJson()),
-            'lastUpdated': now,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        batch.insert('reviews', {
+          'id': review.id,
+          'userId': review.userId,
+          'userName': review.userName,
+          'productId': review.productId,
+          'rating': review.rating,
+          'title': review.title,
+          'comment': review.comment,
+          'userImage':
+              review.userImage ??
+              '', // Handle null userImage by providing a default empty string
+          'createdAt': review.createdAt.toIso8601String(),
+          'updatedAt': review.updatedAt.toIso8601String(),
+          'helpfulCount': review.helpfulCount,
+          'isHelpful': review.isHelpful ? 1 : 0,
+          'isVerifiedPurchase': review.isVerifiedPurchase ? 1 : 0,
+          'data': jsonEncode(review.toJson()),
+          'lastUpdated': now,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
 
         // Add this review to the product_reviews mapping table
-        batch.insert(
-          'product_reviews',
-          {
-            'productId': review.productId,
-            'reviewId': review.id,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        batch.insert('product_reviews', {
+          'productId': review.productId,
+          'reviewId': review.id,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
       await batch.commit(noResult: true);
@@ -382,30 +390,32 @@ class ReviewService {
   Future<List<Review>> _getOfflineReviews(String productId) async {
     try {
       // Query reviews for this product using the mapping table
-      final List<Map<String, dynamic>> reviewIds = await _offlineStorageService.query(
-        'product_reviews',
-        columns: ['reviewId'],
-        where: 'productId = ?',
-        whereArgs: [productId],
-      );
+      final List<Map<String, dynamic>> reviewIds = await _offlineStorageService
+          .query(
+            'product_reviews',
+            columns: ['reviewId'],
+            where: 'productId = ?',
+            whereArgs: [productId],
+          );
 
       if (reviewIds.isEmpty) return [];
 
       // Get all review IDs for this product
-      final List<String> ids = reviewIds.map((row) => row['reviewId'] as String).toList();
+      final List<String> ids = reviewIds
+          .map((row) => row['reviewId'] as String)
+          .toList();
 
       // Get the actual reviews
       final reviews = <Review>[];
 
       for (final id in ids) {
-        final List<Map<String, dynamic>> results = await _offlineStorageService.query(
-          'reviews',
-          where: 'id = ?',
-          whereArgs: [id],
-        );
+        final List<Map<String, dynamic>> results = await _offlineStorageService
+            .query('reviews', where: 'id = ?', whereArgs: [id]);
 
         if (results.isNotEmpty) {
-          final reviewData = jsonDecode(results.first['data'] as String) as Map<String, dynamic>;
+          final reviewData =
+              jsonDecode(results.first['data'] as String)
+                  as Map<String, dynamic>;
           reviews.add(Review.fromJson(reviewData));
         }
       }
@@ -417,8 +427,10 @@ class ReviewService {
     }
   }
 
-
-  Future<void> _saveReviewStatsOffline(String productId, Map<String, dynamic> stats) async {
+  Future<void> _saveReviewStatsOffline(
+    String productId,
+    Map<String, dynamic> stats,
+  ) async {
     try {
       // Create review_stats table if it doesn't exist
       await _offlineStorageService.executeQuery('''
@@ -432,17 +444,13 @@ class ReviewService {
       ''');
 
       // Save review stats
-      await _offlineStorageService.insert(
-        'review_stats',
-        {
-          'productId': productId,
-          'averageRating': stats['averageRating'] ?? 0.0,
-          'totalReviews': stats['totalReviews'] ?? 0,
-          'ratingCounts': jsonEncode(stats['ratingCounts'] ?? {}),
-          'lastUpdated': DateTime.now().millisecondsSinceEpoch,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await _offlineStorageService.insert('review_stats', {
+        'productId': productId,
+        'averageRating': stats['averageRating'] ?? 0.0,
+        'totalReviews': stats['totalReviews'] ?? 0,
+        'ratingCounts': jsonEncode(stats['ratingCounts'] ?? {}),
+        'lastUpdated': DateTime.now().millisecondsSinceEpoch,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     } catch (e) {
       logger.e('Error saving review stats offline: $e');
     }
@@ -461,11 +469,12 @@ class ReviewService {
         )
       ''');
 
-      final List<Map<String, dynamic>> results = await _offlineStorageService.query(
-        'review_stats',
-        where: 'productId = ?',
-        whereArgs: [productId],
-      );
+      final List<Map<String, dynamic>> results = await _offlineStorageService
+          .query(
+            'review_stats',
+            where: 'productId = ?',
+            whereArgs: [productId],
+          );
 
       if (results.isEmpty) {
         return _getDefaultStats();
@@ -490,13 +499,7 @@ class ReviewService {
     return {
       'averageRating': 0.0,
       'totalReviews': 0,
-      'ratingCounts': {
-        '5': 0,
-        '4': 0,
-        '3': 0,
-        '2': 0,
-        '1': 0,
-      }
+      'ratingCounts': {'5': 0, '4': 0, '3': 0, '2': 0, '1': 0},
     };
   }
 
@@ -523,12 +526,13 @@ class ReviewService {
   }
 
   /// Get reviews sorted by options
-  Future<List<Review>> getProductReviewsSorted(String productId, {
+  Future<List<Review>> getProductReviewsSorted(
+    String productId, {
     String sortBy = 'newest', // 'newest', 'highest', 'lowest', 'helpful'
     bool verifiedOnly = false,
     int? starFilter,
     int page = 1,
-    int limit = 10
+    int limit = 10,
   }) async {
     try {
       // Check if we're online
@@ -543,8 +547,9 @@ class ReviewService {
           if (starFilter != null) 'rating': starFilter.toString(),
         };
 
-        final uri = Uri.parse('${ApiConfig.apiUrl}/products/$productId/reviews')
-            .replace(queryParameters: queryParams);
+        final uri = Uri.parse(
+          '${ApiConfig.apiUrl}/products/$productId/reviews',
+        ).replace(queryParameters: queryParams);
 
         try {
           final response = await _client.get(
@@ -557,7 +562,8 @@ class ReviewService {
 
             // Add a null check for the reviews field
             if (data.containsKey('reviews') && data['reviews'] != null) {
-              final List<dynamic> reviewsJson = data['reviews'] as List<dynamic>;
+              final List<dynamic> reviewsJson =
+                  data['reviews'] as List<dynamic>;
 
               // Process each review carefully
               final List<Review> reviews = [];
@@ -585,7 +591,12 @@ class ReviewService {
             logger.w('API request failed: ${response.statusCode}');
             // If API request fails, try to get data from offline storage and sort manually
             final reviews = await _getOfflineReviews(productId);
-            return _sortOfflineReviews(reviews, sortBy, verifiedOnly, starFilter);
+            return _sortOfflineReviews(
+              reviews,
+              sortBy,
+              verifiedOnly,
+              starFilter,
+            );
           }
         } catch (e) {
           logger.e('Error in HTTP request: $e');
@@ -611,7 +622,7 @@ class ReviewService {
     List<Review> reviews,
     String sortBy,
     bool verifiedOnly,
-    int? starFilter
+    int? starFilter,
   ) {
     // Filter by verification status if requested
     if (verifiedOnly) {

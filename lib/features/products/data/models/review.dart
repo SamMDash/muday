@@ -68,9 +68,14 @@ class Review {
           : (json['rating'] ?? 0.0),
       title: json['title'] ?? '',
       comment: json['comment'] ?? '',
-      userImage: json['userImage'],  // This field is nullable, so no null check needed
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : DateTime.now(),
+      userImage:
+          json['userImage'], // This field is nullable, so no null check needed
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'])
+          : DateTime.now(),
       helpfulCount: json['helpfulCount'] ?? 0,
       isHelpful: json['isHelpful'] ?? false,
       isVerifiedPurchase: json['isVerifiedPurchase'] ?? false,

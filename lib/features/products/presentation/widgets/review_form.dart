@@ -129,9 +129,11 @@ class ReviewFormState extends State<ReviewForm> {
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isEditing
-              ? 'Your review has been updated!'
-              : 'Thank you for your review!'),
+          content: Text(
+            _isEditing
+                ? 'Your review has been updated!'
+                : 'Thank you for your review!',
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -177,10 +179,7 @@ class ReviewFormState extends State<ReviewForm> {
           const SizedBox(height: 24.0),
 
           // Rating stars
-          Text(
-            'Your Rating',
-            style: theme.textTheme.titleMedium,
-          ),
+          Text('Your Rating', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8.0),
           _buildRatingSelector(theme),
 
@@ -253,7 +252,9 @@ class ReviewFormState extends State<ReviewForm> {
                         width: 20.0,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.0,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(
@@ -282,7 +283,9 @@ class ReviewFormState extends State<ReviewForm> {
             padding: const EdgeInsets.all(4.0),
             child: Icon(
               _rating >= starPosition ? Icons.star : Icons.star_border,
-              color: _rating >= starPosition ? Colors.amber : theme.disabledColor,
+              color: _rating >= starPosition
+                  ? Colors.amber
+                  : theme.disabledColor,
               size: 36.0,
             ),
           ),

@@ -15,7 +15,8 @@ class CatalogDetailScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CatalogDetailScreen> createState() => _CatalogDetailScreenState();
+  ConsumerState<CatalogDetailScreen> createState() =>
+      _CatalogDetailScreenState();
 }
 
 class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
@@ -26,8 +27,12 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
         title: Text(widget.category),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-      ),      body: FutureBuilder<List<CatalogItem>>(
-        future: NavigationService.getTertiaryCategories(widget.brand, widget.category),
+      ),
+      body: FutureBuilder<List<CatalogItem>>(
+        future: NavigationService.getTertiaryCategories(
+          widget.brand,
+          widget.category,
+        ),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -54,8 +59,8 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
           final subcategories = snapshot.data ?? [];
 
           return subcategories.isEmpty
-            ? _buildNoSubcategoriesMessage()
-            : _buildSubcategoryList(subcategories);
+              ? _buildNoSubcategoriesMessage()
+              : _buildSubcategoryList(subcategories);
         },
       ),
     );
@@ -66,17 +71,13 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.category_outlined,
-            size: 64,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.category_outlined, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
             'No subcategories available for ${widget.category}',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Colors.grey[600],
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -117,9 +118,7 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: const BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: Colors.grey, width: 0.5),
-            ),
+            border: Border(bottom: BorderSide(color: Colors.grey, width: 0.5)),
           ),
           child: Row(
             children: [

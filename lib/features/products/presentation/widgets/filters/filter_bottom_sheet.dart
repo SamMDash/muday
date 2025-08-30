@@ -17,7 +17,8 @@ class FilterBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
-  late ProductFilter _workingFilter;  final Map<String, bool> _toggleFilters = {
+  late ProductFilter _workingFilter;
+  final Map<String, bool> _toggleFilters = {
     'inStockOnly': false,
     'onSaleOnly': false,
   };
@@ -27,7 +28,8 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
   void initState() {
     super.initState();
     final searchState = ref.read(searchProvider);
-    _workingFilter = searchState.activeFilters;    // Initialize the toggle filters from the active filters
+    _workingFilter = searchState
+        .activeFilters; // Initialize the toggle filters from the active filters
     _toggleFilters['inStockOnly'] = _workingFilter.inStockOnly ?? false;
     _toggleFilters['onSaleOnly'] = _workingFilter.onSaleOnly ?? false;
 
@@ -38,7 +40,8 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     int count = 0;
 
     // Count category filters
-    if (_workingFilter.categoryIds != null && _workingFilter.categoryIds!.isNotEmpty) {
+    if (_workingFilter.categoryIds != null &&
+        _workingFilter.categoryIds!.isNotEmpty) {
       count += _workingFilter.categoryIds!.length;
     }
 
@@ -57,7 +60,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     if (_workingFilter.minRating != null && _workingFilter.minRating! > 0) {
       count += 1;
     }
-      // Count toggle filters
+    // Count toggle filters
     if (_workingFilter.inStockOnly == true) count += 1;
     if (_workingFilter.onSaleOnly == true) count += 1;
 
@@ -84,7 +87,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     final searchState = ref.watch(searchProvider);
     final mediaQuery = MediaQuery.of(context);
     final bottomPadding = mediaQuery.padding.bottom;
-      // Define our toggle filter options
+    // Define our toggle filter options
     final List<ToggleFilterOption> toggleOptions = [
       const ToggleFilterOption(
         id: 'inStockOnly',
@@ -163,7 +166,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     onToggleChanged: (optionId, isActive) {
                       setState(() {
                         _toggleFilters[optionId] = isActive;
-                          switch (optionId) {
+                        switch (optionId) {
                           case 'inStockOnly':
                             _workingFilter = _workingFilter.copyWith(
                               inStockOnly: isActive,
@@ -182,7 +185,8 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                   ),
 
                   // Categories filter
-                  if (searchState.availableFilters['categories']?.isNotEmpty ?? false)
+                  if (searchState.availableFilters['categories']?.isNotEmpty ??
+                      false)
                     CategoryFilterWidget(
                       categories: searchState.availableFilters['categories']!,
                       onCategoriesSelected: (categoryIds) {

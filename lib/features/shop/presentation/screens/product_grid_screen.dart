@@ -41,7 +41,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     _allProducts = [
       _MockProduct(
         id: '1',
-        name: 'Bodycon Midi Dress',        brand: widget.brand,
+        name: 'Bodycon Midi Dress',
+        brand: widget.brand,
         category: widget.category,
         subcategory: 'Bodycon Dresses',
         price: 45.99,
@@ -57,7 +58,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       ),
       _MockProduct(
         id: '2',
-        name: 'Casual Maxi Dress',        brand: widget.brand,
+        name: 'Casual Maxi Dress',
+        brand: widget.brand,
         category: widget.category,
         subcategory: 'Maxi Dresses',
         price: 39.99,
@@ -71,7 +73,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         rating: 4.2,
         reviewCount: 89,
       ),
-      _MockProduct(        id: '3',
+      _MockProduct(
+        id: '3',
         name: 'Party Mini Dress',
         brand: widget.brand,
         category: widget.category,
@@ -99,9 +102,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         children: [
           _buildFilterBar(),
           _buildSortAndViewControls(),
-          Expanded(
-            child: _buildProductGrid(),
-          ),
+          Expanded(child: _buildProductGrid()),
         ],
       ),
       bottomNavigationBar: _buildBottomBar(),
@@ -131,7 +132,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         ),
         IconButton(
           icon: Icon(_viewMode == 'grid' ? Icons.view_list : Icons.grid_view),
-          onPressed: () => setState(() => _viewMode = _viewMode == 'grid' ? 'list' : 'grid'),
+          onPressed: () =>
+              setState(() => _viewMode = _viewMode == 'grid' ? 'list' : 'grid'),
         ),
       ],
     );
@@ -153,24 +155,41 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildFilterChip('All Filters', activeFilterCount > 0 ? '$activeFilterCount' : null, _showAllFiltersDialog),
+                  _buildFilterChip(
+                    'All Filters',
+                    activeFilterCount > 0 ? '$activeFilterCount' : null,
+                    _showAllFiltersDialog,
+                  ),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Price', _getPriceFilterLabel(), _showPriceFilter),
+                  _buildFilterChip(
+                    'Price',
+                    _getPriceFilterLabel(),
+                    _showPriceFilter,
+                  ),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Size', _getSizeFilterLabel(), _showSizeFilter),
+                  _buildFilterChip(
+                    'Size',
+                    _getSizeFilterLabel(),
+                    _showSizeFilter,
+                  ),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Color', _getColorFilterLabel(), _showColorFilter),
+                  _buildFilterChip(
+                    'Color',
+                    _getColorFilterLabel(),
+                    _showColorFilter,
+                  ),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Rating', _getRatingFilterLabel(), _showRatingFilter),
+                  _buildFilterChip(
+                    'Rating',
+                    _getRatingFilterLabel(),
+                    _showRatingFilter,
+                  ),
                 ],
               ),
             ),
           ),
           if (activeFilterCount > 0)
-            TextButton(
-              onPressed: _clearAllFilters,
-              child: const Text('Clear'),
-            ),
+            TextButton(onPressed: _clearAllFilters, child: const Text('Clear')),
         ],
       ),
     );
@@ -230,8 +249,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
             value: _sortBy,
             items: const [
               DropdownMenuItem(value: 'newest', child: Text('Newest')),
-              DropdownMenuItem(value: 'price_low', child: Text('Price: Low to High')),
-              DropdownMenuItem(value: 'price_high', child: Text('Price: High to Low')),
+              DropdownMenuItem(
+                value: 'price_low',
+                child: Text('Price: Low to High'),
+              ),
+              DropdownMenuItem(
+                value: 'price_high',
+                child: Text('Price: High to Low'),
+              ),
               DropdownMenuItem(value: 'rating', child: Text('Highest Rated')),
               DropdownMenuItem(value: 'popular', child: Text('Most Popular')),
             ],
@@ -243,10 +268,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           ),
           Text(
             '${_filteredProducts.length} results',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
           ),
         ],
       ),
@@ -268,13 +290,15 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           mainAxisSpacing: 12,
         ),
         itemCount: _filteredProducts.length,
-        itemBuilder: (context, index) => _buildProductCard(_filteredProducts[index]),
+        itemBuilder: (context, index) =>
+            _buildProductCard(_filteredProducts[index]),
       );
     } else {
       return ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: _filteredProducts.length,
-        itemBuilder: (context, index) => _buildProductListItem(_filteredProducts[index]),
+        itemBuilder: (context, index) =>
+            _buildProductListItem(_filteredProducts[index]),
       );
     }
   }
@@ -293,7 +317,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.grey.shade100,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(8),
+                      ),
                     ),
                     child: Center(
                       child: Icon(
@@ -360,11 +386,16 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   Row(
                     children: [
                       Row(
-                        children: List.generate(5, (i) => Icon(
-                          i < product.rating.floor() ? Icons.star : Icons.star_border,
-                          size: 12,
-                          color: Colors.amber,
-                        )),
+                        children: List.generate(
+                          5,
+                          (i) => Icon(
+                            i < product.rating.floor()
+                                ? Icons.star
+                                : Icons.star_border,
+                            size: 12,
+                            color: Colors.amber,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -471,7 +502,11 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       badges.add(_buildBadge('NEW', Colors.green));
     }
     if (product.isOnSale) {
-      final discount = ((product.originalPrice - product.price) / product.originalPrice * 100).round();
+      final discount =
+          ((product.originalPrice - product.price) /
+                  product.originalPrice *
+                  100)
+              .round();
       badges.add(_buildBadge('$discount% OFF', Colors.red));
     }
     if (product.isBestseller) {
@@ -508,26 +543,16 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.search_off,
-            size: 64,
-            color: Colors.grey.shade400,
-          ),
+          Icon(Icons.search_off, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
             'No products found',
-            style: TextStyle(
-              fontSize: 18,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 18, color: Colors.grey.shade600),
           ),
           const SizedBox(height: 8),
           Text(
             'Try adjusting your filters',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade500,
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
@@ -576,12 +601,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   void _applyFilters() {
     _filteredProducts = _allProducts.where((product) {
       // Brand/Category filtering (already done by screen parameters)
-      if (widget.subcategory != null && product.subcategory != widget.subcategory) {
+      if (widget.subcategory != null &&
+          product.subcategory != widget.subcategory) {
         return false;
       }
 
       // Apply dynamic filters
-      for (final filter in _activeFilters.entries) {        switch (filter.key) {
+      for (final filter in _activeFilters.entries) {
+        switch (filter.key) {
           case 'isNewIn':
             if (filter.value == true && !product.isNewIn) return false;
             break;
@@ -593,15 +620,18 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
             break;
           case 'priceRange':
             final range = filter.value as List<double>;
-            if (product.price < range[0] || product.price > range[1]) return false;
+            if (product.price < range[0] || product.price > range[1])
+              return false;
             break;
           case 'sizes':
             final selectedSizes = filter.value as List<String>;
-            if (!product.sizes.any((size) => selectedSizes.contains(size))) return false;
+            if (!product.sizes.any((size) => selectedSizes.contains(size)))
+              return false;
             break;
           case 'colors':
             final selectedColors = filter.value as List<String>;
-            if (!product.colors.any((color) => selectedColors.contains(color))) return false;
+            if (!product.colors.any((color) => selectedColors.contains(color)))
+              return false;
             break;
           case 'minRating':
             if (product.rating < filter.value) return false;
@@ -638,7 +668,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         _filteredProducts.sort((a, b) => b.rating.compareTo(a.rating));
         break;
       case 'popular':
-        _filteredProducts.sort((a, b) => b.reviewCount.compareTo(a.reviewCount));
+        _filteredProducts.sort(
+          (a, b) => b.reviewCount.compareTo(a.reviewCount),
+        );
         break;
     }
     setState(() {});
@@ -693,7 +725,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('All Filters'),
-        content: const Text('Comprehensive filter dialog would be implemented here with all filter options.'),
+        content: const Text(
+          'Comprehensive filter dialog would be implemented here with all filter options.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -725,9 +759,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   void _viewProductDetails(_MockProduct product) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Viewing ${product.name}')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Viewing ${product.name}')));
   }
 
   void _toggleWishlist(_MockProduct product) {
@@ -743,7 +777,8 @@ class _MockProduct {
   final String name;
   final String brand;
   final String category;
-  final String subcategory;  final double price;
+  final String subcategory;
+  final double price;
   final double originalPrice;
   final bool isNewIn;
   final bool isBestseller;
@@ -759,7 +794,8 @@ class _MockProduct {
     required this.name,
     required this.brand,
     required this.category,
-    required this.subcategory,    required this.price,
+    required this.subcategory,
+    required this.price,
     required this.originalPrice,
     required this.isNewIn,
     required this.isBestseller,

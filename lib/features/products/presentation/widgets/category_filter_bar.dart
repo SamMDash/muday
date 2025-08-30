@@ -77,16 +77,16 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
           category,
           style: isSelected
               ? widget.selectedStyle?.copyWith(color: Colors.white) ??
-                  TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  )
+                    TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    )
               : widget.unselectedStyle ??
-                  TextStyle(
-                    fontSize: 14,
-                    color: theme.textTheme.bodyLarge?.color,
-                  ),
+                    TextStyle(
+                      fontSize: 14,
+                      color: theme.textTheme.bodyLarge?.color,
+                    ),
         ),
         selected: isSelected,
         onSelected: (_) => _handleCategorySelect(category),
@@ -165,49 +165,45 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
         ],
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: _isLoading
           ? Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? GestureDetector(
-                  onTap: _loadCategories,
-                  child: Center(
+          ? GestureDetector(
+              onTap: _loadCategories,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    _errorMessage!,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                ),
+              ),
+            )
+          : Row(
+              children: [
+                _buildScrollControls(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    scrollDirection: Axis.horizontal,
+                    physics: BouncingScrollPhysics(),
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: theme.colorScheme.error),
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Row(
+                        children: categories
+                            .map((category) => _buildCategoryChip(category))
+                            .toList(),
                       ),
                     ),
                   ),
-                )
-              : Row(
-                  children: [
-                    _buildScrollControls(),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        scrollDirection: Axis.horizontal,
-                        physics: BouncingScrollPhysics(),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Row(
-                            children: categories
-                                .map((category) => _buildCategoryChip(category))
-                                .toList(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
+              ],
+            ),
     );
   }
 }

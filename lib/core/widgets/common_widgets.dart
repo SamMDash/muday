@@ -47,9 +47,7 @@ class AppButton extends StatelessWidget {
                 height: AppDesignSystem.iconSizeSM,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    _getTextColor(),
-                  ),
+                  valueColor: AlwaysStoppedAnimation<Color>(_getTextColor()),
                 ),
               )
             : Row(
@@ -135,6 +133,7 @@ class AppButton extends StatelessWidget {
 }
 
 enum AppButtonSize { small, medium, large }
+
 enum AppButtonVariant { primary, secondary, outline, ghost }
 
 // ===========================================================================
@@ -334,8 +333,8 @@ class AppCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: backgroundColor ?? AppDesignSystem.surface,
-        borderRadius: borderRadius ??
-            BorderRadius.circular(AppDesignSystem.radiusLG),
+        borderRadius:
+            borderRadius ?? BorderRadius.circular(AppDesignSystem.radiusLG),
         boxShadow: boxShadow ?? AppDesignSystem.shadowSM,
         border: border,
       ),
@@ -350,8 +349,8 @@ class AppCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: borderRadius ??
-              BorderRadius.circular(AppDesignSystem.radiusLG),
+          borderRadius:
+              borderRadius ?? BorderRadius.circular(AppDesignSystem.radiusLG),
           child: card,
         ),
       );
@@ -371,12 +370,7 @@ class AppLoading extends StatelessWidget {
   final double? size;
   final Color? color;
 
-  const AppLoading({
-    super.key,
-    this.message,
-    this.size,
-    this.color,
-  });
+  const AppLoading({super.key, this.message, this.size, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -439,9 +433,10 @@ class _AppSkeletonState extends State<AppSkeleton>
       duration: AppDesignSystem.durationMedium,
       vsync: this,
     );
-    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
     _controller.repeat(reverse: true);
   }
 
@@ -460,9 +455,11 @@ class _AppSkeletonState extends State<AppSkeleton>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: AppDesignSystem.surfaceContainer
-                .withValues(alpha: _animation.value),
-            borderRadius: widget.borderRadius ??
+            color: AppDesignSystem.surfaceContainer.withValues(
+              alpha: _animation.value,
+            ),
+            borderRadius:
+                widget.borderRadius ??
                 BorderRadius.circular(AppDesignSystem.radiusSM),
           ),
         );

@@ -25,17 +25,15 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
   final String? heroTag;
 
-  const ProductDetailScreen({
-    super.key,
-    required this.productId,
-    this.heroTag,
-  });
+  const ProductDetailScreen({super.key, required this.productId, this.heroTag});
 
   @override
-  ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
+  ConsumerState<ProductDetailScreen> createState() =>
+      _ProductDetailScreenState();
 }
 
-class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with SingleTickerProviderStateMixin {
+class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
+    with SingleTickerProviderStateMixin {
   final ProductService _productService = ProductService();
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
@@ -51,7 +49,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with 
     _tabController = TabController(length: 3, vsync: this);
     _productFuture = _fetchProductDetails();
     _initRelatedProducts();
-      // Add to recently viewed when product details load
+    // Add to recently viewed when product details load
     _productFuture.then((product) {
       // Add to recently viewed products
       ref.read(recentlyViewedProvider.notifier).addProduct(product);
@@ -90,7 +88,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with 
   }
 
   void _shareProduct(Product product) {
-    final message = """
+    final message =
+        """
 Check out this amazing product!
 ${product.name}
 Price: \$${product.price.toStringAsFixed(2)}
@@ -98,6 +97,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 """;
     Share.share(message);
   }
+
   void _openImageGallery(List<String> images, int initialIndex) {
     // Don't open gallery if no images or index is out of bounds
     if (images.isEmpty || initialIndex >= images.length || initialIndex < 0) {
@@ -107,10 +107,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => _FullScreenGallery(
-          images: images,
-          initialIndex: initialIndex,
-        ),
+        builder: (context) =>
+            _FullScreenGallery(images: images, initialIndex: initialIndex),
       ),
     );
   }
@@ -123,7 +121,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 
     return Scaffold(
       body: Padding(
-        padding: isDesktop ? const EdgeInsets.all(40.0) : EdgeInsets.zero, // Added padding only for large screens
+        padding: isDesktop
+            ? const EdgeInsets.all(40.0)
+            : EdgeInsets.zero, // Added padding only for large screens
         child: FutureBuilder<Product>(
           future: _productFuture,
           builder: (context, snapshot) {
@@ -148,11 +148,17 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const SizedBox.shrink();
           final product = snapshot.data!;
-          return _buildBottomActionBar(context, Theme.of(context).colorScheme, product);
+          return _buildBottomActionBar(
+            context,
+            Theme.of(context).colorScheme,
+            product,
+          );
         },
       ),
     );
-  }  Widget _buildDesktopLayout(BuildContext context, Product product) {
+  }
+
+  Widget _buildDesktopLayout(BuildContext context, Product product) {
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -166,7 +172,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildImageCarousel(product),
-                    const SizedBox(height: 24),                    // Reviews section - using single source of truth
+                    const SizedBox(
+                      height: 24,
+                    ), // Reviews section - using single source of truth
                     _buildSectionTitle('Customer Reviews', Theme.of(context)),
                     const SizedBox(height: 16),
                     // Reviews content that expands based on content
@@ -182,7 +190,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 flex: 3,
                 child: ProductDetailRightSection(
                   product: product,
-                  createCartItemCallback: (product, quantity) => ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
+                  createCartItemCallback: (product, quantity) =>
+                      ProductGrid.createDefaultCartItem(
+                        product,
+                      ).copyWith(quantity: quantity),
                   shareProductCallback: _shareProduct,
                 ),
               ),
@@ -196,7 +207,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Widget _buildMobileTabletLayout(BuildContext context, Product product, bool isTablet) {
+  Widget _buildMobileTabletLayout(
+    BuildContext context,
+    Product product,
+    bool isTablet,
+  ) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth <= 768;
 
@@ -209,7 +224,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             const SizedBox(height: 16),
             ProductDetailRightSection(
               product: product,
-              createCartItemCallback: (product, quantity) => ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
+              createCartItemCallback: (product, quantity) =>
+                  ProductGrid.createDefaultCartItem(
+                    product,
+                  ).copyWith(quantity: quantity),
               shareProductCallback: _shareProduct,
             ),
             const SizedBox(height: 24),
@@ -245,16 +263,22 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                     icon: Icon(
                       isInWishlist ? Icons.favorite : Icons.favorite_border,
                       color: isInWishlist ? Colors.red : null,
-                    ),                    onPressed: () async {
+                    ),
+                    onPressed: () async {
                       final authState = ref.read(authServiceProvider);
 
                       if (isInWishlist) {
                         wishlistNotifier.removeFromWishlist(product.id);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Removed from wishlist')),
-                        );                      } else {
+                          const SnackBar(
+                            content: Text('Removed from wishlist'),
+                          ),
+                        );
+                      } else {
                         wishlistNotifier.addToWishlist(
-                          ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity),
+                          ProductGrid.createDefaultCartItem(
+                            product,
+                          ).copyWith(quantity: quantity),
                         );
 
                         // Show promotional bottom sheet for guest users
@@ -266,7 +290,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                         }
                       }
                     },
-                    tooltip: isInWishlist ? 'Remove from wishlist' : 'Add to wishlist',
+                    tooltip: isInWishlist
+                        ? 'Remove from wishlist'
+                        : 'Add to wishlist',
                   );
                 },
               ),
@@ -280,7 +306,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               TabBar(
                 controller: _tabController,
                 labelColor: Theme.of(context).colorScheme.primary,
-                unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withAlpha(179),
+                unselectedLabelColor: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withAlpha(179),
                 indicatorColor: Theme.of(context).colorScheme.primary,
                 tabs: const [
                   Tab(text: 'Details'),
@@ -299,7 +327,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildDetailsTab(product, Theme.of(context), MediaQuery.of(context)),
+                _buildDetailsTab(
+                  product,
+                  Theme.of(context),
+                  MediaQuery.of(context),
+                ),
                 _buildSpecificationsTab(product, Theme.of(context)),
                 _buildReviewsTab(product, Theme.of(context)),
               ],
@@ -342,8 +374,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ),
     );
   }
-    Widget _buildImageCarousel(Product product) {
-    final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0; // Increased image height
+
+  Widget _buildImageCarousel(Product product) {
+    final imageHeight = MediaQuery.of(context).size.width > 768
+        ? 700.0
+        : 500.0; // Increased image height
 
     // Handle empty images array
     if (product.images.isEmpty) {
@@ -353,9 +388,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.image_not_supported,
-                 color: Colors.grey.shade400,
-                 size: 80),
+            Icon(
+              Icons.image_not_supported,
+              color: Colors.grey.shade400,
+              size: 80,
+            ),
             const SizedBox(height: 16),
             Text(
               'No images available',
@@ -421,7 +458,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 
             if (widget.heroTag != null && index == 0) {
               imageWidget = Hero(
-                tag: '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
+                tag:
+                    '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
                 child: imageWidget,
               );
             }
@@ -440,7 +478,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               mainAxisAlignment: MainAxisAlignment.center,
               children: product.images.asMap().entries.map((entry) {
                 return GestureDetector(
-                  onTap: () {/* Add functionality to navigate to specific image */},
+                  onTap: () {
+                    /* Add functionality to navigate to specific image */
+                  },
                   child: Container(
                     width: _currentImageIndex == entry.key ? 24 : 8,
                     height: 8,
@@ -487,10 +527,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.center,
-                colors: [
-                  Colors.black.withAlpha(127),
-                  Colors.transparent,
-                ],
+                colors: [Colors.black.withAlpha(127), Colors.transparent],
               ),
             ),
           ),
@@ -498,6 +535,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ],
     );
   }
+
   Widget _buildThumbnailGallery(List<String> images) {
     // Handle empty images array
     if (images.isEmpty) {
@@ -553,15 +591,18 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Widget _buildDetailsTab(Product product, ThemeData theme, MediaQueryData mediaQuery) {
+  Widget _buildDetailsTab(
+    Product product,
+    ThemeData theme,
+    MediaQueryData mediaQuery,
+  ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Thumbnail gallery
-          if (product.images.length > 1)
-            _buildThumbnailGallery(product.images),
+          if (product.images.length > 1) _buildThumbnailGallery(product.images),
 
           const SizedBox(height: 16),
 
@@ -580,7 +621,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               ),
 
               const SizedBox(height: 24),
-                // Color options if available
+              // Color options if available
               if (product.colors.isNotEmpty) ...[
                 _buildSectionTitle('Color', theme),
                 const SizedBox(height: 12),
@@ -588,7 +629,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   height: 50,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: product.colors.length,                    itemBuilder: (context, index) {
+                    itemCount: product.colors.length,
+                    itemBuilder: (context, index) {
                       // Ensure index is within bounds
                       if (index >= product.colors.length) {
                         return const SizedBox.shrink();
@@ -641,10 +683,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               children: [
                 const Text(
                   'Product Specifications',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 _buildSpecificationRow('Brand', product.brand, theme),
@@ -696,9 +735,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -722,9 +759,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             size: 18,
           ),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(spec),
-          ),
+          Expanded(child: Text(spec)),
         ],
       ),
     );
@@ -814,7 +849,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               child: LinearProgressIndicator(
                 value: percentage,
                 backgroundColor: Colors.grey.shade200,
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  theme.colorScheme.primary,
+                ),
                 minHeight: 8,
               ),
             ),
@@ -832,25 +869,35 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   Widget _buildRelatedProductsSection(ThemeData theme) {
     return FutureBuilder<List<Product>>(
       future: _relatedProductsFuture,
-      builder: (context, snapshot) {        if (snapshot.connectionState == ConnectionState.waiting) {
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return SkeletonLoading.productGrid(
             crossAxisCount: 4,
             itemCount: 8,
             aspectRatio: 0.7,
-          );} else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          );
+        } else if (snapshot.hasError ||
+            !snapshot.hasData ||
+            snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
         }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [            Padding(
-              padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(
+                left: 16.0,
+                right: 16.0,
+                bottom: 16.0,
+              ),
               child: _buildSectionTitle('You May Also Like', theme),
             ),
             ProductGrid(
               products: snapshot.data!,
               isLoading: false,
-              createCartItemCallback: (product) => ProductGrid.createDefaultCartItem(product),
+              createCartItemCallback: (product) =>
+                  ProductGrid.createDefaultCartItem(product),
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               physics: const NeverScrollableScrollPhysics(),
               heroTagPrefix: 'product_detail_suggestions',
@@ -864,13 +911,15 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   Widget _buildSectionTitle(String title, ThemeData theme) {
     return Text(
       title,
-      style: theme.textTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.bold,
-      ),
+      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
     );
   }
 
-  Widget _buildBottomActionBar(BuildContext context, ColorScheme colorScheme, Product product) {
+  Widget _buildBottomActionBar(
+    BuildContext context,
+    ColorScheme colorScheme,
+    Product product,
+  ) {
     // Only show bottom action bar on mobile layout
     if (MediaQuery.of(context).size.width > 1024) {
       return const SizedBox.shrink();
@@ -900,14 +949,18 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 icon: const Icon(Icons.shopping_cart),
                 label: const Text('Add to Cart'),
                 onPressed: product.countInStock > 0
-                  ? () {
-                      final cartItem = ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity);
-                      ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Added to cart')),
-                      );
-                    }
-                  : null,
+                    ? () {
+                        final cartItem = ProductGrid.createDefaultCartItem(
+                          product,
+                        ).copyWith(quantity: quantity);
+                        ref
+                            .read(cartProviderNotifier.notifier)
+                            .addToCart(cartItem);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Added to cart')),
+                        );
+                      }
+                    : null,
               ),
             ),
             const SizedBox(width: 16),
@@ -920,25 +973,27 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 icon: const Icon(Icons.flash_on),
                 label: const Text('Buy Now'),
                 onPressed: product.countInStock > 0
-                  ? () {
-                      // Create the cart item
-                      final item = ProductGrid.createDefaultCartItem(product).copyWith(quantity: quantity);
+                    ? () {
+                        // Create the cart item
+                        final item = ProductGrid.createDefaultCartItem(
+                          product,
+                        ).copyWith(quantity: quantity);
 
-                      // Add to cart
-                      ref.read(cartProviderNotifier.notifier).addToCart(item);
+                        // Add to cart
+                        ref.read(cartProviderNotifier.notifier).addToCart(item);
 
-                      // Navigate directly to payment screen
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => PaymentMethodScreen(
-                            amount: product.price * quantity,
-                            directCheckout: true,
+                        // Navigate directly to payment screen
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PaymentMethodScreen(
+                              amount: product.price * quantity,
+                              directCheckout: true,
+                            ),
                           ),
-                        ),
-                      );
-                    }
-                  : null,
+                        );
+                      }
+                    : null,
               ),
             ),
           ],
@@ -981,10 +1036,7 @@ class _FullScreenGallery extends StatefulWidget {
   final List<String> images;
   final int initialIndex;
 
-  const _FullScreenGallery({
-    required this.images,
-    required this.initialIndex,
-  });
+  const _FullScreenGallery({required this.images, required this.initialIndex});
 
   @override
   State<_FullScreenGallery> createState() => _FullScreenGalleryState();
@@ -997,8 +1049,11 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
   void initState() {
     super.initState();
     // Ensure initial index is within bounds
-    _currentIndex = widget.images.isEmpty ? 0 :
-                   (widget.initialIndex >= widget.images.length ? 0 : widget.initialIndex);
+    _currentIndex = widget.images.isEmpty
+        ? 0
+        : (widget.initialIndex >= widget.images.length
+              ? 0
+              : widget.initialIndex);
     _pageController = PageController(initialPage: _currentIndex);
   }
 
@@ -1022,13 +1077,16 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
         ),
       ),
       body: Stack(
-        children: [          PhotoViewGallery.builder(
+        children: [
+          PhotoViewGallery.builder(
             scrollPhysics: const BouncingScrollPhysics(),
             builder: (BuildContext context, int index) {
               // Ensure index is within bounds
               if (index >= widget.images.length || widget.images.isEmpty) {
                 return PhotoViewGalleryPageOptions(
-                  imageProvider: const AssetImage('assets/images/placeholder.png'),
+                  imageProvider: const AssetImage(
+                    'assets/images/placeholder.png',
+                  ),
                   initialScale: PhotoViewComputedScale.contained,
                 );
               }
@@ -1038,7 +1096,9 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
                 initialScale: PhotoViewComputedScale.contained,
                 minScale: PhotoViewComputedScale.contained * 0.8,
                 maxScale: PhotoViewComputedScale.covered * 2,
-                heroAttributes: PhotoViewHeroAttributes(tag: 'gallery_${widget.images[index]}'),
+                heroAttributes: PhotoViewHeroAttributes(
+                  tag: 'gallery_${widget.images[index]}',
+                ),
               );
             },
             itemCount: widget.images.length,

@@ -5,7 +5,9 @@ import '../../cart/data/models/cart_item.dart';
 /// Local storage service for wishlist items
 /// This allows users to save wishlist items locally even when not signed in
 class WishlistStorage {
-  static const String _wishlistKey = 'local_wishlist_items';  /// Get wishlist items from local storage
+  static const String _wishlistKey = 'local_wishlist_items';
+
+  /// Get wishlist items from local storage
   static Future<List<CartItem>> getLocalWishlist() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -24,20 +26,28 @@ class WishlistStorage {
       return [];
     }
   }
+
   /// Save wishlist items to local storage
   static Future<void> saveLocalWishlist(List<CartItem> items) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final wishlistJson = json.encode(items.map((item) => item.toJson()).toList());      await prefs.setString(_wishlistKey, wishlistJson);
+      final wishlistJson = json.encode(
+        items.map((item) => item.toJson()).toList(),
+      );
+      await prefs.setString(_wishlistKey, wishlistJson);
     } catch (e) {
       // Handle error silently or log to proper logging service
     }
-  }  /// Add item to local wishlist
+  }
+
+  /// Add item to local wishlist
   static Future<void> addToLocalWishlist(CartItem item) async {
     final currentItems = await getLocalWishlist();
 
     // Check if item already exists
-    final existingIndex = currentItems.indexWhere((existing) => existing.productId == item.productId);
+    final existingIndex = currentItems.indexWhere(
+      (existing) => existing.productId == item.productId,
+    );
 
     if (existingIndex == -1) {
       currentItems.add(item);
@@ -70,7 +80,9 @@ class WishlistStorage {
 
   /// Sync local wishlist with server wishlist
   /// This merges local items with server items, preferring server data
-  static Future<List<CartItem>> mergeWithServerWishlist(List<CartItem> serverItems) async {
+  static Future<List<CartItem>> mergeWithServerWishlist(
+    List<CartItem> serverItems,
+  ) async {
     final localItems = await getLocalWishlist();
     final mergedItems = <CartItem>[];
     final serverProductIds = serverItems.map((item) => item.productId).toSet();

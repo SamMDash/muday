@@ -4,7 +4,8 @@ import 'package:zemen/app/config/config.dart';
 class ApiConstants {
   /// Base URL for API requests
   static String get baseUrl => ApiConfig.apiUrl;
-  static const String baseUrlFallback = 'https://api.zemen.com'; // Fallback URL if config is missing
+  static const String baseUrlFallback =
+      'https://api.zemen.com'; // Fallback URL if config is missing
 
   // Timeout durations
   static const int connectionTimeout = 30000; // milliseconds
@@ -20,7 +21,8 @@ class ApiConstants {
   static const String login = '/auth/login';
   static const String loginEndpoint = '/api/users/login'; // Legacy endpoint
   static const String register = '/auth/register';
-  static const String registerEndpoint = '/api/users/register'; // Legacy endpoint
+  static const String registerEndpoint =
+      '/api/users/register'; // Legacy endpoint
   static const String refreshToken = '/auth/refresh';
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
@@ -59,7 +61,7 @@ class AppConstants {
   // App-wide constants
   static const String appName = 'Zemen';
   static const String appVersion = '1.0.0';
-    // Local storage keys (new unified naming convention)
+  // Local storage keys (new unified naming convention)
   static const String accessTokenKey = 'access_token';
   static const String userDataKey = 'user_data';
   static const String themeKey = 'app_theme';
@@ -75,7 +77,8 @@ class AppConstants {
   // Order constants
   static const double taxRate = 0.05; // 5% tax rate
   static const double shippingCost = 5.0; // $5 shipping fee
-  static const double freeShippingThreshold = 50.0; // Free shipping for orders over $50
+  static const double freeShippingThreshold =
+      50.0; // Free shipping for orders over $50
 
   // Backward compatibility - deprecated key names (for legacy code)
   @Deprecated('Use accessTokenKey instead')

@@ -66,7 +66,9 @@ class ToggleFiltersWidget extends StatelessWidget {
               ),
               secondary: Icon(
                 option.icon,
-                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                color: isActive
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
               ),
               value: isActive,
               onChanged: (value) => onToggleChanged(option.id, value),

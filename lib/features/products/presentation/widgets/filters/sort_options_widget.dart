@@ -97,7 +97,11 @@ class SortOptionsWidget extends ConsumerWidget {
     return _buildSortSelector(context, theme, currentSortOption);
   }
 
-  Widget _buildSortPopupMenu(BuildContext context, ThemeData theme, SortOption currentOption) {
+  Widget _buildSortPopupMenu(
+    BuildContext context,
+    ThemeData theme,
+    SortOption currentOption,
+  ) {
     return PopupMenuButton<String>(
       tooltip: 'Sort products',
       initialValue: currentOption.id,
@@ -161,7 +165,11 @@ class SortOptionsWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSortSelector(BuildContext context, ThemeData theme, String currentSortOption) {
+  Widget _buildSortSelector(
+    BuildContext context,
+    ThemeData theme,
+    String currentSortOption,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

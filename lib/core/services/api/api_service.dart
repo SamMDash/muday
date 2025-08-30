@@ -19,14 +19,16 @@ class ApiService {
   static const Duration _cacheExpiration = CacheService.defaultExpiration;
 
   ApiService() {
-    _dio = Dio(BaseOptions(
-      baseUrl: ApiConfig.baseUrl,
-      connectTimeout: Duration(seconds: ApiConfig.timeoutSeconds),
-      receiveTimeout: Duration(seconds: ApiConfig.timeoutSeconds),
-      validateStatus: (status) {
-        return status! < 500; // Accept all non-500 status codes
-      }
-    ));
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: ApiConfig.baseUrl,
+        connectTimeout: Duration(seconds: ApiConfig.timeoutSeconds),
+        receiveTimeout: Duration(seconds: ApiConfig.timeoutSeconds),
+        validateStatus: (status) {
+          return status! < 500; // Accept all non-500 status codes
+        },
+      ),
+    );
 
     // // Add logging interceptor in development mode
     // if (ApiConfig.enableLogging) {
@@ -41,54 +43,94 @@ class ApiService {
     // }
 
     // Add authentication interceptor
-    _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        // Add authorization header if available
-        final headers = await TokenStorage.getAuthHeaders();
-        options.headers.addAll(headers);
-        return handler.next(options);
-      },
-      onError: (DioException error, handler) async {
-        // Handle 401 errors (token expired)
-        if (error.response?.statusCode == 401) {
-          // This would be handled by the auth service
-        }
-        return handler.next(error);
-      }
-    ));
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          // Add authorization header if available
+          final headers = await TokenStorage.getAuthHeaders();
+          options.headers.addAll(headers);
+          return handler.next(options);
+        },
+        onError: (DioException error, handler) async {
+          // Handle 401 errors (token expired)
+          if (error.response?.statusCode == 401) {
+            // This would be handled by the auth service
+          }
+          return handler.next(error);
+        },
+      ),
+    );
   }
 
   /// Perform a GET request
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, Options? options}) async {
+  Future<Response> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
     try {
-      return await _dio.get(path, queryParameters: queryParameters, options: options);
+      return await _dio.get(
+        path,
+        queryParameters: queryParameters,
+        options: options,
+      );
     } catch (e) {
       rethrow;
     }
   }
 
   /// Perform a POST request
-  Future<Response> post(String path, {dynamic data, Map<String, dynamic>? queryParameters, Options? options}) async {
+  Future<Response> post(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
     try {
-      return await _dio.post(path, data: data, queryParameters: queryParameters, options: options);
+      return await _dio.post(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+      );
     } catch (e) {
       rethrow;
     }
   }
 
   /// Perform a PUT request
-  Future<Response> put(String path, {dynamic data, Map<String, dynamic>? queryParameters, Options? options}) async {
+  Future<Response> put(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
     try {
-      return await _dio.put(path, data: data, queryParameters: queryParameters, options: options);
+      return await _dio.put(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+      );
     } catch (e) {
       rethrow;
     }
   }
 
   /// Perform a DELETE request
-  Future<Response> delete(String path, {dynamic data, Map<String, dynamic>? queryParameters, Options? options}) async {
+  Future<Response> delete(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
     try {
-      return await _dio.delete(path, data: data, queryParameters: queryParameters, options: options);
+      return await _dio.delete(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+      );
     } catch (e) {
       rethrow;
     }
@@ -106,7 +148,8 @@ class ApiService {
     bool useCache = true,
     bool fallbackToCache = true,
   }) async {
-    final cacheKey = '${_cacheKeyPrefix}page=${page}_limit=${limit}_keyword=${keyword}_category=${category}_sortBy=$sortBy';
+    final cacheKey =
+        '${_cacheKeyPrefix}page=${page}_limit=${limit}_keyword=${keyword}_category=${category}_sortBy=$sortBy';
 
     // Try to get data from cache if useCache is true
     List<Product>? cachedProducts;
@@ -116,7 +159,7 @@ class ApiService {
         fromJson: (json) => (json['products'] as List)
             .map((item) => Product.fromJson(item))
             .toList(),
-        logExpiration: false,  // Reduce console noise
+        logExpiration: false, // Reduce console noise
       );
 
       if (cachedProducts != null) {
@@ -141,22 +184,23 @@ class ApiService {
       List<dynamic> productsList;
       if (response.data is List) {
         productsList = response.data;
-      } else if (response.data is Map && response.data.containsKey('products')) {
+      } else if (response.data is Map &&
+          response.data.containsKey('products')) {
         productsList = response.data['products'] as List;
       } else {
         throw Exception('Unexpected API response format');
       }
 
       try {
-        final products = productsList.map((product) => Product.fromJson(product)).toList();
+        final products = productsList
+            .map((product) => Product.fromJson(product))
+            .toList();
 
         // Save to cache using the unified CacheService
         if (useCache) {
-          await CacheService.set(
-            cacheKey,
-            {'products': productsList},
-            expiration: _cacheExpiration,
-          );
+          await CacheService.set(cacheKey, {
+            'products': productsList,
+          }, expiration: _cacheExpiration);
         }
 
         return products;
@@ -172,7 +216,7 @@ class ApiService {
           fromJson: (json) => (json['products'] as List)
               .map((item) => Product.fromJson(item))
               .toList(),
-          ignoreExpiration: true,  // This will ignore expiration
+          ignoreExpiration: true, // This will ignore expiration
         );
 
         if (expiredCachedProducts != null) {
@@ -190,7 +234,8 @@ class ApiService {
   }
 
   /// Method to get a single product by ID with caching
-  Future<Product> getProductById(String id, {
+  Future<Product> getProductById(
+    String id, {
     bool useCache = true,
     bool fallbackToCache = true,
   }) async {
@@ -238,7 +283,7 @@ class ApiService {
         final expiredCachedProduct = await CacheService.get<Product>(
           cacheKey,
           fromJson: Product.fromJson,
-          ignoreExpiration: true,  // This will ignore expiration
+          ignoreExpiration: true, // This will ignore expiration
         );
 
         if (expiredCachedProduct != null) {
@@ -258,6 +303,7 @@ class ApiService {
       // Silently handle cache clearing errors
     }
   }
+
   // Helper method to generate mock products for extreme fallback
   List<Product> _getMockProducts() {
     final mockProducts = [
@@ -270,7 +316,7 @@ class ApiService {
       'Coffee Mug',
       'Laptop Bag',
       'Phone Case',
-      'Water Bottle'
+      'Water Bottle',
     ];
 
     // Try to get categories from server, fall back to hardcoded if needed
@@ -284,7 +330,8 @@ class ApiService {
       (index) => Product(
         id: 'mock-${index + 1}',
         name: mockProducts[index],
-        description: 'This is a locally generated mock product for offline use. Features and availability may vary when connected.',
+        description:
+            'This is a locally generated mock product for offline use. Features and availability may vary when connected.',
         price: (19.99 + index * 5).toDouble(),
         category: categories[index % categories.length],
         brand: 'Zemen',
@@ -294,7 +341,8 @@ class ApiService {
         images: [], // Still empty for offline mode
         colors: index % 2 == 0 ? ['Black', 'White'] : ['Blue', 'Red'],
         material: index % 3 == 0 ? 'Cotton' : 'Polyester',
-        discount: index % 3 == 0 ? 15 : 0,        specifications: ['Mock Specification 1', 'Mock Specification 2'],
+        discount: index % 3 == 0 ? 15 : 0,
+        specifications: ['Mock Specification 1', 'Mock Specification 2'],
         reviews: [],
         thumbnailUrl: null,
         isNew: index < 3, // First 3 items are new
@@ -308,7 +356,9 @@ class ApiService {
   // Navigation-specific API methods
 
   /// Get complete navigation structure from server
-  Future<Map<String, dynamic>> getNavigationStructure({bool useCache = true}) async {
+  Future<Map<String, dynamic>> getNavigationStructure({
+    bool useCache = true,
+  }) async {
     const cacheKey = 'navigation_structure';
 
     // Try to get data from cache if useCache is true
@@ -339,7 +389,9 @@ class ApiService {
 
         return navigationData;
       } else {
-        throw Exception('Failed to load navigation structure: ${response.data['message']}');
+        throw Exception(
+          'Failed to load navigation structure: ${response.data['message']}',
+        );
       }
     } catch (e) {
       throw Exception('Network error while fetching navigation: $e');
@@ -349,7 +401,7 @@ class ApiService {
   /// Get all available brands from server
   Future<List<String>> getBrands({bool useCache = true}) async {
     const cacheKey = 'navigation_brands';
-      // Try to get data from cache if useCache is true
+    // Try to get data from cache if useCache is true
     if (useCache) {
       final cachedBrands = await CacheService.get<List<String>>(
         cacheKey,
@@ -369,11 +421,7 @@ class ApiService {
         final brands = List<String>.from(response.data['data']);
 
         // Cache the data
-        await CacheService.set(
-          cacheKey,
-          brands,
-          expiration: _cacheExpiration,
-        );
+        await CacheService.set(cacheKey, brands, expiration: _cacheExpiration);
 
         return brands;
       } else {
@@ -408,7 +456,9 @@ class ApiService {
       if (response.statusCode == 200 && response.data['success'] == true) {
         return List<Map<String, dynamic>>.from(response.data['data']);
       } else {
-        throw Exception('Failed to search navigation: ${response.data['message']}');
+        throw Exception(
+          'Failed to search navigation: ${response.data['message']}',
+        );
       }
     } catch (e) {
       throw Exception('Network error while searching navigation: $e');
@@ -450,10 +500,14 @@ class ApiService {
 
         return navigationData;
       } else {
-        throw Exception('Failed to load primary category navigation: ${response.data['message']}');
+        throw Exception(
+          'Failed to load primary category navigation: ${response.data['message']}',
+        );
       }
     } catch (e) {
-      throw Exception('Network error while fetching primary category navigation: $e');
+      throw Exception(
+        'Network error while fetching primary category navigation: $e',
+      );
     }
   }
 
@@ -463,7 +517,8 @@ class ApiService {
     String secondaryCategory, {
     bool useCache = true,
   }) async {
-    final cacheKey = 'navigation_secondary_${primaryCategory}_$secondaryCategory';
+    final cacheKey =
+        'navigation_secondary_${primaryCategory}_$secondaryCategory';
 
     // Try to get data from cache if useCache is true
     if (useCache) {
@@ -479,7 +534,9 @@ class ApiService {
     }
 
     try {
-      final response = await get('${ApiConfig.navigationUrl}/$primaryCategory/$secondaryCategory');
+      final response = await get(
+        '${ApiConfig.navigationUrl}/$primaryCategory/$secondaryCategory',
+      );
 
       if (response.statusCode == 200 && response.data['success'] == true) {
         final navigationData = response.data['data'] as Map<String, dynamic>;
@@ -493,10 +550,14 @@ class ApiService {
 
         return navigationData;
       } else {
-        throw Exception('Failed to load secondary category navigation: ${response.data['message']}');
+        throw Exception(
+          'Failed to load secondary category navigation: ${response.data['message']}',
+        );
       }
     } catch (e) {
-      throw Exception('Network error while fetching secondary category navigation: $e');
+      throw Exception(
+        'Network error while fetching secondary category navigation: $e',
+      );
     }
   }
 
@@ -507,7 +568,8 @@ class ApiService {
     String tertiaryCategory, {
     bool useCache = true,
   }) async {
-    final cacheKey = 'navigation_tertiary_${primaryCategory}_${secondaryCategory}_$tertiaryCategory';
+    final cacheKey =
+        'navigation_tertiary_${primaryCategory}_${secondaryCategory}_$tertiaryCategory';
 
     // Try to get data from cache if useCache is true
     if (useCache) {
@@ -523,7 +585,9 @@ class ApiService {
     }
 
     try {
-      final response = await get('${ApiConfig.navigationUrl}/$primaryCategory/$secondaryCategory/$tertiaryCategory');
+      final response = await get(
+        '${ApiConfig.navigationUrl}/$primaryCategory/$secondaryCategory/$tertiaryCategory',
+      );
 
       if (response.statusCode == 200 && response.data['success'] == true) {
         final navigationData = response.data['data'] as Map<String, dynamic>;
@@ -537,10 +601,14 @@ class ApiService {
 
         return navigationData;
       } else {
-        throw Exception('Failed to load tertiary category navigation: ${response.data['message']}');
+        throw Exception(
+          'Failed to load tertiary category navigation: ${response.data['message']}',
+        );
       }
     } catch (e) {
-      throw Exception('Network error while fetching tertiary category navigation: $e');
+      throw Exception(
+        'Network error while fetching tertiary category navigation: $e',
+      );
     }
   }
 
@@ -565,7 +633,9 @@ class ApiService {
       final response = await get('${ApiConfig.navigationUrl}/sitemap');
 
       if (response.statusCode == 200 && response.data['success'] == true) {
-        final sitemapData = List<Map<String, dynamic>>.from(response.data['data']);
+        final sitemapData = List<Map<String, dynamic>>.from(
+          response.data['data'],
+        );
 
         // Cache the data
         await CacheService.set(

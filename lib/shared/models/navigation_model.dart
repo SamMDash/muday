@@ -39,7 +39,7 @@ class CatalogItem {
 
   // Hierarchical structure (for backward compatibility)
   final List<CatalogItem> subcategories;
-    const CatalogItem({
+  const CatalogItem({
     required this.id,
     required this.name,
     this.displayName,
@@ -67,32 +67,43 @@ class CatalogItem {
     this.parent,
     this.subcategories = const [],
   });
-    /// Create from backend Navigation structure (secondary category)
+
+  /// Create from backend Navigation structure (secondary category)
   factory CatalogItem.fromNavigationJson(
     String secondaryCategoryName,
     Map<String, dynamic> secondaryCategoryData,
     String primaryCategory,
   ) {
-    final displayName = secondaryCategoryData['displayName'] ?? secondaryCategoryName;
-    final slug = secondaryCategoryData['slug'] ?? secondaryCategoryName.toLowerCase().replaceAll(' ', '-');
-    final metaItems = List<String>.from(secondaryCategoryData['metaItems'] ?? []);
+    final displayName =
+        secondaryCategoryData['displayName'] ?? secondaryCategoryName;
+    final slug =
+        secondaryCategoryData['slug'] ??
+        secondaryCategoryName.toLowerCase().replaceAll(' ', '-');
+    final metaItems = List<String>.from(
+      secondaryCategoryData['metaItems'] ?? [],
+    );
     final urls = secondaryCategoryData['urls'] as Map<String, dynamic>?;
 
     // Parse sections
-    final sectionsData = secondaryCategoryData['sections'] as List<dynamic>? ?? [];
+    final sectionsData =
+        secondaryCategoryData['sections'] as List<dynamic>? ?? [];
     final sections = <String, List<String>>{};
 
     for (var sectionData in sectionsData) {
       final section = sectionData as Map<String, dynamic>;
       final sectionName = section['name'] ?? section['displayName'] ?? '';
-      final tertiaryCategories = section['tertiaryCategories'] as List<dynamic>? ?? [];
+      final tertiaryCategories =
+          section['tertiaryCategories'] as List<dynamic>? ?? [];
 
-      sections[sectionName] = tertiaryCategories.map((item) {
-        if (item is Map<String, dynamic>) {
-          return item['displayName'] ?? item['name'] ?? '';
-        }
-        return item.toString();
-      }).toList().cast<String>();
+      sections[sectionName] = tertiaryCategories
+          .map((item) {
+            if (item is Map<String, dynamic>) {
+              return item['displayName'] ?? item['name'] ?? '';
+            }
+            return item.toString();
+          })
+          .toList()
+          .cast<String>();
     }
 
     return CatalogItem(
@@ -105,27 +116,28 @@ class CatalogItem {
       metaItems: metaItems,
       sections: sections,
       urls: urls,
-      parent: {
-        'primary': primaryCategory,
-        'secondary': secondaryCategoryName,
-      },
+      parent: {'primary': primaryCategory, 'secondary': secondaryCategoryName},
     );
   }
-    /// Create a tertiary category from section data
+
+  /// Create a tertiary category from section data
   factory CatalogItem.fromSectionItem(
     String itemName,
     String parentSecondaryCategoryName,
     String sectionName,
     String primaryCategory,
   ) {
-    final slug = '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${itemName.toLowerCase()}'.replaceAll(' ', '-');
+    final slug =
+        '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${itemName.toLowerCase()}'
+            .replaceAll(' ', '-');
 
     return CatalogItem(
       id: slug,
       name: itemName,
       displayName: itemName,
       slug: slug,
-      parentId: '${primaryCategory.toLowerCase()}_${parentSecondaryCategoryName.toLowerCase().replaceAll(' ', '_')}',
+      parentId:
+          '${primaryCategory.toLowerCase()}_${parentSecondaryCategoryName.toLowerCase().replaceAll(' ', '_')}',
       brand: primaryCategory,
       categoryType: 'tertiary',
       sectionName: sectionName,
@@ -136,20 +148,24 @@ class CatalogItem {
       },
     );
   }
-    /// Create a meta item (like "Shop All", "New In")
+
+  /// Create a meta item (like "Shop All", "New In")
   factory CatalogItem.fromMetaItem(
     String metaItemName,
     String parentSecondaryCategoryName,
     String primaryCategory,
   ) {
-    final slug = '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${metaItemName.toLowerCase()}'.replaceAll(' ', '-');
+    final slug =
+        '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${metaItemName.toLowerCase()}'
+            .replaceAll(' ', '-');
 
     return CatalogItem(
       id: slug,
       name: metaItemName,
       displayName: metaItemName,
       slug: slug,
-      parentId: '${primaryCategory.toLowerCase()}_${parentSecondaryCategoryName.toLowerCase().replaceAll(' ', '_')}',
+      parentId:
+          '${primaryCategory.toLowerCase()}_${parentSecondaryCategoryName.toLowerCase().replaceAll(' ', '_')}',
       brand: primaryCategory,
       categoryType: 'meta',
       parent: {
@@ -158,7 +174,8 @@ class CatalogItem {
       },
     );
   }
-    /// Create from API JSON response (matching backend Navigation model)
+
+  /// Create from API JSON response (matching backend Navigation model)
   factory CatalogItem.fromJson(Map<String, dynamic> json) {
     return CatalogItem(
       id: json['id'] ?? json['_id'] ?? json['slug'] ?? '',
@@ -177,34 +194,38 @@ class CatalogItem {
       imageUrl: json['imageUrl'],
       metadata: json['metadata'],
       tags: List<String>.from(json['tags'] ?? []),
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : null,
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'])
+          : null,
       metaItems: List<String>.from(json['metaItems'] ?? []),
       sections: json['sections'] != null
-        ? Map<String, List<String>>.from(
-            json['sections'].map(
-              (key, value) => MapEntry(key, List<String>.from(value ?? [])),
-            ),
-          )
-        : {},
+          ? Map<String, List<String>>.from(
+              json['sections'].map(
+                (key, value) => MapEntry(key, List<String>.from(value ?? [])),
+              ),
+            )
+          : {},
       categoryType: json['categoryType'],
       sectionName: json['sectionName'] ?? json['parent']?['section'],
       urls: json['urls'],
       breadcrumbs: json['breadcrumbs'] != null
-        ? List<Map<String, String>>.from(
-            (json['breadcrumbs'] as List).map(
-              (item) => Map<String, String>.from(item),
-            ),
-          )
-        : [],
+          ? List<Map<String, String>>.from(
+              (json['breadcrumbs'] as List).map(
+                (item) => Map<String, String>.from(item),
+              ),
+            )
+          : [],
       parent: json['parent'] != null
-        ? Map<String, String>.from(json['parent'])
-        : null,
+          ? Map<String, String>.from(json['parent'])
+          : null,
       subcategories: json['subcategories'] != null
-        ? List<CatalogItem>.from(
-            json['subcategories'].map((x) => CatalogItem.fromJson(x)),
-          )
-        : [],
+          ? List<CatalogItem>.from(
+              json['subcategories'].map((x) => CatalogItem.fromJson(x)),
+            )
+          : [],
     );
   }
 
@@ -232,7 +253,8 @@ class CatalogItem {
       'subcategories': subcategories.map((x) => x.toJson()).toList(),
     };
   }
-    CatalogItem copyWith({
+
+  CatalogItem copyWith({
     String? id,
     String? name,
     String? displayName,
@@ -276,7 +298,8 @@ class CatalogItem {
       iconUrl: iconUrl ?? this.iconUrl,
       imageUrl: imageUrl ?? this.imageUrl,
       metadata: metadata ?? this.metadata,
-      tags: tags ?? this.tags,      createdAt: createdAt ?? this.createdAt,
+      tags: tags ?? this.tags,
+      createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       metaItems: metaItems ?? this.metaItems,
       sections: sections ?? this.sections,
@@ -286,7 +309,8 @@ class CatalogItem {
       breadcrumbs: breadcrumbs ?? this.breadcrumbs,
       parent: parent ?? this.parent,
       subcategories: subcategories ?? this.subcategories,
-    );  }
+    );
+  }
 
   /// Get all child categories recursively
   List<CatalogItem> getAllChildren() {
@@ -298,7 +322,9 @@ class CatalogItem {
     // Add children from sections
     sections.forEach((sectionName, items) {
       for (String item in items) {
-        children.add(CatalogItem.fromSectionItem(item, name, sectionName, brand ?? ''));
+        children.add(
+          CatalogItem.fromSectionItem(item, name, sectionName, brand ?? ''),
+        );
       }
     });
 
@@ -314,8 +340,10 @@ class CatalogItem {
 
     return children;
   }
-    /// Check if this category has children (tertiary categories)
-  bool get hasChildren => subcategories.isNotEmpty || sections.isNotEmpty || metaItems.isNotEmpty;
+
+  /// Check if this category has children (tertiary categories)
+  bool get hasChildren =>
+      subcategories.isNotEmpty || sections.isNotEmpty || metaItems.isNotEmpty;
 
   /// Check if secondary category should be highlighted (for special styling)
   bool get isHighlighted {
@@ -362,5 +390,6 @@ class CatalogItem {
   int get hashCode => id.hashCode;
 
   @override
-  String toString() => 'CatalogItem(id: $id, name: $name, brand: $brand, type: $categoryType)';
+  String toString() =>
+      'CatalogItem(id: $id, name: $name, brand: $brand, type: $categoryType)';
 }

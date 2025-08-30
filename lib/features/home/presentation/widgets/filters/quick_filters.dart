@@ -59,14 +59,14 @@ class _QuickFiltersState extends State<QuickFilters>
       vsync: this,
     );
 
-    _bounceAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -2.0), weight: 1.0),
-      TweenSequenceItem(tween: Tween(begin: -2.0, end: 2.0), weight: 1.0),
-      TweenSequenceItem(tween: Tween(begin: 2.0, end: 0.0), weight: 1.0),
-    ]).animate(CurvedAnimation(
-      parent: _bounceController,
-      curve: Curves.easeInOut,
-    ));
+    _bounceAnimation =
+        TweenSequence<double>([
+          TweenSequenceItem(tween: Tween(begin: 0.0, end: -2.0), weight: 1.0),
+          TweenSequenceItem(tween: Tween(begin: -2.0, end: 2.0), weight: 1.0),
+          TweenSequenceItem(tween: Tween(begin: 2.0, end: 0.0), weight: 1.0),
+        ]).animate(
+          CurvedAnimation(parent: _bounceController, curve: Curves.easeInOut),
+        );
   }
 
   @override
@@ -96,7 +96,8 @@ class _QuickFiltersState extends State<QuickFilters>
   void _updateScrollArrows() {
     final scrollPosition = _scrollController.position.pixels;
     final showLeftArrow = scrollPosition > 10;
-    final showRightArrow = _scrollController.position.maxScrollExtent - scrollPosition > 10;
+    final showRightArrow =
+        _scrollController.position.maxScrollExtent - scrollPosition > 10;
 
     // Only update state if values have changed
     if (_showLeftArrow != showLeftArrow ||
@@ -118,7 +119,7 @@ class _QuickFiltersState extends State<QuickFilters>
     if (scrollLeft) {
       final newPosition = (_scrollPosition - scrollAmount).clamp(
         0.0,
-        _scrollController.position.maxScrollExtent
+        _scrollController.position.maxScrollExtent,
       );
       _scrollController.animateTo(
         newPosition,
@@ -128,7 +129,7 @@ class _QuickFiltersState extends State<QuickFilters>
     } else {
       final newPosition = (_scrollPosition + scrollAmount).clamp(
         0.0,
-        _scrollController.position.maxScrollExtent
+        _scrollController.position.maxScrollExtent,
       );
       _scrollController.animateTo(
         newPosition,
@@ -145,16 +146,19 @@ class _QuickFiltersState extends State<QuickFilters>
     HapticFeedback.lightImpact();
     widget.onFilterSelected(index);
   }
+
   @override
   Widget build(BuildContext context) {
     final isMobile = DesignSystem.isMobile(context);
 
-    final height = widget.height ?? DesignSystem.getResponsiveValue(
-      context,
-      mobile: 50.0,
-      tablet: 56.0,
-      desktop: 60.0,
-    );
+    final height =
+        widget.height ??
+        DesignSystem.getResponsiveValue(
+          context,
+          mobile: 50.0,
+          tablet: 56.0,
+          desktop: 60.0,
+        );
 
     final horizontalPadding = DesignSystem.getResponsiveValue(
       context,
@@ -172,9 +176,7 @@ class _QuickFiltersState extends State<QuickFilters>
       child: Align(
         alignment: widget.alignment,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: DesignSystem.maxContentWidth,
-          ),
+          constraints: BoxConstraints(maxWidth: DesignSystem.maxContentWidth),
           child: SizedBox(
             height: height,
             child: Padding(
@@ -256,7 +258,10 @@ class _QuickFiltersState extends State<QuickFilters>
       animation: _bounceAnimation,
       builder: (context, child) {
         return Transform.translate(
-          offset: Offset(isLeft ? _bounceAnimation.value : -_bounceAnimation.value, 0),
+          offset: Offset(
+            isLeft ? _bounceAnimation.value : -_bounceAnimation.value,
+            0,
+          ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -268,14 +273,13 @@ class _QuickFiltersState extends State<QuickFilters>
                 decoration: BoxDecoration(
                   color: DesignSystem.background,
                   borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
-                  border: Border.all(
-                    color: DesignSystem.outline,
-                    width: 1,
-                  ),
+                  border: Border.all(color: DesignSystem.outline, width: 1),
                   boxShadow: DesignSystem.shadowSM,
                 ),
                 child: Icon(
-                  isLeft ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                  isLeft
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
                   color: DesignSystem.primary,
                   size: DesignSystem.iconSizeSM,
                 ),
@@ -315,15 +319,29 @@ class _QuickFiltersState extends State<QuickFilters>
 
               return Padding(
                 padding: EdgeInsets.only(
-                  right: index == widget.filters.length - 1 ? 16 : horizontalSpacing / 2,
+                  right: index == widget.filters.length - 1
+                      ? 16
+                      : horizontalSpacing / 2,
                   left: index == 0 ? 0 : horizontalSpacing / 2,
                 ),
                 child: MouseRegion(
                   onEnter: (_) => setState(() => _hoveredIndex = index),
                   onExit: (_) => setState(() => _hoveredIndex = -1),
                   child: widget.usePills
-                    ? _getCachedPillFilter(context, name, isSelected, index, cacheKey)
-                    : _getCachedUnderlinedFilter(context, name, isSelected, index, cacheKey),
+                      ? _getCachedPillFilter(
+                          context,
+                          name,
+                          isSelected,
+                          index,
+                          cacheKey,
+                        )
+                      : _getCachedUnderlinedFilter(
+                          context,
+                          name,
+                          isSelected,
+                          index,
+                          cacheKey,
+                        ),
                 ),
               );
             }).toList(),
@@ -332,18 +350,41 @@ class _QuickFiltersState extends State<QuickFilters>
       ),
     );
   }
-    // Caching mechanism for pill filters
-  Widget _getCachedPillFilter(BuildContext context, String name, bool isSelected, int index, String cacheKey) {
+
+  // Caching mechanism for pill filters
+  Widget _getCachedPillFilter(
+    BuildContext context,
+    String name,
+    bool isSelected,
+    int index,
+    String cacheKey,
+  ) {
     if (!_cachedFilters.containsKey(cacheKey)) {
-      _cachedFilters[cacheKey] = _buildPillFilter(context, name, isSelected, index);
+      _cachedFilters[cacheKey] = _buildPillFilter(
+        context,
+        name,
+        isSelected,
+        index,
+      );
     }
     return _cachedFilters[cacheKey]!;
   }
 
   // Caching mechanism for underlined filters
-  Widget _getCachedUnderlinedFilter(BuildContext context, String name, bool isSelected, int index, String cacheKey) {
+  Widget _getCachedUnderlinedFilter(
+    BuildContext context,
+    String name,
+    bool isSelected,
+    int index,
+    String cacheKey,
+  ) {
     if (!_cachedFilters.containsKey(cacheKey)) {
-      _cachedFilters[cacheKey] = _buildUnderlinedFilter(context, name, isSelected, index);
+      _cachedFilters[cacheKey] = _buildUnderlinedFilter(
+        context,
+        name,
+        isSelected,
+        index,
+      );
     }
     return _cachedFilters[cacheKey]!;
   }
@@ -367,7 +408,13 @@ class _QuickFiltersState extends State<QuickFilters>
     }
     return false;
   }
-    Widget _buildPillFilter(BuildContext context, String name, bool isSelected, int index) {
+
+  Widget _buildPillFilter(
+    BuildContext context,
+    String name,
+    bool isSelected,
+    int index,
+  ) {
     final primaryColor = widget.activeColor ?? DesignSystem.primary;
     final isHovered = _hoveredIndex == index;
 
@@ -375,22 +422,29 @@ class _QuickFiltersState extends State<QuickFilters>
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _onFilterTap(index),
-        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),        splashColor: primaryColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+        splashColor: primaryColor.withValues(alpha: 0.1),
         highlightColor: primaryColor.withValues(alpha: 0.05),
         child: AnimatedContainer(
           duration: DesignSystem.animationFast,
-          padding: widget.pillPadding ?? EdgeInsets.symmetric(
-            horizontal: DesignSystem.spaceMD,
-            vertical: DesignSystem.spaceSM,
-          ),
+          padding:
+              widget.pillPadding ??
+              EdgeInsets.symmetric(
+                horizontal: DesignSystem.spaceMD,
+                vertical: DesignSystem.spaceSM,
+              ),
           decoration: BoxDecoration(
             color: isSelected
                 ? primaryColor
-                : (isHovered ? DesignSystem.surfaceVariant : Colors.transparent),
+                : (isHovered
+                      ? DesignSystem.surfaceVariant
+                      : Colors.transparent),
             border: Border.all(
               color: isSelected
                   ? primaryColor
-                  : (isHovered ? primaryColor.withValues(alpha: 0.3) : DesignSystem.outline),
+                  : (isHovered
+                        ? primaryColor.withValues(alpha: 0.3)
+                        : DesignSystem.outline),
               width: 1,
             ),
             borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
@@ -398,27 +452,39 @@ class _QuickFiltersState extends State<QuickFilters>
           ),
           child: Text(
             name,
-            style: (widget.fontSize != null
-                ? DesignSystem.labelMedium.copyWith(fontSize: widget.fontSize)
-                : DesignSystem.labelMedium)
-                .copyWith(
-              fontWeight: isSelected || isHovered ? FontWeight.w600 : FontWeight.w500,
-              color: isSelected
-                  ? DesignSystem.onPrimary
-                  : (isHovered
-                      ? primaryColor
-                      : (widget.inactiveColor ?? DesignSystem.onSurfaceVariant)),
-              letterSpacing: 0.3,
-            ),
+            style:
+                (widget.fontSize != null
+                        ? DesignSystem.labelMedium.copyWith(
+                            fontSize: widget.fontSize,
+                          )
+                        : DesignSystem.labelMedium)
+                    .copyWith(
+                      fontWeight: isSelected || isHovered
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? DesignSystem.onPrimary
+                          : (isHovered
+                                ? primaryColor
+                                : (widget.inactiveColor ??
+                                      DesignSystem.onSurfaceVariant)),
+                      letterSpacing: 0.3,
+                    ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildUnderlinedFilter(BuildContext context, String name, bool isSelected, int index) {
+  Widget _buildUnderlinedFilter(
+    BuildContext context,
+    String name,
+    bool isSelected,
+    int index,
+  ) {
     final textColor = widget.activeColor ?? DesignSystem.primary;
-    final inactiveTextColor = widget.inactiveColor ?? DesignSystem.onSurfaceVariant;
+    final inactiveTextColor =
+        widget.inactiveColor ?? DesignSystem.onSurfaceVariant;
     final isHovered = _hoveredIndex == index;
 
     return Material(
@@ -445,7 +511,9 @@ class _QuickFiltersState extends State<QuickFilters>
                       : (isHovered ? FontWeight.w500 : FontWeight.w400),
                   color: isSelected
                       ? textColor
-                      : (isHovered ? textColor.withValues(alpha: 0.8) : inactiveTextColor),
+                      : (isHovered
+                            ? textColor.withValues(alpha: 0.8)
+                            : inactiveTextColor),
                 ),
               ),
               SizedBox(height: DesignSystem.spaceXS),
@@ -459,7 +527,9 @@ class _QuickFiltersState extends State<QuickFilters>
                 decoration: BoxDecoration(
                   color: isSelected
                       ? textColor
-                      : (isHovered ? textColor.withValues(alpha: 0.5) : Colors.transparent),
+                      : (isHovered
+                            ? textColor.withValues(alpha: 0.5)
+                            : Colors.transparent),
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),

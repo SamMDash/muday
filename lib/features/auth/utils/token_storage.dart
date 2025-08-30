@@ -122,18 +122,27 @@ class TokenStorage {
       final now = DateTime.now();
 
       if (lastAttemptMillis != null) {
-        final lastAttempt = DateTime.fromMillisecondsSinceEpoch(lastAttemptMillis);
+        final lastAttempt = DateTime.fromMillisecondsSinceEpoch(
+          lastAttemptMillis,
+        );
         final attemptCount = prefs.getInt(refreshAttemptsCountKey) ?? 0;
 
         // If we've had multiple failures, implement exponential backoff
         if (attemptCount > 1) {
           // Wait longer between attempts as the number of failures increases
           // Max wait of 2 minutes
-          final backoffSeconds = math.min(math.pow(2, attemptCount).toInt(), 120);
-          final earliestNextAttempt = lastAttempt.add(Duration(seconds: backoffSeconds));
+          final backoffSeconds = math.min(
+            math.pow(2, attemptCount).toInt(),
+            120,
+          );
+          final earliestNextAttempt = lastAttempt.add(
+            Duration(seconds: backoffSeconds),
+          );
 
           if (now.isBefore(earliestNextAttempt)) {
-            _logger.w('Token refresh backoff in effect. Try again in ${earliestNextAttempt.difference(now).inSeconds} seconds');
+            _logger.w(
+              'Token refresh backoff in effect. Try again in ${earliestNextAttempt.difference(now).inSeconds} seconds',
+            );
             return false;
           }
         } else if (now.difference(lastAttempt).inSeconds < 5) {

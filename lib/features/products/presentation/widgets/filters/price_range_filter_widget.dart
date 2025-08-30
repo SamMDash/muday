@@ -16,10 +16,12 @@ class PriceRangeFilterWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<PriceRangeFilterWidget> createState() => _PriceRangeFilterWidgetState();
+  ConsumerState<PriceRangeFilterWidget> createState() =>
+      _PriceRangeFilterWidgetState();
 }
 
-class _PriceRangeFilterWidgetState extends ConsumerState<PriceRangeFilterWidget> {
+class _PriceRangeFilterWidgetState
+    extends ConsumerState<PriceRangeFilterWidget> {
   late RangeValues _currentRangeValues;
 
   @override
@@ -72,7 +74,9 @@ class _PriceRangeFilterWidgetState extends ConsumerState<PriceRangeFilterWidget>
                   widget.onRangeSelected(values);
                 },
                 activeColor: theme.colorScheme.primary,
-                inactiveColor: theme.colorScheme.primary.withAlpha((0.2 * 255).round()),
+                inactiveColor: theme.colorScheme.primary.withAlpha(
+                  (0.2 * 255).round(),
+                ),
               ),
               const SizedBox(height: 8),
               Row(

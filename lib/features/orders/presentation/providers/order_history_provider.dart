@@ -12,7 +12,7 @@ class Order {
   final double total;
   final List<Map<String, dynamic>> items;
   final String originalId; // Stores the original MongoDB ID
-  final String? status;   // Added status field
+  final String? status; // Added status field
 
   Order({
     required this.id,
@@ -78,9 +78,10 @@ class OrderHistoryState {
   }
 }
 
-final orderHistoryProvider = StateNotifierProvider<OrderHistoryNotifier, OrderHistoryState>((ref) {
-  return OrderHistoryNotifier();
-});
+final orderHistoryProvider =
+    StateNotifierProvider<OrderHistoryNotifier, OrderHistoryState>((ref) {
+      return OrderHistoryNotifier();
+    });
 
 class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   final Connectivity _connectivity = Connectivity();
@@ -149,23 +150,28 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     final token = await TokenStorage.getToken();
 
     if (token == null) {
-      state = state.copyWith(isLoading: false, error: 'Authentication required');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Authentication required',
+      );
       return;
     }
 
-    final response = await http.get(
-      Uri.parse('${ApiConfig.ordersUrl}/my/orders'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      },
-    ).timeout(
-      const Duration(seconds: ApiConfig.timeoutSeconds),
-      onTimeout: () {
-        throw Exception('Connection timeout. Please try again.');
-      },
-    );
-      if (response.statusCode == 200) {
+    final response = await http
+        .get(
+          Uri.parse('${ApiConfig.ordersUrl}/my/orders'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+        )
+        .timeout(
+          const Duration(seconds: ApiConfig.timeoutSeconds),
+          onTimeout: () {
+            throw Exception('Connection timeout. Please try again.');
+          },
+        );
+    if (response.statusCode == 200) {
       final responseData = json.decode(response.body);
       final List<dynamic> ordersData = responseData['orders'] ?? responseData;
 
@@ -179,9 +185,9 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
           id: int.parse(orderData['_id'].toString().substring(0, 8), radix: 16),
           date: orderData['createdAt'] ?? DateTime.now().toIso8601String(),
           total: (orderData['totalPrice'] as num?)?.toDouble() ?? 0.0,
-          items: (orderData['orderItems'] as List<dynamic>).map((item) =>
-            item as Map<String, dynamic>
-          ).toList(),
+          items: (orderData['orderItems'] as List<dynamic>)
+              .map((item) => item as Map<String, dynamic>)
+              .toList(),
           originalId: originalId,
           status: orderData['status']?.toString(),
         );
@@ -216,17 +222,23 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
 
       if (orderHistory != null) {
         final List<dynamic> decodedOrders = jsonDecode(orderHistory);
-        final orders = decodedOrders.map((order) => Order.fromJson(order)).toList();
+        final orders = decodedOrders
+            .map((order) => Order.fromJson(order))
+            .toList();
         state = state.copyWith(
           orders: orders,
           isLoading: false,
-          error: state.isOffline ? 'You are offline. Showing saved orders.' : null,
+          error: state.isOffline
+              ? 'You are offline. Showing saved orders.'
+              : null,
         );
       } else {
         state = state.copyWith(
           orders: [],
           isLoading: false,
-          error: state.isOffline ? 'You are offline. No saved orders found.' : null,
+          error: state.isOffline
+              ? 'You are offline. No saved orders found.'
+              : null,
         );
       }
     } catch (e) {
@@ -240,7 +252,9 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   Future<void> _saveToLocalStorage(List<Order> orders) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final orderHistory = jsonEncode(orders.map((order) => order.toJson()).toList());
+      final orderHistory = jsonEncode(
+        orders.map((order) => order.toJson()).toList(),
+      );
       await prefs.setString('orderHistory', orderHistory);
     } catch (e) {
       // Silently handle storage errors

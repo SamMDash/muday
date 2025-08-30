@@ -67,7 +67,11 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildMobileHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
+  Widget _buildMobileHeader(
+    ThemeData theme,
+    bool isDarkMode,
+    BuildContext context,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -124,7 +128,11 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildDesktopHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
+  Widget _buildDesktopHeader(
+    ThemeData theme,
+    bool isDarkMode,
+    BuildContext context,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -242,7 +250,8 @@ class HeaderWidget extends ConsumerWidget {
         final authState = ref.watch(authServiceProvider);
 
         // Get first letter of user name for avatar, if available
-        final String avatarText = authState.isAuthenticated && authState.user?.name != null
+        final String avatarText =
+            authState.isAuthenticated && authState.user?.name != null
             ? authState.user!.name[0].toUpperCase()
             : '';
 
@@ -253,23 +262,28 @@ class HeaderWidget extends ConsumerWidget {
               Navigator.push(
                 context,
                 PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) => const ProfileScreen(),
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                    const begin = Offset(0.0, 1.0);
-                    const end = Offset.zero;
-                    const curve = Curves.easeOutQuint;
+                  pageBuilder: (context, animation, secondaryAnimation) =>
+                      const ProfileScreen(),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) {
+                        const begin = Offset(0.0, 1.0);
+                        const end = Offset.zero;
+                        const curve = Curves.easeOutQuint;
 
-                    var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-                    var offsetAnimation = animation.drive(tween);
+                        var tween = Tween(
+                          begin: begin,
+                          end: end,
+                        ).chain(CurveTween(curve: curve));
+                        var offsetAnimation = animation.drive(tween);
 
-                    return SlideTransition(
-                      position: offsetAnimation,
-                      child: FadeTransition(
-                        opacity: animation,
-                        child: child,
-                      ),
-                    );
-                  },
+                        return SlideTransition(
+                          position: offsetAnimation,
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        );
+                      },
                 ),
               );
             },
@@ -279,8 +293,12 @@ class HeaderWidget extends ConsumerWidget {
                 gradient: authState.isAuthenticated
                     ? LinearGradient(
                         colors: [
-                          theme.colorScheme.primary.withAlpha(179), // 0.7 * 255 ~= 179
-                          theme.colorScheme.secondary.withAlpha(179), // 0.7 * 255 ~= 179
+                          theme.colorScheme.primary.withAlpha(
+                            179,
+                          ), // 0.7 * 255 ~= 179
+                          theme.colorScheme.secondary.withAlpha(
+                            179,
+                          ), // 0.7 * 255 ~= 179
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -292,7 +310,9 @@ class HeaderWidget extends ConsumerWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: theme.colorScheme.shadow.withAlpha(26), // 0.1 * 255 ~= 26
+                    color: theme.colorScheme.shadow.withAlpha(
+                      26,
+                    ), // 0.1 * 255 ~= 26
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -323,7 +343,12 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSearchField(ThemeData theme, bool isDarkMode, {bool isMobile = false, required BuildContext context}) {
+  Widget _buildSearchField(
+    ThemeData theme,
+    bool isDarkMode, {
+    bool isMobile = false,
+    required BuildContext context,
+  }) {
     return GestureDetector(
       onTap: () => context.push('/search'),
       child: Container(
@@ -351,7 +376,9 @@ class HeaderWidget extends ConsumerWidget {
           decoration: InputDecoration(
             hintText: 'Search products, brands, categories...',
             hintStyle: TextStyle(
-              color: theme.colorScheme.onSurface.withAlpha(128), // 0.5 * 255 ~= 128
+              color: theme.colorScheme.onSurface.withAlpha(
+                128,
+              ), // 0.5 * 255 ~= 128
               fontSize: 14,
               fontWeight: FontWeight.w400,
             ),
@@ -359,7 +386,9 @@ class HeaderWidget extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 16.0, right: 8.0),
               child: Icon(
                 Icons.search_rounded,
-                color: theme.colorScheme.onSurface.withAlpha(153), // 0.6 * 255 ~= 153
+                color: theme.colorScheme.onSurface.withAlpha(
+                  153,
+                ), // 0.6 * 255 ~= 153
                 size: 20,
               ),
             ),
@@ -400,18 +429,11 @@ class HeaderWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: IconButton(
-        icon: const Icon(
-          Icons.tune_rounded,
-          size: 18,
-          color: Colors.white,
-        ),
+        icon: const Icon(Icons.tune_rounded, size: 18, color: Colors.white),
         onPressed: () => context.push('/search'),
         tooltip: 'Advanced Search',
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(
-          minWidth: 36,
-          minHeight: 36,
-        ),
+        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
       ),
     );
   }

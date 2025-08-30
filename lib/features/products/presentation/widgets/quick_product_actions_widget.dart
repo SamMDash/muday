@@ -39,10 +39,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
         child: Card(
           elevation: 2,
           color: Colors.blue.shade50,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: content,
-          ),
+          child: Padding(padding: const EdgeInsets.all(16), child: content),
         ),
       );
     }
@@ -70,12 +67,8 @@ class QuickProductActionsWidget extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         horizontal
-            ? Row(
-                children: _buildButtons(context),
-              )
-            : Column(
-                children: _buildButtons(context),
-              ),
+            ? Row(children: _buildButtons(context))
+            : Column(children: _buildButtons(context)),
       ],
     );
   }

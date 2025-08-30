@@ -32,11 +32,7 @@ class SearchState {
       query: '',
       isLoading: false,
       hasError: false,
-      availableFilters: {
-        'categories': [],
-        'brands': [],
-        'colors': [],
-      },
+      availableFilters: {'categories': [], 'brands': [], 'colors': []},
     );
   }
 
@@ -66,10 +62,9 @@ class SearchState {
 class SearchNotifier extends StateNotifier<SearchState> {
   final ProductService _productService;
 
-  SearchNotifier({
-    required ProductService productService,
-  })  : _productService = productService,
-        super(SearchState.initial()) {
+  SearchNotifier({required ProductService productService})
+    : _productService = productService,
+      super(SearchState.initial()) {
     // Initialize data when created
     _loadProducts();
   }
@@ -149,9 +144,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
 
     // Apply category filter
     if (filter.categoryIds != null && filter.categoryIds!.isNotEmpty) {
-      filteredProducts = filteredProducts.where(
-        (product) => filter.categoryIds!.contains(product.category)
-      ).toList();
+      filteredProducts = filteredProducts
+          .where((product) => filter.categoryIds!.contains(product.category))
+          .toList();
     }
 
     // Apply price filter
@@ -159,26 +154,32 @@ class SearchNotifier extends StateNotifier<SearchState> {
       filteredProducts = ProductFilter.filterByPriceRange(
         filteredProducts,
         filter.priceRange!.start,
-        filter.priceRange!.end
+        filter.priceRange!.end,
       );
     }
 
     // Apply rating filter
     if (filter.minRating != null && filter.minRating! > 0) {
-      filteredProducts = ProductFilter.filterByRating(filteredProducts, filter.minRating!);
+      filteredProducts = ProductFilter.filterByRating(
+        filteredProducts,
+        filter.minRating!,
+      );
     }
 
     // Apply in-stock filter
     if (filter.inStockOnly == true) {
       filteredProducts = ProductFilter.filterByAvailability(filteredProducts);
-    }    // Apply on-sale filter
+    } // Apply on-sale filter
     if (filter.onSaleOnly == true) {
       filteredProducts = ProductFilter.filterByDiscount(filteredProducts);
     }
 
     // Apply sorting
     if (filter.sortBy != null) {
-      filteredProducts = ProductFilter.sortProducts(filteredProducts, filter.sortBy!);
+      filteredProducts = ProductFilter.sortProducts(
+        filteredProducts,
+        filter.sortBy!,
+      );
     }
 
     // Update state with filtered products
@@ -209,8 +210,8 @@ class SearchNotifier extends StateNotifier<SearchState> {
   }
 }
 
-final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((ref) {
-  return SearchNotifier(
-    productService: ProductService(),
-  );
+final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((
+  ref,
+) {
+  return SearchNotifier(productService: ProductService());
 });

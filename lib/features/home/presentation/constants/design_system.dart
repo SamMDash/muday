@@ -6,7 +6,9 @@ import '../../../../core/design/app_design_system.dart';
 
 /// Legacy design system - Use AppDesignSystem instead
 /// This class is deprecated and will be removed in future versions
-@Deprecated('Use AppDesignSystem from ../../../../core/design/app_design_system.dart instead')
+@Deprecated(
+  'Use AppDesignSystem from ../../../../core/design/app_design_system.dart instead',
+)
 class DesignSystem {
   // Color Palette - Forward to AppDesignSystem
   static const Color primary = AppDesignSystem.primary;
@@ -97,9 +99,12 @@ class DesignSystem {
   static const double gridGapSM = AppDesignSystem.spaceSM;
 
   // Helper methods for responsive design
-  static bool isMobile(BuildContext context) => AppDesignSystem.isMobile(context);
-  static bool isTablet(BuildContext context) => AppDesignSystem.isTablet(context);
-  static bool isDesktop(BuildContext context) => AppDesignSystem.isDesktop(context);
+  static bool isMobile(BuildContext context) =>
+      AppDesignSystem.isMobile(context);
+  static bool isTablet(BuildContext context) =>
+      AppDesignSystem.isTablet(context);
+  static bool isDesktop(BuildContext context) =>
+      AppDesignSystem.isDesktop(context);
 
   static double getResponsiveValue(
     BuildContext context, {

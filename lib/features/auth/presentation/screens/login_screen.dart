@@ -50,10 +50,12 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      final success = await ref.read(authServiceProvider.notifier).login(
-        email: _emailController.text,
-        password: _passwordController.text
-      );
+      final success = await ref
+          .read(authServiceProvider.notifier)
+          .login(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
 
       if (success && mounted) {
         GoRouter.of(context).goNamed('home');
@@ -65,7 +67,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           });
         } else {
           setState(() {
-            _errorMessage = "Login failed. Please check your credentials and try again.";
+            _errorMessage =
+                "Login failed. Please check your credentials and try again.";
           });
         }
       }
@@ -74,7 +77,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
       setState(() {
         if (e is SocketException) {
-          _errorMessage = "No internet connection. Please try again when you're online.";
+          _errorMessage =
+              "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
           _errorMessage = "Connection problem. Please try again later.";
         } else if (e is FormatException) {
@@ -144,7 +148,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -167,10 +174,15 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                        _obscurePassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: Colors.grey[600],
                       ),
                       onPressed: () {
@@ -194,7 +206,9 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                 SizedBox(
                   height: 50,
                   child: _isLoading || authState.isLoading
-                      ? const Center(child: CircularProgressIndicator(color: Colors.black))
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.black),
+                        )
                       : ElevatedButton(
                           onPressed: _login,
                           style: ElevatedButton.styleFrom(
@@ -205,7 +219,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: const Text('Sign In', style: TextStyle(fontSize: 16)),
+                          child: const Text(
+                            'Sign In',
+                            style: TextStyle(fontSize: 16),
+                          ),
                         ),
                 ),
 
@@ -229,10 +246,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                     child: const Text(
                       "Create account",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: Colors.black, fontSize: 16),
                     ),
                   ),
                 ),

@@ -32,9 +32,7 @@ class FashionNovaCategories {
     ),
 
     'CLOTHING': CategoryStructure(
-      metaItems: [
-        'All Clothing',
-      ],
+      metaItems: ['All Clothing'],
       sections: {
         'Shop By Category': [
           'Tops',
@@ -94,11 +92,7 @@ class FashionNovaCategories {
     ),
 
     'SALE': CategoryStructure(
-      metaItems: [
-        'Shop All Sale',
-        '80% Blowout Sale',
-        'New To Sale',
-      ],
+      metaItems: ['Shop All Sale', '80% Blowout Sale', 'New To Sale'],
       sections: {
         'Shop By Price': [
           '\$5 & Under Sale',
@@ -125,9 +119,7 @@ class FashionNovaCategories {
     ),
 
     'NOVA DEALS': CategoryStructure(
-      metaItems: [
-        'Shop All Deals',
-      ],
+      metaItems: ['Shop All Deals'],
       sections: {
         'Shop by Category': [
           'Dress Deals',
@@ -195,9 +187,7 @@ class FashionNovaCategories {
     ),
 
     'WEDDING SUITES': CategoryStructure(
-      metaItems: [
-        'Shop All Bridal Suite',
-      ],
+      metaItems: ['Shop All Bridal Suite'],
       sections: {
         'Bride': [
           'Bachelorette',
@@ -210,15 +200,8 @@ class FashionNovaCategories {
           'Bridal Lingerie',
           'Bridal Shoes & Accessories',
         ],
-        'Bridesmaids': [
-          'Dresses',
-          'Bachelorette',
-          'Shoes & Accessories',
-        ],
-        'Wedding Guests': [
-          'Black Tie Guest',
-          'Daytime Guest',
-        ],
+        'Bridesmaids': ['Dresses', 'Bachelorette', 'Shoes & Accessories'],
+        'Wedding Guests': ['Black Tie Guest', 'Daytime Guest'],
       },
     ),
 
@@ -781,13 +764,9 @@ class FashionNovaCategories {
           'Matching Separates',
           'Suiting',
         ],
-        'Shop By Color': [
-          'Black',
-          'White',
-          'Pink',
-          'Red',
-        ],
-      },    ),
+        'Shop By Color': ['Black', 'White', 'Pink', 'Red'],
+      },
+    ),
   };
 
   /// Category structure with grouped subcategories for MEN tab
@@ -864,10 +843,7 @@ class FashionNovaCategories {
     ),
 
     'SALE': CategoryStructure(
-      metaItems: [
-        'Shop All Sale',
-        'New In Sale',
-      ],
+      metaItems: ['Shop All Sale', 'New In Sale'],
       sections: {
         'Shop By Price': [
           '\$5 & Under Sale',
@@ -887,11 +863,7 @@ class FashionNovaCategories {
     ),
 
     'NOVA DEALS': CategoryStructure(
-      metaItems: [
-        'Shop All Deals',
-        'New In Deals',
-        'Best Selling Deals',
-      ],
+      metaItems: ['Shop All Deals', 'New In Deals', 'Best Selling Deals'],
       sections: {
         'Shop By Category': [
           'Tops Deals',
@@ -913,17 +885,8 @@ class FashionNovaCategories {
         'Sale Matching Sets',
       ],
       sections: {
-        'Shop By Style': [
-          'Short Sets',
-          'Pant Sets',
-          'Fleece Sets',
-          'Suiting',
-        ],
-        'Shop By Occasion': [
-          'Casual Sets',
-          'Going Out Sets',
-          'Vacation Sets',
-        ],
+        'Shop By Style': ['Short Sets', 'Pant Sets', 'Fleece Sets', 'Suiting'],
+        'Shop By Occasion': ['Casual Sets', 'Going Out Sets', 'Vacation Sets'],
         'Shop By Trend': [
           'Printed & Pattern Sets',
           'Swim Sets',
@@ -933,12 +896,7 @@ class FashionNovaCategories {
     ),
 
     'TOPS': CategoryStructure(
-      metaItems: [
-        'Shop All Tops',
-        'New In Tops',
-        'Tops Deals',
-        'Sale Tops',
-      ],
+      metaItems: ['Shop All Tops', 'New In Tops', 'Tops Deals', 'Sale Tops'],
       sections: {
         'Shop By Style': [
           'Graphic Tops',
@@ -1177,10 +1135,7 @@ class FashionNovaCategories {
 
   /// Category structure with grouped subcategories for KIDS tab
   static const Map<String, CategoryStructure> kidsCategories = {
-    'NEW IN': CategoryStructure(
-      metaItems: [],
-      sections: {},
-    ),
+    'NEW IN': CategoryStructure(metaItems: [], sections: {}),
 
     'CLOTHING': CategoryStructure(
       metaItems: [
@@ -1226,15 +1181,10 @@ class FashionNovaCategories {
       },
     ),
 
-    'SALE': CategoryStructure(
-      metaItems: [],
-      sections: {},
-    ),
+    'SALE': CategoryStructure(metaItems: [], sections: {}),
 
     'NOVA DEALS': CategoryStructure(
-      metaItems: [
-        'Shop All Deals',
-      ],
+      metaItems: ['Shop All Deals'],
       sections: {
         'Shop By Category': [
           'Matching Sets Deals',
@@ -1248,12 +1198,7 @@ class FashionNovaCategories {
     ),
 
     'GIRLS': CategoryStructure(
-      metaItems: [
-        'Shop All Girls',
-        'New In Girls',
-        'Nova Deals',
-        'Sale Girls',
-      ],
+      metaItems: ['Shop All Girls', 'New In Girls', 'Nova Deals', 'Sale Girls'],
       sections: {
         'Shop By Style': [
           'Matching Sets',
@@ -1285,11 +1230,7 @@ class FashionNovaCategories {
           'Cool Kids Graphics',
           'Swimwear',
         ],
-        'Shop By Trend': [
-          'Character Shop',
-          'Mommy & Me',
-          'Southern Charm',
-        ],
+        'Shop By Trend': ['Character Shop', 'Mommy & Me', 'Southern Charm'],
       },
     ),
 
@@ -1323,11 +1264,7 @@ class FashionNovaCategories {
           'Cool Kids Graphics',
           'Swimwear',
         ],
-        'Shop By Trend': [
-          'Character Shop',
-          'Matching Sets',
-          'Dad & Me',
-        ],
+        'Shop By Trend': ['Character Shop', 'Matching Sets', 'Dad & Me'],
       },
     ),
   };
@@ -1335,18 +1272,10 @@ class FashionNovaCategories {
   /// Category structure with grouped subcategories for BEAUTY tab
   static const Map<String, CategoryStructure> beautyCategories = {
     'NOVA BEAUTY': CategoryStructure(
-      metaItems: [
-        'Shop All',
-        'Glow Effect',
-      ],
+      metaItems: ['Shop All', 'Glow Effect'],
       sections: {
-        'Lip': [
-          'Lip Liner',
-          'Lip Gloss',
-        ],
-        'Eye': [
-          'Makeup Brushes & Tools',
-        ],
+        'Lip': ['Lip Liner', 'Lip Gloss'],
+        'Eye': ['Makeup Brushes & Tools'],
       },
     ),
 
@@ -1358,12 +1287,7 @@ class FashionNovaCategories {
         'Makeup Bags',
       ],
       sections: {
-        'Lips': [
-          'Shop All Lips',
-          'Lipstick',
-          'Lip Gloss',
-          'Lip Liner',
-        ],
+        'Lips': ['Shop All Lips', 'Lipstick', 'Lip Gloss', 'Lip Liner'],
         'Eyes': [
           'Shop All Eyes',
           'Eyeshadow Palettes',
@@ -1384,17 +1308,12 @@ class FashionNovaCategories {
           'Lash Tools',
           'Makeup Bags',
         ],
-        'Trending Brands': [
-          'NovaBeauty',
-          'Maven',
-        ],
+        'Trending Brands': ['NovaBeauty', 'Maven'],
       },
     ),
 
     'HAIR': CategoryStructure(
-      metaItems: [
-        'Shop All Hair',
-      ],
+      metaItems: ['Shop All Hair'],
       sections: {
         'Shop By Product': [
           'Hair Extensions',
@@ -1405,39 +1324,40 @@ class FashionNovaCategories {
       },
     ),
 
-    'NAILS': CategoryStructure(
-      metaItems: [],
-      sections: {},
-    ),
+    'NAILS': CategoryStructure(metaItems: [], sections: {}),
 
     'SKINCARE': CategoryStructure(
-      metaItems: [
-        'Shop All Skincare',
-      ],
+      metaItems: ['Shop All Skincare'],
       sections: {
-        'Body': [
-          'Body Lotion',
-          'Body Treatments',
-        ],
+        'Body': ['Body Lotion', 'Body Treatments'],
       },
     ),
   };
 
   /// Get structured category data based on brand tab
-  static CategoryStructure? getCategoryStructure(String category, String brand) {
-    final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(brand);
+  static CategoryStructure? getCategoryStructure(
+    String category,
+    String brand,
+  ) {
+    final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(
+      brand,
+    );
     return brandCategories?[category.toUpperCase()];
   }
 
   /// Get all category names for a brand
   static List<String> getAllCategoryNames(String brand) {
-    final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(brand);
+    final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(
+      brand,
+    );
     return brandCategories?.keys.toList() ?? [];
   }
 
   /// Check if category has structured data for a brand
   static bool hasStructuredCategory(String category, String brand) {
-    final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(brand);
+    final Map<String, CategoryStructure>? brandCategories = _getBrandCategories(
+      brand,
+    );
     return brandCategories?.containsKey(category.toUpperCase()) ?? false;
   }
 
@@ -1456,7 +1376,8 @@ class FashionNovaCategories {
         return beautyCategories;
       default:
         return womenCategories; // Default fallback
-    }  }
+    }
+  }
 }
 
 /// Data structure for category organization
@@ -1464,8 +1385,5 @@ class CategoryStructure {
   final List<String> metaItems;
   final Map<String, List<String>> sections;
 
-  const CategoryStructure({
-    this.metaItems = const [],
-    required this.sections,
-  });
+  const CategoryStructure({this.metaItems = const [], required this.sections});
 }

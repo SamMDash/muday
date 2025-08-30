@@ -47,11 +47,10 @@ class AnalyticsService {
     FirebaseCrashlytics? crashlytics,
     DeviceInfoPlugin? deviceInfo,
     Connectivity? connectivity,
-  }) :
-    _analytics = analytics ?? FirebaseAnalytics.instance,
-    _crashlytics = crashlytics ?? FirebaseCrashlytics.instance,
-    _deviceInfo = deviceInfo ?? DeviceInfoPlugin(),
-    _connectivity = connectivity ?? Connectivity();
+  }) : _analytics = analytics ?? FirebaseAnalytics.instance,
+       _crashlytics = crashlytics ?? FirebaseCrashlytics.instance,
+       _deviceInfo = deviceInfo ?? DeviceInfoPlugin(),
+       _connectivity = connectivity ?? Connectivity();
 
   /// Get singleton instance of the service
   static Future<AnalyticsService> getInstance() async {
@@ -104,7 +103,10 @@ class AnalyticsService {
   }
 
   /// Set user preferences for analytics and crash reporting
-  Future<void> setUserPreferences({bool? analyticsEnabled, bool? crashReportingEnabled}) async {
+  Future<void> setUserPreferences({
+    bool? analyticsEnabled,
+    bool? crashReportingEnabled,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
 
     if (analyticsEnabled != null) {
@@ -133,7 +135,10 @@ class AnalyticsService {
       if (defaultTargetPlatform == TargetPlatform.android) {
         final androidInfo = await _deviceInfo.androidInfo;
         _crashlytics.setCustomKey('device_model', androidInfo.model);
-        _crashlytics.setCustomKey('android_version', androidInfo.version.release);
+        _crashlytics.setCustomKey(
+          'android_version',
+          androidInfo.version.release,
+        );
         _crashlytics.setCustomKey('manufacturer', androidInfo.manufacturer);
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final iosInfo = await _deviceInfo.iosInfo;
@@ -148,7 +153,8 @@ class AnalyticsService {
 
   /// Handle connectivity changes
   Future<void> _handleConnectivityChange(ConnectivityResult result) async {
-    if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+    if (result == ConnectivityResult.mobile ||
+        result == ConnectivityResult.wifi) {
       // We're back online, try to send queued events
       _processOfflineEventQueue();
     }
@@ -160,8 +166,9 @@ class AnalyticsService {
 
     // Check if we're online
     final connectivityResult = await _connectivity.checkConnectivity();
-    final isOnline = connectivityResult == ConnectivityResult.mobile ||
-                    connectivityResult == ConnectivityResult.wifi;
+    final isOnline =
+        connectivityResult == ConnectivityResult.mobile ||
+        connectivityResult == ConnectivityResult.wifi;
 
     if (!isOnline) return;
 
@@ -174,10 +181,7 @@ class AnalyticsService {
         final eventName = event['name'] as String;
         final parameters = event['parameters'] as Map<String, dynamic>?;
 
-        await _analytics.logEvent(
-          name: eventName,
-          parameters: parameters,
-        );
+        await _analytics.logEvent(name: eventName, parameters: parameters);
       } catch (e) {
         // If there's an error, add back to queue
         _offlineEventQueue.add(event);
@@ -192,7 +196,10 @@ class AnalyticsService {
   Future<void> _saveOfflineEventQueue() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('offline_analytics_queue', json.encode(_offlineEventQueue));
+      await prefs.setString(
+        'offline_analytics_queue',
+        json.encode(_offlineEventQueue),
+      );
     } catch (e) {
       debugPrint('Error saving offline analytics queue: $e');
     }
@@ -215,20 +222,21 @@ class AnalyticsService {
   }
 
   /// Log a custom event with parameters
-  Future<void> logEvent(String eventName, {Map<String, dynamic>? parameters}) async {
+  Future<void> logEvent(
+    String eventName, {
+    Map<String, dynamic>? parameters,
+  }) async {
     if (!_analyticsEnabled) return;
 
     try {
       // Check if we're online
       final connectivityResult = await _connectivity.checkConnectivity();
-      final isOnline = connectivityResult == ConnectivityResult.mobile ||
-                      connectivityResult == ConnectivityResult.wifi;
+      final isOnline =
+          connectivityResult == ConnectivityResult.mobile ||
+          connectivityResult == ConnectivityResult.wifi;
 
       if (isOnline) {
-        await _analytics.logEvent(
-          name: eventName,
-          parameters: parameters,
-        );
+        await _analytics.logEvent(name: eventName, parameters: parameters);
       } else {
         // Save event to send later
         _offlineEventQueue.add({
@@ -263,14 +271,17 @@ class AnalyticsService {
     String? category,
     String? brand,
   }) async {
-    await logEvent('view_product', parameters: {
-      'product_id': productId,
-      'product_name': productName,
-      'price': price,
-      'currency': currency,
-      'category': category ?? '',
-      'brand': brand ?? '',
-    });
+    await logEvent(
+      'view_product',
+      parameters: {
+        'product_id': productId,
+        'product_name': productName,
+        'price': price,
+        'currency': currency,
+        'category': category ?? '',
+        'brand': brand ?? '',
+      },
+    );
   }
 
   /// Log when a user adds a product to cart
@@ -283,16 +294,19 @@ class AnalyticsService {
     String? category,
     String? brand,
   }) async {
-    await logEvent('add_to_cart', parameters: {
-      'product_id': productId,
-      'product_name': productName,
-      'price': price,
-      'quantity': quantity,
-      'currency': currency,
-      'category': category ?? '',
-      'brand': brand ?? '',
-      'value': price * quantity,
-    });
+    await logEvent(
+      'add_to_cart',
+      parameters: {
+        'product_id': productId,
+        'product_name': productName,
+        'price': price,
+        'quantity': quantity,
+        'currency': currency,
+        'category': category ?? '',
+        'brand': brand ?? '',
+        'value': price * quantity,
+      },
+    );
   }
 
   /// Log when a user removes a product from cart
@@ -303,14 +317,17 @@ class AnalyticsService {
     required int quantity,
     required String currency,
   }) async {
-    await logEvent('remove_from_cart', parameters: {
-      'product_id': productId,
-      'product_name': productName,
-      'price': price,
-      'quantity': quantity,
-      'currency': currency,
-      'value': price * quantity,
-    });
+    await logEvent(
+      'remove_from_cart',
+      parameters: {
+        'product_id': productId,
+        'product_name': productName,
+        'price': price,
+        'quantity': quantity,
+        'currency': currency,
+        'value': price * quantity,
+      },
+    );
   }
 
   /// Log when a user begins checkout
@@ -319,11 +336,14 @@ class AnalyticsService {
     required String currency,
     required int itemCount,
   }) async {
-    await logEvent('begin_checkout', parameters: {
-      'value': value,
-      'currency': currency,
-      'item_count': itemCount,
-    });
+    await logEvent(
+      'begin_checkout',
+      parameters: {
+        'value': value,
+        'currency': currency,
+        'item_count': itemCount,
+      },
+    );
   }
 
   /// Log when a purchase is completed
@@ -336,22 +356,23 @@ class AnalyticsService {
     double? shipping,
     double? tax,
   }) async {
-    await logEvent('purchase', parameters: {
-      'transaction_id': orderId,
-      'value': value,
-      'currency': currency,
-      'items': itemCount,
-      'coupon': couponCode ?? '',
-      'shipping': shipping ?? 0.0,
-      'tax': tax ?? 0.0,
-    });
+    await logEvent(
+      'purchase',
+      parameters: {
+        'transaction_id': orderId,
+        'value': value,
+        'currency': currency,
+        'items': itemCount,
+        'coupon': couponCode ?? '',
+        'shipping': shipping ?? 0.0,
+        'tax': tax ?? 0.0,
+      },
+    );
   }
 
   /// Log a search event
   Future<void> logSearch(String searchTerm) async {
-    await logEvent('search', parameters: {
-      'search_term': searchTerm,
-    });
+    await logEvent('search', parameters: {'search_term': searchTerm});
   }
 
   /// Log when a user adds an item to wishlist
@@ -361,16 +382,21 @@ class AnalyticsService {
     required double price,
     required String currency,
   }) async {
-    await logEvent('add_to_wishlist', parameters: {
-      'product_id': productId,
-      'product_name': productName,
-      'price': price,
-      'currency': currency,
-    });
+    await logEvent(
+      'add_to_wishlist',
+      parameters: {
+        'product_id': productId,
+        'product_name': productName,
+        'price': price,
+        'currency': currency,
+      },
+    );
   }
 
   /// Record a non-fatal error for analytics
-  Future<void> recordError(dynamic exception, StackTrace stack, {
+  Future<void> recordError(
+    dynamic exception,
+    StackTrace stack, {
     String? reason,
     bool fatal = false,
   }) async {
@@ -378,18 +404,23 @@ class AnalyticsService {
 
     try {
       // Safe handling of Firebase exceptions across all platforms
-      if (exception != null && exception.toString().contains('FirebaseException')) {
+      if (exception != null &&
+          exception.toString().contains('FirebaseException')) {
         // Extract meaningful data from the exception as a simple Map
-        final String errorMessage = exception.message ?? 'Unknown Firebase error';
+        final String errorMessage =
+            exception.message ?? 'Unknown Firebase error';
         final String errorCode = exception.code ?? 'unknown_code';
 
         // Log as a custom event for analytics
-        await logEvent('firebase_error', parameters: {
-          'error_type': 'FirebaseException',
-          'error_code': errorCode,
-          'error_message': errorMessage,
-          'fatal': fatal,
-        });
+        await logEvent(
+          'firebase_error',
+          parameters: {
+            'error_type': 'FirebaseException',
+            'error_code': errorCode,
+            'error_message': errorMessage,
+            'fatal': fatal,
+          },
+        );
 
         // Log a safe string representation to Crashlytics
         await _crashlytics.recordError(
@@ -412,7 +443,9 @@ class AnalyticsService {
 
       // Fallback to a simpler error reporting if the above fails
       try {
-        await _crashlytics.log('Failed to report error: ${exception.toString()}');
+        await _crashlytics.log(
+          'Failed to report error: ${exception.toString()}',
+        );
       } catch (_) {
         // Last resort - print to console
         debugPrint('Fatal error in error reporting: $exception');
@@ -421,7 +454,10 @@ class AnalyticsService {
   }
 
   /// Set custom user properties for better segmentation
-  Future<void> setUserProperty({required String name, required String? value}) async {
+  Future<void> setUserProperty({
+    required String name,
+    required String? value,
+  }) async {
     if (!_analyticsEnabled) return;
 
     try {
@@ -447,7 +483,10 @@ class AnalyticsService {
   }
 
   /// Log authentication events
-  Future<void> logAuthEvent(String eventType, {Map<String, dynamic>? parameters}) async {
+  Future<void> logAuthEvent(
+    String eventType, {
+    Map<String, dynamic>? parameters,
+  }) async {
     final params = {
       'auth_type': eventType,
       'timestamp': DateTime.now().millisecondsSinceEpoch,
@@ -462,18 +501,22 @@ class AnalyticsService {
     required bool success,
     String? errorMessage,
   }) async {
-    await logAuthEvent('login', parameters: {
-      'method': method,
-      'success': success,
-      'error': errorMessage ?? '',
-    });
+    await logAuthEvent(
+      'login',
+      parameters: {
+        'method': method,
+        'success': success,
+        'error': errorMessage ?? '',
+      },
+    );
   }
 
   /// Log logout event
   Future<void> logLogout({String? reason}) async {
-    await logAuthEvent('logout', parameters: {
-      'reason': reason ?? 'user_initiated',
-    });
+    await logAuthEvent(
+      'logout',
+      parameters: {'reason': reason ?? 'user_initiated'},
+    );
   }
 
   /// Log registration attempt
@@ -482,11 +525,14 @@ class AnalyticsService {
     required bool success,
     String? errorMessage,
   }) async {
-    await logAuthEvent('sign_up', parameters: {
-      'method': method,
-      'success': success,
-      'error': errorMessage ?? '',
-    });
+    await logAuthEvent(
+      'sign_up',
+      parameters: {
+        'method': method,
+        'success': success,
+        'error': errorMessage ?? '',
+      },
+    );
   }
 
   /// Log token refresh event
@@ -494,10 +540,10 @@ class AnalyticsService {
     required bool success,
     String? errorMessage,
   }) async {
-    await logAuthEvent('token_refresh', parameters: {
-      'success': success,
-      'error': errorMessage ?? '',
-    });
+    await logAuthEvent(
+      'token_refresh',
+      parameters: {'success': success, 'error': errorMessage ?? ''},
+    );
   }
 
   /// Log social login event (Google, Facebook, etc)
@@ -506,17 +552,18 @@ class AnalyticsService {
     required bool success,
     String? errorMessage,
   }) async {
-    await logAuthEvent('social_login', parameters: {
-      'provider': provider,
-      'success': success,
-      'error': errorMessage ?? '',
-    });
+    await logAuthEvent(
+      'social_login',
+      parameters: {
+        'provider': provider,
+        'success': success,
+        'error': errorMessage ?? '',
+      },
+    );
   }
 
   /// Log when user is automatically logged out due to token expiration
   Future<void> logAutoLogout({String reason = 'token_expired'}) async {
-    await logAuthEvent('auto_logout', parameters: {
-      'reason': reason,
-    });
+    await logAuthEvent('auto_logout', parameters: {'reason': reason});
   }
 }

@@ -24,7 +24,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   bool _isLoading = false;
   String? _errorMessage;
   bool _obscurePassword = true;
@@ -81,7 +82,9 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
             });
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Registration failed. Please try again.')),
+              const SnackBar(
+                content: Text('Registration failed. Please try again.'),
+              ),
             );
           }
         }
@@ -91,7 +94,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
       setState(() {
         if (e is SocketException) {
-          _errorMessage = "No internet connection. Please try again when you're online.";
+          _errorMessage =
+              "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
           _errorMessage = "Connection problem. Please try again later.";
         } else if (e is FormatException) {
@@ -161,7 +165,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                   ),
                   keyboardType: TextInputType.name,
                   validator: (value) {
@@ -184,7 +191,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -211,10 +221,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                        _obscurePassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: Colors.grey[600],
                       ),
                       onPressed: () {
@@ -248,10 +263,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscureConfirmPassword ? Icons.visibility : Icons.visibility_off,
+                        _obscureConfirmPassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: Colors.grey[600],
                       ),
                       onPressed: () {
@@ -277,10 +297,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 // Role Selection
                 Text(
                   'I am a:',
-                  style: TextStyle(
-                    color: Colors.grey[700],
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey[700], fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -291,14 +308,18 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            color: _selectedRole == 'buyer' ? Colors.black : Colors.grey[50],
+                            color: _selectedRole == 'buyer'
+                                ? Colors.black
+                                : Colors.grey[50],
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Center(
                             child: Text(
                               'Buyer',
                               style: TextStyle(
-                                color: _selectedRole == 'buyer' ? Colors.white : Colors.black,
+                                color: _selectedRole == 'buyer'
+                                    ? Colors.white
+                                    : Colors.black,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -313,14 +334,18 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            color: _selectedRole == 'seller' ? Colors.black : Colors.grey[50],
+                            color: _selectedRole == 'seller'
+                                ? Colors.black
+                                : Colors.grey[50],
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Center(
                             child: Text(
                               'Seller',
                               style: TextStyle(
-                                color: _selectedRole == 'seller' ? Colors.white : Colors.black,
+                                color: _selectedRole == 'seller'
+                                    ? Colors.white
+                                    : Colors.black,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -338,10 +363,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
                       _errorMessage ?? authState.errorMessage ?? '',
-                      style: TextStyle(
-                        color: Colors.grey[800],
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.grey[800], fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -351,7 +373,9 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   height: 50,
                   width: double.infinity,
                   child: _isLoading || authState.isLoading
-                      ? const Center(child: CircularProgressIndicator(color: Colors.black))
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.black),
+                        )
                       : ElevatedButton(
                           onPressed: _register,
                           style: ElevatedButton.styleFrom(
@@ -379,10 +403,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     onPressed: () => GoRouter.of(context).goNamed('login'),
                     child: const Text(
                       'Already have an account?',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.black, fontSize: 14),
                     ),
                   ),
                 ),

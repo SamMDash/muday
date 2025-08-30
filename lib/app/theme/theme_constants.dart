@@ -25,9 +25,12 @@ class ThemeConstants {
   static const double radiusXL = AppDesignSystem.radiusXL;
 
   // Animation durations - Forward to design system
-  static const int animFast = 150; // AppDesignSystem.durationFast.inMilliseconds
-  static const int animNormal = 300; // AppDesignSystem.durationMedium.inMilliseconds
-  static const int animSlow = 500; // AppDesignSystem.durationSlow.inMilliseconds
+  static const int animFast =
+      150; // AppDesignSystem.durationFast.inMilliseconds
+  static const int animNormal =
+      300; // AppDesignSystem.durationMedium.inMilliseconds
+  static const int animSlow =
+      500; // AppDesignSystem.durationSlow.inMilliseconds
 
   // Theme colors - Forward to design system
   static const Color primaryColor = AppDesignSystem.primary;

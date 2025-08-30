@@ -29,9 +29,7 @@ class PushNotificationsScreen extends StatelessWidget {
             onChanged: (value) {},
           ),
           const Divider(),
-          const ListTile(
-            title: Text('What Notifications You Are Receiving'),
-          ),
+          const ListTile(title: Text('What Notifications You Are Receiving')),
           const ListTile(
             leading: Icon(Icons.local_offer),
             title: Text('Exclusive App Deals'),

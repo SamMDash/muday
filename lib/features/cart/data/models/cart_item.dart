@@ -87,7 +87,8 @@ class CartItem {
     List<String> color = [];
     List<String> images = [];
     String brand = '';
-    int countInStock = 0;    int numReviews = 0;
+    int countInStock = 0;
+    int numReviews = 0;
     double rating = 0.0;
     String material = '';
     String imageUrl = '';
@@ -104,12 +105,16 @@ class CartItem {
 
       // Handle color array
       if (productData['color'] is List) {
-        color = List<String>.from(productData['color'].map((c) => c?.toString() ?? ''));
+        color = List<String>.from(
+          productData['color'].map((c) => c?.toString() ?? ''),
+        );
       }
 
       // Handle images array
       if (productData['images'] is List) {
-        images = List<String>.from(productData['images'].map((img) => img?.toString() ?? ''));
+        images = List<String>.from(
+          productData['images'].map((img) => img?.toString() ?? ''),
+        );
       }
 
       brand = productData['brand'] ?? '';
@@ -136,11 +141,15 @@ class CartItem {
 
       // Handle possible null for arrays
       if (json['color'] is List) {
-        color = List<String>.from(json['color'].map((c) => c?.toString() ?? ''));
+        color = List<String>.from(
+          json['color'].map((c) => c?.toString() ?? ''),
+        );
       }
 
       if (json['images'] is List) {
-        images = List<String>.from(json['images'].map((img) => img?.toString() ?? ''));
+        images = List<String>.from(
+          json['images'].map((img) => img?.toString() ?? ''),
+        );
       }
 
       brand = json['brand'] ?? '';
@@ -151,7 +160,8 @@ class CartItem {
       discount = _toDouble(json['discount']); // Extract discount
       isNew = json['isNew'] ?? false; // Extract isNew
       imageUrl = json['image'] ?? '';
-    }    return CartItem(
+    }
+    return CartItem(
       id: json['_id'] ?? '',
       productId: productId,
       name: name,
@@ -189,6 +199,7 @@ class CartItem {
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
+
   Map<String, dynamic> toJson() {
     return {
       '_id': id,

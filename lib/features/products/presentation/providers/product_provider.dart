@@ -9,14 +9,12 @@ class ProductState {
   final List<Product> products;
   final String? error;
 
-  ProductState({
-    this.isLoading = false,
-    this.products = const [],
-    this.error,
-  });
+  ProductState({this.isLoading = false, this.products = const [], this.error});
 }
 
-final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((ref) {
+final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
+  ref,
+) {
   final productService = ProductService();
   return ProductNotifier(productService, ref);
 });
@@ -43,10 +41,15 @@ class ProductNotifier extends StateNotifier<ProductState> {
         effectiveFilter = effectiveFilter.copyWith(status: 'approved');
       }
 
-      final result = await _productService.fetchProducts(filter: effectiveFilter, limit: 50);
-      final productsList = (result['products'] as List<dynamic>?)
-          ?.map((item) => Product.fromJson(item))
-          .toList() ?? [];
+      final result = await _productService.fetchProducts(
+        filter: effectiveFilter,
+        limit: 50,
+      );
+      final productsList =
+          (result['products'] as List<dynamic>?)
+              ?.map((item) => Product.fromJson(item))
+              .toList() ??
+          [];
 
       state = ProductState(products: productsList);
     } catch (e) {

@@ -30,40 +30,63 @@ class ProductOptions {
 
   factory ProductOptions.fromJson(Map<String, dynamic> json) {
     return ProductOptions(
-      categories: (json['categories'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      brands: (json['brands'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      sizes: (json['sizes'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      colors: (json['colors'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      materials: (json['materials'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      mainCategories: (json['mainCategories'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      subCategories: (json['subCategories'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      sections: (json['sections'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      styles: (json['styles'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      occasions: (json['occasions'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      tags: (json['tags'] as List<dynamic>?)
-          ?.map((item) => item.toString())
-          .toList() ?? [],
-      hierarchicalCategories: (json['hierarchicalCategories'] as Map<String, dynamic>?) ?? {},
+      categories:
+          (json['categories'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      brands:
+          (json['brands'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      sizes:
+          (json['sizes'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      colors:
+          (json['colors'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      materials:
+          (json['materials'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      mainCategories:
+          (json['mainCategories'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      subCategories:
+          (json['subCategories'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      sections:
+          (json['sections'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      styles:
+          (json['styles'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      occasions:
+          (json['occasions'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      tags:
+          (json['tags'] as List<dynamic>?)
+              ?.map((item) => item.toString())
+              .toList() ??
+          [],
+      hierarchicalCategories:
+          (json['hierarchicalCategories'] as Map<String, dynamic>?) ?? {},
     );
   }
 
@@ -110,9 +133,11 @@ class ProductOptions {
       styles: styles ?? this.styles,
       occasions: occasions ?? this.occasions,
       tags: tags ?? this.tags,
-      hierarchicalCategories: hierarchicalCategories ?? this.hierarchicalCategories,
+      hierarchicalCategories:
+          hierarchicalCategories ?? this.hierarchicalCategories,
     );
   }
+
   @override
   String toString() {
     return 'ProductOptions(categories: ${categories.length}, brands: ${brands.length}, sizes: ${sizes.length}, colors: ${colors.length}, materials: ${materials.length}, mainCategories: ${mainCategories.length}, subCategories: ${subCategories.length}, sections: ${sections.length}, styles: ${styles.length}, occasions: ${occasions.length}, tags: ${tags.length})';
@@ -181,6 +206,7 @@ class ProductOptions {
         occasions.length +
         tags.length;
   }
+
   /// Get categories for a given brand using the new catalog structure
   Future<List<String>> getCategoriesFor(String brand) async {
     // This method now uses the CatalogService instead of static data

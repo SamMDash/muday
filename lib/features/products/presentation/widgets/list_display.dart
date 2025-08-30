@@ -32,7 +32,9 @@ class ListDisplay<T> extends StatelessWidget {
     }
 
     // Apply maxItems limit only if specified
-    final displayItems = maxItems != null ? items.take(maxItems!).toList() : items;
+    final displayItems = maxItems != null
+        ? items.take(maxItems!).toList()
+        : items;
 
     // Create appropriate list based on scrollability
     return scrollable
@@ -40,7 +42,8 @@ class ListDisplay<T> extends StatelessWidget {
             shrinkWrap: true,
             physics: const ClampingScrollPhysics(),
             itemCount: displayItems.length,
-            itemBuilder: (context, index) => itemBuilder(context, displayItems[index]),
+            itemBuilder: (context, index) =>
+                itemBuilder(context, displayItems[index]),
           )
         : Column(
             children: displayItems

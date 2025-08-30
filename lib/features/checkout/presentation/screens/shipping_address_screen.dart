@@ -10,7 +10,8 @@ class ShippingAddressScreen extends ConsumerStatefulWidget {
   const ShippingAddressScreen({super.key});
 
   @override
-  ConsumerState<ShippingAddressScreen> createState() => _ShippingAddressScreenState();
+  ConsumerState<ShippingAddressScreen> createState() =>
+      _ShippingAddressScreenState();
 }
 
 class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
@@ -65,7 +66,9 @@ class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
         'country': _countryController.text,
       };
 
-      ref.read(checkoutProviderNotifier.notifier).saveShippingAddress(shippingAddress);
+      ref
+          .read(checkoutProviderNotifier.notifier)
+          .saveShippingAddress(shippingAddress);
 
       // Navigate to payment method screen
       Navigator.of(context).pushNamed(PaymentMethodScreen.routeName);
@@ -90,10 +93,7 @@ class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
               children: [
                 const Text(
                   'Enter your shipping details',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
@@ -191,10 +191,7 @@ class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
                         ? const CircularProgressIndicator(color: Colors.white)
                         : const Text(
                             'Continue to Payment',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
+                            style: TextStyle(fontSize: 16, color: Colors.white),
                           ),
                   ),
                 ),

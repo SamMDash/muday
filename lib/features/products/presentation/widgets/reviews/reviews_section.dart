@@ -11,10 +11,7 @@ class ReviewsSection extends ConsumerStatefulWidget {
   final String productId;
 
   /// Constructor
-  const ReviewsSection({
-    super.key,
-    required this.productId,
-  });
+  const ReviewsSection({super.key, required this.productId});
 
   @override
   ConsumerState<ReviewsSection> createState() => _ReviewsSectionState();
@@ -46,7 +43,8 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
       'userName': 'Sarah K.',
       'rating': 4.0,
       'date': 'April 28, 2025',
-      'comment': 'Great fit and really comfortable. The material is high quality.',
+      'comment':
+          'Great fit and really comfortable. The material is high quality.',
       'helpfulVotes': 5,
       'fitType': 'True to Size',
       'sizePurchased': 'S',
@@ -189,7 +187,10 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                 ),
                 child: Text('See all $reviewCount reviews'),
               ),

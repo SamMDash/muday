@@ -24,7 +24,8 @@ class SectionDetailScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SectionDetailScreen> createState() => _SectionDetailScreenState();
+  ConsumerState<SectionDetailScreen> createState() =>
+      _SectionDetailScreenState();
 }
 
 class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
@@ -54,10 +55,16 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
         _filteredProducts = widget.products;
       } else {
         _filteredProducts = widget.products
-            .where((product) =>
-                product.name.toLowerCase().contains(query.toLowerCase()) ||
-                (product.description?.toLowerCase() ?? "").contains(query.toLowerCase()) ||
-                (product.brand?.toLowerCase() ?? "").contains(query.toLowerCase()))
+            .where(
+              (product) =>
+                  product.name.toLowerCase().contains(query.toLowerCase()) ||
+                  (product.description?.toLowerCase() ?? "").contains(
+                    query.toLowerCase(),
+                  ) ||
+                  (product.brand?.toLowerCase() ?? "").contains(
+                    query.toLowerCase(),
+                  ),
+            )
             .toList();
       }
     });
@@ -72,6 +79,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
       }
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -81,7 +89,9 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
 
     // Get theme for this section
     final sectionTheme = SectionStyles.getThemeForSection(widget.title);
-    final titleColor = widget.backgroundColor != null ? Colors.black : sectionTheme.titleColor;
+    final titleColor = widget.backgroundColor != null
+        ? Colors.black
+        : sectionTheme.titleColor;
 
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? sectionTheme.backgroundColor,
@@ -92,7 +102,8 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
             SliverAppBar(
               pinned: true,
               automaticallyImplyLeading: false,
-              backgroundColor: widget.backgroundColor ?? sectionTheme.backgroundColor,
+              backgroundColor:
+                  widget.backgroundColor ?? sectionTheme.backgroundColor,
               elevation: 0,
               toolbarHeight: isMobile ? 56.0 : 70.0,
               title: Row(
@@ -100,7 +111,8 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                 children: [
                   // Back button
                   IconButton(
-                    icon: Icon(Icons.arrow_back,
+                    icon: Icon(
+                      Icons.arrow_back,
                       size: isMobile ? 22.0 : 24.0,
                       color: Colors.black,
                     ),
@@ -177,48 +189,50 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                   ),
                 ],
               ),
-              bottom: _isSearching ? PreferredSize(
-                preferredSize: Size.fromHeight(60.0),
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: 10.0,
-                    left: 16.0,
-                    right: 16.0,
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Search in ${widget.title}',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                        borderSide: BorderSide(
-                          color: Colors.grey.shade300,
+              bottom: _isSearching
+                  ? PreferredSize(
+                      preferredSize: Size.fromHeight(60.0),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: 10.0,
+                          left: 16.0,
+                          right: 16.0,
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: 'Search in ${widget.title}',
+                            prefixIcon: const Icon(Icons.search),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                              borderSide: BorderSide(
+                                color: sectionTheme.accentColor,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0.0,
+                              horizontal: 16.0,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                          ),
+                          onChanged: _filterProducts,
                         ),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                        borderSide: BorderSide(
-                          color: Colors.grey.shade300,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                        borderSide: BorderSide(
-                          color: sectionTheme.accentColor,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 0.0,
-                        horizontal: 16.0,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                    ),
-                    onChanged: _filterProducts,
-                  ),
-                ),
-              ) : null,
+                    )
+                  : null,
             ),
 
             // Section subtitle and item count
@@ -268,7 +282,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                     ),
                   ),
                 ),
-              ),            // Loading indicator
+              ), // Loading indicator
             if (_isLoading)
               SliverFillRemaining(
                 child: Center(
@@ -276,14 +290,21 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                     color: sectionTheme.accentColor,
                   ),
                 ),
-              )            else              // Use reusable ProductGrid component wrapped in a SliverToBoxAdapter
+              )
+            else // Use reusable ProductGrid component wrapped in a SliverToBoxAdapter
               SliverToBoxAdapter(
                 child: ProductGrid(
                   products: _filteredProducts,
-                  isLoading: false, // We handle loading state separately in this screen
-                  createCartItemCallback: widget.createCartItemCallback ?? ProductGrid.createDefaultCartItem,
+                  isLoading:
+                      false, // We handle loading state separately in this screen
+                  createCartItemCallback:
+                      widget.createCartItemCallback ??
+                      ProductGrid.createDefaultCartItem,
                   // Set custom padding to match section design
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4.0,
+                    vertical: 4.0,
+                  ),
                   // Use ClampingScrollPhysics to avoid bouncing effect
                   physics: const ClampingScrollPhysics(),
                   heroTagPrefix: 'section_detail',

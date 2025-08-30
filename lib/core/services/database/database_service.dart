@@ -19,11 +19,7 @@ class DatabaseService {
 
   Future<Database> _initDatabase() async {
     String path = join(await getDatabasesPath(), 'zemen_app.db');
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    return await openDatabase(path, version: 1, onCreate: _onCreate);
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -91,7 +87,8 @@ class DatabaseService {
         'id': product.id,
         'data': jsonEncode({
           '_id': product.id,
-          'name': product.name,          'description': product.description,
+          'name': product.name,
+          'description': product.description,
           'price': product.price,
           'category': product.category,
           'color': product.colors,
@@ -135,10 +132,13 @@ class DatabaseService {
     // Apply filters if provided
     if (keyword != null && keyword.isNotEmpty) {
       final lowercaseKeyword = keyword.toLowerCase();
-      products = products.where((p) =>
-        p.name.toLowerCase().contains(lowercaseKeyword) ||
-        p.description.toLowerCase().contains(lowercaseKeyword)
-      ).toList();
+      products = products
+          .where(
+            (p) =>
+                p.name.toLowerCase().contains(lowercaseKeyword) ||
+                p.description.toLowerCase().contains(lowercaseKeyword),
+          )
+          .toList();
     }
 
     if (category != null && category.isNotEmpty) {
@@ -152,7 +152,7 @@ class DatabaseService {
         final endIndex = startIndex + limit;
         products = products.sublist(
           startIndex,
-          endIndex < products.length ? endIndex : products.length
+          endIndex < products.length ? endIndex : products.length,
         );
       } else {
         products = [];
@@ -192,16 +192,12 @@ class DatabaseService {
     }
 
     // Add to cart
-    await db.insert(
-      'cart',
-      {
-        'id': '${productId}_$now',
-        'productId': productId,
-        'quantity': quantity,
-        'lastUpdated': now,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('cart', {
+      'id': '${productId}_$now',
+      'productId': productId,
+      'quantity': quantity,
+      'lastUpdated': now,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
 
     // Add sync operation to queue
     await addToSyncQueue(
@@ -222,17 +218,14 @@ class DatabaseService {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    await db.insert(
-      'sync_queue',
-      {
-        'endpoint': endpoint,
-        'method': method,
-        'data': data != null ? jsonEncode(data) : null,
-        'headers': headers != null ? jsonEncode(headers) : null,
-        'created': now,
-        'retries': 0,
-      },
-    );
+    await db.insert('sync_queue', {
+      'endpoint': endpoint,
+      'method': method,
+      'data': data != null ? jsonEncode(data) : null,
+      'headers': headers != null ? jsonEncode(headers) : null,
+      'created': now,
+      'retries': 0,
+    });
   }
 
   Future<List<Map<String, dynamic>>> getPendingSyncOperations() async {
@@ -254,11 +247,7 @@ class DatabaseService {
 
   Future<void> removeSyncOperation(int id) async {
     final db = await database;
-    await db.delete(
-      'sync_queue',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete('sync_queue', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> incrementSyncRetryCount(int id) async {

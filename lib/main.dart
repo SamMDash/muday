@@ -53,7 +53,8 @@ void _configureSilentLogging() {
         // Skip the extremely verbose logger box output
         if (message.contains('┌───────────────────') ||
             message.contains('├┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄') ||
-            message.contains('└───────────────────')) return;
+            message.contains('└───────────────────'))
+          return;
 
         // Skip verbose product loading logs
         if (message.contains('💡 Loading products for user') ||
@@ -68,7 +69,8 @@ void _configureSilentLogging() {
             message.contains('💡 Scheduling token refresh') ||
             message.contains('💡 Analytics error') ||
             message.contains('🐛 Scheduling token refresh') ||
-            message.contains('🐛 Analytics error')) return;
+            message.contains('🐛 Analytics error'))
+          return;
       }
 
       // Allow other debug messages through
@@ -121,11 +123,7 @@ void main() async {
   // Initialize authentication state explicitly before rendering the app
   await _preloadAuthState();
 
-  runApp(
-    ProviderScope(
-      child: MyApp(),
-    ),
-  );
+  runApp(ProviderScope(child: MyApp()));
 }
 
 // Function to preload authentication state
@@ -232,7 +230,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'orderDetails',
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
-          return OrderDetailsScreen(orderId: orderId); // Updated class reference
+          return OrderDetailsScreen(
+            orderId: orderId,
+          ); // Updated class reference
         },
       ),
       // Order Tracking Route

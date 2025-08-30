@@ -33,10 +33,7 @@ class ReviewItem extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(
-            color: Colors.grey.shade200,
-            width: 1,
-          ),
+          bottom: BorderSide(color: Colors.grey.shade200, width: 1),
         ),
       ),
       child: Column(
@@ -62,7 +59,10 @@ class ReviewItem extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
@@ -90,10 +90,7 @@ class ReviewItem extends StatelessWidget {
             Row(
               children: [
                 if (fitType != null)
-                  Text(
-                    'Fit: $fitType',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text('Fit: $fitType', style: theme.textTheme.bodySmall),
                 if (fitType != null && sizePurchased != null)
                   const SizedBox(width: 16),
                 if (sizePurchased != null)
@@ -106,10 +103,7 @@ class ReviewItem extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Comment text
-          Text(
-            comment,
-            style: theme.textTheme.bodyMedium,
-          ),
+          Text(comment, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
 
           // Reviewer name and helpful button

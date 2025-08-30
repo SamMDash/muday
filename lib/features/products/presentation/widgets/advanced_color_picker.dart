@@ -22,7 +22,8 @@ class AdvancedColorPicker extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<AdvancedColorPicker> createState() => _AdvancedColorPickerState();
+  ConsumerState<AdvancedColorPicker> createState() =>
+      _AdvancedColorPickerState();
 }
 
 class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
@@ -35,7 +36,9 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
     super.initState();
     // Load attributes for the category when widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(widget.category);
+      ref
+          .read(categoryAttributesProvider.notifier)
+          .loadCategoryAttributes(widget.category);
     });
   }
 
@@ -68,7 +71,8 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
                 ),
                 if (widget.allowCustomColors)
                   TextButton.icon(
-                    onPressed: () => setState(() => _showCustomColorPicker = true),
+                    onPressed: () =>
+                        setState(() => _showCustomColorPicker = true),
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Custom'),
                   ),
@@ -92,9 +96,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
                 ),
               )
             else if (availableColors.isEmpty)
-              const Center(
-                child: Text('No colors available for this category'),
-              )
+              const Center(child: Text('No colors available for this category'))
             else ...[
               // Color grid
               _buildColorGrid(availableColors),
@@ -164,11 +166,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
                 ],
         ),
         child: isSelected
-            ? const Icon(
-                Icons.check,
-                color: Colors.white,
-                size: 20,
-              )
+            ? const Icon(Icons.check, color: Colors.white, size: 20)
             : null,
       ),
     );
@@ -186,9 +184,9 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
         children: [
           Text(
             'Add Custom Color',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 16),
 
@@ -306,7 +304,8 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
       return;
     }
 
-    final hexCode = '#${_customColor.value.toRadixString(16).substring(2).toUpperCase()}';
+    final hexCode =
+        '#${_customColor.value.toRadixString(16).substring(2).toUpperCase()}';
 
     try {
       final attributeService = ref.read(attributeServiceProvider);
@@ -317,7 +316,8 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
 
       if (customColor != null) {
         // Refresh the attributes to include the new custom color
-        await ref.read(categoryAttributesProvider.notifier)
+        await ref
+            .read(categoryAttributesProvider.notifier)
             .loadCategoryAttributes(widget.category);
 
         // Add the new color to selection
@@ -345,9 +345,9 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
   }

@@ -30,7 +30,9 @@ class SyncService {
   // Initialize the sync service
   Future<void> init() async {
     // Listen for connectivity changes
-    _connectivitySubscription = _connectivity.onConnectivityChanged.listen((result) {
+    _connectivitySubscription = _connectivity.onConnectivityChanged.listen((
+      result,
+    ) {
       if (result != ConnectivityResult.none) {
         _performSync();
       }
@@ -61,7 +63,8 @@ class SyncService {
     log('Starting synchronization...');
 
     try {
-      final pendingOperations = await DatabaseService.instance.getPendingSyncOperations();
+      final pendingOperations = await DatabaseService.instance
+          .getPendingSyncOperations();
       log('Found ${pendingOperations.length} pending operations');
 
       for (final operation in pendingOperations) {
@@ -70,20 +73,30 @@ class SyncService {
 
           if (success) {
             await DatabaseService.instance.removeSyncOperation(operation['id']);
-            log('Successfully processed operation: ${operation['endpoint']} ${operation['method']}');
+            log(
+              'Successfully processed operation: ${operation['endpoint']} ${operation['method']}',
+            );
           } else {
             final retries = operation['retries'] + 1;
             if (retries >= _maxRetries) {
               log('Max retries reached for operation: ${operation['id']}');
-              await DatabaseService.instance.removeSyncOperation(operation['id']);
+              await DatabaseService.instance.removeSyncOperation(
+                operation['id'],
+              );
             } else {
-              await DatabaseService.instance.incrementSyncRetryCount(operation['id']);
-              log('Incremented retry count for operation: ${operation['id']} to $retries');
+              await DatabaseService.instance.incrementSyncRetryCount(
+                operation['id'],
+              );
+              log(
+                'Incremented retry count for operation: ${operation['id']} to $retries',
+              );
             }
           }
         } catch (e) {
           log('Error processing sync operation: $e');
-          await DatabaseService.instance.incrementSyncRetryCount(operation['id']);
+          await DatabaseService.instance.incrementSyncRetryCount(
+            operation['id'],
+          );
         }
       }
 
@@ -117,11 +130,15 @@ class SyncService {
           response = await http.get(url, headers: headers);
           break;
         case 'POST':
-          final body = operation['data'] != null ? jsonEncode(operation['data']) : null;
+          final body = operation['data'] != null
+              ? jsonEncode(operation['data'])
+              : null;
           response = await http.post(url, headers: headers, body: body);
           break;
         case 'PUT':
-          final body = operation['data'] != null ? jsonEncode(operation['data']) : null;
+          final body = operation['data'] != null
+              ? jsonEncode(operation['data'])
+              : null;
           response = await http.put(url, headers: headers, body: body);
           break;
         case 'DELETE':
@@ -141,7 +158,8 @@ class SyncService {
 
   // Download latest data from server
   Future<void> _downloadLatestData() async {
-    try {      // Get products
+    try {
+      // Get products
       final productsResponse = await http.get(
         Uri.parse('${ApiConfig.productsUrl}?limit=50'),
       );
@@ -153,7 +171,8 @@ class SyncService {
         List<dynamic> productsList;
         if (jsonResponse is List) {
           productsList = jsonResponse;
-        } else if (jsonResponse is Map && jsonResponse.containsKey('products')) {
+        } else if (jsonResponse is Map &&
+            jsonResponse.containsKey('products')) {
           productsList = jsonResponse['products'] as List;
         } else {
           log('Unexpected product response format');
@@ -166,13 +185,14 @@ class SyncService {
         }).toList();
 
         await DatabaseService.instance.saveProducts(products);
-        log('Downloaded and saved ${products.length} products to local database');
+        log(
+          'Downloaded and saved ${products.length} products to local database',
+        );
       } else {
         log('Failed to download products: ${productsResponse.statusCode}');
       }
 
       // You can add more data types to download here, like categories, etc.
-
     } catch (e) {
       log('Error downloading latest data: $e');
     }

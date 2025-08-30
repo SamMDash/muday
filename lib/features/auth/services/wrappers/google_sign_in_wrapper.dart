@@ -9,7 +9,8 @@ import 'package:zemen/app/config/config.dart';
 /// Custom wrapper for Google Sign In to handle race conditions and prevent "Future already completed" errors
 class GoogleSignInWrapper {
   final Logger _logger = Logger();
-  final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
+  final firebase_auth.FirebaseAuth _firebaseAuth =
+      firebase_auth.FirebaseAuth.instance;
 
   // Flag to prevent multiple simultaneous sign in attempts
   bool _isSigningIn = false;
@@ -18,8 +19,8 @@ class GoogleSignInWrapper {
   final GoogleSignIn _googleSignIn = kIsWeb
       ? GoogleSignIn(clientId: OAuthConfig.googleWebClientId)
       : _isIOSPlatform()
-          ? GoogleSignIn(clientId: OAuthConfig.googleIOSClientId)
-          : GoogleSignIn(scopes: ['email', 'profile']);
+      ? GoogleSignIn(clientId: OAuthConfig.googleIOSClientId)
+      : GoogleSignIn(scopes: ['email', 'profile']);
 
   // Helper method to safely check if we're on iOS
   static bool _isIOSPlatform() {
@@ -41,7 +42,7 @@ class GoogleSignInWrapper {
         idToken: null,
         displayName: null,
         email: null,
-        photoUrl: null
+        photoUrl: null,
       );
     }
 
@@ -63,7 +64,7 @@ class GoogleSignInWrapper {
         idToken: null,
         displayName: null,
         email: null,
-        photoUrl: null
+        photoUrl: null,
       );
     } finally {
       _isSigningIn = false;
@@ -86,7 +87,7 @@ class GoogleSignInWrapper {
           idToken: null,
           displayName: null,
           email: null,
-          photoUrl: null
+          photoUrl: null,
         );
       }
 
@@ -97,7 +98,7 @@ class GoogleSignInWrapper {
           idToken: null,
           displayName: null,
           email: null,
-          photoUrl: null
+          photoUrl: null,
         );
       }
 
@@ -113,7 +114,7 @@ class GoogleSignInWrapper {
           idToken: null,
           displayName: null,
           email: null,
-          photoUrl: null
+          photoUrl: null,
         );
       }
 
@@ -125,7 +126,9 @@ class GoogleSignInWrapper {
 
       // Sign in to Firebase
       try {
-        final userCredential = await _firebaseAuth.signInWithCredential(credential);
+        final userCredential = await _firebaseAuth.signInWithCredential(
+          credential,
+        );
         final user = userCredential.user;
 
         if (user == null) {
@@ -135,7 +138,7 @@ class GoogleSignInWrapper {
             idToken: null,
             displayName: null,
             email: null,
-            photoUrl: null
+            photoUrl: null,
           );
         }
 
@@ -148,7 +151,7 @@ class GoogleSignInWrapper {
           idToken: idToken,
           displayName: user.displayName,
           email: user.email,
-          photoUrl: user.photoURL
+          photoUrl: user.photoURL,
         );
       } on firebase_auth.FirebaseAuthException catch (e) {
         String errorMessage = _getFirebaseErrorMessage(e, 'Google');
@@ -160,7 +163,7 @@ class GoogleSignInWrapper {
           idToken: null,
           displayName: null,
           email: null,
-          photoUrl: null
+          photoUrl: null,
         );
       }
     } catch (e) {
@@ -171,7 +174,7 @@ class GoogleSignInWrapper {
         idToken: null,
         displayName: null,
         email: null,
-        photoUrl: null
+        photoUrl: null,
       );
     }
   }
@@ -189,12 +192,13 @@ class GoogleSignInWrapper {
           idToken: null,
           displayName: null,
           email: null,
-          photoUrl: null
+          photoUrl: null,
         );
       }
 
       // Get Google authentication
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
 
       // Create Firebase credential
       final credential = firebase_auth.GoogleAuthProvider.credential(
@@ -204,7 +208,9 @@ class GoogleSignInWrapper {
 
       // Sign in to Firebase
       try {
-        final userCredential = await _firebaseAuth.signInWithCredential(credential);
+        final userCredential = await _firebaseAuth.signInWithCredential(
+          credential,
+        );
         final user = userCredential.user;
 
         if (user == null) {
@@ -214,7 +220,7 @@ class GoogleSignInWrapper {
             idToken: null,
             displayName: null,
             email: null,
-            photoUrl: null
+            photoUrl: null,
           );
         }
 
@@ -227,7 +233,7 @@ class GoogleSignInWrapper {
           idToken: idToken,
           displayName: user.displayName,
           email: user.email,
-          photoUrl: user.photoURL
+          photoUrl: user.photoURL,
         );
       } on firebase_auth.FirebaseAuthException catch (e) {
         String errorMessage = _getFirebaseErrorMessage(e, 'Google');
@@ -238,7 +244,7 @@ class GoogleSignInWrapper {
           idToken: null,
           displayName: null,
           email: null,
-          photoUrl: null
+          photoUrl: null,
         );
       }
     } catch (e) {
@@ -249,13 +255,16 @@ class GoogleSignInWrapper {
         idToken: null,
         displayName: null,
         email: null,
-        photoUrl: null
+        photoUrl: null,
       );
     }
   }
 
   /// Get user-friendly error message for Firebase auth errors
-  String _getFirebaseErrorMessage(firebase_auth.FirebaseAuthException e, String provider) {
+  String _getFirebaseErrorMessage(
+    firebase_auth.FirebaseAuthException e,
+    String provider,
+  ) {
     switch (e.code) {
       case 'account-exists-with-different-credential':
         return 'An account already exists with the same email address but different sign-in credentials.';
@@ -274,7 +283,8 @@ class GoogleSignInWrapper {
       case 'popup-closed-by-user':
         return 'The sign-in popup was closed before completing authentication.';
       default:
-        return e.message ?? "An error occurred during $provider sign-in. Please try again.";
+        return e.message ??
+            "An error occurred during $provider sign-in. Please try again.";
     }
   }
 }

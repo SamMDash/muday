@@ -16,7 +16,8 @@ class ScrollToTopButton extends StatefulWidget {
   State<ScrollToTopButton> createState() => _ScrollToTopButtonState();
 }
 
-class _ScrollToTopButtonState extends State<ScrollToTopButton> with SingleTickerProviderStateMixin {
+class _ScrollToTopButtonState extends State<ScrollToTopButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _rotateAnimation;
@@ -31,11 +32,11 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> with SingleTicker
     );
 
     _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.elasticOut)
+      CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
     );
 
     _rotateAnimation = Tween<double>(begin: 0.5, end: 0.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack)
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack),
     );
 
     if (widget.isVisible) {

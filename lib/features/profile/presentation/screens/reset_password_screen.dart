@@ -49,10 +49,7 @@ class ResetPasswordScreen extends ConsumerWidget {
                     ),
                     child: const Text(
                       '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -96,9 +93,7 @@ class ResetPasswordScreen extends ConsumerWidget {
                   ),
                   TextSpan(
                     text: userEmail,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -125,10 +120,7 @@ class ResetPasswordScreen extends ConsumerWidget {
                 ),
                 child: const Text(
                   'Close',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
               ),
             ),

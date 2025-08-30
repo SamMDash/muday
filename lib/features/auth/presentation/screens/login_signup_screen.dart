@@ -16,9 +16,7 @@ class LoginSignupScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Zemen'),
-      ),
+      appBar: AppBar(title: const Text('Zemen')),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -62,7 +60,10 @@ class LoginSignupScreen extends ConsumerWidget {
                         backgroundColor: theme.colorScheme.primary,
                         foregroundColor: Colors.white,
                       ),
-                      child: const Text('Login', style: TextStyle(fontSize: 16)),
+                      child: const Text(
+                        'Login',
+                        style: TextStyle(fontSize: 16),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -75,14 +76,19 @@ class LoginSignupScreen extends ConsumerWidget {
                       ),
                       child: Text(
                         'Sign Up',
-                        style: TextStyle(fontSize: 16, color: theme.colorScheme.primary),
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ),
-                ],              ),
+                ],
+              ),
             ],
           ),
         ),
-      ),    );
+      ),
+    );
   }
 }

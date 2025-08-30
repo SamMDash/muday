@@ -54,11 +54,7 @@ class OptimizedImage extends StatelessWidget {
           return Shimmer.fromColors(
             baseColor: Colors.grey[300]!,
             highlightColor: Colors.grey[100]!,
-            child: Container(
-              width: width,
-              height: height,
-              color: Colors.white,
-            ),
+            child: Container(width: width, height: height, color: Colors.white),
           );
         } else {
           return Center(
@@ -70,23 +66,40 @@ class OptimizedImage extends StatelessWidget {
           );
         }
       },
-      errorWidget: (context, url, error) => errorWidget ??
-        Container(
-          width: width,
-          height: height,
-          color: Colors.grey[300],
-          child: const Icon(Icons.error_outline, color: Colors.red),
-        ),
+      errorWidget: (context, url, error) =>
+          errorWidget ??
+          Container(
+            width: width,
+            height: height,
+            color: Colors.grey[300],
+            child: const Icon(Icons.error_outline, color: Colors.red),
+          ),
     );
 
     // Apply blur effect for thumbnail if requested
     if (blurThumbnail) {
       imageWidget = ImageFiltered(
         imageFilter: const ColorFilter.matrix(<double>[
-          0.08, 0.17, 0.08, 0, 0,
-          0.08, 0.08, 0.17, 0, 0,
-          0.08, 0.08, 0.08, 0, 0,
-          0, 0, 0, 1, 0,
+          0.08,
+          0.17,
+          0.08,
+          0,
+          0,
+          0.08,
+          0.08,
+          0.17,
+          0,
+          0,
+          0.08,
+          0.08,
+          0.08,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]),
         child: imageWidget,
       );
@@ -94,18 +107,12 @@ class OptimizedImage extends StatelessWidget {
 
     // Apply aspect ratio if provided
     if (aspectRatio != null) {
-      imageWidget = AspectRatio(
-        aspectRatio: aspectRatio!,
-        child: imageWidget,
-      );
+      imageWidget = AspectRatio(aspectRatio: aspectRatio!, child: imageWidget);
     }
 
     // Apply border radius if provided
     if (borderRadius != null) {
-      return ClipRRect(
-        borderRadius: borderRadius!,
-        child: imageWidget,
-      );
+      return ClipRRect(borderRadius: borderRadius!, child: imageWidget);
     }
 
     return imageWidget;
@@ -186,7 +193,8 @@ class VisibilityDetector extends StatefulWidget {
   State<VisibilityDetector> createState() => _VisibilityDetectorState();
 }
 
-class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBindingObserver {
+class _VisibilityDetectorState extends State<VisibilityDetector>
+    with WidgetsBindingObserver {
   bool _isVisible = false;
 
   @override
@@ -226,7 +234,12 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
 
     final MediaQueryData mediaQuery = MediaQuery.of(context);
     final Size screenSize = mediaQuery.size;
-    final Rect screenRect = Rect.fromLTWH(0, 0, screenSize.width, screenSize.height);
+    final Rect screenRect = Rect.fromLTWH(
+      0,
+      0,
+      screenSize.width,
+      screenSize.height,
+    );
 
     final Rect intersection = objectRect.intersect(screenRect);
     final double visibleArea = intersection.width * intersection.height;
@@ -238,7 +251,9 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
 
     if (isCurrentlyVisible != _isVisible) {
       _isVisible = isCurrentlyVisible;
-      widget.onVisibilityChanged(VisibilityInfo(visibleFraction: visibleFraction));
+      widget.onVisibilityChanged(
+        VisibilityInfo(visibleFraction: visibleFraction),
+      );
     }
   }
 

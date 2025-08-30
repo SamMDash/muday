@@ -15,13 +15,11 @@ class OrderTrackingScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-tracking';
   final String orderId;
 
-  const OrderTrackingScreen({
-    super.key,
-    required this.orderId,
-  });
+  const OrderTrackingScreen({super.key, required this.orderId});
 
   @override
-  ConsumerState<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
+  ConsumerState<OrderTrackingScreen> createState() =>
+      _OrderTrackingScreenState();
 }
 
 class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
@@ -132,7 +130,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       } else {
         setState(() {
           _isLoading = false;
-          _errorMessage = ref.read(orderProvider).error ?? 'Failed to load order details';
+          _errorMessage =
+              ref.read(orderProvider).error ?? 'Failed to load order details';
         });
       }
     } catch (error) {
@@ -157,7 +156,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
     // Convert to hex to match MongoDB ObjectId format
     // MongoDB ObjectIds are 24 character hex strings
-    final String hexId = int.parse(numericId).toRadixString(16).padLeft(24, '0');
+    final String hexId = int.parse(
+      numericId,
+    ).toRadixString(16).padLeft(24, '0');
     return hexId;
   }
 
@@ -170,25 +171,28 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         return;
       }
 
-      ref.read(orderProvider.notifier).getOrderDetails(widget.orderId).then(
-        (updatedOrder) {
-          if (updatedOrder != null && mounted) {
-            setState(() {
-              _order = updatedOrder;
+      ref
+          .read(orderProvider.notifier)
+          .getOrderDetails(widget.orderId)
+          .then(
+            (updatedOrder) {
+              if (updatedOrder != null && mounted) {
+                setState(() {
+                  _order = updatedOrder;
 
-              // Update tracking statuses based on order status
-              _updateTrackingStatuses(updatedOrder);
-            });
-          }
-        },
-        onError: (error) {
-          if (mounted) {
-            setState(() {
-              _errorMessage = 'Error tracking order: $error';
-            });
-          }
-        }
-      );
+                  // Update tracking statuses based on order status
+                  _updateTrackingStatuses(updatedOrder);
+                });
+              }
+            },
+            onError: (error) {
+              if (mounted) {
+                setState(() {
+                  _errorMessage = 'Error tracking order: $error';
+                });
+              }
+            },
+          );
     });
   }
 
@@ -253,9 +257,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
       // Move courier location slightly closer to delivery location
       if (_courierLocation != null) {
-        final lat = _courierLocation!.latitude +
+        final lat =
+            _courierLocation!.latitude +
             (_deliveryLocation.latitude - _courierLocation!.latitude) * 0.05;
-        final lng = _courierLocation!.longitude +
+        final lng =
+            _courierLocation!.longitude +
             (_deliveryLocation.longitude - _courierLocation!.longitude) * 0.05;
 
         setState(() {
@@ -265,7 +271,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         // If courier is close to delivery location, mark as "out for delivery"
         final distanceToDestination = _calculateDistance(
           _courierLocation!,
-          _deliveryLocation
+          _deliveryLocation,
         );
 
         if (distanceToDestination < 0.05) {
@@ -273,7 +279,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           timer.cancel();
 
           // In a real app, this would be triggered by a server event
-          if (_trackingStatuses[4].isCompleted && !_trackingStatuses[5].isCompleted) {
+          if (_trackingStatuses[4].isCompleted &&
+              !_trackingStatuses[5].isCompleted) {
             setState(() {
               _trackingStatuses[5].isCompleted = true;
               _trackingStatuses[5].time = DateTime.now();
@@ -287,7 +294,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   // Simple distance calculation for demo
   double _calculateDistance(LatLng point1, LatLng point2) {
     return (point1.latitude - point2.latitude).abs() +
-           (point1.longitude - point2.longitude).abs();
+        (point1.longitude - point2.longitude).abs();
   }
 
   // Contact support
@@ -318,8 +325,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? _buildErrorView()
-              : _buildTrackingView(),
+          ? _buildErrorView()
+          : _buildTrackingView(),
       bottomNavigationBar: _buildSupportSection(),
     );
   }
@@ -369,8 +376,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
   Widget _buildDeliveryEstimateCard() {
     final currentStatus = _trackingStatuses
-        .lastWhere((status) => status.isCompleted,
-                  orElse: () => _trackingStatuses.first)
+        .lastWhere(
+          (status) => status.isCompleted,
+          orElse: () => _trackingStatuses.first,
+        )
         .status;
 
     final bool isDelivered = _order?.isDelivered ?? false;
@@ -387,10 +396,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               children: [
                 const Text(
                   'Delivery Status',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -427,7 +433,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   Row(
                     children: [
                       Text(
-                        DateFormat('EEEE, MMM d').format(_estimatedDeliveryDate!),
+                        DateFormat(
+                          'EEEE, MMM d',
+                        ).format(_estimatedDeliveryDate!),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -510,11 +518,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: Colors.green,
-                        ),
+                        Icon(Icons.check_circle, size: 16, color: Colors.green),
                         SizedBox(width: 4),
                         Text(
                           'Package delivered',
@@ -554,7 +558,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  urlTemplate:
+                      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
                   subdomains: const ['a', 'b', 'c'],
                 ),
                 MarkerLayer(
@@ -625,10 +630,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             children: [
               const Text(
                 'Tracking Updates',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               ListView.builder(
@@ -647,29 +649,28 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       height: 30,
                       indicator: Container(
                         decoration: BoxDecoration(
-                          color: status.isCompleted ? Colors.green : Colors.grey,
+                          color: status.isCompleted
+                              ? Colors.green
+                              : Colors.grey,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          status.icon,
-                          color: Colors.white,
-                          size: 16,
-                        ),
+                        child: Icon(status.icon, color: Colors.white, size: 16),
                       ),
                     ),
                     beforeLineStyle: LineStyle(
-                      color: status.isCompleted ? Colors.green : Colors.grey.shade300,
+                      color: status.isCompleted
+                          ? Colors.green
+                          : Colors.grey.shade300,
                     ),
                     afterLineStyle: LineStyle(
-                      color: i < _trackingStatuses.length - 1 &&
-                             _trackingStatuses[i + 1].isCompleted
+                      color:
+                          i < _trackingStatuses.length - 1 &&
+                              _trackingStatuses[i + 1].isCompleted
                           ? Colors.green
                           : Colors.grey.shade300,
                     ),
                     endChild: Container(
-                      constraints: const BoxConstraints(
-                        minHeight: 70,
-                      ),
+                      constraints: const BoxConstraints(minHeight: 70),
                       padding: const EdgeInsets.symmetric(
                         vertical: 12,
                         horizontal: 16,
@@ -684,7 +685,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                                 status.status,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: status.isCompleted ? Colors.black : Colors.grey,
+                                  color: status.isCompleted
+                                      ? Colors.black
+                                      : Colors.grey,
                                 ),
                               ),
                               if (status.time != null)
@@ -702,7 +705,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                             status.description,
                             style: TextStyle(
                               fontSize: 13,
-                              color: status.isCompleted ? Colors.black87 : Colors.grey,
+                              color: status.isCompleted
+                                  ? Colors.black87
+                                  : Colors.grey,
                             ),
                           ),
                           if (status.time != null)
@@ -744,10 +749,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             children: [
               const Text(
                 'Order Summary',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               Row(
@@ -812,7 +814,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => OrderDetailsScreen(orderId: widget.orderId),
+                      builder: (context) =>
+                          OrderDetailsScreen(orderId: widget.orderId),
                     ),
                   );
                 },
@@ -827,11 +830,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       ),
                     ),
                     SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward,
-                      size: 16,
-                      color: Colors.blue,
-                    ),
+                    Icon(Icons.arrow_forward, size: 16, color: Colors.blue),
                   ],
                 ),
               ),

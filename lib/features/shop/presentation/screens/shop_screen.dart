@@ -13,7 +13,8 @@ class ShopScreen extends ConsumerStatefulWidget {
   ConsumerState<ShopScreen> createState() => _ShopScreenState();
 }
 
-class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStateMixin {
+class _ShopScreenState extends ConsumerState<ShopScreen>
+    with TickerProviderStateMixin {
   TabController? _tabController;
   bool _isScrolled = false;
 
@@ -26,10 +27,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
   void _updateTabController(int length) {
     if (_tabController?.length != length) {
       _tabController?.dispose();
-      _tabController = TabController(
-        length: length,
-        vsync: this,
-      );
+      _tabController = TabController(length: length, vsync: this);
     }
   }
 
@@ -41,6 +39,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final brandsAsyncValue = ref.watch(primaryCategoryProvider);
@@ -115,7 +114,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: brands.map((brand) {
                   return FutureBuilder<List<CatalogItem>>(
-                    future: NavigationService.getSecondaryCategories(brand.name),
+                    future: NavigationService.getSecondaryCategories(
+                      brand.name,
+                    ),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
@@ -126,7 +127,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
+                              Icon(
+                                Icons.error_outline,
+                                size: 64,
+                                color: Colors.grey[400],
+                              ),
                               const SizedBox(height: 16),
                               Text(
                                 'Failed to load categories',

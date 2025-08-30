@@ -19,7 +19,9 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     // Add access token to the request header
     final accessToken = await TokenStorage.getAccessToken();
 
@@ -32,7 +34,9 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     if (err.response?.statusCode == 401) {
       // Avoid simultaneous refresh requests
       if (_isRefreshing) {
@@ -74,7 +78,9 @@ class AuthInterceptor extends Interceptor {
 
   /// Retry the failed request with a new access token
   Future<void> _retryWithNewToken(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     try {
       // Get the new access token
       final newAccessToken = await TokenStorage.getAccessToken();
@@ -89,7 +95,7 @@ class AuthInterceptor extends Interceptor {
         headers: {
           ...err.requestOptions.headers,
           'Authorization': 'Bearer $newAccessToken',
-        }
+        },
       );
 
       // Repeat the request with the updated token

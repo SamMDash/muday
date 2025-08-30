@@ -13,7 +13,8 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
 
   @override
-  ConsumerState<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+  ConsumerState<AdminDashboardScreen> createState() =>
+      _AdminDashboardScreenState();
 }
 
 class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
@@ -28,6 +29,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       _loadUsers();
     });
   }
+
   Future<void> _loadUsers() async {
     setState(() {
       _isLoading = true;
@@ -61,6 +63,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       }
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
@@ -69,9 +72,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     // If still loading authentication, show loading screen
     if (authState.isLoading) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Admin Dashboard'),
-        ),
+        appBar: AppBar(title: const Text('Admin Dashboard')),
         body: const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -149,7 +150,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               onTap: () {
                 // Already on users page
               },
-            ),            _buildDashboardMenuItem(
+            ),
+            _buildDashboardMenuItem(
               theme,
               icon: Icons.inventory,
               label: 'Products',
@@ -157,7 +159,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               onTap: () {
                 context.pushNamed('manageProducts');
               },
-            ),            _buildDashboardMenuItem(
+            ),
+            _buildDashboardMenuItem(
               theme,
               icon: Icons.add_box,
               label: 'Add Product',
@@ -182,7 +185,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               isActive: false,
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Categories management coming soon')),
+                  const SnackBar(
+                    content: Text('Categories management coming soon'),
+                  ),
                 );
               },
             ),
@@ -218,12 +223,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: isActive ? theme.colorScheme.primary.withValues(alpha: 0.1) : null,
+            color: isActive
+                ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                : null,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isActive
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outline.withValues(alpha: 0.5),
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.outline.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
@@ -231,14 +238,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             children: [
               Icon(
                 icon,
-                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                color: isActive
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                  color: isActive
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface,
                   fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
@@ -248,6 +259,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
     );
   }
+
   Widget _buildBody(ThemeData theme) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -262,10 +274,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             const SizedBox(height: 16),
             Text('Error: $_error', style: TextStyle(color: Colors.red)),
             const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadUsers,
-              child: const Text('Retry'),
-            ),
+            ElevatedButton(onPressed: _loadUsers, child: const Text('Retry')),
           ],
         ),
       );
@@ -315,9 +324,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -326,7 +333,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.2 * 255),
+                  backgroundColor: theme.colorScheme.primary.withValues(
+                    alpha: 0.2 * 255,
+                  ),
                   child: Text(
                     user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
                     style: TextStyle(
@@ -396,9 +405,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   onPressed: isCurrentUser
                       ? null // Disable for current user
                       : () => _showDeleteConfirmation(user),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                  ),
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
                 ),
               ],
             ),
@@ -422,16 +429,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ...roles.map((role) => RadioListTile<String>(
-                    title: Text(role.toUpperCase()),
-                    value: role,
-                    groupValue: selectedRole,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedRole = value!;
-                      });
-                    },
-                  )),
+                  ...roles.map(
+                    (role) => RadioListTile<String>(
+                      title: Text(role.toUpperCase()),
+                      value: role,
+                      groupValue: selectedRole,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedRole = value!;
+                        });
+                      },
+                    ),
+                  ),
                 ],
               ),
               actions: [
@@ -471,9 +480,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 Navigator.of(context).pop();
                 _deleteUser(user.id);
               },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: const Text('DELETE'),
             ),
           ],
@@ -481,6 +488,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       },
     );
   }
+
   Future<void> _updateUserRole(String userId, String role) async {
     logger.i('Updating user role - userId: $userId, role: $role');
 
@@ -496,16 +504,16 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       await _loadUsers();
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Role updated successfully')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Role updated successfully')));
       }
     } catch (e) {
       logger.e('Error updating role: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating role: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error updating role: $e')));
       }
     } finally {
       if (mounted) {
@@ -536,9 +544,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     } catch (e) {
       logger.e('Error deleting user: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error deleting user: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error deleting user: $e')));
       }
     } finally {
       if (mounted) {

@@ -64,7 +64,8 @@ class AppDesignSystem {
   // TYPOGRAPHY
   // ===========================================================================
   static const String fontFamily = 'Inter';
-  static const String fontFamilyFallback = 'system-ui';  static const List<String> fontFamilyFallbacks = [
+  static const String fontFamilyFallback = 'system-ui';
+  static const List<String> fontFamilyFallbacks = [
     'Material Icons', // For Material Icons
     'Noto Color Emoji', // For emoji support
     'Noto Sans', // For missing characters
@@ -229,24 +230,24 @@ class AppDesignSystem {
   static const double spaceUnit = 4.0;
 
   /// Spacing values following 4px grid
-  static const double space1 = spaceUnit;       // 4px
-  static const double space2 = spaceUnit * 2;   // 8px
-  static const double space3 = spaceUnit * 3;   // 12px
-  static const double space4 = spaceUnit * 4;   // 16px
-  static const double space5 = spaceUnit * 5;   // 20px
-  static const double space6 = spaceUnit * 6;   // 24px
-  static const double space8 = spaceUnit * 8;   // 32px
+  static const double space1 = spaceUnit; // 4px
+  static const double space2 = spaceUnit * 2; // 8px
+  static const double space3 = spaceUnit * 3; // 12px
+  static const double space4 = spaceUnit * 4; // 16px
+  static const double space5 = spaceUnit * 5; // 20px
+  static const double space6 = spaceUnit * 6; // 24px
+  static const double space8 = spaceUnit * 8; // 32px
   static const double space10 = spaceUnit * 10; // 40px
   static const double space12 = spaceUnit * 12; // 48px
   static const double space16 = spaceUnit * 16; // 64px
   static const double space20 = spaceUnit * 20; // 80px
 
   /// Semantic spacing aliases
-  static const double spaceXS = space1;   // 4px
-  static const double spaceSM = space2;   // 8px
-  static const double spaceMD = space4;   // 16px
-  static const double spaceLG = space6;   // 24px
-  static const double spaceXL = space8;   // 32px
+  static const double spaceXS = space1; // 4px
+  static const double spaceSM = space2; // 8px
+  static const double spaceMD = space4; // 16px
+  static const double spaceLG = space6; // 24px
+  static const double spaceXL = space8; // 32px
   static const double space2XL = space12; // 48px
   static const double space3XL = space16; // 64px
 
@@ -330,11 +331,11 @@ class AppDesignSystem {
   // BREAKPOINTS & RESPONSIVE DESIGN
   // ===========================================================================
 
-  static const double breakpointXS = 480.0;   // Small phones
-  static const double breakpointSM = 640.0;   // Large phones
-  static const double breakpointMD = 768.0;   // Tablets
-  static const double breakpointLG = 1024.0;  // Small laptops
-  static const double breakpointXL = 1280.0;  // Laptops
+  static const double breakpointXS = 480.0; // Small phones
+  static const double breakpointSM = 640.0; // Large phones
+  static const double breakpointMD = 768.0; // Tablets
+  static const double breakpointLG = 1024.0; // Small laptops
+  static const double breakpointXL = 1280.0; // Laptops
   static const double breakpoint2XL = 1536.0; // Large screens
 
   /// Legacy breakpoints for compatibility
@@ -458,7 +459,8 @@ class AppDesignSystem {
   }
 
   /// Get responsive grid column count
-  static int getGridColumns(BuildContext context, {
+  static int getGridColumns(
+    BuildContext context, {
     int mobile = 2,
     int tablet = 3,
     int desktop = 4,
@@ -491,7 +493,8 @@ class AppDesignSystem {
         'sans-serif',
       ],
       colorScheme: const ColorScheme.light(
-        primary: primary,        onPrimary: onPrimary,
+        primary: primary,
+        onPrimary: onPrimary,
         secondary: secondary,
         onSecondary: onPrimary,
         surface: surface,
@@ -500,7 +503,8 @@ class AppDesignSystem {
         onError: onPrimary,
         outline: outline,
         outlineVariant: outlineVariant,
-        onSurfaceVariant: onSurfaceVariant,      ),
+        onSurfaceVariant: onSurfaceVariant,
+      ),
       textTheme: getTextTheme(),
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
@@ -531,19 +535,14 @@ class AppDesignSystem {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
           borderSide: const BorderSide(color: primary, width: 2),
-        ),        contentPadding: const EdgeInsets.symmetric(
+        ),
+        contentPadding: const EdgeInsets.symmetric(
           horizontal: spaceMD,
           vertical: spaceSM,
         ),
       ),
-      iconTheme: const IconThemeData(
-        color: onSurface,
-        size: iconSizeMD,
-      ),
-      primaryIconTheme: const IconThemeData(
-        color: onPrimary,
-        size: iconSizeMD,
-      ),
+      iconTheme: const IconThemeData(color: onSurface, size: iconSizeMD),
+      primaryIconTheme: const IconThemeData(color: onPrimary, size: iconSizeMD),
       cardTheme: CardThemeData(
         color: surface,
         elevation: cardElevation,
@@ -551,7 +550,8 @@ class AppDesignSystem {
           borderRadius: BorderRadius.circular(radiusLG),
         ),
       ),
-    );  }
+    );
+  }
 
   /// Get TextTheme with proper font fallbacks using GoogleFonts
   static TextTheme getTextTheme() {

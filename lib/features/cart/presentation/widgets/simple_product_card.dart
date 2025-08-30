@@ -21,7 +21,8 @@ class SimpleProductCard extends ConsumerWidget {
     this.imageUrl,
     this.onTap,
     this.onAddToBag,
-  });  @override
+  });
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasDiscount = originalPrice != null && originalPrice! > price;
 
@@ -58,7 +59,12 @@ class SimpleProductCard extends ConsumerWidget {
                 // Product image with add to bag button
                 Expanded(
                   flex: 5,
-                  child: _buildProductImage(context, ref, buttonSize, buttonIconSize),
+                  child: _buildProductImage(
+                    context,
+                    ref,
+                    buttonSize,
+                    buttonIconSize,
+                  ),
                 ),
 
                 // Product details
@@ -69,7 +75,7 @@ class SimpleProductCard extends ConsumerWidget {
                     nameFontSize,
                     priceFontSize,
                     originalPriceFontSize,
-                    padding
+                    padding,
                   ),
                 ),
               ],
@@ -79,14 +85,18 @@ class SimpleProductCard extends ConsumerWidget {
       },
     );
   }
-  Widget _buildProductImage(BuildContext context, WidgetRef ref, double buttonSize, double buttonIconSize) {
+
+  Widget _buildProductImage(
+    BuildContext context,
+    WidgetRef ref,
+    double buttonSize,
+    double buttonIconSize,
+  ) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.grey[100],
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(12),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       ),
       child: Stack(
         children: [
@@ -112,7 +122,9 @@ class SimpleProductCard extends ConsumerWidget {
           // Add to bag button (positioned at bottom right)
           Positioned(
             bottom: 8,
-            right: 8,            child: GestureDetector(              onTap: () {
+            right: 8,
+            child: GestureDetector(
+              onTap: () {
                 // Call the original callback
                 onAddToBag?.call();
 
@@ -126,7 +138,9 @@ class SimpleProductCard extends ConsumerWidget {
                   cartItemCount: 1, // Default to 1 for now
                   onViewBag: () {
                     // Navigate to cart screen (index 2 in the shell)
-                    ref.read(navigationStateProvider.notifier).setSelectedTab(2);
+                    ref
+                        .read(navigationStateProvider.notifier)
+                        .setSelectedTab(2);
                   },
                 );
               },
@@ -143,7 +157,8 @@ class SimpleProductCard extends ConsumerWidget {
                       offset: const Offset(0, 2),
                     ),
                   ],
-                ),                child: Icon(
+                ),
+                child: Icon(
                   Icons.add,
                   color: Colors.black,
                   size: buttonIconSize,
@@ -162,18 +177,19 @@ class SimpleProductCard extends ConsumerWidget {
       height: double.infinity,
       decoration: BoxDecoration(
         color: Colors.grey[200],
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(12),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       ),
-      child: Icon(
-        Icons.image_outlined,
-        color: Colors.grey[400],
-        size: 40,
-      ),
+      child: Icon(Icons.image_outlined, color: Colors.grey[400], size: 40),
     );
   }
-  Widget _buildProductDetails(bool hasDiscount, double nameFontSize, double priceFontSize, double originalPriceFontSize, double padding) {
+
+  Widget _buildProductDetails(
+    bool hasDiscount,
+    double nameFontSize,
+    double priceFontSize,
+    double originalPriceFontSize,
+    double padding,
+  ) {
     return Padding(
       padding: EdgeInsets.all(padding),
       child: Column(

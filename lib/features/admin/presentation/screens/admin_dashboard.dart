@@ -48,9 +48,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             ],
           ),
           const VerticalDivider(thickness: 1, width: 1),
-          Expanded(
-            child: _buildContent(),
-          ),
+          Expanded(child: _buildContent()),
         ],
       ),
     );
@@ -79,22 +77,50 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         children: [
           Text(
             'Dashboard Overview',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 24),
 
           // Stats Cards
           Row(
             children: [
-              Expanded(child: _buildStatCard('Total Products', '1,234', Icons.inventory, Colors.blue)),
+              Expanded(
+                child: _buildStatCard(
+                  'Total Products',
+                  '1,234',
+                  Icons.inventory,
+                  Colors.blue,
+                ),
+              ),
               const SizedBox(width: 16),
-              Expanded(child: _buildStatCard('Active Categories', '48', Icons.category, Colors.green)),
+              Expanded(
+                child: _buildStatCard(
+                  'Active Categories',
+                  '48',
+                  Icons.category,
+                  Colors.green,
+                ),
+              ),
               const SizedBox(width: 16),
-              Expanded(child: _buildStatCard('Total Orders', '5,678', Icons.shopping_cart, Colors.orange)),
+              Expanded(
+                child: _buildStatCard(
+                  'Total Orders',
+                  '5,678',
+                  Icons.shopping_cart,
+                  Colors.orange,
+                ),
+              ),
               const SizedBox(width: 16),
-              Expanded(child: _buildStatCard('Revenue', '\$45,678', Icons.attach_money, Colors.purple)),
+              Expanded(
+                child: _buildStatCard(
+                  'Revenue',
+                  '\$45,678',
+                  Icons.attach_money,
+                  Colors.purple,
+                ),
+              ),
             ],
           ),
 
@@ -103,12 +129,12 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           // Quick Actions
           Text(
             'Quick Actions',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
-            Wrap(
+          Wrap(
             spacing: 16,
             runSpacing: 16,
             children: [
@@ -117,7 +143,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 'Review and approve pending products',
                 Icons.approval,
                 Colors.blue,
-                () => setState(() => _selectedIndex = 1), // Navigate to products tab for approval
+                () => setState(
+                  () => _selectedIndex = 1,
+                ), // Navigate to products tab for approval
               ),
               _buildActionCard(
                 'Category Management',
@@ -125,7 +153,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 Icons.category,
                 Colors.orange,
                 () => setState(() => _selectedIndex = 2),
-              ),              _buildActionCard(
+              ),
+              _buildActionCard(
                 'Analytics',
                 'View product and sales analytics',
                 Icons.analytics,
@@ -144,7 +173,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [          Row(
+        children: [
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
@@ -154,7 +184,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () => setState(() => _selectedIndex = 1), // Refresh products list
+                onPressed: () =>
+                    setState(() => _selectedIndex = 1), // Refresh products list
                 icon: const Icon(Icons.refresh),
                 label: const Text('Refresh'),
                 style: ElevatedButton.styleFrom(
@@ -181,7 +212,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),              Expanded(
+              const SizedBox(width: 16),
+              Expanded(
                 child: FutureBuilder<List<String>>(
                   future: AdminDropdownData.getBrands(),
                   builder: (context, snapshot) {
@@ -192,15 +224,23 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        errorText: snapshot.hasError ? 'Failed to load brands' : null,
-                      ),                      items: ['All', ...brands].map<DropdownMenuItem<String>>((brand) {
-                        return DropdownMenuItem<String>(value: brand, child: Text(brand));
+                        errorText: snapshot.hasError
+                            ? 'Failed to load brands'
+                            : null,
+                      ),
+                      items: ['All', ...brands].map<DropdownMenuItem<String>>((
+                        brand,
+                      ) {
+                        return DropdownMenuItem<String>(
+                          value: brand,
+                          child: Text(brand),
+                        );
                       }).toList(),
                       onChanged: (value) {
                         // Filter by brand
                       },
                     );
-                  }
+                  },
                 ),
               ),
               const SizedBox(width: 16),
@@ -215,8 +255,14 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   items: const [
                     DropdownMenuItem(value: 'all', child: Text('All')),
                     DropdownMenuItem(value: 'active', child: Text('Active')),
-                    DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
-                    DropdownMenuItem(value: 'low_stock', child: Text('Low Stock')),
+                    DropdownMenuItem(
+                      value: 'inactive',
+                      child: Text('Inactive'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'low_stock',
+                      child: Text('Low Stock'),
+                    ),
                   ],
                   onChanged: (value) {
                     // Filter by status
@@ -229,9 +275,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           const SizedBox(height: 24),
 
           // Products Table/Grid
-          Expanded(
-            child: _buildProductsTable(),
-          ),
+          Expanded(child: _buildProductsTable()),
         ],
       ),
     );
@@ -245,12 +289,12 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         children: [
           Text(
             'Category Management',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 24),
-            // Brand-Category Structure
+          // Brand-Category Structure
           Expanded(
             child: FutureBuilder<List<String>>(
               future: AdminDropdownData.getBrands(),
@@ -258,7 +302,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 } else if (snapshot.hasError) {
-                  return Center(child: Text('Error loading brands: ${snapshot.error}'));
+                  return Center(
+                    child: Text('Error loading brands: ${snapshot.error}'),
+                  );
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Center(child: Text('No brands available'));
                 } else {
@@ -269,7 +315,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                     }).toList(),
                   );
                 }
-              }
+              },
             ),
           ),
         ],
@@ -300,7 +346,12 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Card(
       elevation: 2,
       child: Padding(
@@ -324,10 +375,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             const SizedBox(height: 8),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
             ),
           ],
         ),
@@ -335,7 +383,13 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     );
   }
 
-  Widget _buildActionCard(String title, String subtitle, IconData icon, Color color, VoidCallback onTap) {
+  Widget _buildActionCard(
+    String title,
+    String subtitle,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
     return SizedBox(
       width: 200,
       child: Card(
@@ -360,10 +414,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 const SizedBox(height: 8),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -377,9 +428,33 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
   Widget _buildProductsTable() {
     // Sample data - would come from your backend
     final sampleProducts = [
-      _SampleProduct('Bodycon Dress', 'WOMEN', 'Dresses', 'Bodycon Dresses', 45.99, 12, true),
-      _SampleProduct('Graphic Tee', 'MEN', 'T-Shirts & Tanks', 'Graphic Tees', 19.99, 25, true),
-      _SampleProduct('Lipstick Set', 'BEAUTY', 'Makeup', 'Lips', 29.99, 8, false),
+      _SampleProduct(
+        'Bodycon Dress',
+        'WOMEN',
+        'Dresses',
+        'Bodycon Dresses',
+        45.99,
+        12,
+        true,
+      ),
+      _SampleProduct(
+        'Graphic Tee',
+        'MEN',
+        'T-Shirts & Tanks',
+        'Graphic Tees',
+        19.99,
+        25,
+        true,
+      ),
+      _SampleProduct(
+        'Lipstick Set',
+        'BEAUTY',
+        'Makeup',
+        'Lips',
+        29.99,
+        8,
+        false,
+      ),
     ];
 
     return Card(
@@ -406,15 +481,19 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 DataCell(
                   Chip(
                     label: Text(product.isActive ? 'Active' : 'Inactive'),
-                    backgroundColor: product.isActive ? Colors.green.shade100 : Colors.red.shade100,
+                    backgroundColor: product.isActive
+                        ? Colors.green.shade100
+                        : Colors.red.shade100,
                   ),
-                ),                DataCell(
+                ),
+                DataCell(
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         icon: const Icon(Icons.visibility, size: 18),
-                        onPressed: () => _showComingSoonDialog('Product Details'),
+                        onPressed: () =>
+                            _showComingSoonDialog('Product Details'),
                         tooltip: 'View Product Details',
                       ),
                       IconButton(
@@ -423,9 +502,13 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                           size: 18,
                         ),
                         onPressed: () => _showComingSoonDialog(
-                          product.isActive ? 'Deactivate Product' : 'Activate Product'
+                          product.isActive
+                              ? 'Deactivate Product'
+                              : 'Activate Product',
                         ),
-                        tooltip: product.isActive ? 'Deactivate Product' : 'Activate Product',
+                        tooltip: product.isActive
+                            ? 'Deactivate Product'
+                            : 'Activate Product',
                       ),
                     ],
                   ),
@@ -437,6 +520,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
       ),
     );
   }
+
   Widget _buildBrandSection(String brand) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -452,36 +536,41 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             subtitle: isLoading
-              ? const Text("Loading categories...")
-              : Text('${categories.length} categories'),
+                ? const Text("Loading categories...")
+                : Text('${categories.length} categories'),
             children: isLoading
-              ? [const ListTile(title: Text('Loading...'))]
-              : categories.map((category) {
-                return FutureBuilder<List<String>>(
-                  future: AdminDropdownData.getSubcategoriesForBrand(brand, category),
-                  builder: (context, subSnapshot) {
-                    final subcategories = subSnapshot.data ?? [];
-                    final isSubLoading = subSnapshot.connectionState == ConnectionState.waiting;
-
-                    return ListTile(
-                      title: Text(category),
-                      subtitle: isSubLoading
-                        ? const Text("Loading subcategories...")
-                        : Text(
-                            subcategories.isEmpty
-                              ? 'No subcategories'
-                              : '${subcategories.length} subcategories: ${subcategories.take(3).join(', ')}${subcategories.length > 3 ? '...' : ''}',
-                          ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.edit),
-                        onPressed: () {
-                          // Edit category
-                        },
+                ? [const ListTile(title: Text('Loading...'))]
+                : categories.map((category) {
+                    return FutureBuilder<List<String>>(
+                      future: AdminDropdownData.getSubcategoriesForBrand(
+                        brand,
+                        category,
                       ),
+                      builder: (context, subSnapshot) {
+                        final subcategories = subSnapshot.data ?? [];
+                        final isSubLoading =
+                            subSnapshot.connectionState ==
+                            ConnectionState.waiting;
+
+                        return ListTile(
+                          title: Text(category),
+                          subtitle: isSubLoading
+                              ? const Text("Loading subcategories...")
+                              : Text(
+                                  subcategories.isEmpty
+                                      ? 'No subcategories'
+                                      : '${subcategories.length} subcategories: ${subcategories.take(3).join(', ')}${subcategories.length > 3 ? '...' : ''}',
+                                ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.edit),
+                            onPressed: () {
+                              // Edit category
+                            },
+                          ),
+                        );
+                      },
                     );
-                  },
-                );
-              }).toList(),
+                  }).toList(),
           );
         },
       ),
@@ -493,7 +582,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('$feature Coming Soon'),
-        content: Text('$feature functionality will be available in a future update.'),
+        content: Text(
+          '$feature functionality will be available in a future update.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -515,5 +606,13 @@ class _SampleProduct {
   final int stock;
   final bool isActive;
 
-  _SampleProduct(this.name, this.brand, this.category, this.section, this.price, this.stock, this.isActive);
+  _SampleProduct(
+    this.name,
+    this.brand,
+    this.category,
+    this.section,
+    this.price,
+    this.stock,
+    this.isActive,
+  );
 }

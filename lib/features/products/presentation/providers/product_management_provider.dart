@@ -7,12 +7,7 @@ import 'package:zemen/core/utils/app_logger.dart';
 final logger = AppLogger.getModuleLogger('ProductMgmtProvider');
 
 /// States for the product management process
-enum ProductManagementState {
-  initial,
-  loading,
-  success,
-  error,
-}
+enum ProductManagementState { initial, loading, success, error }
 
 /// Product management notifier state class
 class ProductManagementNotifierState {
@@ -40,15 +35,22 @@ class ProductManagementNotifierState {
 }
 
 /// Provider for product management
-final productManagementProvider = StateNotifierProvider<ProductManagementNotifier, ProductManagementNotifierState>(
-  (ref) => ProductManagementNotifier(ref.read(productManagementServiceProvider)),
-);
+final productManagementProvider =
+    StateNotifierProvider<
+      ProductManagementNotifier,
+      ProductManagementNotifierState
+    >(
+      (ref) =>
+          ProductManagementNotifier(ref.read(productManagementServiceProvider)),
+    );
 
 /// Notifier class for managing products
-class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierState> {
+class ProductManagementNotifier
+    extends StateNotifier<ProductManagementNotifierState> {
   final ProductManagementService _productService;
 
-  ProductManagementNotifier(this._productService) : super(ProductManagementNotifierState());
+  ProductManagementNotifier(this._productService)
+    : super(ProductManagementNotifierState());
 
   /// Add a new product
   Future<Product?> addProduct(Map<String, dynamic> productData) async {
@@ -77,14 +79,20 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
   }
 
   /// Update an existing product
-  Future<Product?> updateProduct(String productId, Map<String, dynamic> productData) async {
+  Future<Product?> updateProduct(
+    String productId,
+    Map<String, dynamic> productData,
+  ) async {
     state = state.copyWith(
       state: ProductManagementState.loading,
       errorMessage: null,
     );
 
     try {
-      final product = await _productService.updateProduct(productId, productData);
+      final product = await _productService.updateProduct(
+        productId,
+        productData,
+      );
 
       // Update the product in the list
       final updatedProducts = state.managedProducts.map((p) {
@@ -119,7 +127,9 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
 
       if (success) {
         // Remove the product from the list
-        final updatedProducts = state.managedProducts.where((p) => p.id != productId).toList();
+        final updatedProducts = state.managedProducts
+            .where((p) => p.id != productId)
+            .toList();
 
         state = state.copyWith(
           state: ProductManagementState.success,
@@ -148,9 +158,7 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
     try {
       final imageUrl = await _productService.uploadProductImage(imageFile);
 
-      state = state.copyWith(
-        state: ProductManagementState.success,
-      );
+      state = state.copyWith(state: ProductManagementState.success);
 
       return imageUrl;
     } catch (e) {
@@ -164,14 +172,22 @@ class ProductManagementNotifier extends StateNotifier<ProductManagementNotifierS
   }
 
   /// Update product status (approve/reject)
-  Future<Product?> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+  Future<Product?> updateProductStatus(
+    String productId,
+    String status, [
+    String? rejectionReason,
+  ]) async {
     state = state.copyWith(
       state: ProductManagementState.loading,
       errorMessage: null,
     );
 
     try {
-      final product = await _productService.updateProductStatus(productId, status, rejectionReason);
+      final product = await _productService.updateProductStatus(
+        productId,
+        status,
+        rejectionReason,
+      );
 
       // Update the product in the list
       final updatedProducts = state.managedProducts.map((p) {

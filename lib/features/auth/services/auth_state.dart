@@ -7,7 +7,7 @@ class AuthState {
   final User? user;
   final String? errorMessage;
   final DateTime? tokenExpiry;
-  final String? token;  // Adding token field
+  final String? token; // Adding token field
 
   const AuthState({
     this.isLoading = false,
@@ -44,7 +44,8 @@ class AuthState {
   static AuthState get loading => const AuthState(isLoading: true);
 
   /// State when an error occurred during authentication
-  static AuthState withError(String message) => AuthState(errorMessage: message);
+  static AuthState withError(String message) =>
+      AuthState(errorMessage: message);
 
   /// Check if token is expired
   bool get isTokenExpired {
@@ -61,7 +62,7 @@ class AuthState {
   @override
   String toString() {
     return 'AuthState(isLoading: $isLoading, isAuthenticated: $isAuthenticated, '
-           'user: ${user?.email}, errorMessage: $errorMessage, tokenExpiry: $tokenExpiry, '
-           'hasToken: ${token != null})';
+        'user: ${user?.email}, errorMessage: $errorMessage, tokenExpiry: $tokenExpiry, '
+        'hasToken: ${token != null})';
   }
 }

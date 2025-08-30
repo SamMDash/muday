@@ -20,10 +20,11 @@ class ProductNotificationHelper {
     const DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings();
 
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: initializationSettingsIOS,
-    );
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: initializationSettingsAndroid,
+          iOS: initializationSettingsIOS,
+        );
 
     try {
       await _notifications.initialize(
@@ -47,14 +48,15 @@ class ProductNotificationHelper {
     await init();
 
     try {
-      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'product_status',
-        'Product Status',
-        channelDescription: 'Notifications about product status changes',
-        importance: Importance.high,
-        priority: Priority.high,
-        color: Colors.green,
-      );
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'product_status',
+            'Product Status',
+            channelDescription: 'Notifications about product status changes',
+            importance: Importance.high,
+            priority: Priority.high,
+            color: Colors.green,
+          );
 
       const NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
@@ -78,21 +80,23 @@ class ProductNotificationHelper {
     await init();
 
     try {
-      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'product_status',
-        'Product Status',
-        channelDescription: 'Notifications about product status changes',
-        importance: Importance.high,
-        priority: Priority.high,
-        color: Colors.red,
-      );
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'product_status',
+            'Product Status',
+            channelDescription: 'Notifications about product status changes',
+            importance: Importance.high,
+            priority: Priority.high,
+            color: Colors.red,
+          );
 
       const NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
         iOS: DarwinNotificationDetails(),
       );
 
-      final String rejectionMessage = product.rejectionReason != null && product.rejectionReason!.isNotEmpty
+      final String rejectionMessage =
+          product.rejectionReason != null && product.rejectionReason!.isNotEmpty
           ? 'Reason: ${product.rejectionReason}'
           : 'Please check your product details and resubmit.';
 

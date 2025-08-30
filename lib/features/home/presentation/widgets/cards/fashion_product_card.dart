@@ -57,9 +57,11 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
               color: DesignSystem.background,
               borderRadius: BorderRadius.circular(DesignSystem.radiusSM),
               boxShadow: _isHovered ? DesignSystem.shadowSM : null,
-            ),            child: Column(
+            ),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [                // Product Image
+              children: [
+                // Product Image
                 Expanded(
                   flex: isMobile ? 5 : 6,
                   child: Stack(
@@ -73,18 +75,20 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                     ],
                   ),
                 ),
-                  // Product Details
+                // Product Details
                 Flexible(
                   flex: isMobile ? 3 : 3,
                   child: Padding(
                     padding: EdgeInsets.all(DesignSystem.spaceSM),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,                      children: [
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         _buildProductNameRow(),
                         SizedBox(height: DesignSystem.spaceXS),
                         _buildPriceRow(),
-                        if (widget.colors != null && widget.colors!.isNotEmpty) ...[
+                        if (widget.colors != null &&
+                            widget.colors!.isNotEmpty) ...[
                           SizedBox(height: DesignSystem.spaceXS),
                           _buildColorOptions(),
                         ],
@@ -112,7 +116,8 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(DesignSystem.radiusSM),
-        ),        child: AspectRatio(
+        ),
+        child: AspectRatio(
           aspectRatio: 0.55,
           child: Image.network(
             widget.imageUrl,
@@ -138,8 +143,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.isNew)
-            _buildBadge('NEW', DesignSystem.primary),
+          if (widget.isNew) _buildBadge('NEW', DesignSystem.primary),
           if (widget.discount > 0) ...[
             if (widget.isNew) SizedBox(height: DesignSystem.spaceXS),
             _buildBadge('-${widget.discount.toInt()}%', DesignSystem.error),
@@ -168,6 +172,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       ),
     );
   }
+
   Widget _buildHoverActions() {
     return Positioned(
       top: DesignSystem.spaceSM,
@@ -193,7 +198,9 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
         ),
       ),
     );
-  }  Widget _buildAlwaysVisibleActions() {
+  }
+
+  Widget _buildAlwaysVisibleActions() {
     return Stack(
       children: [
         // Cart icon - bottom right (only cart icon now)
@@ -235,7 +242,9 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
         ),
       ),
     );
-  }  Widget _buildProductNameRow() {
+  }
+
+  Widget _buildProductNameRow() {
     final isMobile = DesignSystem.isMobile(context);
 
     if (isMobile) {
@@ -260,7 +269,9 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                     ? Icons.favorite_rounded
                     : Icons.favorite_border_rounded,
                 size: DesignSystem.iconSizeSM,
-                color: widget.isWishlisted ? DesignSystem.error : DesignSystem.onSurface,
+                color: widget.isWishlisted
+                    ? DesignSystem.error
+                    : DesignSystem.onSurface,
               ),
             ),
           ),
@@ -274,7 +285,9 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
         overflow: TextOverflow.ellipsis,
       );
     }
-  }Widget _buildPriceRow() {
+  }
+
+  Widget _buildPriceRow() {
     final hasDiscount = widget.discount > 0;
     final discountedPrice = hasDiscount
         ? widget.price * (1 - widget.discount / 100)
@@ -284,9 +297,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       children: [
         Text(
           '\$${discountedPrice.toStringAsFixed(2)}',
-          style: DesignSystem.titleLarge.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: DesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w600),
         ),
         if (hasDiscount) ...[
           SizedBox(width: DesignSystem.spaceXS),
@@ -320,7 +331,8 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
               width: 1,
             ),
           ),
-        );      }).toList(),
+        );
+      }).toList(),
     );
   }
 

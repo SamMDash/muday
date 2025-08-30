@@ -29,51 +29,47 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
         screenWidth > 768 &&
         screenWidth <= 1024; // Adjust heights based on orientation
     // Base height values
-    final double baseHeightFeatured =
-        isPortrait
-            ? (isDesktop
-                ? 450
-                : isTablet
-                ? 380
-                : 260)
-            : (isDesktop
-                ? 520
-                : isTablet
-                ? 420
-                : 300);
-    final double baseSmallHeight =
-        isPortrait
-            ? (isDesktop
-                ? 220
-                : isTablet
-                ? 180
-                : 125)
-            : (isDesktop
-                ? 254
-                : isTablet
-                ? 206
-                : 145);
-    final double baseBottomHeight =
-        isPortrait
-            ? (isDesktop
-                ? 220
-                : isTablet
-                ? 180
-                : 115)
-            : (isDesktop
-                ? 254
-                : isTablet
-                ? 206
-                : 135);
+    final double baseHeightFeatured = isPortrait
+        ? (isDesktop
+              ? 450
+              : isTablet
+              ? 380
+              : 260)
+        : (isDesktop
+              ? 520
+              : isTablet
+              ? 420
+              : 300);
+    final double baseSmallHeight = isPortrait
+        ? (isDesktop
+              ? 220
+              : isTablet
+              ? 180
+              : 125)
+        : (isDesktop
+              ? 254
+              : isTablet
+              ? 206
+              : 145);
+    final double baseBottomHeight = isPortrait
+        ? (isDesktop
+              ? 220
+              : isTablet
+              ? 180
+              : 115)
+        : (isDesktop
+              ? 254
+              : isTablet
+              ? 206
+              : 135);
     // Calculate adjusted heights to ensure perfect alignment
 
     // For the desktop layout, ensure featured image height equals 2 small images + spacing between them
     final double smallImageHeight = baseSmallHeight;
-    final double featuredImageHeight =
-        isDesktop
-            ? (smallImageHeight * 2) +
-                (standardSpacing) // Two small images plus spacing
-            : baseHeightFeatured;
+    final double featuredImageHeight = isDesktop
+        ? (smallImageHeight * 2) +
+              (standardSpacing) // Two small images plus spacing
+        : baseHeightFeatured;
 
     // For the mobile/tablet layout
     final double rightColumnItemHeight =
@@ -101,119 +97,125 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
 
               return isDesktop
                   ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // First image taking the left 1/3
-                      Expanded(
-                        flex: 1,
-                        child: _buildCategoryImage(
-                          widget.categories[0],
-                          height: featuredImageHeight,
-                        ),
-                      ),
-                      SizedBox(width: standardSpacing),                      // Remaining images taking the right 2/3
-                      Expanded(
-                        flex: 2,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              children: List.generate(3, (index) {
-                                final isFirst = index == 0;
-                                final isLast = index == 2;
-                                return Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      left: isFirst ? 0 : standardSpacing / 2,
-                                      right: isLast ? 0 : standardSpacing / 2,
-                                    ),
-                                    child: _buildCategoryImage(
-                                      widget.categories[index + 1],
-                                      height: smallImageHeight,
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                            SizedBox(height: standardSpacing),
-                            Row(
-                              children: List.generate(3, (index) {
-                                final isFirst = index == 0;
-                                final isLast = index == 2;
-                                return Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      left: isFirst ? 0 : standardSpacing / 2,
-                                      right: isLast ? 0 : standardSpacing / 2,
-                                    ),
-                                    child: _buildCategoryImage(
-                                      widget.categories[index + 4],
-                                      height: smallImageHeight,
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-                  : SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 1,
-                              child: _buildCategoryImage(
-                                widget.categories[0],
-                                height: featuredImageHeight,
-                              ),
-                            ),
-                            SizedBox(width: standardSpacing),                            Expanded(
-                              flex: 1,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: List.generate(2, (index) {
+                        // First image taking the left 1/3
+                        Expanded(
+                          flex: 1,
+                          child: _buildCategoryImage(
+                            widget.categories[0],
+                            height: featuredImageHeight,
+                          ),
+                        ),
+                        SizedBox(
+                          width: standardSpacing,
+                        ), // Remaining images taking the right 2/3
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: List.generate(3, (index) {
                                   final isFirst = index == 0;
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                      bottom: isFirst ? standardSpacing : 0,
-                                    ),
-                                    child: _buildCategoryImage(
-                                      widget.categories[index + 1],
-                                      height: rightColumnItemHeight,
+                                  final isLast = index == 2;
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        left: isFirst ? 0 : standardSpacing / 2,
+                                        right: isLast ? 0 : standardSpacing / 2,
+                                      ),
+                                      child: _buildCategoryImage(
+                                        widget.categories[index + 1],
+                                        height: smallImageHeight,
+                                      ),
                                     ),
                                   );
                                 }),
                               ),
-                            ),
-                          ],                        ),
-                        // Consistent spacing for small screens
-                        SizedBox(height: standardSpacing),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List.generate(4, (index) {
-                              final isLast = index == 3;
-                              return Container(
-                                margin: EdgeInsets.only(right: isLast ? 0 : standardSpacing),
-                                width: (maxWidth - (3 * standardSpacing)) / 4,
-                                child: _buildCategoryImage(
-                                  widget.categories[index + 3],
-                                  height: bottomImageHeight,
-                                ),
-                              );
-                            }),
+                              SizedBox(height: standardSpacing),
+                              Row(
+                                children: List.generate(3, (index) {
+                                  final isFirst = index == 0;
+                                  final isLast = index == 2;
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        left: isFirst ? 0 : standardSpacing / 2,
+                                        right: isLast ? 0 : standardSpacing / 2,
+                                      ),
+                                      child: _buildCategoryImage(
+                                        widget.categories[index + 4],
+                                        height: smallImageHeight,
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
-                  );
+                    )
+                  : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 1,
+                                child: _buildCategoryImage(
+                                  widget.categories[0],
+                                  height: featuredImageHeight,
+                                ),
+                              ),
+                              SizedBox(width: standardSpacing),
+                              Expanded(
+                                flex: 1,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: List.generate(2, (index) {
+                                    final isFirst = index == 0;
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: isFirst ? standardSpacing : 0,
+                                      ),
+                                      child: _buildCategoryImage(
+                                        widget.categories[index + 1],
+                                        height: rightColumnItemHeight,
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Consistent spacing for small screens
+                          SizedBox(height: standardSpacing),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: List.generate(4, (index) {
+                                final isLast = index == 3;
+                                return Container(
+                                  margin: EdgeInsets.only(
+                                    right: isLast ? 0 : standardSpacing,
+                                  ),
+                                  width: (maxWidth - (3 * standardSpacing)) / 4,
+                                  child: _buildCategoryImage(
+                                    widget.categories[index + 3],
+                                    height: bottomImageHeight,
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
             },
           ),
         ],
@@ -259,7 +261,10 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withAlpha((0.6 * 255).toInt())],
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withAlpha((0.6 * 255).toInt()),
+                    ],
                     stops: const [0.6, 1.0],
                   ),
                 ),

@@ -31,14 +31,17 @@ class PaymentService {
   }
 
   /// Creates a payment intent on the server and returns the client secret
-  Future<Map<String, String>> createPaymentIntent(double amount, String currency) async {
+  Future<Map<String, String>> createPaymentIntent(
+    double amount,
+    String currency,
+  ) async {
     try {
       final response = await _apiService.post(
         '/api/payment/create-payment-intent',
         data: {
           'amount': amount,
           'currency': currency.toLowerCase(),
-          'description': 'Purchase from Zemen app'
+          'description': 'Purchase from Zemen app',
         },
       );
 
@@ -57,7 +60,10 @@ class PaymentService {
   }
 
   /// Process a card payment with Stripe
-  Future<Map<String, dynamic>> processCardPayment(double amount, {String currency = 'usd'}) async {
+  Future<Map<String, dynamic>> processCardPayment(
+    double amount, {
+    String currency = 'usd',
+  }) async {
     try {
       // 1. Create payment intent on the server
       final paymentIntentData = await createPaymentIntent(amount, currency);
@@ -72,9 +78,7 @@ class PaymentService {
           // Appearance
           style: ThemeMode.system,
           appearance: const PaymentSheetAppearance(
-            colors: PaymentSheetAppearanceColors(
-              primary: Color(0xFF0553B1),
-            ),
+            colors: PaymentSheetAppearanceColors(primary: Color(0xFF0553B1)),
           ),
           // Additional options
           billingDetails: const BillingDetails(
@@ -93,7 +97,7 @@ class PaymentService {
       return {
         'success': true,
         'paymentId': paymentIntentData['paymentIntentId'],
-        'status': 'succeeded'
+        'status': 'succeeded',
       };
     } catch (e) {
       if (e is StripeException) {
@@ -101,7 +105,9 @@ class PaymentService {
         throw Exception(e.error.localizedMessage);
       } else {
         debugPrint('Payment error: $e');
-        throw Exception('An unexpected error occurred. Please try again later.');
+        throw Exception(
+          'An unexpected error occurred. Please try again later.',
+        );
       }
     }
   }

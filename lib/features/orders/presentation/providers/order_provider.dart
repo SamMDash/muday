@@ -90,10 +90,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
 
       // Update state after fetching
       Future.microtask(() {
-        state = state.copyWith(
-          currentOrder: order,
-          isLoading: false,
-        );
+        state = state.copyWith(currentOrder: order, isLoading: false);
       });
 
       result = order;
@@ -102,7 +99,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       Future.microtask(() {
         state = state.copyWith(
           isLoading: false,
-          error: e is ApiException ? e.message : 'Failed to fetch order details',
+          error: e is ApiException
+              ? e.message
+              : 'Failed to fetch order details',
         );
       });
     }
@@ -172,11 +171,17 @@ class OrderNotifier extends StateNotifier<OrderState> {
   }
 
   // Update order to paid status
-  Future<bool> updateOrderToPaid(String orderId, Map<String, dynamic> paymentResult) async {
+  Future<bool> updateOrderToPaid(
+    String orderId,
+    Map<String, dynamic> paymentResult,
+  ) async {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final updatedOrder = await _orderService.updateOrderToPaid(orderId, paymentResult);
+      final updatedOrder = await _orderService.updateOrderToPaid(
+        orderId,
+        paymentResult,
+      );
 
       // Update current order if it's the same one
       if (state.currentOrder != null && state.currentOrder!.id == orderId) {
@@ -200,7 +205,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e is ApiException ? e.message : 'Failed to update payment status',
+        error: e is ApiException
+            ? e.message
+            : 'Failed to update payment status',
       );
       return false;
     }
@@ -247,7 +254,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<void> _saveLocalOrders() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final orderHistory = jsonEncode(_localOrders.map((order) => order.toJson()).toList());
+      final orderHistory = jsonEncode(
+        _localOrders.map((order) => order.toJson()).toList(),
+      );
       await prefs.setString('orderHistory', orderHistory);
     } catch (e) {
       // Handle error silently

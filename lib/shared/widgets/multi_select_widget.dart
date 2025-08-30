@@ -102,7 +102,7 @@ class _MultiSelectWidgetState<T> extends State<MultiSelectWidget<T>> {
                                   _selectedItems.add(item.value);
                                 } else {
                                   _selectedItems.removeWhere(
-                                    (val) => val == item.value
+                                    (val) => val == item.value,
                                   );
                                 }
                               });

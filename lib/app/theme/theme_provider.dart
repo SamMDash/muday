@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Legacy theme provider - Use appThemeProvider instead
 /// This provider is deprecated and will be removed in future versions
-@Deprecated('Use appThemeProvider from core/theme/app_theme_provider.dart instead')
+@Deprecated(
+  'Use appThemeProvider from core/theme/app_theme_provider.dart instead',
+)
 final themeProvider = StateProvider<bool>((ref) => false); // false for light mode, true for dark mode
 
 /// Migration note: Replace usage of themeProvider with:

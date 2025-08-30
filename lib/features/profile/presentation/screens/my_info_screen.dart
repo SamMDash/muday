@@ -29,11 +29,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     _lastNameController.dispose();
     super.dispose();
   }
+
   @override
-  Widget build(BuildContext context) {    final authState = ref.watch(authServiceProvider);
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authServiceProvider);
     final userEmail = authState.user?.email ?? 'No email';
-    final userName = authState.user?.displayName ??
-                     (userEmail != 'No email' ? userEmail.split('@')[0] : 'User');
+    final userName =
+        authState.user?.displayName ??
+        (userEmail != 'No email' ? userEmail.split('@')[0] : 'User');
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -73,10 +76,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                     ),
                     child: const Text(
                       '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -102,7 +102,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
                   ),
-                ),                TextButton(
+                ),
+                TextButton(
                   onPressed: () {
                     _showEditBottomSheet(context);
                   },
@@ -164,7 +165,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               ),
             ),
 
-            const SizedBox(height: 24),            // Name Field
+            const SizedBox(height: 24), // Name Field
             _buildContactField(
               label: 'Your Name',
               value: userName,
@@ -181,7 +182,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             ),
 
             const SizedBox(height: 32),
-              // Reset Password
+            // Reset Password
             InkWell(
               onTap: () {
                 context.push('/reset-password');
@@ -193,15 +194,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                   children: [
                     Text(
                       'Reset your password',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black,
-                      ),
+                      style: TextStyle(fontSize: 16, color: Colors.black),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: Colors.grey,
-                    ),
+                    Icon(Icons.chevron_right, color: Colors.grey),
                   ],
                 ),
               ),
@@ -220,7 +215,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
                   ),
-                ),                TextButton(
+                ),
+                TextButton(
                   onPressed: () {
                     context.push('/add-new-address');
                   },
@@ -255,10 +251,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: const BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: Color(0xFFE5E5E5),
-              width: 1,
-            ),
+            bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
           ),
         ),
         child: Row(
@@ -271,19 +264,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                    ),
+                    style: const TextStyle(fontSize: 16, color: Colors.black),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                   ],
                 ],
@@ -303,13 +290,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.grey,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
         const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -317,10 +298,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
+                style: const TextStyle(fontSize: 16, color: Colors.black),
               ),
             ),
             IconButton(
@@ -333,10 +311,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             ),
           ],
         ),
-        const Divider(
-          color: Color(0xFFE5E5E5),
-          thickness: 1,
-        ),
+        const Divider(color: Color(0xFFE5E5E5), thickness: 1),
       ],
     );
   }
@@ -348,20 +323,12 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF833AB4),
-            Color(0xFFE1306C),
-            Color(0xFFFCAF45),
-          ],
+          colors: [Color(0xFF833AB4), Color(0xFFE1306C), Color(0xFFFCAF45)],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
       ),
-      child: const Icon(
-        Icons.camera_alt,
-        color: Colors.white,
-        size: 20,
-      ),
+      child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
     );
   }
 
@@ -394,11 +361,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         color: const Color(0xFF1DA1F2),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Icon(
-        Icons.flutter_dash,
-        color: Colors.white,
-        size: 20,
-      ),
+      child: const Icon(Icons.flutter_dash, color: Colors.white, size: 20),
     );
   }
 
@@ -410,13 +373,10 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         color: const Color(0xFFFFF3E0),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Icon(
-        Icons.cake,
-        color: Color(0xFFFF9800),
-        size: 20,
-      ),
+      child: const Icon(Icons.cake, color: Color(0xFFFF9800), size: 20),
     );
   }
+
   Widget _buildGenderIcon() {
     return Container(
       width: 40,
@@ -425,11 +385,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         color: const Color(0xFFF3E5F5),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Icon(
-        Icons.person,
-        color: Color(0xFF9C27B0),
-        size: 20,
-      ),
+      child: const Icon(Icons.person, color: Color(0xFF9C27B0), size: 20),
     );
   }
 
@@ -437,7 +393,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     // Parse current name into first and last
     final nameParts = currentName.split(' ');
     _firstNameController.text = nameParts.isNotEmpty ? nameParts[0] : '';
-    _lastNameController.text = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+    _lastNameController.text = nameParts.length > 1
+        ? nameParts.sublist(1).join(' ')
+        : '';
 
     showModalBottomSheet(
       context: context,
@@ -459,10 +417,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(
-                    color: Color(0xFFE5E5E5),
-                    width: 1,
-                  ),
+                  bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
                 ),
               ),
               child: Row(
@@ -525,16 +480,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                       ),
                       child: const Text(
                         'Cancel',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                        ),
+                        style: TextStyle(color: Colors.black, fontSize: 16),
                       ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: ElevatedButton(                      onPressed: () {
+                    child: ElevatedButton(
+                      onPressed: () {
                         // Handle save name action
                         // Here you would typically update the user's name in the backend
                         // For now, just close the bottom sheet
@@ -549,10 +502,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                       ),
                       child: const Text(
                         'Save',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 16),
                       ),
                     ),
                   ),
@@ -587,10 +537,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(
-                      color: Color(0xFFE5E5E5),
-                      width: 1,
-                    ),
+                    bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
                   ),
                 ),
                 child: Row(
@@ -669,7 +616,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                                 child: _buildGenderButton(
                                   'Female',
                                   _selectedGender == 'Female',
-                                  () => setModalState(() => _selectedGender = 'Female'),
+                                  () => setModalState(
+                                    () => _selectedGender = 'Female',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -677,7 +626,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                                 child: _buildGenderButton(
                                   'Male',
                                   _selectedGender == 'Male',
-                                  () => setModalState(() => _selectedGender = 'Male'),
+                                  () => setModalState(
+                                    () => _selectedGender = 'Male',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -685,7 +636,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                                 child: _buildGenderButton(
                                   'Other',
                                   _selectedGender == 'Other',
-                                  () => setModalState(() => _selectedGender = 'Other'),
+                                  () => setModalState(
+                                    () => _selectedGender = 'Other',
+                                  ),
                                 ),
                               ),
                             ],
@@ -714,10 +667,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                         ),
                         child: const Text(
                           'Cancel',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: Colors.black, fontSize: 16),
                         ),
                       ),
                     ),
@@ -737,10 +687,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                         ),
                         child: const Text(
                           'Save',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: Colors.white, fontSize: 16),
                         ),
                       ),
                     ),
@@ -767,10 +714,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         controller: controller,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: const TextStyle(
-            color: Colors.grey,
-            fontSize: 16,
-          ),
+          hintStyle: const TextStyle(color: Colors.grey, fontSize: 16),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
@@ -781,7 +725,11 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     );
   }
 
-  Widget _buildGenderButton(String gender, bool isSelected, VoidCallback onTap) {
+  Widget _buildGenderButton(
+    String gender,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -792,7 +740,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(8),
-          color: isSelected ? Colors.black.withValues(alpha: 0.05) : Colors.white,
+          color: isSelected
+              ? Colors.black.withValues(alpha: 0.05)
+              : Colors.white,
         ),
         child: Text(
           gender,
