@@ -201,7 +201,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                           _setAsDefault = value;
                         });
                       },
-                      activeColor: Colors.black,
+                      activeThumbColor: Colors.black,
                       inactiveThumbColor: Colors.grey[400],
                       inactiveTrackColor: Colors.grey[300],
                     ),

@@ -224,7 +224,7 @@ class HeaderWidget extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            'Zemen',
+            'Zemens',
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
               letterSpacing: -0.5,

@@ -118,7 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         privacyChoicesEnabled = value;
                       });
                     },
-                    activeColor: Colors.blue,
+                    activeThumbColor: Colors.blue,
                     activeTrackColor: Colors.blue.shade100,
                   ),
                 ),

@@ -70,7 +70,7 @@ class LoggerControlWidget extends ConsumerWidget {
                 },
                 dense: true,
               );
-            }).toList(),
+            }),
           ],
         ),
       ),

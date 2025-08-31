@@ -13,5 +13,9 @@
   "settings": {
     "terminal.integrated.shell.linux": "/bin/bash"
   },
-  "remoteUser": "flutter"
+  "remoteUser": "flutter",
+  "features": {
+    "docker-in-docker": "latest"
+  },
+  "postStartCommand": "sudo usermod -aG docker flutter && newgrp docker"
 }

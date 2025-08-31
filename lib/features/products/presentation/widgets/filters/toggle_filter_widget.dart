@@ -70,7 +70,7 @@ class ToggleFiltersWidget extends StatelessWidget {
               ),
               value: isActive,
               onChanged: (value) => onToggleChanged(option.id, value),
-              activeColor: theme.colorScheme.primary,
+              activeThumbColor: theme.colorScheme.primary,
               contentPadding: AppSizes.padding16.copyWith(top: 4, bottom: 4),
             );
           },

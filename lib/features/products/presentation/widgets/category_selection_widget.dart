@@ -294,7 +294,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
             enabled: enabled && !isLoading,
