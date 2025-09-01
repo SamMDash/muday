@@ -344,8 +344,8 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Zemen',
-      theme: AppDesignSystem.lightTheme,
-      darkTheme: AppDesignSystem.darkTheme,
+      theme: AppAppDesignSystem.lightTheme,
+      darkTheme: AppAppDesignSystem.darkTheme,
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       routerConfig: router,
     );

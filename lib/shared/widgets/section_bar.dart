@@ -100,8 +100,8 @@ class SectionBar extends StatelessWidget {
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      isDark ? AppDesignSystem.background.withAlpha((0 * 255).toInt()) : AppDesignSystem.surface.withAlpha((0 * 255).toInt()),
-                      isDark ? AppDesignSystem.background : AppDesignSystem.surface,
+                      isDark ? AppAppDesignSystem.background.withAlpha((0 * 255).toInt()) : AppAppDesignSystem.surface.withAlpha((0 * 255).toInt()),
+                      isDark ? AppAppDesignSystem.background : AppAppDesignSystem.surface,
                     ],
                   ),
                 ),
@@ -119,8 +119,8 @@ class SectionBar extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      isDark ? AppDesignSystem.background.withAlpha((0 * 255).toInt()) : AppDesignSystem.surface.withAlpha((0 * 255).toInt()),
-                      isDark ? AppDesignSystem.background : AppDesignSystem.surface,
+                      isDark ? AppAppDesignSystem.background.withAlpha((0 * 255).toInt()) : AppAppDesignSystem.surface.withAlpha((0 * 255).toInt()),
+                      isDark ? AppAppDesignSystem.background : AppAppDesignSystem.surface,
                     ],
                   ),
                 ),

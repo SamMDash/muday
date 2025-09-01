@@ -10,13 +10,13 @@ class SkeletonLoading {
     double? height,
     double borderRadius = 8.0,
   }) {    return Shimmer.fromColors(
-      baseColor: AppDesignSystem.outline,
-      highlightColor: AppDesignSystem.surfaceVariant,
+      baseColor: AppAppDesignSystem.outline,
+      highlightColor: AppAppDesignSystem.surfaceVariant,
       child: Container(
         width: width ?? double.infinity,
         height: height ?? 220,
         decoration: BoxDecoration(
-          color: AppDesignSystem.surface,
+          color: AppAppDesignSystem.surface,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
         child: Column(
@@ -26,7 +26,7 @@ class SkeletonLoading {
             Expanded(
               flex: 3,              child: Container(
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.surface,
+                  color: AppAppDesignSystem.surface,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(borderRadius),
                     topRight: Radius.circular(borderRadius),
@@ -47,14 +47,14 @@ class SkeletonLoading {
                     Container(
                       width: double.infinity,
                       height: 14,
-                      color: AppDesignSystem.surface,
+                      color: AppAppDesignSystem.surface,
                     ),
                     const SizedBox(height: 8),
                     // Subtitle placeholder
                     Container(
                       width: double.infinity * 0.7,
                       height: 12,
-                      color: AppDesignSystem.surface,
+                      color: AppAppDesignSystem.surface,
                     ),
                     const SizedBox(height: 8),
                     // Price and rating row
@@ -65,13 +65,13 @@ class SkeletonLoading {
                         Container(
                           width: 60,
                           height: 14,
-                          color: AppDesignSystem.surface,
+                          color: AppAppDesignSystem.surface,
                         ),
                         // Rating placeholder
                         Container(
                           width: 50,
                           height: 14,
-                          color: AppDesignSystem.surface,
+                          color: AppAppDesignSystem.surface,
                         ),
                       ],
                     ),
@@ -139,12 +139,12 @@ class SkeletonLoading {
         children: [
           // Image slider placeholder
           Shimmer.fromColors(
-            baseColor: AppDesignSystem.outline,
-            highlightColor: AppDesignSystem.surfaceVariant,
+            baseColor: AppAppDesignSystem.outline,
+            highlightColor: AppAppDesignSystem.surfaceVariant,
             child: Container(
               width: MediaQuery.of(context).size.width,
               height: 300,
-              color: AppDesignSystem.surface,
+              color: AppAppDesignSystem.surface,
             ),
           ),
           Padding(
@@ -154,23 +154,23 @@ class SkeletonLoading {
               children: [
                 // Title placeholder
                 Shimmer.fromColors(
-                  baseColor: AppDesignSystem.outline,
-                  highlightColor: AppDesignSystem.surfaceVariant,
+                  baseColor: AppAppDesignSystem.outline,
+                  highlightColor: AppAppDesignSystem.surfaceVariant,
                   child: Container(
                     width: MediaQuery.of(context).size.width * 0.9,
                     height: 24,
-                    color: AppDesignSystem.surface,
+                    color: AppAppDesignSystem.surface,
                   ),
                 ),
                 const SizedBox(height: 12),
                 // Price placeholder
                 Shimmer.fromColors(
-                  baseColor: AppDesignSystem.outline,
-                  highlightColor: AppDesignSystem.surfaceVariant,
+                  baseColor: AppAppDesignSystem.outline,
+                  highlightColor: AppAppDesignSystem.surfaceVariant,
                   child: Container(
                     width: 100,
                     height: 22,
-                    color: AppDesignSystem.surface,
+                    color: AppAppDesignSystem.surface,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -181,12 +181,12 @@ class SkeletonLoading {
                     (index) => Padding(
                       padding: const EdgeInsets.only(right: 4.0),
                       child: Shimmer.fromColors(
-                        baseColor: AppDesignSystem.outline,
-                        highlightColor: AppDesignSystem.surfaceVariant,
+                        baseColor: AppAppDesignSystem.outline,
+                        highlightColor: AppAppDesignSystem.surfaceVariant,
                         child: Container(
                           width: 20,
                           height: 20,
-                          color: AppDesignSystem.surface,
+                          color: AppAppDesignSystem.surface,
                         ),
                       ),
                     ),
@@ -200,13 +200,13 @@ class SkeletonLoading {
                     (index) => Padding(
                       padding: const EdgeInsets.only(right: 8.0),
                       child: Shimmer.fromColors(
-                        baseColor: AppDesignSystem.outline,
-                        highlightColor: AppDesignSystem.surfaceVariant,
+                        baseColor: AppAppDesignSystem.outline,
+                        highlightColor: AppAppDesignSystem.surfaceVariant,
                         child: Container(
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: AppDesignSystem.surface,
+                            color: AppAppDesignSystem.surface,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -217,12 +217,12 @@ class SkeletonLoading {
                 const SizedBox(height: 24),
                 // Description title placeholder
                 Shimmer.fromColors(
-                  baseColor: AppDesignSystem.outline,
-                  highlightColor: AppDesignSystem.surfaceVariant,
+                  baseColor: AppAppDesignSystem.outline,
+                  highlightColor: AppAppDesignSystem.surfaceVariant,
                   child: Container(
                     width: 120,
                     height: 18,
-                    color: AppDesignSystem.surface,
+                    color: AppAppDesignSystem.surface,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -233,12 +233,12 @@ class SkeletonLoading {
                     (index) => Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
                       child: Shimmer.fromColors(
-                        baseColor: AppDesignSystem.outline,
-                        highlightColor: AppDesignSystem.surfaceVariant,
+                        baseColor: AppAppDesignSystem.outline,
+                        highlightColor: AppAppDesignSystem.surfaceVariant,
                         child: Container(
                           width: MediaQuery.of(context).size.width,
                           height: 14,
-                          color: AppDesignSystem.surface,
+                          color: AppAppDesignSystem.surface,
                         ),
                       ),
                     ),
@@ -250,12 +250,12 @@ class SkeletonLoading {
                   children: [
                     Expanded(
                       child: Shimmer.fromColors(
-                        baseColor: AppDesignSystem.outline,
-                        highlightColor: AppDesignSystem.surfaceVariant,
+                        baseColor: AppAppDesignSystem.outline,
+                        highlightColor: AppAppDesignSystem.surfaceVariant,
                         child: Container(
                           height: 48,
                           decoration: BoxDecoration(
-                            color: AppDesignSystem.surface,
+                            color: AppAppDesignSystem.surface,
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
@@ -263,13 +263,13 @@ class SkeletonLoading {
                     ),
                     const SizedBox(width: 16),
                     Shimmer.fromColors(
-                      baseColor: AppDesignSystem.outline,
-                      highlightColor: AppDesignSystem.surfaceVariant,
+                      baseColor: AppAppDesignSystem.outline,
+                      highlightColor: AppAppDesignSystem.surfaceVariant,
                       child: Container(
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: AppDesignSystem.surface,
+                          color: AppAppDesignSystem.surface,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),

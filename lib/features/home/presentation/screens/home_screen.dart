@@ -7,7 +7,7 @@ import 'package:zemen/features/home/presentation/controllers/home_scroll_manager
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
-import 'package:zemen/features/home/presentation/constants/design_system.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
@@ -161,35 +161,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
       error:
           (error, stack) => Scaffold(
-            backgroundColor: DesignSystem.background,
+            backgroundColor: AppAppDesignSystem.background,
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    size: DesignSystem.iconSizeLG * 2,
-                    color: DesignSystem.error,
+                    size: AppAppDesignSystem.iconSizeLG * 2,
+                    color: AppAppDesignSystem.error,
                   ),
-                  SizedBox(height: DesignSystem.spaceMD),
+                  SizedBox(height: AppAppDesignSystem.spaceMD),
                   Text(
                     'Error loading brands',
-                    style: DesignSystem.headlineSmall,
+                    style: AppAppDesignSystem.headlineSmall,
                   ),
-                  SizedBox(height: DesignSystem.spaceSM),
+                  SizedBox(height: AppAppDesignSystem.spaceSM),
                   Text(
                     error.toString(),
-                    style: DesignSystem.bodyMedium.copyWith(
-                      color: DesignSystem.onSurfaceVariant,
+                    style: AppAppDesignSystem.bodyMedium.copyWith(
+                      color: AppAppDesignSystem.onSurfaceVariant,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: DesignSystem.spaceLG),
+                  SizedBox(height: AppAppDesignSystem.spaceLG),
                   FilledButton(
                     onPressed: () => ref.refresh(primaryCategoryProvider),
                     style: FilledButton.styleFrom(
-                      backgroundColor: DesignSystem.primary,
-                      foregroundColor: DesignSystem.onPrimary,
+                      backgroundColor: AppAppDesignSystem.primary,
+                      foregroundColor: AppAppDesignSystem.onPrimary,
                     ),
                     child: const Text('Retry'),
                   ),
@@ -227,7 +227,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       );
     }
     return Scaffold(
-      backgroundColor: DesignSystem.background,
+      backgroundColor: AppAppDesignSystem.background,
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -298,7 +298,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     loading:
                         () => Center(
                           child: CircularProgressIndicator(
-                            color: DesignSystem.primary,
+                            color: AppAppDesignSystem.primary,
                             strokeWidth: 2,
                           ),
                         ),
@@ -309,15 +309,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             children: [
                               Icon(
                                 Icons.error_outline_rounded,
-                                size: DesignSystem.iconSizeLG,
-                                color: DesignSystem.error,
+                                size: AppAppDesignSystem.iconSizeLG,
+                                color: AppAppDesignSystem.error,
                               ),
-                              SizedBox(height: DesignSystem.spaceMD),
+                              SizedBox(height: AppAppDesignSystem.spaceMD),
                               Text(
                                 'Error loading categories',
-                                style: DesignSystem.titleMedium,
+                                style: AppAppDesignSystem.titleMedium,
                               ),
-                              SizedBox(height: DesignSystem.spaceSM),
+                              SizedBox(height: AppAppDesignSystem.spaceSM),
                               TextButton(
                                 onPressed:
                                     () =>
@@ -372,7 +372,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Add category navigation at the top of the content
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(top: DesignSystem.spaceSM),
+                padding: EdgeInsets.only(top: AppAppDesignSystem.spaceSM),
                 child: CatalogNavigation(categories: categories),
               ),
             ),
@@ -396,7 +396,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         subtitle: "60-90% OFF SALE",
                         products: productState.products,
                         createCartItemCallback: _createCartItem,
-                        backgroundColor: DesignSystem.surfaceVariant,
+                        backgroundColor: AppAppDesignSystem.surfaceVariant,
                       );
                     },
                   ),
@@ -459,7 +459,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         subtitle: "Get 50% off on your first purchase!",
                         products: exclusiveProducts,
                         createCartItemCallback: _createCartItem,
-                        backgroundColor: DesignSystem.surface,
+                        backgroundColor: AppAppDesignSystem.surface,
                       );
                     },
                   ),
@@ -578,7 +578,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     createCartItemCallback: _createCartItem,
                     backgroundImageUrl:
                         "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",
-                    backgroundColor: DesignSystem.surface,
+                    backgroundColor: AppAppDesignSystem.surface,
                   );
                 },
               ),
@@ -700,11 +700,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Container(
                 height: 36.0,
                 decoration: BoxDecoration(
-                  color: DesignSystem.background,
-                  boxShadow: _isScrolled ? DesignSystem.shadowSM : null,
+                  color: AppAppDesignSystem.background,
+                  boxShadow: _isScrolled ? AppAppDesignSystem.shadowSM : null,
                 ),
                 child: Padding(
-                  padding: EdgeInsets.only(top: DesignSystem.spaceXS),
+                  padding: EdgeInsets.only(top: AppAppDesignSystem.spaceXS),
                   child: QuickFilters(
                     filters: shopLatestFilterMaps,
                     onFilterSelected: (index) {
@@ -713,14 +713,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           .selectCategory(index);
                     },
                     usePills: true,
-                    backgroundColor: DesignSystem.background,
+                    backgroundColor: AppAppDesignSystem.background,
                     useElevation: false,
-                    activeColor: DesignSystem.primary,
-                    inactiveColor: DesignSystem.onSurfaceVariant,
+                    activeColor: AppAppDesignSystem.primary,
+                    inactiveColor: AppAppDesignSystem.onSurfaceVariant,
                     fontSize: 10.0,
                     pillPadding: EdgeInsets.symmetric(
-                      horizontal: DesignSystem.spaceSM,
-                      vertical: DesignSystem.spaceXS,
+                      horizontal: AppAppDesignSystem.spaceSM,
+                      vertical: AppAppDesignSystem.spaceXS,
                     ),
                     alignment: Alignment.centerLeft,
                   ),

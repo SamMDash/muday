@@ -92,7 +92,7 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
 
     return Card(
       elevation: isSelected ? 2 : 0,
-      color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.1) : null,
+      color: isSelected ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : null,
       child: CheckboxListTile(
         value: isSelected,
         onChanged: (selected) => _onMaterialTap(materialAttribute.id),
@@ -268,10 +268,10 @@ class _AdvancedMaterialSelectorState extends ConsumerState<AdvancedMaterialSelec
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _getSustainabilityColor(sustainabilityInfo['rating']).withOpacity(0.1),
+        color: _getSustainabilityColor(sustainabilityInfo['rating']).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: _getSustainabilityColor(sustainabilityInfo['rating']).withOpacity(0.3),
+          color: _getSustainabilityColor(sustainabilityInfo['rating']).withValues(alpha: 0.3),
         ),
       ),
       child: Row(

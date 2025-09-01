@@ -55,7 +55,7 @@ class OfflineStorageService {
           onCreate: _createTables,
         );
         if (kDebugMode) {
-          print('Initialized in-memory database for web platform');
+          debugPrint('Initialized in-memory database for web platform');
         }
         return;
       }
@@ -76,7 +76,7 @@ class OfflineStorageService {
       } catch (pathProviderError) {
         // Fallback to in-memory database if path_provider fails
         if (kDebugMode) {
-          print(
+          debugPrint(
             'Path provider failed: $pathProviderError. Using in-memory database.',
           );
         }
@@ -96,7 +96,7 @@ class OfflineStorageService {
           onCreate: _createTables,
         );
         if (kDebugMode) {
-          print(
+          debugPrint(
             'Fallback to in-memory database due to initialization error: $e',
           );
         }
