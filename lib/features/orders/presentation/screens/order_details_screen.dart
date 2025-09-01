@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_tracking_screen.dart';
+import 'package:zemen/features/orders/presentation/screens/order_cancellation_screen.dart';
+import 'package:zemen/features/orders/presentation/screens/order_return_screen.dart';
+import 'package:zemen/features/orders/services/invoice_service.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:open_file/open_file.dart';
 import 'dart:math' as math;
 
 class OrderDetailsScreen extends ConsumerStatefulWidget {
@@ -820,66 +824,127 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (_order!.trackingNumber != null)
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => OrderTrackingScreen(
-                        orderId: widget.orderId,
+          // Action buttons row
+          Row(
+            children: [
+              if (_order!.trackingNumber != null)
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OrderTrackingScreen(
+                            orderId: widget.orderId,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.location_on),
+                    label: const Text('Track Package'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              if (!_order!.isPaid)
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      // Use Navigator to go to payment screen
+                      final result = await Navigator.of(context).pushNamed(
+                        '/payment',
+                        arguments: {
+                          'amount': _order!.totalPrice,
+                          'orderId': widget.orderId,
+                        },
+                      );
+                      
+                      if (result == true && mounted) {
+                        // Payment was successful, refresh order details
+                        _fetchOrderDetails();
+                      }
+                    },
+                    icon: const Icon(Icons.payment),
+                    label: const Text('Pay Now'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              if (_order!.isPaid && _order!.trackingNumber == null)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _fetchOrderDetails,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Check Status'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          
+          // Additional actions row
+          if (_hasAdditionalActions())
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  // Download Invoice
+                  if (_order!.isPaid)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _downloadInvoice,
+                        icon: const Icon(Icons.download),
+                        label: const Text('Invoice'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                        ),
                       ),
                     ),
-                  );
-                },
-                icon: const Icon(Icons.location_on),
-                label: const Text('Track Package'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-            ),
-          if (!_order!.isPaid)
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () async {
-                  // Use Navigator to go to payment screen
-                  final result = await Navigator.of(context).pushNamed(
-                    '/payment',
-                    arguments: {
-                      'amount': _order!.totalPrice,
-                      'orderId': widget.orderId,
-                    },
-                  );
                   
-                  if (result == true && mounted) {
-                    // Payment was successful, refresh order details
-                    _fetchOrderDetails();
-                  }
-                },
-                icon: const Icon(Icons.payment),
-                label: const Text('Pay Now'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-            ),
-          if (_order!.isPaid && _order!.trackingNumber == null)
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _fetchOrderDetails,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Check Status'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
+                  if (_order!.isPaid && (_order!.canBeCancelled || _order!.canBeReturned))
+                    const SizedBox(width: 8),
+                  
+                  // Cancel Order
+                  if (_order!.canBeCancelled)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _cancelOrder,
+                        icon: const Icon(Icons.cancel),
+                        label: const Text('Cancel'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Colors.red),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                        ),
+                      ),
+                    ),
+                  
+                  // Return Order
+                  if (_order!.canBeReturned)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _returnOrder,
+                        icon: const Icon(Icons.keyboard_return),
+                        label: const Text('Return'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.orange,
+                          side: const BorderSide(color: Colors.orange),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
         ],
@@ -923,5 +988,72 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         ],
       ),
     );
+  }
+  
+  // Check if there are additional actions to show
+  bool _hasAdditionalActions() {
+    return _order!.isPaid || _order!.canBeCancelled || _order!.canBeReturned;
+  }
+  
+  // Download invoice
+  Future<void> _downloadInvoice() async {
+    try {
+      final invoiceService = InvoiceService();
+      final file = await invoiceService.generateInvoice(_order!);
+      
+      // Open the generated PDF
+      await OpenFile.open(file.path);
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Invoice saved to ${file.path}'),
+            action: SnackBarAction(
+              label: 'Share',
+              onPressed: () {
+                Share.shareXFiles([XFile(file.path)]);
+              },
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to generate invoice: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+  
+  // Cancel order
+  Future<void> _cancelOrder() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrderCancellationScreen(order: _order!),
+      ),
+    );
+    
+    if (result == true) {
+      _fetchOrderDetails(); // Refresh order details
+    }
+  }
+  
+  // Return order
+  Future<void> _returnOrder() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrderReturnScreen(order: _order!),
+      ),
+    );
+    
+    if (result == true) {
+      _fetchOrderDetails(); // Refresh order details
+    }
   }
 }

@@ -253,4 +253,74 @@ class OrderNotifier extends StateNotifier<OrderState> {
       // Handle error silently
     }
   }
+  
+  // Cancel an order
+  Future<bool> cancelOrder(String orderId, String reason) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final cancelledOrder = await _orderService.cancelOrder(orderId, reason);
+      
+      // Update current order if it's the same one
+      if (state.currentOrder != null && state.currentOrder!.id == orderId) {
+        state = state.copyWith(currentOrder: cancelledOrder);
+      }
+      
+      // Update order in the orders list
+      final updatedOrders = state.orders.map((order) {
+        return order.id == orderId ? cancelledOrder : order;
+      }).toList();
+      
+      state = state.copyWith(
+        orders: updatedOrders,
+        isLoading: false,
+      );
+      
+      // Update local storage
+      await updateLocalOrder(cancelledOrder);
+      
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to cancel order',
+      );
+      return false;
+    }
+  }
+  
+  // Request return for an order
+  Future<bool> requestReturn(String orderId, String reason) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final returnOrder = await _orderService.requestReturn(orderId, reason);
+      
+      // Update current order if it's the same one
+      if (state.currentOrder != null && state.currentOrder!.id == orderId) {
+        state = state.copyWith(currentOrder: returnOrder);
+      }
+      
+      // Update order in the orders list
+      final updatedOrders = state.orders.map((order) {
+        return order.id == orderId ? returnOrder : order;
+      }).toList();
+      
+      state = state.copyWith(
+        orders: updatedOrders,
+        isLoading: false,
+      );
+      
+      // Update local storage
+      await updateLocalOrder(returnOrder);
+      
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to request return',
+      );
+      return false;
+    }
+  }
 }
