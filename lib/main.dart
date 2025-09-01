@@ -26,6 +26,20 @@ import 'features/profile/presentation/screens/my_info_screen.dart'; // Added imp
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
+
+// Import new feature screens
+import 'features/help/presentation/screens/faq_screen.dart';
+import 'features/help/presentation/screens/customer_support_chat_screen.dart';
+import 'features/help/presentation/screens/terms_of_service_screen.dart';
+import 'features/help/presentation/screens/privacy_policy_screen.dart';
+import 'features/profile/presentation/screens/language_selection_screen.dart';
+import 'features/profile/presentation/screens/currency_selection_screen.dart';
+import 'features/cart/presentation/screens/coupons_screen.dart';
+
+// Import new services
+import 'core/services/currency_service.dart';
+import 'core/services/coupon_service.dart';
+
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'firebase_options.dart';
@@ -119,6 +133,16 @@ void main() async {
   } catch (e) {
     log('Error initializing notifications: $e');
     log('Continuing without notifications');
+  }
+  
+  // Initialize additional services
+  try {
+    await CurrencyService().initialize();
+    await CouponService().initialize();
+    log('Additional services initialized successfully');
+  } catch (e) {
+    log('Error initializing additional services: $e');
+    log('Continuing without additional services');
   }
   
   // Initialize authentication state explicitly before rendering the app
@@ -330,6 +354,50 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/help-center',
         name: 'helpCenter',
         builder: (context, state) => const HelpCenterScreen(),
+      ),
+      
+      // New Feature Routes
+      // FAQ Route
+      GoRoute(
+        path: '/faq',
+        name: 'faq',
+        builder: (context, state) => const FAQScreen(),
+      ),
+      // Customer Support Chat Route
+      GoRoute(
+        path: '/customer-support-chat',
+        name: 'customerSupportChat',
+        builder: (context, state) => const CustomerSupportChatScreen(),
+      ),
+      // Terms of Service Route
+      GoRoute(
+        path: '/terms-of-service',
+        name: 'termsOfService',
+        builder: (context, state) => const TermsOfServiceScreen(),
+      ),
+      // Privacy Policy Route
+      GoRoute(
+        path: '/privacy-policy',
+        name: 'privacyPolicy',
+        builder: (context, state) => const PrivacyPolicyScreen(),
+      ),
+      // Language Selection Route
+      GoRoute(
+        path: '/language-selection',
+        name: 'languageSelection',
+        builder: (context, state) => const LanguageSelectionScreen(),
+      ),
+      // Currency Selection Route
+      GoRoute(
+        path: '/currency-selection',
+        name: 'currencySelection',
+        builder: (context, state) => const CurrencySelectionScreen(),
+      ),
+      // Coupons Route
+      GoRoute(
+        path: '/coupons',
+        name: 'coupons',
+        builder: (context, state) => const CouponsScreen(),
       ),
     ],
   );
