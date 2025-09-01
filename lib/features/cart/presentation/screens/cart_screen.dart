@@ -170,9 +170,10 @@ class _CartScreenState extends ConsumerState<CartScreen>
               left: 0,
               right: 0,
               child: StickyCheckoutBar(
-                total: cartState.total,
+                subtotal: cartState.total,
                 onCheckout: () {
-                  // Navigate to checkout
+                  // Navigate to checkout with proper flow
+                  Navigator.of(context).pushNamed('/shipping-address');
                 },
               ),
             ),
