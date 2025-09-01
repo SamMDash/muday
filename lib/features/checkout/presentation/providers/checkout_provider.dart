@@ -7,6 +7,8 @@ class CheckoutState {
   final double shippingPrice;
   final bool isLoading;
   final String? error;
+  final bool isGuestCheckout;
+  final Map<String, dynamic>? guestInfo; // For guest user information
 
   CheckoutState({
     this.shippingAddress,
@@ -15,6 +17,8 @@ class CheckoutState {
     this.shippingPrice = 0.0,
     this.isLoading = false,
     this.error,
+    this.isGuestCheckout = false,
+    this.guestInfo,
   });
 
   CheckoutState copyWith({
@@ -24,6 +28,8 @@ class CheckoutState {
     double? shippingPrice,
     bool? isLoading,
     String? error,
+    bool? isGuestCheckout,
+    Map<String, dynamic>? guestInfo,
   }) {
     return CheckoutState(
       shippingAddress: shippingAddress ?? this.shippingAddress,
@@ -32,6 +38,8 @@ class CheckoutState {
       shippingPrice: shippingPrice ?? this.shippingPrice,
       isLoading: isLoading ?? this.isLoading,
       error: error,
+      isGuestCheckout: isGuestCheckout ?? this.isGuestCheckout,
+      guestInfo: guestInfo ?? this.guestInfo,
     );
   }
 }
@@ -63,6 +71,25 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
   void calculateShipping(double subtotal) {
     final shipping = subtotal >= 50 ? 0.0 : 5.0;
     state = state.copyWith(shippingPrice: shipping);
+  }
+
+  // Enable guest checkout
+  void enableGuestCheckout() {
+    state = state.copyWith(isGuestCheckout: true);
+  }
+
+  // Save guest information
+  void saveGuestInfo(Map<String, dynamic> guestInfo) {
+    state = state.copyWith(
+      guestInfo: guestInfo,
+      isGuestCheckout: true,
+    );
+  }
+
+  // Check if user wants to create account after guest checkout
+  void convertGuestToUser(String email, String password) {
+    // This would trigger account creation flow
+    // Implementation depends on your backend requirements
   }
 
   // Reset checkout data

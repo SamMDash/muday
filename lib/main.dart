@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'core/design/app_design_system.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
+import 'features/auth/presentation/screens/edit_profile_screen.dart';
+import 'features/auth/presentation/screens/change_password_screen.dart';
+import 'features/auth/presentation/screens/email_verification_screen.dart';
+import 'features/auth/presentation/screens/forgot_password_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
 import 'app/theme/theme_provider.dart';
@@ -10,6 +14,7 @@ import 'features/auth/services/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'features/checkout/presentation/screens/guest_checkout_screen.dart';
 import 'features/checkout/presentation/screens/shipping_address_screen.dart';
 import 'features/checkout/presentation/screens/payment_method_screen.dart';
 import 'features/checkout/presentation/screens/order_review_screen.dart';
@@ -172,6 +177,35 @@ final routerProvider = Provider<GoRouter>((ref) {
           return RegisterScreen(initialEmail: email);
         },
       ),
+      GoRoute(
+        path: '/verify-email',
+        name: 'verifyEmail',
+        builder: (context, state) {
+          final email = state.extra as String? ?? '';
+          return EmailVerificationScreen(email: email);
+        },
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgotPassword',
+        builder: (context, state) {
+          return ForgotPasswordScreen();
+        },
+      ),
+      GoRoute(
+        path: '/change-password',
+        name: 'changePassword',
+        builder: (context, state) {
+          return ChangePasswordScreen();
+        },
+      ),
+      GoRoute(
+        path: '/edit-profile',
+        name: 'editProfile',
+        builder: (context, state) {
+          return EditProfileScreen();
+        },
+      ),
       // Search route
       GoRoute(
         path: '/search',
@@ -245,6 +279,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       // Checkout Flow Routes
+      GoRoute(
+        path: '/checkout/guest',
+        name: 'guestCheckout',
+        builder: (context, state) => const GuestCheckoutScreen(),
+      ),
       GoRoute(
         path: '/checkout/shipping',
         name: 'shipping',

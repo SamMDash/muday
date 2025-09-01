@@ -5,6 +5,7 @@ class User {
   final String displayName;
   final String role;
   final String? photoUrl;  // Adding optional photo URL field
+  final bool isVerified;   // Adding email verification status
 
   User({
     required this.id, 
@@ -13,6 +14,7 @@ class User {
     required this.displayName, 
     required this.role,
     this.photoUrl,  // Optional parameter for profile photo
+    this.isVerified = false,  // Default to false for new users
   });  factory User.fromJson(Map<String, dynamic> json) {
     print('User.fromJson - Raw JSON: $json');
     final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
@@ -24,6 +26,7 @@ class User {
       displayName: json['displayName']?.toString() ?? json['name']?.toString() ?? '',
       role: json['role']?.toString() ?? 'buyer',
       photoUrl: json['photoUrl']?.toString(),
+      isVerified: json['isVerified'] == true || json['emailVerified'] == true,
     );
   }
 
@@ -35,6 +38,7 @@ class User {
       'displayName': displayName,
       'role': role,
       'photoUrl': photoUrl,  // Added photoUrl field
+      'isVerified': isVerified,  // Added isVerified field
     };
   }
   

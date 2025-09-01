@@ -70,7 +70,9 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       
       if (success) {
         if (mounted) {
-          GoRouter.of(context).goNamed('home');
+          // Send verification email and redirect to verification screen
+          await authService.sendEmailVerification(_emailController.text);
+          GoRouter.of(context).pushNamed('verifyEmail', extra: _emailController.text);
         }
       } else {
         if (mounted) {
