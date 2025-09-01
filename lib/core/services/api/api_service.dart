@@ -42,6 +42,42 @@ class ApiService {
     //   ));
     // }
 
+    // Add comprehensive request/response logging interceptor
+    if (ApiConfig.enableLogging && kDebugMode) {
+      _dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            print('🌐 API Request: ${options.method} ${options.uri}');
+            if (options.data != null) {
+              print('📤 Request Data: ${options.data}');
+            }
+            if (options.queryParameters.isNotEmpty) {
+              print('❓ Query Params: ${options.queryParameters}');
+            }
+            return handler.next(options);
+          },
+          onResponse: (response, handler) {
+            print('✅ API Response: ${response.statusCode} ${response.requestOptions.uri}');
+            if (response.data != null && response.data is Map) {
+              final data = response.data as Map;
+              if (data.containsKey('products') && data['products'] is List) {
+                print('📦 Products Count: ${(data['products'] as List).length}');
+              }
+            }
+            return handler.next(response);
+          },
+          onError: (error, handler) {
+            print('❌ API Error: ${error.message}');
+            if (error.response != null) {
+              print('📊 Error Status: ${error.response?.statusCode}');
+              print('📄 Error Data: ${error.response?.data}');
+            }
+            return handler.next(error);
+          },
+        ),
+      );
+    }
+
     // Add authentication interceptor
     _dio.interceptors.add(
       InterceptorsWrapper(

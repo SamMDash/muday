@@ -47,6 +47,8 @@ dependencies:
   http: ^1.2.0
   dio: ^5.4.0
   connectivity_plus: ^6.1.5
+  graphql_flutter: ^5.1.2
+  web_socket_channel: ^2.4.0
 
   # Image handling and optimization
   flutter_image_compress: ^2.1.0
@@ -88,6 +90,14 @@ dependencies:
   google_fonts: ^6.1.0  # Google fonts for better fallback support
   logging: ^1.2.0
   flutter_colorpicker: ^1.1.0  # Full spectrum color picker
+  
+  # PDF generation for invoices
+  pdf: ^3.11.1
+  printing: ^5.13.4
+  
+  # File handling for invoices
+  path_provider: ^2.1.2
+  open_file: ^3.5.7
 
 dev_dependencies:
   flutter_test:
@@ -99,7 +109,6 @@ dev_dependencies:
   mockito: ^5.4.4
   json_serializable: ^6.7.1
   build_runner: ^2.4.9
-  json_serializable: ^6.7.1
 flutter:
   uses-material-design: true
   assets:
