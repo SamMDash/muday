@@ -108,7 +108,7 @@ class MarketingService {
           );
         } else {
           // Get the coupon info even if application failed
-          final couponData = await _getCouponByCode(couponCode);
+          final couponData = _getCouponByCode(couponCode);
           return CouponApplication.error(
             coupon: couponData ?? _createErrorCoupon(couponCode),
             errorMessage: data['message'] ?? 'Coupon application failed',
