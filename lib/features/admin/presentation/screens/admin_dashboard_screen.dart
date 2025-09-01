@@ -5,6 +5,7 @@ import '../../../profile/data/models/user.dart';
 import '../../../auth/services/auth_service.dart'; // Updated import
 import '../../../auth/presentation/widgets/auth_gate.dart';
 import 'package:logger/logger.dart';
+import 'professional_analytics_dashboard.dart';
 
 final logger = Logger();
 
@@ -192,8 +193,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               label: 'Analytics',
               isActive: false,
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Analytics coming soon')),
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const ProfessionalAnalyticsDashboard(),
+                  ),
                 );
               },
             ),

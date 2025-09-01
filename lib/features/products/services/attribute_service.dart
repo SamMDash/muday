@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:logger/logger.dart';
 import '../data/models/attribute_models.dart';
 import 'package:zemen/app/config/config.dart';
 
@@ -7,6 +8,7 @@ import 'package:zemen/app/config/config.dart';
 /// Loads data from the server API
 class AttributeService {
   static String get _baseUrl => '${ApiConfig.apiUrl}/attributes';
+  final Logger _logger = Logger();
 
   /// Get all available colors
   Future<List<AttributeValue>> getColors() async {
@@ -21,7 +23,7 @@ class AttributeService {
       }
       throw Exception('Failed to load colors: ${response.statusCode}');
     } catch (e) {
-      print('Error loading colors from API: $e');
+      _logger.e('Error loading colors from API: $e');
       // Fallback to empty list instead of mock data
       return [];
     }
@@ -41,7 +43,7 @@ class AttributeService {
       }
       throw Exception('Failed to load sizes: ${response.statusCode}');
     } catch (e) {
-      print('Error loading sizes from API: $e');
+      _logger.e('Error loading sizes from API: $e');
       // Fallback to empty list
       return [];
     }
@@ -61,7 +63,7 @@ class AttributeService {
       }
       throw Exception('Failed to load materials: ${response.statusCode}');
     } catch (e) {
-      print('Error loading materials from API: $e');
+      _logger.e('Error loading materials from API: $e');
       // Fallback to empty list
       return [];
     }
@@ -93,12 +95,12 @@ class AttributeService {
           
           return attributes;
         } else {
-          print('DEBUG: Invalid response structure: ${data.keys.toList()}');
+          _logger.e('DEBUG: Invalid response structure: ${data.keys.toList()}');
         }
       }
       throw Exception('Failed to load category attributes: ${response.statusCode}');
     } catch (e) {
-      print('Error loading category attributes from API: $e');
+      _logger.e('Error loading category attributes from API: $e');
       // Fallback to empty map
       return {};
     }
@@ -131,7 +133,7 @@ class AttributeService {
       }
       throw Exception('Failed to generate variants: ${response.statusCode}');
     } catch (e) {
-      print('Error generating variants from API: $e');
+      _logger.e('Error generating variants from API: $e');
       return [];
     }
   }
@@ -153,7 +155,7 @@ class AttributeService {
       }
       throw Exception('Failed to add custom color: ${response.statusCode}');
     } catch (e) {
-      print('Error adding custom color: $e');
+      _logger.e('Error adding custom color: $e');
       return null;
     }
   }
@@ -165,7 +167,7 @@ class AttributeService {
       );
 
       return response.statusCode == 200;
-    } catch (e) {      print('Error removing custom color: $e');
+    } catch (e) {      _logger.e('Error removing custom color: $e');
       return false;
     }
   }

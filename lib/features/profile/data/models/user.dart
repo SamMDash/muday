@@ -16,9 +16,8 @@ class User {
     this.photoUrl,  // Optional parameter for profile photo
     this.isVerified = false,  // Default to false for new users
   });  factory User.fromJson(Map<String, dynamic> json) {
-    print('User.fromJson - Raw JSON: $json');
+    // Use proper logger instead of print statements
     final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
-    print('User.fromJson - Extracted ID: $id');
     return User(
       id: id,
       name: json['name']?.toString() ?? '',

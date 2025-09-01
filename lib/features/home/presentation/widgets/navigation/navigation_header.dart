@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
-import '../../constants/design_system.dart';
 import '../../../../../core/design/app_design_system.dart';
 
 /// A minimalist search bar component with modern black and white design
@@ -46,7 +45,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: DesignSystem.animationMedium,
+      duration: AppDesignSystem.durationMedium,
       vsync: this,
     );
   }
@@ -60,7 +59,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: DesignSystem.animationMedium,
+      duration: AppDesignSystem.durationMedium,
       width: double.infinity,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -76,7 +75,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                 ),
               );
             },
-            borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
             child: _buildSearchBarContainer(),
           ),
         ),
@@ -99,23 +98,23 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   /// Builds the main search bar container with modern styling
   Widget _buildSearchBarContainer() {
     return AnimatedContainer(
-      duration: DesignSystem.animationMedium,
-      height: widget.height ?? DesignSystem.searchBarHeight,
+      duration: AppDesignSystem.durationMedium,
+      height: widget.height ?? AppDesignSystem.inputHeight,
       decoration: BoxDecoration(
         color: _isHovering 
-            ? DesignSystem.surfaceVariant 
-            : DesignSystem.surface,
-        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            ? AppDesignSystem.surfaceVariant 
+            : AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
         border: Border.all(
           color: _isHovering 
-              ? DesignSystem.primary.withValues(alpha: 0.2)
-              : DesignSystem.outline,
+              ? AppDesignSystem.primary.withValues(alpha: 0.2)
+              : AppDesignSystem.outline,
           width: 1,
         ),
-        boxShadow: _isHovering ? DesignSystem.shadowSM : null,
+        boxShadow: _isHovering ? AppDesignSystem.shadowSM : null,
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: DesignSystem.spaceMD),
+        padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD),
         child: _buildSearchBarContent(),
       ),
     );
@@ -126,25 +125,25 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       children: [
         Icon(
           Icons.search_rounded,
-          color: DesignSystem.onSurfaceVariant,
-          size: DesignSystem.iconSizeSM,
+          color: AppDesignSystem.onSurfaceVariant,
+          size: AppDesignSystem.iconSizeSM,
         ),
-        SizedBox(width: DesignSystem.spaceSM),
+        SizedBox(width: AppDesignSystem.spaceSM),
         Expanded(
           child: Text(
             'Search for products, brands and more',
             overflow: TextOverflow.ellipsis,
-            style: DesignSystem.bodyMedium.copyWith(
-              color: DesignSystem.onSurfaceVariant,
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
             ),
           ),
         ),
         Icon(
           Icons.qr_code_scanner_rounded,
           color: _isHovering 
-              ? DesignSystem.primary 
-              : DesignSystem.onSurfaceVariant,
-          size: DesignSystem.iconSizeSM,
+              ? AppDesignSystem.primary 
+              : AppDesignSystem.onSurfaceVariant,
+          size: AppDesignSystem.iconSizeSM,
         ),
       ],
     );
@@ -172,8 +171,8 @@ class CustomSliverAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      backgroundColor: DesignSystem.background,
-      surfaceTintColor: DesignSystem.background,
+      backgroundColor: AppDesignSystem.background,
+      surfaceTintColor: AppDesignSystem.background,
       elevation: 0,
       title: _buildAppTitle(),
       actions: _buildActions(),
@@ -192,7 +191,7 @@ class CustomSliverAppBar extends StatelessWidget {
         children: [
           TextSpan(
             text: 'ZEMEN',
-            style: DesignSystem.headlineMedium.copyWith(
+            style: AppDesignSystem.headlineMedium.copyWith(
               fontWeight: FontWeight.w600,
               letterSpacing: 2.0,
             ),
@@ -417,9 +416,9 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback? onHistoryTap;
   
   // Height constants for better maintainability
-  static const double _searchBarHeight = 48.0;
+  static const double _inputHeight = 48.0;
   static const double _verticalPadding = 6.0;
-  static const double _totalHeight = _searchBarHeight + (_verticalPadding * 2);
+  static const double _totalHeight = _inputHeight + (_verticalPadding * 2);
   
   StickySearchBarDelegate({
     required this.child, 
@@ -450,7 +449,7 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
           onHistoryTap: onHistoryTap,          child: CustomSearchBar(
             showHistoryButton: false,
             isScrolled: currentlyScrolled,
-            height: _searchBarHeight,
+            height: _inputHeight,
             // We're not using widthFactor anymore
           ),
         ),
