@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/services/order_service.dart';
+import 'package:zemen/features/orders/services/order_notification_service.dart';
 import 'package:zemen/core/error/api_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -46,10 +47,27 @@ class OrderState {
 
 class OrderNotifier extends StateNotifier<OrderState> {
   final OrderService _orderService;
+  final OrderNotificationService _notificationService = OrderNotificationService();
   List<OrderModel> _localOrders = [];
 
   OrderNotifier(this._orderService) : super(OrderState()) {
     _loadLocalOrders();
+    _initializeNotifications();
+  }
+
+  // Initialize notification service
+  Future<void> _initializeNotifications() async {
+    await _notificationService.initialize();
+  }
+  
+  // Subscribe to order notifications for a user
+  Future<void> subscribeToOrderNotifications(String userId) async {
+    await _notificationService.subscribeToOrderUpdates(userId);
+  }
+  
+  // Unsubscribe from order notifications
+  Future<void> unsubscribeFromOrderNotifications(String userId) async {
+    await _notificationService.unsubscribeFromOrderUpdates(userId);
   }
 
   // Clear orders when user changes
@@ -141,6 +159,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       // Save to local history
       await addToLocalOrderHistory(order);
       
+      // Send order placed notification
+      await _notificationService.notifyOrderPlaced(order);
+      
       return order;
     } catch (e) {
       state = state.copyWith(
@@ -195,6 +216,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       
       // Update in local history
       await updateLocalOrder(updatedOrder);
+      
+      // Send order confirmed notification
+      await _notificationService.notifyOrderConfirmed(updatedOrder);
       
       return true;
     } catch (e) {
@@ -279,6 +303,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       // Update local storage
       await updateLocalOrder(cancelledOrder);
       
+      // Send cancellation notification
+      await _notificationService.notifyOrderCancelled(cancelledOrder);
+      
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -313,6 +340,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       
       // Update local storage
       await updateLocalOrder(returnOrder);
+      
+      // Send return request notification
+      await _notificationService.notifyReturnRequested(returnOrder);
       
       return true;
     } catch (e) {
