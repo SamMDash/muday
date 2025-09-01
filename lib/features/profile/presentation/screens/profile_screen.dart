@@ -4,6 +4,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/features/shell/presentation/screens/shell_screen.dart';
+import 'dart:ui';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -272,59 +273,154 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 24),
-              child: Card(
-                elevation: 2,
-                color: Colors.blue.shade50,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        authState.user?.isAdmin == true ? 'Admin Tools' : 'Seller Tools',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  colors: [Colors.blue.shade100.withOpacity(0.7), Colors.white.withOpacity(0.6)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.shade100.withOpacity(0.2),
+                    blurRadius: 16,
+                    spreadRadius: 2,
+                  ),
+                ],
+                backgroundBlendMode: BlendMode.overlay,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              authState.user?.isAdmin == true ? Icons.admin_panel_settings : Icons.store,
+                              color: Colors.blue.shade700,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              authState.user?.isAdmin == true ? 'Admin Tools' : 'Seller Tools',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () => context.pushNamed('addProduct'),
-                              icon: const Icon(Icons.add, size: 18),
-                              label: const Text('Add Product'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                        const SizedBox(height: 20),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          children: [
+                            Tooltip(
+                              message: 'Add Product',
+                              child: ElevatedButton(
+                                onPressed: () => context.pushNamed('addProduct'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  elevation: 4,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Icon(Icons.add, size: 28),
+                                    SizedBox(height: 8),
+                                    Text('Add Product', style: TextStyle(fontWeight: FontWeight.bold)),
+                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () => context.pushNamed('manageProducts'),
-                              icon: const Icon(Icons.inventory_outlined, size: 18),
-                              label: const Text('Manage'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.blue,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                            if (authState.user?.isAdmin == true) ...[
+                              Tooltip(
+                                message: 'Manage Users',
+                                child: ElevatedButton(
+                                  onPressed: () => context.pushNamed('adminUserManagement'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.deepPurple,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    elevation: 4,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Icon(Icons.people, size: 28),
+                                      SizedBox(height: 8),
+                                      Text('User Management', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                              Tooltip(
+                                message: 'Product Management',
+                                child: ElevatedButton(
+                                  onPressed: () => context.pushNamed('adminProductManagement'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.indigo,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    elevation: 4,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Icon(Icons.settings_applications, size: 28),
+                                      SizedBox(height: 8),
+                                      Text('Product Management', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ]
+                            else ...[
+                              Tooltip(
+                                message: 'Manage Products',
+                                child: ElevatedButton(
+                                  onPressed: () => context.pushNamed('manageProducts'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.blue,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    elevation: 4,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Icon(Icons.inventory_outlined, size: 28),
+                                      SizedBox(height: 8),
+                                      Text('Manage Products', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

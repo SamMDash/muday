@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
-import '../../data/models/attribute_models.dart';
+// import removed: '../../data/models/attribute_models.dart'
 import '../providers/attribute_provider.dart';
 
 /// Advanced color picker widget with visual swatches and custom color support
@@ -26,7 +26,7 @@ class AdvancedColorPicker extends ConsumerStatefulWidget {
 }
 
 class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
-  bool _showCustomColorPicker = false;
+  // Always show custom color picker UI
   Color _customColor = Colors.red;
   final TextEditingController _colorNameController = TextEditingController();
 
@@ -47,9 +47,6 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final categoryAttributes = ref.watch(categoryAttributesProvider);
-    final availableColors = ref.watch(categoryColorsProvider);
-
     return Card(
       elevation: 2,
       child: Padding(
@@ -57,122 +54,23 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Colors',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (widget.allowCustomColors)
-                  TextButton.icon(
-                    onPressed: () => setState(() => _showCustomColorPicker = true),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Custom'),
-                  ),
-              ],
+            Text(
+              'Add Color',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 16),
-
-            if (categoryAttributes.isLoading)
-              const Center(child: CircularProgressIndicator())
-            else if (categoryAttributes.error != null)
-              Center(
-                child: Column(
-                  children: [
-                    Icon(Icons.error_outline, color: Colors.red[300]),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Failed to load colors',
-                      style: TextStyle(color: Colors.red[700]),
-                    ),
-                  ],
-                ),
-              )
-            else if (availableColors.isEmpty)
-              const Center(
-                child: Text('No colors available for this category'),
-              )
-            else ...[
-              // Color grid
-              _buildColorGrid(availableColors),
-              
-              // Custom color picker
-              if (_showCustomColorPicker) ...[
-                const SizedBox(height: 16),
-                _buildCustomColorPicker(),
-              ],
-            ],
+            _buildCustomColorPicker(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildColorGrid(List<AttributeValue> colors) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 6,
-        childAspectRatio: 1,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: colors.length,
-      itemBuilder: (context, index) {
-        final color = colors[index];
-        final isSelected = widget.selectedColorIds.contains(color.id);
-        
-        return _buildColorSwatch(color, isSelected);
-      },
-    );
-  }
+  // Removed unused _buildColorGrid
 
-  Widget _buildColorSwatch(AttributeValue colorAttribute, bool isSelected) {
-    final hexCode = colorAttribute.hexCode ?? '#000000';
-    final color = _hexToColor(hexCode);
-
-    return GestureDetector(
-      onTap: () => _onColorTap(colorAttribute.id),
-      child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isSelected 
-                ? Theme.of(context).primaryColor 
-                : Colors.grey[300]!,
-            width: isSelected ? 3 : 1,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    spreadRadius: 2,
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-        ),
-        child: isSelected
-            ? const Icon(
-                Icons.check,
-                color: Colors.white,
-                size: 20,
-              )
-            : null,
-      ),
-    );
-  }
+  // Removed unused _buildColorSwatch
 
   Widget _buildCustomColorPicker() {
     return Container(
@@ -184,14 +82,6 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Add Custom Color',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 16),
-          
           // Color preview and picker
           Row(
             children: [
@@ -213,9 +103,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
               ),
             ],
           ),
-          
           const SizedBox(height: 16),
-          
           // Color name input
           TextField(
             controller: _colorNameController,
@@ -225,21 +113,25 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
               border: OutlineInputBorder(),
             ),
           ),
-          
           const SizedBox(height: 16),
-          
           // Action buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                onPressed: () => setState(() => _showCustomColorPicker = false),
+                onPressed: () {
+                  // Optionally clear input or reset color
+                  _colorNameController.clear();
+                  setState(() {
+                    _customColor = Colors.red;
+                  });
+                },
                 child: const Text('Cancel'),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: _addCustomColor,
-                child: const Text('Add Color'),
+                child: const Text('OK'),
               ),
             ],
           ),
@@ -257,7 +149,9 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
           child: ColorPicker(
             pickerColor: _customColor,
             onColorChanged: (Color color) {
-              setState(() => _customColor = color);
+              setState(() {
+                _customColor = color;
+              });
             },
             colorPickerWidth: 300,
             pickerAreaHeightPercent: 0.7,
@@ -283,19 +177,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
   }
 
   void _onColorTap(String colorId) {
-    List<String> newSelection = [...widget.selectedColorIds];
-
-    if (widget.allowMultipleSelection) {
-      if (newSelection.contains(colorId)) {
-        newSelection.remove(colorId);
-      } else {
-        newSelection.add(colorId);
-      }
-    } else {
-      newSelection = [colorId];
-    }
-
-    widget.onSelectionChanged(newSelection);
+  // Removed unused _onColorTap
   }
 
   void _addCustomColor() async {
@@ -319,14 +201,14 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
         // Refresh the attributes to include the new custom color
         await ref.read(categoryAttributesProvider.notifier)
             .loadCategoryAttributes(widget.category);
-        
-        // Add the new color to selection
+
+        // Add the new color to selection and update product attributes
         final newSelection = [...widget.selectedColorIds, customColor.id];
         widget.onSelectionChanged(newSelection);
+        ref.read(productAttributesProvider.notifier).updateSelectedColors(newSelection);
 
         // Reset the custom color picker
         setState(() {
-          _showCustomColorPicker = false;
           _colorNameController.clear();
           _customColor = Colors.red;
         });
@@ -352,11 +234,5 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
     }
   }
 
-  Color _hexToColor(String hexCode) {
-    try {
-      return Color(int.parse(hexCode.substring(1), radix: 16) + 0xFF000000);
-    } catch (e) {
-      return Colors.grey;
-    }
-  }
+  // Removed unused _hexToColor
 }

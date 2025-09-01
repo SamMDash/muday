@@ -9,7 +9,7 @@ import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'features/products/presentation/screens/search_screen.dart';
-import 'features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'features/admin/presentation/screens/AdminUserManagement.dart';
 import 'features/checkout/presentation/screens/shipping_address_screen.dart';
 import 'features/checkout/presentation/screens/payment_method_screen.dart';
 import 'features/checkout/presentation/screens/order_review_screen.dart';
@@ -184,9 +184,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Admin routes
       GoRoute(
-        path: '/admin/dashboard',
-        name: 'adminDashboard',
-        builder: (context, state) => AdminDashboardScreen(),
+        path: '/admin/user-management',
+        name: 'adminUserManagement',
+        builder: (context, state) => AdminUserManagement(),
+      ),
+      GoRoute(
+        path: '/admin/product-management',
+        name: 'adminProductManagement',
+        builder: (context, state) => const ManageProductsScreen(),
       ),
       GoRoute(
         path: '/products/:type',

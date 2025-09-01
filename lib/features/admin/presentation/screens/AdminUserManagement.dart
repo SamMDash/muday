@@ -10,14 +10,14 @@ import 'professional_analytics_dashboard.dart';
 final logger = Logger();
 
 /// Admin dashboard screen for user management
-class AdminDashboardScreen extends ConsumerStatefulWidget {
-  const AdminDashboardScreen({super.key});
+class AdminUserManagement extends ConsumerStatefulWidget {
+  const AdminUserManagement({super.key});
 
   @override
-  ConsumerState<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+  ConsumerState<AdminUserManagement> createState() => _AdminUserManagementState();
 }
 
-class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
+class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   bool _isLoading = false;
   String? _error;
   List<User> _users = [];

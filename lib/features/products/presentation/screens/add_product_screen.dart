@@ -83,41 +83,89 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Product'),
-        elevation: 0,
-        actions: [
-          TextButton(
-            onPressed: _isLoading ? null : _submitProduct,
-            child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold)),
+      extendBodyBehindAppBar: true,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(64),
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF212121), Color(0xFF424242)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
           ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildBasicInfoSection(),
-              const SizedBox(height: 24),
-              _buildCategorySection(),
-              const SizedBox(height: 24),
-              _buildAttributesSection(),
-              const SizedBox(height: 24),
-              _buildImageSection(),
-              const SizedBox(height: 24),
-              _buildAdvancedSection(),
-              const SizedBox(height: 32),
-              _buildVariantsSection(),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Row(
+              children: [
+                const Icon(Icons.add_box_rounded, color: Colors.white),
+                const SizedBox(width: 8),
+                const Text('Add Product', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  child: _isLoading
+                      ? const SizedBox(
+                          key: ValueKey('loading'),
+                          width: 28,
+                          height: 28,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : ElevatedButton(
+                          key: const ValueKey('save'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.black,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          onPressed: _submitProduct,
+                          child: const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                ),
+              ),
             ],
+          ),
+        ),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFF5F5F5), Color(0xFFE0E0E0)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildBasicInfoSection(),
+                const SizedBox(height: 24),
+                _buildCategorySection(),
+                const SizedBox(height: 24),
+                _buildAttributesSection(),
+                const SizedBox(height: 24),
+                _buildImageSection(),
+                const SizedBox(height: 24),
+                _buildAdvancedSection(),
+                const SizedBox(height: 32),
+                _buildVariantsSection(),
+              ],
+            ),
           ),
         ),
       ),
@@ -125,464 +173,612 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Widget _buildBasicInfoSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Basic Information',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Product Name *',
-                hintText: 'Enter product name',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Product name is required';
-                }
-                if (value.trim().length < 3) {
-                  return 'Product name must be at least 3 characters';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Description *',
-                hintText: 'Enter product description',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 4,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Description is required';
-                }
-                if (value.trim().length < 10) {
-                  return 'Description must be at least 10 characters';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _priceController,
-                    decoration: const InputDecoration(
-                      labelText: 'Price *',
-                      hintText: '0.00',
-                      border: OutlineInputBorder(),
-                      prefixText: '\$ ',
-                    ),
-                    keyboardType: TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Card(
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.info_outline, color: Colors.black54),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Basic Information',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 18),
+                  TextFormField(
+                    controller: _nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Product Name *',
+                      hintText: 'Enter product name',
+                      prefixIcon: Icon(Icons.label_outline),
+                      filled: true,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                    ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Price is required';
+                        return 'Product name is required';
                       }
-                      final price = double.tryParse(value);
-                      if (price == null || price <= 0) {
-                        return 'Enter a valid price';
+                      if (value.trim().length < 3) {
+                        return 'Product name must be at least 3 characters';
                       }
                       return null;
                     },
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextFormField(
-                    controller: _countInStockController,
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _descriptionController,
                     decoration: const InputDecoration(
-                      labelText: 'Stock Quantity *',
-                      hintText: '0',
-                      border: OutlineInputBorder(),
+                      labelText: 'Description *',
+                      hintText: 'Enter product description',
+                      prefixIcon: Icon(Icons.description_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
                     ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    maxLines: 4,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Stock quantity is required';
+                        return 'Description is required';
                       }
-                      final stock = int.tryParse(value);
-                      if (stock == null || stock < 0) {
-                        return 'Enter a valid quantity';
+                      if (value.trim().length < 10) {
+                        return 'Description must be at least 10 characters';
                       }
                       return null;
                     },
                   ),
-                ),
-              ],
-            ),            const SizedBox(height: 16),
-            TextFormField(
-              controller: _styleController,
-              decoration: const InputDecoration(
-                labelText: 'Style',
-                hintText: 'e.g., Casual, Formal',
-                border: OutlineInputBorder(),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _priceController,
+                          decoration: const InputDecoration(
+                            labelText: 'Price *',
+                            hintText: '0.00',
+                            prefixIcon: Icon(Icons.attach_money),
+                            filled: true,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                          ),
+                          keyboardType: TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                          ],
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Price is required';
+                            }
+                            final price = double.tryParse(value);
+                            if (price == null || price <= 0) {
+                              return 'Enter a valid price';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _countInStockController,
+                          decoration: const InputDecoration(
+                            labelText: 'Stock Quantity *',
+                            hintText: '0',
+                            prefixIcon: Icon(Icons.inventory_2_outlined),
+                            filled: true,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                          ),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Stock quantity is required';
+                            }
+                            final stock = int.tryParse(value);
+                            if (stock == null || stock < 0) {
+                              return 'Enter a valid quantity';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _styleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Style',
+                      hintText: 'e.g., Casual, Formal',
+                      prefixIcon: Icon(Icons.style_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildEnhancedMaterialSelector(),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            _buildEnhancedMaterialSelector(),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildCategorySection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Category & Classification',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Card(
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.category_outlined, color: Colors.black54),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Category & Classification',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  CategorySelectionWidget(
+                    selectedPrimaryCategory: _selectedPrimaryCategory,
+                    selectedSecondaryCategory: _selectedSecondaryCategory,
+                    selectedSection: _selectedSection,
+                    selectedTertiaryCategory: _selectedTertiaryCategory,
+                    onPrimaryCategoryChanged: (category) {
+                      setState(() {
+                        _selectedPrimaryCategory = category;
+                        _selectedSecondaryCategory = null;
+                        _selectedSection = null;
+                        _selectedTertiaryCategory = null;
+                      });
+                      // Load attributes for the selected category using provider
+                      if (category != null) {
+                        ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(category);
+                        ref.read(productAttributesProvider.notifier).clearSelections();
+                      } else {
+                        ref.read(categoryAttributesProvider.notifier).clearAttributes();
+                      }
+                    },
+                    onSecondaryCategoryChanged: (category) {
+                      setState(() {
+                        _selectedSecondaryCategory = category;
+                        _selectedSection = null;
+                        _selectedTertiaryCategory = null;
+                      });
+                    },
+                    onSectionChanged: (section) {
+                      setState(() {
+                        _selectedSection = section;
+                        _selectedTertiaryCategory = null;
+                      });
+                    },
+                    onTertiaryCategoryChanged: (category) {
+                      setState(() {
+                        _selectedTertiaryCategory = category;
+                      });
+                    },
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            CategorySelectionWidget(
-              selectedPrimaryCategory: _selectedPrimaryCategory,
-              selectedSecondaryCategory: _selectedSecondaryCategory,
-              selectedSection: _selectedSection,
-              selectedTertiaryCategory: _selectedTertiaryCategory,              onPrimaryCategoryChanged: (category) {
-                setState(() {
-                  _selectedPrimaryCategory = category;
-                  _selectedSecondaryCategory = null;
-                  _selectedSection = null;
-                  _selectedTertiaryCategory = null;
-                });
-                // Load attributes for the selected category using provider
-                if (category != null) {
-                  ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(category);
-                  ref.read(productAttributesProvider.notifier).clearSelections();
-                } else {
-                  ref.read(categoryAttributesProvider.notifier).clearAttributes();
-                }
-              },
-              onSecondaryCategoryChanged: (category) {
-                setState(() {
-                  _selectedSecondaryCategory = category;
-                  _selectedSection = null;
-                  _selectedTertiaryCategory = null;
-                });
-              },
-              onSectionChanged: (section) {
-                setState(() {
-                  _selectedSection = section;
-                  _selectedTertiaryCategory = null;
-                });
-              },
-              onTertiaryCategoryChanged: (category) {
-                setState(() {
-                  _selectedTertiaryCategory = category;
-                });
-              },
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildAttributesSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Product Attributes',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),            const SizedBox(height: 16),            // Enhanced Color Selection
-            _buildEnhancedColorSelector(),
-            const SizedBox(height: 16),            // Enhanced Size Selection  
-            _buildEnhancedSizeSelector(),
-            const SizedBox(height: 16),
-            _buildMultiSelectField(
-              'Tags',
-              _availableTags,
-              _selectedTags,
-              (tags) => setState(() => _selectedTags = tags),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Card(
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.tune_outlined, color: Colors.black54),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Product Attributes',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  // Enhanced Color Selection
+                  _buildEnhancedColorSelector(),
+                  const SizedBox(height: 16),
+                  // Enhanced Size Selection
+                  _buildEnhancedSizeSelector(),
+                  const SizedBox(height: 16),
+                  _buildMultiSelectField(
+                    'Tags',
+                    _availableTags,
+                    _selectedTags,
+                    (tags) => setState(() => _selectedTags = tags),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildMultiSelectField(
+                    'Occasions',
+                    _availableOccasions,
+                    _selectedOccasions,
+                    (occasions) => setState(() => _selectedOccasions = occasions),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            _buildMultiSelectField(
-              'Occasions',
-              _availableOccasions,
-              _selectedOccasions,
-              (occasions) => setState(() => _selectedOccasions = occasions),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildVariantsSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Product Variants',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),                ElevatedButton(
-                  onPressed: () {
-                    final productAttrs = ref.read(productAttributesProvider);
-                    return (productAttrs.selectedColorIds.isNotEmpty && 
-                            productAttrs.selectedSizeIds.isNotEmpty && 
-                            !_isGeneratingVariants)
-                        ? _generateVariants
-                        : null;
-                  }(),
-                  child: _isGeneratingVariants
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Generate Variants'),
-                ),
-              ],
-            ),            const SizedBox(height: 16),
-            Consumer(
-              builder: (context, ref, child) {
-                final generatedVariants = ref.watch(productVariantsProvider);
-                
-                if (generatedVariants.isEmpty) {
-                  return const Text(
-                    'Select colors and sizes, then click "Generate Variants" to create product variations.',
-                    style: TextStyle(color: Colors.grey),
-                  );
-                } else {
-                  return Column(
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Card(
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${generatedVariants.length} variants generated',
-                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      Row(
+                        children: [
+                          const Icon(Icons.view_module_outlined, color: Colors.black54),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Product Variants',
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: generatedVariants.length,
-                        itemBuilder: (context, index) {
-                          final variant = generatedVariants[index];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            child: ListTile(
-                              title: Text(variant.sku.isEmpty ? 'SKU-${variant.id}' : variant.sku),
-                              subtitle: Text(
-                                'Color: ${variant.attributes['color']} | Size: ${variant.attributes['size']}',
-                              ),
-                              trailing: Text(
-                                'Stock: ${variant.stock}',
-                                style: const TextStyle(fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          );
-                        },
+                      ElevatedButton(
+                        onPressed: () {
+                          final productAttrs = ref.read(productAttributesProvider);
+                          return (productAttrs.selectedColorIds.isNotEmpty &&
+                                  productAttrs.selectedSizeIds.isNotEmpty &&
+                                  !_isGeneratingVariants)
+                              ? _generateVariants
+                              : null;
+                        }(),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: _isGeneratingVariants
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Text('Generate Variants'),
                       ),
                     ],
-                  );
-                }
-              },
+                  ),
+                  const SizedBox(height: 18),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final generatedVariants = ref.watch(productVariantsProvider);
+                      if (generatedVariants.isEmpty) {
+                        return const Text(
+                          'Select colors and sizes, then click "Generate Variants" to create product variations.',
+                          style: TextStyle(color: Colors.grey),
+                        );
+                      } else {
+                        return Column(
+                          children: [
+                            Text(
+                              '${generatedVariants.length} variants generated',
+                              style: const TextStyle(fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(height: 16),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: generatedVariants.length,
+                              itemBuilder: (context, index) {
+                                final variant = generatedVariants[index];
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  child: ListTile(
+                                    leading: const Icon(Icons.widgets_outlined, color: Colors.black54),
+                                    title: Text(variant.sku.isEmpty ? 'SKU-${variant.id}' : variant.sku),
+                                    subtitle: Text(
+                                      'Color: ${variant.attributes['color']} | Size: ${variant.attributes['size']}',
+                                    ),
+                                    trailing: Text(
+                                      'Stock: ${variant.stock}',
+                                      style: const TextStyle(fontWeight: FontWeight.w500),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildImageSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Product Images',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                TextButton.icon(
-                  onPressed: _pickImages,
-                  icon: const Icon(Icons.add_a_photo),
-                  label: const Text('Add Images'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            if (_selectedImages.isEmpty)
-              Container(
-                width: double.infinity,
-                height: 120,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Card(
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(Icons.image, size: 48, color: Colors.grey),
-                      SizedBox(height: 8),
-                      Text('No images selected'),
-                    ],
-                  ),
-                ),
-              )
-            else
-              SizedBox(
-                height: 120,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _selectedImages.length,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      width: 120,
-                      margin: const EdgeInsets.only(right: 8),
-                      child: Stack(
+                      Row(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: FutureBuilder<Uint8List>(
-                              future: _selectedImages[index].readAsBytes(),
-                              builder: (context, snapshot) {
-                                if (snapshot.hasData) {
-                                  return Image.memory(
-                                    snapshot.data!,
-                                    width: 120,
-                                    height: 120,
-                                    fit: BoxFit.cover,
-                                  );
-                                } else {
-                                  return Container(
-                                    width: 120,
-                                    height: 120,
-                                    color: Colors.grey[300],
-                                    child: const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                          Positioned(
-                            top: 4,
-                            right: 4,
-                            child: GestureDetector(
-                              onTap: () => _removeImage(index),
-                              child: Container(
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.close,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
+                          const Icon(Icons.image_outlined, color: Colors.black54),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Product Images',
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
-                    );
-                  },
-                ),
+                      TextButton.icon(
+                        onPressed: _pickImages,
+                        icon: const Icon(Icons.add_a_photo),
+                        label: const Text('Add Images'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  if (_selectedImages.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey[400]!),
+                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.grey[100],
+                      ),
+                      child: const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.image, size: 48, color: Colors.grey),
+                            SizedBox(height: 8),
+                            Text('No images selected'),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      height: 120,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _selectedImages.length,
+                        itemBuilder: (context, index) {
+                          return Container(
+                            width: 120,
+                            margin: const EdgeInsets.only(right: 8),
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: FutureBuilder<Uint8List>(
+                                    future: _selectedImages[index].readAsBytes(),
+                                    builder: (context, snapshot) {
+                                      if (snapshot.hasData) {
+                                        return Image.memory(
+                                          snapshot.data!,
+                                          width: 120,
+                                          height: 120,
+                                          fit: BoxFit.cover,
+                                        );
+                                      } else {
+                                        return Container(
+                                          width: 120,
+                                          height: 120,
+                                          color: Colors.grey[300],
+                                          child: const Center(
+                                            child: CircularProgressIndicator(),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: GestureDetector(
+                                    onTap: () => _removeImage(index),
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.close,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildAdvancedSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Advanced Options',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _showAdvancedFields = !_showAdvancedFields;
-                    });
-                  },
-                  child: Text(_showAdvancedFields ? 'Hide' : 'Show'),
-                ),
-              ],
-            ),
-            if (_showAdvancedFields) ...[
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _discountController,
-                decoration: const InputDecoration(
-                  labelText: 'Discount (%)',
-                  hintText: '0',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Card(
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.settings_outlined, color: Colors.black54),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Advanced Options',
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _showAdvancedFields = !_showAdvancedFields;
+                          });
+                        },
+                        child: Text(_showAdvancedFields ? 'Hide' : 'Show'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_showAdvancedFields) ...[
+                    const SizedBox(height: 18),
+                    TextFormField(
+                      controller: _discountController,
+                      decoration: const InputDecoration(
+                        labelText: 'Discount (%)',
+                        hintText: '0',
+                        prefixIcon: Icon(Icons.percent_outlined),
+                        filled: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                      ),
+                      keyboardType: TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _skuController,
+                      decoration: const InputDecoration(
+                        labelText: 'SKU',
+                        hintText: 'Product identifier',
+                        prefixIcon: Icon(Icons.qr_code_2_outlined),
+                        filled: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _metaDescriptionController,
+                      decoration: const InputDecoration(
+                        labelText: 'Meta Description',
+                        hintText: 'SEO meta description',
+                        prefixIcon: Icon(Icons.search_outlined),
+                        filled: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                      ),
+                      maxLines: 2,
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _skuController,
-                decoration: const InputDecoration(
-                  labelText: 'SKU',
-                  hintText: 'Product identifier',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _metaDescriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Meta Description',
-                  hintText: 'SEO meta description',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 2,
-              ),
-            ],
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 
