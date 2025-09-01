@@ -445,6 +445,24 @@ class AppDesignSystem {
     return mobile;
   }
   
+  /// Enhanced responsive value getter with all breakpoints
+  static T getResponsiveValueEnhanced<T>(
+    BuildContext context, {
+    required T xs, // Small phones
+    T? sm,         // Large phones  
+    T? md,         // Small tablets
+    T? lg,         // Large tablets/small laptops
+    T? xl,         // Laptops
+    T? xxl,        // Large screens
+  }) {
+    if (is2XL(context) && xxl != null) return xxl;
+    if (isXL(context) && xl != null) return xl;
+    if (isLG(context) && lg != null) return lg;
+    if (isMD(context) && md != null) return md;
+    if (isSM(context) && sm != null) return sm;
+    return xs;
+  }
+  
   /// Get responsive padding
   static EdgeInsets getResponsivePadding(BuildContext context) {
     return EdgeInsets.symmetric(
@@ -466,6 +484,95 @@ class AppDesignSystem {
     return getResponsiveValue(
       context,
       mobile: mobile,
+      tablet: tablet,
+      desktop: desktop,
+    );
+  }
+
+  /// Enhanced grid column count with all breakpoints
+  static int getGridColumnsEnhanced(BuildContext context, {
+    int xs = 1,    // Extra small phones
+    int sm = 2,    // Small phones
+    int md = 2,    // Large phones/small tablets  
+    int lg = 3,    // Tablets
+    int xl = 4,    // Small laptops
+    int xxl = 6,   // Large screens
+  }) {
+    return getResponsiveValueEnhanced(
+      context,
+      xs: xs,
+      sm: sm,
+      md: md,
+      lg: lg,
+      xl: xl,
+      xxl: xxl,
+    );
+  }
+
+  /// Get responsive font size multiplier
+  static double getResponsiveFontScale(BuildContext context) {
+    return getResponsiveValue(
+      context,
+      mobile: 1.0,
+      tablet: 1.1,
+      desktop: 1.2,
+    );
+  }
+
+  /// Get responsive margin/padding for content
+  static EdgeInsets getContentPadding(BuildContext context) {
+    return EdgeInsets.symmetric(
+      horizontal: getResponsiveValueEnhanced(
+        context,
+        xs: spaceSM,     // 8px on very small screens
+        sm: spaceMD,     // 16px on small phones
+        md: spaceLG,     // 24px on large phones
+        lg: spaceXL,     // 32px on tablets  
+        xl: space2XL,    // 48px on laptops
+        xxl: space3XL,   // 64px on large screens
+      ),
+    );
+  }
+
+  /// Get responsive card width
+  static double getCardWidth(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    return getResponsiveValueEnhanced(
+      context,
+      xs: screenWidth - (spaceSM * 2),          // Full width minus small margins
+      sm: screenWidth - (spaceMD * 2),          // Full width minus medium margins
+      md: screenWidth * 0.9,                    // 90% width
+      lg: (screenWidth - (spaceLG * 3)) / 2,    // Half width minus margins
+      xl: (screenWidth - (spaceXL * 4)) / 3,    // Third width minus margins
+      xxl: (screenWidth - (space2XL * 5)) / 4,  // Quarter width minus margins
+    );
+  }
+
+  /// Get responsive aspect ratio for images/cards
+  static double getAspectRatio(BuildContext context, {
+    double mobile = 0.75,    // 3:4 aspect ratio
+    double tablet = 0.8,     // 4:5 aspect ratio 
+    double desktop = 0.85,   // Closer to square
+  }) {
+    return getResponsiveValue(
+      context,
+      mobile: mobile,
+      tablet: tablet,
+      desktop: desktop,
+    );
+  }
+
+  /// Check if current context supports hover interactions
+  static bool supportsHover(BuildContext context) {
+    return isDesktop(context);
+  }
+
+  /// Get appropriate scroll physics based on platform
+  static ScrollPhysics getScrollPhysics(BuildContext context) {
+    return isMobile(context) 
+        ? const BouncingScrollPhysics()
+        : const ClampingScrollPhysics();
+  }
       tablet: tablet,
       desktop: desktop,
     );
