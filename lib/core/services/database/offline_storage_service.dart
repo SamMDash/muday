@@ -378,6 +378,41 @@ class OfflineStorageService {
     return rawExecute(sql, arguments);
   }
 
+  /// Update product inventory in local database
+  Future<void> updateProductInventory(
+    String productId,
+    int countInStock, [
+    double? price,
+    double? discount,
+  ]) async {
+    final db = _database;
+    if (db == null) return;
+
+    try {
+      final updateData = <String, dynamic>{
+        'countInStock': countInStock,
+        'lastUpdated': DateTime.now().millisecondsSinceEpoch,
+      };
+
+      if (price != null) {
+        updateData['price'] = price;
+      }
+      
+      if (discount != null) {
+        updateData['discount'] = discount;
+      }
+
+      await db.update(
+        'products',
+        updateData,
+        where: 'id = ?',
+        whereArgs: [productId],
+      );
+    } catch (e) {
+      debugPrint('Error updating product inventory: $e');
+    }
+  }
+
   /// Get a batch for bulk operations
   Future<Batch?> batch() async {
     final db = _database;
