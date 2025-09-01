@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:zemen/core/services/api/api_service.dart';
 import 'package:zemen/core/services/graphql/graphql_service.dart';
 import 'package:zemen/core/services/websocket/websocket_service.dart';
-import 'package:zemen/core/services/realtime/realtime_inventory_service.dart';
+import 'package:zemen/core/services/realtime/realtime_order_service.dart';
 import 'package:zemen/features/notifications/services/push_notification_service.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/core/services/synchronization/sync_service.dart';
@@ -24,6 +24,7 @@ class BackendIntegrationManager {
   late final GraphQLService _graphqlService;
   late final WebSocketService _webSocketService;
   late final RealTimeInventoryService _realtimeInventoryService;
+  late final RealTimeOrderService _realtimeOrderService;
   late final PushNotificationService _pushNotificationService;
   late final AnalyticsService _analyticsService;
   late final SyncService _syncService;
@@ -102,7 +103,11 @@ class BackendIntegrationManager {
     _realtimeInventoryService = RealTimeInventoryService.instance;
     await _realtimeInventoryService.initialize();
     
-    // 8. Initialize sync service last (uses other services)
+    // 8. Initialize real-time order service (depends on WebSocket)
+    _realtimeOrderService = RealTimeOrderService.instance;
+    await _realtimeOrderService.initialize();
+    
+    // 9. Initialize sync service last (uses other services)
     _syncService = SyncService.instance;
     await _syncService.init();
     
@@ -133,6 +138,12 @@ class BackendIntegrationManager {
   RealTimeInventoryService get realtimeInventoryService {
     _checkInitialized();
     return _realtimeInventoryService;
+  }
+
+  /// Get real-time order service instance
+  RealTimeOrderService get realtimeOrderService {
+    _checkInitialized();
+    return _realtimeOrderService;
   }
   
   /// Get push notification service instance
@@ -183,6 +194,7 @@ class BackendIntegrationManager {
         'websocket': false,
         'push_notifications': false,
         'realtime_inventory': false,
+        'realtime_orders': false,
         'sync': false,
       };
     }
@@ -195,6 +207,7 @@ class BackendIntegrationManager {
       'websocket': _webSocketService.isConnected,
       'push_notifications': _pushNotificationService.isInitialized,
       'realtime_inventory': _realtimeInventoryService.isInitialized,
+      'realtime_orders': _realtimeOrderService.isInitialized,
       'sync': true, // Sync service doesn't have health check
     };
   }
@@ -211,9 +224,13 @@ class BackendIntegrationManager {
         await _webSocketService.connect();
       }
       
-      // Reinitialize real-time inventory if needed
+      // Reinitialize real-time services if needed
       if (!_realtimeInventoryService.isInitialized) {
         await _realtimeInventoryService.initialize();
+      }
+      
+      if (!_realtimeOrderService.isInitialized) {
+        await _realtimeOrderService.initialize();
       }
       
       // Trigger sync to catch up on missed data
@@ -305,6 +322,7 @@ class BackendIntegrationManager {
     
     try {
       // Dispose services in reverse order
+      _realtimeOrderService.dispose();
       _realtimeInventoryService.dispose();
       _webSocketService.dispose();
       _pushNotificationService.dispose();

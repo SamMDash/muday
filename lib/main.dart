@@ -35,6 +35,7 @@ import 'features/notifications/presentation/screens/push_notifications_screen.da
 import 'features/notifications/presentation/screens/notify_me_list_screen.dart'; // Added import for NotifyMeListScreen
 import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
 import 'features/help/presentation/screens/help_center_screen.dart';
+import 'core/services/backend_integration_manager.dart'; // Added import for BackendIntegrationManager
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
@@ -118,6 +119,17 @@ void main() async {
     log('Product notifications initialized successfully');
   } catch (e) {
     log('Error initializing notifications: $e');
+  }
+
+  // Initialize Backend Integration Manager
+  try {
+    final backendIntegrationManager = BackendIntegrationManager.instance;
+    await backendIntegrationManager.initialize();
+    log('Backend Integration Manager initialized successfully');
+  } catch (e) {
+    log('Error initializing Backend Integration Manager: $e');
+    // Continue without backend integration - app should still work with REST API only
+  }
     log('Continuing without notifications');
   }
   
