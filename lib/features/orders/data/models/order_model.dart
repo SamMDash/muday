@@ -20,6 +20,15 @@ class OrderModel {
   final DateTime createdAt;
   final String status;
   final String? trackingNumber;
+  
+  // Cancellation and returns fields
+  final bool isCancelled;
+  final DateTime? cancelledAt;
+  final String? cancellationReason;
+  final bool isReturned;
+  final DateTime? returnRequestedAt;
+  final String? returnReason;
+  final String? returnStatus; // pending, approved, rejected, completed
 
   OrderModel({
     required this.id,
@@ -37,16 +46,43 @@ class OrderModel {
     required this.createdAt,
     required this.status,
     this.trackingNumber,
+    // Cancellation and returns defaults
+    this.isCancelled = false,
+    this.cancelledAt,
+    this.cancellationReason,
+    this.isReturned = false,
+    this.returnRequestedAt,
+    this.returnReason,
+    this.returnStatus,
   });
 
   // Getters for derived properties
   String get statusText {
+    if (isCancelled) return 'Cancelled';
+    if (isReturned) {
+      switch (returnStatus?.toLowerCase()) {
+        case 'pending':
+          return 'Return Requested';
+        case 'approved':
+          return 'Return Approved';
+        case 'completed':
+          return 'Returned';
+        default:
+          return 'Return in Progress';
+      }
+    }
     if (isDelivered) return 'Delivered';
     if (isPaid) return 'Processing';
     return 'Pending';
   }
 
-  bool get isInProgress => isPaid && !isDelivered;
+  bool get isInProgress => isPaid && !isDelivered && !isCancelled && !isReturned;
+  
+  // Order can be cancelled if it's not yet shipped and not already cancelled/returned
+  bool get canBeCancelled => !isCancelled && !isReturned && !isShipped && !isDelivered;
+  
+  // Order can be returned if it's delivered and not already cancelled/returned
+  bool get canBeReturned => isDelivered && !isCancelled && !isReturned;
   
   String get formattedDate => DateFormat('MMM d, yyyy').format(createdAt);
   
@@ -59,8 +95,8 @@ class OrderModel {
   // Returns a user-friendly order ID (first 8 chars)
   String get shortId => id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
 
-  // Check if order has been completed (either delivered or cancelled)
-  bool get isCompleted => isDelivered || status.toLowerCase() == 'cancelled';
+  // Check if order has been completed (delivered, cancelled, or returned)
+  bool get isCompleted => isDelivered || isCancelled || (isReturned && returnStatus == 'completed');
 
   // Factory constructor to create an OrderModel from JSON
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -118,6 +154,25 @@ class OrderModel {
           status = 'processing';
         }
       }
+      
+      // Parse cancellation and return dates
+      DateTime? cancelledAt;
+      if (json['cancelledAt'] != null) {
+        try {
+          cancelledAt = DateTime.parse(json['cancelledAt'].toString());
+        } catch (e) {
+          cancelledAt = null;
+        }
+      }
+      
+      DateTime? returnRequestedAt;
+      if (json['returnRequestedAt'] != null) {
+        try {
+          returnRequestedAt = DateTime.parse(json['returnRequestedAt'].toString());
+        } catch (e) {
+          returnRequestedAt = null;
+        }
+      }
 
       return OrderModel(
         id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
@@ -137,6 +192,14 @@ class OrderModel {
         createdAt: createdAt,
         status: status,
         trackingNumber: json['trackingNumber']?.toString(),
+        // Cancellation and returns fields
+        isCancelled: json['isCancelled'] ?? false,
+        cancelledAt: cancelledAt,
+        cancellationReason: json['cancellationReason']?.toString(),
+        isReturned: json['isReturned'] ?? false,
+        returnRequestedAt: returnRequestedAt,
+        returnReason: json['returnReason']?.toString(),
+        returnStatus: json['returnStatus']?.toString(),
       );
     } catch (e) {
       // Log the error for debugging but return a valid object
@@ -154,6 +217,9 @@ class OrderModel {
         isDelivered: false,
         createdAt: DateTime.now(),
         status: 'error',
+        // Cancellation and returns defaults
+        isCancelled: false,
+        isReturned: false,
       );
     }
   }
@@ -190,6 +256,14 @@ class OrderModel {
       'createdAt': createdAt.toIso8601String(),
       'status': status,
       'trackingNumber': trackingNumber,
+      // Cancellation and returns fields
+      'isCancelled': isCancelled,
+      'cancelledAt': cancelledAt?.toIso8601String(),
+      'cancellationReason': cancellationReason,
+      'isReturned': isReturned,
+      'returnRequestedAt': returnRequestedAt?.toIso8601String(),
+      'returnReason': returnReason,
+      'returnStatus': returnStatus,
     };
   }
 
@@ -210,6 +284,14 @@ class OrderModel {
     DateTime? createdAt,
     String? status,
     String? trackingNumber,
+    // Cancellation and returns fields
+    bool? isCancelled,
+    DateTime? cancelledAt,
+    String? cancellationReason,
+    bool? isReturned,
+    DateTime? returnRequestedAt,
+    String? returnReason,
+    String? returnStatus,
   }) {
     return OrderModel(
       id: id ?? this.id,
@@ -227,6 +309,14 @@ class OrderModel {
       createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,
       trackingNumber: trackingNumber ?? this.trackingNumber,
+      // Cancellation and returns fields
+      isCancelled: isCancelled ?? this.isCancelled,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
+      isReturned: isReturned ?? this.isReturned,
+      returnRequestedAt: returnRequestedAt ?? this.returnRequestedAt,
+      returnReason: returnReason ?? this.returnReason,
+      returnStatus: returnStatus ?? this.returnStatus,
     );
   }
 }

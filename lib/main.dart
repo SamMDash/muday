@@ -26,7 +26,7 @@ import 'features/profile/presentation/screens/my_info_screen.dart'; // Added imp
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
-
+import 'features/orders/services/order_notification_service.dart'; // Added for order notification
 // Import new feature screens
 import 'features/help/presentation/screens/faq_screen.dart';
 import 'features/help/presentation/screens/customer_support_chat_screen.dart';
@@ -39,7 +39,6 @@ import 'features/cart/presentation/screens/coupons_screen.dart';
 // Import new services
 import 'core/services/currency_service.dart';
 import 'core/services/coupon_service.dart';
-
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'firebase_options.dart';
@@ -131,6 +130,11 @@ void main() async {
   try {
     await ProductNotificationHelper.init();
     log('Product notifications initialized successfully');
+    
+    // Initialize order notification service
+    final orderNotificationService = OrderNotificationService();
+    await orderNotificationService.initialize();
+    log('Order notifications initialized successfully');
   } catch (e) {
     log('Error initializing notifications: $e');
   }
