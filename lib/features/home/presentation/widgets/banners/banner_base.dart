@@ -23,21 +23,21 @@ class BannerBase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = AppDesignSystem.isMobile(context);
+    final isMobile = DesignSystem.isMobile(context);
     
     return Container(
-      margin: AppDesignSystem.getResponsivePadding(context).copyWith(
-        top: AppDesignSystem.spaceMD,
-        bottom: AppDesignSystem.spaceMD,
+      margin: DesignSystem.getResponsivePadding(context).copyWith(
+        top: DesignSystem.spaceMD,
+        bottom: DesignSystem.spaceMD,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
           child: Container(
             width: double.infinity,
-            height: AppDesignSystem.getResponsiveValue(
+            height: DesignSystem.getResponsiveValue(
               context,
               mobile: 280,
               tablet: 320,
@@ -45,9 +45,9 @@ class BannerBase extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: backgroundColor ?? 
-                     (isDark ? AppDesignSystem.primary : AppDesignSystem.surface),
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-              boxShadow: AppDesignSystem.shadowMD,
+                     (isDark ? DesignSystem.primary : DesignSystem.surface),
+              borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
+              boxShadow: DesignSystem.shadowMD,
               image: imageUrl != null
                   ? DecorationImage(
                       image: NetworkImage(imageUrl!),
@@ -60,7 +60,7 @@ class BannerBase extends StatelessWidget {
             ),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                borderRadius: BorderRadius.circular(DesignSystem.radiusLG),
                 gradient: imageUrl != null
                     ? LinearGradient(
                         begin: Alignment.topCenter,
@@ -72,11 +72,11 @@ class BannerBase extends StatelessWidget {
                     : null,
               ),
               padding: EdgeInsets.all(
-                AppDesignSystem.getResponsiveValue(
+                DesignSystem.getResponsiveValue(
                   context,
-                  mobile: AppDesignSystem.spaceLG,
-                  tablet: AppDesignSystem.spaceXL,
-                  desktop: AppDesignSystem.space2XL,
+                  mobile: DesignSystem.spaceLG,
+                  tablet: DesignSystem.spaceXL,
+                  desktop: DesignSystem.space2XL,
                 ),
               ),
               child: Column(
@@ -87,25 +87,25 @@ class BannerBase extends StatelessWidget {
                     title,
                     textAlign: TextAlign.center,
                     style: (isMobile 
-                        ? AppDesignSystem.headlineMedium 
-                        : AppDesignSystem.displaySmall)
+                        ? DesignSystem.headlineMedium 
+                        : DesignSystem.displaySmall)
                         .copyWith(
                       color: _getTextColor(),
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
                     ),
                   ),
-                  SizedBox(height: AppDesignSystem.spaceSM),
+                  SizedBox(height: DesignSystem.spaceSM),
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
                     style: (isMobile 
-                        ? AppDesignSystem.bodyMedium 
-                        : AppDesignSystem.bodyLarge)                        .copyWith(
+                        ? DesignSystem.bodyMedium 
+                        : DesignSystem.bodyLarge)                        .copyWith(
                       color: _getTextColor().withValues(alpha: 0.8),
                     ),
                   ),
-                  SizedBox(height: AppDesignSystem.spaceLG),
+                  SizedBox(height: DesignSystem.spaceLG),
                   _buildButton(context),
                 ],
               ),
@@ -118,42 +118,42 @@ class BannerBase extends StatelessWidget {
 
   Color _getTextColor() {
     if (imageUrl != null) {
-      return isDark ? AppDesignSystem.onPrimary : AppDesignSystem.onBackground;
+      return isDark ? DesignSystem.onPrimary : DesignSystem.onBackground;
     }
-    return isDark ? AppDesignSystem.onPrimary : AppDesignSystem.onSurface;
+    return isDark ? DesignSystem.onPrimary : DesignSystem.onSurface;
   }
 
   Widget _buildButton(BuildContext context) {
-    final isMobile = AppDesignSystem.isMobile(context);
+    final isMobile = DesignSystem.isMobile(context);
     
     return Container(
-      height: isMobile ? AppDesignSystem.buttonHeightSM : AppDesignSystem.buttonHeight,
+      height: isMobile ? DesignSystem.buttonHeightSM : DesignSystem.buttonHeight,
       decoration: BoxDecoration(
-        color: isDark ? AppDesignSystem.background : AppDesignSystem.primary,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        boxShadow: AppDesignSystem.shadowSM,
+        color: isDark ? DesignSystem.background : DesignSystem.primary,
+        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+        boxShadow: DesignSystem.shadowSM,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+          borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
           child: Container(
             padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.getResponsiveValue(
+              horizontal: DesignSystem.getResponsiveValue(
                 context,
-                mobile: AppDesignSystem.spaceLG,
-                tablet: AppDesignSystem.spaceXL,
-                desktop: AppDesignSystem.space2XL,
+                mobile: DesignSystem.spaceLG,
+                tablet: DesignSystem.spaceXL,
+                desktop: DesignSystem.space2XL,
               ),
             ),
             child: Center(
               child: Text(
                 buttonText,                style: (isMobile 
-                    ? AppDesignSystem.labelMedium 
-                    : AppDesignSystem.labelLarge)
+                    ? DesignSystem.labelMedium 
+                    : DesignSystem.labelLarge)
                     .copyWith(
-                  color: isDark ? AppDesignSystem.onSurface : AppDesignSystem.onPrimary,
+                  color: isDark ? DesignSystem.onSurface : DesignSystem.onPrimary,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
                 ),

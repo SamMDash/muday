@@ -379,4 +379,4 @@ class StockMovement {
 /// Enums for analytics models
 enum AlertSeverity { low, medium, high, critical }
 
-enum MovementType { sale, restock, adjustment, return }
+enum MovementType { sale, restock, adjustment, returned }

@@ -343,8 +343,8 @@ class MarketingService {
       Coupon(
         id: 'coupon_2',
         code: 'SAVE25',
-        title: 'Save $25',
-        description: 'Save $25 on orders over $100',
+        title: 'Save \$25',
+        description: 'Save \$25 on orders over \$100',
         type: CouponType.fixedAmount,
         value: 25.0,
         minimumOrderValue: 100.0,

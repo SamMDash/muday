@@ -18,8 +18,8 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
 final themeDataProvider = Provider<ThemeData>((ref) {
   final themeMode = ref.watch(themeModeProvider);
   return themeMode == ThemeMode.dark 
-      ? AppAppDesignSystem.darkTheme 
-      : AppAppDesignSystem.lightTheme;
+      ? AppDesignSystem.darkTheme 
+      : AppDesignSystem.lightTheme;
 });
 
 /// Is dark mode active provider
@@ -119,7 +119,7 @@ extension ThemeExtension on BuildContext {
     T? tablet,
     T? desktop,
   }) {
-    return AppAppDesignSystem.getResponsiveValue(
+    return AppDesignSystem.getResponsiveValue(
       this,
       mobile: mobile,
       tablet: tablet,
@@ -128,16 +128,16 @@ extension ThemeExtension on BuildContext {
   }
 
   /// Get responsive padding
-  EdgeInsets get responsivePadding => AppAppDesignSystem.getResponsivePadding(this);
+  EdgeInsets get responsivePadding => AppDesignSystem.getResponsivePadding(this);
 
   /// Check if screen is mobile
-  bool get isMobile => AppAppDesignSystem.isMobile(this);
+  bool get isMobile => AppDesignSystem.isMobile(this);
 
   /// Check if screen is tablet
-  bool get isTablet => AppAppDesignSystem.isTablet(this);
+  bool get isTablet => AppDesignSystem.isTablet(this);
 
   /// Check if screen is desktop
-  bool get isDesktop => AppAppDesignSystem.isDesktop(this);
+  bool get isDesktop => AppDesignSystem.isDesktop(this);
 
   /// Get screen width
   double get screenWidth => MediaQuery.of(this).size.width;
@@ -160,18 +160,18 @@ class AppTheme {  /// Get theme data for specific mode
   static ThemeData getThemeData(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.dark:
-        return AppAppDesignSystem.darkTheme;
+        return AppDesignSystem.darkTheme;
       case ThemeMode.light:
       case ThemeMode.system:
-        return AppAppDesignSystem.lightTheme;
+        return AppDesignSystem.lightTheme;
     }
   }
 
   /// Generate MaterialApp theme configuration
   static MaterialAppThemeConfig getMaterialAppTheme(ThemeMode mode) {
     return MaterialAppThemeConfig(
-      theme: AppAppDesignSystem.lightTheme,
-      darkTheme: AppAppDesignSystem.darkTheme,
+      theme: AppDesignSystem.lightTheme,
+      darkTheme: AppDesignSystem.darkTheme,
       themeMode: mode,
     );
   }

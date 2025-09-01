@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import '../data/models/analytics_models.dart';
-import '../services/business_analytics_service.dart';
+import '../../data/models/analytics_models.dart';
+// import '../services/business_analytics_service.dart';
 
 /// Professional Analytics Dashboard Screen
 class ProfessionalAnalyticsDashboard extends ConsumerStatefulWidget {
@@ -44,21 +44,22 @@ class _ProfessionalAnalyticsDashboardState extends ConsumerState<ProfessionalAna
     });
 
     try {
-      final service = BusinessAnalyticsService.instance;
+      // TODO: Implement service when business_analytics_service.dart is available
+      // final service = BusinessAnalyticsService.instance;
       
       // Load all analytics data concurrently for better performance
-      final results = await Future.wait([
-        service.getSalesAnalytics(),
-        service.getUserAnalytics(),
-        service.getInventoryAnalytics(),
-        service.getDashboardOverview(),
-      ]);
+      // final results = await Future.wait([
+      //   service.getSalesAnalytics(),
+      //   service.getUserAnalytics(),
+      //   service.getInventoryAnalytics(),
+      //   service.getDashboardOverview(),
+      // ]);
 
       setState(() {
-        _salesAnalytics = results[0] as SalesAnalytics;
-        _userAnalytics = results[1] as UserAnalytics;
-        _inventoryAnalytics = results[2] as InventoryAnalytics;
-        _dashboardOverview = results[3] as Map<String, dynamic>;
+        // _salesAnalytics = results[0] as SalesAnalytics;
+        // _userAnalytics = results[1] as UserAnalytics;
+        // _inventoryAnalytics = results[2] as InventoryAnalytics;
+        // _dashboardOverview = results[3] as Map<String, dynamic>;
         _isLoading = false;
       });
     } catch (e) {
@@ -905,13 +906,13 @@ class _ProfessionalAnalyticsDashboardState extends ConsumerState<ProfessionalAna
   // Helper methods
   String _formatNumber(dynamic number) {
     if (number == null) return '0';
-    final num = number is num ? number : double.tryParse(number.toString()) ?? 0;
-    if (num >= 1000000) {
-      return '${(num / 1000000).toStringAsFixed(1)}M';
-    } else if (num >= 1000) {
-      return '${(num / 1000).toStringAsFixed(1)}K';
+    final numValue = number is double || number is int ? number : double.tryParse(number.toString()) ?? 0;
+    if (numValue >= 1000000) {
+      return '${(numValue / 1000000).toStringAsFixed(1)}M';
+    } else if (numValue >= 1000) {
+      return '${(numValue / 1000).toStringAsFixed(1)}K';
     }
-    return num.toStringAsFixed(0);
+    return numValue.toStringAsFixed(numValue % 1 == 0 ? 0 : 2);
   }
 
   String _formatTimestamp(String timestamp) {
@@ -959,7 +960,7 @@ class _ProfessionalAnalyticsDashboardState extends ConsumerState<ProfessionalAna
   IconData _getTrafficIcon(String source) {
     switch (source.toLowerCase()) {
       case 'direct':
-        return Icons.direct;
+        return Icons.traffic;
       case 'search':
         return Icons.search;
       case 'social':
@@ -994,7 +995,7 @@ class _ProfessionalAnalyticsDashboardState extends ConsumerState<ProfessionalAna
         return Colors.green;
       case MovementType.adjustment:
         return Colors.blue;
-      case MovementType.return:
+      case MovementType.returned:
         return Colors.orange;
     }
   }
@@ -1007,7 +1008,7 @@ class _ProfessionalAnalyticsDashboardState extends ConsumerState<ProfessionalAna
         return Icons.add_shopping_cart;
       case MovementType.adjustment:
         return Icons.edit;
-      case MovementType.return:
+      case MovementType.returned:
         return Icons.keyboard_return;
     }
   }

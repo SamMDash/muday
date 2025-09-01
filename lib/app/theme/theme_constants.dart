@@ -11,44 +11,44 @@ import '../../core/theme/app_theme_provider.dart';
 @Deprecated('Use AppDesignSystem and AppThemeProvider instead')
 class ThemeConstants {
   // UI Padding and margin values - Forward to design system
-  static const double paddingXS = AppAppDesignSystem.spaceXS;
-  static const double paddingS = AppAppDesignSystem.spaceSM;
-  static const double paddingM = AppAppDesignSystem.spaceMD;
-  static const double paddingL = AppAppDesignSystem.spaceLG;
-  static const double paddingXL = AppAppDesignSystem.spaceXL;
+  static const double paddingXS = AppDesignSystem.spaceXS;
+  static const double paddingS = AppDesignSystem.spaceSM;
+  static const double paddingM = AppDesignSystem.spaceMD;
+  static const double paddingL = AppDesignSystem.spaceLG;
+  static const double paddingXL = AppDesignSystem.spaceXL;
   
   // Border radius values - Forward to design system
-  static const double radiusXS = AppAppDesignSystem.radiusXS;
-  static const double radiusS = AppAppDesignSystem.radiusSM;
-  static const double radiusM = AppAppDesignSystem.radiusMD;
-  static const double radiusL = AppAppDesignSystem.radiusLG;
-  static const double radiusXL = AppAppDesignSystem.radiusXL;
+  static const double radiusXS = AppDesignSystem.radiusXS;
+  static const double radiusS = AppDesignSystem.radiusSM;
+  static const double radiusM = AppDesignSystem.radiusMD;
+  static const double radiusL = AppDesignSystem.radiusLG;
+  static const double radiusXL = AppDesignSystem.radiusXL;
   
   // Animation durations - Forward to design system
-  static const int animFast = 150; // AppAppDesignSystem.durationFast.inMilliseconds
-  static const int animNormal = 300; // AppAppDesignSystem.durationMedium.inMilliseconds
-  static const int animSlow = 500; // AppAppDesignSystem.durationSlow.inMilliseconds
+  static const int animFast = 150; // AppDesignSystem.durationFast.inMilliseconds
+  static const int animNormal = 300; // AppDesignSystem.durationMedium.inMilliseconds
+  static const int animSlow = 500; // AppDesignSystem.durationSlow.inMilliseconds
   
   // Theme colors - Forward to design system
-  static const Color primaryColor = AppAppDesignSystem.primary;
-  static const Color accentColor = AppAppDesignSystem.secondary;
-  static const Color backgroundColor = AppAppDesignSystem.background;
-  static const Color errorColor = AppAppDesignSystem.error;
-  static const Color textColor = AppAppDesignSystem.onSurface;
-  static const Color secondaryTextColor = AppAppDesignSystem.onSurfaceVariant;
-  static const Color dividerColor = AppAppDesignSystem.outline;
+  static const Color primaryColor = AppDesignSystem.primary;
+  static const Color accentColor = AppDesignSystem.secondary;
+  static const Color backgroundColor = AppDesignSystem.background;
+  static const Color errorColor = AppDesignSystem.error;
+  static const Color textColor = AppDesignSystem.onSurface;
+  static const Color secondaryTextColor = AppDesignSystem.onSurfaceVariant;
+  static const Color dividerColor = AppDesignSystem.outline;
 
   // Dark theme colors - Forward to design system (same for monochromatic theme)
-  static const Color darkPrimaryColor = AppAppDesignSystem.primary;
-  static const Color darkAccentColor = AppAppDesignSystem.secondary;
-  static const Color darkBackgroundColor = AppAppDesignSystem.background;
-  static const Color darkTextColor = AppAppDesignSystem.onSurface;
-  static const Color darkSecondaryTextColor = AppAppDesignSystem.onSurfaceVariant;
+  static const Color darkPrimaryColor = AppDesignSystem.primary;
+  static const Color darkAccentColor = AppDesignSystem.secondary;
+  static const Color darkBackgroundColor = AppDesignSystem.background;
+  static const Color darkTextColor = AppDesignSystem.onSurface;
+  static const Color darkSecondaryTextColor = AppDesignSystem.onSurfaceVariant;
 
   // Text styles - Forward to design system
-  static const TextStyle headingStyle = AppAppDesignSystem.headlineLarge;
-  static const TextStyle subheadingStyle = AppAppDesignSystem.headlineMedium;
-  static const TextStyle bodyStyle = AppAppDesignSystem.bodyLarge;
+  static const TextStyle headingStyle = AppDesignSystem.headlineLarge;
+  static const TextStyle subheadingStyle = AppDesignSystem.headlineMedium;
+  static const TextStyle bodyStyle = AppDesignSystem.bodyLarge;
 }
 
 // Legacy theme data - Use AppTheme.getThemeData() instead

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
-import '../../constants/design_system.dart';
 import '../../../../../core/design/app_design_system.dart';
 
 /// A minimalist search bar component with modern black and white design
@@ -46,7 +45,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: AppDesignSystem.animationMedium,
+      duration: AppDesignSystem.durationMedium,
       vsync: this,
     );
   }
@@ -60,7 +59,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: AppDesignSystem.animationMedium,
+      duration: AppDesignSystem.durationMedium,
       width: double.infinity,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -99,8 +98,8 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   /// Builds the main search bar container with modern styling
   Widget _buildSearchBarContainer() {
     return AnimatedContainer(
-      duration: AppDesignSystem.animationMedium,
-      height: widget.height ?? AppDesignSystem.searchBarHeight,
+      duration: AppDesignSystem.durationMedium,
+      height: widget.height ?? AppDesignSystem.inputHeight,
       decoration: BoxDecoration(
         color: _isHovering 
             ? AppDesignSystem.surfaceVariant 
@@ -202,7 +201,7 @@ class CustomSliverAppBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppAppDesignSystem.onSurface,
+              color: AppDesignSystem.onSurface,
               letterSpacing: 1.0,
             ),
           ),
@@ -215,7 +214,7 @@ class CustomSliverAppBar extends StatelessWidget {
   List<Widget> _buildActions() {
     return [
       IconButton(
-        icon: const Icon(Icons.refresh, color: AppAppDesignSystem.onSurface, size: 20),
+        icon: const Icon(Icons.refresh, color: AppDesignSystem.onSurface, size: 20),
         onPressed: () {
           // Refresh functionality
         },
@@ -245,7 +244,7 @@ class StickyResponsiveNavigationDelegate extends SliverPersistentHeaderDelegate 
     // Full opacity to completely hide what's underneath
     final bool currentlyScrolled = isScrolled || shrinkOffset > 0;
       return Container(
-      color: AppAppDesignSystem.surface, // Ensure white background
+      color: AppDesignSystem.surface, // Ensure white background
       child: ResponsiveNavigationHeader(
         tabController: tabController,
         onTabChanged: onTabChanged,
@@ -417,9 +416,9 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback? onHistoryTap;
   
   // Height constants for better maintainability
-  static const double _searchBarHeight = 48.0;
+  static const double _inputHeight = 48.0;
   static const double _verticalPadding = 6.0;
-  static const double _totalHeight = _searchBarHeight + (_verticalPadding * 2);
+  static const double _totalHeight = _inputHeight + (_verticalPadding * 2);
   
   StickySearchBarDelegate({
     required this.child, 
@@ -435,10 +434,10 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
       height: maxExtent,
       width: double.infinity,      child: Container(
         decoration: BoxDecoration(
-          color: AppAppDesignSystem.surface, // Ensure white background
+          color: AppDesignSystem.surface, // Ensure white background
           boxShadow: currentlyScrolled ? [
             BoxShadow(
-              color: AppAppDesignSystem.overlay,
+              color: AppDesignSystem.overlay,
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -450,7 +449,7 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
           onHistoryTap: onHistoryTap,          child: CustomSearchBar(
             showHistoryButton: false,
             isScrolled: currentlyScrolled,
-            height: _searchBarHeight,
+            height: _inputHeight,
             // We're not using widthFactor anymore
           ),
         ),
@@ -479,7 +478,7 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
 
   @override  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: AppAppDesignSystem.surface, // Ensure white background
+      color: AppDesignSystem.surface, // Ensure white background
       child: child,
     );
   }  @override
@@ -523,7 +522,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
         isScrolled: isScrolled,
       );    } else {      // Mobile layout with white background
       return Container(
-        color: AppAppDesignSystem.surface, // Ensure white background
+        color: AppDesignSystem.surface, // Ensure white background
         child: Column(
           children: [
             SizedBox(
@@ -580,12 +579,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
       data: (brands) => _buildHeader(context, ref, brands),
       loading: () => Container(
         height: 55,
-        color: AppAppDesignSystem.surface,
+        color: AppDesignSystem.surface,
         child: const Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => Container(
         height: 55,
-        color: AppAppDesignSystem.surface,
+        color: AppDesignSystem.surface,
         child: Center(child: Text('Error: $error')),
       ),
     );
@@ -595,10 +594,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     return Container(
       height: 55, // Reduced height
       decoration: BoxDecoration(
-        color: AppAppDesignSystem.surface,
+        color: AppDesignSystem.surface,
         boxShadow: [
           BoxShadow(
-            color: AppAppDesignSystem.overlay,
+            color: AppDesignSystem.overlay,
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),
@@ -612,10 +611,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppAppDesignSystem.surface,
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppAppDesignSystem.surfaceVariant,
+                color: AppDesignSystem.surfaceVariant,
                 width: 1,
               ),
             ),
@@ -627,7 +626,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 16, // Reduced font size
                       fontWeight: FontWeight.w400,
-                      color: AppAppDesignSystem.onSurface,
+                      color: AppDesignSystem.onSurface,
                       letterSpacing: 0.8, // Reduced letter spacing
                     ),
                   ),
@@ -636,7 +635,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 16, // Reduced font size
                       fontWeight: FontWeight.bold,
-                      color: AppAppDesignSystem.onSurface,
+                      color: AppDesignSystem.onSurface,
                       letterSpacing: 0.8, // Reduced letter spacing
                     ),
                   ),
@@ -656,7 +655,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     controller: tabController,
                     tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
                     labelColor: Colors.black,
-                    unselectedLabelColor: AppAppDesignSystem.onSurfaceVariant,
+                    unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
                     indicatorColor: Colors.black,
                     dividerColor: Colors.transparent, // Remove the divider
                     indicatorSize: TabBarIndicatorSize.label,
@@ -722,7 +721,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2),
       child: Material(
-        color: AppAppDesignSystem.surface, // Ensure white background
+        color: AppDesignSystem.surface, // Ensure white background
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () {
@@ -731,10 +730,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppAppDesignSystem.surface, // Ensure white background
+              color: AppDesignSystem.surface, // Ensure white background
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppAppDesignSystem.surfaceVariant,
+                color: AppDesignSystem.surfaceVariant,
                 width: 0.5,
               ),
             ),
@@ -912,7 +911,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection> with Sing
       controller: _tabController,
       tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
       labelColor: Colors.black,
-      unselectedLabelColor: AppAppDesignSystem.onSurfaceVariant,
+      unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
       indicatorColor: Colors.black,
       indicatorSize: TabBarIndicatorSize.label,
       indicatorWeight: 2.5,
