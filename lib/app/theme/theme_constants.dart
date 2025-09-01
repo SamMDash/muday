@@ -1,10 +1,10 @@
-// DEPRECATED: Use ../../core/design/app_design_system.dart and ../../core/theme/app_theme_provider.dart instead
+// DEPRECATED: Use ../../core/design/app_design_system.dart and ../../app/theme/app_theme_provider.dart instead
 // This file is kept for backward compatibility during migration
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design/app_design_system.dart';
-import '../../core/theme/app_theme_provider.dart';
+import '../../app/theme/app_theme_provider.dart';
 
 /// Legacy theme constants - Use AppAppDesignSystemand AppThemeProvider instead
 /// This class is deprecated and will be removed in future versions
