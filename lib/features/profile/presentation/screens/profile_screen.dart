@@ -331,6 +331,149 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ],
           
+          // Profile Information Card
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 24),
+            child: Card(
+              elevation: 1,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Colors.grey.shade200),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        // Profile Picture
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Colors.grey[200],
+                          backgroundImage: authState.user?.photoUrl != null 
+                              ? NetworkImage(authState.user!.photoUrl!) 
+                              : null,
+                          child: authState.user?.photoUrl == null
+                              ? Icon(Icons.person, size: 30, color: Colors.grey[400])
+                              : null,
+                        ),
+                        const SizedBox(width: 16),
+                        
+                        // User Info
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                authState.user?.name ?? 'User',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Text(
+                                    authState.user?.email ?? '',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  if (authState.user?.isVerified == true)
+                                    Icon(
+                                      Icons.verified,
+                                      size: 16,
+                                      color: Colors.green[600],
+                                    )
+                                  else
+                                    Icon(
+                                      Icons.warning,
+                                      size: 16,
+                                      color: Colors.orange[600],
+                                    ),
+                                ],
+                              ),
+                              if (authState.user?.isVerified != true)
+                                TextButton(
+                                  onPressed: () {
+                                    GoRouter.of(context).pushNamed('verifyEmail', 
+                                        extra: authState.user?.email ?? '');
+                                  },
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: Size.zero,
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    'Verify Email',
+                                    style: TextStyle(
+                                      color: Colors.orange[700],
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        
+                        // Edit Button
+                        IconButton(
+                          onPressed: () {
+                            GoRouter.of(context).pushNamed('editProfile');
+                          },
+                          icon: const Icon(Icons.edit_outlined, color: Colors.grey),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.grey[100],
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    
+                    // Role badge
+                    if (authState.user?.role != 'buyer') ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: authState.user?.isAdmin == true 
+                              ? Colors.red.shade50 
+                              : Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: authState.user?.isAdmin == true 
+                                ? Colors.red.shade200 
+                                : Colors.blue.shade200,
+                          ),
+                        ),
+                        child: Text(
+                          authState.user?.role.toUpperCase() ?? '',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: authState.user?.isAdmin == true 
+                                ? Colors.red.shade700 
+                                : Colors.blue.shade700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          
           // Menu items
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,
@@ -341,6 +484,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             icon: Icons.settings_outlined,
             title: 'Settings',
             onTap: () => context.push('/settings'),
+          ),
+          _buildMenuItem(
+            icon: Icons.lock_outline,
+            title: 'Change Password',
+            onTap: () => context.push('/change-password'),
           ),
           _buildMenuItem(
             icon: Icons.notifications_outlined,
