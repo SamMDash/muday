@@ -12,13 +12,12 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "Dart-Code.flutter"
-      ],
-      "settings": {
-        "terminal.integrated.shell.linux": "/bin/bash"
-      }
+        "Dart-Code.flutter",
+        "Dart-Code.dart-code"
+      ]
     }
   },
   "remoteUser": "flutter",
-  "postCreateCommand": "sudo chown flutter:docker /var/run/docker.sock"
+  "workspaceFolder": "/workspace",
+  "postCreateCommand": "flutter doctor"
 }
