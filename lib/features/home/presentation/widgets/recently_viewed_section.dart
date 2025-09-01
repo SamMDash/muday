@@ -9,6 +9,7 @@ import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/core/utils/smooth_navigation.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/core/utils/micro_animations.dart';
 
 /// Widget to display recently viewed products in an attractive horizontal scroll
 class RecentlyViewedSection extends ConsumerWidget {
@@ -74,7 +75,7 @@ class RecentlyViewedSection extends ConsumerWidget {
           
           const SizedBox(height: AppDesignSystem.spaceMD),
           
-          // Horizontal Product List
+          // Horizontal Product List with staggered animation
           SizedBox(
             height: 280, // Fixed height for cards
             child: ListView.builder(
@@ -83,7 +84,11 @@ class RecentlyViewedSection extends ConsumerWidget {
               itemCount: recentlyViewedState.products.length,
               itemBuilder: (context, index) {
                 final product = recentlyViewedState.products[index];
-                return _buildProductCard(context, product, ref);
+                return MicroAnimations.slideInListItem(
+                  index: index,
+                  delay: const Duration(milliseconds: 50),
+                  child: _buildProductCard(context, product, ref),
+                );
               },
             ),
           ),
@@ -96,114 +101,101 @@ class RecentlyViewedSection extends ConsumerWidget {
     return Container(
       width: 160, // Fixed width for consistency
       margin: const EdgeInsets.only(right: AppDesignSystem.spaceMD),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _navigateToProductDetail(context, product),
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product Image
-                Expanded(
-                  flex: 3,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(AppDesignSystem.radiusMD),
-                      topRight: Radius.circular(AppDesignSystem.radiusMD),
-                    ),
-                    child: product.images.isNotEmpty
-                        ? Image.network(
-                            product.images[0],
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => 
-                              _buildImagePlaceholder(),
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return Container(
-                                color: AppDesignSystem.surfaceVariant,
-                                child: const Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                ),
-                              );
-                            },
-                          )
-                        : _buildImagePlaceholder(),
+      child: MicroAnimations.animatedCard(
+        onTap: () => _navigateToProductDetail(context, product),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        enableHover: AppDesignSystem.supportsHover(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Product Image with Hero animation
+            Expanded(
+              flex: 3,
+              child: Hero(
+                tag: 'recently_viewed_${product.id}_image',
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(AppDesignSystem.radiusMD),
+                    topRight: Radius.circular(AppDesignSystem.radiusMD),
                   ),
+                  child: product.images.isNotEmpty
+                      ? Image.network(
+                          product.images[0],
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => 
+                            _buildImagePlaceholder(),
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Container(
+                              color: AppDesignSystem.surfaceVariant,
+                              child: const Center(
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            );
+                          },
+                        )
+                      : _buildImagePlaceholder(),
                 ),
-                
-                // Product Details
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppDesignSystem.spaceSM),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+            ),
+            
+            // Product Details
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(AppDesignSystem.spaceSM),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Product Name
+                    Text(
+                      product.name,
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    
+                    const SizedBox(height: 4),
+                    
+                    // Price and Quick Actions
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Product Name
-                        Text(
-                          product.name,
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            '\$${product.price.toStringAsFixed(2)}',
+                            style: AppDesignSystem.titleMedium.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: AppDesignSystem.primary,
+                            ),
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                        
-                        const SizedBox(height: 4),
-                        
-                        // Price and Quick Actions
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '\$${product.price.toStringAsFixed(2)}',
-                                style: AppDesignSystem.titleMedium.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppDesignSystem.primary,
-                                ),
-                              ),
-                            ),
-                            // Quick Add to Cart
-                            InkWell(
-                              onTap: () => _addToCart(context, product, ref),
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: AppDesignSystem.primary,
-                                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-                                ),
-                                child: const Icon(
-                                  Icons.add_shopping_cart,
-                                  size: 16,
-                                  color: AppDesignSystem.onPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
+                        // Animated Quick Add to Cart Button
+                        MicroAnimations.animatedButton(
+                          onPressed: () => _addToCart(context, product, ref),
+                          duration: const Duration(milliseconds: 100),
+                          scaleOnTap: 0.9,
+                          enableHover: AppDesignSystem.supportsHover(context),
+                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                          backgroundColor: AppDesignSystem.primary,
+                          padding: const EdgeInsets.all(6),
+                          child: const Icon(
+                            Icons.add_shopping_cart,
+                            size: 16,
+                            color: AppDesignSystem.onPrimary,
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
