@@ -12,7 +12,11 @@ import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 
+/// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
+/// Uses Riverpod for state management and AppDesignSystem for consistent design.
+/// Handles product fetching, tab navigation, and scroll management.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -52,9 +56,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
+  /// Initializes product data on screen load.
   void _initializeData() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(productProvider.notifier).fetchProducts();
+      try {
+        ref.read(productProvider.notifier).fetchProducts();
+      } catch (e, stack) {
+        LoggerService.logError('HomeScreen: Failed to fetch products', error: e, stackTrace: stack);
+      }
     });
   }
 
@@ -98,24 +107,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   // Helper method to create a CartItem
+  /// Creates a CartItem from a product object.
   CartItem _createCartItem(dynamic product) {
-    return CartItem(
-      id: product.id,
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description ?? '',
-      category: product.category ?? '',
-      color: product.colors ?? [],
-      images: product.images ?? [],
-      brand: product.brand ?? '',
-      countInStock: product.countInStock ?? 0,
-      numReviews: product.numReviews ?? 0,
-      rating: product.rating ?? 0,
-      material: product.material ?? '',
-    );
+    try {
+      return CartItem(
+        id: product.id,
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: 1,
+        imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+        description: product.description ?? '',
+        category: product.category ?? '',
+        color: product.colors ?? [],
+        images: product.images ?? [],
+        brand: product.brand ?? '',
+        countInStock: product.countInStock ?? 0,
+        numReviews: product.numReviews ?? 0,
+        rating: product.rating ?? 0,
+        material: product.material ?? '',
+      );
+    } catch (e, stack) {
+      LoggerService.logError('HomeScreen: Failed to create CartItem', error: e, stackTrace: stack);
+      rethrow;
+    }
   }
 
   @override
@@ -159,44 +174,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ),
           ),
-      error:
-          (error, stack) => Scaffold(
-            backgroundColor: AppDesignSystem.background,
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    size: AppDesignSystem.iconSizeLG * 2,
-                    color: AppDesignSystem.error,
+      error: (error, stack) {
+        LoggerService.logError('HomeScreen: Error loading brands', error: error, stackTrace: stack);
+        return Scaffold(
+          backgroundColor: AppDesignSystem.background,
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  size: AppDesignSystem.iconSizeLG * 2,
+                  color: AppDesignSystem.error,
+                ),
+                SizedBox(height: AppDesignSystem.spaceMD),
+                Text(
+                  'Error loading brands',
+                  style: AppDesignSystem.headlineSmall,
+                ),
+                SizedBox(height: AppDesignSystem.spaceSM),
+                Text(
+                  error.toString(),
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
                   ),
-                  SizedBox(height: AppDesignSystem.spaceMD),
-                  Text(
-                    'Error loading brands',
-                    style: AppDesignSystem.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppDesignSystem.spaceLG),
+                FilledButton(
+                  onPressed: () => ref.refresh(primaryCategoryProvider),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppDesignSystem.primary,
+                    foregroundColor: AppDesignSystem.onPrimary,
                   ),
-                  SizedBox(height: AppDesignSystem.spaceSM),
-                  Text(
-                    error.toString(),
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: AppDesignSystem.spaceLG),
-                  FilledButton(
-                    onPressed: () => ref.refresh(primaryCategoryProvider),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppDesignSystem.primary,
-                      foregroundColor: AppDesignSystem.onPrimary,
-                    ),
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
+                  child: const Text('Retry'),
+                ),
+              ],
             ),
           ),
+        );
+      },
       data: (brands) {
         return _buildScaffoldContent(
           context,

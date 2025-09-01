@@ -340,7 +340,8 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDarkMode = ref.watch(themeProvider);    final router = ref.watch(routerProvider);
+    final isDarkMode = ref.watch(isDarkModeProvider);
+    final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
       title: 'Zemen',

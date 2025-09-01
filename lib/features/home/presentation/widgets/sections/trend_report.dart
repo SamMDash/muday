@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 // For SystemMouseCursors
 
 class TrendReport extends StatelessWidget {
@@ -83,10 +84,15 @@ class TrendReport extends StatelessWidget {
     
     return GestureDetector(
       onTap: () {
-        if (onTrendTap != null) {
-          onTrendTap!(title, category, imagePath);
+        try {
+          if (onTrendTap != null) {
+            onTrendTap!(title, category, imagePath);
+          }
+        } catch (e, stack) {
+          LoggerService.logError('TrendReport: Error on trend tap', error: e, stackTrace: stack);
         }
-      },      child: MouseRegion(
+      },
+      child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: Container(
           decoration: BoxDecoration(

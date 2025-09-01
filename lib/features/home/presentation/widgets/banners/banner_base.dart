@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/design/app_design_system.dart';
+import '../../../../../shared/services/logger_service.dart';
 
+/// BannerBase is a reusable base widget for promotional banners.
+/// Uses AppDesignSystem for design and LoggerService for error handling.
 class BannerBase extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -24,7 +27,6 @@ class BannerBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = AppDesignSystem.isMobile(context);
-    
     return Container(
       margin: AppDesignSystem.getResponsivePadding(context).copyWith(
         top: AppDesignSystem.spaceMD,
@@ -33,7 +35,13 @@ class BannerBase extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            try {
+              onTap();
+            } catch (e, stack) {
+              LoggerService.logError('BannerBase: Error on banner tap', error: e, stackTrace: stack);
+            }
+          },
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
           child: Container(
             width: double.infinity,
@@ -51,7 +59,8 @@ class BannerBase extends StatelessWidget {
               image: imageUrl != null
                   ? DecorationImage(
                       image: NetworkImage(imageUrl!),
-                      fit: BoxFit.cover,                      colorFilter: ColorFilter.mode(
+                      fit: BoxFit.cover,
+                      colorFilter: ColorFilter.mode(
                         (isDark ? Colors.black : Colors.white).withValues(alpha: 0.7),
                         BlendMode.overlay,
                       ),
@@ -123,9 +132,9 @@ class BannerBase extends StatelessWidget {
     return isDark ? AppDesignSystem.onPrimary : AppDesignSystem.onSurface;
   }
 
+  /// Builds the banner button with error handling for tap events.
   Widget _buildButton(BuildContext context) {
     final isMobile = AppDesignSystem.isMobile(context);
-    
     return Container(
       height: isMobile ? AppDesignSystem.buttonHeightSM : AppDesignSystem.buttonHeight,
       decoration: BoxDecoration(
@@ -136,7 +145,13 @@ class BannerBase extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            try {
+              onTap();
+            } catch (e, stack) {
+              LoggerService.logError('BannerBase: Error on button tap', error: e, stackTrace: stack);
+            }
+          },
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
           child: Container(
             padding: EdgeInsets.symmetric(
@@ -149,7 +164,8 @@ class BannerBase extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                buttonText,                style: (isMobile 
+                buttonText,
+                style: (isMobile 
                     ? AppDesignSystem.labelMedium 
                     : AppDesignSystem.labelLarge)
                     .copyWith(

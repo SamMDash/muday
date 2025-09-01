@@ -1,6 +1,22 @@
 /// Professional Fashion Nova-style category structure
-/// Template-based approach for maintainable and scalable category management
+///
+/// Provides a template-based, maintainable, and scalable category management system
+/// for e-commerce admin features. Use this for hierarchical navigation and analytics.
 class FashionNovaCategories {
+  /// Returns all category names for a given gender tab (e.g., 'WOMEN', 'MEN', etc.)
+  static List<String> getCategoryNames(Map<String, CategoryStructure> categories) {
+    return categories.keys.toList();
+  }
+
+  /// Returns all meta items for a given category
+  static List<String> getMetaItems(Map<String, CategoryStructure> categories, String category) {
+    return categories[category]?.metaItems ?? [];
+  }
+
+  /// Returns all section names for a given category
+  static List<String> getSectionNames(Map<String, CategoryStructure> categories, String category) {
+    return categories[category]?.sections.keys.toList() ?? [];
+  }
   /// Category structure with grouped subcategories for WOMEN tab
   static const Map<String, CategoryStructure> womenCategories = {
     'NEW IN': CategoryStructure(

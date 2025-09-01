@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 
+/// ShopByBrandSection displays a grid of brands for navigation.
+/// Uses LoggerService for error handling.
 class ShopByBrandSection extends StatelessWidget {
   final List<Map<String, String>> brands;
 
@@ -52,8 +55,11 @@ class ShopByBrandSection extends StatelessWidget {
               final brand = brands[index];
               return GestureDetector(
                 onTap: () {
-                  // Navigate to brand-specific page
-                  Navigator.pushNamed(context, '/brand/${brand['name']}');
+                  try {
+                    Navigator.pushNamed(context, '/brand/${brand['name']}');
+                  } catch (e, stack) {
+                    LoggerService.logError('ShopByBrandSection: Error navigating to brand', error: e, stackTrace: stack);
+                  }
                 },
                 child: Container(
                   decoration: BoxDecoration(

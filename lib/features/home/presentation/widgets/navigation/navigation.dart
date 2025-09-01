@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
+import '../../../../../shared/services/logger_service.dart';
 
+/// CatalogNavigation displays hierarchical category navigation for products.
+/// Uses LoggerService for error handling.
 class CatalogNavigation extends ConsumerWidget {
   final List<CatalogItem> categories;
   final bool showTertiaryCategories;
@@ -39,15 +42,18 @@ class CatalogNavigation extends ConsumerWidget {
             final category = entry.value;
             final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
             final isSelected = selectedSecondaryCategory?.toLowerCase() == category.name.toLowerCase();
-            
             return Padding(
               padding: const EdgeInsets.only(right: 16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
                 onTap: () {
-                  ref.read(selectedSecondaryCategoryProvider.notifier).selectSecondaryCategory(category.name);
-                  // Clear tertiary selection when secondary changes
-                  ref.read(selectedTertiaryCategoryProvider.notifier).clearSelection();
+                  try {
+                    ref.read(selectedSecondaryCategoryProvider.notifier).selectSecondaryCategory(category.name);
+                    // Clear tertiary selection when secondary changes
+                    ref.read(selectedTertiaryCategoryProvider.notifier).clearSelection();
+                  } catch (e, stack) {
+                    LoggerService.logError('CatalogNavigation: Error selecting secondary category', error: e, stackTrace: stack);
+                  }
                 },
                 child: Ink(
                   decoration: BoxDecoration(
@@ -83,7 +89,6 @@ class CatalogNavigation extends ConsumerWidget {
     return ref.watch(currentTertiaryCategoriesProvider).when(
       data: (tertiaryCategories) {
         if (tertiaryCategories.isEmpty) return const SizedBox.shrink();
-        
         return Container(
           height: 35,
           margin: const EdgeInsets.only(top: 8),
@@ -94,7 +99,6 @@ class CatalogNavigation extends ConsumerWidget {
               final category = tertiaryCategories[index];
               final selectedTertiaryCategory = ref.watch(selectedTertiaryCategoryProvider);
               final isSelected = selectedTertiaryCategory?.toLowerCase() == category.name.toLowerCase();
-              
               return Padding(
                 padding: EdgeInsets.only(
                   left: index == 0 ? 16 : 6,
@@ -102,7 +106,11 @@ class CatalogNavigation extends ConsumerWidget {
                 ),
                 child: GestureDetector(
                   onTap: () {
-                    ref.read(selectedTertiaryCategoryProvider.notifier).selectTertiaryCategory(category.name);
+                    try {
+                      ref.read(selectedTertiaryCategoryProvider.notifier).selectTertiaryCategory(category.name);
+                    } catch (e, stack) {
+                      LoggerService.logError('CatalogNavigation: Error selecting tertiary category', error: e, stackTrace: stack);
+                    }
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -133,7 +141,10 @@ class CatalogNavigation extends ConsumerWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         )),
       ),
-      error: (error, stack) => const SizedBox.shrink(),
+      error: (error, stack) {
+        LoggerService.logError('CatalogNavigation: Error loading tertiary categories', error: error, stackTrace: stack);
+        return const SizedBox.shrink();
+      },
     );
   }
 }

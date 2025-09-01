@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 // For SystemMouseCursors
 
 class ShopByCatalogSection extends StatefulWidget {
@@ -232,8 +233,12 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: () {
-          if (widget.onCategoryTap != null) {
-            widget.onCategoryTap!(category['name']!, category['imageUrl']!);
+          try {
+            if (widget.onCategoryTap != null) {
+              widget.onCategoryTap!(category['name']!, category['imageUrl']!);
+            }
+          } catch (e, stack) {
+            LoggerService.logError('ShopByCatalogSection: Error on category tap', error: e, stackTrace: stack);
           }
         },
         child: Container(

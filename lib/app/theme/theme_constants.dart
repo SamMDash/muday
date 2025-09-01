@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design/app_design_system.dart';
-import '../../app/theme/app_theme_provider.dart';
+import '../../app/theme/theme_provider.dart';
 
 /// Legacy theme constants - Use AppAppDesignSystemand AppThemeProvider instead
 /// This class is deprecated and will be removed in future versions

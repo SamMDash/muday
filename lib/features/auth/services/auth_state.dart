@@ -1,6 +1,10 @@
 import 'package:zemen/features/profile/data/models/user.dart';
+import 'package:meta/meta.dart';
 
 /// The authentication state of the application
+///
+/// Holds all relevant authentication info, including loading, error, user, and token data.
+@immutable
 class AuthState {
   final bool isLoading;
   final bool isAuthenticated;
@@ -17,6 +21,27 @@ class AuthState {
     this.tokenExpiry,
     this.token,
   });
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthState &&
+          runtimeType == other.runtimeType &&
+          isLoading == other.isLoading &&
+          isAuthenticated == other.isAuthenticated &&
+          user == other.user &&
+          errorMessage == other.errorMessage &&
+          tokenExpiry == other.tokenExpiry &&
+          token == other.token;
+
+  @override
+  int get hashCode => Object.hash(
+    isLoading,
+    isAuthenticated,
+    user,
+    errorMessage,
+    tokenExpiry,
+    token,
+  );
   
   /// Creates a copy of this state with the given fields replaced
   AuthState copyWith({

@@ -1,4 +1,52 @@
+import 'package:meta/meta.dart';
+
+/// Model representing a single item in the cart
+/// Includes product details, quantity, and metadata for UI/analytics
+@immutable
 class CartItem {
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CartItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          productId == other.productId &&
+          name == other.name &&
+          price == other.price &&
+          quantity == other.quantity &&
+          imageUrl == other.imageUrl &&
+          description == other.description &&
+          category == other.category &&
+          color == other.color &&
+          images == other.images &&
+          brand == other.brand &&
+          countInStock == other.countInStock &&
+          numReviews == other.numReviews &&
+          rating == other.rating &&
+          material == other.material &&
+          discount == other.discount &&
+          isNew == other.isNew;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    name,
+    price,
+    quantity,
+    imageUrl,
+    description,
+    category,
+    color,
+    images,
+    brand,
+    countInStock,
+    numReviews,
+    rating,
+    material,
+    discount,
+    isNew,
+  );
   final String id;
   final String productId;
   final String name;

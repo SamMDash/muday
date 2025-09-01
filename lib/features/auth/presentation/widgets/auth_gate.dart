@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../services/auth_service.dart';
 import '../screens/login_signup_screen.dart';
 
-/// A widget that checks if the user is authenticated and shows the auth screen if not.
-/// Wrap content that requires authentication with this widget.
+/// AuthGate widget
+///
+/// Checks if the user is authenticated and shows the login/signup screen if not.
+/// Wrap any content that requires authentication with this widget for access control.
 class AuthGate extends ConsumerWidget {
   /// The child widget to display if the user is authenticated
   final Widget child;

@@ -9,7 +9,7 @@ import 'package:zemen/features/auth/utils/token_storage.dart';
 /// Service for fetching business intelligence and analytics data
 class BusinessAnalyticsService {
   static String get _baseUrl => '${ApiConfig.apiUrl}/analytics';
-  final Logger _logger = Logger();
+  static final Logger _logger = Logger();
 
   // Singleton pattern for efficient resource usage
   static BusinessAnalyticsService? _instance;
@@ -31,7 +31,7 @@ class BusinessAnalyticsService {
       if (startDate != null) queryParams['startDate'] = startDate.toIso8601String();
       if (endDate != null) queryParams['endDate'] = endDate.toIso8601String();
 
-      final uri = Uri.parse('$_baseUrl/sales').replace(queryParameters: queryParams);
+  final uri = Uri.parse('${BusinessAnalyticsService._baseUrl}/sales').replace(queryParameters: queryParams);
       final response = await http.get(
         uri,
         headers: {
@@ -71,7 +71,7 @@ class BusinessAnalyticsService {
       if (startDate != null) queryParams['startDate'] = startDate.toIso8601String();
       if (endDate != null) queryParams['endDate'] = endDate.toIso8601String();
 
-      final uri = Uri.parse('$_baseUrl/users').replace(queryParameters: queryParams);
+  final uri = Uri.parse('${BusinessAnalyticsService._baseUrl}/users').replace(queryParameters: queryParams);
       final response = await http.get(
         uri,
         headers: {
@@ -83,14 +83,20 @@ class BusinessAnalyticsService {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         return UserAnalytics.fromJson(data);
+      } else if (response.statusCode == 404) {
+        // Return mock data if API endpoint doesn't exist yet
+  BusinessAnalyticsService._logger.w('User analytics endpoint not found, returning mock data');
+        return _getMockUserAnalytics();
       } else {
         throw Exception('Failed to fetch user analytics: ${response.statusCode}');
       }
     } catch (e) {
-      _logger.e('Error fetching user analytics: $e');
+  BusinessAnalyticsService._logger.e('Error fetching user analytics: $e');
       // Return mock data as fallback
       return _getMockUserAnalytics();
     }
+  }
+  // ...existing code...
   }
 
   /// Get inventory analytics
@@ -102,7 +108,7 @@ class BusinessAnalyticsService {
       }
 
       final response = await http.get(
-        Uri.parse('$_baseUrl/inventory'),
+        Uri.parse('${BusinessAnalyticsService._baseUrl}/inventory'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -116,7 +122,7 @@ class BusinessAnalyticsService {
         throw Exception('Failed to fetch inventory analytics: ${response.statusCode}');
       }
     } catch (e) {
-      _logger.e('Error fetching inventory analytics: $e');
+  BusinessAnalyticsService._logger.e('Error fetching inventory analytics: $e');
       // Return mock data as fallback
       return _getMockInventoryAnalytics();
     }
@@ -131,7 +137,7 @@ class BusinessAnalyticsService {
       }
 
       final response = await http.get(
-        Uri.parse('$_baseUrl/overview'),
+        Uri.parse('${BusinessAnalyticsService._baseUrl}/overview'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -144,7 +150,7 @@ class BusinessAnalyticsService {
         throw Exception('Failed to fetch dashboard overview: ${response.statusCode}');
       }
     } catch (e) {
-      _logger.e('Error fetching dashboard overview: $e');
+  BusinessAnalyticsService._logger.e('Error fetching dashboard overview: $e');
       // Return mock data as fallback
       return _getMockDashboardOverview();
     }
@@ -389,4 +395,3 @@ class BusinessAnalyticsService {
     ];
     return months[month - 1];
   }
-}

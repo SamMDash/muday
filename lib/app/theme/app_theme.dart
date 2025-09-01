@@ -5,7 +5,7 @@ import 'typography.dart';
 /// Central Material 3 theme configuration for the app
 final ThemeData appTheme = ThemeData(
   useMaterial3: true,
-  colorScheme: AppDesignSystem.colorScheme,
+  colorScheme: AppDesignSystem.lightTheme.colorScheme,
   textTheme: appTypography,
   scaffoldBackgroundColor: AppDesignSystem.background,
   dividerColor: AppDesignSystem.outline,
@@ -17,9 +17,9 @@ final ThemeData appTheme = ThemeData(
 /// Optionally, add dark theme support if required
 final ThemeData appDarkTheme = ThemeData(
   useMaterial3: true,
-  colorScheme: AppDesignSystem.darkColorScheme,
+  colorScheme: AppDesignSystem.darkTheme.colorScheme,
   textTheme: appTypography,
-  scaffoldBackgroundColor: AppDesignSystem.darkBackground,
+  scaffoldBackgroundColor: AppDesignSystem.primaryVariant,
   dividerColor: AppDesignSystem.outline,
   fontFamily: AppDesignSystem.fontFamily,
   visualDensity: VisualDensity.adaptivePlatformDensity,

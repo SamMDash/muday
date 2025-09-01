@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/design/app_design_system.dart';
+import '../../../../../shared/services/logger_service.dart';
 
 class FashionProductCard extends ConsumerStatefulWidget {
   final String? id;
@@ -29,6 +30,8 @@ class FashionProductCard extends ConsumerStatefulWidget {
     required this.onFavorite,
     required this.onAddToCart,
     this.colors,
+  /// FashionProductCard displays a product card with image, price, actions, and color options.
+  /// Uses AppDesignSystem for design and LoggerService for error handling.
     this.heroTag,
   });
 
@@ -117,14 +120,21 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           child: Image.network(
             widget.imageUrl,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Container(
-              color: AppDesignSystem.surfaceVariant,
-              child: Icon(
-                Icons.image_not_supported_outlined,
-                color: AppDesignSystem.onSurfaceVariant,
-                size: AppDesignSystem.iconSize,
-              ),
-            ),
+            errorBuilder: (context, error, stackTrace) {
+              LoggerService.logError(
+                'FashionProductCard: Image load failed',
+                error: error,
+                stackTrace: stackTrace,
+              );
+              return Container(
+                color: AppDesignSystem.surfaceVariant,
+                child: Icon(
+                  Icons.image_not_supported_outlined,
+                  color: AppDesignSystem.onSurfaceVariant,
+                  size: AppDesignSystem.iconSize,
+                ),
+              );
+            },
           ),
         ),
       ),

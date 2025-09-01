@@ -35,22 +35,24 @@ class AuthService extends StateNotifier<AuthState> {
   // Configure Google Sign In with platform-specific settings
   final GoogleSignInWrapper _googleSignInWrapper = GoogleSignInWrapper();
 
-  // Helper method to safely check if we're on iOS
+  /// Helper method to safely check if we're on iOS
   static bool _isIOSPlatform() {
     if (kIsWeb) return false;
     try {
       return !kIsWeb && Platform.isIOS;
     } catch (e) {
+      debugPrint('Platform check (iOS) failed: $e');
       return false;
     }
   }
 
-  // Helper method to safely check if we're on Android
+  /// Helper method to safely check if we're on Android
   static bool _isAndroidPlatform() {
     if (kIsWeb) return false;
     try {
       return !kIsWeb && Platform.isAndroid;
     } catch (e) {
+      debugPrint('Platform check (Android) failed: $e');
       return false;
     }
   }

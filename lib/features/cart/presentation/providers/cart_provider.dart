@@ -8,8 +8,19 @@ import '../../../auth/utils/token_storage.dart';
 import '../../../../app/config/config.dart';
 import '../../utils/cart_storage.dart';
 
-// Define cart state
+/// CartState holds the current state of the cart, including items, loading, and error info
 class CartState {
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CartState &&
+          runtimeType == other.runtimeType &&
+          items == other.items &&
+          isLoading == other.isLoading &&
+          error == other.error;
+
+  @override
+  int get hashCode => Object.hash(items, isLoading, error);
   final List<CartItem> items;
   final bool isLoading;
   final String? error;
@@ -50,13 +61,16 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Load cart on initialization - starts with local storage
   Future<void> _loadInitialCart() async {
-    final localItems = await CartStorage.getLocalCart();
-    if (localItems.isNotEmpty) {
-      state = CartState(items: localItems);
+    try {
+      final localItems = await CartStorage.getLocalCart();
+      if (localItems.isNotEmpty) {
+        state = CartState(items: localItems);
+      }
+      // Then try to fetch from server to sync
+      await fetchCart();
+    } catch (e) {
+      state = state.copyWith(error: 'Failed to load cart: $e');
     }
-    
-    // Then try to fetch from server to sync
-    fetchCart();
   }
   
   // UUID for generating unique cart item IDs

@@ -6,6 +6,7 @@ import 'package:zemen/app/config/config.dart';
 final logger = Logger();
 
 class CartService {
+  /// Fetches the current user's cart from the backend
   static String get _apiUrl => ApiConfig.cartUrl;
 
   static Future<List<dynamic>> getCart() async {

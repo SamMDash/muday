@@ -4,7 +4,10 @@ import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/home/presentation/constants/section_styles.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 
+/// SectionDetailScreen displays a product section with search, filtering, and cart integration.
+/// Uses Riverpod for state management and AppDesignSystem for design consistency.
 class SectionDetailScreen extends ConsumerStatefulWidget {
   final String title;
   final String? subtitle;
@@ -48,21 +51,28 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     }
   }
 
+  /// Filters products by search query.
   void _filterProducts(String query) {
     setState(() {
       if (query.isEmpty) {
         _filteredProducts = widget.products;
       } else {
-        _filteredProducts = widget.products
-            .where((product) => 
-                product.name.toLowerCase().contains(query.toLowerCase()) ||
-                (product.description?.toLowerCase() ?? "").contains(query.toLowerCase()) ||
-                (product.brand?.toLowerCase() ?? "").contains(query.toLowerCase()))
-            .toList();
+        try {
+          _filteredProducts = widget.products
+              .where((product) => 
+                  product.name.toLowerCase().contains(query.toLowerCase()) ||
+                  (product.description?.toLowerCase() ?? "").contains(query.toLowerCase()) ||
+                  (product.brand?.toLowerCase() ?? "").contains(query.toLowerCase()))
+              .toList();
+        } catch (e, stack) {
+          LoggerService.logError('SectionDetailScreen: Error filtering products', error: e, stackTrace: stack);
+          _filteredProducts = widget.products;
+        }
       }
     });
   }
 
+  /// Toggles the search bar visibility and resets search state.
   void _toggleSearch() {
     setState(() {
       _isSearching = !_isSearching;
@@ -78,11 +88,11 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     final isMobile = screenWidth <= 768;
     final cartState = ref.watch(cartProviderNotifier);
     final cartItemCount = cartState.items.length;
-    
+
     // Get theme for this section
     final sectionTheme = SectionStyles.getThemeForSection(widget.title);
     final titleColor = widget.backgroundColor != null ? Colors.black : sectionTheme.titleColor;
-    
+
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? sectionTheme.backgroundColor,
       body: SafeArea(
@@ -105,7 +115,11 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                       color: Colors.black,
                     ),
                     onPressed: () {
-                      Navigator.of(context).pop();
+                      try {
+                        Navigator.of(context).pop();
+                      } catch (e, stack) {
+                        LoggerService.logError('SectionDetailScreen: Error on back navigation', error: e, stackTrace: stack);
+                      }
                     },
                   ),
                   
@@ -142,8 +156,11 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                               color: Colors.black,
                             ),
                             onPressed: () {
-                              // Navigate to cart screen
-                              Navigator.of(context).pushNamed('/cart');
+                              try {
+                                Navigator.of(context).pushNamed('/cart');
+                              } catch (e, stack) {
+                                LoggerService.logError('SectionDetailScreen: Error navigating to cart', error: e, stackTrace: stack);
+                              }
                             },
                           ),
                           if (cartItemCount > 0)

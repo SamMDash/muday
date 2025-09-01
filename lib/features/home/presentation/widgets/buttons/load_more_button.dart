@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/core/utils/responsive_layout.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 
+/// LoadMoreButton displays a button to load more items, with loading indicator.
+/// Uses LoggerService for error handling.
 class LoadMoreButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
@@ -16,7 +19,6 @@ class LoadMoreButton extends StatelessWidget {
     final isMobile = context.isMobile;
     final isTablet = context.isTablet;
     final isDesktop = context.isDesktop;
-    
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -28,7 +30,13 @@ class LoadMoreButton extends StatelessWidget {
             vertical: isMobile ? 24 : 32
           ),
           child: ElevatedButton(
-            onPressed: isLoading ? null : onPressed,
+            onPressed: isLoading ? null : () {
+              try {
+                if (onPressed != null) onPressed!();
+              } catch (e, stack) {
+                LoggerService.logError('LoadMoreButton: Error on load more', error: e, stackTrace: stack);
+              }
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.black,
               disabledBackgroundColor: Colors.grey,

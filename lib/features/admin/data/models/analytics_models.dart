@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:meta/meta.dart';
 
 /// Model for sales analytics data
+/// Comprehensive sales analytics data model
+@immutable
 class SalesAnalytics {
   final double totalRevenue;
   final double monthlyRevenue;
@@ -15,7 +18,7 @@ class SalesAnalytics {
   final List<TopProduct> topProducts;
   final List<CategorySales> categorySales;
 
-  SalesAnalytics({
+  const SalesAnalytics({
     required this.totalRevenue,
     required this.monthlyRevenue,
     required this.dailyRevenue,
@@ -30,6 +33,70 @@ class SalesAnalytics {
     required this.categorySales,
   });
 
+  /// Creates a copy of this SalesAnalytics with optional new values
+  SalesAnalytics copyWith({
+    double? totalRevenue,
+    double? monthlyRevenue,
+    double? dailyRevenue,
+    int? totalOrders,
+    int? monthlyOrders,
+    int? dailyOrders,
+    double? averageOrderValue,
+    double? conversionRate,
+    List<DailySales>? dailySalesHistory,
+    List<MonthlySales>? monthlySalesHistory,
+    List<TopProduct>? topProducts,
+    List<CategorySales>? categorySales,
+  }) {
+    return SalesAnalytics(
+      totalRevenue: totalRevenue ?? this.totalRevenue,
+      monthlyRevenue: monthlyRevenue ?? this.monthlyRevenue,
+      dailyRevenue: dailyRevenue ?? this.dailyRevenue,
+      totalOrders: totalOrders ?? this.totalOrders,
+      monthlyOrders: monthlyOrders ?? this.monthlyOrders,
+      dailyOrders: dailyOrders ?? this.dailyOrders,
+      averageOrderValue: averageOrderValue ?? this.averageOrderValue,
+      conversionRate: conversionRate ?? this.conversionRate,
+      dailySalesHistory: dailySalesHistory ?? this.dailySalesHistory,
+      monthlySalesHistory: monthlySalesHistory ?? this.monthlySalesHistory,
+      topProducts: topProducts ?? this.topProducts,
+      categorySales: categorySales ?? this.categorySales,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SalesAnalytics &&
+          runtimeType == other.runtimeType &&
+          totalRevenue == other.totalRevenue &&
+          monthlyRevenue == other.monthlyRevenue &&
+          dailyRevenue == other.dailyRevenue &&
+          totalOrders == other.totalOrders &&
+          monthlyOrders == other.monthlyOrders &&
+          dailyOrders == other.dailyOrders &&
+          averageOrderValue == other.averageOrderValue &&
+          conversionRate == other.conversionRate &&
+          dailySalesHistory == other.dailySalesHistory &&
+          monthlySalesHistory == other.monthlySalesHistory &&
+          topProducts == other.topProducts &&
+          categorySales == other.categorySales;
+
+  @override
+  int get hashCode => Object.hash(
+    totalRevenue,
+    monthlyRevenue,
+    dailyRevenue,
+    totalOrders,
+    monthlyOrders,
+    dailyOrders,
+    averageOrderValue,
+    conversionRate,
+    dailySalesHistory,
+    monthlySalesHistory,
+    topProducts,
+    categorySales,
+  );
   factory SalesAnalytics.fromJson(Map<String, dynamic> json) {
     return SalesAnalytics(
       totalRevenue: (json['totalRevenue'] ?? 0).toDouble(),

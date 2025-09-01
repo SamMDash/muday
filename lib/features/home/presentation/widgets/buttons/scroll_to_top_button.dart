@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zemen/shared/services/logger_service.dart';
 import '../../constants/home_screen_constants.dart';
 
+/// ScrollToTopButton displays a floating button to scroll to the top.
+/// Uses LoggerService for error handling.
 class ScrollToTopButton extends StatefulWidget {
   final bool isVisible;
   final VoidCallback onPressed;
@@ -63,8 +66,12 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> with SingleTicker
   }
   
   void _handleTap() {
-    HapticFeedback.mediumImpact();
-    widget.onPressed();
+    try {
+      HapticFeedback.mediumImpact();
+      widget.onPressed();
+    } catch (e, stack) {
+      LoggerService.logError('ScrollToTopButton: Error on scroll to top', error: e, stackTrace: stack);
+    }
   }
 
   @override
