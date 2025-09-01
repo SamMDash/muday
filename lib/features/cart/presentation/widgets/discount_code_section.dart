@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/coupons/presentation/providers/coupon_provider.dart';
+import 'package:zemen/features/coupons/data/models/coupon.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 
 /// Discount code section that displays promotion banner and input field
-class DiscountCodeSection extends StatefulWidget {
-  final VoidCallback? onApplyDiscount;
+class DiscountCodeSection extends ConsumerStatefulWidget {
+  final Function(double discount)? onDiscountApplied;
+  final VoidCallback? onDiscountRemoved;
 
   const DiscountCodeSection({
     super.key,
-    this.onApplyDiscount,
+    this.onDiscountApplied,
+    this.onDiscountRemoved,
   });
 
   @override
-  State<DiscountCodeSection> createState() => _DiscountCodeSectionState();
+  ConsumerState<DiscountCodeSection> createState() => _DiscountCodeSectionState();
 }
 
-class _DiscountCodeSectionState extends State<DiscountCodeSection> {
+class _DiscountCodeSectionState extends ConsumerState<DiscountCodeSection> {
   final TextEditingController _discountController = TextEditingController();
 
   @override
@@ -22,8 +29,66 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
     super.dispose();
   }
 
+  Future<void> _applyCoupon() async {
+    final code = _discountController.text.trim();
+    if (code.isEmpty) return;
+
+    final authState = ref.read(authServiceProvider);
+    final cartState = ref.read(cartProviderNotifier);
+    
+    if (authState.user == null) {
+      _showSnackBar('Please login to apply discount codes', isError: true);
+      return;
+    }
+
+    final userId = authState.user!.uid;
+    final cartTotal = cartState.cartTotal;
+    final productIds = cartState.items.map((item) => item.productId).toList();
+    final categoryIds = cartState.items.map((item) => item.category ?? '').where((c) => c.isNotEmpty).toList();
+
+    final success = await ref.read(couponProvider.notifier).applyCoupon(
+      couponCode: code,
+      userId: userId,
+      cartTotal: cartTotal,
+      productIds: productIds,
+      categoryIds: categoryIds,
+    );
+
+    if (success) {
+      final discount = ref.read(couponProvider).discountAmount;
+      widget.onDiscountApplied?.call(discount);
+      _discountController.clear();
+      
+      final message = ref.read(couponProvider).successMessage ?? 'Discount applied successfully!';
+      _showSnackBar(message, isError: false);
+    } else {
+      final error = ref.read(couponProvider).error ?? 'Failed to apply discount code';
+      _showSnackBar(error, isError: true);
+    }
+  }
+
+  void _removeCoupon() {
+    ref.read(couponProvider.notifier).removeCoupon();
+    widget.onDiscountRemoved?.call();
+    _showSnackBar('Discount code removed', isError: false);
+  }
+
+  void _showSnackBar(String message, {required bool isError}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red[700] : Colors.green[700],
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final couponState = ref.watch(couponProvider);
+    final appliedCoupon = couponState.appliedCoupon;
+    
     return Container(
       margin: const EdgeInsets.all(16),
       child: Column(
@@ -31,8 +96,19 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
           // Promotion banner
           _buildPromotionBanner(),
           const SizedBox(height: 16),
-          // Discount code input
-          _buildDiscountInput(),
+          
+          // Applied coupon display or discount code input
+          if (appliedCoupon != null)
+            _buildAppliedCouponDisplay(appliedCoupon)
+          else
+            _buildDiscountInput(),
+            
+          // Loading indicator
+          if (couponState.isLoading)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: LinearProgressIndicator(),
+            ),
         ],
       ),
     );
@@ -142,22 +218,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
           child: TextButton(
             onPressed: () {
               if (_discountController.text.isNotEmpty) {
-                // Handle discount code application
-                widget.onApplyDiscount?.call();
-                
-                // Show feedback
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Discount code "${_discountController.text}" applied!',
-                    ),
-                    duration: const Duration(seconds: 2),
-                    backgroundColor: Colors.green[700],
-                  ),
-                );
-                
-                // Clear the input
-                _discountController.clear();
+                _applyCoupon();
               }
             },
             style: TextButton.styleFrom(
@@ -177,6 +238,63 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAppliedCouponDisplay(Coupon appliedCoupon) {
+    final discountAmount = ref.watch(couponProvider).discountAmount;
+    
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.green[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.green[200]!),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.check_circle,
+            color: Colors.green[700],
+            size: 24,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Coupon Applied: ${appliedCoupon.code}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green[800],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'You saved \$${discountAmount.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.green[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: _removeCoupon,
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.red[700],
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ),
+            child: const Text(
+              'Remove',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

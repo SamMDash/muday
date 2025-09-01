@@ -6,6 +6,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import 'package:zemen/features/products/presentation/widgets/filters/filter_bottom_sheet.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -221,6 +222,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     final searchNotifier = ref.read(searchProvider.notifier);
     searchNotifier.updateQuery(query);
   }
+  
+  void _showFilterBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const FilterBottomSheet(),
+    );
+  }
+
   void _onSuggestionTapped(String suggestion) {
     _searchController.text = suggestion;
     _onSearchSubmitted(suggestion);
@@ -313,7 +324,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
+                        // Filter button
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey[100],
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: IconButton(
+                            onPressed: _showFilterBottomSheet,
+                            icon: Icon(
+                              Icons.tune,
+                              color: Colors.grey[700],
+                              size: 20,
+                            ),
+                            tooltip: 'Filters',
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           child: TextButton(

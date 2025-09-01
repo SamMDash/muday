@@ -192,9 +192,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               label: 'Analytics',
               isActive: false,
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Analytics coming soon')),
-                );
+                Navigator.pushNamed(context, '/analytics-dashboard');
               },
             ),
           ],
