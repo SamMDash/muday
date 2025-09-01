@@ -3,6 +3,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/products/services/product_recommendation_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
@@ -19,6 +20,7 @@ import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
+import 'package:zemen/features/products/presentation/widgets/enhanced_image_viewer.dart';
 import 'package:zemen/app/theme/utils/color_utils.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -37,6 +39,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with SingleTickerProviderStateMixin {
   final ProductService _productService = ProductService();
+  final ProductRecommendationService _recommendationService = ProductRecommendationService();
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
   int _currentImageIndex = 0;
@@ -44,6 +47,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with 
   int quantity = 1;
   late Future<Product> _productFuture;
   late Future<List<Product>> _relatedProductsFuture = Future.value([]);
+  late Future<Map<String, List<Product>>> _recommendationsFuture = Future.value({});
 
   @override
   void initState() {
@@ -342,57 +346,21 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ),
     );
   }
-    Widget _buildImageCarousel(Product product) {
-    final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0; // Increased image height
+  Widget _buildImageCarousel(Product product) {
+    final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0;
     
-    // Handle empty images array
-    if (product.images.isEmpty) {
-      return Container(
-        height: imageHeight,
-        color: Colors.grey[200],
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.image_not_supported, 
-                 color: Colors.grey.shade400, 
-                 size: 80),
-            const SizedBox(height: 16),
-            Text(
-              'No images available',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
-            ),
-          ],
-        ),
-      );
-    }
-    
-    return Stack(
-      children: [
-        // Main carousel
-        CarouselSlider.builder(
-          itemCount: product.images.length,
-          options: CarouselOptions(
-            height: imageHeight,
-            autoPlay: product.images.length > 1,
-            autoPlayInterval: const Duration(seconds: 4),
-            viewportFraction: 1,
-            onPageChanged: (index, reason) {
-              setState(() {
-                _currentImageIndex = index;
-              });
-            },
-            enlargeCenterPage: true,
-          ),
-          itemBuilder: (context, index, realIndex) {
-            // Ensure index is within bounds
-            if (index >= product.images.length) {
-              return Container(
-                color: Colors.grey[200],
-                child: const Center(
-                  child: Icon(Icons.error_outline, color: Colors.grey),
-                ),
-              );
-            }
+    // Use our enhanced image viewer
+    return ProductImageCarousel(
+      imageUrls: product.images,
+      height: imageHeight,
+      heroTag: widget.heroTag ?? 'product_${product.id}',
+      onImageTapped: (index) {
+        setState(() {
+          _currentImageIndex = index;
+        });
+      },
+    );
+  }
             
             // Use Hero animation if heroTag is provided
             Widget imageWidget = GestureDetector(
@@ -993,6 +961,7 @@ class _FullScreenGallery extends StatefulWidget {
 class _FullScreenGalleryState extends State<_FullScreenGallery> {
   late int _currentIndex;
   late PageController _pageController;
+  bool _showGestureHint = true;
   @override
   void initState() {
     super.initState();
@@ -1000,6 +969,15 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
     _currentIndex = widget.images.isEmpty ? 0 : 
                    (widget.initialIndex >= widget.images.length ? 0 : widget.initialIndex);
     _pageController = PageController(initialPage: _currentIndex);
+    
+    // Auto-hide gesture hint after 3 seconds
+    if (_showGestureHint) {
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted) {
+          setState(() => _showGestureHint = false);
+        }
+      });
+    }
   }
 
   @override
@@ -1018,11 +996,25 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
           'Image ${_currentIndex + 1} of ${widget.images.length}',
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: Colors.white, fontSize: 16),
         ),
+        actions: [
+          // Share button
+          IconButton(
+            onPressed: () => _shareCurrentImage(),
+            icon: const Icon(Icons.share, color: Colors.white),
+          ),
+          // Info button for zoom controls
+          IconButton(
+            onPressed: () => _showZoomInfo(context),
+            icon: const Icon(Icons.info_outline, color: Colors.white),
+          ),
+        ],
       ),
       body: Stack(
-        children: [          PhotoViewGallery.builder(
+        children: [
+          // Main Photo Gallery
+          PhotoViewGallery.builder(
             scrollPhysics: const BouncingScrollPhysics(),
             builder: (BuildContext context, int index) {
               // Ensure index is within bounds
@@ -1036,9 +1028,56 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               return PhotoViewGalleryPageOptions(
                 imageProvider: NetworkImage(widget.images[index]),
                 initialScale: PhotoViewComputedScale.contained,
-                minScale: PhotoViewComputedScale.contained * 0.8,
-                maxScale: PhotoViewComputedScale.covered * 2,
+                minScale: PhotoViewComputedScale.contained * 0.5,
+                maxScale: PhotoViewComputedScale.covered * 3.0,
                 heroAttributes: PhotoViewHeroAttributes(tag: 'gallery_${widget.images[index]}'),
+                // Enhanced loading and error handling
+                loadingBuilder: (context, event) {
+                  if (event == null) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    );
+                  }
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                          value: event.cumulativeBytesLoaded / (event.expectedTotalBytes ?? 1),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Loading image...',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: Colors.white.withValues(alpha: 0.7),
+                          size: 48,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Failed to load image',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               );
             },
             itemCount: widget.images.length,
@@ -1049,38 +1088,230 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               });
             },
           ),
+          
+          // Enhanced thumbnail navigation at bottom
           Positioned(
             bottom: 20,
             left: 0,
             right: 0,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: widget.images.asMap().entries.map((entry) {
-                  return GestureDetector(
-                    onTap: () {
-                      _pageController.animateToPage(
-                        entry.key,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                    child: Container(
-                      width: _currentIndex == entry.key ? 12 : 8,
-                      height: 8,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        color: _currentIndex == entry.key
-                            ? Colors.white
-                            : Colors.white.withAlpha(102),
-                      ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Navigation controls
+                if (widget.images.length > 1)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Previous button
+                        _buildNavButton(
+                          icon: Icons.chevron_left,
+                          onPressed: _currentIndex > 0 ? _goToPrevious : null,
+                        ),
+                        const SizedBox(width: 24),
+                        // Current position indicator
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            '${_currentIndex + 1} / ${widget.images.length}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        // Next button
+                        _buildNavButton(
+                          icon: Icons.chevron_right,
+                          onPressed: _currentIndex < widget.images.length - 1 ? _goToNext : null,
+                        ),
+                      ],
                     ),
-                  );
-                }).toList(),
+                  ),
+                
+                // Thumbnail strip
+                if (widget.images.length > 1)
+                  Container(
+                    height: 60,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: widget.images.length,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemBuilder: (context, index) {
+                        return _buildThumbnail(index);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          
+          // Gesture instruction overlay (shows briefly on first load)
+          if (_showGestureHint)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.3),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    margin: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.touch_app, color: Colors.white, size: 32),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Pinch to zoom • Double tap to fit',
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: () => setState(() => _showGestureHint = false),
+                          child: const Text('Got it', style: TextStyle(color: Colors.white)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavButton({required IconData icon, VoidCallback? onPressed}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.6),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+      ),
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(
+          icon,
+          color: onPressed != null ? Colors.white : Colors.white.withValues(alpha: 0.4),
+          size: 28,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnail(int index) {
+    final isSelected = _currentIndex == index;
+    return GestureDetector(
+      onTap: () => _jumpToImage(index),
+      child: Container(
+        width: 50,
+        height: 50,
+        margin: const EdgeInsets.only(right: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.3),
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: Image.network(
+            widget.images[index],
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(
+              color: Colors.grey.withValues(alpha: 0.3),
+              child: const Icon(Icons.image, color: Colors.white, size: 20),
+            ),
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Container(
+                color: Colors.grey.withValues(alpha: 0.3),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1,
+                    color: Colors.white,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _goToPrevious() {
+    if (_currentIndex > 0) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _goToNext() {
+    if (_currentIndex < widget.images.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _jumpToImage(int index) {
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _shareCurrentImage() {
+    if (widget.images.isNotEmpty && _currentIndex < widget.images.length) {
+      // Share the current image URL
+      Share.share(
+        'Check out this image: ${widget.images[_currentIndex]}',
+        subject: 'Product Image',
+      );
+    }
+  }
+
+  void _showZoomInfo(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.black.withValues(alpha: 0.9),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Zoom Controls', style: TextStyle(color: Colors.white)),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('• Pinch to zoom in/out', style: TextStyle(color: Colors.white)),
+            Text('• Double tap to fit/fill', style: TextStyle(color: Colors.white)),
+            Text('• Drag to pan when zoomed', style: TextStyle(color: Colors.white)),
+            Text('• Swipe to change images', style: TextStyle(color: Colors.white)),
+            Text('• Tap thumbnails to jump', style: TextStyle(color: Colors.white)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

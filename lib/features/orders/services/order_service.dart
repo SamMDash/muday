@@ -385,6 +385,82 @@ class OrderService {
     }
   }
   
+  // Cancel an order
+  Future<OrderModel> cancelOrder(String orderId, String reason) async {
+    try {
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        _logger.w('cancelOrder: No authentication token found');
+        throw ApiException('Not authenticated');
+      }
+      
+      final response = await http.put(
+        Uri.parse('$_ordersEndpoint/$orderId/cancel'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+        body: jsonEncode({'reason': reason}),
+      );
+      
+      if (response.statusCode == 200) {
+        final orderJson = jsonDecode(response.body);
+        final cancelledOrder = OrderModel.fromJson(orderJson);
+        
+        // Update order status in the stream
+        _updateOrderStatus(cancelledOrder);
+        
+        return cancelledOrder;
+      } else {
+        _handleErrorResponse(response);
+        throw ApiException('Failed to cancel order');
+      }
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      _logger.e('Error cancelling order: $e');
+      throw ApiException('Network error: ${e.toString()}');
+    }
+  }
+  
+  // Request return for an order
+  Future<OrderModel> requestReturn(String orderId, String reason) async {
+    try {
+      final token = await TokenStorage.getToken();
+      
+      if (token == null) {
+        _logger.w('requestReturn: No authentication token found');
+        throw ApiException('Not authenticated');
+      }
+      
+      final response = await http.put(
+        Uri.parse('$_ordersEndpoint/$orderId/return'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token'
+        },
+        body: jsonEncode({'reason': reason}),
+      );
+      
+      if (response.statusCode == 200) {
+        final orderJson = jsonDecode(response.body);
+        final returnOrder = OrderModel.fromJson(orderJson);
+        
+        // Update order status in the stream
+        _updateOrderStatus(returnOrder);
+        
+        return returnOrder;
+      } else {
+        _handleErrorResponse(response);
+        throw ApiException('Failed to request return');
+      }
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      _logger.e('Error requesting return: $e');
+      throw ApiException('Network error: ${e.toString()}');
+    }
+  }
+  
   // Dispose all stream controllers when service is disposed
   void dispose() {
     for (var controller in _orderStreamControllers.values) {

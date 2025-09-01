@@ -12,6 +12,7 @@ import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
+import 'package:zemen/features/home/presentation/widgets/recently_viewed_section.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -439,6 +440,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         backgroundImageUrl: imageUrl,
                       );
                     },
+                  ),
+
+                  // Recently Viewed Products Section
+                  RecentlyViewedSection(
+                    createCartItemCallback: _createCartItem,
                   ),
 
                   TopPromotionBanner(

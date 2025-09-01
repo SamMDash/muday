@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/services/order_service.dart';
+import 'package:zemen/features/orders/services/order_notification_service.dart';
 import 'package:zemen/core/error/api_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -46,10 +47,27 @@ class OrderState {
 
 class OrderNotifier extends StateNotifier<OrderState> {
   final OrderService _orderService;
+  final OrderNotificationService _notificationService = OrderNotificationService();
   List<OrderModel> _localOrders = [];
 
   OrderNotifier(this._orderService) : super(OrderState()) {
     _loadLocalOrders();
+    _initializeNotifications();
+  }
+
+  // Initialize notification service
+  Future<void> _initializeNotifications() async {
+    await _notificationService.initialize();
+  }
+  
+  // Subscribe to order notifications for a user
+  Future<void> subscribeToOrderNotifications(String userId) async {
+    await _notificationService.subscribeToOrderUpdates(userId);
+  }
+  
+  // Unsubscribe from order notifications
+  Future<void> unsubscribeFromOrderNotifications(String userId) async {
+    await _notificationService.unsubscribeFromOrderUpdates(userId);
   }
 
   // Clear orders when user changes
@@ -141,6 +159,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       // Save to local history
       await addToLocalOrderHistory(order);
       
+      // Send order placed notification
+      await _notificationService.notifyOrderPlaced(order);
+      
       return order;
     } catch (e) {
       state = state.copyWith(
@@ -195,6 +216,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
       
       // Update in local history
       await updateLocalOrder(updatedOrder);
+      
+      // Send order confirmed notification
+      await _notificationService.notifyOrderConfirmed(updatedOrder);
       
       return true;
     } catch (e) {
@@ -251,6 +275,82 @@ class OrderNotifier extends StateNotifier<OrderState> {
       await prefs.setString('orderHistory', orderHistory);
     } catch (e) {
       // Handle error silently
+    }
+  }
+  
+  // Cancel an order
+  Future<bool> cancelOrder(String orderId, String reason) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final cancelledOrder = await _orderService.cancelOrder(orderId, reason);
+      
+      // Update current order if it's the same one
+      if (state.currentOrder != null && state.currentOrder!.id == orderId) {
+        state = state.copyWith(currentOrder: cancelledOrder);
+      }
+      
+      // Update order in the orders list
+      final updatedOrders = state.orders.map((order) {
+        return order.id == orderId ? cancelledOrder : order;
+      }).toList();
+      
+      state = state.copyWith(
+        orders: updatedOrders,
+        isLoading: false,
+      );
+      
+      // Update local storage
+      await updateLocalOrder(cancelledOrder);
+      
+      // Send cancellation notification
+      await _notificationService.notifyOrderCancelled(cancelledOrder);
+      
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to cancel order',
+      );
+      return false;
+    }
+  }
+  
+  // Request return for an order
+  Future<bool> requestReturn(String orderId, String reason) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      final returnOrder = await _orderService.requestReturn(orderId, reason);
+      
+      // Update current order if it's the same one
+      if (state.currentOrder != null && state.currentOrder!.id == orderId) {
+        state = state.copyWith(currentOrder: returnOrder);
+      }
+      
+      // Update order in the orders list
+      final updatedOrders = state.orders.map((order) {
+        return order.id == orderId ? returnOrder : order;
+      }).toList();
+      
+      state = state.copyWith(
+        orders: updatedOrders,
+        isLoading: false,
+      );
+      
+      // Update local storage
+      await updateLocalOrder(returnOrder);
+      
+      // Send return request notification
+      await _notificationService.notifyReturnRequested(returnOrder);
+      
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to request return',
+      );
+      return false;
     }
   }
 }
