@@ -3,16 +3,22 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
+  "runArgs": [
+    "--init"
+  ],
+  "mounts": [
+    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+  ],
   "customizations": {
     "vscode": {
       "extensions": [
         "Dart-Code.flutter"
-      ]
+      ],
+      "settings": {
+        "terminal.integrated.shell.linux": "/bin/bash"
+      }
     }
   },
-  "settings": {
-    "terminal.integrated.shell.linux": "/bin/bash"
-  },
   "remoteUser": "flutter",
-  "postStartCommand": "sudo usermod -aG docker flutter || true && newgrp docker"
+  "postCreateCommand": "sudo chown flutter:docker /var/run/docker.sock"
 }
