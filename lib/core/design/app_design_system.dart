@@ -601,4 +601,19 @@ class AppDesignSystem {
     // TODO: Implement dark theme when needed
     return lightTheme;
   }
+  
+  // ===========================================================================
+  // LEGACY ALIASES FOR BACKWARD COMPATIBILITY
+  // ===========================================================================
+  
+  /// Animation duration aliases
+  static const Duration animationFast = durationFast;
+  static const Duration animationMedium = durationMedium;
+  static const Duration animationSlow = durationSlow;
+  
+  /// Button height aliases
+  static const double buttonHeight = buttonHeightMD;
+  
+  /// Icon size aliases  
+  static const double iconSize = iconSizeMD;
 }

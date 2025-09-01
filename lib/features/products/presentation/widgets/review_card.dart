@@ -217,7 +217,7 @@ class _ReviewCardState extends State<ReviewCard> {
                   backgroundImage: _review.userImage != null 
                       ? NetworkImage(_review.userImage!) 
                       : null,
-                  onBackgroundImageError: (_, __) => {},
+                  onBackgroundImageError: (_, _) => {},
                   child: _review.userImage == null 
                       ? Text(_review.userName.isNotEmpty 
                           ? _review.userName[0].toUpperCase() 

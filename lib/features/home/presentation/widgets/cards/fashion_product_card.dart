@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../constants/design_system.dart';
+import '../../../../../core/design/app_design_system.dart';
 
 class FashionProductCard extends ConsumerStatefulWidget {
   final String? id;
@@ -41,7 +41,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = DesignSystem.isMobile(context);
+    final isMobile = AppDesignSystem.isMobile(context);
     
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -50,13 +50,13 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(DesignSystem.radiusSM),
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
           child: AnimatedContainer(
-            duration: DesignSystem.animationFast,
+            duration: AppDesignSystem.animationFast,
             decoration: BoxDecoration(
-              color: DesignSystem.background,
-              borderRadius: BorderRadius.circular(DesignSystem.radiusSM),
-              boxShadow: _isHovered ? DesignSystem.shadowSM : null,
+              color: AppDesignSystem.background,
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+              boxShadow: _isHovered ? AppDesignSystem.shadowSM : null,
             ),            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [                // Product Image
@@ -77,15 +77,15 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                 Flexible(
                   flex: isMobile ? 3 : 3,
                   child: Padding(
-                    padding: EdgeInsets.all(DesignSystem.spaceSM),
+                    padding: EdgeInsets.all(AppDesignSystem.spaceSM),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,                      children: [
                         _buildProductNameRow(),
-                        SizedBox(height: DesignSystem.spaceXS),
+                        SizedBox(height: AppDesignSystem.spaceXS),
                         _buildPriceRow(),
                         if (widget.colors != null && widget.colors!.isNotEmpty) ...[
-                          SizedBox(height: DesignSystem.spaceXS),
+                          SizedBox(height: AppDesignSystem.spaceXS),
                           _buildColorOptions(),
                         ],
                       ],
@@ -104,25 +104,25 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: DesignSystem.surfaceVariant,
+        color: AppDesignSystem.surfaceVariant,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(DesignSystem.radiusSM),
+          top: Radius.circular(AppDesignSystem.radiusSM),
         ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(DesignSystem.radiusSM),
+          top: Radius.circular(AppDesignSystem.radiusSM),
         ),        child: AspectRatio(
           aspectRatio: 0.55,
           child: Image.network(
             widget.imageUrl,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) => Container(
-              color: DesignSystem.surfaceVariant,
+              color: AppDesignSystem.surfaceVariant,
               child: Icon(
                 Icons.image_not_supported_outlined,
-                color: DesignSystem.onSurfaceVariant,
-                size: DesignSystem.iconSize,
+                color: AppDesignSystem.onSurfaceVariant,
+                size: AppDesignSystem.iconSize,
               ),
             ),
           ),
@@ -133,16 +133,16 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
 
   Widget _buildBadges() {
     return Positioned(
-      top: DesignSystem.spaceSM,
-      left: DesignSystem.spaceSM,
+      top: AppDesignSystem.spaceSM,
+      left: AppDesignSystem.spaceSM,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.isNew)
-            _buildBadge('NEW', DesignSystem.primary),
+            _buildBadge('NEW', AppDesignSystem.primary),
           if (widget.discount > 0) ...[
-            if (widget.isNew) SizedBox(height: DesignSystem.spaceXS),
-            _buildBadge('-${widget.discount.toInt()}%', DesignSystem.error),
+            if (widget.isNew) SizedBox(height: AppDesignSystem.spaceXS),
+            _buildBadge('-${widget.discount.toInt()}%', AppDesignSystem.error),
           ],
         ],
       ),
@@ -152,16 +152,16 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   Widget _buildBadge(String text, Color color) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: DesignSystem.spaceSM,
-        vertical: DesignSystem.spaceXS,
+        horizontal: AppDesignSystem.spaceSM,
+        vertical: AppDesignSystem.spaceXS,
       ),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(DesignSystem.radiusXS),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusXS),
       ),
       child: Text(
         text,
-        style: DesignSystem.labelSmall.copyWith(
+        style: AppDesignSystem.labelSmall.copyWith(
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
@@ -170,11 +170,11 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   }
   Widget _buildHoverActions() {
     return Positioned(
-      top: DesignSystem.spaceSM,
-      right: DesignSystem.spaceSM,
+      top: AppDesignSystem.spaceSM,
+      right: AppDesignSystem.spaceSM,
       child: AnimatedOpacity(
         opacity: _isHovered ? 1.0 : 0.0,
-        duration: DesignSystem.animationFast,
+        duration: AppDesignSystem.animationFast,
         child: Column(
           children: [
             _buildActionButton(
@@ -182,9 +182,9 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                   ? Icons.favorite_rounded
                   : Icons.favorite_border_rounded,
               onTap: widget.onFavorite,
-              color: widget.isWishlisted ? DesignSystem.error : null,
+              color: widget.isWishlisted ? AppDesignSystem.error : null,
             ),
-            SizedBox(height: DesignSystem.spaceXS),
+            SizedBox(height: AppDesignSystem.spaceXS),
             _buildActionButton(
               icon: Icons.shopping_bag_outlined,
               onTap: widget.onAddToCart,
@@ -198,8 +198,8 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       children: [
         // Cart icon - bottom right (only cart icon now)
         Positioned(
-          bottom: DesignSystem.spaceSM,
-          right: DesignSystem.spaceSM,
+          bottom: AppDesignSystem.spaceSM,
+          right: AppDesignSystem.spaceSM,
           child: _buildActionButton(
             icon: Icons.shopping_bag_outlined,
             onTap: widget.onAddToCart,
@@ -215,28 +215,28 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     Color? color,
   }) {
     return Container(
-      width: DesignSystem.iconSizeLG,
-      height: DesignSystem.iconSizeLG,
+      width: AppDesignSystem.iconSizeLG,
+      height: AppDesignSystem.iconSizeLG,
       decoration: BoxDecoration(
-        color: DesignSystem.background,
-        borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
-        boxShadow: DesignSystem.shadowSM,
+        color: AppDesignSystem.background,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+        boxShadow: AppDesignSystem.shadowSM,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
           child: Icon(
             icon,
-            size: DesignSystem.iconSizeSM,
-            color: color ?? DesignSystem.primary,
+            size: AppDesignSystem.iconSizeSM,
+            color: color ?? AppDesignSystem.primary,
           ),
         ),
       ),
     );
   }  Widget _buildProductNameRow() {
-    final isMobile = DesignSystem.isMobile(context);
+    final isMobile = AppDesignSystem.isMobile(context);
     
     if (isMobile) {
       return Row(
@@ -244,23 +244,23 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           Expanded(
             child: Text(
               widget.name,
-              style: DesignSystem.titleMedium,
+              style: AppDesignSystem.titleMedium,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          SizedBox(width: DesignSystem.spaceXS),
+          SizedBox(width: AppDesignSystem.spaceXS),
           InkWell(
             onTap: widget.onFavorite,
-            borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
             child: Padding(
-              padding: EdgeInsets.all(DesignSystem.spaceXS),
+              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
               child: Icon(
                 widget.isWishlisted
                     ? Icons.favorite_rounded
                     : Icons.favorite_border_rounded,
-                size: DesignSystem.iconSizeSM,
-                color: widget.isWishlisted ? DesignSystem.error : DesignSystem.onSurface,
+                size: AppDesignSystem.iconSizeSM,
+                color: widget.isWishlisted ? AppDesignSystem.error : AppDesignSystem.onSurface,
               ),
             ),
           ),
@@ -269,7 +269,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     } else {
       return Text(
         widget.name,
-        style: DesignSystem.titleMedium,
+        style: AppDesignSystem.titleMedium,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
@@ -284,16 +284,16 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       children: [
         Text(
           '\$${discountedPrice.toStringAsFixed(2)}',
-          style: DesignSystem.titleLarge.copyWith(
+          style: AppDesignSystem.titleLarge.copyWith(
             fontWeight: FontWeight.w600,
           ),
         ),
         if (hasDiscount) ...[
-          SizedBox(width: DesignSystem.spaceXS),
+          SizedBox(width: AppDesignSystem.spaceXS),
           Text(
             '\$${widget.price.toStringAsFixed(2)}',
-            style: DesignSystem.bodySmall.copyWith(
-              color: DesignSystem.onSurfaceVariant,
+            style: AppDesignSystem.bodySmall.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
               decoration: TextDecoration.lineThrough,
             ),
           ),
@@ -307,15 +307,15 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       children: widget.colors!.take(4).map((colorName) {
         final color = _getColorFromName(colorName);
         return Container(
-          margin: EdgeInsets.only(right: DesignSystem.spaceXS),
-          width: DesignSystem.spaceMD,
-          height: DesignSystem.spaceMD,
+          margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+          width: AppDesignSystem.spaceMD,
+          height: AppDesignSystem.spaceMD,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(DesignSystem.radiusFull),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
             border: Border.all(
               color: color == Colors.white 
-                  ? DesignSystem.outline 
+                  ? AppDesignSystem.outline 
                   : Colors.transparent,
               width: 1,
             ),
@@ -350,7 +350,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       case 'orange':
         return Colors.orange;
       default:
-        return DesignSystem.outline;
+        return AppDesignSystem.outline;
     }
   }
 }

@@ -79,7 +79,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         '\nTotal: \$$orderTotal'
         '\n\nThank you for shopping with Zemen!';
         
-    await Share.share(shareText, subject: 'Order Details');
+    await Share.share(shareText);
   }
 
   @override

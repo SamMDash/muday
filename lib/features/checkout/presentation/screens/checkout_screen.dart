@@ -55,7 +55,7 @@ class CheckoutScreen extends ConsumerWidget {
                                               width: 70,
                                               height: 70,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
+                                              errorBuilder: (_, _, _) =>
                                                   const Icon(Icons.image, size: 70),
                                             )
                                           : const Icon(Icons.image, size: 70),

@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design/app_design_system.dart';
 import '../../core/theme/app_theme_provider.dart';
 
-/// Legacy theme constants - Use AppDesignSystem and AppThemeProvider instead
+/// Legacy theme constants - Use AppAppDesignSystemand AppThemeProvider instead
 /// This class is deprecated and will be removed in future versions
-@Deprecated('Use AppDesignSystem and AppThemeProvider instead')
+@Deprecated('Use AppAppDesignSystemand AppThemeProvider instead')
 class ThemeConstants {
   // UI Padding and margin values - Forward to design system
   static const double paddingXS = AppDesignSystem.spaceXS;

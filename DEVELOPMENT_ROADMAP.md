@@ -19,7 +19,7 @@
 #### **Phase 1: Critical Foundation (Week 1-2)**
 - [ ] Fix test suite initialization
 - [ ] Update 130+ deprecated packages
-- [ ] Replace deprecated DesignSystem classes
+- [ ] Replace deprecated AppDesignSystemclasses
 - [ ] Clean code quality (remove print statements)
 - [ ] Implement proper error handling
 - [ ] Add comprehensive logging

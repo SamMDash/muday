@@ -10,7 +10,7 @@ echo "🧪 Step 2: Fix Test Suite"
 # We'll fix the test initialization issues
 
 echo "🎨 Step 3: Update Deprecated Design System"
-# Replace old DesignSystem with AppDesignSystem
+# Replace old AppDesignSystemwith AppDesignSystem
 
 echo "🧹 Step 4: Clean Code Quality"
 # Remove print statements, fix async warnings
