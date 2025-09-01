@@ -59,11 +59,16 @@ class MockProduct {
       name: data['name'] ?? 'Product',
       price: data['price']?.toDouble() ?? 0.0,
       images: data['image'] != null ? [data['image']] : [],
-      discount: data['originalPrice'] != null 
-          ? ((data['originalPrice'] - data['price']) / data['originalPrice'] * 100).toDouble()
-          : null,
+      discount:
+          data['originalPrice'] != null
+              ? ((data['originalPrice'] - data['price']) /
+                      data['originalPrice'] *
+                      100)
+                  .toDouble()
+              : null,
       isNew: data['isNew'] ?? false,
-    );  }
+    );
+  }
 }
 
 class _CartScreenState extends ConsumerState<CartScreen>
@@ -102,7 +107,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 pinned: true,
                 automaticallyImplyLeading: false,
                 title: Text(
-                  cartState.items.isEmpty ? 'My Bag' : 'My Bag (${cartState.items.length})',
+                  cartState.items.isEmpty
+                      ? 'My Bag'
+                      : 'My Bag (${cartState.items.length})',
                   style: const TextStyle(
                     color: Colors.black,
                     fontSize: 18,
@@ -114,13 +121,10 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     onPressed: () {
                       // Share functionality
                     },
-                    icon: const Icon(
-                      Icons.share_outlined,
-                      color: Colors.black,
-                    ),
+                    icon: const Icon(Icons.share_outlined, color: Colors.black),
                   ),
                 ],
-              ),              // Cart content
+              ), // Cart content
               cartState.items.isEmpty
                   ? _buildEmptyCartSliver()
                   : _buildCartContentSliver(cartState, cartNotifier),
@@ -134,7 +138,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   maxHeight: 48,
                 ),
               ),
-              
+
               // Tab content using consistent approach like wishlist
               SliverToBoxAdapter(
                 child: SizedBox(
@@ -149,10 +153,12 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   ),
                 ),
               ),
-              
+
               // Bottom padding for checkout bar (only when cart has items)
               SliverToBoxAdapter(
-                child: SizedBox(height: cartState.items.isNotEmpty ? 120 : 20), // Space for sticky checkout bar or just padding
+                child: SizedBox(
+                  height: cartState.items.isNotEmpty ? 120 : 20,
+                ), // Space for sticky checkout bar or just padding
               ),
             ],
           ),
@@ -174,13 +180,14 @@ class _CartScreenState extends ConsumerState<CartScreen>
       ),
     );
   }
+
   // Empty cart content as sliver
   Widget _buildEmptyCartSliver() {
     return SliverToBoxAdapter(
       child: Consumer(
         builder: (context, ref, child) {
           final authState = ref.watch(authServiceProvider);
-          
+
           return Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 32),
@@ -203,20 +210,18 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  authState.isAuthenticated 
+                  authState.isAuthenticated
                       ? 'Ready to start shopping?'
                       : 'Have an account? Sign in to view your bag',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 32),
-                  // Start shopping button
+                // Start shopping button
                 SizedBox(
                   width: 200,
                   height: 50,
-                  child: ElevatedButton(onPressed: () {
+                  child: ElevatedButton(
+                    onPressed: () {
                       // Navigate to home screen (tab 0)
                       TabsScreen.navigateToTab(context, 0);
                     },
@@ -237,11 +242,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
                 ),
-                
+
                 // Only show sign in button if user is not authenticated
                 if (!authState.isAuthenticated) ...[
                   const SizedBox(height: 16),
-                    // Sign in button
+                  // Sign in button
                   SizedBox(
                     width: 200,
                     height: 50,
@@ -274,12 +279,17 @@ class _CartScreenState extends ConsumerState<CartScreen>
       ),
     );
   }
+
   // Cart content as sliver
-  Widget _buildCartContentSliver(cartState, cartNotifier) {
+  Widget _buildCartContentSliver(
+    CartState cartState,
+    CartNotifier cartNotifier,
+  ) {
     final authState = ref.watch(authServiceProvider);
-    
+
     return SliverList(
-      delegate: SliverChildListDelegate([        // Sync notification - only show if user is not authenticated
+      delegate: SliverChildListDelegate([
+        // Sync notification - only show if user is not authenticated
         if (!authState.isAuthenticated)
           Container(
             margin: const EdgeInsets.all(16),
@@ -295,10 +305,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 children: [
                   const Text(
                     "Don't lose your bag! Sync it to ",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black87,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.black87),
                   ),
                   TextButton(
                     onPressed: () {
@@ -333,7 +340,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
           },
         ),
       ]),
-    );  }
+    );
+  }
 
   /// Build favorites tab using wishlist data (same pattern as wishlist screen)
   Widget _buildFavoritesTab() {
@@ -342,58 +350,51 @@ class _CartScreenState extends ConsumerState<CartScreen>
     return wishlistState.isLoading
         ? const Center(child: CircularProgressIndicator())
         : wishlistState.error != null
-            ? Center(child: Text('Error: ${wishlistState.error}'))
-            : wishlistState.items.isEmpty
-                ? const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.favorite_border,
-                          size: 64,
-                          color: Colors.grey,
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          'No favorites yet',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: ProductGrid(
-                      products: wishlistState.items,
-                      isLoading: false,
-                      createCartItemCallback: (item) => item as CartItem,
-                      physics: const NeverScrollableScrollPhysics(),
-                      heroTagPrefix: 'cart_favorites',
-                    ),
-                  );
+        ? Center(child: Text('Error: ${wishlistState.error}'))
+        : wishlistState.items.isEmpty
+        ? const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.favorite_border, size: 64, color: Colors.grey),
+              SizedBox(height: 16),
+              Text(
+                'No favorites yet',
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ),
+            ],
+          ),
+        )
+        : SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ProductGrid(
+            products: wishlistState.items,
+            isLoading: false,
+            createCartItemCallback: (item) => item as CartItem,
+            physics: const NeverScrollableScrollPhysics(),
+            heroTagPrefix: 'cart_favorites',
+          ),
+        );
   }
+
   /// Build add-ons tab using mock data (same pattern as wishlist screen)
   Widget _buildAddOnsTab() {
     final addOnProductsData = _getAddOnProducts();
-    
+
     if (addOnProductsData.isEmpty) {
       return const Center(
         child: Text(
           'No add-ons available',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
-          ),
+          style: TextStyle(fontSize: 16, color: Colors.grey),
         ),
       );
     }
 
     // Convert map data to MockProduct objects
-    final products = addOnProductsData.asMap().entries.map((entry) {
-      return MockProduct.fromMap(entry.value, entry.key);
-    }).toList();
+    final products =
+        addOnProductsData.asMap().entries.map((entry) {
+          return MockProduct.fromMap(entry.value, entry.key);
+        }).toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -407,26 +408,25 @@ class _CartScreenState extends ConsumerState<CartScreen>
       ),
     );
   }
+
   /// Build recommended tab using mock data (same pattern as wishlist screen)
   Widget _buildRecommendedTab() {
     final recommendedProductsData = _getRecommendedProducts();
-    
+
     if (recommendedProductsData.isEmpty) {
       return const Center(
         child: Text(
           'No recommendations available',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
-          ),
+          style: TextStyle(fontSize: 16, color: Colors.grey),
         ),
       );
     }
 
     // Convert map data to MockProduct objects
-    final products = recommendedProductsData.asMap().entries.map((entry) {
-      return MockProduct.fromMap(entry.value, entry.key);
-    }).toList();
+    final products =
+        recommendedProductsData.asMap().entries.map((entry) {
+          return MockProduct.fromMap(entry.value, entry.key);
+        }).toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -462,7 +462,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
       material: mockProduct.material,
       discount: mockProduct.discount ?? 0.0,
       isNew: mockProduct.isNew,
-    );  }
+    );
+  }
 
   // Mock data for add-ons tab
   List<Map<String, dynamic>> _getAddOnProducts() {
@@ -521,11 +522,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         'originalPrice': 43.00,
         'image': null,
       },
-      {
-        'name': 'Gift Card',
-        'price': 3.00,
-        'image': null,
-      },
+      {'name': 'Gift Card', 'price': 3.00, 'image': null},
       {
         'name': 'Makeup Set',
         'price': 14.00,
@@ -562,7 +559,11 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return Container(
       color: Colors.white,
       child: Container(

@@ -50,7 +50,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 pinned: true,
                 automaticallyImplyLeading: false,
                 title: Text(
-                  cartState.items.isEmpty ? 'My Bag' : 'My Bag (${cartState.items.length})',
+                  cartState.items.isEmpty
+                      ? 'My Bag'
+                      : 'My Bag (${cartState.items.length})',
                   style: const TextStyle(
                     color: Colors.black,
                     fontSize: 18,
@@ -62,10 +64,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     onPressed: () {
                       // Share functionality
                     },
-                    icon: const Icon(
-                      Icons.share_outlined,
-                      color: Colors.black,
-                    ),
+                    icon: const Icon(Icons.share_outlined, color: Colors.black),
                   ),
                 ],
               ),
@@ -134,7 +133,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
       child: Consumer(
         builder: (context, ref, child) {
           final authState = ref.watch(authServiceProvider);
-          
+
           return Container(
             padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 32),
             child: Column(
@@ -150,16 +149,13 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  authState.isAuthenticated 
+                  authState.isAuthenticated
                       ? 'Ready to start shopping?'
                       : 'Have an account? Sign in to view your bag',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 32),
-                
+
                 // Start shopping button
                 SizedBox(
                   width: double.infinity,
@@ -184,11 +180,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
                 ),
-                
+
                 // Only show sign in button if user is not authenticated
                 if (!authState.isAuthenticated) ...[
                   const SizedBox(height: 16),
-                  
+
                   // Sign in button
                   SizedBox(
                     width: double.infinity,
@@ -221,10 +217,14 @@ class _CartScreenState extends ConsumerState<CartScreen>
       ),
     );
   }
+
   // Cart content as sliver
-  Widget _buildCartContentSliver(cartState, cartNotifier) {
+  Widget _buildCartContentSliver(
+    CartState cartState,
+    CartNotifier cartNotifier,
+  ) {
     final authState = ref.watch(authServiceProvider);
-    
+
     return SliverList(
       delegate: SliverChildListDelegate([
         // Sync notification - only show if user is not authenticated
@@ -241,10 +241,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 const Expanded(
                   child: Text(
                     "Don't lose your bag! Sync it to your email.",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black87,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.black87),
                   ),
                 ),
                 TextButton(
@@ -280,10 +277,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
       return const Center(
         child: Text(
           'No items available',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
-          ),
+          style: TextStyle(fontSize: 16, color: Colors.grey),
         ),
       );
     }
@@ -326,7 +320,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
               },
             ),
           ),
-          
+
           // See all button
           if (products.length > 4)
             Container(
@@ -429,11 +423,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         'originalPrice': 43.00,
         'image': null,
       },
-      {
-        'name': 'Gift Card',
-        'price': 3.00,
-        'image': null,
-      },
+      {'name': 'Gift Card', 'price': 3.00, 'image': null},
       {
         'name': 'Makeup Set',
         'price': 14.00,
@@ -470,7 +460,11 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return Container(
       color: Colors.white,
       child: Container(

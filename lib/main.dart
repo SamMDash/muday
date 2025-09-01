@@ -178,7 +178,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'search',
         builder: (context, state) {
           // Updated to access query parameters correctly
-          final query = state.queryParameters['q'];
+          final query = state.uri.queryParameters['q'];
           return SearchScreen(initialQuery: query);
         },
       ),
@@ -264,7 +264,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/checkout/success',
         name: 'orderSuccess',
         builder: (context, state) {
-          final orderId = state.queryParameters['orderId'];
+          final orderId = state.uri.queryParameters['orderId'];
           return OrderSuccessScreen(orderId: orderId);
         },
       ),      // Product Management Routes

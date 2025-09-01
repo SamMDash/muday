@@ -56,9 +56,10 @@ class HeaderWidget extends ConsumerWidget {
                   horizontal: isSmallScreen ? 16 : 24,
                   vertical: 12,
                 ),
-                child: isSmallScreen
-                    ? _buildMobileHeader(theme, isDarkMode, context)
-                    : _buildDesktopHeader(theme, isDarkMode, context),
+                child:
+                    isSmallScreen
+                        ? _buildMobileHeader(theme, isDarkMode, context)
+                        : _buildDesktopHeader(theme, isDarkMode, context),
               ),
             ),
           ),
@@ -67,13 +68,17 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildMobileHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
+  Widget _buildMobileHeader(
+    ThemeData theme,
+    bool isDarkMode,
+    BuildContext context,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         // Brand and logo section
         _buildBrandLogo(theme),
-        
+
         // Action buttons
         Row(
           children: [
@@ -87,7 +92,7 @@ class HeaderWidget extends ConsumerWidget {
               builder: (context, ref, _) {
                 final wishlistState = ref.watch(wishlistProvider);
                 final totalWishlistItems = wishlistState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.favorite_border_outlined,
                   badgeCount: totalWishlistItems,
@@ -104,7 +109,7 @@ class HeaderWidget extends ConsumerWidget {
               builder: (context, ref, _) {
                 final cartState = ref.watch(cartProviderNotifier);
                 final totalCartItems = cartState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.shopping_cart_outlined,
                   badgeCount: totalCartItems,
@@ -124,14 +129,18 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildDesktopHeader(ThemeData theme, bool isDarkMode, BuildContext context) {
+  Widget _buildDesktopHeader(
+    ThemeData theme,
+    bool isDarkMode,
+    BuildContext context,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // Brand logo
         _buildBrandLogo(theme),
-        
+
         // Search field - expanded in the middle
         Expanded(
           child: Padding(
@@ -139,7 +148,7 @@ class HeaderWidget extends ConsumerWidget {
             child: _buildSearchField(theme, isDarkMode, context: context),
           ),
         ),
-        
+
         // Action buttons
         Row(
           children: [
@@ -148,7 +157,7 @@ class HeaderWidget extends ConsumerWidget {
               builder: (context, ref, _) {
                 final wishlistState = ref.watch(wishlistProvider);
                 final totalWishlistItems = wishlistState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.favorite_border_outlined,
                   theme: theme,
@@ -163,7 +172,7 @@ class HeaderWidget extends ConsumerWidget {
               },
             ),
             const SizedBox(width: 8),
-            
+
             // Notifications
             _buildActionButton(
               icon: Icons.notifications_outlined,
@@ -174,13 +183,13 @@ class HeaderWidget extends ConsumerWidget {
               label: 'Notifications',
             ),
             const SizedBox(width: 8),
-            
+
             // Cart
             Consumer(
               builder: (context, ref, _) {
                 final cartState = ref.watch(cartProviderNotifier);
                 final totalCartItems = cartState.items.length;
-                
+
                 return _buildActionButton(
                   icon: Icons.shopping_cart_outlined,
                   theme: theme,
@@ -195,7 +204,7 @@ class HeaderWidget extends ConsumerWidget {
               },
             ),
             const SizedBox(width: 8),
-            
+
             // User profile
             _buildUserAvatar(context, theme),
           ],
@@ -240,12 +249,13 @@ class HeaderWidget extends ConsumerWidget {
     return Consumer(
       builder: (context, ref, _) {
         final authState = ref.watch(authServiceProvider);
-        
+
         // Get first letter of user name for avatar, if available
-        final String avatarText = authState.isAuthenticated && authState.user?.name != null
-            ? authState.user!.name[0].toUpperCase()
-            : '';
-            
+        final String avatarText =
+            authState.isAuthenticated && authState.user?.name != null
+                ? authState.user!.name[0].toUpperCase()
+                : '';
+
         return Hero(
           tag: 'profileAvatar_${authState.user?.id.hashCode ?? ''}',
           child: GestureDetector(
@@ -253,21 +263,28 @@ class HeaderWidget extends ConsumerWidget {
               Navigator.push(
                 context,
                 PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) => const ProfileScreen(),
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                  pageBuilder:
+                      (context, animation, secondaryAnimation) =>
+                          const ProfileScreen(),
+                  transitionsBuilder: (
+                    context,
+                    animation,
+                    secondaryAnimation,
+                    child,
+                  ) {
                     const begin = Offset(0.0, 1.0);
                     const end = Offset.zero;
                     const curve = Curves.easeOutQuint;
-                    
-                    var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+
+                    var tween = Tween(
+                      begin: begin,
+                      end: end,
+                    ).chain(CurveTween(curve: curve));
                     var offsetAnimation = animation.drive(tween);
-                    
+
                     return SlideTransition(
                       position: offsetAnimation,
-                      child: FadeTransition(
-                        opacity: animation,
-                        child: child,
-                      ),
+                      child: FadeTransition(opacity: animation, child: child),
                     );
                   },
                 ),
@@ -276,23 +293,31 @@ class HeaderWidget extends ConsumerWidget {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(
-                gradient: authState.isAuthenticated 
-                    ? LinearGradient(
-                        colors: [
-                          theme.colorScheme.primary.withAlpha(179), // 0.7 * 255 ~= 179
-                          theme.colorScheme.secondary.withAlpha(179), // 0.7 * 255 ~= 179
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ) 
-                    : null,
-                color: authState.isAuthenticated 
-                    ? null 
-                    : theme.colorScheme.surface,
+                gradient:
+                    authState.isAuthenticated
+                        ? LinearGradient(
+                          colors: [
+                            theme.colorScheme.primary.withAlpha(
+                              179,
+                            ), // 0.7 * 255 ~= 179
+                            theme.colorScheme.secondary.withAlpha(
+                              179,
+                            ), // 0.7 * 255 ~= 179
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        )
+                        : null,
+                color:
+                    authState.isAuthenticated
+                        ? null
+                        : theme.colorScheme.surface,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: theme.colorScheme.shadow.withAlpha(26), // 0.1 * 255 ~= 26
+                    color: theme.colorScheme.shadow.withAlpha(
+                      26,
+                    ), // 0.1 * 255 ~= 26
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -301,20 +326,21 @@ class HeaderWidget extends ConsumerWidget {
               width: 40,
               height: 40,
               child: Center(
-                child: authState.isAuthenticated
-                    ? Text(
-                        avatarText,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                child:
+                    authState.isAuthenticated
+                        ? Text(
+                          avatarText,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        )
+                        : Icon(
+                          Icons.person_outline,
+                          size: 20,
+                          color: theme.colorScheme.onSurface,
                         ),
-                      )
-                    : Icon(
-                        Icons.person_outline,
-                        size: 20,
-                        color: theme.colorScheme.onSurface,
-                      ),
               ),
             ),
           ),
@@ -323,16 +349,24 @@ class HeaderWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSearchField(ThemeData theme, bool isDarkMode, {bool isMobile = false, required BuildContext context}) {
+  Widget _buildSearchField(
+    ThemeData theme,
+    bool isDarkMode, {
+    bool isMobile = false,
+    required BuildContext context,
+  }) {
     return GestureDetector(
       onTap: () => context.push('/search'),
       child: Container(
         height: 48,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          color: isDarkMode
-              ? theme.colorScheme.surface
-              : theme.colorScheme.surface.withAlpha(230), // 0.9 * 255 ~= 230
+          color:
+              isDarkMode
+                  ? theme.colorScheme.surface
+                  : theme.colorScheme.surface.withAlpha(
+                    230,
+                  ), // 0.9 * 255 ~= 230
           boxShadow: [
             BoxShadow(
               color: Colors.black.withAlpha(8), // 0.03 * 255 ~= 8
@@ -351,7 +385,9 @@ class HeaderWidget extends ConsumerWidget {
           decoration: InputDecoration(
             hintText: 'Search products, brands, categories...',
             hintStyle: TextStyle(
-              color: theme.colorScheme.onSurface.withAlpha(128), // 0.5 * 255 ~= 128
+              color: theme.colorScheme.onSurface.withAlpha(
+                128,
+              ), // 0.5 * 255 ~= 128
               fontSize: 14,
               fontWeight: FontWeight.w400,
             ),
@@ -359,7 +395,9 @@ class HeaderWidget extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 16.0, right: 8.0),
               child: Icon(
                 Icons.search_rounded,
-                color: theme.colorScheme.onSurface.withAlpha(153), // 0.6 * 255 ~= 153
+                color: theme.colorScheme.onSurface.withAlpha(
+                  153,
+                ), // 0.6 * 255 ~= 153
                 size: 20,
               ),
             ),
@@ -372,9 +410,8 @@ class HeaderWidget extends ConsumerWidget {
               horizontal: 16,
               vertical: 14,
             ),
-            suffixIcon: isMobile
-                ? null
-                : _buildSearchSuffixButton(theme, context),
+            suffixIcon:
+                isMobile ? null : _buildSearchSuffixButton(theme, context),
           ),
           style: TextStyle(
             fontSize: 14,
@@ -391,7 +428,7 @@ class HeaderWidget extends ConsumerWidget {
       ),
     );
   }
-  
+
   Widget _buildSearchSuffixButton(ThemeData theme, BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(6),
@@ -400,18 +437,11 @@ class HeaderWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: IconButton(
-        icon: const Icon(
-          Icons.tune_rounded,
-          size: 18,
-          color: Colors.white,
-        ),
+        icon: const Icon(Icons.tune_rounded, size: 18, color: Colors.white),
         onPressed: () => context.push('/search'),
         tooltip: 'Advanced Search',
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(
-          minWidth: 36,
-          minHeight: 36,
-        ),
+        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
       ),
     );
   }
@@ -427,18 +457,21 @@ class HeaderWidget extends ConsumerWidget {
     return badges.Badge(
       showBadge: badgeCount > 0,
       position: badges.BadgePosition.topEnd(top: -2, end: -2),
-      badgeContent: badgeCount > 0 
-          ? Text(
-              badgeCount > 99 ? '99+' : badgeCount.toString(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-              ),
-            ) 
-          : null,
-      padding: const EdgeInsets.all(5),
-      badgeColor: theme.colorScheme.error,
+      badgeContent:
+          badgeCount > 0
+              ? Text(
+                badgeCount > 99 ? '99+' : badgeCount.toString(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              )
+              : null,
+      badgeStyle: badges.BadgeStyle(
+        padding: const EdgeInsets.all(5),
+        badgeColor: theme.colorScheme.error,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

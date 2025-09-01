@@ -20,7 +20,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
   late final HomeScrollManager _scrollManager;
   late TabController _tabController;
   bool _isLoadingMore = false;
@@ -31,20 +32,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   void initState() {
     super.initState();
     _scrollManager = HomeScrollManager();
-    
+
     // Initialize TabController with default length - will be updated when brands load
-    _tabController = TabController(
-      length: 1,
-      vsync: this,
-    );
-    
+    _tabController = TabController(length: 1, vsync: this);
+
     _initializeData();
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
   }
-  
+
   // Update scroll state
   void _handleScrollChange(bool isScrolled) {
     if (_isScrolled != isScrolled) {
@@ -53,17 +51,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       });
     }
   }
-    void _initializeData() {
+
+  void _initializeData() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(productProvider.notifier).fetchProducts();
     });
   }
-  
+
   void _loadMoreProducts() {
     setState(() {
       _isLoadingMore = true;
     });
-    
+
     Future.delayed(const Duration(milliseconds: 500), () {
       setState(() {
         _isLoadingMore = false;
@@ -72,20 +71,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
   }
 
   // Helper method to convert CatalogItem to Map<String, dynamic>
-  List<Map<String, dynamic>> _convertCategoriesToMaps(List<CatalogItem> categories) {
-    return categories.map((category) => {
-      'name': category.name,
-      'isSelected': category.isSelected,
-    }).toList();
+  List<Map<String, dynamic>> _convertCategoriesToMaps(
+    List<CatalogItem> categories,
+  ) {
+    return categories
+        .map(
+          (category) => {
+            'name': category.name,
+            'isSelected': category.isSelected,
+          },
+        )
+        .toList();
   }
-  
+
   // Helper method to convert TrendModel to Map<String, String>
   List<Map<String, String>> _convertTrendsToMaps(List<TrendModel> trends) {
-    return trends.map((trend) => {
-      'title': trend.title,
-      'imagePath': trend.imagePath,
-      'category': trend.category,
-    }).toList();
+    return trends
+        .map(
+          (trend) => {
+            'title': trend.title,
+            'imagePath': trend.imagePath,
+            'category': trend.category,
+          },
+        )
+        .toList();
   }
 
   // Helper method to create a CartItem
@@ -97,7 +106,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       price: product.price,
       quantity: 1,
       imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-      description: product.description ?? '',      category: product.category ?? '',
+      description: product.description ?? '',
+      category: product.category ?? '',
       color: product.colors ?? [],
       images: product.images ?? [],
       brand: product.brand ?? '',
@@ -107,87 +117,98 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
       material: product.material ?? '',
     );
   }
+
   @override
   void dispose() {
     _tabController.dispose();
     _scrollManager.dispose();
-    
+
     // Clear maps to release any references
     _tabKeys.clear();
-    
+
     super.dispose();
   }
 
   @override
   bool get wantKeepAlive => true;
-    @override
-  Widget build(BuildContext context) {    super.build(context);
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     final trends = ref.watch(trendProvider);
     final brandsAsync = ref.watch(primaryCategoryProvider);
-    
+
     // Convert model objects to maps for compatibility with existing components
     final trendMaps = _convertTrendsToMaps(trends);
     final shopLatestFilterMaps = _convertCategoriesToMaps(shopLatestFilters);
-    
+
     // Refresh positions on every build to ensure we've captured the shop latest position
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
-      return brandsAsync.when(
-      loading: () => Scaffold(
-        backgroundColor: DesignSystem.background,
-        body: Center(
-          child: CircularProgressIndicator(
-            color: DesignSystem.primary,
-            strokeWidth: 2,
+    return brandsAsync.when(
+      loading:
+          () => Scaffold(
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            body: Center(
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+                strokeWidth: 2,
+              ),
+            ),
           ),
-        ),
-      ),
-      error: (error, stack) => Scaffold(
-        backgroundColor: DesignSystem.background,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                size: DesignSystem.iconSizeLG * 2,
-                color: DesignSystem.error,
+      error:
+          (error, stack) => Scaffold(
+            backgroundColor: DesignSystem.background,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: DesignSystem.iconSizeLG * 2,
+                    color: DesignSystem.error,
+                  ),
+                  SizedBox(height: DesignSystem.spaceMD),
+                  Text(
+                    'Error loading brands',
+                    style: DesignSystem.headlineSmall,
+                  ),
+                  SizedBox(height: DesignSystem.spaceSM),
+                  Text(
+                    error.toString(),
+                    style: DesignSystem.bodyMedium.copyWith(
+                      color: DesignSystem.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: DesignSystem.spaceLG),
+                  FilledButton(
+                    onPressed: () => ref.refresh(primaryCategoryProvider),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: DesignSystem.primary,
+                      foregroundColor: DesignSystem.onPrimary,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
-              SizedBox(height: DesignSystem.spaceMD),
-              Text(
-                'Error loading brands',
-                style: DesignSystem.headlineSmall,
-              ),
-              SizedBox(height: DesignSystem.spaceSM),
-              Text(
-                error.toString(),
-                style: DesignSystem.bodyMedium.copyWith(
-                  color: DesignSystem.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: DesignSystem.spaceLG),
-              FilledButton(
-                onPressed: () => ref.refresh(primaryCategoryProvider),
-                style: FilledButton.styleFrom(
-                  backgroundColor: DesignSystem.primary,
-                  foregroundColor: DesignSystem.onPrimary,
-                ),
-                child: const Text('Retry'),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
       data: (brands) {
-        return _buildScaffoldContent(context, brands, trendMaps, shopLatestFilterMaps, isMobile);
+        return _buildScaffoldContent(
+          context,
+          brands,
+          trendMaps,
+          shopLatestFilterMaps,
+          isMobile,
+        );
       },
     );
   }
+
   Widget _buildScaffoldContent(
     BuildContext context,
     List<CatalogItem> brands,
@@ -205,17 +226,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
         initialIndex: oldIndex < brands.length ? oldIndex : 0,
       );
     }
-      return Scaffold(
+    return Scaffold(
       backgroundColor: DesignSystem.background,
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
             // Update scroll state directly - don't schedule it for later
             _isScrolled = innerBoxIsScrolled;
-            
+
             final screenWidth = MediaQuery.of(context).size.width;
             final isLargeScreen = screenWidth > 1024;
-            
+
             if (isLargeScreen) {
               return [
                 // Combined responsive navigation header for large screens
@@ -232,7 +253,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
               ];
             }
-            
+
             return [
               // Custom App Bar that stays at the top (mobile only)
               CustomSliverAppBar(
@@ -250,7 +271,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 ),
                 pinned: true,
               ),
-              
+
               // Navigation section with brand tabs and categories (mobile only)
               SliverPersistentHeader(
                 delegate: StickyNavigationDelegate(
@@ -264,54 +285,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                 pinned: true, // Pinned so it stays at top when scrolled
               ),
             ];
-          },          body: TabBarView(
+          },
+          body: TabBarView(
             controller: _tabController,
             physics: const AlwaysScrollableScrollPhysics(),
-            children: brands.map<Widget>((brand) {
-              // Use the categoryProvider to get categories for the selected brand
-              final categoriesAsync = ref.watch(secondaryCategoryProvider);
-              
-              return categoriesAsync.when(                loading: () => Center(
-                  child: CircularProgressIndicator(
-                    color: DesignSystem.primary,
-                    strokeWidth: 2,
-                  ),
-                ),
-                error: (error, stack) => Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline_rounded,
-                        size: DesignSystem.iconSizeLG,
-                        color: DesignSystem.error,
-                      ),
-                      SizedBox(height: DesignSystem.spaceMD),
-                      Text(
-                        'Error loading categories',
-                        style: DesignSystem.titleMedium,
-                      ),
-                      SizedBox(height: DesignSystem.spaceSM),
-                      TextButton(
-                        onPressed: () => ref.refresh(secondaryCategoryProvider),
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
-                ),
-                data: (brandCategories) => _buildTabContent(
-                  context,
-                  brandCategories,
-                  trendMaps,
-                  shopLatestFilterMaps,
-                  isMobile,
-                ),
-              );
-            }).toList(),          ),        ),
+            children:
+                brands.map<Widget>((brand) {
+                  // Use the categoryProvider to get categories for the selected brand
+                  final categoriesAsync = ref.watch(secondaryCategoryProvider);
+
+                  return categoriesAsync.when(
+                    loading:
+                        () => Center(
+                          child: CircularProgressIndicator(
+                            color: DesignSystem.primary,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                    error:
+                        (error, stack) => Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.error_outline_rounded,
+                                size: DesignSystem.iconSizeLG,
+                                color: DesignSystem.error,
+                              ),
+                              SizedBox(height: DesignSystem.spaceMD),
+                              Text(
+                                'Error loading categories',
+                                style: DesignSystem.titleMedium,
+                              ),
+                              SizedBox(height: DesignSystem.spaceSM),
+                              TextButton(
+                                onPressed:
+                                    () =>
+                                        ref.refresh(secondaryCategoryProvider),
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                    data:
+                        (brandCategories) => _buildTabContent(
+                          context,
+                          brandCategories,
+                          trendMaps,
+                          shopLatestFilterMaps,
+                          isMobile,
+                        ),
+                  );
+                }).toList(),
+          ),
+        ),
       ),
     );
   }
-    Widget _buildTabContent(
+
+  Widget _buildTabContent(
     BuildContext context,
     List<CatalogItem> categories,
     List<Map<String, String>> trendMaps,
@@ -319,23 +351,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
     bool isMobile,
   ) {
     // Generate a truly unique identifier for this tab content
-    final String tabIdentifier = categories.isNotEmpty 
-        ? '${categories[0].name}-${categories.length}-${categories.hashCode}'
-        : 'default-${DateTime.now().millisecondsSinceEpoch}';
-      // Create or reuse keys for this specific tab
+    final String tabIdentifier =
+        categories.isNotEmpty
+            ? '${categories[0].name}-${categories.length}-${categories.hashCode}'
+            : 'default-${DateTime.now().millisecondsSinceEpoch}';
+    // Create or reuse keys for this specific tab
     if (!_tabKeys.containsKey(tabIdentifier)) {
       _tabKeys[tabIdentifier] = GlobalKey();
     }
-      // Get the persistent references for this tab
+    // Get the persistent references for this tab
     final shopLatestKey = _tabKeys[tabIdentifier]!;
-    
+
     return Stack(
       children: [
         // Use CustomScrollView that works with NestedScrollView
         CustomScrollView(
           // Remove the separate scroll controller to work with NestedScrollView
           physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [            // Add category navigation at the top of the content
+          slivers: [
+            // Add category navigation at the top of the content
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.only(top: DesignSystem.spaceSM),
@@ -366,27 +400,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
-                  
+
                   SizedBox(height: HomeScreenConstants.sectionSpacing),
-                  
+
                   // Pass the converted trend maps instead of the TrendModel objects
                   TrendReport(
                     trends: trendMaps,
                     onTrendTap: (title, category, imageUrl) {
                       final productState = ref.read(productProvider);
                       // Filter products based on the trend category
-                      final trendProducts = productState.products
-                          .where((product) => 
-                              (product.category.toLowerCase()).contains(category.toLowerCase()) ||
-                              (product.description.toLowerCase()).contains(category.toLowerCase()) ||
-                              (product.name.toLowerCase()).contains(category.toLowerCase()))
-                          .toList();
-                      
+                      final trendProducts =
+                          productState.products
+                              .where(
+                                (product) =>
+                                    (product.category.toLowerCase()).contains(
+                                      category.toLowerCase(),
+                                    ) ||
+                                    (product.description.toLowerCase())
+                                        .contains(category.toLowerCase()) ||
+                                    (product.name.toLowerCase()).contains(
+                                      category.toLowerCase(),
+                                    ),
+                              )
+                              .toList();
+
                       // Use all products if no matching products are found
-                      final productsToShow = trendProducts.isNotEmpty 
-                          ? trendProducts 
-                          : productState.products;
-                          
+                      final productsToShow =
+                          trendProducts.isNotEmpty
+                              ? trendProducts
+                              : productState.products;
+
                       SectionNavigator.navigateToSection(
                         context,
                         title: title,
@@ -397,7 +440,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
-                  
+
                   TopPromotionBanner(
                     title: "Exclusive Offer",
                     subtitle: "Get 50% off on your first purchase!",
@@ -405,10 +448,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     onTap: () {
                       final productState = ref.read(productProvider);
                       // Filter products to show exclusive offers (could be based on discount)
-                      final exclusiveProducts = productState.products
-                          .where((product) => (product.discount ?? 0) >= 50)
-                          .toList();
-                      
+                      final exclusiveProducts =
+                          productState.products
+                              .where((product) => (product.discount ?? 0) >= 50)
+                              .toList();
+
                       SectionNavigator.navigateToSection(
                         context,
                         title: "Exclusive Offer",
@@ -419,7 +463,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       );
                     },
                   ),
-                  
+
                   VacationBanner(
                     title: "VACATION",
                     subtitle: "Effortless pieces for wherever you land.",
@@ -427,166 +471,221 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                     onTap: () {
                       final productState = ref.read(productProvider);
                       // Filter products for vacation collection (could be based on category)
-                      final vacationProducts = productState.products
-                          .where((product) => 
-                              product.category.toLowerCase().contains('vacation') || 
-                              product.category.toLowerCase().contains('summer'))
-                          .toList();
-                      
+                      final vacationProducts =
+                          productState.products
+                              .where(
+                                (product) =>
+                                    product.category.toLowerCase().contains(
+                                      'vacation',
+                                    ) ||
+                                    product.category.toLowerCase().contains(
+                                      'summer',
+                                    ),
+                              )
+                              .toList();
+
                       SectionNavigator.navigateToSection(
                         context,
                         title: "VACATION COLLECTION",
                         subtitle: "Effortless pieces for wherever you land.",
-                        products: vacationProducts.isEmpty ? productState.products : vacationProducts,
+                        products:
+                            vacationProducts.isEmpty
+                                ? productState.products
+                                : vacationProducts,
                         createCartItemCallback: _createCartItem,
-                        backgroundImageUrl: "https://images.pexels.com/photos/3935702/pexels-photo-3935702.jpeg",
+                        backgroundImageUrl:
+                            "https://images.pexels.com/photos/3935702/pexels-photo-3935702.jpeg",
                       );
                     },
                   ),
                 ],
               ),
             ),
-            
+
             // Shop by Brand Section
             SliverToBoxAdapter(
               child: ShopByBrandSection(
                 brands: [
                   {
                     'name': 'NOVA MEN',
-                    'imageUrl': 'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'NOVA LUXE',
-                    'imageUrl': 'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'NOVA CURVE',
-                    'imageUrl': 'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'NOVA KIDS',
-                    'imageUrl': 'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'NOVA SPORT',
-                    'imageUrl': 'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'NOVA BEAUTY',
-                    'imageUrl': 'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                 ],
               ),
             ),
-            
+
             // Island Escape Banner
             SliverToBoxAdapter(
               child: IslandEscapeBanner(
                 title: "ISLAND ESCAPE",
-                subtitle: "Swim, linens, florals—basically a vacation in your closet.",
+                subtitle:
+                    "Swim, linens, florals—basically a vacation in your closet.",
                 buttonText: "SHOP NOW",
                 onTap: () {
                   final productState = ref.read(productProvider);
                   // Filter products for island escape collection
-                  final islandProducts = productState.products
-                      .where((product) => 
-                          product.category.toLowerCase().contains('swim') || 
-                          product.category.toLowerCase().contains('beach') ||
-                          product.material.toLowerCase().contains('linen'))
-                      .toList();
-                  
+                  final islandProducts =
+                      productState.products
+                          .where(
+                            (product) =>
+                                product.category.toLowerCase().contains(
+                                  'swim',
+                                ) ||
+                                product.category.toLowerCase().contains(
+                                  'beach',
+                                ) ||
+                                product.material.toLowerCase().contains(
+                                  'linen',
+                                ),
+                          )
+                          .toList();
+
                   SectionNavigator.navigateToSection(
                     context,
                     title: "ISLAND ESCAPE",
-                    subtitle: "Swim, linens, florals—basically a vacation in your closet.",
-                    products: islandProducts.isEmpty ? productState.products : islandProducts,
+                    subtitle:
+                        "Swim, linens, florals—basically a vacation in your closet.",
+                    products:
+                        islandProducts.isEmpty
+                            ? productState.products
+                            : islandProducts,
                     createCartItemCallback: _createCartItem,
-                    backgroundImageUrl: "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",                        backgroundColor: DesignSystem.surface,
+                    backgroundImageUrl:
+                        "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",
+                    backgroundColor: DesignSystem.surface,
                   );
                 },
               ),
             ),
-            
+
             // Shop by Category Section
             SliverToBoxAdapter(
               child: ShopByCatalogSection(
                 categories: [
                   {
                     'name': 'Dresses',
-                    'imageUrl': 'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'Matching Sets',
-                    'imageUrl': 'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'Tops',
-                    'imageUrl': 'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'Bottoms',
-                    'imageUrl': 'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'Shoes',
-                    'imageUrl': 'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'Sleepwear',
-                    'imageUrl': 'https://images.pexels.com/photos/388415/pexels-photo-388415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/388415/pexels-photo-388415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                   {
                     'name': 'Activewear',
-                    'imageUrl': 'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'imageUrl':
+                        'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                   },
                 ],
                 onCategoryTap: (categoryName, imageUrl) {
                   final productState = ref.read(productProvider);
-                  
+
                   // Filter products based on the selected category
-                  final categoryProducts = productState.products
-                      .where((product) => 
-                        (product.category.toLowerCase()).contains(categoryName.toLowerCase()) ||
-                        (product.name.toLowerCase()).contains(categoryName.toLowerCase()) ||
-                        (product.description.toLowerCase()).contains(categoryName.toLowerCase()))
-                      .toList();
-                  
+                  final categoryProducts =
+                      productState.products
+                          .where(
+                            (product) =>
+                                (product.category.toLowerCase()).contains(
+                                  categoryName.toLowerCase(),
+                                ) ||
+                                (product.name.toLowerCase()).contains(
+                                  categoryName.toLowerCase(),
+                                ) ||
+                                (product.description.toLowerCase()).contains(
+                                  categoryName.toLowerCase(),
+                                ),
+                          )
+                          .toList();
+
                   // Navigate to section detail screen
                   SectionNavigator.navigateToSection(
                     context,
                     title: categoryName,
                     subtitle: "Shop by Category",
-                    products: categoryProducts.isNotEmpty ? categoryProducts : productState.products,
+                    products:
+                        categoryProducts.isNotEmpty
+                            ? categoryProducts
+                            : productState.products,
                     createCartItemCallback: _createCartItem,
                     backgroundImageUrl: imageUrl,
                   );
                 },
               ),
-            ),            // Shop The Latest Section with a unique key for each tab
+            ), // Shop The Latest Section with a unique key for each tab
             SliverToBoxAdapter(
               child: ShopTheLatestSection(
                 // Use ValueKey with tabIdentifier to ensure uniqueness
                 key: ValueKey('shop-latest-$tabIdentifier'),
                 quickFilters: shopLatestFilterMaps,
                 onFilterSelected: (index) {
-                  ref.read(shopLatestFilterProvider.notifier).selectCategory(index);
+                  ref
+                      .read(shopLatestFilterProvider.notifier)
+                      .selectCategory(index);
                 },
                 onLoadMore: _loadMoreProducts,
                 isLoadingMore: _isLoadingMore,
                 sectionKey: shopLatestKey,
               ),
             ),
-            
+
             // Bottom padding
             SliverToBoxAdapter(
               child: SizedBox(
-                height: isMobile 
-                    ? HomeScreenConstants.mobileBottomPadding 
-                    : HomeScreenConstants.bottomPadding
+                height:
+                    isMobile
+                        ? HomeScreenConstants.mobileBottomPadding
+                        : HomeScreenConstants.bottomPadding,
               ),
             ),
           ],
-        ),        // Fixed sticky filter at the top when scrolled
+        ), // Fixed sticky filter at the top when scrolled
         Positioned(
           top: 0, // Position at the top of the stack
           left: 0,
@@ -597,7 +696,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
             curve: Curves.easeInOut,
             child: AnimatedOpacity(
               opacity: _isScrolled ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),              child: Container(
+              duration: const Duration(milliseconds: 200),
+              child: Container(
                 height: 36.0,
                 decoration: BoxDecoration(
                   color: DesignSystem.background,
@@ -608,7 +708,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                   child: QuickFilters(
                     filters: shopLatestFilterMaps,
                     onFilterSelected: (index) {
-                      ref.read(shopLatestFilterProvider.notifier).selectCategory(index);
+                      ref
+                          .read(shopLatestFilterProvider.notifier)
+                          .selectCategory(index);
                     },
                     usePills: true,
                     backgroundColor: DesignSystem.background,
@@ -620,7 +722,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with AutomaticKeepAlive
                       horizontal: DesignSystem.spaceSM,
                       vertical: DesignSystem.spaceXS,
                     ),
-                    alignment: Alignment.centerLeft,                  ),
+                    alignment: Alignment.centerLeft,
+                  ),
                 ),
               ),
             ),

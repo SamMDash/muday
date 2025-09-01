@@ -1,0 +1,81 @@
+# Dart/Flutter specific
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+flutter_*.png
+linked_*.ds
+unlinked.ds
+unlinked_spec.ds
+
+# IDE/Editor specific
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Development files
+.devcontainer/
+docker-compose.override.yml
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Test files
+test/
+integration_test/
+
+# Platform specific builds (we only want web for Docker)
+android/
+ios/
+linux/
+macos/
+windows/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Node modules (if any)
+node_modules/
+
+# Coverage and testing
+coverage/
+*.lcov
+
+# Firebase (keep firebase.json but exclude others)
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Tool and server directories during development
+tool/
+server/
+
+# Text files with sample data
+*.txt
+products_data.json
