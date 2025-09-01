@@ -3,6 +3,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/products/services/product_recommendation_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
@@ -19,6 +20,7 @@ import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
+import 'package:zemen/features/products/presentation/widgets/enhanced_image_viewer.dart';
 import 'package:zemen/app/theme/utils/color_utils.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -37,6 +39,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with SingleTickerProviderStateMixin {
   final ProductService _productService = ProductService();
+  final ProductRecommendationService _recommendationService = ProductRecommendationService();
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
   int _currentImageIndex = 0;
@@ -44,6 +47,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> with 
   int quantity = 1;
   late Future<Product> _productFuture;
   late Future<List<Product>> _relatedProductsFuture = Future.value([]);
+  late Future<Map<String, List<Product>>> _recommendationsFuture = Future.value({});
 
   @override
   void initState() {
@@ -342,57 +346,21 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       ),
     );
   }
-    Widget _buildImageCarousel(Product product) {
-    final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0; // Increased image height
+  Widget _buildImageCarousel(Product product) {
+    final imageHeight = MediaQuery.of(context).size.width > 768 ? 700.0 : 500.0;
     
-    // Handle empty images array
-    if (product.images.isEmpty) {
-      return Container(
-        height: imageHeight,
-        color: Colors.grey[200],
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.image_not_supported, 
-                 color: Colors.grey.shade400, 
-                 size: 80),
-            const SizedBox(height: 16),
-            Text(
-              'No images available',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
-            ),
-          ],
-        ),
-      );
-    }
-    
-    return Stack(
-      children: [
-        // Main carousel
-        CarouselSlider.builder(
-          itemCount: product.images.length,
-          options: CarouselOptions(
-            height: imageHeight,
-            autoPlay: product.images.length > 1,
-            autoPlayInterval: const Duration(seconds: 4),
-            viewportFraction: 1,
-            onPageChanged: (index, reason) {
-              setState(() {
-                _currentImageIndex = index;
-              });
-            },
-            enlargeCenterPage: true,
-          ),
-          itemBuilder: (context, index, realIndex) {
-            // Ensure index is within bounds
-            if (index >= product.images.length) {
-              return Container(
-                color: Colors.grey[200],
-                child: const Center(
-                  child: Icon(Icons.error_outline, color: Colors.grey),
-                ),
-              );
-            }
+    // Use our enhanced image viewer
+    return ProductImageCarousel(
+      imageUrls: product.images,
+      height: imageHeight,
+      heroTag: widget.heroTag ?? 'product_${product.id}',
+      onImageTapped: (index) {
+        setState(() {
+          _currentImageIndex = index;
+        });
+      },
+    );
+  }
             
             // Use Hero animation if heroTag is provided
             Widget imageWidget = GestureDetector(
