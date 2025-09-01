@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     wget \
     lib32stdc++6 \
     lib32z1 \
-    openjdk-11-jdk \
+    openjdk-21-jdk \
     ca-certificates \
     sudo \
     procps \
@@ -31,14 +31,15 @@ RUN groupadd docker || true && usermod -aG docker flutter
 USER flutter
 WORKDIR /home/flutter
 
-# Set Flutter version and channel
-ENV FLUTTER_VERSION=3.10.5
-ENV FLUTTER_CHANNEL=stable
+# Set Flutter paths
 ENV FLUTTER_HOME=/home/flutter/flutter
 ENV PATH="${FLUTTER_HOME}/bin:${FLUTTER_HOME}/bin/cache/dart-sdk/bin:${PATH}"
 
-# Clone Flutter SDK
-RUN git clone https://github.com/flutter/flutter.git -b $FLUTTER_CHANNEL --depth 1 $FLUTTER_HOME
+# Clone Flutter SDK (stable branch)
+RUN git clone https://github.com/flutter/flutter.git -b stable --depth 1 $FLUTTER_HOME
+
+# Upgrade to latest stable Flutter version
+RUN flutter upgrade
 
 # Run flutter doctor to pre-download Dart SDK and dependencies
 RUN flutter doctor
