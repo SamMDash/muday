@@ -1,6 +1,7 @@
-import 'dart:io' show SocketException;
+import 'dart:io' show SocketException, Platform;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -70,7 +71,9 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       
       if (success) {
         if (mounted) {
-          GoRouter.of(context).goNamed('home');
+          // Send verification email and redirect to verification screen
+          await authService.sendEmailVerification(_emailController.text);
+          GoRouter.of(context).pushNamed('verifyEmail', extra: _emailController.text);
         }
       } else {
         if (mounted) {
@@ -373,6 +376,91 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
                 
+                // Or divider
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: Colors.grey[300])),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'Or join with',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: Colors.grey[300])),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                
+                // Social Login Buttons
+                Row(
+                  children: [
+                    // Google Sign-In
+                    Expanded(
+                      child: SizedBox(
+                        height: 50,
+                        child: OutlinedButton.icon(
+                          onPressed: _isLoading || authState.isLoading ? null : _signInWithGoogle,
+                          icon: Image.asset(
+                            'assets/images/google_logo.png',
+                            height: 20,
+                            errorBuilder: (context, error, stackTrace) => 
+                                const Icon(Icons.g_translate, color: Colors.red),
+                          ),
+                          label: const Text('Google'),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.grey.shade300),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    
+                    // Facebook Sign-In
+                    Expanded(
+                      child: SizedBox(
+                        height: 50,
+                        child: OutlinedButton.icon(
+                          onPressed: _isLoading || authState.isLoading ? null : _signInWithFacebook,
+                          icon: const Icon(Icons.facebook, color: Colors.blue),
+                          label: const Text('Facebook'),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.grey.shade300),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 12),
+                
+                // Apple Sign-In (iOS/Web only)
+                if (Platform.isIOS || kIsWeb)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: OutlinedButton.icon(
+                      onPressed: _isLoading || authState.isLoading ? null : _signInWithApple,
+                      icon: const Icon(Icons.apple, color: Colors.black),
+                      label: const Text('Continue with Apple'),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: Colors.grey.shade300),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+                
+                const SizedBox(height: 24),
+                
                 // Login Link
                 Center(
                   child: TextButton(
@@ -392,6 +480,96 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _errorMessage = null;
+    });
+
+    try {
+      final authService = ref.read(authServiceProvider.notifier);
+      final success = await authService.signInWithGoogle();
+      
+      if (success) {
+        if (mounted) {
+          GoRouter.of(context).goNamed('home');
+        }
+      } else {
+        if (mounted) {
+          final error = ref.read(authServiceProvider).errorMessage;
+          setState(() {
+            _errorMessage = error ?? 'Google sign-in failed. Please try again.';
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Google sign-in failed. Please try again.';
+        });
+      }
+    }
+  }
+
+  Future<void> _signInWithFacebook() async {
+    setState(() {
+      _errorMessage = null;
+    });
+
+    try {
+      final authService = ref.read(authServiceProvider.notifier);
+      final success = await authService.signInWithFacebook();
+      
+      if (success) {
+        if (mounted) {
+          GoRouter.of(context).goNamed('home');
+        }
+      } else {
+        if (mounted) {
+          final error = ref.read(authServiceProvider).errorMessage;
+          setState(() {
+            _errorMessage = error ?? 'Facebook sign-in failed. Please try again.';
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Facebook sign-in failed. Please try again.';
+        });
+      }
+    }
+  }
+
+  Future<void> _signInWithApple() async {
+    setState(() {
+      _errorMessage = null;
+    });
+
+    try {
+      final authService = ref.read(authServiceProvider.notifier);
+      final success = await authService.signInWithApple();
+      
+      if (success) {
+        if (mounted) {
+          GoRouter.of(context).goNamed('home');
+        }
+      } else {
+        if (mounted) {
+          final error = ref.read(authServiceProvider).errorMessage;
+          setState(() {
+            _errorMessage = error ?? 'Apple sign-in failed. Please try again.';
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Apple sign-in failed. Please try again.';
+        });
+      }
+    }
   }
 
   @override

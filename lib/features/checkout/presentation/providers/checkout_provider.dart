@@ -11,7 +11,11 @@ class CheckoutState {
   final double shippingPrice;
   final bool isLoading;
   final String? error;
-  
+
+  // Guest checkout support
+  final bool isGuestCheckout;
+  final Map<String, dynamic>? guestInfo;
+
   // Enhanced checkout features
   final TaxDetails? taxDetails;
   final List<ShippingOption> availableShippingOptions;
@@ -26,6 +30,8 @@ class CheckoutState {
     this.shippingPrice = 0.0,
     this.isLoading = false,
     this.error,
+    this.isGuestCheckout = false,
+    this.guestInfo,
     this.taxDetails,
     this.availableShippingOptions = const [],
     this.selectedShippingOption,
@@ -40,6 +46,8 @@ class CheckoutState {
     double? shippingPrice,
     bool? isLoading,
     String? error,
+    bool? isGuestCheckout,
+    Map<String, dynamic>? guestInfo,
     TaxDetails? taxDetails,
     List<ShippingOption>? availableShippingOptions,
     ShippingOption? selectedShippingOption,
@@ -53,7 +61,9 @@ class CheckoutState {
       taxPrice: taxPrice ?? this.taxPrice,
       shippingPrice: shippingPrice ?? this.shippingPrice,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: error ?? this.error,
+      isGuestCheckout: isGuestCheckout ?? this.isGuestCheckout,
+      guestInfo: guestInfo ?? this.guestInfo,
       taxDetails: taxDetails ?? this.taxDetails,
       availableShippingOptions: availableShippingOptions ?? this.availableShippingOptions,
       selectedShippingOption: selectedShippingOption ?? this.selectedShippingOption,
@@ -61,6 +71,8 @@ class CheckoutState {
       discountCode: clearDiscount ? null : (discountCode ?? this.discountCode),
     );
   }
+}
+
 
   /// Get total discount amount (product + shipping)
   double get totalDiscount => (appliedDiscount?.savings ?? 0.0);
@@ -297,6 +309,25 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     final shippingAmount = state.effectiveShippingCost;
     
     return (subtotal - discountAmount) + taxAmount + shippingAmount;
+  }
+
+  // Enable guest checkout
+  void enableGuestCheckout() {
+    state = state.copyWith(isGuestCheckout: true);
+  }
+
+  // Save guest information
+  void saveGuestInfo(Map<String, dynamic> guestInfo) {
+    state = state.copyWith(
+      guestInfo: guestInfo,
+      isGuestCheckout: true,
+    );
+  }
+
+  // Check if user wants to create account after guest checkout
+  void convertGuestToUser(String email, String password) {
+    // This would trigger account creation flow
+    // Implementation depends on your backend requirements
   }
 
   // Reset checkout data

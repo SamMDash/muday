@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, File;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart'; // Added for debugPrint
@@ -14,6 +14,8 @@ import 'package:zemen/core/services/http/default_http_client.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/features/auth/services/wrappers/google_sign_in_wrapper.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Provider for the authentication service
 final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) {
@@ -896,6 +898,140 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  /// Sign in with Facebook
+  Future<bool> signInWithFacebook() async {
+    try {
+      _logger.d('Facebook sign-in initiated');
+      state = AuthState.loading;
+
+      // Request login with Facebook
+      final LoginResult result = await FacebookAuth.instance.login(
+        permissions: ['email', 'public_profile'],
+      );
+
+      if (result.status == LoginStatus.success && result.accessToken != null) {
+        // Get user data from Facebook
+        final userData = await FacebookAuth.instance.getUserData();
+        
+        final name = userData['name'] ?? '';
+        final email = userData['email'] ?? '';
+        final photoUrl = userData['picture']?['data']?['url'];
+
+        // Authenticate with backend using Facebook access token
+        return await _authenticateWithBackend(
+          idToken: result.accessToken!.tokenString,
+          authProvider: 'facebook',
+          name: name,
+          email: email,
+          photoUrl: photoUrl,
+        );
+      } else {
+        final errorMessage = result.message ?? 'Facebook sign-in failed';
+        state = AuthState.withError(errorMessage);
+        _logAnalyticsEvent('social_login', {
+          'provider': 'facebook',
+          'success': 'false',
+          'error': errorMessage,
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Facebook sign-in error: $e');
+      state = AuthState.withError('Error signing in with Facebook');
+      _logAnalyticsEvent('social_login', {
+        'provider': 'facebook',
+        'success': 'false',
+        'error': e.toString(),
+      });
+      return false;
+    }
+  }
+
+  /// Sign in with Apple
+  Future<bool> signInWithApple() async {
+    try {
+      _logger.d('Apple sign-in initiated');
+      state = AuthState.loading;
+
+      // Check if Apple Sign-In is available
+      if (!await SignInWithApple.isAvailable()) {
+        state = AuthState.withError('Apple Sign-In is not available on this device');
+        return false;
+      }
+
+      // Request credential from Apple
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        webAuthenticationOptions: kIsWeb ? WebAuthenticationOptions(
+          clientId: 'your.app.bundle.id', // Replace with your actual client ID
+          redirectUri: Uri.parse('https://your-domain.com/auth/apple/callback'),
+        ) : null,
+      );
+
+      if (credential.identityToken != null) {
+        // Construct name from Apple's response
+        final name = credential.givenName != null && credential.familyName != null
+            ? '${credential.givenName} ${credential.familyName}'
+            : credential.givenName ?? '';
+        
+        final email = credential.email ?? '';
+
+        // Authenticate with backend using Apple identity token
+        return await _authenticateWithBackend(
+          idToken: credential.identityToken!,
+          authProvider: 'apple',
+          name: name,
+          email: email,
+        );
+      } else {
+        state = AuthState.withError('Apple Sign-In failed - no identity token received');
+        _logAnalyticsEvent('social_login', {
+          'provider': 'apple',
+          'success': 'false',
+          'error': 'no_identity_token',
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Apple sign-in error: $e');
+      
+      String errorMessage;
+      if (e is SignInWithAppleAuthorizationException) {
+        switch (e.code) {
+          case AuthorizationErrorCode.canceled:
+            errorMessage = 'Apple Sign-In was cancelled';
+            break;
+          case AuthorizationErrorCode.failed:
+            errorMessage = 'Apple Sign-In failed';
+            break;
+          case AuthorizationErrorCode.invalidResponse:
+            errorMessage = 'Invalid response from Apple Sign-In';
+            break;
+          case AuthorizationErrorCode.notHandled:
+            errorMessage = 'Apple Sign-In not handled';
+            break;
+          case AuthorizationErrorCode.unknown:
+          default:
+            errorMessage = 'Unknown error during Apple Sign-In';
+            break;
+        }
+      } else {
+        errorMessage = 'Error signing in with Apple';
+      }
+      
+      state = AuthState.withError(errorMessage);
+      _logAnalyticsEvent('social_login', {
+        'provider': 'apple',
+        'success': 'false',
+        'error': e.toString(),
+      });
+      return false;
+    }
+  }
+
   /// Log analytics event
   void _logAnalyticsEvent(String eventName, Map<String, dynamic> parameters) async {
     try {
@@ -954,6 +1090,351 @@ class AuthService extends StateNotifier<AuthState> {
     } catch (e) {
       debugPrint('Error retrieving auth token: $e');
       return null;
+    }
+  }
+
+  /// Upload profile image
+  Future<bool> uploadProfileImage(File imageFile) async {
+    if (!state.isAuthenticated || state.user == null) {
+      state = state.copyWith(errorMessage: 'Not authenticated');
+      return false;
+    }
+
+    try {
+      final fileName = 'profile_${state.user!.id}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      
+      final formData = FormData.fromMap({
+        'profile_image': await MultipartFile.fromFile(
+          imageFile.path,
+          filename: fileName,
+        ),
+      });
+
+      final response = await _httpClient.post(
+        '$_baseUrl/upload-profile-image',
+        data: formData,
+        options: await _getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        final photoUrl = response.data['photoUrl'];
+        
+        if (photoUrl != null && state.user != null) {
+          // Update user with new photo URL
+          final updatedUser = User(
+            id: state.user!.id,
+            name: state.user!.name,
+            email: state.user!.email,
+            displayName: state.user!.displayName,
+            role: state.user!.role,
+            photoUrl: photoUrl,
+            isVerified: state.user!.isVerified,
+          );
+
+          // Save updated user data
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_userDataKey, json.encode(updatedUser.toJson()));
+
+          // Update state
+          state = state.copyWith(user: updatedUser);
+        }
+
+        _logAnalyticsEvent('profile_image_uploaded', {'success': 'true'});
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Failed to upload image';
+        state = state.copyWith(errorMessage: errorMsg);
+        _logAnalyticsEvent('profile_image_uploaded', {
+          'success': 'false',
+          'error': errorMsg,
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Upload profile image error: $e');
+      state = state.copyWith(errorMessage: 'Failed to upload image. Please try again.');
+      _logAnalyticsEvent('profile_image_uploaded', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      return false;
+    }
+  }
+
+  /// Delete user account
+  Future<bool> deleteAccount() async {
+    if (!state.isAuthenticated || state.user == null) {
+      state = state.copyWith(errorMessage: 'Not authenticated');
+      return false;
+    }
+
+    try {
+      final response = await _httpClient.delete(
+        '${ApiConfig.apiUrl}/users/me',
+        options: await _getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        // Clear all local data
+        await TokenStorage.deleteTokens();
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_userDataKey);
+
+        // Reset state
+        state = AuthState.initial;
+
+        _logAnalyticsEvent('account_deleted', {'success': 'true'});
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Failed to delete account';
+        state = state.copyWith(errorMessage: errorMsg);
+        _logAnalyticsEvent('account_deleted', {
+          'success': 'false',
+          'error': errorMsg,
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Delete account error: $e');
+      state = state.copyWith(errorMessage: 'Network error. Please check your connection.');
+      _logAnalyticsEvent('account_deleted', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      return false;
+    }
+  }
+
+  /// Change user password
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (!state.isAuthenticated || state.user == null) {
+      state = state.copyWith(errorMessage: 'Not authenticated');
+      return false;
+    }
+
+    state = state.copyWith(isLoading: true);
+
+    try {
+      final response = await _httpClient.patch(
+        '$_baseUrl/change-password',
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+        options: await _getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: null,
+        );
+        
+        _logAnalyticsEvent('password_changed', {
+          'success': 'true',
+        });
+        
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Failed to change password';
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: errorMsg,
+        );
+        
+        _logAnalyticsEvent('password_changed', {
+          'success': 'false',
+          'error': errorMsg,
+        });
+        
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Change password error: $e');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Network error. Please check your connection.',
+      );
+      
+      _logAnalyticsEvent('password_changed', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      
+      return false;
+    }
+  }
+
+  /// Send email verification to user
+  Future<bool> sendEmailVerification(String email) async {
+    try {
+      final response = await _httpClient.post(
+        '$_baseUrl/send-verification',
+        data: {'email': email},
+      );
+
+      if (response.statusCode == 200) {
+        _logAnalyticsEvent('email_verification_sent', {
+          'success': 'true',
+          'email': email,
+        });
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Failed to send verification email';
+        state = state.copyWith(errorMessage: errorMsg);
+        _logAnalyticsEvent('email_verification_sent', {
+          'success': 'false',
+          'error': errorMsg,
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Send email verification error: $e');
+      state = state.copyWith(errorMessage: 'Network error. Please check your connection.');
+      _logAnalyticsEvent('email_verification_sent', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      return false;
+    }
+  }
+
+  /// Resend email verification
+  Future<bool> resendVerificationEmail(String email) async {
+    try {
+      final response = await _httpClient.post(
+        '$_baseUrl/resend-verification',
+        data: {'email': email},
+      );
+
+      if (response.statusCode == 200) {
+        _logAnalyticsEvent('email_verification_resent', {
+          'success': 'true',
+          'email': email,
+        });
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Failed to resend verification email';
+        state = state.copyWith(errorMessage: errorMsg);
+        _logAnalyticsEvent('email_verification_resent', {
+          'success': 'false',
+          'error': errorMsg,
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Resend email verification error: $e');
+      state = state.copyWith(errorMessage: 'Network error. Please check your connection.');
+      _logAnalyticsEvent('email_verification_resent', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      return false;
+    }
+  }
+
+  /// Check if user's email is verified
+  Future<bool> checkEmailVerification() async {
+    if (!state.isAuthenticated) {
+      return false;
+    }
+
+    try {
+      final response = await _httpClient.get(
+        '$_baseUrl/verify-status',
+        options: await _getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        final isVerified = response.data['isVerified'] ?? false;
+        
+        // Update user state with verification status
+        if (state.user != null && isVerified) {
+          final updatedUserData = state.user!.toJson();
+          updatedUserData['isVerified'] = true;
+          
+          // Save updated user data
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_userDataKey, json.encode(updatedUserData));
+          
+          // Update state
+          state = state.copyWith(
+            user: User.fromJson(updatedUserData),
+          );
+        }
+        
+        _logAnalyticsEvent('email_verification_checked', {
+          'success': 'true',
+          'isVerified': isVerified.toString(),
+        });
+        
+        return isVerified;
+      } else {
+        _logAnalyticsEvent('email_verification_checked', {
+          'success': 'false',
+          'error': 'api_error',
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Check email verification error: $e');
+      _logAnalyticsEvent('email_verification_checked', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      return false;
+    }
+  }
+
+  /// Verify email with token (from email link)
+  Future<bool> verifyEmailWithToken(String token) async {
+    try {
+      final response = await _httpClient.post(
+        '$_baseUrl/verify-email',
+        data: {'token': token},
+      );
+
+      if (response.statusCode == 200) {
+        // If user is logged in, update their verification status
+        if (state.isAuthenticated && state.user != null) {
+          final updatedUserData = state.user!.toJson();
+          updatedUserData['isVerified'] = true;
+          
+          // Save updated user data
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_userDataKey, json.encode(updatedUserData));
+          
+          // Update state
+          state = state.copyWith(
+            user: User.fromJson(updatedUserData),
+          );
+        }
+        
+        _logAnalyticsEvent('email_verified', {
+          'success': 'true',
+        });
+        
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Invalid or expired verification token';
+        state = state.copyWith(errorMessage: errorMsg);
+        _logAnalyticsEvent('email_verified', {
+          'success': 'false',
+          'error': errorMsg,
+        });
+        return false;
+      }
+    } catch (e) {
+      _logger.e('Verify email with token error: $e');
+      state = state.copyWith(errorMessage: 'Network error. Please check your connection.');
+      _logAnalyticsEvent('email_verified', {
+        'success': 'false',
+        'error': 'network_error',
+      });
+      return false;
     }
   }
 
