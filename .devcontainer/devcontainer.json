@@ -13,11 +13,12 @@
     "vscode": {
       "extensions": [
         "Dart-Code.flutter",
-        "Dart-Code.dart-code"
+        "Dart-Code.dart-code",
+        "ms-vscode-remote.remote-containers"
       ]
     }
   },
   "remoteUser": "flutter",
-  "workspaceFolder": " /workspaces/zemen-flutter",
-  "postCreateCommand": "flutter doctor"
+  "workspaceFolder": "/workspaces/zemen-flutter",
+  "postCreateCommand": "flutter pub get && flutter run -d web-server"
 }
