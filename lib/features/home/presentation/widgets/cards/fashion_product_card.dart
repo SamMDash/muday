@@ -104,6 +104,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   }
 
   Widget _buildProductImage() {
+    final hasImage = widget.imageUrl.isNotEmpty;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -115,27 +116,37 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDesignSystem.radiusSM),
-        ),        child: AspectRatio(
+        ),
+        child: AspectRatio(
           aspectRatio: 0.55,
-          child: Image.network(
-            widget.imageUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              LoggerService.logError(
-                'FashionProductCard: Image load failed',
-                error: error,
-                stackTrace: stackTrace,
-              );
-              return Container(
-                color: AppDesignSystem.surfaceVariant,
-                child: Icon(
-                  Icons.image_not_supported_outlined,
-                  color: AppDesignSystem.onSurfaceVariant,
-                  size: AppDesignSystem.iconSize,
+          child: hasImage
+              ? Image.network(
+                  widget.imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    LoggerService.logError(
+                      'FashionProductCard: Image load failed',
+                      error: error,
+                      stackTrace: stackTrace,
+                    );
+                    return Container(
+                      color: AppDesignSystem.surfaceVariant,
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: AppDesignSystem.onSurfaceVariant,
+                        size: AppDesignSystem.iconSize,
+                      ),
+                    );
+                  },
+                )
+              : Container(
+                  color: AppDesignSystem.surfaceVariant,
+                  child: Icon(
+                    Icons.image_outlined,
+                    color: AppDesignSystem.onSurfaceVariant,
+                    size: AppDesignSystem.iconSize,
+                  ),
                 ),
-              );
-            },
-          ),
         ),
       ),
     );
@@ -316,21 +327,32 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     return Row(
       children: widget.colors!.take(4).map((colorName) {
         final color = _getColorFromName(colorName);
-        return Container(
-          margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
-          width: AppDesignSystem.spaceMD,
-          height: AppDesignSystem.spaceMD,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-            border: Border.all(
-              color: color == Colors.white 
-                  ? AppDesignSystem.outline 
-                  : Colors.transparent,
-              width: 1,
+        return Tooltip(
+          message: colorName,
+          child: Container(
+            margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+            width: AppDesignSystem.spaceMD,
+            height: AppDesignSystem.spaceMD,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+              border: Border.all(
+                color: color == Colors.white
+                    ? AppDesignSystem.outline
+                    : Colors.transparent,
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 2,
+                  offset: Offset(0, 1),
+                ),
+              ],
             ),
           ),
-        );      }).toList(),
+        );
+      }).toList(),
     );
   }
 

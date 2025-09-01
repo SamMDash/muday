@@ -164,52 +164,77 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _scrollManager.refreshPositions();
     });
     return brandsAsync.when(
-      loading:
-          () => Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            body: Center(
-              child: CircularProgressIndicator(
-                color: Theme.of(context).colorScheme.primary,
+      loading: () => Scaffold(
+        backgroundColor: AppDesignSystem.background,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(
+                color: AppDesignSystem.primary,
                 strokeWidth: 2,
               ),
-            ),
+              SizedBox(height: AppDesignSystem.spaceMD),
+              Text(
+                'Loading brands...',
+                style: AppDesignSystem.bodyMedium,
+              ),
+            ],
           ),
+        ),
+      ),
       error: (error, stack) {
         LoggerService.logError('HomeScreen: Error loading brands', error: error, stackTrace: stack);
         return Scaffold(
           backgroundColor: AppDesignSystem.background,
           body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.error_outline_rounded,
-                  size: AppDesignSystem.iconSizeLG * 2,
-                  color: AppDesignSystem.error,
+            child: Card(
+              elevation: AppDesignSystem.cardElevation,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.space4),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: AppDesignSystem.iconSizeLG * 2,
+                      color: AppDesignSystem.error,
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceMD),
+                    Text(
+                      'Error loading brands',
+                      style: AppDesignSystem.headlineSmall,
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceSM),
+                    Text(
+                      error.toString(),
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceLG),
+                    FilledButton(
+                      onPressed: () => ref.refresh(primaryCategoryProvider),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppDesignSystem.primary,
+                        foregroundColor: AppDesignSystem.onPrimary,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spaceLG,
+                          vertical: AppDesignSystem.spaceMD,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                        ),
+                      ),
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
-                SizedBox(height: AppDesignSystem.spaceMD),
-                Text(
-                  'Error loading brands',
-                  style: AppDesignSystem.headlineSmall,
-                ),
-                SizedBox(height: AppDesignSystem.spaceSM),
-                Text(
-                  error.toString(),
-                  style: AppDesignSystem.bodyMedium.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppDesignSystem.spaceLG),
-                FilledButton(
-                  onPressed: () => ref.refresh(primaryCategoryProvider),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppDesignSystem.primary,
-                    foregroundColor: AppDesignSystem.onPrimary,
-                  ),
-                  child: const Text('Retry'),
-                ),
-              ],
+              ),
             ),
           ),
         );
