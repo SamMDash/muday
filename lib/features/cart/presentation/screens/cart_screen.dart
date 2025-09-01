@@ -335,8 +335,13 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
         // Discount code section
         DiscountCodeSection(
+          subtotal: cartState.total,
+          cartItems: cartState.items,
+          isFirstTimeCustomer: !authState.isAuthenticated, // Assume non-authenticated users are first-time
+          isStudentVerified: false, // Could be enhanced with user profile check
           onApplyDiscount: () {
-            // Handle discount application
+            // Trigger cart total recalculation if needed
+            // The discount is handled by the checkout provider
           },
         ),
       ]),
