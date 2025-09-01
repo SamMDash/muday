@@ -71,6 +71,12 @@ class HelpCenterScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            _FAQItem(
+              title: 'All FAQs', 
+              articles: 20, 
+              onTap: () => context.push('/faq'),
+            ),
+            const Divider(),
             const _FAQItem(title: 'Returns', articles: 5),
             const Divider(),
             const _FAQItem(title: 'Shipping', articles: 4),
@@ -78,6 +84,43 @@ class HelpCenterScreen extends StatelessWidget {
             const _FAQItem(title: 'Orders', articles: 3),
             const Divider(),
             const _FAQItem(title: 'Payments', articles: 6),
+            const SizedBox(height: 24),
+            const Text(
+              'SUPPORT',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.chat, color: Colors.blue),
+              title: const Text('Live Chat Support'),
+              subtitle: const Text('Chat with our support team'),
+              trailing: const Icon(Icons.arrow_forward_ios),
+              onTap: () => context.push('/customer-support-chat'),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'LEGAL',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.description, color: Colors.grey),
+              title: const Text('Terms of Service'),
+              trailing: const Icon(Icons.arrow_forward_ios),
+              onTap: () => context.push('/terms-of-service'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.privacy_tip, color: Colors.green),
+              title: const Text('Privacy Policy'),
+              trailing: const Icon(Icons.arrow_forward_ios),
+              onTap: () => context.push('/privacy-policy'),
+            ),
             const SizedBox(height: 24),
             const Text(
               'ACCOUNT',
@@ -147,14 +190,16 @@ class _ShortcutCard extends StatelessWidget {
 class _FAQItem extends StatelessWidget {
   final String title;
   final int articles;
+  final VoidCallback? onTap;
 
-  const _FAQItem({required this.title, required this.articles});
+  const _FAQItem({required this.title, required this.articles, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(title),
       trailing: Text('$articles Articles'),
+      onTap: onTap,
     );
   }
 }

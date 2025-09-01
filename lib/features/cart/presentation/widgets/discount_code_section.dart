@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/services/coupon_service.dart';
+import '../../../core/models/coupon.dart';
 
 /// Discount code section that displays promotion banner and input field
 class DiscountCodeSection extends StatefulWidget {
   final VoidCallback? onApplyDiscount;
+  final Function(double)? onDiscountApplied;
+  final double orderAmount;
+  final List<String> itemCategories;
 
   const DiscountCodeSection({
     super.key,
     this.onApplyDiscount,
+    this.onDiscountApplied,
+    this.orderAmount = 0.0,
+    this.itemCategories = const [],
   });
 
   @override
@@ -15,6 +24,15 @@ class DiscountCodeSection extends StatefulWidget {
 
 class _DiscountCodeSectionState extends State<DiscountCodeSection> {
   final TextEditingController _discountController = TextEditingController();
+  final CouponService _couponService = CouponService();
+  Coupon? _appliedCoupon;
+
+  @override
+  void initState() {
+    super.initState();
+    _couponService.initialize();
+    _appliedCoupon = _couponService.appliedCoupon;
+  }
 
   @override
   void dispose() {
@@ -28,11 +46,17 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
       margin: const EdgeInsets.all(16),
       child: Column(
         children: [
+          // Applied coupon display
+          if (_appliedCoupon != null) _buildAppliedCoupon(),
+          
           // Promotion banner
           _buildPromotionBanner(),
           const SizedBox(height: 16),
           // Discount code input
           _buildDiscountInput(),
+          const SizedBox(height: 12),
+          // View all coupons button
+          _buildViewCouponsButton(),
         ],
       ),
     );
@@ -142,22 +166,7 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
           child: TextButton(
             onPressed: () {
               if (_discountController.text.isNotEmpty) {
-                // Handle discount code application
-                widget.onApplyDiscount?.call();
-                
-                // Show feedback
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Discount code "${_discountController.text}" applied!',
-                    ),
-                    duration: const Duration(seconds: 2),
-                    backgroundColor: Colors.green[700],
-                  ),
-                );
-                
-                // Clear the input
-                _discountController.clear();
+                _validateAndApplyCoupon(_discountController.text);
               }
             },
             style: TextButton.styleFrom(
@@ -178,5 +187,124 @@ class _DiscountCodeSectionState extends State<DiscountCodeSection> {
         ),
       ],
     );
+  }
+
+  Widget _buildAppliedCoupon() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.green[50],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.green[300]!),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle, color: Colors.green[700], size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Coupon Applied: ${_appliedCoupon!.code}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.green[700],
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  _appliedCoupon!.description,
+                  style: TextStyle(
+                    color: Colors.green[600],
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () {
+              setState(() {
+                _appliedCoupon = null;
+                _couponService.removeAppliedCoupon();
+                widget.onDiscountApplied?.call(0.0);
+              });
+            },
+            icon: Icon(Icons.close, color: Colors.green[700], size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildViewCouponsButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: () => context.push('/coupons'),
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: Theme.of(context).primaryColor),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.local_offer, color: Theme.of(context).primaryColor, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              'View All Coupons',
+              style: TextStyle(
+                color: Theme.of(context).primaryColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _validateAndApplyCoupon(String code) {
+    final result = _couponService.validateCoupon(
+      code, 
+      widget.orderAmount, 
+      widget.itemCategories,
+      isFirstTimeUser: false, // This would come from user service
+    );
+
+    if (result.isValid && result.coupon != null) {
+      setState(() {
+        _appliedCoupon = result.coupon;
+        _couponService.applyCoupon(result.coupon!);
+      });
+      
+      // Notify parent about discount
+      widget.onDiscountApplied?.call(result.discountAmount);
+      widget.onApplyDiscount?.call();
+      
+      // Clear input
+      _discountController.clear();
+      
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor: Colors.green[700],
+        ),
+      );
+    } else {
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor: Colors.red[700],
+        ),
+      );
+    }
   }
 }

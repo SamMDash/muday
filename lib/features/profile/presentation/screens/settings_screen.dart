@@ -78,6 +78,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onTap: () => context.push('/push-notifications'),
           ),
           
+          // Language
+          _buildSettingItem(
+            title: 'Language',
+            onTap: () => context.push('/language-selection'),
+          ),
+          
+          // Currency
+          _buildSettingItem(
+            title: 'Currency',
+            onTap: () => context.push('/currency-selection'),
+          ),
+          
           const SizedBox(height: 16),
           
           // Your Privacy Choices with shield icon and toggle
