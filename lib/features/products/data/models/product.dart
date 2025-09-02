@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'attribute_models.dart';
 
 /// A model class representing a product in the e-commerce application.
 ///
@@ -37,7 +36,6 @@ class Product {
   final String? slug; // NEW: URL slug
   final DateTime? createdAt; // NEW: Creation timestamp
   final DateTime? updatedAt; // NEW: Last update timestamp
-  final List<ProductVariant> variants; // NEW: Product variants
 
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
@@ -57,9 +55,7 @@ class Product {
   bool get isInStock => countInStock > 0;
   
   /// Backward compatibility getter for color (renamed to colors)
-  List<String> get color => colors;
-
-  Product({
+  List<String> get color => colors;  Product({
     required this.id,
     required this.name,
     required this.description,
@@ -91,7 +87,6 @@ class Product {
     this.slug,
     this.createdAt,
     this.updatedAt,
-    this.variants = const [],
   });
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -102,15 +97,13 @@ class Product {
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
         category: json['category']?.toString() ?? '',
-        brand: json['brand']?.toString() ?? '',
-        section: json['section']?.toString() ?? '',
+        brand: json['brand']?.toString() ?? '',        section: json['section']?.toString() ?? '',
         colors: _toStringList(json['color'] ?? json['colors']), // Handle both field names
         sizes: _toStringList(json['size']), // Get sizes from server
         images: _toStringList(json['images']),
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
-        numReviews: _toInt(json['numReviews']),
-        material: json['material']?.toString() ?? '',
+        numReviews: _toInt(json['numReviews']),        material: json['material']?.toString() ?? '',
         style: json['style']?.toString() ?? '',
         tags: _toStringList(json['tags']),
         discount: json['discount'] != null ? _toDouble(json['discount']) : null,
@@ -129,7 +122,6 @@ class Product {
         slug: json['slug']?.toString(),
         createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
         updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
-        variants: (json['variants'] as List<dynamic>?)?.map((variantJson) => ProductVariant.fromJson(variantJson)).toList() ?? [],
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -145,15 +137,13 @@ class Product {
       'description': description,
       'price': price,
       'category': category,
-      'brand': brand,
-      'section': section,
+      'brand': brand,      'section': section,
       'color': colors, // Use server field name
       'size': sizes, // Use server field name
       'images': images,
       'countInStock': countInStock,
       'rating': rating,
-      'numReviews': numReviews,
-      'material': material,
+      'numReviews': numReviews,      'material': material,
       'style': style,
       'tags': tags,
       'discount': discount,
@@ -171,9 +161,7 @@ class Product {
       'keywords': keywords,
       'slug': slug,
       'createdAt': createdAt?.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),
-      'variants': variants.map((variant) => variant.toJson()).toList(),
-    };
+      'updatedAt': updatedAt?.toIso8601String(),    };
   }
   
   /// Creates a copy of this Product with the given fields replaced with new values
@@ -209,7 +197,6 @@ class Product {
     String? slug,
     DateTime? createdAt,
     DateTime? updatedAt,
-    List<ProductVariant>? variants,
   }) {
     return Product(
       id: id ?? this.id,
@@ -217,15 +204,13 @@ class Product {
       description: description ?? this.description,
       price: price ?? this.price,
       category: category ?? this.category,
-      brand: brand ?? this.brand,
-      section: section ?? this.section,
+      brand: brand ?? this.brand,      section: section ?? this.section,
       colors: colors ?? this.colors,
       sizes: sizes ?? this.sizes,
       images: images ?? this.images,
       countInStock: countInStock ?? this.countInStock,
       rating: rating ?? this.rating,
-      numReviews: numReviews ?? this.numReviews,
-      material: material ?? this.material,
+      numReviews: numReviews ?? this.numReviews,      material: material ?? this.material,
       style: style ?? this.style,
       tags: tags ?? this.tags,
       discount: discount ?? this.discount,
@@ -244,7 +229,6 @@ class Product {
       slug: slug ?? this.slug,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      variants: variants ?? this.variants,
     );
   }
   

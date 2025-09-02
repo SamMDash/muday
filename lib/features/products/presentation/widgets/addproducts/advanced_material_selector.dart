@@ -41,39 +41,19 @@ class _AdvancedMaterialSelectorState
     final availableMaterials = ref.watch(categoryMaterialsProvider);
 
     return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      color: Colors.grey[50],
+      elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding: const EdgeInsets.all(5),
-                  child: const Icon(
-                    Icons.layers_outlined,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'Materials',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
-              ],
+            Text(
+              'Materials',
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               children:
@@ -96,41 +76,28 @@ class _AdvancedMaterialSelectorState
                         );
                         return Chip(
                           label: Text(material.displayName),
-                          backgroundColor: Colors.black.withOpacity(0.07),
-                          labelStyle: const TextStyle(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          deleteIcon: const Icon(Icons.close, size: 18),
                           onDeleted: () => _onMaterialTap(id),
                         );
                       }).toList(),
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.list, size: 20),
-                label: const Text(
-                  'Select Materials',
-                  style: TextStyle(fontSize: 15),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.list),
+              label: const Text('Select Materials'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                onPressed: () {
-                  _showMaterialSelectorModal(
-                    context,
-                    categoryAttributes,
-                    availableMaterials,
-                  );
-                },
               ),
+              onPressed: () {
+                _showMaterialSelectorModal(
+                  context,
+                  categoryAttributes,
+                  availableMaterials,
+                );
+              },
             ),
           ],
         ),
@@ -146,25 +113,24 @@ class _AdvancedMaterialSelectorState
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.grey[50],
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         if (categoryAttributes.isLoading) {
           return const Padding(
-            padding: EdgeInsets.all(40.0),
+            padding: EdgeInsets.all(32.0),
             child: Center(child: CircularProgressIndicator()),
           );
         } else if (categoryAttributes.error != null) {
           return Padding(
-            padding: const EdgeInsets.all(40.0),
+            padding: const EdgeInsets.all(32.0),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.error_outline, color: Colors.red[300]),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Text(
                     'Failed to load materials',
                     style: TextStyle(color: Colors.red[700]),
@@ -175,76 +141,58 @@ class _AdvancedMaterialSelectorState
           );
         } else if (availableMaterials.isEmpty) {
           return const Padding(
-            padding: EdgeInsets.all(40.0),
+            padding: EdgeInsets.all(32.0),
             child: Center(
               child: Text('No materials available for this category'),
             ),
           );
         } else {
           return Padding(
-            padding: const EdgeInsets.fromLTRB(0, 28, 0, 0),
+            padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 80),
+                    padding: const EdgeInsets.only(bottom: 72),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.black,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: const EdgeInsets.all(5),
-                              child: const Icon(
-                                Icons.tune_outlined,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
+                            const Icon(Icons.tune_outlined),
+                            const SizedBox(width: 8),
                             Text(
                               'Select Materials',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 16),
                         ...availableMaterials
                             .map((material) => _buildMaterialTile(material))
                             .toList(),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
                 ),
                 Positioned(
-                  bottom: 18,
-                  right: 18,
+                  bottom: 16,
+                  right: 16,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
-                        vertical: 16,
+                        horizontal: 24,
+                        vertical: 14,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      elevation: 2,
+                      elevation: 6,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Done', style: TextStyle(fontSize: 15)),
+                    child: const Text('Done'),
                   ),
                 ),
               ],
