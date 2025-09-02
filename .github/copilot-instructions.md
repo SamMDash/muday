@@ -1,4 +1,15 @@
 # AI Agent Instructions for Zemen Flutter E-commerce App
+[//]
+## Step-by-Step Editing Policy
+
+When making file modifications, always edit step by step—chunk by chunk—instead of applying large changes all at once. Large, simultaneous edits often introduce many errors and make debugging difficult. For every change:
+
+- Break down modifications into small, manageable chunks.
+- Apply and validate each change sequentially.
+- Wait for confirmation before proceeding to the next chunk.
+- Explain each step and allow review before continuing.
+
+This approach ensures safer, more maintainable code and simplifies error resolution.
 
 ## Architecture Overview
 

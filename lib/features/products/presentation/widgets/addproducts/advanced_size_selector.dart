@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/attribute_models.dart';
-import '../providers/attribute_provider.dart';
+import '../../../data/models/attribute_models.dart';
+import '../../providers/attribute_provider.dart';
 
 /// Advanced size selector widget with category-specific sizes and measurements
 class AdvancedSizeSelector extends ConsumerStatefulWidget {

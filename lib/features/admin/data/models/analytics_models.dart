@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:meta/meta.dart';
 
 /// Model for sales analytics data
 /// Comprehensive sales analytics data model

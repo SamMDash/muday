@@ -64,7 +64,7 @@ class CartItem {
   final String material; // Added field
   final double discount; // Added field for product discount
   final bool isNew; // Added field to indicate if product is new
-  CartItem({
+  const CartItem({
     required this.id,
     required this.productId,
     required this.name,

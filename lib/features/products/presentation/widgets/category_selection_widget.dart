@@ -26,15 +26,17 @@ class CategorySelectionWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CategorySelectionWidget> createState() => _CategorySelectionWidgetState();
+  ConsumerState<CategorySelectionWidget> createState() =>
+      _CategorySelectionWidgetState();
 }
 
-class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidget> {
+class _CategorySelectionWidgetState
+    extends ConsumerState<CategorySelectionWidget> {
   List<String> _primaryCategories = [];
   List<CatalogItem> _secondaryCategories = [];
   List<String> _sections = [];
   List<String> _tertiaryCategories = [];
-  
+
   bool _isLoadingPrimary = false;
   bool _isLoadingSecondary = false;
   bool _isLoadingSections = false;
@@ -49,7 +51,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
   @override
   void didUpdateWidget(CategorySelectionWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    
+
     // Reload secondary categories if primary category changed
     if (widget.selectedPrimaryCategory != oldWidget.selectedPrimaryCategory) {
       if (widget.selectedPrimaryCategory != null) {
@@ -58,20 +60,29 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         _clearSecondaryCategories();
       }
     }
-    
+
     // Reload sections if secondary category changed
-    if (widget.selectedSecondaryCategory != oldWidget.selectedSecondaryCategory) {
-      if (widget.selectedSecondaryCategory != null && widget.selectedPrimaryCategory != null) {
-        _loadSections(widget.selectedPrimaryCategory!, widget.selectedSecondaryCategory!);
+    if (widget.selectedSecondaryCategory !=
+        oldWidget.selectedSecondaryCategory) {
+      if (widget.selectedSecondaryCategory != null &&
+          widget.selectedPrimaryCategory != null) {
+        _loadSections(
+          widget.selectedPrimaryCategory!,
+          widget.selectedSecondaryCategory!,
+        );
       } else {
         _clearSections();
       }
     }
-    
+
     // Reload tertiary categories if section changed
     if (widget.selectedSection != oldWidget.selectedSection) {
-      if (widget.selectedSection != null && widget.selectedSecondaryCategory != null) {
-        _loadTertiaryCategories(widget.selectedSecondaryCategory!, widget.selectedSection!);
+      if (widget.selectedSection != null &&
+          widget.selectedSecondaryCategory != null) {
+        _loadTertiaryCategories(
+          widget.selectedSecondaryCategory!,
+          widget.selectedSection!,
+        );
       } else {
         _clearTertiaryCategories();
       }
@@ -90,9 +101,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading categories: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error loading categories: $e')));
       }
     } finally {
       setState(() {
@@ -107,7 +118,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     });
 
     try {
-      final categories = await NavigationService.getSecondaryCategories(primaryCategory);
+      final categories = await NavigationService.getSecondaryCategories(
+        primaryCategory,
+      );
       setState(() {
         _secondaryCategories = categories;
       });
@@ -124,7 +137,10 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     }
   }
 
-  Future<void> _loadSections(String primaryCategory, String secondaryCategory) async {
+  Future<void> _loadSections(
+    String primaryCategory,
+    String secondaryCategory,
+  ) async {
     setState(() {
       _isLoadingSections = true;
     });
@@ -135,7 +151,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         (category) => category.name == secondaryCategory,
         orElse: () => const CatalogItem(id: '', name: ''),
       );
-      
+
       if (selectedCategory.name.isNotEmpty) {
         setState(() {
           _sections = selectedCategory.sections.keys.toList();
@@ -143,9 +159,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading sections: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error loading sections: $e')));
       }
     } finally {
       setState(() {
@@ -154,7 +170,10 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     }
   }
 
-  Future<void> _loadTertiaryCategories(String secondaryCategory, String section) async {
+  Future<void> _loadTertiaryCategories(
+    String secondaryCategory,
+    String section,
+  ) async {
     setState(() {
       _isLoadingTertiary = true;
     });
@@ -165,8 +184,9 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
         (category) => category.name == secondaryCategory,
         orElse: () => const CatalogItem(id: '', name: ''),
       );
-      
-      if (selectedCategory.name.isNotEmpty && selectedCategory.sections.containsKey(section)) {
+
+      if (selectedCategory.name.isNotEmpty &&
+          selectedCategory.sections.containsKey(section)) {
         setState(() {
           _tertiaryCategories = selectedCategory.sections[section] ?? [];
         });
@@ -206,74 +226,99 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Primary Category Selection
-        _buildDropdownField(
-          label: 'Primary Category *',
-          value: widget.selectedPrimaryCategory,
-          items: _primaryCategories,
-          onChanged: (value) {
-            widget.onPrimaryCategoryChanged(value);
-            if (value != null) {
-              _loadSecondaryCategories(value);
-            }
-          },
-          isLoading: _isLoadingPrimary,
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      color: Colors.grey[50],
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.all(5),
+                  child: const Icon(
+                    Icons.category_outlined,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Category & Classification',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            _buildDropdownField(
+              label: 'Primary Category *',
+              value: widget.selectedPrimaryCategory,
+              items: _primaryCategories,
+              onChanged: (value) {
+                widget.onPrimaryCategoryChanged(value);
+                if (value != null) {
+                  _loadSecondaryCategories(value);
+                }
+              },
+              isLoading: _isLoadingPrimary,
+            ),
+            const SizedBox(height: 14),
+            _buildDropdownField(
+              label: 'Secondary Category',
+              value: widget.selectedSecondaryCategory,
+              items: _secondaryCategories.map((cat) => cat.name).toList(),
+              onChanged: (value) {
+                widget.onSecondaryCategoryChanged(value);
+                if (value != null && widget.selectedPrimaryCategory != null) {
+                  _loadSections(widget.selectedPrimaryCategory!, value);
+                }
+              },
+              isLoading: _isLoadingSecondary,
+              enabled: widget.selectedPrimaryCategory != null,
+            ),
+            const SizedBox(height: 14),
+            _buildDropdownField(
+              label: 'Section',
+              value: widget.selectedSection,
+              items: _sections,
+              onChanged: (value) {
+                widget.onSectionChanged(value);
+                if (value != null && widget.selectedSecondaryCategory != null) {
+                  _loadTertiaryCategories(
+                    widget.selectedSecondaryCategory!,
+                    value,
+                  );
+                }
+              },
+              isLoading: _isLoadingSections,
+              enabled: widget.selectedSecondaryCategory != null,
+            ),
+            const SizedBox(height: 14),
+            _buildDropdownField(
+              label: 'Tertiary Category',
+              value: widget.selectedTertiaryCategory,
+              items: _tertiaryCategories,
+              onChanged: widget.onTertiaryCategoryChanged,
+              isLoading: _isLoadingTertiary,
+              enabled: widget.selectedSection != null,
+            ),
+            const SizedBox(height: 18),
+            if (widget.selectedPrimaryCategory != null)
+              _buildCategoryBreadcrumb(),
+          ],
         ),
-        
-        const SizedBox(height: 16),
-        
-        // Secondary Category Selection
-        _buildDropdownField(
-          label: 'Secondary Category',
-          value: widget.selectedSecondaryCategory,
-          items: _secondaryCategories.map((cat) => cat.name).toList(),
-          onChanged: (value) {
-            widget.onSecondaryCategoryChanged(value);
-            if (value != null && widget.selectedPrimaryCategory != null) {
-              _loadSections(widget.selectedPrimaryCategory!, value);
-            }
-          },
-          isLoading: _isLoadingSecondary,
-          enabled: widget.selectedPrimaryCategory != null,
-        ),
-        
-        const SizedBox(height: 16),
-        
-        // Section Selection
-        _buildDropdownField(
-          label: 'Section',
-          value: widget.selectedSection,
-          items: _sections,
-          onChanged: (value) {
-            widget.onSectionChanged(value);
-            if (value != null && widget.selectedSecondaryCategory != null) {
-              _loadTertiaryCategories(widget.selectedSecondaryCategory!, value);
-            }
-          },
-          isLoading: _isLoadingSections,
-          enabled: widget.selectedSecondaryCategory != null,
-        ),
-        
-        const SizedBox(height: 16),
-        
-        // Tertiary Category Selection
-        _buildDropdownField(
-          label: 'Tertiary Category',
-          value: widget.selectedTertiaryCategory,
-          items: _tertiaryCategories,
-          onChanged: widget.onTertiaryCategoryChanged,
-          isLoading: _isLoadingTertiary,
-          enabled: widget.selectedSection != null,
-        ),
-        
-        const SizedBox(height: 16),
-        
-        // Category breadcrumb display
-        if (widget.selectedPrimaryCategory != null) _buildCategoryBreadcrumb(),
-      ],
+      ),
     );
   }
 
@@ -290,45 +335,60 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
       children: [
         Text(
           label,
-          style: const TextStyle(fontWeight: FontWeight.w500),
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          initialValue: value,
+          value: value,
           decoration: InputDecoration(
-            border: const OutlineInputBorder(),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: Colors.grey[300]!),
+            ),
+            filled: true,
+            fillColor: Colors.white,
             enabled: enabled && !isLoading,
-            suffixIcon: isLoading 
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: Padding(
-                      padding: EdgeInsets.all(12.0),
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            suffixIcon:
+                isLoading
+                    ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: Padding(
+                        padding: EdgeInsets.all(12.0),
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                    : null,
           ),
           hint: Text(
-            isLoading 
-                ? 'Loading...' 
-                : enabled 
-                    ? 'Select $label'
-                    : 'Select previous category first',
+            isLoading
+                ? 'Loading...'
+                : enabled
+                ? 'Select $label'
+                : 'Select previous category first',
+            style: const TextStyle(fontSize: 15),
           ),
-          items: items.map((item) {
-            return DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
-            );
-          }).toList(),
+          items:
+              items.map((item) {
+                return DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(item, style: const TextStyle(fontSize: 15)),
+                );
+              }).toList(),
           onChanged: enabled && !isLoading ? onChanged : null,
-          validator: label.contains('*') ? (value) {
-            if (value == null || value.isEmpty) {
-              return '$label is required';
-            }
-            return null;
-          } : null,
+          validator:
+              label.contains('*')
+                  ? (value) {
+                    if (value == null || value.isEmpty) {
+                      return '$label is required';
+                    }
+                    return null;
+                  }
+                  : null,
         ),
       ],
     );
@@ -336,7 +396,7 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
 
   Widget _buildCategoryBreadcrumb() {
     final breadcrumbs = <String>[];
-    
+
     if (widget.selectedPrimaryCategory != null) {
       breadcrumbs.add(widget.selectedPrimaryCategory!);
     }
@@ -351,29 +411,24 @@ class _CategorySelectionWidgetState extends ConsumerState<CategorySelectionWidge
     }
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!),
+        color: Colors.black.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          const Text(
-            'Selected Category Path:',
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              color: Colors.grey,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            breadcrumbs.join(' > '),
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
+          const Icon(Icons.chevron_right, size: 18, color: Colors.black54),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              breadcrumbs.join('  >  '),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+                color: Colors.black87,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
