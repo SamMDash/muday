@@ -8,7 +8,8 @@ class Product {
   final String id;
   final String name;
   final String description;
-  final double price;  final String category; // Unified category name from the catalog structure
+  final double price;
+  final String category; // Unified category name from the catalog structure
   final String brand;
   final String section; // Section within the category
   final List<String> colors;
@@ -18,13 +19,16 @@ class Product {
   final double rating;
   final int numReviews;
   final String material;
-  final String style; // NEW: Product style (e.g., "Casual", "Formal")  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
+  final String
+  style; // NEW: Product style (e.g., "Casual", "Formal")  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
   final List<String> tags; // NEW: Product tags for search and categorization
   final double? discount;
   final List<String> specifications;
   final List<Review> reviews;
   final String? thumbnailUrl;
-  final bool isNew;
+  final bool isNewArrival;
+  final bool isBestseller;
+  final bool isOnSale;
   final String? selectedColor; // For tracking selected color
   final String? selectedSize; // For tracking selected size
   final String status; // Product approval status
@@ -36,26 +40,35 @@ class Product {
   final String? slug; // NEW: URL slug
   final DateTime? createdAt; // NEW: Creation timestamp
   final DateTime? updatedAt; // NEW: Last update timestamp
+  final List<String> careInstructions;
+  final List<String> features;
+  // Add missing fields for isNew, occasion, originalPrice
+  final bool isNew;
+  final List<String> occasion;
+  final double originalPrice;
 
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
-  
+
   /// Returns number of reviews
   int get reviewsCount => numReviews;
-  
+
   /// Returns available stock
   int get stock => countInStock;
-  
+
   /// Returns the discounted price if a discount is available
-  double get finalPrice => discount != null && discount! > 0 
-      ? price - (price * (discount! / 100))
-      : price;
-  
+  double get finalPrice =>
+      discount != null && discount! > 0
+          ? price - (price * (discount! / 100))
+          : price;
+
   /// Returns true if the product is in stock
   bool get isInStock => countInStock > 0;
-  
+
   /// Backward compatibility getter for color (renamed to colors)
-  List<String> get color => colors;  Product({
+  List<String> get color => colors;
+
+  Product({
     required this.id,
     required this.name,
     required this.description,
@@ -68,7 +81,8 @@ class Product {
     required this.images,
     required this.countInStock,
     required this.rating,
-    required this.numReviews,required this.material,
+    required this.numReviews,
+    required this.material,
     this.style = '',
     this.tags = const [],
     this.discount,
@@ -87,7 +101,15 @@ class Product {
     this.slug,
     this.createdAt,
     this.updatedAt,
+    this.careInstructions = const [],
+    this.features = const [],
+    this.occasion = const [],
+    this.originalPrice = 0.0,
+    this.isNewArrival = false,
+    this.isBestseller = false,
+    this.isOnSale = false,
   });
+
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
@@ -97,20 +119,31 @@ class Product {
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
         category: json['category']?.toString() ?? '',
-        brand: json['brand']?.toString() ?? '',        section: json['section']?.toString() ?? '',
-        colors: _toStringList(json['color'] ?? json['colors']), // Handle both field names
-        sizes: _toStringList(json['size']), // Get sizes from server
+        brand: json['brand']?.toString() ?? '',
+        section: json['section']?.toString() ?? '',
+        colors: _toStringList(json['color'] ?? json['colors']),
+        sizes: _toStringList(json['size']),
         images: _toStringList(json['images']),
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
-        numReviews: _toInt(json['numReviews']),        material: json['material']?.toString() ?? '',
+        numReviews: _toInt(json['numReviews']),
+        material: json['material']?.toString() ?? '',
         style: json['style']?.toString() ?? '',
         tags: _toStringList(json['tags']),
         discount: json['discount'] != null ? _toDouble(json['discount']) : null,
         specifications: _toStringList(json['specifications']),
-        reviews: (json['reviews'] as List<dynamic>?)?.map((reviewJson) => Review.fromJson(reviewJson)).toList() ?? [],
+        reviews:
+            (json['reviews'] as List<dynamic>?)
+                ?.map((reviewJson) => Review.fromJson(reviewJson))
+                .toList() ??
+            [],
         thumbnailUrl: json['thumbnailUrl']?.toString(),
-        isNew: json['isNew'] ?? false,
+        isNew: json['isNewArrival'] ?? json['isNew'] ?? false,
+        occasion: _toStringList(json['occasion']),
+        originalPrice: _toDouble(json['originalPrice']),
+        isNewArrival: json['isNewArrival'] ?? false,
+        isBestseller: json['isBestseller'] ?? false,
+        isOnSale: json['isOnSale'] ?? false,
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
@@ -120,8 +153,14 @@ class Product {
         metaDescription: json['metaDescription']?.toString(),
         keywords: _toStringList(json['keywords']),
         slug: json['slug']?.toString(),
-        createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
-        updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
+        createdAt:
+            json['createdAt'] != null
+                ? DateTime.tryParse(json['createdAt'].toString())
+                : null,
+        updatedAt:
+            json['updatedAt'] != null
+                ? DateTime.tryParse(json['updatedAt'].toString())
+                : null,
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -129,28 +168,35 @@ class Product {
       rethrow;
     }
   }
-    /// Converts the Product instance to a JSON map
+
+  /// Converts the Product instance to a JSON map
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
       'description': description,
       'price': price,
+      'originalPrice': originalPrice,
       'category': category,
-      'brand': brand,      'section': section,
-      'color': colors, // Use server field name
-      'size': sizes, // Use server field name
+      'brand': brand,
+      'section': section,
+      'colors': colors,
+      'sizes': sizes,
       'images': images,
       'countInStock': countInStock,
       'rating': rating,
-      'numReviews': numReviews,      'material': material,
+      'numReviews': numReviews,
+      'material': material,
       'style': style,
+      'occasion': occasion,
       'tags': tags,
       'discount': discount,
       'specifications': specifications,
       'reviews': reviews.map((review) => review.toJson()).toList(),
       'thumbnailUrl': thumbnailUrl,
-      'isNew': isNew,
+      'isNewArrival': isNewArrival,
+      'isBestseller': isBestseller,
+      'isOnSale': isOnSale,
       'selectedColor': selectedColor,
       'selectedSize': selectedSize,
       'status': status,
@@ -161,9 +207,10 @@ class Product {
       'keywords': keywords,
       'slug': slug,
       'createdAt': createdAt?.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),    };
+      'updatedAt': updatedAt?.toIso8601String(),
+    };
   }
-  
+
   /// Creates a copy of this Product with the given fields replaced with new values
   Product copyWith({
     String? id,
@@ -178,7 +225,8 @@ class Product {
     List<String>? images,
     int? countInStock,
     double? rating,
-    int? numReviews,String? material,
+    int? numReviews,
+    String? material,
     String? style,
     List<String>? tags,
     double? discount,
@@ -204,13 +252,15 @@ class Product {
       description: description ?? this.description,
       price: price ?? this.price,
       category: category ?? this.category,
-      brand: brand ?? this.brand,      section: section ?? this.section,
+      brand: brand ?? this.brand,
+      section: section ?? this.section,
       colors: colors ?? this.colors,
       sizes: sizes ?? this.sizes,
       images: images ?? this.images,
       countInStock: countInStock ?? this.countInStock,
       rating: rating ?? this.rating,
-      numReviews: numReviews ?? this.numReviews,      material: material ?? this.material,
+      numReviews: numReviews ?? this.numReviews,
+      material: material ?? this.material,
       style: style ?? this.style,
       tags: tags ?? this.tags,
       discount: discount ?? this.discount,
@@ -231,7 +281,7 @@ class Product {
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
-  
+
   // Helper methods to safely convert values
   static int _toInt(dynamic value) {
     if (value == null) return 0;
@@ -240,7 +290,7 @@ class Product {
     if (value is double) return value.toInt();
     return 0;
   }
-  
+
   static double _toDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is double) return value;
@@ -248,10 +298,11 @@ class Product {
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
-  
+
   static List<String> _toStringList(dynamic value) {
     if (value == null) return [];
-    if (value is List) return value.map((item) => item?.toString() ?? '').toList();
+    if (value is List)
+      return value.map((item) => item?.toString() ?? '').toList();
     if (value is String) return [value];
     return [];
   }
@@ -279,9 +330,10 @@ class Review {
       userName: json['userName']?.toString() ?? 'Anonymous',
       comment: json['comment']?.toString() ?? '',
       rating: json['rating'] != null ? Product._toInt(json['rating']) : 0,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString())
-          : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
     );
   }
 
