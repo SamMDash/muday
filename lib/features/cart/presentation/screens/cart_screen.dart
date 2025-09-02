@@ -5,6 +5,7 @@ import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_item_widget.dart';
 import 'package:zemen/features/cart/presentation/widgets/sticky_checkout_bar.dart';
 import 'package:zemen/features/cart/presentation/widgets/discount_code_section.dart';
+import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -329,6 +330,18 @@ class _CartScreenState extends ConsumerState<CartScreen>
               ),
             ),
           ),
+
+        // Validation messages (errors and warnings)
+        CartValidationMessagesWidget(
+          error: cartState.error,
+          warnings: cartState.validationWarnings,
+          onDismissError: () {
+            // Clear error - this would require adding a method to the provider
+          },
+          onDismissWarnings: () {
+            cartNotifier.clearWarnings();
+          },
+        ),
 
         // Cart items
         ...cartState.items.map<Widget>((item) => CartItemWidget(item: item)),

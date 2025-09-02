@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'cart_validation_widgets.dart';
 
 /// Individual cart item widget that displays product information,
 /// quantity controls, and actions like "Move to Wishlist"
 class CartItemWidget extends ConsumerWidget {
   final CartItem item;
 
-  const CartItemWidget({
-    super.key,
-    required this.item,
-  });
+  const CartItemWidget({super.key, required this.item});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,29 +50,26 @@ class CartItemWidget extends ConsumerWidget {
         color: Colors.grey[200],
         borderRadius: BorderRadius.circular(8),
       ),
-      child: item.imageUrl.isNotEmpty
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                item.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[200],
-                    child: const Icon(
-                      Icons.image,
-                      color: Colors.grey,
-                      size: 40,
-                    ),
-                  );
-                },
-              ),
-            )
-          : const Icon(
-              Icons.image,
-              color: Colors.grey,
-              size: 40,
-            ),
+      child:
+          item.imageUrl.isNotEmpty
+              ? ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  item.imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey[200],
+                      child: const Icon(
+                        Icons.image,
+                        color: Colors.grey,
+                        size: 40,
+                      ),
+                    );
+                  },
+                ),
+              )
+              : const Icon(Icons.image, color: Colors.grey, size: 40),
     );
   }
 
@@ -85,22 +80,16 @@ class CartItemWidget extends ConsumerWidget {
         // Product name
         Text(
           item.name,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 4),
-        
+
         // Price info
         Row(
           children: [
             Text(
               'KYD ${item.price.toStringAsFixed(2)}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 8),
             if (item.price < 20) // Mock original price for discount
@@ -119,10 +108,7 @@ class CartItemWidget extends ConsumerWidget {
         if (item.price < 10)
           Container(
             margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 6,
-              vertical: 2,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: Colors.red[800],
               borderRadius: BorderRadius.circular(4),
@@ -136,9 +122,18 @@ class CartItemWidget extends ConsumerWidget {
               ),
             ),
           ),
+
+        // Stock indicator
+        const SizedBox(height: 4),
+        StockIndicatorWidget(
+          stock: item.countInStock,
+          requestedQuantity: item.quantity,
+        ),
       ],
     );
-  }  Widget _buildSizeColorSelector() {
+  }
+
+  Widget _buildSizeColorSelector() {
     return Builder(
       builder: (context) {
         return GestureDetector(
@@ -148,16 +143,10 @@ class CartItemWidget extends ConsumerWidget {
               // Size selector
               Text(
                 'Size: ',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey[300]!),
                   borderRadius: BorderRadius.circular(4),
@@ -170,23 +159,17 @@ class CartItemWidget extends ConsumerWidget {
                       style: const TextStyle(fontSize: 12),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
-                      Icons.keyboard_arrow_down,
-                      size: 16,
-                    ),
+                    const Icon(Icons.keyboard_arrow_down, size: 16),
                   ],
                 ),
               ),
-              
+
               // Color selector (if available)
               if (item.color.isNotEmpty) ...[
                 const SizedBox(width: 16),
                 Text(
                   'Color: ',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                 ),
                 Container(
                   width: 20,
@@ -198,10 +181,7 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(
-                  Icons.keyboard_arrow_down,
-                  size: 16,
-                ),
+                const Icon(Icons.keyboard_arrow_down, size: 16),
               ],
             ],
           ),
@@ -210,7 +190,10 @@ class CartItemWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildQuantityAndActions(CartNotifier cartNotifier, BuildContext context) {
+  Widget _buildQuantityAndActions(
+    CartNotifier cartNotifier,
+    BuildContext context,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -224,10 +207,7 @@ class CartItemWidget extends ConsumerWidget {
             const SizedBox(width: 16),
             Text(
               '${item.quantity}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
             ),
             const SizedBox(width: 16),
             _buildQuantityButton(
@@ -244,17 +224,10 @@ class CartItemWidget extends ConsumerWidget {
             children: [
               const Text(
                 'Move to Wishlist',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.black87),
               ),
               const SizedBox(width: 4),
-              Icon(
-                Icons.favorite_border,
-                size: 18,
-                color: Colors.grey[600],
-              ),
+              Icon(Icons.favorite_border, size: 18, color: Colors.grey[600]),
             ],
           ),
         ),
@@ -275,15 +248,15 @@ class CartItemWidget extends ConsumerWidget {
           border: Border.all(color: Colors.grey[300]!),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Icon(
-          icon,
-          size: 16,
-        ),
+        child: Icon(icon, size: 16),
       ),
     );
   }
 
-  void _handleDecreaseQuantity(CartNotifier cartNotifier, BuildContext context) {
+  void _handleDecreaseQuantity(
+    CartNotifier cartNotifier,
+    BuildContext context,
+  ) {
     if (item.quantity <= 1) {
       _showRemoveConfirmation(cartNotifier, context);
     } else {
@@ -302,14 +275,15 @@ class CartItemWidget extends ConsumerWidget {
     );
   }
 
-  void _showRemoveConfirmation(CartNotifier cartNotifier, BuildContext context) {
+  void _showRemoveConfirmation(
+    CartNotifier cartNotifier,
+    BuildContext context,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
         return Container(
@@ -339,9 +313,9 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               // Confirmation text
               const Text(
                 'Are you sure?',
@@ -351,9 +325,9 @@ class CartItemWidget extends ConsumerWidget {
                   color: Colors.black,
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Remove button
               SizedBox(
                 width: double.infinity,
@@ -379,9 +353,9 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 12),
-              
+
               // Move to Wishlist button
               SizedBox(
                 width: double.infinity,
@@ -408,7 +382,7 @@ class CartItemWidget extends ConsumerWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 16),
             ],
           ),
@@ -423,9 +397,7 @@ class CartItemWidget extends ConsumerWidget {
       backgroundColor: Colors.white,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
         return _EditItemSheet(item: item);
@@ -469,7 +441,7 @@ class _EditItemSheet extends StatefulWidget {
 class _EditItemSheetState extends State<_EditItemSheet> {
   String selectedColor = 'White';
   String selectedSize = 'M';
-  
+
   // Available colors and sizes
   final List<Map<String, dynamic>> availableColors = [
     {'name': 'White', 'color': Colors.white},
@@ -480,13 +452,14 @@ class _EditItemSheetState extends State<_EditItemSheet> {
     {'name': 'Red', 'color': Colors.red},
     {'name': 'Black', 'color': Colors.black},
   ];
-  
+
   final List<String> availableSizes = ['XS', 'S', 'M', 'L', 'XL', '1X'];
-  
+
   @override
   void initState() {
     super.initState();
-    selectedColor = widget.item.color.isNotEmpty ? widget.item.color.first : 'White';
+    selectedColor =
+        widget.item.color.isNotEmpty ? widget.item.color.first : 'White';
     selectedSize = widget.item.material.isNotEmpty ? widget.item.material : 'M';
   }
 
@@ -512,17 +485,13 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(
-                  Icons.close,
-                  size: 24,
-                  color: Colors.black,
-                ),
+                child: const Icon(Icons.close, size: 24, color: Colors.black),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Product images gallery
           SizedBox(
             height: 120,
@@ -538,36 +507,37 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                     color: Colors.grey[200],
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: widget.item.imageUrl.isNotEmpty
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            widget.item.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.grey[200],
-                                child: const Icon(
-                                  Icons.image,
-                                  color: Colors.grey,
-                                  size: 30,
-                                ),
-                              );
-                            },
+                  child:
+                      widget.item.imageUrl.isNotEmpty
+                          ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              widget.item.imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: Colors.grey[200],
+                                  child: const Icon(
+                                    Icons.image,
+                                    color: Colors.grey,
+                                    size: 30,
+                                  ),
+                                );
+                              },
+                            ),
+                          )
+                          : const Icon(
+                            Icons.image,
+                            color: Colors.grey,
+                            size: 30,
                           ),
-                        )
-                      : const Icon(
-                          Icons.image,
-                          color: Colors.grey,
-                          size: 30,
-                        ),
                 );
               },
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Product info
           Text(
             widget.item.name,
@@ -577,9 +547,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               color: Colors.black,
             ),
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           Row(
             children: [
               Text(
@@ -602,9 +572,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           GestureDetector(
             onTap: () {
               // Navigate to full product details
@@ -618,9 +588,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Color selection
           Text(
             selectedColor,
@@ -630,47 +600,50 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               color: Colors.black,
             ),
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           Wrap(
             spacing: 12,
-            children: availableColors.map((colorData) {
-              final isSelected = selectedColor == colorData['name'];
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    selectedColor = colorData['name'];
-                  });
-                },
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: colorData['color'],
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected ? Colors.black : Colors.grey[300]!,
-                      width: isSelected ? 2 : 1,
+            children:
+                availableColors.map((colorData) {
+                  final isSelected = selectedColor == colorData['name'];
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedColor = colorData['name'];
+                      });
+                    },
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: colorData['color'],
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected ? Colors.black : Colors.grey[300]!,
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child:
+                          isSelected
+                              ? Icon(
+                                Icons.check,
+                                color:
+                                    colorData['color'] == Colors.white ||
+                                            colorData['color'] == Colors.yellow
+                                        ? Colors.black
+                                        : Colors.white,
+                                size: 20,
+                              )
+                              : null,
                     ),
-                  ),
-                  child: isSelected
-                      ? Icon(
-                          Icons.check,
-                          color: colorData['color'] == Colors.white || 
-                                 colorData['color'] == Colors.yellow
-                              ? Colors.black
-                              : Colors.white,
-                          size: 20,
-                        )
-                      : null,
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Size selection
           const Text(
             'Size',
@@ -680,70 +653,82 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               color: Colors.black,
             ),
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: availableSizes.map((size) {
-              final isSelected = selectedSize == size;
-              final isDisabled = size == 'XS' || size == 'S'; // Mock disabled sizes
-              
-              return GestureDetector(
-                onTap: isDisabled ? null : () {
-                  setState(() {
-                    selectedSize = size;
-                  });
-                },
-                child: Container(
-                  width: 60,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: isDisabled 
-                        ? Colors.grey[100] 
-                        : (isSelected ? Colors.black : Colors.white),
-                    border: Border.all(
-                      color: isDisabled 
-                          ? Colors.grey[300]! 
-                          : (isSelected ? Colors.black : Colors.grey[300]!),
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Stack(
-                    children: [
-                      Center(
-                        child: Text(
-                          size,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: isDisabled 
-                                ? Colors.grey[400]
-                                : (isSelected ? Colors.white : Colors.black),
-                          ),
+            children:
+                availableSizes.map((size) {
+                  final isSelected = selectedSize == size;
+                  final isDisabled =
+                      size == 'XS' || size == 'S'; // Mock disabled sizes
+
+                  return GestureDetector(
+                    onTap:
+                        isDisabled
+                            ? null
+                            : () {
+                              setState(() {
+                                selectedSize = size;
+                              });
+                            },
+                    child: Container(
+                      width: 60,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color:
+                            isDisabled
+                                ? Colors.grey[100]
+                                : (isSelected ? Colors.black : Colors.white),
+                        border: Border.all(
+                          color:
+                              isDisabled
+                                  ? Colors.grey[300]!
+                                  : (isSelected
+                                      ? Colors.black
+                                      : Colors.grey[300]!),
                         ),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      if (isDisabled)
-                        Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: CustomPaint(
-                              painter: _DiagonalLinePainter(),
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: Text(
+                              size,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color:
+                                    isDisabled
+                                        ? Colors.grey[400]
+                                        : (isSelected
+                                            ? Colors.white
+                                            : Colors.black),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
+                          if (isDisabled)
+                            Positioned.fill(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: CustomPaint(
+                                  painter: _DiagonalLinePainter(),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
           ),
-          
+
           const Spacer(),
-          
+
           // Bottom buttons
           Row(
             children: [
@@ -778,9 +763,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
                   ),
                 ),
               ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Wishlist button
               GestureDetector(
                 onTap: () {
@@ -809,7 +794,7 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
         ],
       ),
@@ -821,15 +806,12 @@ class _EditItemSheetState extends State<_EditItemSheet> {
 class _DiagonalLinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.grey[400]!
-      ..strokeWidth = 1;
-    
-    canvas.drawLine(
-      Offset(0, size.height),
-      Offset(size.width, 0),
-      paint,
-    );
+    final paint =
+        Paint()
+          ..color = Colors.grey[400]!
+          ..strokeWidth = 1;
+
+    canvas.drawLine(Offset(0, size.height), Offset(size.width, 0), paint);
   }
 
   @override
