@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:logger/logger.dart';
 import '../../../features/auth/utils/token_storage.dart';
 import '../../../app/config/config.dart';
+import '../security/security_service.dart';
 
 /// A centralized HTTP client service using Dio.
 /// This class handles all network requests and provides common functionality:
@@ -15,30 +16,33 @@ class DefaultHttpClient {
 
   late final Dio _dio;
   final Logger _logger = Logger();
-  
+
   // Private constructor for singleton pattern
   DefaultHttpClient._internal() {
     _dio = _createDio();
     _addInterceptors();
   }
-  
+
   /// Create and configure Dio instance with default settings
   Dio _createDio() {
-    return Dio(BaseOptions(
-      // No base URL - each service will provide complete URLs
-      connectTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
-      receiveTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
-      sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
-      contentType: 'application/json',
-      responseType: ResponseType.json,
-      // Allow all status codes to pass through and handle them in request methods
-      validateStatus: (status) => true,
-    ));
+    return Dio(
+      BaseOptions(
+        // No base URL - each service will provide complete URLs
+        connectTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        receiveTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        contentType: 'application/json',
+        responseType: ResponseType.json,
+        // Allow all status codes to pass through and handle them in request methods
+        validateStatus: (status) => true,
+      ),
+    );
   }
-  
+
   /// Enhanced error handling for Dio requests with fallback logic
   void _addInterceptors() {
     _dio.interceptors.addAll([
+      _securityInterceptor(),
       _authInterceptor(),
       InterceptorsWrapper(
         onError: (error, handler) async {
@@ -64,20 +68,90 @@ class DefaultHttpClient {
       ),
     ]);
   }
-  
+
+  /// Security interceptor to add security headers and rate limiting
+  Interceptor _securityInterceptor() {
+    return InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        // Add security headers
+        final securityHeaders = SecurityService.getSecurityHeaders();
+        options.headers.addAll(securityHeaders);
+
+        // Add request ID for tracking
+        options.headers['X-Request-ID'] = SecurityService.generateSecureToken(
+          length: 16,
+        );
+
+        // Basic rate limiting check (you can enhance this with user-specific limits)
+        final requestId = options.headers['X-Request-ID'] ?? 'anonymous';
+        if (!SecurityService.checkRateLimit(requestId)) {
+          final error = DioException(
+            requestOptions: options,
+            type: DioExceptionType.unknown,
+            message: 'Rate limit exceeded',
+          );
+          handler.reject(error);
+          return;
+        }
+
+        // Sanitize query parameters and request data
+        if (options.queryParameters.isNotEmpty) {
+          final sanitizedParams = <String, dynamic>{};
+          options.queryParameters.forEach((key, value) {
+            sanitizedParams[key] = SecurityService.sanitizeInput(
+              value.toString(),
+            );
+          });
+          options.queryParameters = sanitizedParams;
+        }
+
+        handler.next(options);
+      },
+      onResponse: (response, handler) async {
+        // Log security events for suspicious responses
+        if (response.statusCode == 401 || response.statusCode == 403) {
+          SecurityService.logSecurityEvent(
+            'UNAUTHORIZED_ACCESS_ATTEMPT',
+            'Status: ${response.statusCode}, Path: ${response.requestOptions.path}',
+          );
+        }
+
+        handler.next(response);
+      },
+      onError: (error, handler) async {
+        // Sanitize error messages before logging
+        final sanitizedMessage = SecurityService.sanitizeErrorMessage(
+          error.message ?? '',
+        );
+        _logger.e('Sanitized error: $sanitizedMessage');
+
+        // Create sanitized error for user
+        final sanitizedError = DioException(
+          requestOptions: error.requestOptions,
+          type: error.type,
+          message: sanitizedMessage,
+        );
+
+        handler.next(sanitizedError);
+      },
+    );
+  }
+
   /// Auth interceptor to add authentication tokens to requests
   /// and handle token refresh on 401 errors
   Interceptor _authInterceptor() {
     return InterceptorsWrapper(
       onRequest: (options, handler) async {
         // Get access token from storage
-        final accessToken = await TokenStorage.getAccessToken() ?? await TokenStorage.getToken();
-        
+        final accessToken =
+            await TokenStorage.getAccessToken() ??
+            await TokenStorage.getToken();
+
         // Add token to the request header if available
         if (accessToken != null && accessToken.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $accessToken';
         }
-        
+
         return handler.next(options);
       },
       onError: (error, handler) async {
@@ -89,8 +163,9 @@ class DefaultHttpClient {
             if (refreshed) {
               // Retry the original request with the new token
               final accessToken = await TokenStorage.getAccessToken();
-              error.requestOptions.headers['Authorization'] = 'Bearer $accessToken';
-              
+              error.requestOptions.headers['Authorization'] =
+                  'Bearer $accessToken';
+
               // Create a new request with the original parameters
               final response = await _dio.request(
                 error.requestOptions.path,
@@ -102,7 +177,7 @@ class DefaultHttpClient {
                   contentType: error.requestOptions.contentType,
                 ),
               );
-              
+
               return handler.resolve(response);
             }
           } catch (e) {
@@ -110,52 +185,54 @@ class DefaultHttpClient {
             // Let the error propagate
           }
         }
-        
+
         return handler.next(error);
       },
     );
   }
-  
+
   /// Attempt to refresh the authentication token
   Future<bool> _refreshToken() async {
     final refreshToken = await TokenStorage.getRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
       return false;
     }
-    
+
     try {
       // Create a clean Dio instance for token refresh to avoid interceptor loops
-      final refreshDio = Dio(BaseOptions(
-        baseUrl: ApiConfig.authUrl,
-        contentType: 'application/json',
-      ));
-      
+      final refreshDio = Dio(
+        BaseOptions(
+          baseUrl: ApiConfig.authUrl,
+          contentType: 'application/json',
+        ),
+      );
+
       final response = await refreshDio.post(
         '/auth/refresh-token',
         data: {'refreshToken': refreshToken},
       );
-      
+
       if (response.statusCode == 200) {
         final newAccessToken = response.data['accessToken'];
         final newRefreshToken = response.data['refreshToken'];
-        
+
         // Store the new tokens
         await TokenStorage.saveAccessToken(newAccessToken);
         if (newRefreshToken != null) {
           await TokenStorage.saveRefreshToken(newRefreshToken);
         }
-        
+
         _logger.d('Token refreshed successfully');
         return true;
       }
-      
+
       return false;
     } catch (e) {
       _logger.e('Error refreshing token: $e');
       return false;
     }
   }
-  
+
   /// Make a GET request
   Future<Response> get(
     String path, {
@@ -177,7 +254,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a POST request
   Future<Response> post(
     String path, {
@@ -203,7 +280,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a PUT request
   Future<Response> put(
     String path, {
@@ -229,7 +306,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a PATCH request
   Future<Response> patch(
     String path, {
@@ -255,7 +332,7 @@ class DefaultHttpClient {
       rethrow;
     }
   }
-  
+
   /// Make a DELETE request
   Future<Response> delete(
     String path, {
