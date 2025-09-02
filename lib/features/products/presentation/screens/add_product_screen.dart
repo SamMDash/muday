@@ -556,13 +556,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return Opacity(
           opacity: value,
           child: Card(
-            elevation: 4,
+            elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             margin: const EdgeInsets.only(bottom: 8),
+            color: Theme.of(context).colorScheme.surface,
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -571,16 +572,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
-                            Icons.view_module_outlined,
-                            color: Colors.black54,
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            child: const Icon(
+                              Icons.view_module_outlined,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          const Text(
+                          const SizedBox(width: 12),
+                          Text(
                             'Product Variants',
-                            style: TextStyle(
-                              fontSize: 20,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -597,11 +608,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               : null;
                         }(),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          foregroundColor: Colors.white,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onPrimary,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         child:
@@ -695,13 +715,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return Opacity(
           opacity: value,
           child: Card(
-            elevation: 4,
+            elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             margin: const EdgeInsets.only(bottom: 8),
+            color: Theme.of(context).colorScheme.surface,
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -710,32 +731,49 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
-                            Icons.image_outlined,
-                            color: Colors.black54,
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            child: const Icon(
+                              Icons.image_outlined,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          const Text(
+                          const SizedBox(width: 12),
+                          Text(
                             'Product Images',
-                            style: TextStyle(
-                              fontSize: 20,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],
                       ),
-                      TextButton.icon(
+                      ElevatedButton.icon(
                         onPressed: _pickImages,
-                        icon: const Icon(Icons.add_a_photo),
+                        icon: const Icon(Icons.add_a_photo, size: 20),
                         label: const Text('Add Images'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onPrimary,
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -747,9 +785,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       width: double.infinity,
                       height: 120,
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey[400]!),
-                        borderRadius: BorderRadius.circular(12),
-                        color: Colors.grey[100],
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        color: Theme.of(context).colorScheme.surfaceVariant,
                       ),
                       child: const Center(
                         child: Column(
@@ -757,7 +797,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           children: [
                             Icon(Icons.image, size: 48, color: Colors.grey),
                             SizedBox(height: 8),
-                            Text('No images selected'),
+                            Text(
+                              'No images selected',
+                              style: TextStyle(color: Colors.grey),
+                            ),
                           ],
                         ),
                       ),
@@ -771,11 +814,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         itemBuilder: (context, index) {
                           return Container(
                             width: 120,
-                            margin: const EdgeInsets.only(right: 8),
+                            margin: const EdgeInsets.only(right: 12),
                             child: Stack(
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(16),
                                   child: FutureBuilder<Uint8List>(
                                     future:
                                         _selectedImages[index].readAsBytes(),
@@ -791,7 +834,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                         return Container(
                                           width: 120,
                                           height: 120,
-                                          color: Colors.grey[300],
+                                          color:
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.surfaceVariant,
                                           child: const Center(
                                             child: CircularProgressIndicator(),
                                           ),
@@ -801,19 +847,34 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                   ),
                                 ),
                                 Positioned(
-                                  top: 4,
-                                  right: 4,
+                                  top: 6,
+                                  right: 6,
                                   child: GestureDetector(
                                     onTap: () => _removeImage(index),
                                     child: Container(
-                                      decoration: const BoxDecoration(
-                                        color: Colors.red,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Theme.of(context).colorScheme.error,
                                         shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .error
+                                                .withOpacity(0.18),
+                                            blurRadius: 6,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
                                       ),
-                                      child: const Icon(
+                                      padding: const EdgeInsets.all(4),
+                                      child: Icon(
                                         Icons.close,
-                                        color: Colors.white,
-                                        size: 20,
+                                        color:
+                                            Theme.of(
+                                              context,
+                                            ).colorScheme.onError,
+                                        size: 18,
                                       ),
                                     ),
                                   ),
@@ -841,13 +902,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return Opacity(
           opacity: value,
           child: Card(
-            elevation: 4,
+            elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             margin: const EdgeInsets.only(bottom: 8),
+            color: Theme.of(context).colorScheme.surface,
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -856,34 +918,51 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
-                            Icons.settings_outlined,
-                            color: Colors.black54,
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            child: const Icon(
+                              Icons.settings_outlined,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          const Text(
+                          const SizedBox(width: 12),
+                          Text(
                             'Advanced Options',
-                            style: TextStyle(
-                              fontSize: 20,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],
                       ),
-                      TextButton(
+                      ElevatedButton(
                         onPressed: () {
                           setState(() {
                             _showAdvancedFields = !_showAdvancedFields;
                           });
                         },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onPrimary,
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         child: Text(_showAdvancedFields ? 'Hide' : 'Show'),
@@ -894,13 +973,36 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     const SizedBox(height: 18),
                     TextFormField(
                       controller: _discountController,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Discount (%)',
+                        labelStyle: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         hintText: '0',
-                        prefixIcon: Icon(Icons.percent_outlined),
+                        prefixIcon: const Icon(Icons.percent_outlined),
                         filled: true,
+                        fillColor: Theme.of(context).colorScheme.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          ),
                         ),
                       ),
                       keyboardType: TextInputType.numberWithOptions(
@@ -915,26 +1017,72 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _skuController,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'SKU',
+                        labelStyle: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         hintText: 'Product identifier',
-                        prefixIcon: Icon(Icons.qr_code_2_outlined),
+                        prefixIcon: const Icon(Icons.qr_code_2_outlined),
                         filled: true,
+                        fillColor: Theme.of(context).colorScheme.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _metaDescriptionController,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Meta Description',
+                        labelStyle: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         hintText: 'SEO meta description',
-                        prefixIcon: Icon(Icons.search_outlined),
+                        prefixIcon: const Icon(Icons.search_outlined),
                         filled: true,
+                        fillColor: Theme.of(context).colorScheme.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          ),
                         ),
                       ),
                       maxLines: 2,

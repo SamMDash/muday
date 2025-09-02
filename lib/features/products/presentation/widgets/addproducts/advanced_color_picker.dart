@@ -59,26 +59,47 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
             .toList();
 
     return Card(
-      elevation: 2,
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      color: Colors.grey[50],
+      margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Add Color',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.all(5),
+                  child: const Icon(
+                    Icons.palette_outlined,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Add Color',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             if (selectedColors.isNotEmpty)
               SizedBox(
-                height: 56,
+                height: 60,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: selectedColors.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  separatorBuilder: (_, __) => const SizedBox(width: 14),
                   itemBuilder: (context, index) {
                     final color = selectedColors[index];
                     final colorValue =
@@ -93,32 +114,36 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
                             : Colors.grey;
                     return Column(
                       children: [
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: colorValue,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  width: 2,
-                                ),
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: colorValue,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.08),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
                               ),
-                            ),
-                            const Icon(
+                            ],
+                            border: Border.all(color: Colors.black, width: 2),
+                          ),
+                          child: const Center(
+                            child: Icon(
                               Icons.check,
                               color: Colors.white,
                               size: 18,
                             ),
-                          ],
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           color.displayName,
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -140,64 +165,117 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
 
   Widget _buildCustomColorPicker() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(8),
+        color: Colors.white,
+        border: Border.all(color: Colors.grey[200]!),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Color preview and picker
           Row(
             children: [
               Container(
-                width: 50,
-                height: 50,
+                width: 54,
+                height: 54,
                 decoration: BoxDecoration(
                   color: _customColor,
-                  border: Border.all(color: Colors.grey[400]!),
-                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.black, width: 2),
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 18),
               Expanded(
-                child: ElevatedButton(
+                child: ElevatedButton.icon(
+                  icon: const Icon(Icons.colorize, size: 18),
                   onPressed: _showColorPickerDialog,
-                  child: const Text('Pick Color'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  label: const Text(
+                    'Pick Color',
+                    style: TextStyle(fontSize: 15),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          // Color name input
           TextField(
             controller: _colorNameController,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Color Name',
-              hintText: 'e.g., Sunset Orange',
-              border: OutlineInputBorder(),
+              hintText: 'e.g. Sunset Orange',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: Colors.grey[300]!),
+              ),
+              filled: true,
+              fillColor: Colors.grey[50],
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
+              ),
             ),
+            style: const TextStyle(fontSize: 15),
           ),
           const SizedBox(height: 16),
-          // Action buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
                 onPressed: () {
-                  // Optionally clear input or reset color
                   _colorNameController.clear();
                   setState(() {
                     _customColor = Colors.red;
                   });
                 },
-                child: const Text('Cancel'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                ),
+                child: const Text('Cancel', style: TextStyle(fontSize: 15)),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: _addCustomColor,
-                child: const Text('OK'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                ),
+                child: const Text('OK', style: TextStyle(fontSize: 15)),
               ),
             ],
           ),
@@ -244,7 +322,6 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
           ),
     );
   }
-
 
   void _addCustomColor() async {
     if (_colorNameController.text.trim().isEmpty) {
