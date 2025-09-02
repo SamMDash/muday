@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart';
 
 /// A unified caching service that provides:
 /// - Type-safe caching for any data type
 /// - Cache expiration management
 /// - Consistent interface across the app
 /// - Automatic serialization/deserialization
+/// - Performance optimization with memory cache
+/// - Cache statistics and monitoring
 class CacheService {
   static const String _timestampKey = 'timestamp';
   static const String _dataKey = 'data';
@@ -13,21 +16,42 @@ class CacheService {
   /// Default cache expiration duration (1 hour)
   static const Duration defaultExpiration = Duration(hours: 1);
 
+  // Memory cache for frequently accessed data
+  static final Map<String, _MemoryCacheEntry> _memoryCache = {};
+  static const int _maxMemoryCacheSize = 100;
+
+  // Cache statistics
+  static int _memoryCacheHits = 0;
+  static int _memoryCacheMisses = 0;
+  static int _diskCacheHits = 0;
+  static int _diskCacheMisses = 0;
+  static const int _memoryCacheTtl = 300000; // 5 minutes in milliseconds
+
   /// Store data in the cache with the specified key and optional expiration duration
   static Future<bool> set<T>(
     String key,
     T data, {
     Duration expiration = defaultExpiration,
     bool ignoreExpiration = false,
+    bool useMemoryCache = true,
   }) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
       final now = DateTime.now();
       final expiresAt = now.add(expiration);
+      final expirationTimestamp =
+          ignoreExpiration ? 0 : expiresAt.millisecondsSinceEpoch;
+
+      // Store in memory cache first if enabled
+      if (useMemoryCache) {
+        _setMemoryCache(key, data);
+      }
+
+      // Store in persistent storage
+      final prefs = await SharedPreferences.getInstance();
 
       // Create the cache entry with timestamp and data
       final cacheEntry = {
-        _timestampKey: ignoreExpiration ? 0 : expiresAt.millisecondsSinceEpoch,
+        _timestampKey: expirationTimestamp,
         _dataKey: _convertToStorageType(data),
       };
 
@@ -35,8 +59,15 @@ class CacheService {
       final encodedData = json.encode(cacheEntry);
       final result = await prefs.setString(key, encodedData);
 
+      if (kDebugMode && result) {
+        print('[CacheService] Stored cache entry: $key');
+      }
+
       return result;
     } catch (e) {
+      if (kDebugMode) {
+        print('[CacheService] Error storing cache entry $key: $e');
+      }
       return false;
     }
   }
@@ -47,12 +78,28 @@ class CacheService {
     T Function(Map<String, dynamic>)? fromJson,
     bool ignoreExpiration = false,
     bool logExpiration = true,
+    bool useMemoryCache = true,
   }) async {
     try {
+      // Check memory cache first if enabled
+      if (useMemoryCache) {
+        final memoryCached = _getMemoryCache(key);
+        if (memoryCached != null) {
+          _memoryCacheHits++;
+          if (kDebugMode) {
+            print('[CacheService] Memory cache hit: $key');
+          }
+          return memoryCached as T?;
+        }
+        _memoryCacheMisses++;
+      }
+
+      // Check persistent storage
       final prefs = await SharedPreferences.getInstance();
       final encodedData = prefs.getString(key);
 
       if (encodedData == null) {
+        _diskCacheMisses++;
         return null;
       }
 
@@ -65,14 +112,36 @@ class CacheService {
         final expiresAt = DateTime.fromMillisecondsSinceEpoch(timestamp);
         final now = DateTime.now();
         if (now.isAfter(expiresAt)) {
+          if (logExpiration && kDebugMode) {
+            print('[CacheService] Cache expired: $key');
+          }
+          // Remove expired entry
+          await prefs.remove(key);
+          _diskCacheMisses++;
           return null;
         }
       }
 
+      _diskCacheHits++;
+
       // Convert data based on the requested type
       final result = _convertFromStorageType<T>(data, fromJson);
+
+      // Store in memory cache for future access
+      if (useMemoryCache && result != null) {
+        _setMemoryCache(key, result);
+      }
+
+      if (kDebugMode) {
+        print('[CacheService] Disk cache hit: $key');
+      }
+
       return result;
     } catch (e) {
+      if (kDebugMode) {
+        print('[CacheService] Error retrieving cache entry $key: $e');
+      }
+      _diskCacheMisses++;
       return null;
     }
   }
@@ -80,10 +149,21 @@ class CacheService {
   /// Remove a specific item from the cache
   static Future<bool> remove(String key) async {
     try {
+      // Remove from memory cache
+      _memoryCache.remove(key);
+
       final prefs = await SharedPreferences.getInstance();
       final result = await prefs.remove(key);
+
+      if (kDebugMode && result) {
+        print('[CacheService] Removed cache entry: $key');
+      }
+
       return result;
     } catch (e) {
+      if (kDebugMode) {
+        print('[CacheService] Error removing cache entry $key: $e');
+      }
       return false;
     }
   }
@@ -91,17 +171,31 @@ class CacheService {
   /// Clear all cached items with the given prefix
   static Future<bool> clearWithPrefix(String prefix) async {
     try {
+      // Clear from memory cache
+      final keysToRemove =
+          _memoryCache.keys.where((key) => key.startsWith(prefix)).toList();
+      for (final key in keysToRemove) {
+        _memoryCache.remove(key);
+      }
+
       final prefs = await SharedPreferences.getInstance();
       final keys = prefs.getKeys();
-      
+
       for (final key in keys) {
         if (key.startsWith(prefix)) {
           await prefs.remove(key);
         }
       }
-      
+
+      if (kDebugMode) {
+        print('[CacheService] Cleared cache with prefix: $prefix');
+      }
+
       return true;
     } catch (e) {
+      if (kDebugMode) {
+        print('[CacheService] Error clearing cache with prefix $prefix: $e');
+      }
       return false;
     }
   }
@@ -109,16 +203,31 @@ class CacheService {
   /// Clear all cached items
   static Future<bool> clearAll() async {
     try {
+      // Clear memory cache
+      _memoryCache.clear();
+      _resetStatistics();
+
       final prefs = await SharedPreferences.getInstance();
       final result = await prefs.clear();
+
+      if (kDebugMode) {
+        print('[CacheService] Cleared all cache');
+      }
+
       return result;
     } catch (e) {
+      if (kDebugMode) {
+        print('[CacheService] Error clearing all cache: $e');
+      }
       return false;
     }
   }
 
   /// Check if a cache key exists and is not expired
-  static Future<bool> exists(String key, {bool ignoreExpiration = false}) async {
+  static Future<bool> exists(
+    String key, {
+    bool ignoreExpiration = false,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final encodedData = prefs.getString(key);
@@ -133,7 +242,7 @@ class CacheService {
 
       final cacheEntry = json.decode(encodedData);
       final timestamp = cacheEntry[_timestampKey];
-      
+
       // If timestamp is 0, it never expires
       if (timestamp == 0) {
         return true;
@@ -164,7 +273,9 @@ class CacheService {
         final dynamic dynamicData = data;
         return dynamicData.toJson();
       } catch (e) {
-        throw ArgumentError('Unsupported type for caching: ${data.runtimeType}');
+        throw ArgumentError(
+          'Unsupported type for caching: ${data.runtimeType}',
+        );
       }
     }
   }
@@ -197,4 +308,80 @@ class CacheService {
       return null;
     }
   }
+
+  /// Memory cache helper methods
+  static void _setMemoryCache(String key, dynamic data) {
+    _memoryCache[key] = _MemoryCacheEntry(data, DateTime.now());
+
+    // Remove expired entries and enforce LRU limit
+    _cleanupMemoryCache();
+
+    if (_memoryCache.length > _maxMemoryCacheSize) {
+      // Remove oldest entries to maintain size limit
+      final oldestKeys =
+          _memoryCache.keys.toList()..sort(
+            (a, b) => _memoryCache[a]!.timestamp.compareTo(
+              _memoryCache[b]!.timestamp,
+            ),
+          );
+      for (int i = 0; i < oldestKeys.length - _maxMemoryCacheSize; i++) {
+        _memoryCache.remove(oldestKeys[i]);
+      }
+    }
+  }
+
+  static dynamic _getMemoryCache(String key) {
+    final entry = _memoryCache[key];
+    if (entry == null) return null;
+
+    // Check if expired
+    if (DateTime.now().difference(entry.timestamp).inMilliseconds >
+        _memoryCacheTtl) {
+      _memoryCache.remove(key);
+      return null;
+    }
+
+    return entry.data;
+  }
+
+  static void _cleanupMemoryCache() {
+    final now = DateTime.now();
+    final expiredKeys = <String>[];
+
+    for (final entry in _memoryCache.entries) {
+      if (now.difference(entry.value.timestamp).inMilliseconds >
+          _memoryCacheTtl) {
+        expiredKeys.add(entry.key);
+      }
+    }
+
+    for (final key in expiredKeys) {
+      _memoryCache.remove(key);
+    }
+  }
+
+  /// Get cache performance statistics
+  static Map<String, int> getCacheStatistics() {
+    return {
+      'memoryCacheHits': _memoryCacheHits,
+      'memoryCacheMisses': _memoryCacheMisses,
+      'diskCacheHits': _diskCacheHits,
+      'diskCacheMisses': _diskCacheMisses,
+    };
+  }
+
+  static void _resetStatistics() {
+    _memoryCacheHits = 0;
+    _memoryCacheMisses = 0;
+    _diskCacheHits = 0;
+    _diskCacheMisses = 0;
+  }
+}
+
+/// Memory cache entry with timestamp
+class _MemoryCacheEntry {
+  final dynamic data;
+  final DateTime timestamp;
+
+  _MemoryCacheEntry(this.data, this.timestamp);
 }

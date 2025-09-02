@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utilities/performance_utility.dart';
 
 class ListDisplay<T> extends StatelessWidget {
   final List<T> items;
@@ -32,20 +33,30 @@ class ListDisplay<T> extends StatelessWidget {
     }
 
     // Apply maxItems limit only if specified
-    final displayItems = maxItems != null ? items.take(maxItems!).toList() : items;
+    final displayItems =
+        maxItems != null ? items.take(maxItems!).toList() : items;
 
     // Create appropriate list based on scrollability
     return scrollable
         ? ListView.builder(
-            shrinkWrap: true,
-            physics: const ClampingScrollPhysics(),
-            itemCount: displayItems.length,
-            itemBuilder: (context, index) => itemBuilder(context, displayItems[index]),
-          )
+          shrinkWrap: true,
+          physics: const ClampingScrollPhysics(),
+          itemCount: displayItems.length,
+          cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
+          addAutomaticKeepAlives: true,
+          addRepaintBoundaries: true,
+          addSemanticIndexes: true,
+          itemBuilder: (context, index) {
+            // Use RepaintBoundary for better performance
+            return RepaintBoundary(
+              key: ValueKey('list_item_$index'),
+              child: itemBuilder(context, displayItems[index]),
+            );
+          },
+        )
         : Column(
-            children: displayItems
-                .map((item) => itemBuilder(context, item))
-                .toList(),
-          );
+          children:
+              displayItems.map((item) => itemBuilder(context, item)).toList(),
+        );
   }
 }
