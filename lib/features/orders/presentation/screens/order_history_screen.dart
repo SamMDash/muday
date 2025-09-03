@@ -285,7 +285,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                           child: Image.network(
                             order.items[0]['image'] ?? 'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorBuilder: (_, _, _) =>
                                 const Icon(Icons.image, size: 24),
                           ),
                         ),

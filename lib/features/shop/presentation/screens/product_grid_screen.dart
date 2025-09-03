@@ -641,23 +641,30 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 break;
               case 'priceRange':
                 final range = filter.value as List<double>;
-                if (product.price < range[0] || product.price > range[1])
+                if (product.price < range[0] || product.price > range[1]) {
                   return false;
+                }
                 break;
               case 'sizes':
                 final selectedSizes = filter.value as List<String>;
-                if (!product.sizes.any((size) => selectedSizes.contains(size)))
+                if (!product.sizes.any(
+                  (size) => selectedSizes.contains(size),
+                )) {
                   return false;
+                }
                 break;
               case 'colors':
                 final selectedColors = filter.value as List<String>;
                 if (!product.colors.any(
                   (color) => selectedColors.contains(color),
-                ))
+                )) {
                   return false;
+                }
                 break;
               case 'minRating':
-                if (product.rating < filter.value) return false;
+                if (product.rating < filter.value) {
+                  return false;
+                }
                 break;
               case 'search':
                 final query = filter.value.toString().toLowerCase();

@@ -301,8 +301,9 @@ class Product {
 
   static List<String> _toStringList(dynamic value) {
     if (value == null) return [];
-    if (value is List)
+    if (value is List) {
       return value.map((item) => item?.toString() ?? '').toList();
+    }
     if (value is String) return [value];
     return [];
   }

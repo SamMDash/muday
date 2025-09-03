@@ -158,45 +158,86 @@ function Test-PostDeployment {
     # Wait for services to be ready
     Start-Sleep -Seconds 10
     
-    # Health check with retry
-    $maxAttempts = 30
-    $attempt = 1
-    
-    while ($attempt -le $maxAttempts) {
-        try {
-            $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -Method Get -TimeoutSec 5
-            if ($response.StatusCode -eq 200) {
-                Write-Log "Health check passed (attempt $attempt)" "SUCCESS"
-                break
-            }
-        } catch {
-            Write-Log "Health check failed (attempt $attempt/$maxAttempts)" "WARN"
-            if ($attempt -eq $maxAttempts) {
-                Write-Log "Health check failed after $maxAttempts attempts" "ERROR"
-                return $false
-            }
-            Start-Sleep -Seconds 5
-        }
-        $attempt++
+    # Run health check
+    if (-not (Test-HealthCheck)) {
+        return $false
     }
     
-    # Check if containers are running
-    Write-Log "Checking container status..." "INFO"
-    $composePath = Join-Path $ProjectRoot $ComposeFile
-    $containers = docker-compose -f $composePath ps --services
-    
-    foreach ($container in $containers) {
-        $status = docker-compose -f $composePath ps $container
-        if ($status -match "Up") {
-            Write-Log "Container ${container}: running" "SUCCESS"
-        } else {
-            Write-Log "Container ${container}: not running properly" "ERROR"
-            return $false
-        }
+    # Check container status
+    if (-not (Test-ContainerStatus)) {
+        return $false
     }
     
     Write-Log "Post-deployment verification completed" "SUCCESS"
     return $true
+}
+
+# Health check with retry logic
+function Test-HealthCheck {
+    Write-Log "Running health check with retry..." "INFO"
+    
+    $maxAttempts = 30
+    $attempt = 1
+    
+    while ($attempt -le $maxAttempts) {
+        if (Invoke-SingleHealthCheck $attempt $maxAttempts) {
+            Write-Log "Health check passed (attempt $attempt)" "SUCCESS"
+            return $true
+        }
+        
+        if ($attempt -eq $maxAttempts) {
+            Write-Log "Health check failed after $maxAttempts attempts" "ERROR"
+            return $false
+        }
+        
+        Start-Sleep -Seconds 5
+        $attempt++
+    }
+    
+    return $false
+}
+
+# Single health check attempt
+function Invoke-SingleHealthCheck {
+    param([int]$Attempt, [int]$MaxAttempts)
+    
+    try {
+        $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -Method Get -TimeoutSec 5
+        return ($response.StatusCode -eq 200)
+    } catch {
+        Write-Log "Health check failed (attempt $Attempt/$MaxAttempts)" "WARN"
+        return $false
+    }
+}
+
+# Check container status
+function Test-ContainerStatus {
+    Write-Log "Checking container status..." "INFO"
+    
+    $composePath = Join-Path $ProjectRoot $ComposeFile
+    $containers = docker-compose -f $composePath ps --services
+    
+    foreach ($container in $containers) {
+        if (-not (Test-SingleContainer $composePath $container)) {
+            return $false
+        }
+    }
+    
+    return $true
+}
+
+# Check single container status
+function Test-SingleContainer {
+    param([string]$ComposePath, [string]$Container)
+    
+    $status = docker-compose -f $ComposePath ps $Container
+    if ($status -match "Up") {
+        Write-Log "Container ${Container}: running" "SUCCESS"
+        return $true
+    } else {
+        Write-Log "Container ${Container}: not running properly" "ERROR"
+        return $false
+    }
 }
 
 # Rollback deployment

@@ -215,15 +215,21 @@ class SortOptionsWidget extends ConsumerWidget {
                 option.icon,
                 color: isSelected ? theme.colorScheme.primary : null,
               ),
-              trailing: Radio<String>(
-                value: option.id,
-                groupValue: currentSortOption,
-                onChanged: (value) {
-                  if (value != null) {
-                    onSortOptionSelected(value);
-                  }
-                },
-                activeColor: theme.colorScheme.primary,
+              trailing: InkWell(
+                onTap: () => onSortOptionSelected(option.id),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(
+                    isSelected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color:
+                        isSelected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
               ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppDesignSystem.spaceMD,

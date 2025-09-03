@@ -78,7 +78,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: selectedColors.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final color = selectedColors[index];
                     final colorValue =
@@ -245,7 +245,6 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
     );
   }
 
-
   void _addCustomColor() async {
     if (_colorNameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -255,7 +254,7 @@ class _AdvancedColorPickerState extends ConsumerState<AdvancedColorPicker> {
     }
 
     final hexCode =
-        '#${_customColor.value.toRadixString(16).substring(2).toUpperCase()}';
+        '#${_customColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
     try {
       final attributeService = ref.read(attributeServiceProvider);

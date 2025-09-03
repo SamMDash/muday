@@ -171,7 +171,7 @@ class _AdvancedMaterialSelectorState
                         const SizedBox(height: 16),
                         ...availableMaterials
                             .map((material) => _buildMaterialTile(material))
-                            .toList(),
+                            ,
                         const SizedBox(height: 24),
                       ],
                     ),

@@ -438,22 +438,73 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               title: Text('Change Role for ${user.name}'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  ...roles.map(
-                    (role) => ListTile(
-                      title: Text(role.toUpperCase()),
-                      leading: Radio<String>(
-                        value: role,
-                        groupValue: selectedRole,
-                        onChanged: (value) {
-                          setState(() {
-                            selectedRole = value!;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                ],
+                children:
+                    roles
+                        .map(
+                          (role) => InkWell(
+                            onTap: () {
+                              setState(() {
+                                selectedRole = role;
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                color:
+                                    selectedRole == role
+                                        ? Theme.of(context).colorScheme.primary
+                                            .withValues(alpha: 0.1)
+                                        : null,
+                                border: Border.all(
+                                  color:
+                                      selectedRole == role
+                                          ? Theme.of(
+                                            context,
+                                          ).colorScheme.primary
+                                          : Colors.grey.shade300,
+                                  width: 2,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    selectedRole == role
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_unchecked,
+                                    color:
+                                        selectedRole == role
+                                            ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                            : Colors.grey,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    role.toUpperCase(),
+                                    style: TextStyle(
+                                      fontWeight:
+                                          selectedRole == role
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                      color:
+                                          selectedRole == role
+                                              ? Theme.of(
+                                                context,
+                                              ).colorScheme.primary
+                                              : null,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
               ),
               actions: [
                 TextButton(

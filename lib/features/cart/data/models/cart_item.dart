@@ -1,4 +1,4 @@
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 
 /// Model representing a single item in the cart
 /// Includes product details, quantity, and metadata for UI/analytics
@@ -7,25 +7,11 @@ class CartItem {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is CartItem &&
+      (other is CartItem &&
           runtimeType == other.runtimeType &&
-          id == other.id &&
-          productId == other.productId &&
-          name == other.name &&
-          price == other.price &&
-          quantity == other.quantity &&
-          imageUrl == other.imageUrl &&
-          description == other.description &&
-          category == other.category &&
-          color == other.color &&
-          images == other.images &&
-          brand == other.brand &&
-          countInStock == other.countInStock &&
-          numReviews == other.numReviews &&
-          rating == other.rating &&
-          material == other.material &&
-          discount == other.discount &&
-          isNew == other.isNew;
+          _basicPropertiesEqual(other) &&
+          _productDetailsEqual(other) &&
+          _metadataEqual(other));
 
   @override
   int get hashCode => Object.hash(
@@ -135,13 +121,14 @@ class CartItem {
     List<String> color = [];
     List<String> images = [];
     String brand = '';
-    int countInStock = 0;    int numReviews = 0;
+    int countInStock = 0;
+    int numReviews = 0;
     double rating = 0.0;
     String material = '';
     String imageUrl = '';
     double discount = 0.0; // Added discount field
     bool isNew = false; // Added isNew field
-    
+
     // If product is a Map (full object), extract all the data from it
     if (productData is Map<String, dynamic>) {
       productId = productData['_id'] ?? '';
@@ -149,17 +136,21 @@ class CartItem {
       price = _toDouble(productData['price']);
       description = productData['description'] ?? '';
       category = productData['category'] ?? '';
-      
+
       // Handle color array
       if (productData['color'] is List) {
-        color = List<String>.from(productData['color'].map((c) => c?.toString() ?? ''));
+        color = List<String>.from(
+          productData['color'].map((c) => c?.toString() ?? ''),
+        );
       }
-      
+
       // Handle images array
       if (productData['images'] is List) {
-        images = List<String>.from(productData['images'].map((img) => img?.toString() ?? ''));
+        images = List<String>.from(
+          productData['images'].map((img) => img?.toString() ?? ''),
+        );
       }
-      
+
       brand = productData['brand'] ?? '';
       countInStock = _toInt(productData['countInStock']);
       numReviews = _toInt(productData['numReviews']);
@@ -167,7 +158,7 @@ class CartItem {
       material = productData['material'] ?? '';
       discount = _toDouble(productData['discount']); // Extract discount
       isNew = productData['isNew'] ?? false; // Extract isNew
-      
+
       // Set imageUrl from the first image if available
       if (images.isNotEmpty) {
         imageUrl = images[0];
@@ -175,22 +166,26 @@ class CartItem {
     } else {
       // If product is just an ID string
       productId = productData?.toString() ?? '';
-      
+
       // Use other fields directly from the json if available
       name = json['name'] ?? '';
       price = _toDouble(json['price']);
       description = json['description'] ?? '';
       category = json['category'] ?? '';
-      
+
       // Handle possible null for arrays
       if (json['color'] is List) {
-        color = List<String>.from(json['color'].map((c) => c?.toString() ?? ''));
+        color = List<String>.from(
+          json['color'].map((c) => c?.toString() ?? ''),
+        );
       }
-      
+
       if (json['images'] is List) {
-        images = List<String>.from(json['images'].map((img) => img?.toString() ?? ''));
+        images = List<String>.from(
+          json['images'].map((img) => img?.toString() ?? ''),
+        );
       }
-      
+
       brand = json['brand'] ?? '';
       countInStock = _toInt(json['countInStock']);
       numReviews = _toInt(json['numReviews']);
@@ -199,7 +194,8 @@ class CartItem {
       discount = _toDouble(json['discount']); // Extract discount
       isNew = json['isNew'] ?? false; // Extract isNew
       imageUrl = json['image'] ?? '';
-    }    return CartItem(
+    }
+    return CartItem(
       id: json['_id'] ?? '',
       productId: productId,
       name: name,
@@ -230,13 +226,14 @@ class CartItem {
     if (value is double) return value.toInt();
     return 0;
   }
-  
+
   static double _toDouble(dynamic value) {
     if (value is double) return value;
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
+
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
@@ -257,5 +254,32 @@ class CartItem {
       'discount': discount, // Include discount
       'isNew': isNew, // Include isNew
     };
+  }
+
+  // Helper methods for equality comparison
+  bool _basicPropertiesEqual(CartItem other) {
+    return id == other.id &&
+        productId == other.productId &&
+        name == other.name &&
+        price == other.price &&
+        quantity == other.quantity &&
+        imageUrl == other.imageUrl;
+  }
+
+  bool _productDetailsEqual(CartItem other) {
+    return description == other.description &&
+        category == other.category &&
+        color == other.color &&
+        images == other.images &&
+        brand == other.brand &&
+        material == other.material;
+  }
+
+  bool _metadataEqual(CartItem other) {
+    return countInStock == other.countInStock &&
+        numReviews == other.numReviews &&
+        rating == other.rating &&
+        discount == other.discount &&
+        isNew == other.isNew;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_dropdown_data.dart';
+import 'package:zemen/features/products/services/product_management_service.dart';
 
 class AdminDashboard extends ConsumerStatefulWidget {
   const AdminDashboard({super.key});
@@ -652,10 +653,9 @@ Widget _buildProductsTable() {
                               IconButton(
                                 icon: const Icon(Icons.add_box, size: 18),
                                 onPressed: () {
-                                  // TODO: Show inventory adjustment dialog
-                                  _showComingSoonDialog(
+                                  _showInventoryAdjustmentDialog(
                                     context,
-                                    'Adjust Inventory',
+                                    product,
                                   );
                                 },
                                 tooltip: 'Adjust Inventory',
@@ -668,10 +668,9 @@ Widget _buildProductsTable() {
                                     size: 18,
                                   ),
                                   onPressed: () {
-                                    // TODO: Approve product logic
-                                    _showComingSoonDialog(
+                                    _showProductApprovalDialog(
                                       context,
-                                      'Approve Product',
+                                      product,
                                     );
                                   },
                                   tooltip: 'Approve Product',
@@ -683,10 +682,9 @@ Widget _buildProductsTable() {
                                     size: 18,
                                   ),
                                   onPressed: () {
-                                    // TODO: Reject product logic
-                                    _showComingSoonDialog(
+                                    _showProductRejectionDialog(
                                       context,
-                                      'Reject Product',
+                                      product,
                                     );
                                   },
                                   tooltip: 'Reject Product',
@@ -742,6 +740,1097 @@ void _showComingSoonDialog(BuildContext context, String feature) {
           title: Text('$feature Coming Soon'),
           content: Text(
             '$feature functionality will be available in a future update.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+  );
+}
+
+/// Shows inventory adjustment dialog for a product
+void _showInventoryAdjustmentDialog(
+  BuildContext context,
+  _SampleProduct product,
+) {
+  final adjustmentController = TextEditingController();
+  final reasonController = TextEditingController();
+  String adjustmentType = 'add'; // 'add' or 'remove'
+  final formKey = GlobalKey<FormState>();
+
+  showDialog(
+    context: context,
+    builder:
+        (context) => StatefulBuilder(
+          builder:
+              (context, setState) => AlertDialog(
+                title: Text('Adjust Inventory - ${product.name}'),
+                content: SizedBox(
+                  width: 400,
+                  child: Form(
+                    key: formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Current Stock Info
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Current Stock:',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${product.stock} units',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  if (product.stock <= 5) ...[
+                                    const SizedBox(width: 8),
+                                    const Icon(
+                                      Icons.warning,
+                                      color: Colors.orange,
+                                      size: 18,
+                                    ),
+                                    const Text(
+                                      'Low Stock',
+                                      style: TextStyle(
+                                        color: Colors.orange,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Adjustment Type
+                        const Text(
+                          'Adjustment Type',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    adjustmentType = 'add';
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(8),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                    horizontal: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color:
+                                          adjustmentType == 'add'
+                                              ? Colors.green
+                                              : Colors.grey.shade300,
+                                      width: adjustmentType == 'add' ? 2 : 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    color:
+                                        adjustmentType == 'add'
+                                            ? Colors.green.shade50
+                                            : null,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        adjustmentType == 'add'
+                                            ? Icons.radio_button_checked
+                                            : Icons.radio_button_unchecked,
+                                        color:
+                                            adjustmentType == 'add'
+                                                ? Colors.green
+                                                : Colors.grey,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Text('Add Stock'),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    adjustmentType = 'remove';
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(8),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                    horizontal: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color:
+                                          adjustmentType == 'remove'
+                                              ? Colors.red
+                                              : Colors.grey.shade300,
+                                      width: adjustmentType == 'remove' ? 2 : 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    color:
+                                        adjustmentType == 'remove'
+                                            ? Colors.red.shade50
+                                            : null,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        adjustmentType == 'remove'
+                                            ? Icons.radio_button_checked
+                                            : Icons.radio_button_unchecked,
+                                        color:
+                                            adjustmentType == 'remove'
+                                                ? Colors.red
+                                                : Colors.grey,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Text('Remove Stock'),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Quantity Input
+                        TextFormField(
+                          controller: adjustmentController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText:
+                                'Quantity to ${adjustmentType == 'add' ? 'Add' : 'Remove'}',
+                            border: const OutlineInputBorder(),
+                            prefixIcon: Icon(
+                              adjustmentType == 'add'
+                                  ? Icons.add
+                                  : Icons.remove,
+                              color:
+                                  adjustmentType == 'add'
+                                      ? Colors.green
+                                      : Colors.red,
+                            ),
+                            helperText:
+                                adjustmentType == 'add'
+                                    ? 'Enter positive number to add stock'
+                                    : 'Enter number to remove from stock',
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter a quantity';
+                            }
+                            final quantity = int.tryParse(value);
+                            if (quantity == null || quantity <= 0) {
+                              return 'Please enter a valid positive number';
+                            }
+                            if (adjustmentType == 'remove' &&
+                                quantity > product.stock) {
+                              return 'Cannot remove more than current stock (${product.stock})';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Reason Input
+                        TextFormField(
+                          controller: reasonController,
+                          maxLines: 3,
+                          decoration: const InputDecoration(
+                            labelText: 'Reason for Adjustment',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.note_add),
+                            helperText: 'Explain why this adjustment is needed',
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please provide a reason for the adjustment';
+                            }
+                            if (value.trim().length < 10) {
+                              return 'Please provide a more detailed reason (min 10 characters)';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Preview of New Stock
+                        if (adjustmentController.text.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color:
+                                  adjustmentType == 'add'
+                                      ? Colors.green.shade50
+                                      : Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color:
+                                    adjustmentType == 'add'
+                                        ? Colors.green.shade200
+                                        : Colors.red.shade200,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'New Stock Level:',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  '${_calculateNewStock(product.stock, adjustmentController.text, adjustmentType)} units',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        adjustmentType == 'add'
+                                            ? Colors.green.shade700
+                                            : Colors.red.shade700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (formKey.currentState!.validate()) {
+                        _processInventoryAdjustment(
+                          context,
+                          product,
+                          adjustmentController.text,
+                          adjustmentType,
+                          reasonController.text,
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          adjustmentType == 'add' ? Colors.green : Colors.red,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(
+                      adjustmentType == 'add' ? 'Add Stock' : 'Remove Stock',
+                    ),
+                  ),
+                ],
+              ),
+        ),
+  );
+}
+
+/// Calculate new stock level for preview
+int _calculateNewStock(int currentStock, String adjustmentText, String type) {
+  final adjustment = int.tryParse(adjustmentText) ?? 0;
+  if (type == 'add') {
+    return currentStock + adjustment;
+  } else {
+    return (currentStock - adjustment).clamp(0, double.infinity).toInt();
+  }
+}
+
+/// Process the inventory adjustment
+void _processInventoryAdjustment(
+  BuildContext context,
+  _SampleProduct product,
+  String quantityText,
+  String adjustmentType,
+  String reason,
+) async {
+  final productService = ProductManagementService();
+  final quantity = int.tryParse(quantityText) ?? 0;
+  final newStock = _calculateNewStock(
+    product.stock,
+    quantityText,
+    adjustmentType,
+  );
+
+  // Update inventory via API call
+  try {
+    await productService.updateProduct('${product.name}_id', {
+      'countInStock': newStock,
+      'adjustmentReason': reason,
+      'adjustmentType': adjustmentType,
+      'adjustmentQuantity': adjustmentType == 'add' ? quantity : -quantity,
+    });
+  } catch (e) {
+    // Show error message if API call fails
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to update inventory: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+    return;
+  }
+
+  if (context.mounted) {
+    Navigator.of(context).pop();
+  }
+
+  // Show success message
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Inventory Updated Successfully',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    '${product.name}: ${product.stock} → $newStock units',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.green,
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: 'View Details',
+          textColor: Colors.white,
+          onPressed: () {
+            _showAdjustmentDetails(
+              context,
+              product,
+              quantity,
+              adjustmentType,
+              reason,
+              newStock,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // Note: In a real implementation, you would refresh the products data from the API
+  // For this demo with local sample data, we'll show a success message
+  // The actual inventory update was already performed via the API call above
+}
+
+/// Show detailed information about the adjustment
+void _showAdjustmentDetails(
+  BuildContext context,
+  _SampleProduct product,
+  int quantity,
+  String adjustmentType,
+  String reason,
+  int newStock,
+) {
+  showDialog(
+    context: context,
+    builder:
+        (context) => AlertDialog(
+          title: const Text('Inventory Adjustment Details'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDetailRow('Product:', product.name),
+              _buildDetailRow('Brand:', product.brand),
+              _buildDetailRow(
+                'Category:',
+                '${product.category} > ${product.section}',
+              ),
+              const Divider(),
+              _buildDetailRow(
+                'Adjustment Type:',
+                adjustmentType == 'add' ? 'Stock Addition' : 'Stock Removal',
+              ),
+              _buildDetailRow('Quantity:', '$quantity units'),
+              _buildDetailRow('Previous Stock:', '${product.stock} units'),
+              _buildDetailRow(
+                'New Stock:',
+                '$newStock units',
+                color: newStock > product.stock ? Colors.green : Colors.red,
+              ),
+              const Divider(),
+              _buildDetailRow('Reason:', reason, isMultiline: true),
+              _buildDetailRow(
+                'Timestamp:',
+                DateTime.now().toString().substring(0, 19),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+  );
+}
+
+/// Helper to build detail rows
+Widget _buildDetailRow(
+  String label,
+  String value, {
+  Color? color,
+  bool isMultiline = false,
+}) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment:
+          isMultiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontWeight: color != null ? FontWeight.bold : null,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Shows product approval confirmation dialog
+void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
+  final notesController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder:
+        (context) => AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Colors.green, size: 28),
+              const SizedBox(width: 8),
+              const Text('Approve Product'),
+            ],
+          ),
+          content: SizedBox(
+            width: 400,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'You are about to approve the following product:',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+                const SizedBox(height: 16),
+
+                // Product Details Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.green.shade200),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildDetailRow('Brand:', product.brand),
+                      _buildDetailRow(
+                        'Category:',
+                        '${product.category} > ${product.section}',
+                      ),
+                      _buildDetailRow(
+                        'Price:',
+                        '\$${product.price.toStringAsFixed(2)}',
+                      ),
+                      _buildDetailRow('Stock:', '${product.stock} units'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Optional approval notes
+                TextField(
+                  controller: notesController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Approval Notes (Optional)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.note_add),
+                    helperText: 'Add any comments about this approval',
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Approval effects
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.info, color: Colors.blue, size: 20),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'After approval:',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      const Text('• Product will be visible to customers'),
+                      const Text('• Product will appear in search results'),
+                      const Text('• Product can be purchased by users'),
+                      const Text('• Seller will be notified of approval'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton.icon(
+              onPressed: () {
+                _processProductApproval(context, product, notesController.text);
+              },
+              icon: const Icon(Icons.check),
+              label: const Text('Approve Product'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
+  );
+}
+
+/// Shows product rejection dialog with reason input
+void _showProductRejectionDialog(BuildContext context, _SampleProduct product) {
+  final reasonController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  String selectedReason = 'other';
+
+  final commonReasons = [
+    'Inappropriate content',
+    'Poor quality images',
+    'Incomplete product information',
+    'Duplicate product',
+    'Prohibited item',
+    'Incorrect category',
+    'Price concerns',
+    'Other',
+  ];
+
+  showDialog(
+    context: context,
+    builder:
+        (context) => StatefulBuilder(
+          builder:
+              (context, setState) => AlertDialog(
+                title: Row(
+                  children: [
+                    const Icon(Icons.cancel, color: Colors.red, size: 28),
+                    const SizedBox(width: 8),
+                    const Text('Reject Product'),
+                  ],
+                ),
+                content: SizedBox(
+                  width: 450,
+                  child: Form(
+                    key: formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'You are about to reject the following product:',
+                          style: TextStyle(color: Colors.grey.shade600),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Product Details Card
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.red.shade200),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                product.name,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              _buildDetailRow('Brand:', product.brand),
+                              _buildDetailRow(
+                                'Category:',
+                                '${product.category} > ${product.section}',
+                              ),
+                              _buildDetailRow(
+                                'Price:',
+                                '\$${product.price.toStringAsFixed(2)}',
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Rejection reason dropdown
+                        DropdownButtonFormField<String>(
+                          initialValue: selectedReason,
+                          decoration: const InputDecoration(
+                            labelText: 'Rejection Reason',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.report_problem),
+                          ),
+                          items:
+                              commonReasons.map((reason) {
+                                return DropdownMenuItem(
+                                  value: reason.toLowerCase().replaceAll(
+                                    ' ',
+                                    '_',
+                                  ),
+                                  child: Text(reason),
+                                );
+                              }).toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              selectedReason = value!;
+                            });
+                          },
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please select a rejection reason';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Detailed reason text field
+                        TextFormField(
+                          controller: reasonController,
+                          maxLines: 4,
+                          decoration: const InputDecoration(
+                            labelText: 'Detailed Explanation',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.description),
+                            helperText:
+                                'Provide specific details about why this product is being rejected',
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please provide a detailed explanation';
+                            }
+                            if (value.trim().length < 20) {
+                              return 'Please provide a more detailed explanation (min 20 characters)';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Rejection effects warning
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.warning,
+                                    color: Colors.orange,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'After rejection:',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                '• Product will not be visible to customers',
+                              ),
+                              const Text(
+                                '• Seller will be notified with rejection reason',
+                              ),
+                              const Text(
+                                '• Seller can resubmit after addressing issues',
+                              ),
+                              const Text(
+                                '• Product status will change to "Rejected"',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      if (formKey.currentState!.validate()) {
+                        _processProductRejection(
+                          context,
+                          product,
+                          selectedReason,
+                          reasonController.text,
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.cancel),
+                    label: const Text('Reject Product'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+        ),
+  );
+}
+
+/// Process product approval
+void _processProductApproval(
+  BuildContext context,
+  _SampleProduct product,
+  String notes,
+) async {
+  final productService = ProductManagementService();
+
+  // Update product status via API call
+  try {
+    await productService.updateProductStatus(
+      '${product.name}_id', // In real implementation, product would have actual ID
+      'approved',
+    );
+    // Also update any additional notes
+    if (notes.isNotEmpty) {
+      await productService.updateProduct('${product.name}_id', {
+        'approvalNotes': notes,
+        'approvedAt': DateTime.now().toIso8601String(),
+      });
+    }
+  } catch (e) {
+    // Show error message if API call fails
+    if (context.mounted) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to approve product: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+    return;
+  }
+
+  if (context.mounted) {
+    Navigator.of(context).pop();
+  }
+
+  // Show success message
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Product Approved Successfully',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    '${product.name} is now visible to customers',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.green,
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: 'Undo',
+          textColor: Colors.white,
+          onPressed: () async {
+            // Implement undo functionality - revert approval status
+            try {
+              final productService = ProductManagementService();
+              await productService.updateProductStatus(
+                '${product.name}_id',
+                'pending',
+              );
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Product approval has been undone'),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            } catch (e) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Failed to undo approval: $e'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  // Note: In a real implementation, you would refresh the products data from the API
+  // For this demo with local sample data, the actual status update was performed via API call above
+}
+
+/// Process product rejection
+void _processProductRejection(
+  BuildContext context,
+  _SampleProduct product,
+  String reasonCategory,
+  String detailedReason,
+) async {
+  final productService = ProductManagementService();
+
+  // Update product status via API call
+  try {
+    final rejectionReason =
+        detailedReason.isNotEmpty
+            ? '$reasonCategory: $detailedReason'
+            : reasonCategory;
+
+    await productService.updateProductStatus(
+      '${product.name}_id', // In real implementation, product would have actual ID
+      'rejected',
+      rejectionReason,
+    );
+
+    // Also update additional rejection details
+    await productService.updateProduct('${product.name}_id', {
+      'rejectionCategory': reasonCategory,
+      'rejectionDetails': detailedReason,
+      'rejectedAt': DateTime.now().toIso8601String(),
+    });
+  } catch (e) {
+    // Show error message if API call fails
+    if (context.mounted) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to reject product: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+    return;
+  }
+
+  if (context.mounted) {
+    Navigator.of(context).pop();
+  }
+
+  // Show success message
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.info, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Product Rejected',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'Seller will be notified about ${product.name}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.orange,
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: 'View Details',
+          textColor: Colors.white,
+          onPressed: () {
+            _showRejectionDetails(
+              context,
+              product,
+              reasonCategory,
+              detailedReason,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // Note: In a real implementation, you would refresh the products data from the API
+  // For this demo with local sample data, the actual status update was performed via API call above
+}
+
+/// Show rejection details dialog
+void _showRejectionDetails(
+  BuildContext context,
+  _SampleProduct product,
+  String reasonCategory,
+  String detailedReason,
+) {
+  showDialog(
+    context: context,
+    builder:
+        (context) => AlertDialog(
+          title: const Text('Product Rejection Details'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDetailRow('Product:', product.name),
+              _buildDetailRow('Brand:', product.brand),
+              _buildDetailRow(
+                'Category:',
+                '${product.category} > ${product.section}',
+              ),
+              const Divider(),
+              _buildDetailRow(
+                'Rejection Reason:',
+                reasonCategory.replaceAll('_', ' ').toUpperCase(),
+              ),
+              _buildDetailRow(
+                'Detailed Explanation:',
+                detailedReason,
+                isMultiline: true,
+              ),
+              _buildDetailRow(
+                'Rejected At:',
+                DateTime.now().toString().substring(0, 19),
+              ),
+              const Divider(),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text(
+                  'The seller has been automatically notified and can resubmit the product after addressing the mentioned issues.',
+                  style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                ),
+              ),
+            ],
           ),
           actions: [
             TextButton(

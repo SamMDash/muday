@@ -70,6 +70,7 @@ class _ProductDetailRightSectionState
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -206,11 +207,15 @@ class _ProductDetailRightSectionState
                     ),
                   )
                   .toList(),
-        ),        const SizedBox(height: 24),
-        
+        ),
+        const SizedBox(height: 24),
+
         // Color section if product has color options
         if (product.colors.isNotEmpty) ...[
-          Text(            product.selectedColor != null ? product.selectedColor! : product.colors.first,
+          Text(
+            product.selectedColor != null
+                ? product.selectedColor!
+                : product.colors.first,
             style: theme.textTheme.titleMedium!.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -454,6 +459,7 @@ class _ProductDetailRightSectionState
       ],
     );
   }
+
   Widget _buildDetailsContent(
     Product product,
     ThemeData theme,
@@ -461,7 +467,7 @@ class _ProductDetailRightSectionState
   ) {
     final screenWidth = mediaQuery.size.width;
     final isDesktop = screenWidth > 1024;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -513,7 +519,9 @@ class _ProductDetailRightSectionState
             itemCount: 4,
             aspectRatio: 1.5,
           );
-        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+        } else if (snapshot.hasError ||
+            !snapshot.hasData ||
+            snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
         }
 
@@ -538,35 +546,54 @@ class _ProductDetailRightSectionState
                       child: FashionProductCard(
                         name: product.name,
                         price: product.price,
-                        imageUrl: product.images.isNotEmpty ? product.images.first : product.imageUrl,
-                        discount: product.discount ?? 0,                        isNew: false,
-                        isWishlisted: ref.read(wishlistProvider).isInWishlist(product.id),
+                        imageUrl:
+                            product.images.isNotEmpty
+                                ? product.images.first
+                                : product.imageUrl,
+                        discount: product.discount ?? 0,
+                        isNew: false,
+                        isWishlisted: ref
+                            .read(wishlistProvider)
+                            .isInWishlist(product.id),
                         colors: product.colors,
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => ProductDetailScreen(
-                                productId: product.id,
-                              ),
+                              builder:
+                                  (context) => ProductDetailScreen(
+                                    productId: product.id,
+                                  ),
                             ),
                           );
-                        },                        onFavorite: () async {
-                          final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                          final isInWishlist = ref.read(wishlistProvider).isInWishlist(product.id);
+                        },
+                        onFavorite: () async {
+                          final wishlistNotifier = ref.read(
+                            wishlistProvider.notifier,
+                          );
+                          final isInWishlist = ref
+                              .read(wishlistProvider)
+                              .isInWishlist(product.id);
                           final authState = ref.read(authServiceProvider);
 
                           if (isInWishlist) {
                             wishlistNotifier.removeFromWishlist(product.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Removed from wishlist')),
-                            );                          } else {
-                            wishlistNotifier.addToWishlist(_createCartItem(product, 1));
-                            
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Removed from wishlist'),
+                                ),
+                              );
+                            }
+                          } else {
+                            wishlistNotifier.addToWishlist(
+                              _createCartItem(product, 1),
+                            );
+
                             // Show promotional bottom sheet for guest users
-                            if (!authState.isAuthenticated) {
-                              // Use a slight delay to ensure the action is processed first
-                              Future.delayed(const Duration(milliseconds: 100), () {
+                            if (!authState.isAuthenticated && mounted) {
+                              // Show immediately without delay to avoid async context issues
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
                                 if (mounted) {
                                   LoginPromotionalSheet.show(context);
                                 }
@@ -576,10 +603,14 @@ class _ProductDetailRightSectionState
                         },
                         onAddToCart: () {
                           final cartItem = _createCartItem(product, 1);
-                          ref.read(cartProviderNotifier.notifier).addToCart(cartItem);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Added to cart')),
-                          );
+                          ref
+                              .read(cartProviderNotifier.notifier)
+                              .addToCart(cartItem);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Added to cart')),
+                            );
+                          }
                         },
                       ),
                     ),
@@ -606,7 +637,8 @@ class _ProductDetailRightSectionState
       name: product.name,
       price: product.price,
       quantity: quantity,
-      imageUrl: product.imageUrl,      description: product.description,
+      imageUrl: product.imageUrl,
+      description: product.description,
       category: product.category,
       color: product.colors,
       images: product.images,
