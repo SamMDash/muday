@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
+import '../../services/product_management_service.dart';
 import '../widgets/category_selection_widget.dart';
 import '../widgets/addproducts/advanced_color_picker.dart';
 import '../widgets/addproducts/advanced_size_selector.dart';
 import '../widgets/addproducts/advanced_material_selector.dart';
-
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key});
@@ -19,7 +19,8 @@ class AddProductScreen extends ConsumerStatefulWidget {
 }
 
 class _AddProductScreenState extends ConsumerState<AddProductScreen> {
-  final _formKey = GlobalKey<FormState>();  final _nameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
   final _styleController = TextEditingController();
@@ -32,29 +33,53 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String? _selectedSecondaryCategory;
   String? _selectedSection;
   String? _selectedTertiaryCategory;
-  
+
   // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
   List<String> _selectedOccasions = [];
   final List<String> _selectedKeywords = [];
   final List<String> _specifications = [];
-  final List<XFile> _selectedImages = [];  // Changed from File to XFile for web compatibility
-  
+  final List<XFile> _selectedImages =
+      []; // Changed from File to XFile for web compatibility
+
   // UI state
   bool _isGeneratingVariants = false;
 
   // UI state
   bool _isLoading = false;
-  bool _showAdvancedFields = false;  // Predefined options for non-attribute fields
+  bool _showAdvancedFields =
+      false; // Predefined options for non-attribute fields
   final List<String> _availableTags = [
-    'trending', 'new-arrival', 'bestseller', 'sale', 'limited-edition',
-    'casual', 'formal', 'party', 'work', 'weekend', 'vacation',
-    'comfortable', 'stylish', 'elegant', 'sporty', 'classic'
+    'trending',
+    'new-arrival',
+    'bestseller',
+    'sale',
+    'limited-edition',
+    'casual',
+    'formal',
+    'party',
+    'work',
+    'weekend',
+    'vacation',
+    'comfortable',
+    'stylish',
+    'elegant',
+    'sporty',
+    'classic',
   ];
 
   final List<String> _availableOccasions = [
-    'Casual', 'Work', 'Party', 'Date Night', 'Wedding', 'Vacation',
-    'Sports', 'Formal', 'Weekend', 'Holiday', 'Business'
+    'Casual',
+    'Work',
+    'Party',
+    'Date Night',
+    'Wedding',
+    'Vacation',
+    'Sports',
+    'Formal',
+    'Weekend',
+    'Holiday',
+    'Business',
   ];
 
   @override
@@ -64,12 +89,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // This will ensure colors are available when the widget first loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Load attributes for 'all' category by default to show standard colors
-      ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes('all');
+      ref
+          .read(categoryAttributesProvider.notifier)
+          .loadCategoryAttributes('all');
     });
   }
 
   @override
-  void dispose() {    _nameController.dispose();
+  void dispose() {
+    _nameController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
     _styleController.dispose();
@@ -101,7 +129,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               children: [
                 const Icon(Icons.add_box_rounded, color: Colors.white),
                 const SizedBox(width: 8),
-                const Text('Add Product', style: TextStyle(color: Colors.white)),
+                const Text(
+                  'Add Product',
+                  style: TextStyle(color: Colors.white),
+                ),
               ],
             ),
             actions: [
@@ -109,29 +140,33 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 350),
-                  child: _isLoading
-                      ? const SizedBox(
-                          key: ValueKey('loading'),
-                          width: 28,
-                          height: 28,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : ElevatedButton(
-                          key: const ValueKey('save'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.black,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                  child:
+                      _isLoading
+                          ? const SizedBox(
+                            key: ValueKey('loading'),
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                          : ElevatedButton(
+                            key: const ValueKey('save'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: _submitProduct,
+                            child: const Text(
+                              'SAVE',
+                              style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                           ),
-                          onPressed: _submitProduct,
-                          child: const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold)),
-                        ),
                 ),
               ),
             ],
@@ -181,7 +216,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -194,7 +231,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       const SizedBox(width: 8),
                       const Text(
                         'Basic Information',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -206,7 +246,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       hintText: 'Enter product name',
                       prefixIcon: Icon(Icons.label_outline),
                       filled: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -226,7 +268,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       hintText: 'Enter product description',
                       prefixIcon: Icon(Icons.description_outlined),
                       filled: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
                     ),
                     maxLines: 4,
                     validator: (value) {
@@ -250,11 +294,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             hintText: '0.00',
                             prefixIcon: Icon(Icons.attach_money),
                             filled: true,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
                           ),
-                          keyboardType: TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\d+\.?\d{0,2}'),
+                            ),
                           ],
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
@@ -277,7 +329,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             hintText: '0',
                             prefixIcon: Icon(Icons.inventory_2_outlined),
                             filled: true,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
                           ),
                           keyboardType: TextInputType.number,
                           inputFormatters: [
@@ -305,7 +361,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       hintText: 'e.g., Casual, Formal',
                       prefixIcon: Icon(Icons.style_outlined),
                       filled: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -328,7 +386,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -337,11 +397,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.category_outlined, color: Colors.black54),
+                      const Icon(
+                        Icons.category_outlined,
+                        color: Colors.black54,
+                      ),
                       const SizedBox(width: 8),
                       const Text(
                         'Category & Classification',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -360,10 +426,16 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       });
                       // Load attributes for the selected category using provider
                       if (category != null) {
-                        ref.read(categoryAttributesProvider.notifier).loadCategoryAttributes(category);
-                        ref.read(productAttributesProvider.notifier).clearSelections();
+                        ref
+                            .read(categoryAttributesProvider.notifier)
+                            .loadCategoryAttributes(category);
+                        ref
+                            .read(productAttributesProvider.notifier)
+                            .clearSelections();
                       } else {
-                        ref.read(categoryAttributesProvider.notifier).clearAttributes();
+                        ref
+                            .read(categoryAttributesProvider.notifier)
+                            .clearAttributes();
                       }
                     },
                     onSecondaryCategoryChanged: (category) {
@@ -403,7 +475,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -416,7 +490,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       const SizedBox(width: 8),
                       const Text(
                         'Product Attributes',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -438,7 +515,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     'Occasions',
                     _availableOccasions,
                     _selectedOccasions,
-                    (occasions) => setState(() => _selectedOccasions = occasions),
+                    (occasions) =>
+                        setState(() => _selectedOccasions = occasions),
                   ),
                 ],
               ),
@@ -458,7 +536,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -470,17 +550,25 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.view_module_outlined, color: Colors.black54),
+                          const Icon(
+                            Icons.view_module_outlined,
+                            color: Colors.black54,
+                          ),
                           const SizedBox(width: 8),
                           const Text(
                             'Product Variants',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
                       ElevatedButton(
                         onPressed: () {
-                          final productAttrs = ref.read(productAttributesProvider);
+                          final productAttrs = ref.read(
+                            productAttributesProvider,
+                          );
                           return (productAttrs.selectedColorIds.isNotEmpty &&
                                   productAttrs.selectedSizeIds.isNotEmpty &&
                                   !_isGeneratingVariants)
@@ -491,22 +579,30 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           backgroundColor: Colors.black,
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        child: _isGeneratingVariants
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                              )
-                            : const Text('Generate Variants'),
+                        child:
+                            _isGeneratingVariants
+                                ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                                : const Text('Generate Variants'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
                   Consumer(
                     builder: (context, ref, child) {
-                      final generatedVariants = ref.watch(productVariantsProvider);
+                      final generatedVariants = ref.watch(
+                        productVariantsProvider,
+                      );
                       if (generatedVariants.isEmpty) {
                         return const Text(
                           'Select colors and sizes, then click "Generate Variants" to create product variations.',
@@ -517,7 +613,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           children: [
                             Text(
                               '${generatedVariants.length} variants generated',
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             ListView.builder(
@@ -528,16 +626,27 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 final variant = generatedVariants[index];
                                 return Card(
                                   margin: const EdgeInsets.only(bottom: 8),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                   child: ListTile(
-                                    leading: const Icon(Icons.widgets_outlined, color: Colors.black54),
-                                    title: Text(variant.sku.isEmpty ? 'SKU-${variant.id}' : variant.sku),
+                                    leading: const Icon(
+                                      Icons.widgets_outlined,
+                                      color: Colors.black54,
+                                    ),
+                                    title: Text(
+                                      variant.sku.isEmpty
+                                          ? 'SKU-${variant.id}'
+                                          : variant.sku,
+                                    ),
                                     subtitle: Text(
                                       'Color: ${variant.attributes['color']} | Size: ${variant.attributes['size']}',
                                     ),
                                     trailing: Text(
                                       'Stock: ${variant.stock}',
-                                      style: const TextStyle(fontWeight: FontWeight.w500),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ),
                                 );
@@ -566,7 +675,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -578,11 +689,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.image_outlined, color: Colors.black54),
+                          const Icon(
+                            Icons.image_outlined,
+                            color: Colors.black54,
+                          ),
                           const SizedBox(width: 8),
                           const Text(
                             'Product Images',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -592,8 +709,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         label: const Text('Add Images'),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ],
@@ -634,7 +756,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
                                   child: FutureBuilder<Uint8List>(
-                                    future: _selectedImages[index].readAsBytes(),
+                                    future:
+                                        _selectedImages[index].readAsBytes(),
                                     builder: (context, snapshot) {
                                       if (snapshot.hasData) {
                                         return Image.memory(
@@ -698,7 +821,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -710,11 +835,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.settings_outlined, color: Colors.black54),
+                          const Icon(
+                            Icons.settings_outlined,
+                            color: Colors.black54,
+                          ),
                           const SizedBox(width: 8),
                           const Text(
                             'Advanced Options',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -726,8 +857,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         },
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                         child: Text(_showAdvancedFields ? 'Hide' : 'Show'),
                       ),
@@ -742,11 +878,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         hintText: '0',
                         prefixIcon: Icon(Icons.percent_outlined),
                         filled: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
                       ),
-                      keyboardType: TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d+\.?\d{0,2}'),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -757,7 +899,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         hintText: 'Product identifier',
                         prefixIcon: Icon(Icons.qr_code_2_outlined),
                         filled: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -768,7 +912,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         hintText: 'SEO meta description',
                         prefixIcon: Icon(Icons.search_outlined),
                         filled: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
                       ),
                       maxLines: 2,
                     ),
@@ -791,80 +937,88 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w500),
-        ),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8.0,
           runSpacing: 4.0,
-          children: options.map((option) {
-            final isSelected = selectedItems.contains(option);
-            return FilterChip(
-              label: Text(option),
-              selected: isSelected,
-              onSelected: (selected) {
-                final newList = List<String>.from(selectedItems);
-                if (selected) {
-                  newList.add(option);
-                } else {
-                  newList.remove(option);
-                }
-                onChanged(newList);
-              },
-            );
-          }).toList(),
+          children:
+              options.map((option) {
+                final isSelected = selectedItems.contains(option);
+                return FilterChip(
+                  label: Text(option),
+                  selected: isSelected,
+                  onSelected: (selected) {
+                    final newList = List<String>.from(selectedItems);
+                    if (selected) {
+                      newList.add(option);
+                    } else {
+                      newList.remove(option);
+                    }
+                    onChanged(newList);
+                  },
+                );
+              }).toList(),
         ),
       ],
     );
-  }  /// Advanced color selector using server-managed colors and custom colors
+  }
+
+  /// Advanced color selector using server-managed colors and custom colors
   Widget _buildEnhancedColorSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
     final category = _selectedPrimaryCategory ?? 'all';
-    
+
     return AdvancedColorPicker(
       category: category,
       selectedColorIds: productAttributes.selectedColorIds,
       onSelectionChanged: (List<String> colorIds) {
         // Update the selected colors in the provider
-        ref.read(productAttributesProvider.notifier)
+        ref
+            .read(productAttributesProvider.notifier)
             .updateSelectedColors(colorIds);
       },
     );
-  }/// Advanced size selector using server-managed sizes
+  }
+
+  /// Advanced size selector using server-managed sizes
   Widget _buildEnhancedSizeSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
     final category = _selectedPrimaryCategory ?? 'all';
-    
+
     return AdvancedSizeSelector(
       category: category,
       selectedSizeIds: productAttributes.selectedSizeIds,
       onSelectionChanged: (List<String> sizeIds) {
         // Update the selected sizes in the provider
-        ref.read(productAttributesProvider.notifier)
+        ref
+            .read(productAttributesProvider.notifier)
             .updateSelectedSizes(sizeIds);
       },
     );
-  }/// Advanced material selector using server-managed materials
+  }
+
+  /// Advanced material selector using server-managed materials
   Widget _buildEnhancedMaterialSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
     final category = _selectedPrimaryCategory ?? 'all';
-    
+
     return AdvancedMaterialSelector(
       category: category,
       selectedMaterialIds: productAttributes.selectedMaterialIds,
       onSelectionChanged: (List<String> materialIds) {
         // Update the selected materials in the provider
-        ref.read(productAttributesProvider.notifier)
+        ref
+            .read(productAttributesProvider.notifier)
             .updateSelectedMaterials(materialIds);
       },
     );
   }
+
   Future<void> _pickImages() async {
     try {
       final ImagePicker picker = ImagePicker();
-      
+
       // Show options for camera or gallery
       final source = await showDialog<ImageSource>(
         context: context,
@@ -889,11 +1043,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           );
         },
       );
-      
+
       if (source == null) return;
-      
+
       List<XFile> images = [];
-      
+
       if (source == ImageSource.gallery) {
         // Multiple images from gallery
         images = await picker.pickMultiImage(
@@ -913,17 +1067,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           images = [image];
         }
       }
-      
+
       if (images.isNotEmpty) {
         setState(() {
-          _selectedImages.addAll(images);  // Directly add XFile objects
+          _selectedImages.addAll(images); // Directly add XFile objects
         });
       }
     } on PlatformException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Permission denied: ${e.message ?? "Please enable camera and storage permissions in app settings"}'),
+            content: Text(
+              'Permission denied: ${e.message ?? "Please enable camera and storage permissions in app settings"}',
+            ),
             duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'Settings',
@@ -936,9 +1092,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error picking images: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error picking images: $e')));
       }
     }
   }
@@ -952,10 +1108,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Generate a unique SKU based on product details and timestamp
   String _generateUniqueSKU() {
     final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-    final categoryPrefix = _selectedPrimaryCategory?.substring(0, 3).toUpperCase() ?? 'PRD';
-    final namePrefix = _nameController.text.trim().isNotEmpty 
-        ? _nameController.text.trim().substring(0, 3).toUpperCase() 
-        : 'ITM';
+    final categoryPrefix =
+        _selectedPrimaryCategory?.substring(0, 3).toUpperCase() ?? 'PRD';
+    final namePrefix =
+        _nameController.text.trim().isNotEmpty
+            ? _nameController.text.trim().substring(0, 3).toUpperCase()
+            : 'ITM';
     return '$categoryPrefix-$namePrefix-$timestamp';
   }
 
@@ -965,14 +1123,21 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (productName.isEmpty) {
       return 'product-${DateTime.now().millisecondsSinceEpoch}';
     }
-    
+
     // Convert to lowercase, replace spaces and special characters with hyphens
-    String slug = productName.toLowerCase()
-        .replaceAll(RegExp(r'[^\w\s-]'), '') // Remove special characters except spaces and hyphens
+    String slug = productName
+        .toLowerCase()
+        .replaceAll(
+          RegExp(r'[^\w\s-]'),
+          '',
+        ) // Remove special characters except spaces and hyphens
         .replaceAll(RegExp(r'\s+'), '-') // Replace spaces with hyphens
-        .replaceAll(RegExp(r'-+'), '-') // Replace multiple hyphens with single hyphen
+        .replaceAll(
+          RegExp(r'-+'),
+          '-',
+        ) // Replace multiple hyphens with single hyphen
         .replaceAll(RegExp(r'^-|-$'), ''); // Remove leading/trailing hyphens
-    
+
     // Add timestamp to ensure uniqueness
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     return '$slug-$timestamp';
@@ -999,59 +1164,108 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     setState(() {
       _isLoading = true;
-    });    try {
+    });
+    try {
       final productAttributes = ref.read(productAttributesProvider);
-      
+
       // Generate unique SKU if not provided
-      final sku = _skuController.text.trim().isNotEmpty 
-          ? _skuController.text.trim()
-          : _generateUniqueSKU();
-      
+      final sku =
+          _skuController.text.trim().isNotEmpty
+              ? _skuController.text.trim()
+              : _generateUniqueSKU();
+
       // Generate unique slug for SEO
       final slug = _generateSlug();
-      
+
+      // Process and upload images first
+      List<String> imageUrls = [];
+      if (_selectedImages.isNotEmpty) {
+        try {
+          for (int i = 0; i < _selectedImages.length; i++) {
+            final XFile imageFile = _selectedImages[i];
+
+            // Create multipart request for image upload using the web-compatible method
+            final managementService = ref.read(
+              productManagementServiceProvider,
+            );
+
+            // Upload the image directly from XFile (web-compatible)
+            final imageUrl = await managementService
+                .uploadProductImageFromXFile(imageFile);
+            imageUrls.add(imageUrl);
+
+            print(
+              'Image ${i + 1}/${_selectedImages.length} uploaded successfully: $imageUrl',
+            );
+          }
+        } catch (imageError) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Error uploading images: $imageError'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+          setState(() {
+            _isLoading = false;
+          });
+          return;
+        }
+      }
+
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
         'brand': _selectedPrimaryCategory!,
         'category': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
-        'section': _selectedSection ?? '',        'color': productAttributes.selectedColorIds,
+        'section': _selectedSection ?? '',
+        'color': productAttributes.selectedColorIds,
         'size': productAttributes.selectedSizeIds,
-        'material': productAttributes.selectedMaterialIds.isNotEmpty 
-            ? productAttributes.selectedMaterialIds.first 
-            : '',  // Take first material or empty string
+        'material':
+            productAttributes.selectedMaterialIds.isNotEmpty
+                ? productAttributes.selectedMaterialIds.first
+                : '', // Take first material or empty string
         'countInStock': int.parse(_countInStockController.text),
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
-        'occasion': _selectedOccasions.isNotEmpty 
-            ? _selectedOccasions.first 
-            : '',  // Take first occasion or empty string
-        'discount': _discountController.text.isNotEmpty 
-            ? double.parse(_discountController.text)
-            : null,
+        'occasion':
+            _selectedOccasions.isNotEmpty
+                ? _selectedOccasions.first
+                : '', // Take first occasion or empty string
+        'discount':
+            _discountController.text.isNotEmpty
+                ? double.parse(_discountController.text)
+                : null,
         'sku': sku,
-        'slug': slug,  // Add unique slug
+        'slug': slug, // Add unique slug
         'metaDescription': _metaDescriptionController.text.trim(),
         'keywords': _selectedKeywords,
-        'images': [], // XFile images will be processed and uploaded separately via _selectedImages
+        'images': imageUrls, // Now contains actual uploaded image URLs
         'specifications': _specifications,
         'isNew': true,
         'status': 'pending', // Products start as pending approval
       };
 
-      final product = await ref.read(productManagementProvider.notifier)
+      final product = await ref
+          .read(productManagementProvider.notifier)
           .addProduct(productData);
 
       if (product != null && mounted) {
+        // Clear form after successful submission
+        _clearForm();
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Product added successfully! It will be reviewed by our team.'),
+            content: Text(
+              'Product added successfully! It will be reviewed by our team.',
+            ),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 3),
           ),
         );
-        
+
         // Navigate to manage products screen after successful addition
         try {
           context.pushReplacementNamed('manageProducts');
@@ -1065,11 +1279,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         // Handle specific error types
         String errorMessage = 'Error adding product: $e';
         if (e.toString().toLowerCase().contains('duplicate')) {
-          errorMessage = 'A product with similar details already exists. Please check your product information.';
+          errorMessage =
+              'A product with similar details already exists. Please check your product information.';
         } else if (e.toString().toLowerCase().contains('validation')) {
           errorMessage = 'Please check all required fields and try again.';
         }
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
@@ -1084,39 +1299,73 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _isLoading = false;
         });
       }
-    }  }
+    }
+  }
+
+  /// Clear form after successful submission
+  void _clearForm() {
+    _nameController.clear();
+    _descriptionController.clear();
+    _priceController.clear();
+    _styleController.clear();
+    _countInStockController.clear();
+    _discountController.clear();
+    _skuController.clear();
+    _metaDescriptionController.clear();
+
+    setState(() {
+      _selectedPrimaryCategory = null;
+      _selectedSecondaryCategory = null;
+      _selectedSection = null;
+      _selectedTertiaryCategory = null;
+      _selectedTags.clear();
+      _selectedOccasions.clear();
+      _selectedKeywords.clear();
+      _specifications.clear();
+      _selectedImages.clear();
+    });
+
+    // Clear attribute selections
+    ref.read(productAttributesProvider.notifier).clearSelections();
+  }
 
   /// Load attributes when category changes  /// Generate product variants from selected attributes
   Future<void> _generateVariants() async {
     final productAttributes = ref.read(productAttributesProvider);
-    
-    if (productAttributes.selectedColorIds.isEmpty || productAttributes.selectedSizeIds.isEmpty) {
+
+    if (productAttributes.selectedColorIds.isEmpty ||
+        productAttributes.selectedSizeIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select colors and sizes to generate variants')),
+        const SnackBar(
+          content: Text('Please select colors and sizes to generate variants'),
+        ),
       );
       return;
     }
 
     setState(() => _isGeneratingVariants = true);
 
-    try {      // Use the provider to generate variants
-      final variants = ref.read(productAttributesProvider.notifier).generateVariants();
-      
+    try {
+      // Use the provider to generate variants
+      final variants =
+          ref.read(productAttributesProvider.notifier).generateVariants();
+
       setState(() {
         _isGeneratingVariants = false;
       });
-      
+
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Generated ${variants.length} variants')),
       );
     } catch (e) {
       setState(() => _isGeneratingVariants = false);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to generate variants: $e')),
-        );      }
+        );
+      }
     }
   }
 }

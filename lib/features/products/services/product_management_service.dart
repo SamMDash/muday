@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -10,7 +12,9 @@ import 'package:zemen/core/utils/app_logger.dart';
 
 final logger = AppLogger.getModuleLogger('ProductMgmt');
 
-final productManagementServiceProvider = Provider<ProductManagementService>((ref) {
+final productManagementServiceProvider = Provider<ProductManagementService>((
+  ref,
+) {
   return ProductManagementService();
 });
 
@@ -23,10 +27,9 @@ class ProductManagementService {
     String? baseUrl,
     http.Client? client,
     ProductService? productService,
-  }) : 
-    baseUrl = baseUrl ?? ApiConfig.apiUrl,
-    _client = client ?? http.Client(),
-    _productService = productService ?? ProductService();
+  }) : baseUrl = baseUrl ?? ApiConfig.apiUrl,
+       _client = client ?? http.Client(),
+       _productService = productService ?? ProductService();
 
   /// Get auth headers for requests
   Future<Map<String, String>> _getAuthHeaders() async {
@@ -44,12 +47,12 @@ class ProductManagementService {
   Future<Product> addProduct(Map<String, dynamic> productData) async {
     try {
       final headers = await _getAuthHeaders();
-      
+
       // Ensure the product is set to pending status when created
       if (!productData.containsKey('status')) {
         productData['status'] = 'pending';
       }
-      
+
       // Get the current user's ID from the token to set as seller
       final token = await TokenStorage.getToken();
       if (token != null) {
@@ -63,10 +66,10 @@ class ProductManagementService {
       } else {
         logger.w('No authentication token found');
       }
-      
+
       logger.i('Creating product with data: ${productData.keys.toList()}');
       logger.i('Product status: ${productData['status']}');
-      
+
       final response = await _client.post(
         Uri.parse('$baseUrl/products'),
         headers: headers,
@@ -75,24 +78,27 @@ class ProductManagementService {
 
       if (response.statusCode == 201) {
         final product = Product.fromJson(json.decode(response.body));
-        
+
         // Clear the cache to ensure fresh data is loaded
         await _productService.clearCache();
-        
+
         return product;
       } else {
         final errorData = json.decode(response.body);
         String errorMessage = errorData['message'] ?? 'Failed to add product';
-        
+
         // Handle specific error cases
         if (response.statusCode == 409) {
           // Conflict - duplicate product
-          errorMessage = 'Product already exists. Please check your product details.';
+          errorMessage =
+              'Product already exists. Please check your product details.';
         } else if (response.statusCode == 400) {
           // Bad request - validation error
-          errorMessage = errorData['message'] ?? 'Invalid product data. Please check all fields.';
+          errorMessage =
+              errorData['message'] ??
+              'Invalid product data. Please check all fields.';
         }
-        
+
         throw Exception(errorMessage);
       }
     } catch (e) {
@@ -102,7 +108,10 @@ class ProductManagementService {
   }
 
   /// Update an existing product
-  Future<Product> updateProduct(String productId, Map<String, dynamic> productData) async {
+  Future<Product> updateProduct(
+    String productId,
+    Map<String, dynamic> productData,
+  ) async {
     try {
       final headers = await _getAuthHeaders();
       final response = await _client.put(
@@ -145,7 +154,11 @@ class ProductManagementService {
   }
 
   /// Update product status (approve/reject)
-  Future<Product> updateProductStatus(String productId, String status, [String? rejectionReason]) async {
+  Future<Product> updateProductStatus(
+    String productId,
+    String status, [
+    String? rejectionReason,
+  ]) async {
     try {
       logger.i('Updating product $productId status to: $status');
       final headers = await _getAuthHeaders();
@@ -153,10 +166,10 @@ class ProductManagementService {
         'status': status,
         if (rejectionReason != null) 'rejectionReason': rejectionReason,
       };
-      
+
       logger.i('Request body: $body');
       logger.i('Request URL: $baseUrl/products/$productId/status');
-      
+
       final response = await _client.put(
         Uri.parse('$baseUrl/products/$productId/status'),
         headers: headers,
@@ -169,14 +182,16 @@ class ProductManagementService {
       if (response.statusCode == 200) {
         final product = Product.fromJson(json.decode(response.body));
         logger.i('Successfully updated product status to: ${product.status}');
-        
+
         // Clear the cache to ensure fresh data is loaded
         await _productService.clearCache();
-        
+
         return product;
       } else {
         logger.e('Failed to update product status: ${response.statusCode}');
-        throw Exception('Failed to update product status: ${response.statusCode}');
+        throw Exception(
+          'Failed to update product status: ${response.statusCode}',
+        );
       }
     } catch (e) {
       logger.e('Error updating product status: $e');
@@ -184,36 +199,94 @@ class ProductManagementService {
     }
   }
 
-  /// Upload product image
-  Future<String> uploadProductImage(File imageFile) async {
+  /// Upload product image from XFile (web-compatible)
+  Future<String> uploadProductImageFromXFile(XFile imageFile) async {
     try {
       final headers = await _getAuthHeaders();
-      
+
+      logger.i('Starting image upload for: ${imageFile.name}');
+
+      // Read file bytes
+      final bytes = await imageFile.readAsBytes();
+      logger.i('File size: ${bytes.length} bytes');
+
       // Create a multipart request
       final request = http.MultipartRequest(
         'POST',
         Uri.parse('$baseUrl/products/upload'),
       );
-      
+
       // Add authorization header
-      request.headers.addAll({
-        'Authorization': headers['Authorization']!,
-      });
-      
-      // Add file to request
-      request.files.add(await http.MultipartFile.fromPath(
-        'image', 
-        imageFile.path,
-      ));
-      
+      request.headers.addAll({'Authorization': headers['Authorization']!});
+
+      // Add file to request using bytes (web-compatible)
+      request.files.add(
+        http.MultipartFile.fromBytes('image', bytes, filename: imageFile.name),
+      );
+
+      logger.i('Sending upload request to: ${request.url}');
+
       // Send the request
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
-      
+
+      logger.i('Upload response status: ${response.statusCode}');
+      logger.i('Upload response body: ${response.body}');
+
       if (response.statusCode == 201) {
         final responseData = json.decode(response.body);
-        return responseData['url'];
+        final imageUrl = responseData['url'] as String;
+        logger.i('Image uploaded successfully: $imageUrl');
+        return imageUrl;
       } else {
+        logger.e('Image upload failed with status ${response.statusCode}');
+        final errorData = json.decode(response.body);
+        throw Exception(errorData['message'] ?? 'Failed to upload image');
+      }
+    } catch (e) {
+      logger.e('Upload product image error: $e');
+      rethrow;
+    }
+  }
+
+  /// Upload product image (legacy method for File objects)
+  Future<String> uploadProductImage(File imageFile) async {
+    try {
+      final headers = await _getAuthHeaders();
+
+      logger.i('Starting image upload for: ${imageFile.path}');
+      logger.i('File size: ${await imageFile.length()} bytes');
+
+      // Create a multipart request
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl/products/upload'),
+      );
+
+      // Add authorization header
+      request.headers.addAll({'Authorization': headers['Authorization']!});
+
+      // Add file to request
+      request.files.add(
+        await http.MultipartFile.fromPath('image', imageFile.path),
+      );
+
+      logger.i('Sending upload request to: ${request.url}');
+
+      // Send the request
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      logger.i('Upload response status: ${response.statusCode}');
+      logger.i('Upload response body: ${response.body}');
+
+      if (response.statusCode == 201) {
+        final responseData = json.decode(response.body);
+        final imageUrl = responseData['url'] as String;
+        logger.i('Image uploaded successfully: $imageUrl');
+        return imageUrl;
+      } else {
+        logger.e('Image upload failed with status ${response.statusCode}');
         final errorData = json.decode(response.body);
         throw Exception(errorData['message'] ?? 'Failed to upload image');
       }
