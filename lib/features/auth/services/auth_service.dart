@@ -336,14 +336,24 @@ class AuthService extends StateNotifier<AuthState> {
   /// Check if email exists in the system
   Future<bool> checkEmailExists(String email) async {
     try {
+      _logger.d('Checking email existence for: $email');
+      _logger.d('Calling endpoint: $_baseUrl/check-email');
+
       final response = await _httpClient.post(
         '$_baseUrl/check-email',
         data: {'email': email},
       );
 
+      _logger.d('Email check response status: ${response.statusCode}');
+      _logger.d('Email check response data: ${response.data}');
+
       if (response.statusCode == 200) {
-        return response.data['exists'] ?? false;
+        final exists = response.data['exists'] ?? false;
+        _logger.d('Email exists result: $exists');
+        return exists;
       }
+
+      _logger.w('Email check failed with status: ${response.statusCode}');
       return false;
     } catch (e) {
       _logger.e('Email check error: $e');
