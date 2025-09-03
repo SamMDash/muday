@@ -14,7 +14,8 @@ class AdminUserManagement extends ConsumerStatefulWidget {
   const AdminUserManagement({super.key});
 
   @override
-  ConsumerState<AdminUserManagement> createState() => _AdminUserManagementState();
+  ConsumerState<AdminUserManagement> createState() =>
+      _AdminUserManagementState();
 }
 
 class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
@@ -29,6 +30,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       _loadUsers();
     });
   }
+
   Future<void> _loadUsers() async {
     setState(() {
       _isLoading = true;
@@ -37,15 +39,15 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
     try {
       final authService = ref.read(authServiceProvider.notifier);
-      
+
       // Ensure we wait for authentication to be properly loaded
       final authState = ref.read(authServiceProvider);
       if (authState.isLoading) {
         await Future.delayed(const Duration(milliseconds: 200));
       }
-      
+
       final users = await authService.getAllUsers();
-      
+
       if (mounted) {
         setState(() {
           _users = users;
@@ -62,17 +64,16 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       }
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
-    
+
     // If still loading authentication, show loading screen
     if (authState.isLoading) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Admin Dashboard'),
-        ),
+        appBar: AppBar(title: const Text('Admin Dashboard')),
         body: const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -85,7 +86,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
         ),
       );
     }
-    
+
     // Check if user is admin, redirect to auth gate if not
     if (authState.user == null || !authState.user!.isAdmin) {
       return const AuthGate(
@@ -150,7 +151,8 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               onTap: () {
                 // Already on users page
               },
-            ),            _buildDashboardMenuItem(
+            ),
+            _buildDashboardMenuItem(
               theme,
               icon: Icons.inventory,
               label: 'Products',
@@ -158,7 +160,8 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               onTap: () {
                 context.pushNamed('manageProducts');
               },
-            ),            _buildDashboardMenuItem(
+            ),
+            _buildDashboardMenuItem(
               theme,
               icon: Icons.add_box,
               label: 'Add Product',
@@ -183,7 +186,9 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               isActive: false,
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Categories management coming soon')),
+                  const SnackBar(
+                    content: Text('Categories management coming soon'),
+                  ),
                 );
               },
             ),
@@ -195,7 +200,8 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => const ProfessionalAnalyticsDashboard(),
+                    builder:
+                        (context) => const ProfessionalAnalyticsDashboard(),
                   ),
                 );
               },
@@ -205,7 +211,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       ),
     );
   }
-  
+
   Widget _buildDashboardMenuItem(
     ThemeData theme, {
     required IconData icon,
@@ -221,27 +227,37 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: isActive ? theme.colorScheme.primary.withValues(alpha: 0.1) : null,
+            color:
+                isActive
+                    ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                    : null,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isActive 
-                ? theme.colorScheme.primary 
-                : theme.colorScheme.outline.withValues(alpha: 0.5),
+              color:
+                  isActive
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.outline.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
           child: Row(
             children: [
               Icon(
-                icon, 
-                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                icon,
+                color:
+                    isActive
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurface,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                  color:
+                      isActive
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurface,
                   fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
@@ -251,6 +267,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       ),
     );
   }
+
   Widget _buildBody(ThemeData theme) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -265,10 +282,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
             const SizedBox(height: 16),
             Text('Error: $_error', style: TextStyle(color: Colors.red)),
             const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadUsers,
-              child: const Text('Retry'),
-            ),
+            ElevatedButton(onPressed: _loadUsers, child: const Text('Retry')),
           ],
         ),
       );
@@ -301,7 +315,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     // Determine if this is the current logged in user
     final currentUser = ref.read(authServiceProvider).user;
     final isCurrentUser = currentUser?.id == user.id;
-    
+
     Color roleColor;
     switch (user.role) {
       case 'admin':
@@ -318,9 +332,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -329,7 +341,9 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.2 * 255),
+                  backgroundColor: theme.colorScheme.primary.withValues(
+                    alpha: 0.2 * 255,
+                  ),
                   child: Text(
                     user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
                     style: TextStyle(
@@ -387,21 +401,21 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                 OutlinedButton.icon(
                   icon: const Icon(Icons.edit, size: 16),
                   label: const Text('Change Role'),
-                  onPressed: isCurrentUser
-                      ? null // Disable for current user
-                      : () => _showRoleChangeDialog(user),
+                  onPressed:
+                      isCurrentUser
+                          ? null // Disable for current user
+                          : () => _showRoleChangeDialog(user),
                 ),
                 const SizedBox(width: 8),
                 // Delete button
                 OutlinedButton.icon(
                   icon: const Icon(Icons.delete_outline, size: 16),
                   label: const Text('Delete'),
-                  onPressed: isCurrentUser 
-                      ? null // Disable for current user
-                      : () => _showDeleteConfirmation(user),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                  ),
+                  onPressed:
+                      isCurrentUser
+                          ? null // Disable for current user
+                          : () => _showDeleteConfirmation(user),
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
                 ),
               ],
             ),
@@ -425,16 +439,20 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ...roles.map((role) => RadioListTile<String>(
-                    title: Text(role.toUpperCase()),
-                    value: role,
-                    groupValue: selectedRole,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedRole = value!;
-                      });
-                    },
-                  )),
+                  ...roles.map(
+                    (role) => ListTile(
+                      title: Text(role.toUpperCase()),
+                      leading: Radio<String>(
+                        value: role,
+                        groupValue: selectedRole,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedRole = value!;
+                          });
+                        },
+                      ),
+                    ),
+                  ),
                 ],
               ),
               actions: [
@@ -474,9 +492,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                 Navigator.of(context).pop();
                 _deleteUser(user.id);
               },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: const Text('DELETE'),
             ),
           ],
@@ -484,9 +500,10 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       },
     );
   }
+
   Future<void> _updateUserRole(String userId, String role) async {
     logger.i('Updating user role - userId: $userId, role: $role');
-    
+
     setState(() {
       _isLoading = true;
     });
@@ -494,21 +511,21 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     try {
       final authService = ref.read(authServiceProvider.notifier);
       await authService.updateUserRole(userId, role);
-      
+
       // Refresh the user list
       await _loadUsers();
-      
+
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Role updated successfully')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Role updated successfully')));
       }
     } catch (e) {
       logger.e('Error updating role: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating role: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error updating role: $e')));
       }
     } finally {
       if (mounted) {
@@ -527,10 +544,10 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     try {
       final authService = ref.read(authServiceProvider.notifier);
       await authService.deleteUser(userId);
-      
+
       // Refresh the user list
       await _loadUsers();
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('User deleted successfully')),
@@ -539,9 +556,9 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     } catch (e) {
       logger.e('Error deleting user: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error deleting user: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error deleting user: $e')));
       }
     } finally {
       if (mounted) {
