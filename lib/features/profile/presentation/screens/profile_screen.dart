@@ -21,64 +21,75 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _emailController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: authState.isAuthenticated ? AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Account',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/cart'),
-            icon: Stack(
-              children: [
-                const Icon(Icons.shopping_bag_outlined, color: Colors.black),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: const Text(
-                      '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
+      appBar:
+          authState.isAuthenticated
+              ? AppBar(
+                backgroundColor: Colors.white,
+                elevation: 0,
+                title: const Text(
+                  'Account',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => context.push('/notifications'),
-            icon: const Icon(Icons.notifications_none, color: Colors.black),
-          ),
-        ],
-      ) : null,
-      body: authState.isAuthenticated 
-          ? _buildAuthenticatedProfile(context, ref, authState)
-          : _buildUnauthenticatedProfile(context, ref),
+                actions: [
+                  IconButton(
+                    onPressed: () => context.go('/cart'),
+                    icon: Stack(
+                      children: [
+                        const Icon(
+                          Icons.shopping_bag_outlined,
+                          color: Colors.black,
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: const Text(
+                              '1',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => context.push('/notifications'),
+                    icon: const Icon(
+                      Icons.notifications_none,
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              )
+              : null,
+      body:
+          authState.isAuthenticated
+              ? _buildAuthenticatedProfile(context, ref, authState)
+              : _buildUnauthenticatedProfile(context, ref),
     );
   }
 
@@ -89,7 +100,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 40),
-          
+
           // Sign in header
           const Text(
             'SIGN IN OR\nCREATE ACCOUNT',
@@ -100,18 +111,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               height: 1.2,
             ),
           ),
-          
+
           const SizedBox(height: 40),
-          
+
           // Email input
           TextField(
             controller: _emailController,
             decoration: InputDecoration(
               hintText: 'Email address',
-              hintStyle: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 16,
-              ),
+              hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(color: Colors.grey.shade300),
@@ -124,13 +132,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 borderRadius: BorderRadius.circular(8),
                 borderSide: const BorderSide(color: Colors.black),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
             keyboardType: TextInputType.emailAddress,
           ),
-          
+
           const SizedBox(height: 24),
-            // Continue button
+          // Continue button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -146,16 +157,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               child: const Text(
                 'Continue',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Privacy policy text
           Text(
             'By selecting Create Account you agree to our Privacy Policy and Terms & Conditions',
@@ -165,9 +173,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               height: 1.4,
             ),
           ),
-          
+
           const SizedBox(height: 40),
-          
+
           // Menu items for unauthenticated users
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,
@@ -194,8 +202,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             title: 'Help Center',
             onTap: () => context.push('/help-center'),
           ),
-            const SizedBox(height: 24),
-          
+          const SizedBox(height: 24),
+
           // European Union section
           InkWell(
             onTap: () => context.push('/country-region'),
@@ -225,24 +233,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const Expanded(
                     child: Text(
                       'European Union',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black,
-                      ),
+                      style: TextStyle(fontSize: 16, color: Colors.black),
                     ),
                   ),
                   const Text(
                     '(EUR €)',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.chevron_right,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
                 ],
               ),
             ),
@@ -252,11 +251,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildAuthenticatedProfile(BuildContext context, WidgetRef ref, AuthState authState) {
+  Widget _buildAuthenticatedProfile(
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,        children: [
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // User greeting
           Text(
             'HI, ${(authState.user?.name ?? 'USER').toUpperCase()}',
@@ -267,22 +271,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 32),
-          
+
           // Quick Actions for sellers and admins
-          if (authState.user?.isSeller == true || authState.user?.isAdmin == true) ...[
+          if (authState.user?.isSeller == true ||
+              authState.user?.isAdmin == true) ...[
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 24),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
                 gradient: LinearGradient(
-                  colors: [Colors.blue.shade100.withOpacity(0.7), Colors.white.withOpacity(0.6)],
+                  colors: [
+                    Colors.blue.shade100.withValues(alpha: 0.7),
+                    Colors.white.withValues(alpha: 0.6),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blue.shade100.withOpacity(0.2),
+                    color: Colors.blue.shade100.withValues(alpha: 0.2),
                     blurRadius: 16,
                     spreadRadius: 2,
                   ),
@@ -301,13 +309,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         Row(
                           children: [
                             Icon(
-                              authState.user?.isAdmin == true ? Icons.admin_panel_settings : Icons.store,
+                              authState.user?.isAdmin == true
+                                  ? Icons.admin_panel_settings
+                                  : Icons.store,
                               color: Colors.blue.shade700,
                               size: 32,
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              authState.user?.isAdmin == true ? 'Admin Tools' : 'Seller Tools',
+                              authState.user?.isAdmin == true
+                                  ? 'Admin Tools'
+                                  : 'Seller Tools',
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -324,11 +336,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             Tooltip(
                               message: 'Add Product',
                               child: ElevatedButton(
-                                onPressed: () => context.pushNamed('addProduct'),
+                                onPressed:
+                                    () => context.pushNamed('addProduct'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.green,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 18,
+                                    horizontal: 24,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                   ),
@@ -339,7 +355,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   children: const [
                                     Icon(Icons.add, size: 28),
                                     SizedBox(height: 8),
-                                    Text('Add Product', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    Text(
+                                      'Add Product',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -348,11 +369,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               Tooltip(
                                 message: 'Manage Users',
                                 child: ElevatedButton(
-                                  onPressed: () => context.pushNamed('adminUserManagement'),
+                                  onPressed:
+                                      () => context.pushNamed(
+                                        'adminUserManagement',
+                                      ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.deepPurple,
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 18,
+                                      horizontal: 24,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
@@ -363,7 +390,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     children: const [
                                       Icon(Icons.people, size: 28),
                                       SizedBox(height: 8),
-                                      Text('User Management', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      Text(
+                                        'User Management',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -371,11 +403,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               Tooltip(
                                 message: 'Product Management',
                                 child: ElevatedButton(
-                                  onPressed: () => context.pushNamed('adminProductManagement'),
+                                  onPressed:
+                                      () => context.pushNamed(
+                                        'adminProductManagement',
+                                      ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.indigo,
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 18,
+                                      horizontal: 24,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
@@ -384,23 +422,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: const [
-                                      Icon(Icons.settings_applications, size: 28),
+                                      Icon(
+                                        Icons.settings_applications,
+                                        size: 28,
+                                      ),
                                       SizedBox(height: 8),
-                                      Text('Product Management', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      Text(
+                                        'Product Management',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                               ),
-                            ]
-                            else ...[
+                            ] else ...[
                               Tooltip(
                                 message: 'Manage Products',
                                 child: ElevatedButton(
-                                  onPressed: () => context.pushNamed('manageProducts'),
+                                  onPressed:
+                                      () => context.pushNamed('manageProducts'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.blue,
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 18,
+                                      horizontal: 24,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
@@ -411,7 +460,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     children: const [
                                       Icon(Icons.inventory_outlined, size: 28),
                                       SizedBox(height: 8),
-                                      Text('Manage Products', style: TextStyle(fontWeight: FontWeight.bold)),
+                                      Text(
+                                        'Manage Products',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -426,7 +480,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ],
-          
+
           // Menu items
           _buildMenuItem(
             icon: Icons.inventory_2_outlined,
@@ -458,8 +512,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             title: 'Help Center',
             onTap: () => context.push('/help-center'),
           ),
-            const SizedBox(height: 32),
-          
+          const SizedBox(height: 32),
+
           // European Union section
           InkWell(
             onTap: () => context.push('/country-region'),
@@ -489,31 +543,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const Expanded(
                     child: Text(
                       'European Union',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black,
-                      ),
+                      style: TextStyle(fontSize: 16, color: Colors.black),
                     ),
                   ),
                   const Text(
                     '(EUR €)',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.chevron_right,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
                 ],
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Sign out
           _buildMenuItem(
             icon: Icons.logout,
@@ -522,7 +567,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             showArrow: false,
             iconColor: Colors.red,
           ),
-          
+
           // Show manage products for sellers
           if (authState.user?.isSeller == true) ...[
             const SizedBox(height: 16),
@@ -530,7 +575,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Icons.inventory_outlined,
               title: 'Manage Products',
               onTap: () => context.push('/manage/products'),
-            ),          ],
+            ),
+          ],
         ],
       ),
     );
@@ -549,26 +595,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 24,
-              color: iconColor ?? Colors.black,
-            ),
+            Icon(icon, size: 24, color: iconColor ?? Colors.black),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
+                style: const TextStyle(fontSize: 16, color: Colors.black),
               ),
             ),
-            if (showArrow)
-              const Icon(
-                Icons.chevron_right,
-                color: Colors.grey,
-              ),
+            if (showArrow) const Icon(Icons.chevron_right, color: Colors.grey),
           ],
         ),
       ),
@@ -584,7 +619,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _handleEmailContinue(BuildContext context, WidgetRef ref) async {
     final email = _emailController.text.trim();
-    
+
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter your email address')),
@@ -598,14 +633,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a valid email address')),
       );
-      return;    }
+      return;
+    }
 
     try {
       // Check if email exists
-      final emailExists = await ref.read(authServiceProvider.notifier).checkEmailExists(email);
-      
+      final emailExists = await ref
+          .read(authServiceProvider.notifier)
+          .checkEmailExists(email);
+
       if (!context.mounted) return;
-      
+
       if (emailExists) {
         // Email exists, navigate to login screen
         context.push('/login', extra: email);
@@ -616,7 +654,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error checking email. Please try again.')),
+        const SnackBar(
+          content: Text('Error checking email. Please try again.'),
+        ),
       );
     }
   }

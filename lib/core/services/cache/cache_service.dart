@@ -1,6 +1,33 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+
+/// Configuration options for cache operations
+class CacheOptions {
+  final Duration expiration;
+  final bool ignoreExpiration;
+  final bool useMemoryCache;
+
+  const CacheOptions({
+    this.expiration = const Duration(hours: 1),
+    this.ignoreExpiration = false,
+    this.useMemoryCache = true,
+  });
+}
+
+/// Configuration options for cache retrieval operations
+class CacheRetrievalOptions {
+  final bool ignoreExpiration;
+  final bool logExpiration;
+  final bool useMemoryCache;
+
+  const CacheRetrievalOptions({
+    this.ignoreExpiration = false,
+    this.logExpiration = true,
+    this.useMemoryCache = true,
+  });
+}
 
 /// A unified caching service that provides:
 /// - Type-safe caching for any data type
@@ -27,22 +54,22 @@ class CacheService {
   static int _diskCacheMisses = 0;
   static const int _memoryCacheTtl = 300000; // 5 minutes in milliseconds
 
-  /// Store data in the cache with the specified key and optional expiration duration
+  /// Store data in the cache with the specified key and optional configuration
   static Future<bool> set<T>(
     String key,
     T data, {
-    Duration expiration = defaultExpiration,
-    bool ignoreExpiration = false,
-    bool useMemoryCache = true,
+    CacheOptions? options,
   }) async {
+    final config = options ?? const CacheOptions();
+
     try {
       final now = DateTime.now();
-      final expiresAt = now.add(expiration);
+      final expiresAt = now.add(config.expiration);
       final expirationTimestamp =
-          ignoreExpiration ? 0 : expiresAt.millisecondsSinceEpoch;
+          config.ignoreExpiration ? 0 : expiresAt.millisecondsSinceEpoch;
 
       // Store in memory cache first if enabled
-      if (useMemoryCache) {
+      if (config.useMemoryCache) {
         _setMemoryCache(key, data);
       }
 
@@ -60,13 +87,13 @@ class CacheService {
       final result = await prefs.setString(key, encodedData);
 
       if (kDebugMode && result) {
-        print('[CacheService] Stored cache entry: $key');
+        AppLogger.debug('[CacheService] Stored cache entry: $key');
       }
 
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('[CacheService] Error storing cache entry $key: $e');
+        AppLogger.error('[CacheService] Error storing cache entry $key', e);
       }
       return false;
     }
@@ -76,18 +103,18 @@ class CacheService {
   static Future<T?> get<T>(
     String key, {
     T Function(Map<String, dynamic>)? fromJson,
-    bool ignoreExpiration = false,
-    bool logExpiration = true,
-    bool useMemoryCache = true,
+    CacheRetrievalOptions? options,
   }) async {
+    final config = options ?? const CacheRetrievalOptions();
+
     try {
       // Check memory cache first if enabled
-      if (useMemoryCache) {
+      if (config.useMemoryCache) {
         final memoryCached = _getMemoryCache(key);
         if (memoryCached != null) {
           _memoryCacheHits++;
           if (kDebugMode) {
-            print('[CacheService] Memory cache hit: $key');
+            AppLogger.debug('[CacheService] Memory cache hit: $key');
           }
           return memoryCached as T?;
         }
@@ -108,12 +135,12 @@ class CacheService {
       final data = cacheEntry[_dataKey];
 
       // Check if cache is expired (if not ignoring expiration)
-      if (!ignoreExpiration && timestamp != 0) {
+      if (!config.ignoreExpiration && timestamp != 0) {
         final expiresAt = DateTime.fromMillisecondsSinceEpoch(timestamp);
         final now = DateTime.now();
         if (now.isAfter(expiresAt)) {
-          if (logExpiration && kDebugMode) {
-            print('[CacheService] Cache expired: $key');
+          if (config.logExpiration && kDebugMode) {
+            AppLogger.debug('[CacheService] Cache expired: $key');
           }
           // Remove expired entry
           await prefs.remove(key);
@@ -128,18 +155,18 @@ class CacheService {
       final result = _convertFromStorageType<T>(data, fromJson);
 
       // Store in memory cache for future access
-      if (useMemoryCache && result != null) {
+      if (config.useMemoryCache && result != null) {
         _setMemoryCache(key, result);
       }
 
       if (kDebugMode) {
-        print('[CacheService] Disk cache hit: $key');
+        AppLogger.debug('[CacheService] Disk cache hit: $key');
       }
 
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('[CacheService] Error retrieving cache entry $key: $e');
+        AppLogger.error('[CacheService] Error retrieving cache entry $key', e);
       }
       _diskCacheMisses++;
       return null;
@@ -156,13 +183,13 @@ class CacheService {
       final result = await prefs.remove(key);
 
       if (kDebugMode && result) {
-        print('[CacheService] Removed cache entry: $key');
+        AppLogger.debug('[CacheService] Removed cache entry: $key');
       }
 
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('[CacheService] Error removing cache entry $key: $e');
+        AppLogger.error('[CacheService] Error removing cache entry $key', e);
       }
       return false;
     }
@@ -188,13 +215,16 @@ class CacheService {
       }
 
       if (kDebugMode) {
-        print('[CacheService] Cleared cache with prefix: $prefix');
+        AppLogger.debug('[CacheService] Cleared cache with prefix: $prefix');
       }
 
       return true;
     } catch (e) {
       if (kDebugMode) {
-        print('[CacheService] Error clearing cache with prefix $prefix: $e');
+        AppLogger.error(
+          '[CacheService] Error clearing cache with prefix $prefix',
+          e,
+        );
       }
       return false;
     }
@@ -211,13 +241,13 @@ class CacheService {
       final result = await prefs.clear();
 
       if (kDebugMode) {
-        print('[CacheService] Cleared all cache');
+        AppLogger.debug('[CacheService] Cleared all cache');
       }
 
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('[CacheService] Error clearing all cache: $e');
+        AppLogger.error('[CacheService] Error clearing all cache', e);
       }
       return false;
     }

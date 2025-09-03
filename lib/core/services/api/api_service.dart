@@ -161,10 +161,12 @@ class ApiService {
                 (json['products'] as List)
                     .map((item) => Product.fromJson(item))
                     .toList(),
-        logExpiration: false, // Reduce console noise
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
-      return cachedProducts ?? [];
-        }
+      if (cachedProducts != null) {
+        return cachedProducts;
+      }
+    }
 
     // Build query parameters
     final queryParams = {
@@ -198,7 +200,7 @@ class ApiService {
         if (useCache) {
           await CacheService.set(cacheKey, {
             'products': productsList,
-          }, expiration: _cacheExpiration);
+          }, options: CacheOptions(expiration: _cacheExpiration));
         }
 
         return products;
@@ -216,7 +218,7 @@ class ApiService {
                   (json['products'] as List)
                       .map((item) => Product.fromJson(item))
                       .toList(),
-          ignoreExpiration: true, // This will ignore expiration
+          options: const CacheRetrievalOptions(ignoreExpiration: true),
         );
 
         if (expiredCachedProducts != null) {
@@ -268,7 +270,7 @@ class ApiService {
           await CacheService.set(
             cacheKey,
             response.data,
-            expiration: _cacheExpiration,
+            options: CacheOptions(expiration: _cacheExpiration),
           );
         }
 
@@ -283,7 +285,7 @@ class ApiService {
         final expiredCachedProduct = await CacheService.get<Product>(
           cacheKey,
           fromJson: Product.fromJson,
-          ignoreExpiration: true, // This will ignore expiration
+          options: const CacheRetrievalOptions(ignoreExpiration: true),
         );
 
         if (expiredCachedProduct != null) {
@@ -366,7 +368,7 @@ class ApiService {
       final cachedData = await CacheService.get<Map<String, dynamic>>(
         cacheKey,
         fromJson: (json) => json,
-        logExpiration: false,
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
 
       if (cachedData != null) {
@@ -384,7 +386,7 @@ class ApiService {
         await CacheService.set(
           cacheKey,
           navigationData,
-          expiration: _cacheExpiration,
+          options: CacheOptions(expiration: _cacheExpiration),
         );
 
         return navigationData;
@@ -406,7 +408,7 @@ class ApiService {
       final cachedBrands = await CacheService.get<List<String>>(
         cacheKey,
         fromJson: (json) => List<String>.from(json as List),
-        logExpiration: false,
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
 
       if (cachedBrands != null) {
@@ -421,7 +423,11 @@ class ApiService {
         final brands = List<String>.from(response.data['data']);
 
         // Cache the data
-        await CacheService.set(cacheKey, brands, expiration: _cacheExpiration);
+        await CacheService.set(
+          cacheKey,
+          brands,
+          options: CacheOptions(expiration: _cacheExpiration),
+        );
 
         return brands;
       } else {
@@ -477,7 +483,7 @@ class ApiService {
       final cachedData = await CacheService.get<Map<String, dynamic>>(
         cacheKey,
         fromJson: (json) => json,
-        logExpiration: false,
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
 
       if (cachedData != null) {
@@ -495,7 +501,7 @@ class ApiService {
         await CacheService.set(
           cacheKey,
           navigationData,
-          expiration: _cacheExpiration,
+          options: CacheOptions(expiration: _cacheExpiration),
         );
 
         return navigationData;
@@ -525,7 +531,7 @@ class ApiService {
       final cachedData = await CacheService.get<Map<String, dynamic>>(
         cacheKey,
         fromJson: (json) => json,
-        logExpiration: false,
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
 
       if (cachedData != null) {
@@ -545,7 +551,7 @@ class ApiService {
         await CacheService.set(
           cacheKey,
           navigationData,
-          expiration: _cacheExpiration,
+          options: CacheOptions(expiration: _cacheExpiration),
         );
 
         return navigationData;
@@ -576,7 +582,7 @@ class ApiService {
       final cachedData = await CacheService.get<Map<String, dynamic>>(
         cacheKey,
         fromJson: (json) => json,
-        logExpiration: false,
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
 
       if (cachedData != null) {
@@ -596,7 +602,7 @@ class ApiService {
         await CacheService.set(
           cacheKey,
           navigationData,
-          expiration: _cacheExpiration,
+          options: CacheOptions(expiration: _cacheExpiration),
         );
 
         return navigationData;
@@ -621,7 +627,7 @@ class ApiService {
       final cachedData = await CacheService.get<List<Map<String, dynamic>>>(
         cacheKey,
         fromJson: (json) => List<Map<String, dynamic>>.from(json as List),
-        logExpiration: false,
+        options: const CacheRetrievalOptions(logExpiration: false),
       );
 
       if (cachedData != null) {
@@ -641,7 +647,7 @@ class ApiService {
         await CacheService.set(
           cacheKey,
           sitemapData,
-          expiration: _cacheExpiration,
+          options: CacheOptions(expiration: _cacheExpiration),
         );
 
         return sitemapData;

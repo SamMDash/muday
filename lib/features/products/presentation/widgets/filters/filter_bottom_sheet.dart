@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/app/constants/dimensions.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/presentation/providers/search_provider.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/presentation/widgets/filters/category_filter_widget.dart';
@@ -17,7 +17,8 @@ class FilterBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
-  late ProductFilter _workingFilter;  final Map<String, bool> _toggleFilters = {
+  late ProductFilter _workingFilter;
+  final Map<String, bool> _toggleFilters = {
     'inStockOnly': false,
     'onSaleOnly': false,
   };
@@ -27,21 +28,24 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
   void initState() {
     super.initState();
     final searchState = ref.read(searchProvider);
-    _workingFilter = searchState.activeFilters;    // Initialize the toggle filters from the active filters
+    _workingFilter =
+        searchState
+            .activeFilters; // Initialize the toggle filters from the active filters
     _toggleFilters['inStockOnly'] = _workingFilter.inStockOnly ?? false;
     _toggleFilters['onSaleOnly'] = _workingFilter.onSaleOnly ?? false;
-    
+
     _calculateActiveFilterCount();
   }
 
   void _calculateActiveFilterCount() {
     int count = 0;
-    
+
     // Count category filters
-    if (_workingFilter.categoryIds != null && _workingFilter.categoryIds!.isNotEmpty) {
+    if (_workingFilter.categoryIds != null &&
+        _workingFilter.categoryIds!.isNotEmpty) {
       count += _workingFilter.categoryIds!.length;
     }
-    
+
     // Count price filter if not at default range
     final searchState = ref.read(searchProvider);
     final allProducts = searchState.allProducts;
@@ -52,20 +56,20 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
         count += 1;
       }
     }
-    
+
     // Count rating filter
     if (_workingFilter.minRating != null && _workingFilter.minRating! > 0) {
       count += 1;
     }
-      // Count toggle filters
+    // Count toggle filters
     if (_workingFilter.inStockOnly == true) count += 1;
     if (_workingFilter.onSaleOnly == true) count += 1;
-    
+
     setState(() {
       _activeFilterCount = count;
     });
   }
-  
+
   void _applyFilters() {
     final searchNotifier = ref.read(searchProvider.notifier);
     searchNotifier.updateFilters(_workingFilter);
@@ -84,7 +88,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     final searchState = ref.watch(searchProvider);
     final mediaQuery = MediaQuery.of(context);
     final bottomPadding = mediaQuery.padding.bottom;
-      // Define our toggle filter options
+    // Define our toggle filter options
     final List<ToggleFilterOption> toggleOptions = [
       const ToggleFilterOption(
         id: 'inStockOnly',
@@ -101,10 +105,11 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     ];
 
     // Get the price range for the slider
-    final priceRange = searchState.allProducts.isNotEmpty
-        ? ProductFilter.getPriceRange(searchState.allProducts)
-        : {'min': 0.0, 'max': 1000.0};
-    
+    final priceRange =
+        searchState.allProducts.isNotEmpty
+            ? ProductFilter.getPriceRange(searchState.allProducts)
+            : {'min': 0.0, 'max': 1000.0};
+
     return Container(
       height: mediaQuery.size.height * 0.85,
       decoration: BoxDecoration(
@@ -134,9 +139,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               ],
             ),
           ),
-          
+
           const Divider(height: 1),
-          
+
           // Filters content - scrollable
           Expanded(
             child: SingleChildScrollView(
@@ -153,9 +158,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                       });
                     },
                   ),
-                  
+
                   const Divider(height: 1),
-                  
+
                   // Toggle filters
                   ToggleFiltersWidget(
                     options: toggleOptions,
@@ -163,7 +168,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     onToggleChanged: (optionId, isActive) {
                       setState(() {
                         _toggleFilters[optionId] = isActive;
-                          switch (optionId) {
+                        switch (optionId) {
                           case 'inStockOnly':
                             _workingFilter = _workingFilter.copyWith(
                               inStockOnly: isActive,
@@ -175,14 +180,15 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                             );
                             break;
                         }
-                        
+
                         _calculateActiveFilterCount();
                       });
                     },
                   ),
-                  
+
                   // Categories filter
-                  if (searchState.availableFilters['categories']?.isNotEmpty ?? false)
+                  if (searchState.availableFilters['categories']?.isNotEmpty ??
+                      false)
                     CategoryFilterWidget(
                       categories: searchState.availableFilters['categories']!,
                       onCategoriesSelected: (categoryIds) {
@@ -194,9 +200,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                         });
                       },
                     ),
-                  
+
                   const Divider(height: 1),
-                  
+
                   // Price range filter
                   PriceRangeFilterWidget(
                     minPrice: priceRange['min']!,
@@ -210,9 +216,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                       });
                     },
                   ),
-                  
+
                   const Divider(height: 1),
-                  
+
                   // Rating filter
                   RatingFilterWidget(
                     onRatingSelected: (rating) {
@@ -228,13 +234,13 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               ),
             ),
           ),
-          
+
           // Bottom buttons
           Container(
             padding: EdgeInsets.only(
-              left: 16, 
-              right: 16, 
-              top: 16, 
+              left: 16,
+              right: 16,
+              top: 16,
               bottom: 16 + bottomPadding,
             ),
             decoration: BoxDecoration(
@@ -258,7 +264,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     child: const Text('Reset'),
                   ),
                 ),
-                AppSizes.gapW16,
+                const SizedBox(width: AppDesignSystem.spaceMD),
                 Expanded(
                   flex: 2,
                   child: ElevatedButton(
@@ -269,8 +275,8 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: Text(
-                      _activeFilterCount > 0 
-                          ? 'Apply ($_activeFilterCount)' 
+                      _activeFilterCount > 0
+                          ? 'Apply ($_activeFilterCount)'
                           : 'Apply',
                     ),
                   ),

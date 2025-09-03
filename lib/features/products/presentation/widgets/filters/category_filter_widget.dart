@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/app/constants/dimensions.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/presentation/providers/search_provider.dart';
 
 class CategoryFilterWidget extends ConsumerStatefulWidget {
@@ -14,7 +14,8 @@ class CategoryFilterWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CategoryFilterWidget> createState() => _CategoryFilterWidgetState();
+  ConsumerState<CategoryFilterWidget> createState() =>
+      _CategoryFilterWidgetState();
 }
 
 class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
@@ -41,12 +42,14 @@ class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: AppSizes.paddingH16.copyWith(top: 16, bottom: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDesignSystem.spaceMD,
+          ).copyWith(top: 16, bottom: 8),
           child: Text(
             'Categories',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -61,7 +64,7 @@ class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
           itemBuilder: (context, index) {
             final category = widget.categories[index];
             final isSelected = _selectedCategories.contains(category);
-            
+
             return CheckboxListTile(
               title: Text(
                 category,
@@ -72,10 +75,9 @@ class _CategoryFilterWidgetState extends ConsumerState<CategoryFilterWidget> {
               value: isSelected,
               onChanged: (_) => _toggleCategory(category),
               activeColor: theme.colorScheme.primary,
-              contentPadding: AppSizes.paddingH16.copyWith(
-                top: 4,
-                bottom: 4,
-              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceMD,
+              ).copyWith(top: 4, bottom: 4),
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
             );

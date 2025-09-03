@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/app/constants/dimensions.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class ToggleFilterOption {
   final String id;
@@ -30,12 +30,14 @@ class ToggleFiltersWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: AppSizes.padding16.copyWith(bottom: 8),
+          padding: const EdgeInsets.all(
+            AppDesignSystem.spaceMD,
+          ).copyWith(bottom: 8),
           child: Text(
             'Quick Filters',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -50,7 +52,7 @@ class ToggleFiltersWidget extends StatelessWidget {
           itemBuilder: (context, index) {
             final option = options[index];
             final isActive = currentValues[option.id] ?? false;
-            
+
             return SwitchListTile(
               title: Text(
                 option.label,
@@ -66,12 +68,17 @@ class ToggleFiltersWidget extends StatelessWidget {
               ),
               secondary: Icon(
                 option.icon,
-                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                color:
+                    isActive
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant,
               ),
               value: isActive,
               onChanged: (value) => onToggleChanged(option.id, value),
               activeThumbColor: theme.colorScheme.primary,
-              contentPadding: AppSizes.padding16.copyWith(top: 4, bottom: 4),
+              contentPadding: const EdgeInsets.all(
+                AppDesignSystem.spaceMD,
+              ).copyWith(top: 4, bottom: 4),
             );
           },
         ),
@@ -98,48 +105,52 @@ class QuickFilterChips extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: options.map((option) {
-          final isActive = currentValues[option.id] ?? false;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilterChip(
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    option.icon,
-                    size: 16,
-                    color: isActive 
-                        ? Colors.white 
-                        : Theme.of(context).colorScheme.primary,
+        children:
+            options.map((option) {
+              final isActive = currentValues[option.id] ?? false;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilterChip(
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        option.icon,
+                        size: 16,
+                        color:
+                            isActive
+                                ? Colors.white
+                                : Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(option.label),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Text(option.label),
-                ],
-              ),
-              selected: isActive,
-              onSelected: (selected) => onToggleChanged(option.id, selected),
-              elevation: 0,
-              pressElevation: 0,
-              backgroundColor: Colors.transparent,
-              selectedColor: Theme.of(context).colorScheme.primary,
-              labelStyle: TextStyle(
-                color: isActive 
-                    ? Colors.white 
-                    : Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w500,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 1,
+                  selected: isActive,
+                  onSelected:
+                      (selected) => onToggleChanged(option.id, selected),
+                  elevation: 0,
+                  pressElevation: 0,
+                  backgroundColor: Colors.transparent,
+                  selectedColor: Theme.of(context).colorScheme.primary,
+                  labelStyle: TextStyle(
+                    color:
+                        isActive
+                            ? Colors.white
+                            : Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: 1,
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-          );
-        }).toList(),
+              );
+            }).toList(),
       ),
     );
   }

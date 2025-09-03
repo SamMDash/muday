@@ -45,6 +45,24 @@ class SecurityService {
       return 'Password is required';
     }
 
+    // Check basic length requirements
+    final lengthError = _validatePasswordLength(password);
+    if (lengthError != null) return lengthError;
+
+    // Check character requirements
+    final characterError = _validatePasswordCharacters(password);
+    if (characterError != null) return characterError;
+
+    // Check for common weak passwords
+    if (_isCommonPassword(password)) {
+      return 'This password is too common. Please choose a stronger password';
+    }
+
+    return null;
+  }
+
+  /// Validate password length requirements
+  static String? _validatePasswordLength(String password) {
     // Minimum length
     if (password.length < 8) {
       return 'Password must be at least 8 characters long';
@@ -55,6 +73,11 @@ class SecurityService {
       return 'Password is too long';
     }
 
+    return null;
+  }
+
+  /// Validate password character requirements
+  static String? _validatePasswordCharacters(String password) {
     // Check for at least one uppercase letter
     if (!password.contains(RegExp(r'[A-Z]'))) {
       return 'Password must contain at least one uppercase letter';
@@ -73,11 +96,6 @@ class SecurityService {
     // Check for at least one special character
     if (!password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       return 'Password must contain at least one special character';
-    }
-
-    // Check for common weak passwords
-    if (_isCommonPassword(password)) {
-      return 'This password is too common. Please choose a stronger password';
     }
 
     return null;
@@ -106,10 +124,14 @@ class SecurityService {
     // Remove SQL injection patterns
     final sqlInjectionPatterns = [
       RegExp(
-        r"(?i)\b(union|select|insert|update|delete|drop|create|alter|exec|execute)\b",
+        r'\b(union|select|insert|update|delete|drop|create|alter|exec|execute)\b',
+        caseSensitive: false,
       ),
-      RegExp(r"(?i)(\-\-|\#|\/\*|\*\/|;)"),
-      RegExp(r"(?i)(script|javascript|vbscript|onload|onerror|onclick)"),
+      RegExp(r'(--|#|/\*|\*/|;)', caseSensitive: false),
+      RegExp(
+        r'(script|javascript|vbscript|onload|onerror|onclick)',
+        caseSensitive: false,
+      ),
     ];
 
     for (final pattern in sqlInjectionPatterns) {
@@ -129,9 +151,12 @@ class SecurityService {
       RegExp(r'javascript:', caseSensitive: false),
       RegExp(r'vbscript:', caseSensitive: false),
       RegExp(r'on\w+\s*=', caseSensitive: false),
-      RegExp(r'(?i)\b(union|select|insert|update|delete|drop)\b'),
-      RegExp(r'(\-\-|\#|\/\*|\*\/)', caseSensitive: false),
-      RegExp(r'(?i)(exec|execute|sp_|xp_)', caseSensitive: false),
+      RegExp(
+        r'\b(union|select|insert|update|delete|drop)\b',
+        caseSensitive: false,
+      ),
+      RegExp(r'(--|#|/\*|\*/)', caseSensitive: false),
+      RegExp(r'(exec|execute|sp_|xp_)', caseSensitive: false),
     ];
 
     return suspiciousPatterns.any((pattern) => pattern.hasMatch(input));
@@ -404,7 +429,11 @@ class SecurityService {
   // ===========================================================================
 
   static bool _containsDangerousCharacters(String input) {
-    final dangerousChars = RegExp(r'[<>"' + "'" + r';\\]');
+    final dangerousChars = RegExp(
+      r'[<>"'
+      "'"
+      r';\\]',
+    );
     return dangerousChars.hasMatch(input);
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/app/constants/dimensions.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/presentation/providers/search_provider.dart';
 
 class SortOption {
@@ -20,7 +20,7 @@ class SortOption {
 class SortOptionsWidget extends ConsumerWidget {
   final Function(String) onSortOptionSelected;
   final bool showAsPopup;
-  
+
   static const List<SortOption> sortOptions = [
     SortOption(
       id: 'popularity',
@@ -83,62 +83,71 @@ class SortOptionsWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     final searchState = ref.watch(searchProvider);
     final currentSortOption = searchState.activeFilters.sortBy ?? 'popularity';
-    
+
     // Find the current sort option for display
     final currentOption = sortOptions.firstWhere(
       (option) => option.id == currentSortOption,
       orElse: () => sortOptions[0],
     );
-    
+
     if (showAsPopup) {
       return _buildSortPopupMenu(context, theme, currentOption);
     }
-    
+
     return _buildSortSelector(context, theme, currentSortOption);
   }
-  
-  Widget _buildSortPopupMenu(BuildContext context, ThemeData theme, SortOption currentOption) {
+
+  Widget _buildSortPopupMenu(
+    BuildContext context,
+    ThemeData theme,
+    SortOption currentOption,
+  ) {
     return PopupMenuButton<String>(
       tooltip: 'Sort products',
       initialValue: currentOption.id,
       onSelected: onSortOptionSelected,
-      itemBuilder: (context) => sortOptions.map((option) {
-        return PopupMenuItem<String>(
-          value: option.id,
-          child: Row(
-            children: [
-              Icon(
-                option.icon, 
-                size: 18, 
-                color: option.id == currentOption.id
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurface,
-              ),
-              AppSizes.gapW12,
-              Text(
-                option.label,
-                style: TextStyle(
-                  fontWeight: option.id == currentOption.id
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: option.id == currentOption.id
-                      ? theme.colorScheme.primary
-                      : null,
-                ),
-              ),
-              if (option.id == currentOption.id)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: Icon(
-                    Icons.check,
-                    size: 16,
-                    color: theme.colorScheme.primary,
+      itemBuilder:
+          (context) =>
+              sortOptions.map((option) {
+                return PopupMenuItem<String>(
+                  value: option.id,
+                  child: Row(
+                    children: [
+                      Icon(
+                        option.icon,
+                        size: 18,
+                        color:
+                            option.id == currentOption.id
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurface,
+                      ),
+                      const SizedBox(width: 12.0),
+                      Text(
+                        option.label,
+                        style: TextStyle(
+                          fontWeight:
+                              option.id == currentOption.id
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                          color:
+                              option.id == currentOption.id
+                                  ? theme.colorScheme.primary
+                                  : null,
+                        ),
+                      ),
+                      if (option.id == currentOption.id)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: Icon(
+                            Icons.check,
+                            size: 16,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-            ],
-          ),
-        );
-      }).toList(),
+                );
+              }).toList(),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -161,12 +170,16 @@ class SortOptionsWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSortSelector(BuildContext context, ThemeData theme, String currentSortOption) {
+  Widget _buildSortSelector(
+    BuildContext context,
+    ThemeData theme,
+    String currentSortOption,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: AppSizes.padding16,
+          padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
           child: Text(
             'Sort By',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -181,36 +194,42 @@ class SortOptionsWidget extends ConsumerWidget {
           itemBuilder: (context, index) {
             final option = sortOptions[index];
             final isSelected = option.id == currentSortOption;
-            
-            return RadioListTile<String>(
+
+            return ListTile(
               title: Text(
                 option.label,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
               ),
-              subtitle: option.description != null 
-                  ? Text(
-                      option.description!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    )
-                  : null,
-              value: option.id,
-              groupValue: currentSortOption,
-              onChanged: (value) {
-                if (value != null) {
-                  onSortOptionSelected(value);
-                }
-              },
-              secondary: Icon(
+              subtitle:
+                  option.description != null
+                      ? Text(
+                        option.description!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                      : null,
+              leading: Icon(
                 option.icon,
                 color: isSelected ? theme.colorScheme.primary : null,
               ),
-              activeColor: theme.colorScheme.primary,
-              contentPadding: AppSizes.padding16.copyWith(top: 0, bottom: 0),
+              trailing: Radio<String>(
+                value: option.id,
+                groupValue: currentSortOption,
+                onChanged: (value) {
+                  if (value != null) {
+                    onSortOptionSelected(value);
+                  }
+                },
+                activeColor: theme.colorScheme.primary,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceMD,
+              ),
               dense: true,
+              onTap: () => onSortOptionSelected(option.id),
             );
           },
         ),
