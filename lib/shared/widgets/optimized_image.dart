@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+
+final logger = AppLogger.getModuleLogger('OptimizedImage');
 
 /// A widget that displays images with optimization and lazy loading
 class OptimizedImage extends StatelessWidget {
@@ -11,7 +14,7 @@ class OptimizedImage extends StatelessWidget {
   final BorderRadius? borderRadius;
   final bool useShimmerEffect;
   final Widget? errorWidget;
-  final bool blurThumbnail; 
+  final bool blurThumbnail;
   final int? cacheWidth;
   final int? cacheHeight;
   final Map<String, String>? httpHeaders;
@@ -39,6 +42,17 @@ class OptimizedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isS3Url =
+        imageUrl.contains('zemenbucket') ||
+        imageUrl.contains('s3.amazonaws.com');
+
+    if (imageUrl.isEmpty) {
+      logger.w('Empty image URL provided');
+      return _buildErrorWidget('Empty image URL');
+    }
+
+    logger.i('Loading image: $imageUrl (S3: $isS3Url)');
+
     Widget imageWidget = CachedNetworkImage(
       imageUrl: imageUrl,
       width: width,
@@ -48,45 +62,81 @@ class OptimizedImage extends StatelessWidget {
       fadeInDuration: const Duration(milliseconds: 300),
       memCacheWidth: memCacheWidth,
       memCacheHeight: memCacheHeight,
-      httpHeaders: httpHeaders,
+      httpHeaders: httpHeaders ?? _getDefaultHeaders(),
       progressIndicatorBuilder: (context, url, progress) {
         if (useShimmerEffect) {
           return Shimmer.fromColors(
             baseColor: Colors.grey[300]!,
             highlightColor: Colors.grey[100]!,
-            child: Container(
-              width: width,
-              height: height,
-              color: Colors.white,
-            ),
+            child: Container(width: width, height: height, color: Colors.white),
           );
         } else {
           return Center(
             child: CircularProgressIndicator(
-              value: progress.totalSize != null
-                  ? progress.downloaded / progress.totalSize!
-                  : null,
+              value:
+                  progress.totalSize != null
+                      ? progress.downloaded / progress.totalSize!
+                      : null,
             ),
           );
         }
       },
-      errorWidget: (context, url, error) => errorWidget ?? 
-        Container(
-          width: width,
-          height: height,
-          color: Colors.grey[300],
-          child: const Icon(Icons.error_outline, color: Colors.red),
-        ),
+      errorWidget: (context, url, error) {
+        logger.e('Image load failed: $url');
+        logger.e('Error type: ${error.runtimeType}');
+        logger.e('Error details: $error');
+
+        // Enhanced error logging for S3 URLs
+        if (isS3Url) {
+          if (error.toString().contains('certificate') ||
+              error.toString().contains('ssl') ||
+              error.toString().contains('tls')) {
+            logger.e('SSL/TLS certificate error for S3 URL');
+          } else if (error.toString().contains('timeout')) {
+            logger.e('Request timeout for S3 URL');
+          } else if (error.toString().contains('cors') ||
+              error.toString().contains('cross-origin')) {
+            logger.e('CORS error for S3 URL');
+          } else if (error.toString().contains('403')) {
+            logger.e(
+              'Access denied (403) for S3 URL - check bucket permissions',
+            );
+          } else if (error.toString().contains('404')) {
+            logger.e('S3 object not found (404)');
+          } else if (error.toString().contains('SocketException')) {
+            logger.e('Network error - check internet connection');
+          }
+        }
+
+        return errorWidget ??
+            _buildErrorWidget('Failed to load image: ${error.toString()}');
+      },
     );
 
     // Apply blur effect for thumbnail if requested
     if (blurThumbnail) {
       imageWidget = ImageFiltered(
         imageFilter: const ColorFilter.matrix(<double>[
-          0.08, 0.17, 0.08, 0, 0,
-          0.08, 0.08, 0.17, 0, 0,
-          0.08, 0.08, 0.08, 0, 0,
-          0, 0, 0, 1, 0,
+          0.08,
+          0.17,
+          0.08,
+          0,
+          0,
+          0.08,
+          0.08,
+          0.17,
+          0,
+          0,
+          0.08,
+          0.08,
+          0.08,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]),
         child: imageWidget,
       );
@@ -94,21 +144,63 @@ class OptimizedImage extends StatelessWidget {
 
     // Apply aspect ratio if provided
     if (aspectRatio != null) {
-      imageWidget = AspectRatio(
-        aspectRatio: aspectRatio!,
-        child: imageWidget,
-      );
+      imageWidget = AspectRatio(aspectRatio: aspectRatio!, child: imageWidget);
     }
 
     // Apply border radius if provided
     if (borderRadius != null) {
-      return ClipRRect(
-        borderRadius: borderRadius!,
-        child: imageWidget,
-      );
+      return ClipRRect(borderRadius: borderRadius!, child: imageWidget);
     }
 
     return imageWidget;
+  }
+
+  /// Get default HTTP headers for image requests
+  Map<String, String> _getDefaultHeaders() {
+    return {
+      'User-Agent': 'ZemenApp/1.0.0 Flutter',
+      'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8',
+      'Accept-Encoding': 'gzip, deflate, br',
+      'Cache-Control': 'no-cache',
+    };
+  }
+
+  /// Build error widget for failed image loads
+  Widget _buildErrorWidget(String message) {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.red.shade50,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, color: Colors.red.shade400, size: 48),
+            const SizedBox(height: 8),
+            Text(
+              'Image Error',
+              style: TextStyle(
+                color: Colors.red.shade700,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (message.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  message,
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -186,7 +278,8 @@ class VisibilityDetector extends StatefulWidget {
   State<VisibilityDetector> createState() => _VisibilityDetectorState();
 }
 
-class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBindingObserver {
+class _VisibilityDetectorState extends State<VisibilityDetector>
+    with WidgetsBindingObserver {
   bool _isVisible = false;
 
   @override
@@ -209,13 +302,13 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
 
   void _checkVisibility() {
     if (!mounted) return;
-    
+
     final renderObject = context.findRenderObject();
     if (renderObject == null || !renderObject.attached) return;
-    
+
     final RenderBox box = renderObject as RenderBox;
     final Offset position = box.localToGlobal(Offset.zero);
-    
+
     final Size size = box.size;
     final Rect objectRect = Rect.fromLTWH(
       position.dx,
@@ -223,22 +316,29 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
       size.width,
       size.height,
     );
-    
+
     final MediaQueryData mediaQuery = MediaQuery.of(context);
     final Size screenSize = mediaQuery.size;
-    final Rect screenRect = Rect.fromLTWH(0, 0, screenSize.width, screenSize.height);
-    
+    final Rect screenRect = Rect.fromLTWH(
+      0,
+      0,
+      screenSize.width,
+      screenSize.height,
+    );
+
     final Rect intersection = objectRect.intersect(screenRect);
     final double visibleArea = intersection.width * intersection.height;
     final double totalArea = size.width * size.height;
-    
+
     final double visibleFraction = totalArea > 0 ? visibleArea / totalArea : 0;
-    
+
     final bool isCurrentlyVisible = visibleFraction > 0;
-    
+
     if (isCurrentlyVisible != _isVisible) {
       _isVisible = isCurrentlyVisible;
-      widget.onVisibilityChanged(VisibilityInfo(visibleFraction: visibleFraction));
+      widget.onVisibilityChanged(
+        VisibilityInfo(visibleFraction: visibleFraction),
+      );
     }
   }
 
@@ -250,6 +350,6 @@ class _VisibilityDetectorState extends State<VisibilityDetector> with WidgetsBin
 
 class VisibilityInfo {
   final double visibleFraction;
-  
+
   VisibilityInfo({required this.visibleFraction});
 }

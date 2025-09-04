@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_dropdown_data.dart';
 import 'package:zemen/features/products/services/product_management_service.dart';
+import 'package:zemen/features/debug/widgets/s3_image_debug_widget.dart';
 
 class AdminDashboard extends ConsumerStatefulWidget {
   const AdminDashboard({super.key});
@@ -46,6 +47,10 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 icon: Icon(Icons.analytics),
                 label: Text('Analytics'),
               ),
+              NavigationRailDestination(
+                icon: Icon(Icons.bug_report),
+                label: Text('S3 Debug'),
+              ),
             ],
           ),
           const VerticalDivider(thickness: 1, width: 1),
@@ -65,6 +70,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
         return _buildCategoriesTab();
       case 3:
         return _buildAnalyticsTab(context);
+      case 4:
+        return const S3ImageDebugWidget();
       default:
         return _buildOverview();
     }

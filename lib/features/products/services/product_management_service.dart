@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zemen/app/config/config.dart';
@@ -199,7 +200,7 @@ class ProductManagementService {
     }
   }
 
-  /// Upload product image from XFile (web-compatible)
+  /// Upload product image from XFile (web-compatible) using optimized endpoint
   Future<String> uploadProductImageFromXFile(XFile imageFile) async {
     try {
       final headers = await _getAuthHeaders();
@@ -210,18 +211,37 @@ class ProductManagementService {
       final bytes = await imageFile.readAsBytes();
       logger.i('File size: ${bytes.length} bytes');
 
+      // Use web-optimized endpoint for better performance
+      final uploadEndpoint =
+          kIsWeb
+              ? '$baseUrl/products/upload-web' // Direct buffer upload for web
+              : '$baseUrl/products/upload'; // Standard upload for mobile
+
       // Create a multipart request
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$baseUrl/products/upload'),
-      );
+      final request = http.MultipartRequest('POST', Uri.parse(uploadEndpoint));
 
       // Add authorization header
       request.headers.addAll({'Authorization': headers['Authorization']!});
 
-      // Add file to request using bytes (web-compatible)
+      // Add file to request using bytes (web-compatible) with proper content type
+      String? contentType;
+      final extension = imageFile.name.toLowerCase();
+      if (extension.endsWith('.jpg') || extension.endsWith('.jpeg')) {
+        contentType = 'image/jpeg';
+      } else if (extension.endsWith('.png')) {
+        contentType = 'image/png';
+      } else if (extension.endsWith('.webp')) {
+        contentType = 'image/webp';
+      }
+
       request.files.add(
-        http.MultipartFile.fromBytes('image', bytes, filename: imageFile.name),
+        http.MultipartFile.fromBytes(
+          'image',
+          bytes,
+          filename: imageFile.name,
+          contentType:
+              contentType != null ? MediaType.parse(contentType) : null,
+        ),
       );
 
       logger.i('Sending upload request to: ${request.url}');
