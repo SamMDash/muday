@@ -34,9 +34,12 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-    }    buildTypes {
+    }
+    
+    buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            // Remove debug suffix to match Firebase config
+            // applicationIdSuffix = ".debug"
             isDebuggable = true
         }
         release {
@@ -56,7 +59,7 @@ android {
 
 dependencies {
     // Add core library desugaring dependency
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {
