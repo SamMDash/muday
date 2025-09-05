@@ -40,7 +40,7 @@ class PushNotificationService {
       // Get FCM token
       _fcmToken = await _firebaseMessaging.getToken();
       if (kDebugMode && _fcmToken != null) {
-        print('FCM Token: $_fcmToken');
+        debugPrint('FCM Token: $_fcmToken');
       }
       
       // Configure FCM
@@ -52,7 +52,7 @@ class PushNotificationService {
       _isInitialized = true;
       
       if (kDebugMode) {
-        print('Push notification service initialized successfully');
+        debugPrint('Push notification service initialized successfully');
       }
       
       // Track initialization
@@ -60,7 +60,7 @@ class PushNotificationService {
       
     } catch (e) {
       if (kDebugMode) {
-        print('Error initializing push notifications: $e');
+        debugPrint('Error initializing push notifications: $e');
       }
       AnalyticsService.instance.logEvent('push_notifications_init_error', parameters: {
         'error': e.toString(),
@@ -81,7 +81,7 @@ class PushNotificationService {
     );
     
     if (kDebugMode) {
-      print('Notification permission status: ${settings.authorizationStatus}');
+      debugPrint('Notification permission status: ${settings.authorizationStatus}');
     }
     
     // Track permission status
@@ -174,7 +174,7 @@ class PushNotificationService {
   /// Handle foreground messages
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
     if (kDebugMode) {
-      print('Received foreground message: ${message.messageId}');
+      debugPrint('Received foreground message: ${message.messageId}');
     }
     
     // Show local notification for foreground messages
@@ -194,7 +194,7 @@ class PushNotificationService {
   /// Handle background messages
   static Future<void> _handleBackgroundMessage(RemoteMessage message) async {
     if (kDebugMode) {
-      print('Received background message: ${message.messageId}');
+      debugPrint('Received background message: ${message.messageId}');
     }
     
     // Track background notification
@@ -208,7 +208,7 @@ class PushNotificationService {
   /// Handle notification tap
   Future<void> _handleNotificationTap(RemoteMessage message) async {
     if (kDebugMode) {
-      print('Notification tapped: ${message.messageId}');
+      debugPrint('Notification tapped: ${message.messageId}');
     }
     
     // Emit to general notification stream
@@ -227,7 +227,7 @@ class PushNotificationService {
   /// Handle local notification tap
   void _onNotificationTapped(NotificationResponse response) {
     if (kDebugMode) {
-      print('Local notification tapped: ${response.id}');
+      debugPrint('Local notification tapped: ${response.id}');
     }
     
     // Parse payload and emit to appropriate stream
@@ -244,7 +244,7 @@ class PushNotificationService {
         
       } catch (e) {
         if (kDebugMode) {
-          print('Error parsing notification payload: $e');
+          debugPrint('Error parsing notification payload: $e');
         }
       }
     }
@@ -336,7 +336,7 @@ class PushNotificationService {
   void _onTokenRefresh(String newToken) {
     _fcmToken = newToken;
     if (kDebugMode) {
-      print('FCM Token refreshed: $newToken');
+      debugPrint('FCM Token refreshed: $newToken');
     }
     
     // TODO: Send new token to backend
@@ -353,12 +353,12 @@ class PushNotificationService {
       // This would typically be an endpoint like POST /api/users/fcm-token
       
       if (kDebugMode) {
-        print('Sending FCM token to backend: $token');
+        debugPrint('Sending FCM token to backend: $token');
       }
       
     } catch (e) {
       if (kDebugMode) {
-        print('Error sending FCM token to backend: $e');
+        debugPrint('Error sending FCM token to backend: $e');
       }
     }
   }
@@ -368,7 +368,7 @@ class PushNotificationService {
     try {
       await _firebaseMessaging.subscribeToTopic(topic);
       if (kDebugMode) {
-        print('Subscribed to topic: $topic');
+        debugPrint('Subscribed to topic: $topic');
       }
       
       AnalyticsService.instance.logEvent('notification_topic_subscribed', parameters: {
@@ -377,7 +377,7 @@ class PushNotificationService {
       
     } catch (e) {
       if (kDebugMode) {
-        print('Error subscribing to topic $topic: $e');
+        debugPrint('Error subscribing to topic $topic: $e');
       }
     }
   }
@@ -387,7 +387,7 @@ class PushNotificationService {
     try {
       await _firebaseMessaging.unsubscribeFromTopic(topic);
       if (kDebugMode) {
-        print('Unsubscribed from topic: $topic');
+        debugPrint('Unsubscribed from topic: $topic');
       }
       
       AnalyticsService.instance.logEvent('notification_topic_unsubscribed', parameters: {
@@ -396,7 +396,7 @@ class PushNotificationService {
       
     } catch (e) {
       if (kDebugMode) {
-        print('Error unsubscribing from topic $topic: $e');
+        debugPrint('Error unsubscribing from topic $topic: $e');
       }
     }
   }

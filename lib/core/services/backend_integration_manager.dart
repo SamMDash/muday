@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:zemen/core/services/api/api_service.dart';
 import 'package:zemen/core/services/graphql/graphql_service.dart';
 import 'package:zemen/core/services/websocket/websocket_service.dart';
+import 'package:zemen/core/services/realtime/realtime_inventory_service.dart';
 import 'package:zemen/core/services/realtime/realtime_order_service.dart';
 import 'package:zemen/features/notifications/services/push_notification_service.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
