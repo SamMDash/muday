@@ -34,6 +34,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        // Enable multidex support for large app with many dependencies
+        multiDexEnabled = true
     }    buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -57,6 +60,9 @@ android {
 dependencies {
     // Add core library desugaring dependency
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+    
+    // Add multidex support for apps with large dependency count
+    implementation("androidx.multidex:multidex:2.0.1")
 }
 
 flutter {

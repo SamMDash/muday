@@ -98,7 +98,6 @@ dependencies:
   printing: ^5.13.4
   
   # File handling for invoices
-  path_provider: ^2.1.2
   open_file: ^3.5.7
 
 dev_dependencies:

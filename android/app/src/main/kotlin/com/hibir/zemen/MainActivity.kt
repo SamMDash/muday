@@ -1,4 +1,4 @@
-package com.zemen.zemen
+package com.hibir.zemen
 
 import io.flutter.embedding.android.FlutterActivity
 

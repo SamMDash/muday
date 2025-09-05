@@ -153,8 +153,6 @@ void main() async {
     log('Error initializing Backend Integration Manager: $e');
     // Continue without backend integration - app should still work with REST API only
   }
-    log('Continuing without notifications');
-  }
   
   // Initialize additional services
   try {
@@ -201,7 +199,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         name: 'home',
         builder: (context, state) => TabsScreen(),
-      ),      GoRoute(
+      ),
+      GoRoute(
         path: '/login',
         name: 'login',
         builder: (context, state) {
