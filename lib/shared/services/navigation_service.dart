@@ -6,12 +6,60 @@ import '../../core/services/api/api_service.dart';
 /// Aligned with backend navigationUtils.js terminology and structure
 class NavigationService {
   static final ApiService _apiService = ApiService();
-    // Fallback primary category mappings (used when server is unavailable)
+  // Simplified 2-level category structure for better UX
+  static const Map<String, Map<String, dynamic>> _simplifiedCategories = {
+    'traditional-wear': {
+      'name': 'Traditional Wear',
+      'description': 'Habesha Kemis and cultural clothing',
+      'subcategories': [
+        {'id': 'habesha-kemis', 'name': 'Habesha Kemis', 'description': 'Traditional Ethiopian dresses'},
+        {'id': 'traditional-dresses', 'name': 'Traditional Dresses', 'description': 'Cultural ceremony wear'},
+        {'id': 'cultural-accessories', 'name': 'Cultural Accessories', 'description': 'Traditional jewelry and accessories'},
+        {'id': 'ceremonial-wear', 'name': 'Ceremonial Wear', 'description': 'Special occasion traditional clothing'},
+        {'id': 'cultural-fabrics', 'name': 'Cultural Fabrics', 'description': 'Traditional textiles and materials'}
+      ]
+    },
+    'contemporary-fashion': {
+      'name': 'Contemporary Fashion',
+      'description': 'Modern clothing and accessories',
+      'subcategories': [
+        {'id': 'dresses', 'name': 'Dresses', 'description': 'Modern casual and formal dresses'},
+        {'id': 'tops-blouses', 'name': 'Tops & Blouses', 'description': 'Shirts, blouses, and tops'},
+        {'id': 'bottoms', 'name': 'Bottoms', 'description': 'Pants, skirts, and shorts'},
+        {'id': 'outerwear', 'name': 'Outerwear', 'description': 'Jackets, coats, and cardigans'},
+        {'id': 'matching-sets', 'name': 'Matching Sets', 'description': 'Coordinated outfit sets'}
+      ]
+    },
+    'luxury-collection': {
+      'name': 'Luxury Collection',
+      'description': 'Premium and designer pieces',
+      'subcategories': [
+        {'id': 'evening-wear', 'name': 'Evening Wear', 'description': 'Formal and evening dresses'},
+        {'id': 'formal-dresses', 'name': 'Formal Dresses', 'description': 'Business and cocktail attire'},
+        {'id': 'luxury-accessories', 'name': 'Luxury Accessories', 'description': 'Designer bags, shoes, and accessories'},
+        {'id': 'designer-collaborations', 'name': 'Designer Collaborations', 'description': 'Limited edition designer pieces'},
+        {'id': 'premium-fabrics', 'name': 'Premium Fabrics', 'description': 'High-quality materials and textiles'}
+      ]
+    },
+    'accessories': {
+      'name': 'Accessories',
+      'description': 'Jewelry, bags, and styling accessories',
+      'subcategories': [
+        {'id': 'jewelry', 'name': 'Jewelry', 'description': 'Necklaces, earrings, bracelets, and rings'},
+        {'id': 'bags-purses', 'name': 'Bags & Purses', 'description': 'Handbags, clutches, and purses'},
+        {'id': 'scarves-wraps', 'name': 'Scarves & Wraps', 'description': 'Fashion scarves and wraps'},
+        {'id': 'hair-accessories', 'name': 'Hair Accessories', 'description': 'Hair clips, bands, and styling accessories'},
+        {'id': 'shoes', 'name': 'Shoes', 'description': 'Footwear for all occasions'}
+      ]
+    }
+  };
+
+  // Legacy fallback mappings for backward compatibility
   static const Map<String, String> _fallbackPrimaryCategoryMappings = {
-    'HABESHA KEMIS': 'habesha-kemis',
-    'CHIFFON': 'chiffon',
-    'LEATHER': 'leather',
-    'JEWELLERY': 'jewellery',
+    'HABESHA KEMIS': 'traditional-wear',
+    'CHIFFON': 'contemporary-fashion',
+    'LEATHER': 'luxury-collection',
+    'JEWELLERY': 'accessories',
   };
 
   // Cache for navigation data
@@ -46,84 +94,81 @@ class NavigationService {
       return {'brands': {}};
     }
   }
-  /// Get all available primary categories from server
+  /// Get all available primary categories - using simplified structure
   static Future<List<String>> getAllPrimaryCategories() async {
     if (_cachedBrands != null && _isCacheValid()) {
       return _cachedBrands!;
     }
 
     try {
+      // Try to get from server first
       final brands = await _apiService.getBrands();
       _cachedBrands = brands;
       _lastFetched = DateTime.now();
       return brands;
     } catch (e) {
-      // Fallback to cached data or default primary categories
-      if (_cachedBrands != null) {
-        return _cachedBrands!;
-      }
-      return _fallbackPrimaryCategoryMappings.keys.toList();
+      // Use simplified category structure as fallback
+      final categories = _simplifiedCategories.keys.toList();
+      _cachedBrands = categories;
+      _lastFetched = DateTime.now();
+      return categories;
     }
-  }  /// Get secondary categories for a primary category from server
+  }  /// Get secondary categories for a primary category - simplified structure
   static Future<List<CatalogItem>> getSecondaryCategories(String primaryCategory) async {
     try {
-      // Use the specific primary category endpoint
+      // Try server first
       final navigationData = await _apiService.getPrimaryCategoryNavigation(primaryCategory);
       
       final primaryCategoryData = navigationData['primaryCategory'] as Map<String, dynamic>?;
-      if (primaryCategoryData == null) return [];
-
-      final secondaryCategories = primaryCategoryData['secondaryCategories'] as List<dynamic>? ?? [];
-      
-      return secondaryCategories.map((categoryData) {
-        final category = categoryData as Map<String, dynamic>;
-        return _createCatalogItemFromServer(category, primaryCategory);
-      }).toList();
-    } catch (e) {
-      // Fallback to cached data
-      try {
-        final navigationData = await _getNavigationData();
-        final brands = navigationData['brands'] as Map<String, dynamic>? ?? {};
-        
-        // Find the primary category data (handle case variations)
-        final categoryKey = _findPrimaryCategoryKey(brands, primaryCategory);
-        if (categoryKey == null) return [];
-
-        final categoryData = brands[categoryKey] as Map<String, dynamic>?;
-        if (categoryData == null) return [];
-
-        final primaryCategoryData = categoryData['primaryCategory'] as Map<String, dynamic>?;
-        if (primaryCategoryData == null) return [];
-
+      if (primaryCategoryData != null) {
         final secondaryCategories = primaryCategoryData['secondaryCategories'] as List<dynamic>? ?? [];
         
         return secondaryCategories.map((categoryData) {
           final category = categoryData as Map<String, dynamic>;
           return _createCatalogItemFromServer(category, primaryCategory);
         }).toList();
-      } catch (e) {
-        // Return empty list on error
-        return [];
       }
+    } catch (e) {
+      // Server failed, use simplified structure
     }
+
+    // Use simplified category structure
+    final categoryData = _simplifiedCategories[primaryCategory];
+    if (categoryData == null) {
+      // Try fallback mapping for legacy categories
+      final mappedCategory = _fallbackPrimaryCategoryMappings.entries
+          .firstWhere((entry) => entry.key.toLowerCase() == primaryCategory.toLowerCase(), 
+                     orElse: () => MapEntry('', ''))
+          .value;
+      
+      if (mappedCategory.isNotEmpty) {
+        final fallbackData = _simplifiedCategories[mappedCategory];
+        if (fallbackData != null) {
+          return _createSimplifiedCatalogItems(fallbackData, mappedCategory);
+        }
+      }
+      return [];
+    }
+
+    return _createSimplifiedCatalogItems(categoryData, primaryCategory);
   }
-  /// Find primary category key in server data (case-insensitive)
-  static String? _findPrimaryCategoryKey(Map<String, dynamic> categories, String primaryCategory) {
-    final normalizedCategory = primaryCategory.toLowerCase().replaceAll('+', '-');
+
+  /// Create CatalogItems from simplified structure
+  static List<CatalogItem> _createSimplifiedCatalogItems(Map<String, dynamic> categoryData, String primaryCategory) {
+    final subcategories = categoryData['subcategories'] as List<dynamic>? ?? [];
     
-    for (String key in categories.keys) {
-      if (key.toLowerCase() == normalizedCategory) {
-        return key;
-      }
-    }
-    
-    // Try fallback mapping
-    final fallbackKey = _fallbackPrimaryCategoryMappings[primaryCategory.toUpperCase()];
-    if (fallbackKey != null && categories.containsKey(fallbackKey)) {
-      return fallbackKey;
-    }
-    
-    return null;
+    return subcategories.map((subcat) {
+      final subcategory = subcat as Map<String, dynamic>;
+      return CatalogItem(
+        id: subcategory['id'] ?? '',
+        name: subcategory['name'] ?? '',
+        brand: primaryCategory,
+        categoryType: 'secondary',
+        description: subcategory['description'] ?? '',
+        metaItems: [], // Simplified - no meta items in new structure
+        sections: {}, // Simplified - no sections in new structure
+      );
+    }).toList();
   }
 
   /// Create CatalogItem from server data
@@ -193,79 +238,34 @@ class NavigationService {
       return null;
     }
   }
-  /// Get tertiary categories for a secondary category directly from API
+  /// Get tertiary categories - simplified to return empty list (no longer used in 2-level structure)
   static Future<List<CatalogItem>> getTertiaryCategoriesFromAPI(
     String primaryCategory, 
     String secondaryCategory
   ) async {
-    try {
-      final navigationData = await getSecondaryCategoryNavigationData(primaryCategory, secondaryCategory);
-      if (navigationData == null) return await getTertiaryCategoriesLegacy(primaryCategory, secondaryCategory);
-      
-      // Extract tertiary categories from the API response
-      final tertiaryCategories = navigationData['tertiaryCategories'] as List<dynamic>? ?? [];
-      
-      return tertiaryCategories.map((categoryData) {
-        final category = categoryData as Map<String, dynamic>;
-        return CatalogItem(
-          id: category['slug'] ?? category['name']?.toString().toLowerCase().replaceAll(' ', '-') ?? '',
-          name: category['displayName'] ?? category['name'] ?? '',
-          brand: primaryCategory,
-          categoryType: 'tertiary',
-          parent: {
-            'primary': primaryCategory,
-            'secondary': secondaryCategory,
-          },
-        );
-      }).toList();
-    } catch (e) {
-      // Fallback to existing method
-      return await getTertiaryCategoriesLegacy(primaryCategory, secondaryCategory);
-    }
+    // In simplified 2-level structure, we no longer use tertiary categories
+    // Return empty list for backward compatibility
+    return [];
   }
 
-  /// Legacy method to get tertiary categories (for backward compatibility)
+  /// Legacy method to get tertiary categories - returns empty for simplified structure
   static Future<List<CatalogItem>> getTertiaryCategoriesLegacy(String primaryCategory, String secondaryCategoryName) async {
-    final category = await getSecondaryCategoryStructure(primaryCategory, secondaryCategoryName);
-    if (category == null) return [];
-
-    List<CatalogItem> tertiaryCategories = [];
-
-    // Add meta items
-    for (String metaItem in category.metaItems) {
-      tertiaryCategories.add(CatalogItem.fromMetaItem(metaItem, secondaryCategoryName, primaryCategory));
-    }
-
-    // Add section items
-    category.sections.forEach((sectionName, items) {
-      for (String item in items) {
-        tertiaryCategories.add(CatalogItem.fromSectionItem(item, secondaryCategoryName, sectionName, primaryCategory));
-      }
-    });
-
-    return tertiaryCategories;
+    // In simplified 2-level structure, we no longer use tertiary categories
+    return [];
   }
 
-  /// Get all tertiary categories for a secondary category (backward compatibility)
+  /// Get all tertiary categories - returns empty for simplified structure
   static Future<List<CatalogItem>> getTertiaryCategories(String primaryCategory, String secondaryCategoryName) async {
-    return await getTertiaryCategoriesFromAPI(primaryCategory, secondaryCategoryName);
+    // In simplified 2-level structure, we no longer use tertiary categories
+    return [];
   }
 
-  /// Get flat list of all secondary and tertiary categories from server
+  /// Get flat list of all secondary categories from simplified structure
   static Future<List<CatalogItem>> getFlatNavigationList(String primaryCategory) async {
     final categories = await getSecondaryCategories(primaryCategory);
-    List<CatalogItem> flatList = [];
-
-    // Add secondary categories
-    flatList.addAll(categories);
-
-    // Add all tertiary categories
-    for (CatalogItem category in categories) {
-      final tertiaryCategories = await getTertiaryCategories(primaryCategory, category.name);
-      flatList.addAll(tertiaryCategories);
-    }
-
-    return flatList;
+    
+    // In simplified 2-level structure, only return secondary categories
+    return categories;
   }
 
   /// Get complete navigation breadcrumb for a specific path
@@ -352,27 +352,44 @@ class NavigationService {
 
     List<CatalogItem> sections = [];
 
-    // Add section items
+    // Add section items - simplified to avoid deprecated method
     category.sections.forEach((sectionName, items) {
       for (String item in items) {
-        sections.add(CatalogItem.fromSectionItem(item, secondaryCategoryName, sectionName, primaryCategory));
+        // Create section item directly without deprecated factory
+        sections.add(CatalogItem(
+          id: '${primaryCategory}_${secondaryCategoryName}_${sectionName}_$item',
+          name: item,
+          isSelected: false,
+          categoryType: 'section', // Legacy type for backward compatibility
+          description: 'Section: $sectionName',
+          parent: {
+            'primary': primaryCategory,
+            'secondary': secondaryCategoryName,
+            'section': sectionName,
+          },
+        ));
       }
     });
 
     return sections;
-  }  /// Get primary category navigation items
+  }  /// Get primary category navigation items - simplified structure
   static Future<List<CatalogItem>> getPrimaryCategoryNavigationItems() async {
     final primaryCategories = await getAllPrimaryCategories();
     
     return primaryCategories.asMap().entries.map((entry) {
       int index = entry.key;
-      String category = entry.value;
+      String categoryKey = entry.value;
+      
+      // Get display name from simplified structure
+      final categoryData = _simplifiedCategories[categoryKey];
+      final displayName = categoryData?['name'] ?? categoryKey.replaceAll('-', ' ').toUpperCase();
       
       return CatalogItem(
-        id: category.toLowerCase().replaceAll('+', '_').replaceAll(' ', '_'),
-        name: category.toUpperCase(),
+        id: categoryKey,
+        name: displayName,
         isSelected: index == 0, // First primary category is selected by default
         categoryType: 'primary',
+        description: categoryData?['description'] ?? '',
       );
     }).toList();
   }

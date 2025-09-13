@@ -1,9 +1,13 @@
-/// Navigation Item Model for hierarchical store navigation
-/// This model handles the three-tier navigation structure:
-/// - Primary Categories (habesha kemis, chiffon, leather, jewellery)
-/// - Secondary Categories (NEW IN, CLOTHING, SHOES, etc.)
-/// - Tertiary Categories (individual items within sections)
-/// Aligned with backend Navigation.js model structure
+/// Simplified Navigation Item Model for 2-level hierarchical store navigation
+/// This model handles the simplified two-tier navigation structure:
+/// - Primary Categories (traditional-wear, contemporary-fashion, luxury-collection, accessories)  
+/// - Secondary Categories (subcategories with  /// Legacy methods for backward compatibility - deprecated in simplified structure
+  @Deprecated('Use simplified 2-level category structure instead. Tertiary categories are no longer used.')
+  bool get isTertiaryCategory => false; // No longer used in 2-level structure
+  
+  @Deprecated('Use simplified 2-level category structure instead. Meta categories are no longer used.')  
+  bool get isMetaCategory => false; // No longer used in 2-level structureh primary category)
+/// Aligned with simplified backend Navigation.js model structure
 class CatalogItem {
   final String id;
   final String name;
@@ -24,23 +28,24 @@ class CatalogItem {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   
-  // Navigation-specific fields aligned with backend
-  final List<String> metaItems; // "Shop All", "New In", etc.
-  final Map<String, List<String>> sections; // Grouped tertiary categories
-  final String? categoryType; // 'primary', 'secondary', 'tertiary', 'meta'
-  final String? sectionName; // Which section this tertiary category belongs to
+  // Simplified navigation structure - removed complex hierarchical fields
+  // Kept only essential fields for 2-level navigation
+  final List<String> metaItems; // Legacy support (now empty in simplified structure)
+  final Map<String, List<String>> sections; // Legacy support (now empty in simplified structure) 
+  final String? categoryType; // 'primary', 'secondary' (removed 'tertiary', 'meta')
+  final String? sectionName; // Legacy support (deprecated in simplified structure)
   
   // URL generation data (matching backend urls object)
   final Map<String, dynamic>? urls; // Generated URLs for different contexts
   final List<Map<String, String>> breadcrumbs; // Navigation breadcrumbs
   
-  // Parent hierarchy information
-  final Map<String, String>? parent; // primary, secondary, section info
+  // Parent hierarchy information (simplified for 2-level structure)
+  final Map<String, String>? parent; // primary, secondary info only
   
   // Marketplace-specific fields
   final int? sellerCount; // Number of sellers in this category
   
-  // Hierarchical structure (for backward compatibility)
+  // Simplified hierarchical structure (for 2-level navigation)
   final List<CatalogItem> subcategories;
     const CatalogItem({
     required this.id,
@@ -71,7 +76,7 @@ class CatalogItem {
     this.sellerCount,
     this.subcategories = const [],
   });
-    /// Create from backend Navigation structure (secondary category)
+    /// Create from simplified backend Navigation structure (secondary category)
   factory CatalogItem.fromNavigationJson(
     String secondaryCategoryName, 
     Map<String, dynamic> secondaryCategoryData, 
@@ -79,25 +84,7 @@ class CatalogItem {
   ) {
     final displayName = secondaryCategoryData['displayName'] ?? secondaryCategoryName;
     final slug = secondaryCategoryData['slug'] ?? secondaryCategoryName.toLowerCase().replaceAll(' ', '-');
-    final metaItems = List<String>.from(secondaryCategoryData['metaItems'] ?? []);
-    final urls = secondaryCategoryData['urls'] as Map<String, dynamic>?;
-    
-    // Parse sections
-    final sectionsData = secondaryCategoryData['sections'] as List<dynamic>? ?? [];
-    final sections = <String, List<String>>{};
-    
-    for (var sectionData in sectionsData) {
-      final section = sectionData as Map<String, dynamic>;
-      final sectionName = section['name'] ?? section['displayName'] ?? '';
-      final tertiaryCategories = section['tertiaryCategories'] as List<dynamic>? ?? [];
-      
-      sections[sectionName] = tertiaryCategories.map((item) {
-        if (item is Map<String, dynamic>) {
-          return item['displayName'] ?? item['name'] ?? '';
-        }
-        return item.toString();
-      }).toList().cast<String>();
-    }
+    final description = secondaryCategoryData['description'] ?? '';
 
     return CatalogItem(
       id: slug,
@@ -106,60 +93,45 @@ class CatalogItem {
       slug: slug,
       brand: primaryCategory,
       categoryType: 'secondary',
-      metaItems: metaItems,
-      sections: sections,
-      urls: urls,
+      description: description,
+      metaItems: [], // Simplified structure doesn't use meta items
+      sections: {}, // Simplified structure doesn't use sections
       parent: {
         'primary': primaryCategory,
         'secondary': secondaryCategoryName,
       },
     );
   }
-    /// Create a tertiary category from section data
+    /// Legacy factory for backward compatibility - deprecated in simplified structure
+  @Deprecated('Use simplified 2-level category structure instead. Section items are no longer used.')
   factory CatalogItem.fromSectionItem(
     String itemName,
     String parentSecondaryCategoryName,
     String sectionName,
     String primaryCategory,
   ) {
-    final slug = '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${itemName.toLowerCase()}'.replaceAll(' ', '-');
-    
+    // In simplified 2-level structure, section items are no longer used
+    // Return empty CatalogItem for backward compatibility
     return CatalogItem(
-      id: slug,
+      id: 'deprecated-section-item',
       name: itemName,
-      displayName: itemName,
-      slug: slug,
-      parentId: '${primaryCategory.toLowerCase()}_${parentSecondaryCategoryName.toLowerCase().replaceAll(' ', '_')}',
-      brand: primaryCategory,
-      categoryType: 'tertiary',
-      sectionName: sectionName,
-      parent: {
-        'primary': primaryCategory,
-        'secondary': parentSecondaryCategoryName,
-        'section': sectionName,
-      },
+      categoryType: 'deprecated',
     );
   }
-    /// Create a meta item (like "Shop All", "New In")
+
+  /// Legacy factory for backward compatibility - deprecated in simplified structure  
+  @Deprecated('Use simplified 2-level category structure instead. Meta items are no longer used.')
   factory CatalogItem.fromMetaItem(
     String metaItemName,
     String parentSecondaryCategoryName,
     String primaryCategory,
   ) {
-    final slug = '${primaryCategory.toLowerCase()}-${parentSecondaryCategoryName.toLowerCase()}-${metaItemName.toLowerCase()}'.replaceAll(' ', '-');
-    
+    // In simplified 2-level structure, meta items are no longer used
+    // Return empty CatalogItem for backward compatibility
     return CatalogItem(
-      id: slug,
+      id: 'deprecated-meta-item',
       name: metaItemName,
-      displayName: metaItemName,
-      slug: slug,
-      parentId: '${primaryCategory.toLowerCase()}_${parentSecondaryCategoryName.toLowerCase().replaceAll(' ', '_')}',
-      brand: primaryCategory,
-      categoryType: 'meta',
-      parent: {
-        'primary': primaryCategory,
-        'secondary': parentSecondaryCategoryName,
-      },
+      categoryType: 'deprecated',
     );
   }
     /// Create from API JSON response (matching backend Navigation model)
@@ -292,34 +264,13 @@ class CatalogItem {
       subcategories: subcategories ?? this.subcategories,
     );  }
   
-  /// Get all child categories recursively
+  /// Get all child categories - simplified for 2-level structure
   List<CatalogItem> getAllChildren() {
-    List<CatalogItem> children = [];
-    
-    // Add direct subcategories
-    children.addAll(subcategories);
-    
-    // Add children from sections
-    sections.forEach((sectionName, items) {
-      for (String item in items) {
-        children.add(CatalogItem.fromSectionItem(item, name, sectionName, brand ?? ''));
-      }
-    });
-    
-    // Add meta items
-    for (String metaItem in metaItems) {
-      children.add(CatalogItem.fromMetaItem(metaItem, name, brand ?? ''));
-    }
-    
-    // Recursively add children of children
-    for (CatalogItem child in List.from(children)) {
-      children.addAll(child.getAllChildren());
-    }
-    
-    return children;
+    // In simplified 2-level structure, only return direct subcategories
+    return List.from(subcategories);
   }
-    /// Check if this category has children (tertiary categories)
-  bool get hasChildren => subcategories.isNotEmpty || sections.isNotEmpty || metaItems.isNotEmpty;
+    /// Check if this category has children - simplified for 2-level structure
+  bool get hasChildren => subcategories.isNotEmpty;
   
   /// Check if secondary category should be highlighted (for special styling)
   bool get isHighlighted {
@@ -348,12 +299,13 @@ class CatalogItem {
   
   /// Check if this is a secondary category
   bool get isSecondaryCategory => categoryType == 'secondary';
+
+  /// Legacy methods for backward compatibility - deprecated in simplified structure
+  @deprecated
+  bool get isTertiaryCategory => false; // No longer used in 2-level structure
   
-  /// Check if this is a tertiary category
-  bool get isTertiaryCategory => categoryType == 'tertiary';
-  
-  /// Check if this is a meta item (like "Shop All", "New In")
-  bool get isMetaItem => categoryType == 'meta';
+  @deprecated  
+  bool get isMetaItem => false; // No longer used in 2-level structure
   
   @override
   bool operator ==(Object other) =>

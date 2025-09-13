@@ -13,11 +13,15 @@
 ### Code Modification Protocol
 **CRITICAL**: Always edit step-by-step in small, atomic chunks to prevent errors:
 
-1. **Break down** modifications into manageable pieces (max 50-100 lines per edit)
-2. **Apply sequentially** - one logical change at a time
-3. **Validate** each change before proceeding
-4. **Document** the purpose and impact of each modification
-5. **Wait for confirmation** before continuing to next chunk
+1. **Analyze existing files FIRST** - Always examine what similar files already exist before creating new ones
+2. **Update existing files** - Modify or rename existing files instead of creating duplicates
+3. **Break down** modifications into manageable pieces (max 50-100 lines per edit)
+4. **Apply sequentially** - one logical change at a time
+5. **Validate** each change before proceeding
+6. **Document** the purpose and impact of each modification
+7. **Wait for confirmation** before continuing to next chunk
+
+**NEVER create new files when existing similar files can be updated or renamed!**
 
 ### Pre-Edit Requirements
 **Before making ANY changes**:

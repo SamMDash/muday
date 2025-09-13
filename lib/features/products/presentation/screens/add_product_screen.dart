@@ -6,7 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
 import '../../services/product_management_service.dart';
-import '../widgets/category_selection_widget.dart';
+import '../../../../shared/services/navigation_service.dart';
+import '../../../../shared/models/navigation_model.dart';
 import '../widgets/addproducts/advanced_color_picker.dart';
 import '../widgets/addproducts/advanced_size_selector.dart';
 import '../widgets/addproducts/advanced_material_selector.dart';
@@ -29,10 +30,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _skuController = TextEditingController();
   final _metaDescriptionController = TextEditingController();
   // Category selection
+  // Simplified 2-level category selection
   String? _selectedPrimaryCategory;
   String? _selectedSecondaryCategory;
-  String? _selectedSection;
-  String? _selectedTertiaryCategory;
+  
+  // Category data
+  List<CatalogItem> _primaryCategories = [];
+  List<CatalogItem> _secondaryCategories = [];
+  bool _isLoadingCategories = false;
 
   // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
@@ -82,9 +87,36 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     'Business',
   ];
 
+  Future<void> _loadPrimaryCategories() async {
+    setState(() => _isLoadingCategories = true);
+    try {
+      final categories = await NavigationService.getPrimaryCategories();
+      setState(() {
+        _primaryCategories = categories;
+        _isLoadingCategories = false;
+      });
+    } catch (e) {
+      setState(() => _isLoadingCategories = false);
+    }
+  }
+  
+  Future<void> _loadSecondaryCategories(String primaryCategory) async {
+    setState(() => _isLoadingCategories = true);
+    try {
+      final categories = await NavigationService.getSecondaryCategories(primaryCategory);
+      setState(() {
+        _secondaryCategories = categories;
+        _isLoadingCategories = false;
+      });
+    } catch (e) {
+      setState(() => _isLoadingCategories = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadPrimaryCategories();
     // Load default category attributes (if any default category is available)
     // This will ensure colors are available when the widget first loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -412,50 +444,94 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  CategorySelectionWidget(
-                    selectedPrimaryCategory: _selectedPrimaryCategory,
-                    selectedSecondaryCategory: _selectedSecondaryCategory,
-                    selectedSection: _selectedSection,
-                    selectedTertiaryCategory: _selectedTertiaryCategory,
-                    onPrimaryCategoryChanged: (category) {
-                      setState(() {
-                        _selectedPrimaryCategory = category;
-                        _selectedSecondaryCategory = null;
-                        _selectedSection = null;
-                        _selectedTertiaryCategory = null;
-                      });
-                      // Load attributes for the selected category using provider
-                      if (category != null) {
-                        ref
-                            .read(categoryAttributesProvider.notifier)
-                            .loadCategoryAttributes(category);
-                        ref
-                            .read(productAttributesProvider.notifier)
-                            .clearSelections();
-                      } else {
-                        ref
-                            .read(categoryAttributesProvider.notifier)
-                            .clearAttributes();
-                      }
-                    },
-                    onSecondaryCategoryChanged: (category) {
-                      setState(() {
-                        _selectedSecondaryCategory = category;
-                        _selectedSection = null;
-                        _selectedTertiaryCategory = null;
-                      });
-                    },
-                    onSectionChanged: (section) {
-                      setState(() {
-                        _selectedSection = section;
-                        _selectedTertiaryCategory = null;
-                      });
-                    },
-                    onTertiaryCategoryChanged: (category) {
-                      setState(() {
-                        _selectedTertiaryCategory = category;
-                      });
-                    },
+                  // Simplified 2-level category selection
+                  Card(
+                    elevation: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Primary Category Dropdown
+                          DropdownButtonFormField<String>(
+                            decoration: const InputDecoration(
+                              labelText: 'Primary Category',
+                              border: OutlineInputBorder(),
+                            ),
+                            initialValue: _selectedPrimaryCategory,
+                            hint: const Text('Select Primary Category'),
+                            items: _primaryCategories.map((category) {
+                              return DropdownMenuItem<String>(
+                                value: category.id,
+                                child: Text(category.name),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedPrimaryCategory = value;
+                                _selectedSecondaryCategory = null;
+                                _secondaryCategories = [];
+                              });
+                              if (value != null) {
+                                _loadSecondaryCategories(value);
+                                // Load attributes for the selected category
+                                ref
+                                    .read(categoryAttributesProvider.notifier)
+                                    .loadCategoryAttributes(value);
+                                ref
+                                    .read(productAttributesProvider.notifier)
+                                    .clearSelections();
+                              } else {
+                                ref
+                                    .read(categoryAttributesProvider.notifier)
+                                    .clearAttributes();
+                              }
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select a primary category';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          
+                          // Secondary Category Dropdown
+                          DropdownButtonFormField<String>(
+                            decoration: const InputDecoration(
+                              labelText: 'Secondary Category',
+                              border: OutlineInputBorder(),
+                            ),
+                            initialValue: _selectedSecondaryCategory,
+                            hint: const Text('Select Secondary Category'),
+                            items: _secondaryCategories.map((category) {
+                              return DropdownMenuItem<String>(
+                                value: category.id,
+                                child: Text(category.name),
+                              );
+                            }).toList(),
+                            onChanged: _selectedPrimaryCategory != null ? (value) {
+                              setState(() {
+                                _selectedSecondaryCategory = value;
+                              });
+                            } : null,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select a secondary category';
+                              }
+                              return null;
+                            },
+                          ),
+                          
+                          if (_isLoadingCategories) ...[
+                            const SizedBox(height: 16),
+                            const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1155,6 +1231,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       return;
     }
 
+    if (_selectedSecondaryCategory == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a secondary category')),
+      );
+      return;
+    }
+
     if (_selectedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add at least one product image')),
@@ -1194,9 +1277,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 .uploadProductImageFromXFile(imageFile);
             imageUrls.add(imageUrl);
 
-            print(
-              'Image ${i + 1}/${_selectedImages.length} uploaded successfully: $imageUrl',
-            );
+            // Log successful image upload (removed print for production)
           }
         } catch (imageError) {
           if (mounted) {
@@ -1218,9 +1299,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
-        'brand': _selectedPrimaryCategory!,
-        'category': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
-        'section': _selectedSection ?? '',
+        'brand': _styleController.text.trim(), // Use style field as brand for now
+        'primaryCategory': _selectedPrimaryCategory!,
+        'secondaryCategory': _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
         'color': productAttributes.selectedColorIds,
         'size': productAttributes.selectedSizeIds,
         'material':
@@ -1316,8 +1397,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     setState(() {
       _selectedPrimaryCategory = null;
       _selectedSecondaryCategory = null;
-      _selectedSection = null;
-      _selectedTertiaryCategory = null;
+      _primaryCategories = [];
+      _secondaryCategories = [];
+      _isLoadingCategories = false;
       _selectedTags.clear();
       _selectedOccasions.clear();
       _selectedKeywords.clear();
