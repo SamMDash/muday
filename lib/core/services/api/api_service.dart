@@ -152,9 +152,8 @@ class ApiService {
         '${_cacheKeyPrefix}page=${page}_limit=${limit}_keyword=${keyword}_category=${category}_sortBy=$sortBy';
 
     // Try to get data from cache if useCache is true
-    List<Product>? cachedProducts;
     if (useCache) {
-      cachedProducts = await CacheService.get<List<Product>>(
+      final cachedProducts = await CacheService.get<List<Product>>(
         cacheKey,
         fromJson:
             (json) =>
@@ -224,11 +223,6 @@ class ApiService {
         if (expiredCachedProducts != null) {
           return expiredCachedProducts;
         }
-      }
-
-      // Mock data for UI testing in case of network errors (can be removed in production)
-      if (e is DioException && e.type == DioExceptionType.connectionError) {
-        return _getMockProducts();
       }
 
       throw Exception('Failed to load products: $e');
@@ -304,55 +298,6 @@ class ApiService {
     } catch (e) {
       // Silently handle cache clearing errors
     }
-  }
-
-  // Helper method to generate mock products for extreme fallback
-  List<Product> _getMockProducts() {
-    final mockProducts = [
-      'Electronics T-Shirt',
-      'Fashion Sneakers',
-      'Wireless Headphones',
-      'Cotton Hoodie',
-      'Smart Watch',
-      'Denim Jeans',
-      'Coffee Mug',
-      'Laptop Bag',
-      'Phone Case',
-      'Water Bottle',
-    ];
-
-    // Try to get categories from server, fall back to hardcoded if needed
-    List<String> categories = ['Electronics', 'Fashion', 'Accessories', 'Home'];
-
-    // Note: In a complete implementation, you would fetch categories from server here
-    // For mock data this is acceptable as it's only used when server is completely unavailable
-
-    return List.generate(
-      10,
-      (index) => Product(
-        id: 'mock-${index + 1}',
-        name: mockProducts[index],
-        description:
-            'This is a locally generated mock product for offline use. Features and availability may vary when connected.',
-        price: (19.99 + index * 5).toDouble(),
-        category: categories[index % categories.length],
-        brand: 'Zemen',
-        rating: 4.0 + (index % 2) * 0.5, // Varies between 4.0 and 4.5
-        numReviews: 10 + index * 2,
-        countInStock: 100 - index * 5,
-        images: [], // Still empty for offline mode
-        colors: index % 2 == 0 ? ['Black', 'White'] : ['Blue', 'Red'],
-        material: index % 3 == 0 ? 'Cotton' : 'Polyester',
-        discount: index % 3 == 0 ? 15 : 0,
-        specifications: ['Mock Specification 1', 'Mock Specification 2'],
-        reviews: [],
-        thumbnailUrl: null,
-        isNew: index < 3, // First 3 items are new
-        status: 'approved', // Approved so buyers can see them
-        sellerId: null, // No specific seller for mock data
-        rejectionReason: null,
-      ),
-    );
   }
 
   // Navigation-specific API methods

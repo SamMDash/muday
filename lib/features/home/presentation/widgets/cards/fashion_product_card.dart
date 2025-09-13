@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../../../core/design/app_design_system.dart';
+import '../../../../../core/utils/image_fallback_service.dart';
 import '../../../../../shared/services/logger_service.dart';
 
 class FashionProductCard extends ConsumerStatefulWidget {
@@ -110,6 +113,12 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
 
   Widget _buildProductImage() {
     final hasImage = widget.imageUrl.isNotEmpty;
+    
+    // Use original URL if valid, only fallback if it's unreliable  
+    final imageUrl = hasImage 
+        ? ImageFallbackService.getReliableImageUrl(widget.imageUrl, productId: widget.id)
+        : '';
+    
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -126,21 +135,42 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           aspectRatio: 0.55,
           child:
               hasImage
-                  ? Image.network(
-                    widget.imageUrl,
+                  ? CachedNetworkImage(
+                    imageUrl: imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
+                    placeholder: (context, url) => Shimmer.fromColors(
+                      baseColor: AppDesignSystem.surfaceVariant,
+                      highlightColor: AppDesignSystem.outline.withOpacity(0.3),
+                      child: Container(
+                        color: AppDesignSystem.surfaceVariant,
+                      ),
+                    ),
+                    errorWidget: (context, url, error) {
                       LoggerService.logError(
-                        'FashionProductCard: Image load failed',
+                        'FashionProductCard: Image load failed for URL: $url',
                         error: error,
-                        stackTrace: stackTrace,
                       );
+                      
+                      // Use asset fallback for complete failure
                       return Container(
                         color: AppDesignSystem.surfaceVariant,
-                        child: Icon(
-                          Icons.image_not_supported_outlined,
-                          color: AppDesignSystem.onSurfaceVariant,
-                          size: AppDesignSystem.iconSize,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.checkroom,
+                              color: AppDesignSystem.onSurfaceVariant,
+                              size: AppDesignSystem.iconSize,
+                            ),
+                            SizedBox(height: AppDesignSystem.spaceXS),
+                            Text(
+                              'Product Image',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -363,7 +393,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: Colors.black.withOpacity(0.05),
                       blurRadius: 2,
                       offset: Offset(0, 1),
                     ),

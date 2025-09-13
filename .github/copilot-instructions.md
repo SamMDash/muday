@@ -1,109 +1,276 @@
 # AI Agent Instructions for Zemen Flutter E-commerce App
-[//]
-## Step-by-Step Editing Policy
 
-When making file modifications, always edit step by step—chunk by chunk—instead of applying large changes all at once. Large, simultaneous edits often introduce many errors and make debugging difficult. For every change:
+## 🎯 Project Identity & Context
 
-- Break down modifications into small, manageable chunks.
-- Apply and validate each change sequentially.
-- Wait for confirmation before proceeding to the next chunk.
-- Explain each step and allow review before continuing.
+**Zemen** is a production-grade Flutter e-commerce application featuring:
+- **Architecture**: Clean architecture with feature-based organization
+- **Scale**: Enterprise-level with 130+ packages and comprehensive Docker infrastructure  
+- **Stack**: Flutter + Riverpod + GoRouter + Firebase + Stripe
+- **Platform**: Cross-platform (iOS, Android, Web) with responsive Material 3 design
 
-This approach ensures safer, more maintainable code and simplifies error resolution.
+## 📋 Development Workflow & Editing Policy
 
-## Architecture Overview
+### Code Modification Protocol
+**CRITICAL**: Always edit step-by-step in small, atomic chunks to prevent errors:
 
-This is a **feature-based Flutter e-commerce app** with comprehensive Docker infrastructure. The codebase follows clean architecture principles with clear separation of concerns across features.
+1. **Break down** modifications into manageable pieces (max 50-100 lines per edit)
+2. **Apply sequentially** - one logical change at a time
+3. **Validate** each change before proceeding
+4. **Document** the purpose and impact of each modification
+5. **Wait for confirmation** before continuing to next chunk
 
-### Core Structure
-- **Features**: `lib/features/` - Domain-driven modules (auth, products, cart, orders, etc.)
-- **Shared**: `lib/shared/` - Cross-cutting models, services, widgets
-- **Core**: `lib/core/` - Infrastructure, utilities, and base services
-- **App**: `lib/app/` - App-level configuration and theming
+### Pre-Edit Requirements
+**Before making ANY changes**:
+1. Run code quality checks: `flutter analyze lib/shared/ --fatal-infos`
+2. Understand the feature's domain and existing patterns
+3. Identify all affected files and dependencies
+4. Review existing tests and documentation
 
-Each feature follows the pattern: `data/`, `presentation/` (screens, widgets, providers), `services/`, `utils/`
+## 🏗️ Architecture Deep Dive
 
-## Essential Development Knowledge
+### Project Structure (Feature-First)
+```
+lib/
+├── app/                    # App-level config & theming
+├── core/                   # Infrastructure & base services
+│   ├── design/            # AppDesignSystem (central design tokens)
+│   ├── services/          # API, cache, database services
+│   ├── constants/         # App-wide constants
+│   └── config/           # Environment & logging config
+├── features/              # Domain-driven feature modules
+│   ├── auth/             # Authentication (login, register, auth_service.dart)
+│   ├── products/         # Product catalog & management
+│   ├── cart/             # Shopping cart functionality
+│   ├── orders/           # Order processing & history
+│   ├── checkout/         # Payment flow (Stripe integration)
+│   ├── profile/          # User profile & settings
+│   ├── admin/            # Admin dashboard & management
+│   └── shell/            # Main navigation shell (TabsScreen)
+└── shared/               # Cross-cutting concerns
+    ├── models/           # Shared data models
+    ├── services/         # Shared services (navigation_service.dart)
+    └── widgets/          # Reusable UI components
+```
 
-### State Management
-- **Riverpod** + **Provider** for state management
-- **GoRouter** for declarative navigation with type-safe routing
-- Authentication state managed via `authServiceProvider` in `lib/features/auth/services/auth_service.dart`
+### Feature Module Pattern
+Each feature follows this structure:
+```
+feature/
+├── data/                 # Models, repositories, data sources
+├── presentation/         # Screens, widgets, providers (Riverpod)
+├── services/            # Feature-specific business logic
+└── utils/               # Feature utilities and helpers
+```
 
-### Design System
-- Use `AppDesignSystem` class from `lib/core/design/app_design_system.dart` - **NOT** the deprecated `DesignSystem`
-- Material 3 with custom design tokens, spacing system (4px grid), and responsive breakpoints
-- Typography uses Inter font with comprehensive fallbacks via GoogleFonts
-- Color scheme: Monochromatic black/white theme with semantic color variants
+## 🔧 Technical Implementation Guide
 
-### Key Services & Patterns
+### State Management Architecture
+- **Primary**: Riverpod with Provider for dependency injection
+- **Auth State**: Managed via `authServiceProvider` in `lib/features/auth/services/auth_service.dart`
+- **Navigation**: GoRouter with type-safe routing defined in `main.dart`
+- **Pattern**: Use ConsumerWidget/StatefulWidget with ref.watch() for reactive updates
 
-#### Navigation Service (`lib/shared/services/navigation_service.dart`)
-- Handles hierarchical product navigation (primary → secondary → tertiary categories)
-- Server-first approach with fallback caching
-- API endpoints: `getPrimaryCategoryNavigation()`, `getSecondaryCategoryNavigation()`, etc.
+```dart
+// State management pattern example
+class ExampleScreen extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authServiceProvider);
+    final exampleState = ref.watch(exampleProvider);
+    
+    return Scaffold(/* ... */);
+  }
+}
+```
 
-#### API Integration
-- Firebase ecosystem: Auth, Analytics, Messaging, Crashlytics
-- Stripe payment integration
-- Custom API service pattern with caching and error handling
+### Design System Implementation  
+**CRITICAL**: Use `AppDesignSystem` exclusively - NOT the deprecated `DesignSystem`
 
-### Docker Development Workflow
+```dart
+// Location: lib/core/design/app_design_system.dart
+// Usage patterns:
+Color.primary                    // Main brand color (black)
+AppDesignSystem.spacing.small    // 4px grid system
+AppDesignSystem.typography.bodyLarge  // Inter font variants
+AppDesignSystem.lightTheme       // Material 3 theme
+```
 
-**Critical**: This project has production-grade Docker infrastructure. Use these commands:
+**Design Principles**:
+- **Colors**: Monochromatic black/white with semantic variants (success, warning, error, info)
+- **Typography**: Inter font via GoogleFonts with comprehensive fallbacks
+- **Spacing**: 4px grid system for consistent layout
+- **Responsive**: Built-in breakpoints for mobile/tablet/desktop
 
-```bash
-# Development
-./scripts/build.sh && ./scripts/run.sh
+### API & Service Architecture
 
-# View logs
-./scripts/logs.sh
+#### Core Services Pattern
+```dart
+// API Service (lib/core/services/api/api_service.dart)
+final apiServiceProvider = Provider<ApiService>((ref) => ApiService());
 
-# Stop/restart
-./scripts/stop.sh && ./scripts/restart.sh
+// Navigation Service (lib/shared/services/navigation_service.dart)  
+// Handles hierarchical category navigation with server-first + fallback caching
+```
+
+#### Firebase Integration Stack
+- **Authentication**: Firebase Auth with email/password + Google Sign-In
+- **Analytics**: Firebase Analytics with event tracking
+- **Messaging**: Push notifications via Firebase Messaging
+- **Crashlytics**: Error reporting and crash analytics
+- **Configuration**: Initialized in `main.dart` with error handling
+
+#### Payment Processing
+- **Stripe Integration**: Full payment flow implementation
+- **Checkout Flow**: `/checkout/shipping` → `/payment` → `/review` → `/success`
+- **Security**: PCI-compliant handling via Stripe SDK
+
+### Router Configuration & Navigation
+Routes defined in `main.dart` using GoRouter with these key patterns:
+
+```dart
+// Product routes
+'/product/:id' → ProductDetailScreen(productId: id)
+'/products/:type' → ProductListScreen (new-arrivals, flash-sales, etc.)
+
+// Checkout flow  
+'/checkout/shipping' → ShippingAddressScreen
+'/checkout/payment' → PaymentMethodScreen  
+'/checkout/review' → OrderReviewScreen
+'/checkout/success' → OrderSuccessScreen
+
+// Admin routes
+'/admin/dashboard' → AdminDashboard
+'/manage/products' → ManageProductsScreen
+'/add-product' → AddProductScreen
+
+// User routes
+'/profile' → ProfileScreen
+'/settings' → SettingsScreen
+'/orders' → OrderHistoryScreen
+```
+
+### Database & Caching Strategy
+- **Local Database**: SQLite via sqflite for offline functionality
+- **Caching**: Multi-layer caching (memory + disk + database)
+- **API Caching**: 1-hour expiration for product data
+- **Performance**: Lazy loading with pagination (defaultPageSize: 10)
+
+## 🐳 Docker Development Environment
+
+**CRITICAL**: This project requires Docker for full functionality
+
+### Essential Commands (PowerShell)
+```powershell
+# Development workflow
+.\scripts\build.sh && .\scripts\run.sh
+
+# Container management  
+.\scripts\logs.sh      # View container logs
+.\scripts\stop.sh      # Stop all services
+.\scripts\restart.sh   # Restart services
 
 # Production deployment
 docker-compose -f docker-compose.prod.yml up -d
 ```
 
-**Multi-service profiles**: Use `--profile with-database` and `--profile with-redis` for full stack.
+### Multi-Service Architecture
+- **Profiles**: Use `--profile with-database` and `--profile with-redis` for full stack
+- **Services**: App container + PostgreSQL + Redis + Nginx + Traefik
+- **Security**: Production-grade security headers and SSL termination
+- **Monitoring**: Integrated logging and health checks
 
-### Code Quality Requirements
+## ✅ Code Quality & Standards
 
-**Before any changes**:
-1. Run `flutter analyze lib/shared/ --fatal-infos` (existing VS Code task)
-2. Fix deprecated API usage - use `withValues()` instead of `withOpacity()`
-3. Replace any `DesignSystem` references with `AppDesignSystem`
-4. Remove `print()` statements - use proper logging
+### Mandatory Pre-Commit Checks
+1. **Linting**: `flutter analyze lib/shared/ --fatal-infos` (available as VS Code task)
+2. **Deprecated APIs**: Replace `withOpacity()` with `withValues()`  
+3. **Design System**: Replace any `DesignSystem` references with `AppDesignSystem`
+4. **Logging**: Remove `print()` statements - use proper logging via Logger
 
-### Testing & Debugging
-- Tests currently fail due to binding initialization - add `TestWidgetsFlutterBinding.ensureInitialized()` 
-- Use `flutter run -d edge` for web testing
-- MCP Dart SDK tools available for enhanced debugging
+### Testing Requirements  
+- **Current State**: Tests fail due to binding initialization
+- **Fix Required**: Add `TestWidgetsFlutterBinding.ensureInitialized()` to all test files
+- **Testing Command**: `flutter test` or use VS Code test runner
+- **Web Testing**: `flutter run -d edge` for browser testing
 
-### Router Configuration
-Routes defined in `main.dart` using GoRouter. Key patterns:
-- Product detail: `/product/:id` → `ProductDetailScreen(productId: id)`
-- Checkout flow: `/checkout/shipping` → `/payment` → `/review` → `/success`
-- Admin routes: `/admin/dashboard`, `/manage/products`
+### Development Tools Integration
+- **MCP Dart SDK**: Enhanced debugging and development tools available
+- **VS Code Tasks**: Pre-configured tasks for common operations
+- **Integration Tests**: `integration_test/user_flow_test.dart` for E2E testing
 
-### Firebase Integration
-- Initialized with error handling in `main.dart`
-- Silent logging configured to reduce console noise
-- Push notifications via `ProductNotificationHelper.init()`
+## 🚨 Known Critical Issues (High Priority)
 
-## Known Issues to Address
+### 1. Code Quality Crisis (URGENT)
+- **251 lint issues** - mostly deprecated API usage  
+- **Impact**: Production stability and maintainability
+- **Solution**: Systematic refactoring of deprecated APIs
 
-1. **251 lint issues** - mostly deprecated APIs (high priority)
-2. **130+ packages need updates** - run `flutter pub upgrade --major-versions`
-3. **Test suite broken** - needs binding initialization fixes
-4. **Print statements in production** - replace with proper logging
+### 2. Dependency Management (HIGH)
+- **130+ outdated packages** - security and compatibility risks
+- **Command**: `flutter pub upgrade --major-versions`
+- **Testing**: Comprehensive testing required after upgrades
 
-## Development Priorities
+### 3. Test Suite Failures (MEDIUM)  
+- **Root Cause**: Missing binding initialization
+- **Fix**: Add `TestWidgetsFlutterBinding.ensureInitialized()` 
+- **Impact**: CI/CD pipeline and quality assurance
 
-1. **Foundation fixes** (code quality, deprecated APIs)
-2. **Enhanced search** with filters and analytics
-3. **Professional product management** with variants and reviews
-4. **Business intelligence** with analytics dashboard
+### 4. Production Logging (MEDIUM)
+- **Issue**: `print()` statements in production code
+- **Solution**: Replace with proper Logger implementation
+- **Configuration**: Use `LoggerConfig` for environment-specific logging
 
-When implementing new features, follow the established feature-based architecture and leverage the existing navigation service patterns for consistency.
+## 🎯 Development Priorities & Roadmap
+
+### Phase 1: Foundation Stabilization (CRITICAL)
+1. **Resolve all 251 lint issues** - focus on deprecated APIs first
+2. **Update package dependencies** - test thoroughly after each major update  
+3. **Fix test suite** - ensure all tests pass with proper initialization
+4. **Implement proper logging** - replace print statements across codebase
+
+### Phase 2: Feature Enhancement (HIGH)
+1. **Enhanced Search** - filters, sorting, analytics integration
+2. **Professional Product Management** - variants, inventory, reviews
+3. **Advanced Admin Dashboard** - analytics, user management, reporting
+4. **Performance Optimization** - image optimization, lazy loading, caching
+
+### Phase 3: Business Intelligence (MEDIUM)  
+1. **Analytics Dashboard** - sales metrics, user behavior, conversion funnels
+2. **Inventory Management** - stock tracking, low inventory alerts
+3. **Marketing Tools** - discount codes, promotional campaigns
+4. **Customer Support** - in-app messaging, ticket system
+
+## 💡 Implementation Guidelines
+
+### When Adding New Features
+1. **Follow the established feature-based architecture**
+2. **Use existing patterns** from similar features (auth, products, etc.)
+3. **Leverage shared services** especially `navigation_service.dart`
+4. **Implement proper error handling** and loading states
+5. **Add comprehensive tests** for new functionality
+6. **Update documentation** including this file if architecture changes
+
+### Code Review Checklist
+- [ ] Follows feature-based organization
+- [ ] Uses AppDesignSystem consistently  
+- [ ] Implements proper error handling
+- [ ] Includes loading and empty states
+- [ ] Uses appropriate state management (Riverpod)
+- [ ] Follows established routing patterns
+- [ ] Includes unit/widget tests
+- [ ] No print() statements in production code
+- [ ] Passes all lint checks
+- [ ] Compatible with Docker environment
+
+### Performance Considerations
+- **Image Loading**: Use cached_network_image with proper error handling
+- **List Performance**: Implement lazy loading with pagination
+- **State Management**: Use Riverpod's built-in optimization features
+- **Database**: Use proper indexing and query optimization
+- **Caching**: Leverage multi-layer caching strategy
+
+---
+
+**Last Updated**: December 2024 | **Flutter Version**: Latest Stable | **Dart Version**: Latest Stable
+
+For questions or clarifications about this architecture, refer to the existing code patterns or consult the development team.
