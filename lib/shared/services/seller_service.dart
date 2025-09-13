@@ -1,0 +1,214 @@
+import '../models/navigation_model.dart';
+import '../../core/services/api/api_service.dart';
+
+/// Seller Service for marketplace navigation
+/// Handles API calls to fetch sellers by category for the marketplace navigation
+class SellerService {
+  static final ApiService _apiService = ApiService();
+
+  // Cache for seller data
+  static Map<String, List<SellerItem>>? _cachedSellers;
+  static DateTime? _lastFetched;
+  static const Duration _cacheExpiration = Duration(minutes: 30);
+
+  /// Check if cached data is still valid
+  static bool _isCacheValid() {
+    if (_lastFetched == null) return false;
+    return DateTime.now().difference(_lastFetched!) < _cacheExpiration;
+  }
+
+  /// Get sellers by category
+  static Future<List<SellerItem>> getSellersByCategory(String category) async {
+    final categoryUpper = category.toUpperCase();
+    
+    // Check cache first
+    if (_cachedSellers != null && _isCacheValid() && _cachedSellers!.containsKey(categoryUpper)) {
+      return _cachedSellers![categoryUpper]!;
+    }
+
+    try {
+      final response = await _apiService.get('/sellers/category/$categoryUpper');
+      final data = response.data;
+      
+      if (data['success'] == true && data['sellers'] is List) {
+        final sellers = (data['sellers'] as List).map((sellerData) {
+          return SellerItem.fromJson(sellerData);
+        }).toList();
+
+        // Cache the result
+        _cachedSellers ??= {};
+        _cachedSellers![categoryUpper] = sellers;
+        _lastFetched = DateTime.now();
+
+        return sellers;
+      }
+      return [];
+    } catch (e) {
+      // Return cached data if available, even if expired
+      if (_cachedSellers != null && _cachedSellers!.containsKey(categoryUpper)) {
+        return _cachedSellers![categoryUpper]!;
+      }
+      return [];
+    }
+  }
+
+  /// Get all sellers across all categories
+  static Future<Map<String, List<SellerItem>>> getAllSellers() async {
+    if (_cachedSellers != null && _isCacheValid()) {
+      return _cachedSellers!;
+    }
+
+    final categories = ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY'];
+    final Map<String, List<SellerItem>> allSellers = {};
+
+    for (final category in categories) {
+      try {
+        final sellers = await getSellersByCategory(category);
+        allSellers[category] = sellers;
+      } catch (e) {
+        allSellers[category] = [];
+      }
+    }
+
+    _cachedSellers = allSellers;
+    _lastFetched = DateTime.now();
+    return allSellers;
+  }
+
+  /// Get seller profile by ID
+  static Future<SellerItem?> getSellerProfile(String sellerId) async {
+    try {
+      final response = await _apiService.get('/sellers/$sellerId');
+      final data = response.data;
+      
+      if (data['success'] == true && data['seller'] != null) {
+        return SellerItem.fromJson(data['seller']);
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Clear cache
+  static void clearCache() {
+    _cachedSellers = null;
+    _lastFetched = null;
+  }
+
+  /// Get categories with seller counts
+  static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
+    const categories = [
+      {'name': 'HABESHA KEMIS', 'id': 'habesha-kemis'},
+      {'name': 'CHIFFON', 'id': 'chiffon'},
+      {'name': 'LEATHER', 'id': 'leather'},
+      {'name': 'JEWELLERY', 'id': 'jewellery'},
+    ];
+
+    final catalogItems = <CatalogItem>[];
+    
+    for (int i = 0; i < categories.length; i++) {
+      final category = categories[i];
+      final sellers = await getSellersByCategory(category['name']!);
+      
+      catalogItems.add(CatalogItem(
+        id: category['id']!,
+        name: category['name']!,
+        isSelected: i == 0, // First category selected by default
+        categoryType: 'primary',
+        sellerCount: sellers.length,
+      ));
+    }
+
+    return catalogItems;
+  }
+}
+
+/// Seller item model for marketplace
+class SellerItem {
+  final String id;
+  final String name;
+  final String businessName;
+  final String? businessDescription;
+  final String businessCategory;
+  final List<String> businessImages;
+  final double rating;
+  final int totalSales;
+  final bool isVerified;
+  final int? establishedYear;
+  final List<String> specialties;
+  final DateTime? joinedMarketplaceAt;
+  final Map<String, String> socialMedia;
+  final Map<String, String> businessAddress;
+  
+  // Additional trust-related properties
+  final String businessType;
+  final String businessLocation;
+  final String email;
+  final String phone;
+
+  SellerItem({
+    required this.id,
+    required this.name,
+    required this.businessName,
+    this.businessDescription,
+    required this.businessCategory,
+    required this.businessImages,
+    required this.rating,
+    required this.totalSales,
+    required this.isVerified,
+    this.establishedYear,
+    required this.specialties,
+    this.joinedMarketplaceAt,
+    required this.socialMedia,
+    required this.businessAddress,
+    this.businessType = 'Retail',
+    this.businessLocation = 'Unknown',
+    this.email = 'contact@store.com',
+    this.phone = '+1-555-0123',
+  });
+
+  factory SellerItem.fromJson(Map<String, dynamic> json) {
+    return SellerItem(
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      businessName: json['businessName'] ?? '',
+      businessDescription: json['businessDescription'],
+      businessCategory: json['businessCategory'] ?? '',
+      businessImages: List<String>.from(json['businessImages'] ?? []),
+      rating: (json['rating'] ?? 0).toDouble(),
+      totalSales: json['totalSales'] ?? 0,
+      isVerified: json['isVerified'] ?? false,
+      establishedYear: json['establishedYear'],
+      specialties: List<String>.from(json['specialties'] ?? []),
+      joinedMarketplaceAt: json['joinedMarketplaceAt'] != null 
+          ? DateTime.parse(json['joinedMarketplaceAt']) 
+          : null,
+      socialMedia: Map<String, String>.from(json['socialMedia'] ?? {}),
+      businessAddress: Map<String, String>.from(json['businessAddress'] ?? {}),
+      businessType: json['businessType'] ?? 'Retail',
+      businessLocation: json['businessLocation'] ?? 'Unknown',
+      email: json['email'] ?? 'contact@store.com',
+      phone: json['phone'] ?? '+1-555-0123',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'businessName': businessName,
+      'businessDescription': businessDescription,
+      'businessCategory': businessCategory,
+      'businessImages': businessImages,
+      'rating': rating,
+      'totalSales': totalSales,
+      'isVerified': isVerified,
+      'establishedYear': establishedYear,
+      'specialties': specialties,
+      'joinedMarketplaceAt': joinedMarketplaceAt?.toIso8601String(),
+      'socialMedia': socialMedia,
+      'businessAddress': businessAddress,
+    };
+  }
+}

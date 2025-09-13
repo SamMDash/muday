@@ -213,18 +213,26 @@ class AuthService extends StateNotifier<AuthState> {
     required String email,
     required String password,
     String role = 'buyer', // Add role parameter with default value
+    String? businessCategory, // Add business category for sellers
   }) async {
     state = AuthState.loading;
 
     try {
+      final requestData = {
+        'name': name,
+        'email': email,
+        'password': password,
+        'role': role, // Pass the role to the backend
+      };
+
+      // Add business category if provided (for sellers)
+      if (businessCategory != null) {
+        requestData['businessCategory'] = businessCategory;
+      }
+
       final response = await _httpClient.post(
         '$_baseUrl/register',
-        data: {
-          'name': name,
-          'email': email,
-          'password': password,
-          'role': role, // Pass the role to the backend
-        },
+        data: requestData,
       );
 
       if (response.statusCode == 201) {

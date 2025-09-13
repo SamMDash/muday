@@ -1,10 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/navigation_model.dart';
 import '../services/navigation_service.dart';
+import '../services/seller_service.dart';
 
-/// Primary Category Provider - provides primary categories from server
+/// Primary Category Provider - provides primary categories (now with seller counts)
 final primaryCategoryProvider = FutureProvider<List<CatalogItem>>((ref) async {
-  return await NavigationService.getPrimaryCategoryNavigationItems();
+  return await SellerService.getCategoriesWithSellerCounts();
+});
+
+/// Sellers by Category Provider - provides sellers for a specific category
+final sellersByCategoryProvider = FutureProvider.family<List<SellerItem>, String>((ref, category) async {
+  return await SellerService.getSellersByCategory(category);
 });
 
 /// Current Selected Primary Category Provider - manages primary category selection state
@@ -64,7 +70,7 @@ final sitemapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
 
 /// Selected Primary Category Notifier - manages the currently selected primary category
 class SelectedPrimaryCategoryNotifier extends StateNotifier<String> {
-  SelectedPrimaryCategoryNotifier() : super('WOMEN'); // Default to women
+  SelectedPrimaryCategoryNotifier() : super('HABESHA KEMIS'); // Default to habesha kemis
   
   void selectPrimaryCategory(String categoryName) {
     state = categoryName;
@@ -230,7 +236,7 @@ class BrandNotifier extends StateNotifier<List<CatalogItem>> {
     return state.firstWhere(
       (brand) => brand.isSelected,
       orElse: () => state.isNotEmpty ? state.first : 
-        CatalogItem(id: 'women', name: 'WOMEN', categoryType: 'brand'),
+        CatalogItem(id: 'habesha-kemis', name: 'HABESHA KEMIS', categoryType: 'brand'),
     ).name;
   }
 }
@@ -375,7 +381,7 @@ class CategoryFilterNotifier extends StateNotifier<List<String>> {
 
 /// Backward compatibility providers (for existing code)
 final shopLatestFilterProvider = StateNotifierProvider<CategoryNotifier, List<CatalogItem>>((ref) {
-  return CategoryNotifier('WOMEN'); // Default to women's categories
+  return CategoryNotifier('HABESHA KEMIS'); // Default to habesha kemis categories
 });
 
 /// Helper provider to get highlighted categories

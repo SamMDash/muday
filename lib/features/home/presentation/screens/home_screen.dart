@@ -166,20 +166,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return brandsAsync.when(
       loading: () => Scaffold(
         backgroundColor: AppDesignSystem.background,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(
-                color: AppDesignSystem.primary,
-                strokeWidth: 2,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                AppDesignSystem.background,
+                AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
+              ],
+            ),
+          ),
+          child: Center(
+            child: Card(
+              elevation: 8,
+              shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.space4),
               ),
-              SizedBox(height: AppDesignSystem.spaceMD),
-              Text(
-                'Loading brands...',
-                style: AppDesignSystem.bodyMedium,
+              child: Padding(
+                padding: EdgeInsets.all(AppDesignSystem.spaceLG * 1.5),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: CircularProgressIndicator(
+                        color: AppDesignSystem.primary,
+                        strokeWidth: 3,
+                        strokeCap: StrokeCap.round,
+                      ),
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceLG),
+                    Text(
+                      'Loading Zemen',
+                      style: AppDesignSystem.headlineSmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppDesignSystem.primary,
+                      ),
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceSM),
+                    Text(
+                      'Setting up your shopping experience...',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -187,52 +228,125 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         LoggerService.logError('HomeScreen: Error loading brands', error: error, stackTrace: stack);
         return Scaffold(
           backgroundColor: AppDesignSystem.background,
-          body: Center(
-            child: Card(
-              elevation: AppDesignSystem.cardElevation,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDesignSystem.space4),
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppDesignSystem.background,
+                  AppDesignSystem.errorContainer.withValues(alpha: 0.05),
+                ],
               ),
-              child: Padding(
-                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.error_outline_rounded,
-                      size: AppDesignSystem.iconSizeLG * 2,
-                      color: AppDesignSystem.error,
+            ),
+            child: Center(
+              child: Container(
+                margin: EdgeInsets.all(AppDesignSystem.spaceLG),
+                child: Card(
+                  elevation: 12,
+                  shadowColor: AppDesignSystem.error.withValues(alpha: 0.15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppDesignSystem.space4),
+                    side: BorderSide(
+                      color: AppDesignSystem.error.withValues(alpha: 0.1),
+                      width: 1,
                     ),
-                    SizedBox(height: AppDesignSystem.spaceMD),
-                    Text(
-                      'Error loading brands',
-                      style: AppDesignSystem.headlineSmall,
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceSM),
-                    Text(
-                      error.toString(),
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceLG),
-                    FilledButton(
-                      onPressed: () => ref.refresh(primaryCategoryProvider),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppDesignSystem.primary,
-                        foregroundColor: AppDesignSystem.onPrimary,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDesignSystem.spaceLG,
-                          vertical: AppDesignSystem.spaceMD,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceLG * 1.5),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.errorContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.wifi_off_rounded,
+                            size: AppDesignSystem.iconSizeLG * 1.5,
+                            color: AppDesignSystem.error,
+                          ),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                        SizedBox(height: AppDesignSystem.spaceLG),
+                        Text(
+                          'Connection Error',
+                          style: AppDesignSystem.headlineSmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.error,
+                          ),
                         ),
-                      ),
-                      child: const Text('Retry'),
+                        SizedBox(height: AppDesignSystem.spaceSM),
+                        Text(
+                          'Unable to load content. Please check your internet connection.',
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceXS),
+                        Text(
+                          error.toString().length > 100 
+                            ? '${error.toString().substring(0, 100)}...'
+                            : error.toString(),
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7),
+                            fontStyle: FontStyle.italic,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceLG * 1.5),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            OutlinedButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(color: AppDesignSystem.outline),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppDesignSystem.spaceLG,
+                                  vertical: AppDesignSystem.spaceMD,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                                ),
+                              ),
+                              child: Text(
+                                'Go Back',
+                                style: TextStyle(color: AppDesignSystem.onSurfaceVariant),
+                              ),
+                            ),
+                            SizedBox(width: AppDesignSystem.spaceMD),
+                            FilledButton(
+                              onPressed: () => ref.refresh(primaryCategoryProvider),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppDesignSystem.primary,
+                                foregroundColor: AppDesignSystem.onPrimary,
+                                elevation: 4,
+                                shadowColor: AppDesignSystem.primary.withValues(alpha: 0.3),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppDesignSystem.spaceLG * 1.5,
+                                  vertical: AppDesignSystem.spaceMD,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.refresh, size: 18),
+                                  SizedBox(width: AppDesignSystem.spaceXS),
+                                  const Text('Try Again'),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -270,8 +384,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      body: SafeArea(
-        child: NestedScrollView(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppDesignSystem.background,
+              AppDesignSystem.surfaceVariant.withValues(alpha: 0.2),
+              AppDesignSystem.background,
+            ],
+            stops: const [0.0, 0.3, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
             // Update scroll state directly - don't schedule it for later
             _isScrolled = innerBoxIsScrolled;
@@ -339,34 +466,101 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   return categoriesAsync.when(
                     loading:
                         () => Center(
-                          child: CircularProgressIndicator(
-                            color: AppDesignSystem.primary,
-                            strokeWidth: 2,
+                          child: Container(
+                            padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                                  decoration: BoxDecoration(
+                                    color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: CircularProgressIndicator(
+                                    color: AppDesignSystem.primary,
+                                    strokeWidth: 3,
+                                    strokeCap: StrokeCap.round,
+                                  ),
+                                ),
+                                SizedBox(height: AppDesignSystem.spaceMD),
+                                Text(
+                                  'Loading categories...',
+                                  style: AppDesignSystem.bodyMedium.copyWith(
+                                    color: AppDesignSystem.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                     error:
                         (error, stack) => Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.error_outline_rounded,
-                                size: AppDesignSystem.iconSizeLG,
-                                color: AppDesignSystem.error,
+                          child: Container(
+                            margin: EdgeInsets.all(AppDesignSystem.spaceLG),
+                            child: Card(
+                              elevation: 8,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppDesignSystem.space4),
+                                side: BorderSide(
+                                  color: AppDesignSystem.error.withValues(alpha: 0.2),
+                                  width: 1,
+                                ),
                               ),
-                              SizedBox(height: AppDesignSystem.spaceMD),
-                              Text(
-                                'Error loading categories',
-                                style: AppDesignSystem.titleMedium,
+                              child: Padding(
+                                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                                      decoration: BoxDecoration(
+                                        color: AppDesignSystem.errorContainer,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.category_outlined,
+                                        size: AppDesignSystem.iconSizeLG,
+                                        color: AppDesignSystem.error,
+                                      ),
+                                    ),
+                                    SizedBox(height: AppDesignSystem.spaceMD),
+                                    Text(
+                                      'Categories Unavailable',
+                                      style: AppDesignSystem.titleMedium.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: AppDesignSystem.error,
+                                      ),
+                                    ),
+                                    SizedBox(height: AppDesignSystem.spaceSM),
+                                    Text(
+                                      'Unable to load product categories',
+                                      style: AppDesignSystem.bodyMedium.copyWith(
+                                        color: AppDesignSystem.onSurfaceVariant,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    SizedBox(height: AppDesignSystem.spaceLG),
+                                    FilledButton.icon(
+                                      onPressed: () => ref.refresh(secondaryCategoryProvider),
+                                      icon: Icon(Icons.refresh, size: 18),
+                                      label: const Text('Retry'),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: AppDesignSystem.primary,
+                                        foregroundColor: AppDesignSystem.onPrimary,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: AppDesignSystem.spaceLG,
+                                          vertical: AppDesignSystem.spaceMD,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              SizedBox(height: AppDesignSystem.spaceSM),
-                              TextButton(
-                                onPressed:
-                                    () =>
-                                        ref.refresh(secondaryCategoryProvider),
-                                child: const Text('Retry'),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                     data:
@@ -380,6 +574,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   );
                 }).toList(),
           ),
+            ),
         ),
       ),
     );

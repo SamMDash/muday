@@ -3,7 +3,7 @@
 /// Provides a template-based, maintainable, and scalable category management system
 /// for e-commerce admin features. Use this for hierarchical navigation and analytics.
 class FashionNovaCategories {
-  /// Returns all category names for a given gender tab (e.g., 'WOMEN', 'MEN', etc.)
+  /// Returns all category names for a given brand tab (e.g., 'HABESHA KEMIS', 'CHIFFON', etc.)
   static List<String> getCategoryNames(Map<String, CategoryStructure> categories) {
     return categories.keys.toList();
   }
@@ -17,8 +17,8 @@ class FashionNovaCategories {
   static List<String> getSectionNames(Map<String, CategoryStructure> categories, String category) {
     return categories[category]?.sections.keys.toList() ?? [];
   }
-  /// Category structure with grouped subcategories for WOMEN tab
-  static const Map<String, CategoryStructure> womenCategories = {
+  /// Category structure with grouped subcategories for HABESHA KEMIS tab
+  static const Map<String, CategoryStructure> habeshaKemisCategories = {
     'NEW IN': CategoryStructure(
       metaItems: [
         'Shop All New In',
@@ -102,9 +102,9 @@ class FashionNovaCategories {
           'Nova Luxe',
           'Nova Swim',
           'Nova Sport',
-          'Nova Men',
-          'Nova Kids',
-          'Nova Beauty',
+          'Nova Chiffon',
+          'Nova Leather',
+          'Nova Jewellery',
         ],
       },
     ),
@@ -806,8 +806,8 @@ class FashionNovaCategories {
       },    ),
   };
 
-  /// Category structure with grouped subcategories for MEN tab
-  static const Map<String, CategoryStructure> menCategories = {
+  /// Category structure with grouped subcategories for CHIFFON tab
+  static const Map<String, CategoryStructure> chiffonCategories = {
     'NEW IN': CategoryStructure(
       metaItems: [
         'New Arrivals',
@@ -833,7 +833,7 @@ class FashionNovaCategories {
       metaItems: [
         'Shop All Clothing',
         'New Arrivals',
-        'Shop Men\'s DEALS',
+        'Shop Chiffon DEALS',
         'Sale',
         'All Clothing',
       ],
@@ -1172,9 +1172,9 @@ class FashionNovaCategories {
     'PLUS': CategoryStructure(
       metaItems: [
         'Shop All Plus',
-        'New In Men\'s Plus',
-        'Best Selling Men\'s Plus',
-        'Men\'s Plus Deals',
+        'New In Chiffon Plus',
+        'Best Selling Chiffon Plus',
+        'Chiffon Plus Deals',
         'Sale',
       ],
       sections: {
@@ -1191,8 +1191,8 @@ class FashionNovaCategories {
     ),
   };
 
-  /// Category structure with grouped subcategories for KIDS tab
-  static const Map<String, CategoryStructure> kidsCategories = {
+  /// Category structure with grouped subcategories for LEATHER tab
+  static const Map<String, CategoryStructure> leatherCategories = {
     'NEW IN': CategoryStructure(
       metaItems: [],
       sections: {},
@@ -1230,7 +1230,7 @@ class FashionNovaCategories {
           'Cool Calm & Cargo',
           'Daily Denim',
           'Everyday Swag',
-          'Cool Kids Graphics',
+          'Cool Leather Graphics',
           'Swimwear',
         ],
         'Shop By Trend': [
@@ -1298,7 +1298,7 @@ class FashionNovaCategories {
           'Cool Calm & Cargo',
           'Daily Denim',
           'Everyday Swag',
-          'Cool Kids Graphics',
+          'Cool Leather Graphics',
           'Swimwear',
         ],
         'Shop By Trend': [
@@ -1336,7 +1336,7 @@ class FashionNovaCategories {
           'Cool Calm & Cargo',
           'Daily Denim',
           'Everyday Swag',
-          'Cool Kids Graphics',
+          'Cool Leather Graphics',
           'Swimwear',
         ],
         'Shop By Trend': [
@@ -1348,9 +1348,9 @@ class FashionNovaCategories {
     ),
   };
 
-  /// Category structure with grouped subcategories for BEAUTY tab
-  static const Map<String, CategoryStructure> beautyCategories = {
-    'NOVA BEAUTY': CategoryStructure(
+  /// Category structure with grouped subcategories for JEWELLERY tab
+  static const Map<String, CategoryStructure> jewelleryCategories = {
+    'NOVA JEWELLERY': CategoryStructure(
       metaItems: [
         'Shop All',
         'Glow Effect',
@@ -1460,18 +1460,16 @@ class FashionNovaCategories {
   /// Get brand categories map
   static Map<String, CategoryStructure>? _getBrandCategories(String brand) {
     switch (brand.toUpperCase()) {
-      case 'WOMEN':
-        return womenCategories;
-      case 'PLUS+CURVE':
-        return womenCategories; // PLUS+CURVE uses same structure as WOMEN
-      case 'MEN':
-        return menCategories;
-      case 'KIDS':
-        return kidsCategories;
-      case 'BEAUTY':
-        return beautyCategories;
+      case 'HABESHA KEMIS':
+        return habeshaKemisCategories;
+      case 'CHIFFON':
+        return chiffonCategories;
+      case 'LEATHER':
+        return leatherCategories;
+      case 'JEWELLERY':
+        return jewelleryCategories;
       default:
-        return womenCategories; // Default fallback
+        return habeshaKemisCategories; // Default fallback
     }  }
 }
 

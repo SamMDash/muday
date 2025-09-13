@@ -179,6 +179,48 @@ class ProductService {
     }
   }
 
+  /// Search products with comprehensive parameters (for advanced search)
+  Future<Map<String, dynamic>> searchProductsAdvanced(Map<String, dynamic> searchParams) async {
+    try {
+      // Convert all parameters to strings for the query
+      final queryParameters = <String, String>{};
+      searchParams.forEach((key, value) {
+        if (value != null) {
+          queryParameters[key] = value.toString();
+        }
+      });
+
+      final uri = Uri.parse('$baseUrl/products/search').replace(
+        queryParameters: queryParameters
+      );
+
+      final response = await _client.get(uri, headers: {'Content-Type': 'application/json'});
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        // Ensure we return the expected format
+        if (data is Map<String, dynamic>) {
+          return data;
+        } else if (data is List) {
+          // If server returns just a list, wrap it in the expected format
+          return {
+            'products': data,
+            'total': data.length,
+            'page': searchParams['page'] ?? 1,
+            'limit': searchParams['limit'] ?? 20,
+          };
+        }
+        return data;
+      } else {
+        logger.e('Failed to search products: ${response.statusCode}');
+        throw Exception('Failed to search products: ${response.statusCode}');
+      }
+    } catch (e) {
+      logger.e('Error searching products: $e');
+      rethrow;
+    }
+  }
+
   /// Get product search suggestions based on partial query
   Future<List<String>> getSearchSuggestions(String query, {bool useCache = true}) async {
     try {
@@ -614,9 +656,9 @@ class ProductService {
   /// Get default main categories as fallback
   List<String> _getDefaultMainCategories() {
     return [
-      'Men',
-      'Women',
-      'Kids',
+      'Chiffon',
+      'Habesha Kemis',
+      'Leather',
       'Unisex',
     ];
   }
@@ -717,17 +759,17 @@ class ProductService {
   /// Get default hierarchical categories as fallback
   Map<String, dynamic> _getDefaultHierarchicalCategories() {
     return {
-      'Men': {
+      'Chiffon': {
         'Clothing': ['Shirts', 'Pants', 'Suits', 'Outerwear', 'Underwear'],
         'Shoes': ['Sneakers', 'Dress Shoes', 'Boots', 'Sandals'],
         'Accessories': ['Watches', 'Belts', 'Wallets', 'Ties'],
       },
-      'Women': {
+      'Habesha Kemis': {
         'Clothing': ['Tops', 'Dresses', 'Skirts', 'Pants', 'Outerwear'],
         'Shoes': ['Heels', 'Flats', 'Sneakers', 'Boots', 'Sandals'],
         'Accessories': ['Jewelry', 'Bags', 'Scarves', 'Sunglasses'],
       },
-      'Kids': {
+      'Leather': {
         'Clothing': ['Tops', 'Bottoms', 'Outerwear', 'Underwear'],
         'Shoes': ['Sneakers', 'Sandals', 'Boots'],
         'Accessories': ['Hats', 'Bags', 'Toys'],

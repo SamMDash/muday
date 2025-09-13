@@ -197,14 +197,14 @@ class BusinessAnalyticsService {
   List<CategorySales> _generateCategorySales() {
     return [
       CategorySales(
-        categoryName: 'Women',
+        categoryName: 'Habesha Kemis',
         revenue: 125000,
         orders: 680,
         percentage: 50.8,
         color: Colors.pink.shade400,
       ),
       CategorySales(
-        categoryName: 'Men',
+        categoryName: 'Chiffon',
         revenue: 85000,
         orders: 420,
         percentage: 34.6,
@@ -364,7 +364,7 @@ class BusinessAnalyticsService {
       'revenueGrowth': 12.5,
       'orderGrowth': 8.3,
       'userGrowth': 15.7,
-      'topSellingCategory': 'Women',
+      'topSellingCategory': 'Habesha Kemis',
       'averageOrderValue': 195.20,
       'totalProducts': 1542,
       'lowStockAlerts': 23,

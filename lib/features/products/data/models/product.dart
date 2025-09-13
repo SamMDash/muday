@@ -46,12 +46,30 @@ class Product {
   final bool isNew;
   final List<String> occasion;
   final double originalPrice;
+  
+  // Trust-related properties
+  final bool hasWarranty;
+  final bool isFreeShipping;
+  final bool isFastDelivery;
+  final String? sellerName;
+  final bool isVerifiedSeller;
+  final double sellerRating;
+  final int sellerReviewCount;
+
+  /// Returns discount percentage if discount is available
+  double get discountPercentage => 
+      discount != null && discount! > 0 && originalPrice > 0
+          ? (discount! / originalPrice) * 100
+          : 0.0;
 
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
 
   /// Returns number of reviews
   int get reviewsCount => numReviews;
+
+  /// Returns number of reviews
+  int get reviewCount => numReviews;
 
   /// Returns available stock
   int get stock => countInStock;
@@ -108,6 +126,13 @@ class Product {
     this.isNewArrival = false,
     this.isBestseller = false,
     this.isOnSale = false,
+    this.hasWarranty = false,
+    this.isFreeShipping = false,
+    this.isFastDelivery = false,
+    this.sellerName,
+    this.isVerifiedSeller = false,
+    this.sellerRating = 0.0,
+    this.sellerReviewCount = 0,
   });
 
   /// Creates a Product instance from a JSON map
@@ -144,6 +169,13 @@ class Product {
         isNewArrival: json['isNewArrival'] ?? false,
         isBestseller: json['isBestseller'] ?? false,
         isOnSale: json['isOnSale'] ?? false,
+        hasWarranty: json['hasWarranty'] ?? false,
+        isFreeShipping: json['isFreeShipping'] ?? false,
+        isFastDelivery: json['isFastDelivery'] ?? false,
+        sellerName: json['sellerName']?.toString(),
+        isVerifiedSeller: json['isVerifiedSeller'] ?? false,
+        sellerRating: _toDouble(json['sellerRating']),
+        sellerReviewCount: _toInt(json['sellerReviewCount']),
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
@@ -197,6 +229,13 @@ class Product {
       'isNewArrival': isNewArrival,
       'isBestseller': isBestseller,
       'isOnSale': isOnSale,
+      'hasWarranty': hasWarranty,
+      'isFreeShipping': isFreeShipping,
+      'isFastDelivery': isFastDelivery,
+      'sellerName': sellerName,
+      'isVerifiedSeller': isVerifiedSeller,
+      'sellerRating': sellerRating,
+      'sellerReviewCount': sellerReviewCount,
       'selectedColor': selectedColor,
       'selectedSize': selectedSize,
       'status': status,

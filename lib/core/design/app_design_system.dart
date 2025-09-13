@@ -48,6 +48,12 @@ class AppDesignSystem {
   static const Color info = Color(0xFF1976D2);
   static const Color infoContainer = Color(0xFFE3F2FD);
 
+  /// On semantic colors
+  static const Color onSuccess = Colors.white;
+  static const Color onWarning = Colors.white;
+  static const Color onError = Colors.white;
+  static const Color onInfo = Colors.white;
+
   /// Interactive states
   static const Color hover = Color(0xFFF5F5F5);
   static const Color pressed = Color(0xFFEEEEEE);
@@ -59,6 +65,7 @@ class AppDesignSystem {
   static Color get scrim => Colors.black.withValues(alpha: 0.6);
   static Color get overlay => Colors.black.withValues(alpha: 0.05);
   static Color get overlayLight => Colors.white.withValues(alpha: 0.8);
+  static Color get shadow => Colors.black.withValues(alpha: 0.2);
 
   // ===========================================================================
   // DARK THEME COLORS

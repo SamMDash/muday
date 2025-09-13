@@ -1,6 +1,6 @@
 /// Navigation Item Model for hierarchical store navigation
 /// This model handles the three-tier navigation structure:
-/// - Primary Categories (women, men, kids, beauty, curve)
+/// - Primary Categories (habesha kemis, chiffon, leather, jewellery)
 /// - Secondary Categories (NEW IN, CLOTHING, SHOES, etc.)
 /// - Tertiary Categories (individual items within sections)
 /// Aligned with backend Navigation.js model structure
@@ -37,6 +37,9 @@ class CatalogItem {
   // Parent hierarchy information
   final Map<String, String>? parent; // primary, secondary, section info
   
+  // Marketplace-specific fields
+  final int? sellerCount; // Number of sellers in this category
+  
   // Hierarchical structure (for backward compatibility)
   final List<CatalogItem> subcategories;
     const CatalogItem({
@@ -65,6 +68,7 @@ class CatalogItem {
     this.urls,
     this.breadcrumbs = const [],
     this.parent,
+    this.sellerCount,
     this.subcategories = const [],
   });
     /// Create from backend Navigation structure (secondary category)

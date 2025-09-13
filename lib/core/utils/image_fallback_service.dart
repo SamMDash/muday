@@ -54,7 +54,7 @@ class ImageFallbackService {
       case 'footwear':
         icon = Icons.hiking;
         break;
-      case 'beauty':
+      case 'jewellery':
         icon = Icons.face_retouching_natural;
         break;
       default:

@@ -127,7 +127,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     } catch (e) {
       // Fallback to default brands if server fails
       setState(() {
-        _brandNames = ['WOMEN', 'MEN', 'KIDS', 'BEAUTY'];
+        _brandNames = ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY'];
         _tabController = TabController(length: 4, vsync: this);
       });
     }
@@ -756,20 +756,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       // Fallback to hardcoded mappings if server data is unavailable
       if (categoryKeywords.isEmpty) {
         Map<String, List<String>> fallbackCategories = {
-          'WOMEN': ['dresses', 'tops', 'bottoms', 'jeans', 'skirts', 'blouses', 'women'],
-          'MEN': ['shirts', 'pants', 'jeans', 'suits', 'jackets', 'men'],
-          'KIDS': ['kids', 'children', 'boys', 'girls', 'baby'],
-          'BEAUTY': ['makeup', 'skincare', 'fragrance', 'cosmetics', 'beauty'],
+          'HABESHA KEMIS': ['dresses', 'tops', 'bottoms', 'jeans', 'skirts', 'blouses', 'habesha', 'kemis'],
+          'CHIFFON': ['shirts', 'pants', 'jeans', 'suits', 'jackets', 'chiffon'],
+          'LEATHER': ['leather', 'children', 'boys', 'girls', 'baby'],
+          'JEWELLERY': ['makeup', 'skincare', 'fragrance', 'cosmetics', 'jewellery', 'jewelry'],
         };
         categoryKeywords = fallbackCategories[tabName] ?? [];
       }
       
       if (brandKeywords.isEmpty) {
         Map<String, List<String>> fallbackBrands = {
-          'WOMEN': ['zara', 'h&m', 'forever 21', 'mango', 'uniqlo', 'cos', 'massimo dutti'],
-          'MEN': ['zara men', 'h&m men', 'uniqlo men', 'nike', 'adidas', 'cos men'],
-          'KIDS': ['zara kids', 'h&m kids', 'gap kids', 'nike kids', 'adidas kids'],
-          'BEAUTY': ['sephora', 'mac', 'urban decay', 'fenty beauty', 'rare beauty'],
+          'HABESHA KEMIS': ['habesha', 'kemis', 'traditional', 'ethiopian', 'cultural'],
+          'CHIFFON': ['chiffon', 'fabric', 'lightweight', 'flowing'],
+          'LEATHER': ['leather', 'durable', 'classic', 'genuine'],
+          'JEWELLERY': ['jewellery', 'jewelry', 'accessories', 'precious', 'gems'],
         };
         brandKeywords = fallbackBrands[tabName] ?? [];
       }
@@ -793,10 +793,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   }
   List<String> _getPopularSearchesForTab(String tabName) {
     Map<String, List<String>> popularSearches = {
-      'WOMEN': ['jeans', 'black jeans', 'tall jeans', 'cargo jeans', 'high waisted jeans'],
-      'MEN': ['jeans', 'mens jeans', 'slim jeans', 'straight jeans', 'denim'],
-      'KIDS': ['kids jeans', 'boys jeans', 'girls jeans', 'denim shorts'],
-      'BEAUTY': ['lipstick', 'foundation', 'mascara', 'skincare', 'fragrance'],
+      'HABESHA KEMIS': ['jeans', 'black jeans', 'tall jeans', 'cargo jeans', 'high waisted jeans'],
+      'CHIFFON': ['jeans', 'mens jeans', 'slim jeans', 'straight jeans', 'denim'],
+      'LEATHER': ['kids jeans', 'boys jeans', 'girls jeans', 'denim shorts'],
+      'JEWELLERY': ['lipstick', 'foundation', 'mascara', 'skincare', 'fragrance'],
     };
     
     return popularSearches[tabName] ?? [];
@@ -805,27 +805,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   int _getSearchCount(String search, String tabName) {
     // Mock search counts based on the image - these would normally come from analytics
     Map<String, Map<String, int>> searchCounts = {
-      'WOMEN': {
+      'HABESHA KEMIS': {
         'jeans': 7703,
         'black jeans': 2838,
         'tall jeans': 354,
         'cargo jeans': 286,
         'high waisted jeans': 1489,
       },
-      'MEN': {
+      'CHIFFON': {
         'jeans': 5432,
         'mens jeans': 3421,
         'slim jeans': 2107,
         'straight jeans': 1876,
         'denim': 987,
       },
-      'KIDS': {
+      'LEATHER': {
         'kids jeans': 1234,
         'boys jeans': 876,
         'girls jeans': 654,
         'denim shorts': 432,
       },
-      'BEAUTY': {
+      'JEWELLERY': {
         'lipstick': 2345,
         'foundation': 1876,
         'mascara': 1543,
@@ -839,22 +839,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
   List<Map<String, String>> _getPagesForTab(String tabName) {
     Map<String, List<Map<String, String>>> pages = {
-      'WOMEN': [
+      'HABESHA KEMIS': [
         {'title': 'Curve Jeans Fit Guide'},
         {'title': 'Mens Jeans Fit Guide'},
         {'title': 'Womens Jeans Fit Guide'},
       ],
-      'MEN': [
+      'CHIFFON': [
         {'title': 'Mens Jeans Fit Guide'},
         {'title': 'Size Guide'},
         {'title': 'Style Tips'},
       ],
-      'KIDS': [
+      'LEATHER': [
         {'title': 'Kids Size Guide'},
         {'title': 'Boys Fit Guide'},
         {'title': 'Girls Fit Guide'},
       ],
-      'BEAUTY': [
+      'JEWELLERY': [
         {'title': 'Beauty Tips'},
         {'title': 'Skincare Guide'},
         {'title': 'Makeup Tutorials'},
@@ -960,7 +960,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
   List<Map<String, dynamic>> _getExampleProductsForTab(String tabName) {
     Map<String, List<Map<String, dynamic>>> examples = {
-      'WOMEN': [
+      'HABESHA KEMIS': [
         {
           'title': 'Only One Non Stretch Ripped Straight Leg Jean - Medium Wash',
           'subtitle': null,
@@ -987,7 +987,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           'image': null,
         },
       ],
-      'MEN': [
+      'CHIFFON': [
         {
           'title': 'Classic Straight Leg Jeans - Dark Wash',
           'subtitle': null,
@@ -1004,7 +1004,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           'image': null,
         },
       ],
-      'KIDS': [
+      'LEATHER': [
         {
           'title': 'Kids Stretch Skinny Jeans - Medium Wash',
           'subtitle': null,
@@ -1016,7 +1016,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           'image': null,
         },
       ],
-      'BEAUTY': [
+      'JEWELLERY': [
         {
           'title': 'Matte Liquid Lipstick - Ruby Red',
           'subtitle': null,

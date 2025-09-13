@@ -30,6 +30,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String _selectedRole = 'buyer';
+  String? _selectedBusinessCategory; // For sellers
 
   @override
   void initState() {
@@ -55,6 +56,14 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       return;
     }
 
+    // Validate business category for sellers
+    if (_selectedRole == 'seller' && _selectedBusinessCategory == null) {
+      setState(() {
+        _errorMessage = "Please select a business category";
+      });
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -66,6 +75,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         email: _emailController.text,
         password: _passwordController.text,
         role: _selectedRole,
+        businessCategory: _selectedRole == 'seller' ? _selectedBusinessCategory : null,
       );
       
       if (success) {
@@ -331,6 +341,59 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
+
+                // Business Category Selection (for sellers only)
+                if (_selectedRole == 'seller') ...[
+                  Text(
+                    'Business Category:',
+                    style: TextStyle(
+                      color: Colors.grey[700],
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _selectedBusinessCategory == null ? Colors.red.withValues(alpha: 0.3) : Colors.transparent,
+                      ),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedBusinessCategory,
+                        hint: const Text('Select your business category'),
+                        isExpanded: true,
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedBusinessCategory = newValue;
+                          });
+                        },
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'HABESHA KEMIS',
+                            child: Text('Habesha Kemis'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'CHIFFON',
+                            child: Text('Chiffon'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'LEATHER',
+                            child: Text('Leather'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'JEWELLERY',
+                            child: Text('Jewellery'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
 
                 // Error Message
                 if (_errorMessage != null || authState.errorMessage != null)

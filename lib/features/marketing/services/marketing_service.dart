@@ -353,7 +353,7 @@ class MarketingService {
         usageLimit: 500,
         usageCount: 123,
         isActive: true,
-        applicableCategories: ['women', 'men'],
+        applicableCategories: ['habesha-kemis', 'chiffon'],
         applicableProducts: [],
         excludedProducts: [],
         isFirstTimeOnly: false,
@@ -418,7 +418,7 @@ class MarketingService {
         isActive: true,
         targetAudience: 5000,
         rules: {
-          'categories': ['women', 'men'],
+          'categories': ['habesha-kemis', 'chiffon'],
           'minOrderValue': 50.0,
         },
         analytics: {

@@ -8,11 +8,10 @@ class NavigationService {
   static final ApiService _apiService = ApiService();
     // Fallback primary category mappings (used when server is unavailable)
   static const Map<String, String> _fallbackPrimaryCategoryMappings = {
-    'WOMEN': 'women',
-    'MEN': 'men',
-    'KIDS': 'kids',
-    'BEAUTY': 'beauty',
-    'CURVE': 'curve',
+    'HABESHA KEMIS': 'habesha-kemis',
+    'CHIFFON': 'chiffon',
+    'LEATHER': 'leather',
+    'JEWELLERY': 'jewellery',
   };
 
   // Cache for navigation data
@@ -434,7 +433,7 @@ class NavigationService {
   }
   /// Check if secondary category should be highlighted
   static bool shouldHighlightSecondaryCategory(String secondaryCategoryName) {
-    const highlightedCategories = ['SALE', 'NEW IN', 'SWIM', 'BEAUTY'];
+    const highlightedCategories = ['SALE', 'NEW IN', 'SWIM', 'JEWELLERY'];
     return highlightedCategories.contains(secondaryCategoryName.toUpperCase());
   }
 
@@ -447,7 +446,7 @@ class NavigationService {
         return '#FF8C00'; // Orange
       case 'SWIM':
         return '#0080FF'; // Blue
-      case 'BEAUTY':
+      case 'JEWELLERY':
         return '#800080'; // Purple
       default:
         return null;

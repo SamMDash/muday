@@ -505,7 +505,7 @@ Widget _buildProductsTable() {
   final sampleProducts = [
     _SampleProduct(
       'Bodycon Dress',
-      'WOMEN',
+      'HABESHA KEMIS',
       'Dresses',
       'Bodycon Dresses',
       45.99,
@@ -517,7 +517,7 @@ Widget _buildProductsTable() {
     ),
     _SampleProduct(
       'Graphic Tee',
-      'MEN',
+      'CHIFFON',
       'T-Shirts & Tanks',
       'Graphic Tees',
       19.99,
@@ -529,7 +529,7 @@ Widget _buildProductsTable() {
     ),
     _SampleProduct(
       'Lipstick Set',
-      'BEAUTY',
+      'JEWELLERY',
       'Makeup',
       'Lips',
       29.99,

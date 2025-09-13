@@ -105,7 +105,7 @@ class UrlService {
       'secondaryCategory': null,
       'tertiaryCategory': null,
       'params': <String, String>{},
-      'breadcrumbs': <Map<String, String>>[],
+      'breadcrumbs': <Map<String, dynamic>>[],
     };
     
     // Split URL into path and query parts

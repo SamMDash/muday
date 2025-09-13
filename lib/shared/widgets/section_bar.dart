@@ -100,7 +100,7 @@ class SectionBar extends StatelessWidget {
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      isDark ? AppDesignSystem.background.withOpacity(0.0) : AppDesignSystem.surface.withOpacity(0.0),
+                      isDark ? AppDesignSystem.background.withValues(alpha: 0.0) : AppDesignSystem.surface.withValues(alpha: 0.0),
                       isDark ? AppDesignSystem.background : AppDesignSystem.surface,
                     ],
                   ),
@@ -119,7 +119,7 @@ class SectionBar extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      isDark ? AppDesignSystem.background.withOpacity(0.0) : AppDesignSystem.surface.withOpacity(0.0),
+                      isDark ? AppDesignSystem.background.withValues(alpha: 0.0) : AppDesignSystem.surface.withValues(alpha: 0.0),
                       isDark ? AppDesignSystem.background : AppDesignSystem.surface,
                     ],
                   ),
@@ -134,13 +134,13 @@ class SectionBar extends StatelessWidget {
 
   IconData _getCategoryIcon(String category) {
     switch (category) {
-      case 'Women':
+      case 'Habesha Kemis':
         return Icons.woman;
-      case 'Men':
+      case 'Chiffon':
         return Icons.man;
-      case 'Kids':
+      case 'Leather':
         return Icons.child_care;
-      case 'Accessories':
+      case 'Jewellery':
         return Icons.watch;
       default:
         return Icons.all_inclusive;

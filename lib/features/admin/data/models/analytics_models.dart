@@ -228,9 +228,9 @@ class CategorySales {
 
   static Color _getCategoryColor(String category) {
     switch (category.toLowerCase()) {
-      case 'women':
+      case 'habesha-kemis':
         return Colors.pink.shade400;
-      case 'men':
+      case 'chiffon':
         return Colors.blue.shade400;
       case 'children':
         return Colors.orange.shade400;
