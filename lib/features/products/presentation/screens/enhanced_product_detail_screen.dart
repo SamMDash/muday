@@ -438,11 +438,11 @@ class _EnhancedProductDetailScreenState extends ConsumerState<EnhancedProductDet
                 onPressed: () {
                   // TODO: Navigate to seller profile
                 },
-                child: Text('View Store'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppDesignSystem.primary,
                   side: BorderSide(color: AppDesignSystem.primary),
                 ),
+                child: Text('View Store'),
               ),
             ],
           ),
@@ -495,7 +495,7 @@ class _EnhancedProductDetailScreenState extends ConsumerState<EnhancedProductDet
           ),
           
           // Tab content
-          Container(
+          SizedBox(
             height: 400,
             child: TabBarView(
               controller: _tabController,

@@ -194,7 +194,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                  child: Container(
+                  child: SizedBox(
                     height: maxCardHeight,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

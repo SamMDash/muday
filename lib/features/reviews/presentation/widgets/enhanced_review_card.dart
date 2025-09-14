@@ -199,7 +199,7 @@ class EnhancedReviewCard extends StatelessWidget {
   }
 
   Widget _buildReviewImages() {
-    return Container(
+    return SizedBox(
       height: 80,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -312,7 +312,6 @@ class EnhancedReviewCard extends StatelessWidget {
           onPressed: () {
             // TODO: Handle report
           },
-          child: Text('Report'),
           style: TextButton.styleFrom(
             foregroundColor: AppDesignSystem.error,
             padding: EdgeInsets.symmetric(
@@ -320,6 +319,7 @@ class EnhancedReviewCard extends StatelessWidget {
               vertical: AppDesignSystem.spaceXS,
             ),
           ),
+          child: Text('Report'),
         ),
       ],
     );
