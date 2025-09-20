@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
+import 'package:zemen/features/products/services/product_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// BannerBase is a reusable base widget for promotional banners.
 /// Uses AppDesignSystem for design and LoggerService for error handling.
@@ -12,8 +15,8 @@ class BannerBase extends StatelessWidget {
   final String? imageUrl;
   final Color? backgroundColor;
   final bool isDark;
-
-  const BannerBase({
+  // Use a non-const constructor so adding/removing fields won't break hot reload
+  BannerBase({
     super.key,
     required this.title,
     required this.subtitle,
@@ -128,7 +131,7 @@ class _BannerContent extends StatefulWidget {
   final Color? backgroundColor;
   final bool isDark;
 
-  const _BannerContent({
+  _BannerContent({
     required this.title,
     required this.subtitle,
     required this.buttonBuilder,
@@ -250,6 +253,319 @@ class _BannerContentState extends State<_BannerContent> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A reusable full-bleed banner carousel with optional indicators and swipe support.
+class BannerCarousel extends StatefulWidget {
+  final List<String> images;
+  final String title;
+  final String subtitle;
+  final String buttonText;
+  final VoidCallback onTap;
+  final Duration rotationInterval;
+  final bool showIndicators;
+  final bool enableSwipe;
+  final bool isDark;
+
+  const BannerCarousel({
+    Key? key,
+    required this.images,
+    required this.title,
+    required this.subtitle,
+    required this.buttonText,
+    required this.onTap,
+    this.rotationInterval = const Duration(seconds: 5),
+    this.showIndicators = true,
+    this.enableSwipe = true,
+    this.isDark = false,
+  }) : super(key: key);
+
+  @override
+  State<BannerCarousel> createState() => _BannerCarouselState();
+}
+
+// Simple container for the pool and the selected product
+class BannerSelection {
+  final List<dynamic> pool;
+  final dynamic product;
+
+  BannerSelection({required this.pool, this.product});
+}
+
+/// Fetches a pool of on-sale products and deterministically selects one per day.
+/// Also persists today's selection in SharedPreferences using [cacheKeyPrefix].
+/// Returns a [BannerSelection] containing the pool and optionally the selected product.
+Future<BannerSelection> fetchDailySelection(
+  ProductService productService,
+  String cacheKeyPrefix, {
+  int limit = 20,
+}) async {
+  try {
+    final pool = await productService.fetchOnSaleProducts(limit: limit);
+    if (pool.isEmpty) return BannerSelection(pool: pool, product: null);
+
+    final sel = _selectDailySlice(pool, 1);
+    final product = sel.isNotEmpty ? sel.first : null;
+
+    final prefs = await SharedPreferences.getInstance();
+    final todayKey =
+        '${cacheKeyPrefix}_${DateTime.now().toIso8601String().substring(0, 10)}';
+    final cachedProductId = prefs.getString(todayKey);
+    if (cachedProductId != null &&
+        product != null &&
+        product.id == cachedProductId) {
+      // same product cached; no-op
+    } else if (product != null) {
+      await prefs.setString(todayKey, product.id);
+    }
+
+    return BannerSelection(pool: pool, product: product);
+  } catch (e, stack) {
+    LoggerService.logError(
+      'fetchDailySelection failed',
+      error: e,
+      stackTrace: stack,
+    );
+    return BannerSelection(pool: [], product: null);
+  }
+}
+
+List<dynamic> _selectDailySlice(List<dynamic> items, int count) {
+  if (items.isEmpty) return [];
+  final now = DateTime.now();
+  final seed = int.parse(
+    '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}',
+  );
+  final start = seed % (items.length);
+  if (items.length <= count) return items;
+  if (start + count <= items.length) {
+    return items.sublist(start, start + count);
+  }
+  return items.sublist(start) +
+      items.sublist(0, (start + count) % items.length);
+}
+
+class _BannerCarouselState extends State<BannerCarousel> {
+  late final PageController _pageController;
+  int _currentPage = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: 0);
+    if (widget.images.isNotEmpty) _startAutoPlay();
+  }
+
+  void _startAutoPlay() {
+    _timer?.cancel();
+    _timer = Timer.periodic(widget.rotationInterval, (_) {
+      if (!mounted || widget.images.isEmpty) return;
+      final next = (_currentPage + 1) % widget.images.length;
+      _pageController.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant BannerCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.images.length != widget.images.length) {
+      _currentPage = 0;
+      _pageController.jumpToPage(0);
+      if (widget.images.isNotEmpty)
+        _startAutoPlay();
+      else
+        _timer?.cancel();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bannerHeight = AppDesignSystem.getResponsiveValue(
+      context,
+      mobile: 280.0,
+      tablet: 320.0,
+      desktop: 360.0,
+    );
+    return SizedBox(
+      height: bannerHeight,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (widget.images.isEmpty)
+            Container(
+              color:
+                  widget.isDark
+                      ? AppDesignSystem.primary
+                      : AppDesignSystem.surface,
+            )
+          else
+            PageView.builder(
+              controller: _pageController,
+              physics:
+                  widget.enableSwipe
+                      ? null
+                      : const NeverScrollableScrollPhysics(),
+              itemCount: widget.images.length,
+              onPageChanged: (idx) => setState(() => _currentPage = idx),
+              itemBuilder: (context, index) {
+                final url = widget.images[index];
+                return Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  key: ValueKey(url),
+                );
+              },
+            ),
+          // overlay content (centered)
+          Positioned.fill(
+            child: BannerOverlay(
+              title: widget.title,
+              subtitle: widget.subtitle,
+              buttonText: widget.buttonText,
+              onTap: widget.onTap,
+              isDark: widget.isDark,
+            ),
+          ),
+          if (widget.showIndicators && widget.images.length > 1)
+            Positioned(
+              bottom: AppDesignSystem.spaceSM,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(widget.images.length, (i) {
+                  final active = i == _currentPage;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                    width: active ? 12.0 : 8.0,
+                    height: active ? 12.0 : 8.0,
+                    decoration: BoxDecoration(
+                      color:
+                          active
+                              ? AppDesignSystem.onPrimary
+                              : AppDesignSystem.onSurface.withValues(
+                                alpha: 0.6,
+                              ),
+                      shape: BoxShape.circle,
+                    ),
+                  );
+                }),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+}
+
+/// Lightweight overlay used by BannerCarousel. Keeps the overlay centered and has no external margins.
+class BannerOverlay extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String buttonText;
+  final VoidCallback onTap;
+  final bool isDark;
+
+  const BannerOverlay({
+    Key? key,
+    required this.title,
+    required this.subtitle,
+    required this.buttonText,
+    required this.onTap,
+    this.isDark = false,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = AppDesignSystem.isMobile(context);
+    return Container(
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: AppDesignSystem.spaceLG,
+          tablet: AppDesignSystem.spaceXL,
+          desktop: AppDesignSystem.space2XL,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: (isMobile
+                    ? AppDesignSystem.headlineMedium
+                    : AppDesignSystem.displaySmall)
+                .copyWith(
+                  color:
+                      isDark
+                          ? AppDesignSystem.onPrimary
+                          : AppDesignSystem.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: (isMobile
+                    ? AppDesignSystem.bodyMedium
+                    : AppDesignSystem.bodyLarge)
+                .copyWith(
+                  color: (isDark
+                          ? AppDesignSystem.onPrimary
+                          : AppDesignSystem.onSurface)
+                      .withValues(alpha: 0.9),
+                ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceLG),
+          ElevatedButton(
+            onPressed: onTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor:
+                  isDark ? AppDesignSystem.primary : AppDesignSystem.surface,
+              foregroundColor:
+                  isDark
+                      ? AppDesignSystem.onPrimary
+                      : AppDesignSystem.onSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
+                vertical: AppDesignSystem.spaceSM,
+              ),
+              child: Text(
+                buttonText,
+                style: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

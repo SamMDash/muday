@@ -1,15 +1,17 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../../core/design/app_design_system.dart';
+import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
 
-class PromotionBanner extends StatelessWidget {
+class PromotionBanner extends StatefulWidget {
   final String title;
   final String subtitle;
   final String buttonText;
   final VoidCallback onTap;
   final String routePath;
 
-  const PromotionBanner({
+  PromotionBanner({
     super.key,
     required this.title,
     required this.subtitle,
@@ -19,14 +21,95 @@ class PromotionBanner extends StatelessWidget {
   });
 
   @override
+  State<PromotionBanner> createState() => _PromotionBannerState();
+}
+
+class _PromotionBannerState extends State<PromotionBanner> {
+  final ProductService _productService = ProductService();
+  List<dynamic> _products = [];
+  bool _isLoading = true;
+  // BannerCarousel handles image rotation internally
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    setState(() => _isLoading = true);
+    try {
+      final selection = await fetchDailySelection(
+        _productService,
+        'promotion_banner_selected',
+      );
+      final pool = selection.pool;
+      final product = selection.product;
+
+      if (product != null) {
+        final images = <String>[];
+        if (product.images.isNotEmpty)
+          images.addAll(List<String>.from(product.images));
+
+        if (images.length < 4) {
+          for (final p in pool) {
+            if (p == product) continue;
+            if ((p.images as List).isNotEmpty) {
+              images.addAll(List<String>.from(p.images));
+            }
+            if (images.length >= 5) break;
+          }
+        }
+        images.take(5).toList();
+        setState(() {
+          _products = [product];
+          _isLoading = false;
+        });
+      } else {
+        setState(() => _isLoading = false);
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Use the first product's images as the banner background and show only the central overlay
+    final product = _products.isNotEmpty ? _products.first : null;
+    final backgroundImage =
+        (product != null && product.images is List && product.images.isNotEmpty)
+            ? product.images.first as String
+            : null;
+
+    // If still loading, show a compact loader where the banner would be
+    if (_isLoading) {
+      return SizedBox(
+        height: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: 280.0,
+          tablet: 320.0,
+          desktop: 360.0,
+        ),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return BannerBase(
-      title: title,
-      subtitle: subtitle,
-      buttonText: buttonText,
-      onTap: onTap,
+      title: widget.title,
+      subtitle: widget.subtitle,
+      buttonText: widget.buttonText,
+      onTap: widget.onTap,
+      imageUrl: backgroundImage,
       isDark: true,
-      backgroundColor: AppDesignSystem.primary,
     );
   }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
 }
+
+// Lightweight overlay which mirrors BannerBase content but without external padding or margins
+// Overlay replaced by centralized BannerOverlay (in banner_base.dart)

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 // Using local asset images instead of network images for brand tiles
 import 'package:shimmer/shimmer.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
