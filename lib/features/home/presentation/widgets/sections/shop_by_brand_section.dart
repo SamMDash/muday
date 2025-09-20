@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+// Using local asset images instead of network images for brand tiles
 import 'package:shimmer/shimmer.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 
@@ -13,10 +15,8 @@ class ShopByBrandSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = AppDesignSystem.isDesktop(context);
     final isTablet = AppDesignSystem.isTablet(context);
-    final isMobile = AppDesignSystem.isMobile(context);
 
     final crossAxisCount = isDesktop ? 6 : (isTablet ? 4 : 3);
     final spacing = AppDesignSystem.spaceSM;
@@ -75,27 +75,70 @@ class ShopByBrandSection extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        CachedNetworkImage(
-                          imageUrl: brand['imageUrl'] ?? '',
-                          fit: BoxFit.cover,
-                          placeholder:
-                              (context, url) => Shimmer.fromColors(
+                        // Load images from assets (first image from each brand folder)
+                        Builder(
+                          builder: (context) {
+                            final imagePath = brand['imagePath'] ?? '';
+
+                            if (imagePath.isEmpty) {
+                              return Shimmer.fromColors(
                                 baseColor: AppDesignSystem.surfaceVariant,
                                 highlightColor: AppDesignSystem.outline
                                     .withValues(alpha: 0.2),
                                 child: Container(
                                   color: AppDesignSystem.surfaceVariant,
                                 ),
-                              ),
-                          errorWidget:
-                              (context, url, error) => Container(
-                                color: AppDesignSystem.surfaceVariant,
-                                child: Icon(
-                                  Icons.storefront_outlined,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                  size: AppDesignSystem.iconSizeXL,
+                              );
+                            }
+
+                            // If there's no imagePath, show shimmer placeholder
+                            if (imagePath.isEmpty) {
+                              return Shimmer.fromColors(
+                                baseColor: AppDesignSystem.surfaceVariant,
+                                highlightColor: AppDesignSystem.outline
+                                    .withValues(alpha: 0.2),
+                                child: Container(
+                                  color: AppDesignSystem.surfaceVariant,
                                 ),
-                              ),
+                              );
+                            }
+
+                            // Directly use Image.asset with errorBuilder — this avoids a failing
+                            // rootBundle.load pre-check which can falsely fail on web if the
+                            // asset key differs. Image.asset will show the image if available
+                            // and call errorBuilder on failure where we log details.
+                            // On the web engine the framework will prepend '/assets/' to
+                            // the asset key when requesting it from the dev server.
+                            // If our key already starts with 'assets/' that causes a
+                            // duplicated '/assets/assets/...' URL and a 404. To avoid
+                            // that, strip the leading 'assets/' only on web. On
+                            // non-web platforms the asset key must include the
+                            // 'assets/' prefix so we leave it unchanged.
+                            final assetKey =
+                                (kIsWeb && imagePath.startsWith('assets/'))
+                                    ? imagePath.substring('assets/'.length)
+                                    : imagePath;
+
+                            return Image.asset(
+                              assetKey,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                LoggerService.logError(
+                                  'ShopByBrandSection: Failed to load asset',
+                                  error: error,
+                                  stackTrace: stackTrace,
+                                );
+                                return Container(
+                                  color: AppDesignSystem.surfaceVariant,
+                                  child: Icon(
+                                    Icons.storefront_outlined,
+                                    color: AppDesignSystem.onSurfaceVariant,
+                                    size: AppDesignSystem.iconSizeXL,
+                                  ),
+                                );
+                              },
+                            );
+                          },
                         ),
                         // Label overlay
                         Align(

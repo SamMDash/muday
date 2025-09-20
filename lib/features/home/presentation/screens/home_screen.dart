@@ -62,7 +62,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       try {
         ref.read(productProvider.notifier).fetchProducts();
       } catch (e, stack) {
-        LoggerService.logError('HomeScreen: Failed to fetch products', error: e, stackTrace: stack);
+        LoggerService.logError(
+          'HomeScreen: Failed to fetch products',
+          error: e,
+          stackTrace: stack,
+        );
       }
     });
   }
@@ -128,7 +132,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         material: product.material ?? '',
       );
     } catch (e, stack) {
-      LoggerService.logError('HomeScreen: Failed to create CartItem', error: e, stackTrace: stack);
+      LoggerService.logError(
+        'HomeScreen: Failed to create CartItem',
+        error: e,
+        stackTrace: stack,
+      );
       rethrow;
     }
   }
@@ -164,68 +172,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _scrollManager.refreshPositions();
     });
     return brandsAsync.when(
-      loading: () => Scaffold(
-        backgroundColor: AppDesignSystem.background,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppDesignSystem.background,
-                AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
-              ],
-            ),
-          ),
-          child: Center(
-            child: Card(
-              elevation: 8,
-              shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDesignSystem.space4),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(AppDesignSystem.spaceLG * 1.5),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: CircularProgressIndicator(
-                        color: AppDesignSystem.primary,
-                        strokeWidth: 3,
-                        strokeCap: StrokeCap.round,
-                      ),
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceLG),
-                    Text(
-                      'Loading Zemen',
-                      style: AppDesignSystem.headlineSmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppDesignSystem.primary,
-                      ),
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceSM),
-                    Text(
-                      'Setting up your shopping experience...',
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
+      loading:
+          () => Scaffold(
+            backgroundColor: AppDesignSystem.background,
+            body: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.background,
+                    AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
                   ],
+                ),
+              ),
+              child: Center(
+                child: Card(
+                  elevation: 8,
+                  shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppDesignSystem.space4),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceLG * 1.5),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.primary.withValues(
+                              alpha: 0.1,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: CircularProgressIndicator(
+                            color: AppDesignSystem.primary,
+                            strokeWidth: 3,
+                            strokeCap: StrokeCap.round,
+                          ),
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceLG),
+                        Text(
+                          'Loading Zemen',
+                          style: AppDesignSystem.headlineSmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.primary,
+                          ),
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceSM),
+                        Text(
+                          'Setting up your shopping experience...',
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
       error: (error, stack) {
-        LoggerService.logError('HomeScreen: Error loading brands', error: error, stackTrace: stack);
+        LoggerService.logError(
+          'HomeScreen: Error loading brands',
+          error: error,
+          stackTrace: stack,
+        );
         return Scaffold(
           backgroundColor: AppDesignSystem.background,
           body: Container(
@@ -287,11 +302,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         ),
                         SizedBox(height: AppDesignSystem.spaceXS),
                         Text(
-                          error.toString().length > 100 
-                            ? '${error.toString().substring(0, 100)}...'
-                            : error.toString(),
+                          error.toString().length > 100
+                              ? '${error.toString().substring(0, 100)}...'
+                              : error.toString(),
                           style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7),
+                            color: AppDesignSystem.onSurfaceVariant.withValues(
+                              alpha: 0.7,
+                            ),
                             fontStyle: FontStyle.italic,
                           ),
                           textAlign: TextAlign.center,
@@ -303,34 +320,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             OutlinedButton(
                               onPressed: () => Navigator.of(context).pop(),
                               style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: AppDesignSystem.outline),
+                                side: BorderSide(
+                                  color: AppDesignSystem.outline,
+                                ),
                                 padding: EdgeInsets.symmetric(
                                   horizontal: AppDesignSystem.spaceLG,
                                   vertical: AppDesignSystem.spaceMD,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesignSystem.space3,
+                                  ),
                                 ),
                               ),
                               child: Text(
                                 'Go Back',
-                                style: TextStyle(color: AppDesignSystem.onSurfaceVariant),
+                                style: TextStyle(
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
                               ),
                             ),
                             SizedBox(width: AppDesignSystem.spaceMD),
                             FilledButton(
-                              onPressed: () => ref.refresh(primaryCategoryProvider),
+                              onPressed:
+                                  () => ref.refresh(primaryCategoryProvider),
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppDesignSystem.primary,
                                 foregroundColor: AppDesignSystem.onPrimary,
                                 elevation: 4,
-                                shadowColor: AppDesignSystem.primary.withValues(alpha: 0.3),
+                                shadowColor: AppDesignSystem.primary.withValues(
+                                  alpha: 0.3,
+                                ),
                                 padding: EdgeInsets.symmetric(
                                   horizontal: AppDesignSystem.spaceLG * 1.5,
                                   vertical: AppDesignSystem.spaceMD,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesignSystem.space3,
+                                  ),
                                 ),
                               ),
                               child: Row(
@@ -399,182 +427,208 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         child: SafeArea(
           child: NestedScrollView(
-          headerSliverBuilder: (context, innerBoxIsScrolled) {
-            // Update scroll state directly - don't schedule it for later
-            _isScrolled = innerBoxIsScrolled;
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
+              // Update scroll state directly - don't schedule it for later
+              _isScrolled = innerBoxIsScrolled;
 
-            final screenWidth = MediaQuery.of(context).size.width;
-            final isLargeScreen = screenWidth > 1024;
+              final screenWidth = MediaQuery.of(context).size.width;
+              final isLargeScreen = screenWidth > 1024;
 
-            if (isLargeScreen) {
+              if (isLargeScreen) {
+                return [
+                  // Combined responsive navigation header for large screens
+                  SliverPersistentHeader(
+                    delegate: StickyResponsiveNavigationDelegate(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        // Handle tab change if needed
+                      },
+                      showHistoryButton: false,
+                      isScrolled: innerBoxIsScrolled, // Pass scroll state
+                    ),
+                    pinned: true,
+                  ),
+                ];
+              }
+
               return [
-                // Combined responsive navigation header for large screens
+                // Custom App Bar that stays at the top (mobile only)
+                CustomSliverAppBar(
+                  onScroll: _handleScrollChange,
+                  isScrolled: innerBoxIsScrolled, // Pass scroll state
+                ),
+                // Search bar that will stick below the app bar (mobile only)
                 SliverPersistentHeader(
-                  delegate: StickyResponsiveNavigationDelegate(
-                    tabController: _tabController,
-                    onTabChanged: (index) {
-                      // Handle tab change if needed
-                    },
-                    showHistoryButton: false,
+                  delegate: StickySearchBarDelegate(
                     isScrolled: innerBoxIsScrolled, // Pass scroll state
+                    onHistoryTap: () {
+                      // Handle history action (e.g., navigation to history screen)
+                    },
+                    child:
+                        SizedBox(), // Empty as we build it in the delegate now
                   ),
                   pinned: true,
                 ),
-              ];
-            }
 
-            return [
-              // Custom App Bar that stays at the top (mobile only)
-              CustomSliverAppBar(
-                onScroll: _handleScrollChange,
-                isScrolled: innerBoxIsScrolled, // Pass scroll state
-              ),
-              // Search bar that will stick below the app bar (mobile only)
-              SliverPersistentHeader(
-                delegate: StickySearchBarDelegate(
-                  isScrolled: innerBoxIsScrolled, // Pass scroll state
-                  onHistoryTap: () {
-                    // Handle history action (e.g., navigation to history screen)
-                  },
-                  child: SizedBox(), // Empty as we build it in the delegate now
-                ),
-                pinned: true,
-              ),
-
-              // Navigation section with brand tabs and categories (mobile only)
-              SliverPersistentHeader(
-                delegate: StickyNavigationDelegate(
-                  child: NavigationSection(
-                    tabController: _tabController,
-                    onTabChanged: (index) {
-                      // Handle tab change if needed
-                    },
+                // Navigation section with brand tabs and categories (mobile only)
+                SliverPersistentHeader(
+                  delegate: StickyNavigationDelegate(
+                    child: NavigationSection(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        // Handle tab change if needed
+                      },
+                    ),
                   ),
+                  pinned: true, // Pinned so it stays at top when scrolled
                 ),
-                pinned: true, // Pinned so it stays at top when scrolled
-              ),
-            ];
-          },
-          body: TabBarView(
-            controller: _tabController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            children:
-                brands.map<Widget>((brand) {
-                  // Use the categoryProvider to get categories for the selected brand
-                  final categoriesAsync = ref.watch(secondaryCategoryProvider);
+              ];
+            },
+            body: TabBarView(
+              controller: _tabController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              children:
+                  brands.map<Widget>((brand) {
+                    // Use the categoryProvider to get categories for the selected brand
+                    final categoriesAsync = ref.watch(
+                      secondaryCategoryProvider,
+                    );
 
-                  return categoriesAsync.when(
-                    loading:
-                        () => Center(
-                          child: Container(
-                            padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                                  decoration: BoxDecoration(
-                                    color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
+                    return categoriesAsync.when(
+                      loading:
+                          () => Center(
+                            child: Container(
+                              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(
+                                      AppDesignSystem.spaceMD,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppDesignSystem.primary.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: CircularProgressIndicator(
+                                      color: AppDesignSystem.primary,
+                                      strokeWidth: 3,
+                                      strokeCap: StrokeCap.round,
+                                    ),
                                   ),
-                                  child: CircularProgressIndicator(
-                                    color: AppDesignSystem.primary,
-                                    strokeWidth: 3,
-                                    strokeCap: StrokeCap.round,
+                                  SizedBox(height: AppDesignSystem.spaceMD),
+                                  Text(
+                                    'Loading categories...',
+                                    style: AppDesignSystem.bodyMedium.copyWith(
+                                      color: AppDesignSystem.onSurfaceVariant,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: AppDesignSystem.spaceMD),
-                                Text(
-                                  'Loading categories...',
-                                  style: AppDesignSystem.bodyMedium.copyWith(
-                                    color: AppDesignSystem.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    error:
-                        (error, stack) => Center(
-                          child: Container(
-                            margin: EdgeInsets.all(AppDesignSystem.spaceLG),
-                            child: Card(
-                              elevation: 8,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppDesignSystem.space4),
-                                side: BorderSide(
-                                  color: AppDesignSystem.error.withValues(alpha: 0.2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                                      decoration: BoxDecoration(
-                                        color: AppDesignSystem.errorContainer,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.category_outlined,
-                                        size: AppDesignSystem.iconSizeLG,
-                                        color: AppDesignSystem.error,
-                                      ),
-                                    ),
-                                    SizedBox(height: AppDesignSystem.spaceMD),
-                                    Text(
-                                      'Categories Unavailable',
-                                      style: AppDesignSystem.titleMedium.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: AppDesignSystem.error,
-                                      ),
-                                    ),
-                                    SizedBox(height: AppDesignSystem.spaceSM),
-                                    Text(
-                                      'Unable to load product categories',
-                                      style: AppDesignSystem.bodyMedium.copyWith(
-                                        color: AppDesignSystem.onSurfaceVariant,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: AppDesignSystem.spaceLG),
-                                    FilledButton.icon(
-                                      onPressed: () => ref.refresh(secondaryCategoryProvider),
-                                      icon: Icon(Icons.refresh, size: 18),
-                                      label: const Text('Retry'),
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: AppDesignSystem.primary,
-                                        foregroundColor: AppDesignSystem.onPrimary,
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: AppDesignSystem.spaceLG,
-                                          vertical: AppDesignSystem.spaceMD,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                ],
                               ),
                             ),
                           ),
-                        ),
-                    data:
-                        (brandCategories) => _buildTabContent(
-                          context,
-                          brandCategories,
-                          trendMaps,
-                          shopLatestFilterMaps,
-                          isMobile,
-                        ),
-                  );
-                }).toList(),
-          ),
+                      error:
+                          (error, stack) => Center(
+                            child: Container(
+                              margin: EdgeInsets.all(AppDesignSystem.spaceLG),
+                              child: Card(
+                                elevation: 8,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesignSystem.space4,
+                                  ),
+                                  side: BorderSide(
+                                    color: AppDesignSystem.error.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.all(
+                                    AppDesignSystem.spaceLG,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.all(
+                                          AppDesignSystem.spaceMD,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppDesignSystem.errorContainer,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.category_outlined,
+                                          size: AppDesignSystem.iconSizeLG,
+                                          color: AppDesignSystem.error,
+                                        ),
+                                      ),
+                                      SizedBox(height: AppDesignSystem.spaceMD),
+                                      Text(
+                                        'Categories Unavailable',
+                                        style: AppDesignSystem.titleMedium
+                                            .copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: AppDesignSystem.error,
+                                            ),
+                                      ),
+                                      SizedBox(height: AppDesignSystem.spaceSM),
+                                      Text(
+                                        'Unable to load product categories',
+                                        style: AppDesignSystem.bodyMedium
+                                            .copyWith(
+                                              color:
+                                                  AppDesignSystem
+                                                      .onSurfaceVariant,
+                                            ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      SizedBox(height: AppDesignSystem.spaceLG),
+                                      FilledButton.icon(
+                                        onPressed:
+                                            () => ref.refresh(
+                                              secondaryCategoryProvider,
+                                            ),
+                                        icon: Icon(Icons.refresh, size: 18),
+                                        label: const Text('Retry'),
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor:
+                                              AppDesignSystem.primary,
+                                          foregroundColor:
+                                              AppDesignSystem.onPrimary,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: AppDesignSystem.spaceLG,
+                                            vertical: AppDesignSystem.spaceMD,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              AppDesignSystem.space3,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      data:
+                          (brandCategories) => _buildTabContent(
+                            context,
+                            brandCategories,
+                            trendMaps,
+                            shopLatestFilterMaps,
+                            isMobile,
+                          ),
+                    );
+                  }).toList(),
             ),
+          ),
         ),
       ),
     );
@@ -640,9 +694,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
                   SizedBox(height: HomeScreenConstants.sectionSpacing),
 
-                  // Pass the converted trend maps instead of the TrendModel objects
+                  // Ethiopian-themed Trend Report (use local assets)
                   TrendReport(
-                    trends: trendMaps,
+                    trends: [
+                      {
+                        'title': 'Habesha Chic',
+                        'imagePath':
+                            'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+                        'category': 'Habesha Kemis',
+                      },
+                      {
+                        'title': 'Chiffon Elegance',
+                        'imagePath':
+                            'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+                        'category': 'Chiffon',
+                      },
+                      {
+                        'title': 'Ceremonial Colors',
+                        'imagePath':
+                            'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
+                        'category': 'Traditional',
+                      },
+                      {
+                        'title': 'Cultural Accessories',
+                        'imagePath':
+                            'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
+                        'category': 'Jewellery',
+                      },
+                    ],
                     onTrendTap: (title, category, imageUrl) {
                       final productState = ref.read(productProvider);
                       // Filter products based on the trend category
@@ -743,35 +822,83 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             SliverToBoxAdapter(
               child: ShopByBrandSection(
                 brands: [
+                  // Chiffon category -> brand folders
                   {
-                    'name': 'NOVA MEN',
-                    'imageUrl':
-                        'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'name': 'Aniye chiffon',
+                    'imagePath':
+                        'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
                   },
                   {
-                    'name': 'NOVA LUXE',
-                    'imageUrl':
-                        'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'name': 'Chiffon by messi',
+                    'imagePath':
+                        'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
                   },
                   {
-                    'name': 'NOVA CURVE',
-                    'imageUrl':
-                        'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'name': 'Lewam chiffon',
+                    'imagePath':
+                        'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
                   },
                   {
-                    'name': 'NOVA KIDS',
-                    'imageUrl':
-                        'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'name': 'Lidiya chiffon',
+                    'imagePath':
+                        'assets/images/chiffon/lidiya_chiffon/lidiya_chiffon_1.jpg',
                   },
                   {
-                    'name': 'NOVA SPORT',
-                    'imageUrl':
-                        'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'name': 'Mercy chiffon',
+                    'imagePath':
+                        'assets/images/chiffon/mercy_chiffon/mercy_chiffon_1.jpg',
+                  },
+                  // Habesha Kemis category -> brand folders
+                  {
+                    'name': 'weg design',
+                    'imagePath':
+                        'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
                   },
                   {
-                    'name': 'NOVA BEAUTY',
-                    'imageUrl':
-                        'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                    'name': 'Selam design',
+                    'imagePath':
+                        'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+                  },
+                  {
+                    'name': 'Queens closet',
+                    'imagePath':
+                        'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+                  },
+                  {
+                    'name': 'Hindeke habesha dress',
+                    'imagePath':
+                        'assets/images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
+                  },
+                  {
+                    'name': 'Habesha dress(store)',
+                    'imagePath':
+                        'assets/images/habesha_kemis/habesha_dress(store)/habesha_dress(store)_1.jpg',
+                  },
+                  // Leather category -> brand folders
+                  {
+                    'name': 'Abyssinia lether',
+                    'imagePath':
+                        'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+                  },
+                  {
+                    'name': 'Dalga leather',
+                    'imagePath':
+                        'assets/images/leather/dalga_leather/dalga_leather_1.jpg',
+                  },
+                  {
+                    'name': 'Infinite lether',
+                    'imagePath':
+                        'assets/images/leather/infinite_lether/infinite_lether_1.jpg',
+                  },
+                  {
+                    'name': 'Sabawian lether',
+                    'imagePath':
+                        'assets/images/leather/sabawian_lether/sabawian_lether_1.jpg',
+                  },
+                  {
+                    'name': 'Tibeb lether',
+                    'imagePath':
+                        'assets/images/leather/tibeb_lether/tibeb_lether_1.jpg',
                   },
                 ],
               ),
@@ -826,39 +953,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: ShopByCatalogSection(
                 categories: [
                   {
-                    'name': 'Dresses',
+                    'name': 'Habesha Kemis',
                     'imageUrl':
-                        'https://images.pexels.com/photos/1308881/pexels-photo-1308881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
                   },
                   {
-                    'name': 'Matching Sets',
+                    'name': 'Chiffon Dresses',
                     'imageUrl':
-                        'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
                   },
                   {
-                    'name': 'Tops',
+                    'name': 'Ethiopian Jewelry',
                     'imageUrl':
-                        'https://images.pexels.com/photos/919278/pexels-photo-919278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
                   },
                   {
-                    'name': 'Bottoms',
+                    'name': 'Handwoven Shawls',
                     'imageUrl':
-                        'https://images.pexels.com/photos/1007018/pexels-photo-1007018.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/habesha_kemis/selam_design/selam_design_2.jpg',
                   },
                   {
-                    'name': 'Shoes',
+                    'name': 'Traditional Scarves',
                     'imageUrl':
-                        'https://images.pexels.com/photos/32128438/pexels-photo-32128438/free-photo-of-casual-male-fashion-in-jakarta-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
                   },
                   {
-                    'name': 'Sleepwear',
+                    'name': 'Wedding Habesha',
                     'imageUrl':
-                        'https://images.pexels.com/photos/388415/pexels-photo-388415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
                   },
                   {
-                    'name': 'Activewear',
+                    'name': 'Coffee Ceremony Attire',
                     'imageUrl':
-                        'https://images.pexels.com/photos/32123490/pexels-photo-32123490/free-photo-of-trendy-woman-in-casual-fashion-surrounded-by-pampas-grass.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                        'assets/images/habesha_kemis/weg_design/weg_design_3.jpg',
                   },
                 ],
                 onCategoryTap: (categoryName, imageUrl) {

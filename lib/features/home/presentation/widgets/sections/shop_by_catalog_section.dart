@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 // For SystemMouseCursors
@@ -268,25 +269,70 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                CachedNetworkImage(
-                  imageUrl: category['imageUrl'] ?? '',
-                  fit: BoxFit.cover,
-                  placeholder:
-                      (context, url) => Shimmer.fromColors(
+                Builder(
+                  builder: (context) {
+                    final imageUrl = category['imageUrl'] ?? '';
+
+                    if (imageUrl.isEmpty) {
+                      return Shimmer.fromColors(
                         baseColor: AppDesignSystem.surfaceVariant,
                         highlightColor: AppDesignSystem.outline.withValues(
                           alpha: 0.2,
                         ),
                         child: Container(color: AppDesignSystem.surfaceVariant),
-                      ),
-                  errorWidget:
-                      (context, url, error) => Container(
-                        color: AppDesignSystem.surfaceVariant,
-                        child: Icon(
-                          Icons.broken_image,
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-                      ),
+                      );
+                    }
+
+                    // Local asset handling: follow the same web-safe approach used in ShopByBrandSection
+                    if (imageUrl.startsWith('assets/')) {
+                      final assetKey =
+                          (kIsWeb && imageUrl.startsWith('assets/'))
+                              ? imageUrl.substring('assets/'.length)
+                              : imageUrl;
+
+                      return Image.asset(
+                        assetKey,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          LoggerService.logError(
+                            'ShopByCatalogSection: Failed to load asset',
+                            error: error,
+                            stackTrace: stackTrace,
+                          );
+                          return Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(
+                              Icons.broken_image,
+                              color: AppDesignSystem.onSurfaceVariant,
+                            ),
+                          );
+                        },
+                      );
+                    }
+
+                    return CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.cover,
+                      placeholder:
+                          (context, url) => Shimmer.fromColors(
+                            baseColor: AppDesignSystem.surfaceVariant,
+                            highlightColor: AppDesignSystem.outline.withValues(
+                              alpha: 0.2,
+                            ),
+                            child: Container(
+                              color: AppDesignSystem.surfaceVariant,
+                            ),
+                          ),
+                      errorWidget:
+                          (context, url, error) => Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(
+                              Icons.broken_image,
+                              color: AppDesignSystem.onSurfaceVariant,
+                            ),
+                          ),
+                    );
+                  },
                 ),
                 // Gradient overlay for better text visibility
                 Container(
