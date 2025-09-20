@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +7,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
 import '../../services/product_management_service.dart';
-import '../../../../shared/services/navigation_service.dart';
-import '../../../../shared/models/navigation_model.dart';
 import '../widgets/addproducts/advanced_color_picker.dart';
 import '../widgets/addproducts/advanced_size_selector.dart';
 
@@ -104,16 +101,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _shippingCostController = TextEditingController();
   final _freeShippingThreshold = TextEditingController();
 
-  // Multi-category selection
-  String? _selectedPrimaryCategory;
-  String? _selectedSecondaryCategory;
-  List<String> _selectedSecondaryCategories =
-      []; // Multiple secondary categories
-  List<String> _selectedVisibilityCategories =
-      []; // Categories where seller appears
-  List<String> _selectedCrossCategoryTags =
-      []; // Tags for cross-category discovery
-  bool _isFeatured = false; // Featured product flag
+  // Enhanced brand selection
+  String? _selectedBrand; // Selected brand from dropdown
+  bool _isCustomBrand = false; // Whether user selected custom brand option
 
   // Enhanced product properties
   String _selectedCondition = 'new';
@@ -141,13 +131,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   bool _requiresSignature = false;
   bool _allowPickup = false;
   bool _expressShippingAvailable = false;
-
-  // Category data
-  List<CatalogItem> _primaryCategories = [];
-  List<CatalogItem> _secondaryCategories = [];
-  List<CatalogItem> _allCategories =
-      []; // All categories for visibility selection
-  bool _isLoadingCategories = false;
 
   // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
@@ -203,67 +186,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     'Business',
   ];
 
-  Future<void> _loadPrimaryCategories() async {
-    setState(() => _isLoadingCategories = true);
-    try {
-      final categories = await NavigationService.getPrimaryCategories();
-      setState(() {
-        _primaryCategories = categories;
-        _isLoadingCategories = false;
-      });
-    } catch (e) {
-      setState(() => _isLoadingCategories = false);
-    }
-  }
-
-  Future<void> _loadSecondaryCategories(String primaryCategory) async {
-    setState(() => _isLoadingCategories = true);
-    try {
-      final categories = await NavigationService.getSecondaryCategories(
-        primaryCategory,
-      );
-      setState(() {
-        _secondaryCategories = categories;
-        _isLoadingCategories = false;
-      });
-    } catch (e) {
-      setState(() => _isLoadingCategories = false);
-    }
-  }
-
-  Future<void> _loadAllCategories() async {
-    try {
-      final primaryCategories = await NavigationService.getPrimaryCategories();
-      final allCategories = <CatalogItem>[];
-
-      // Add primary categories
-      allCategories.addAll(primaryCategories);
-
-      // Load secondary categories for each primary category
-      for (final primary in primaryCategories) {
-        try {
-          final secondaries = await NavigationService.getSecondaryCategories(
-            primary.id,
-          );
-          allCategories.addAll(secondaries);
-        } catch (e) {
-          // Continue loading other categories if one fails
-        }
-      }
-
-      setState(() {
-        _allCategories = allCategories;
-      });
-    } catch (e) {
-      // Handle error loading categories
-    }
-  }
-
   @override
   void initState() {
     super.initState();
-    _loadPrimaryCategories();
-    _loadAllCategories(); // Load all categories for multi-selection
     // Load default category attributes (if any default category is available)
     // This will ensure colors are available when the widget first loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -369,7 +294,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (_descriptionController.text.isNotEmpty) completedFields++;
     if (_priceController.text.isNotEmpty) completedFields++;
     if (_skuController.text.isNotEmpty) completedFields++;
-    if (_brandController.text.isNotEmpty) completedFields++;
+    if (_selectedBrand != null || _brandController.text.isNotEmpty) {
+      completedFields++;
+    }
     if (_manufacturerController.text.isNotEmpty) completedFields++;
     if (_modelNumberController.text.isNotEmpty) completedFields++;
     if (_weightController.text.isNotEmpty) completedFields++;
@@ -407,9 +334,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (_handlingTimeController.text.isNotEmpty) completedFields++;
     if (_packagingInstructions.text.isNotEmpty) completedFields++;
 
-    // Check categories and colors
-    if (_selectedPrimaryCategory != null) completedFields++;
-    if (_selectedSecondaryCategories.isNotEmpty) completedFields++;
+    // Check colors
     final productAttributes = ref.read(productAttributesProvider);
     if (productAttributes.selectedColorIds.isNotEmpty) completedFields++;
 
@@ -582,7 +507,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Container(
+                SizedBox(
                   height: 2,
                   child: LinearProgressIndicator(
                     value: _formProgress,
@@ -656,8 +581,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 _buildSEOMarketingSection(),
                 const SizedBox(height: 24),
                 _buildShippingLogisticsSection(),
-                const SizedBox(height: 24),
-                _buildCategorySection(),
                 const SizedBox(height: 24),
                 _buildAttributesSection(),
                 const SizedBox(height: 24),
@@ -741,25 +664,118 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: TextFormField(
-                          controller: _brandController,
-                          decoration: const InputDecoration(
-                            labelText: 'Brand *',
-                            hintText: 'Product brand',
-                            prefixIcon: Icon(Icons.business_outlined),
-                            filled: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            DropdownButtonFormField<String>(
+                              initialValue: _selectedBrand,
+                              decoration: const InputDecoration(
+                                labelText: 'Brand *',
+                                hintText: 'Select or enter brand',
+                                prefixIcon: Icon(Icons.business_outlined),
+                                filled: true,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                ),
                               ),
+                              items: const [
+                                DropdownMenuItem(
+                                  value: 'HABESHA_KEMIS',
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.local_florist,
+                                        color: Colors.orange,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text('Habesha Kemis'),
+                                    ],
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'CHIFFON',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.texture, color: Colors.pink),
+                                      SizedBox(width: 8),
+                                      Text('Chiffon'),
+                                    ],
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'LEATHER',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.work, color: Colors.brown),
+                                      SizedBox(width: 8),
+                                      Text('Leather'),
+                                    ],
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'JEWELLERY',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.diamond, color: Colors.amber),
+                                      SizedBox(width: 8),
+                                      Text('Jewellery'),
+                                    ],
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'CUSTOM',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.add, color: Colors.blue),
+                                      SizedBox(width: 8),
+                                      Text('Custom Brand'),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                setState(() {
+                                  _selectedBrand = value;
+                                  _isCustomBrand = value == 'CUSTOM';
+                                  if (!_isCustomBrand) {
+                                    _brandController.text = value ?? '';
+                                  }
+                                });
+                              },
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Brand is required';
+                                }
+                                return null;
+                              },
                             ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Brand is required';
-                            }
-                            return null;
-                          },
+                            if (_isCustomBrand) ...[
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                controller: _brandController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Custom Brand Name',
+                                  hintText: 'Enter your brand name',
+                                  prefixIcon: Icon(Icons.edit),
+                                  filled: true,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (_isCustomBrand &&
+                                      (value == null || value.trim().isEmpty)) {
+                                    return 'Custom brand name is required';
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -851,7 +867,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
                   // Condition Dropdown
                   DropdownButtonFormField<String>(
-                    value: _selectedCondition,
+                    initialValue: _selectedCondition,
                     decoration: const InputDecoration(
                       labelText: 'Condition *',
                       prefixIcon: Icon(Icons.stars_outlined),
@@ -1019,7 +1035,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             children: [
                               Expanded(
                                 child: DropdownButtonFormField<String>(
-                                  value: _selectedCurrency,
+                                  initialValue: _selectedCurrency,
                                   decoration: const InputDecoration(
                                     labelText: 'Currency',
                                     prefixIcon: Icon(
@@ -1058,7 +1074,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               const SizedBox(width: 16),
                               Expanded(
                                 child: DropdownButtonFormField<String>(
-                                  value: _selectedPricingStrategy,
+                                  initialValue: _selectedPricingStrategy,
                                   decoration: const InputDecoration(
                                     labelText: 'Pricing Strategy',
                                     prefixIcon: Icon(
@@ -1612,7 +1628,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     child: field,
                   ),
                 )
-                .toList(),
+                ,
           ],
         ),
       ),
@@ -1943,7 +1959,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     child: field,
                   ),
                 )
-                .toList(),
+                ,
           ],
         ),
       ),
@@ -2264,7 +2280,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     child: field,
                   ),
                 )
-                .toList(),
+                ,
           ],
         ),
       ),
@@ -2313,7 +2329,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     Icons.settings_outlined,
                     [
                       DropdownButtonFormField<String>(
-                        value: _selectedShippingClass,
+                        initialValue: _selectedShippingClass,
                         decoration: const InputDecoration(
                           labelText: 'Shipping Class',
                           prefixIcon: Icon(Icons.category_outlined),
@@ -2616,285 +2632,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     child: field,
                   ),
                 )
-                .toList(),
+                ,
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildCategorySection() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.category_outlined,
-                        color: Colors.black54,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Category & Multi-Category Setup',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Primary Category Selection (Required)
-                  Card(
-                    elevation: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Primary Category (Required)',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Primary Category Dropdown
-                          DropdownButtonFormField<String>(
-                            decoration: const InputDecoration(
-                              labelText: 'Primary Category',
-                              border: OutlineInputBorder(),
-                              helperText: 'Main category for this product',
-                            ),
-                            value: _selectedPrimaryCategory,
-                            hint: const Text('Select Primary Category'),
-                            items:
-                                _primaryCategories.map((category) {
-                                  return DropdownMenuItem<String>(
-                                    value: category.id,
-                                    child: Text(category.name),
-                                  );
-                                }).toList(),
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedPrimaryCategory = value;
-                                _selectedSecondaryCategory = null;
-                                _secondaryCategories = [];
-                              });
-                              if (value != null) {
-                                _loadSecondaryCategories(value);
-                                // Load attributes for the selected category
-                                ref
-                                    .read(categoryAttributesProvider.notifier)
-                                    .loadCategoryAttributes(value);
-                                ref
-                                    .read(productAttributesProvider.notifier)
-                                    .clearSelections();
-                              } else {
-                                ref
-                                    .read(categoryAttributesProvider.notifier)
-                                    .clearAttributes();
-                              }
-                            },
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please select a primary category';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Secondary Category Dropdown
-                          DropdownButtonFormField<String>(
-                            decoration: const InputDecoration(
-                              labelText: 'Secondary Category',
-                              border: OutlineInputBorder(),
-                              helperText:
-                                  'Specific subcategory for this product',
-                            ),
-                            value: _selectedSecondaryCategory,
-                            hint: const Text('Select Secondary Category'),
-                            items:
-                                _secondaryCategories.map((category) {
-                                  return DropdownMenuItem<String>(
-                                    value: category.id,
-                                    child: Text(category.name),
-                                  );
-                                }).toList(),
-                            onChanged:
-                                _selectedPrimaryCategory != null
-                                    ? (value) {
-                                      setState(() {
-                                        _selectedSecondaryCategory = value;
-                                      });
-                                    }
-                                    : null,
-                            validator: (value) {
-                              // Secondary category is optional - no validation required
-                              return null;
-                            },
-                          ),
-
-                          if (_isLoadingCategories) ...[
-                            const SizedBox(height: 16),
-                            const Center(child: CircularProgressIndicator()),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Additional Categories (Optional)
-                  Card(
-                    elevation: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Additional Categories (Optional)',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Select additional categories where this product should also appear',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          _buildMultiCategorySelector(
-                            'Secondary Categories',
-                            _allCategories,
-                            _selectedSecondaryCategories,
-                            (categories) => setState(
-                              () => _selectedSecondaryCategories = categories,
-                            ),
-                            'Add this product to multiple categories',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Seller Visibility (Optional)
-                  Card(
-                    elevation: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Seller Visibility Settings (Optional)',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Categories where your seller profile should be discoverable',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          _buildMultiCategorySelector(
-                            'Seller Visibility Categories',
-                            _allCategories,
-                            _selectedVisibilityCategories,
-                            (categories) => setState(
-                              () => _selectedVisibilityCategories = categories,
-                            ),
-                            'Make your store discoverable in these categories',
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          // Cross-category tags
-                          _buildCrossCategoryTagsField(),
-
-                          const SizedBox(height: 16),
-
-                          // Featured product checkbox
-                          Row(
-                            children: [
-                              Checkbox(
-                                value: _isFeatured,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _isFeatured = value ?? false;
-                                  });
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Featured Product',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    const Text(
-                                      'Mark as featured for priority display',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: Colors.black54,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -3638,10 +3379,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Advanced color selector using server-managed colors and custom colors
   Widget _buildEnhancedColorSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
-    final category = _selectedPrimaryCategory ?? 'all';
 
     return AdvancedColorPicker(
-      category: category,
+      category: 'all',
       selectedColorIds: productAttributes.selectedColorIds,
       onSelectionChanged: (List<String> colorIds) {
         // Update the selected colors in the provider
@@ -3655,10 +3395,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Advanced size selector using server-managed sizes
   Widget _buildEnhancedSizeSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
-    final category = _selectedPrimaryCategory ?? 'all';
 
     return AdvancedSizeSelector(
-      category: category,
+      category: 'all',
       selectedSizeIds: productAttributes.selectedSizeIds,
       onSelectionChanged: (List<String> sizeIds) {
         // Update the selected sizes in the provider
@@ -3730,7 +3469,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     Expanded(
                       flex: 1,
                       child: DropdownButtonFormField<String>(
-                        value: _selectedWeightUnit,
+                        initialValue: _selectedWeightUnit,
                         decoration: const InputDecoration(
                           labelText: 'Unit',
                           filled: true,
@@ -3834,7 +3573,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     SizedBox(
                       width: 80,
                       child: DropdownButtonFormField<String>(
-                        value: _selectedDimensionUnit,
+                        initialValue: _selectedDimensionUnit,
                         decoration: const InputDecoration(
                           labelText: 'Unit',
                           filled: true,
@@ -4031,13 +3770,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Generate a unique SKU based on product details and timestamp
   String _generateUniqueSKU() {
     final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-    final categoryPrefix =
-        _selectedPrimaryCategory?.substring(0, 3).toUpperCase() ?? 'PRD';
+    final brandPrefix =
+        _brandController.text.trim().isNotEmpty
+            ? _brandController.text.trim().substring(0, 3).toUpperCase()
+            : 'PRD';
     final namePrefix =
         _nameController.text.trim().isNotEmpty
             ? _nameController.text.trim().substring(0, 3).toUpperCase()
             : 'ITM';
-    return '$categoryPrefix-$namePrefix-$timestamp';
+    return '$brandPrefix-$namePrefix-$timestamp';
   }
 
   /// Generate a URL-friendly slug from the product name
@@ -4070,15 +3811,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
-    if (_selectedPrimaryCategory == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a primary category')),
-      );
-      return;
-    }
-
-    // Secondary category is optional - removed validation
 
     if (_selectedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -4142,15 +3874,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
         'brand':
-            _styleController.text.trim(), // Use style field as brand for now
-        'primaryCategory': _selectedPrimaryCategory!,
-        'secondaryCategory':
-            _selectedSecondaryCategory ?? _selectedPrimaryCategory!,
-        // Multi-category support
-        'secondaryCategories': _selectedSecondaryCategories,
-        'sellerVisibilityCategories': _selectedVisibilityCategories,
-        'crossCategoryTags': _selectedCrossCategoryTags,
-        'featured': _isFeatured,
+            _isCustomBrand
+                ? _brandController.text.trim()
+                : (_selectedBrand ?? _brandController.text.trim()),
+        // Category fields removed - products will be categorized by attributes instead
         // Existing fields
         'color': productAttributes.selectedColorIds,
         'size': productAttributes.selectedSizeIds,
@@ -4243,13 +3970,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _discountController.clear();
     _skuController.clear();
     _metaDescriptionController.clear();
+    _brandController.clear();
 
     setState(() {
-      _selectedPrimaryCategory = null;
-      _selectedSecondaryCategory = null;
-      _primaryCategories = [];
-      _secondaryCategories = [];
-      _isLoadingCategories = false;
+      _selectedBrand = null;
+      _isCustomBrand = false;
       _selectedTags.clear();
       _selectedOccasions.clear();
       _selectedKeywords.clear();
@@ -4299,136 +4024,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         );
       }
     }
-  }
-
-  // Helper method for multi-category selection
-  Widget _buildMultiCategorySelector(
-    String title,
-    List<CatalogItem> availableCategories,
-    List<String> selectedCategories,
-    Function(List<String>) onChanged,
-    String helperText,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          helperText,
-          style: const TextStyle(fontSize: 14, color: Colors.black54),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children:
-              availableCategories.map((category) {
-                final isSelected = selectedCategories.contains(category.id);
-                return FilterChip(
-                  label: Text(category.name),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    final updatedCategories = List<String>.from(
-                      selectedCategories,
-                    );
-                    if (selected) {
-                      updatedCategories.add(category.id);
-                    } else {
-                      updatedCategories.remove(category.id);
-                    }
-                    onChanged(updatedCategories);
-                  },
-                  selectedColor: Colors.black.withOpacity(0.1),
-                  checkmarkColor: Colors.black,
-                );
-              }).toList(),
-        ),
-        if (selectedCategories.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            '${selectedCategories.length} categories selected',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
-          ),
-        ],
-      ],
-    );
-  }
-
-  // Helper method for cross-category tags
-  Widget _buildCrossCategoryTagsField() {
-    final TextEditingController tagsController = TextEditingController();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Cross-Category Discovery Tags',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Tags to help customers find this product across different categories',
-          style: TextStyle(fontSize: 14, color: Colors.black54),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: tagsController,
-                decoration: const InputDecoration(
-                  labelText: 'Add tag',
-                  border: OutlineInputBorder(),
-                  hintText: 'e.g., trending, bestseller, seasonal',
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: () {
-                final tag = tagsController.text.trim();
-                if (tag.isNotEmpty &&
-                    !_selectedCrossCategoryTags.contains(tag)) {
-                  setState(() {
-                    _selectedCrossCategoryTags.add(tag);
-                    tagsController.clear();
-                  });
-                }
-              },
-              child: const Text('Add'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (_selectedCrossCategoryTags.isNotEmpty) ...[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children:
-                _selectedCrossCategoryTags.map((tag) {
-                  return Chip(
-                    label: Text(tag),
-                    deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () {
-                      setState(() {
-                        _selectedCrossCategoryTags.remove(tag);
-                      });
-                    },
-                  );
-                }).toList(),
-          ),
-        ] else ...[
-          const Text(
-            'No tags added yet',
-            style: TextStyle(fontSize: 14, color: Colors.black54),
-          ),
-        ],
-      ],
-    );
   }
 
   Widget _buildProductPreviewSection() {
@@ -4662,7 +4257,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                 ),
               )
-              .toList(),
+              ,
         ],
       ),
     );
@@ -4877,10 +4472,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       {
         'title': 'At least one product image',
         'isValid': _selectedImages.isNotEmpty,
-      },
-      {
-        'title': 'Product category',
-        'isValid': _selectedPrimaryCategory != null,
       },
       {
         'title': 'Stock quantity',
