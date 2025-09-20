@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/core/utils/responsive_layout.dart';
-import 'package:zemen/shared/services/logger_service.dart';
+import '../../../../../core/design/app_design_system.dart';
+import '../../../../../shared/services/logger_service.dart';
 
 /// LoadMoreButton displays a button to load more items, with loading indicator.
 /// Uses LoggerService for error handling.
 class LoadMoreButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
-  
+
   const LoadMoreButton({
     super.key,
     required this.onPressed,
@@ -16,9 +16,9 @@ class LoadMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
-    final isTablet = context.isTablet;
-    final isDesktop = context.isDesktop;
+    final isMobile = AppDesignSystem.isMobile(context);
+    final isTablet = AppDesignSystem.isTablet(context);
+    final isDesktop = AppDesignSystem.isDesktop(context);
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -26,45 +26,68 @@ class LoadMoreButton extends StatelessWidget {
         ),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveLayout.getHorizontalPadding(context).left, 
-            vertical: isMobile ? 24 : 32
+            horizontal: AppDesignSystem.spaceLG,
+            vertical:
+                isMobile ? AppDesignSystem.spaceMD : AppDesignSystem.spaceLG,
           ),
-          child: ElevatedButton(
-            onPressed: isLoading ? null : () {
-              try {
-                if (onPressed != null) onPressed!();
-              } catch (e, stack) {
-                LoggerService.logError('LoadMoreButton: Error on load more', error: e, stackTrace: stack);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.black,
-              disabledBackgroundColor: Colors.grey,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-              ),
-              padding: EdgeInsets.symmetric(
-                vertical: isMobile ? 16 : 20
-              ),
-              minimumSize: Size(double.infinity, isMobile ? 50 : 60),
-            ),
-            child: isLoading 
-              ? SizedBox(
-                  width: isMobile ? 20 : 24, 
-                  height: isMobile ? 20 : 24, 
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: isMobile ? 2 : 3,
+          child: Semantics(
+            button: true,
+            enabled: !isLoading,
+            label: 'Load more products',
+            child: AnimatedSwitcher(
+              duration: AppDesignSystem.animationFast,
+              child: ElevatedButton(
+                key: ValueKey<bool>(isLoading),
+                onPressed:
+                    isLoading
+                        ? null
+                        : () {
+                          try {
+                            if (onPressed != null) onPressed!();
+                          } catch (e, stack) {
+                            LoggerService.logError(
+                              'LoadMoreButton: Error on load more',
+                              error: e,
+                              stackTrace: stack,
+                            );
+                          }
+                        },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppDesignSystem.primary,
+                  disabledBackgroundColor: AppDesignSystem.surfaceVariant,
+                  foregroundColor: AppDesignSystem.onPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusFull,
+                    ),
                   ),
-                ) 
-              : Text(
-                  "Load more",
-                  style: TextStyle(
-                    fontSize: context.responsiveFontSize(16),
-                    fontWeight: FontWeight.bold,
+                  padding: EdgeInsets.symmetric(
+                    vertical:
+                        isMobile
+                            ? AppDesignSystem.spaceMD
+                            : AppDesignSystem.spaceLG,
                   ),
+                  minimumSize: Size(double.infinity, isMobile ? 48 : 56),
                 ),
+                child:
+                    isLoading
+                        ? SizedBox(
+                          width: isMobile ? 20 : 24,
+                          height: isMobile ? 20 : 24,
+                          child: CircularProgressIndicator(
+                            color: AppDesignSystem.onPrimary,
+                            strokeWidth: isMobile ? 2 : 3,
+                          ),
+                        )
+                        : Text(
+                          "Load more",
+                          style: AppDesignSystem.bodyLarge.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+              ),
+            ),
           ),
         ),
       ),

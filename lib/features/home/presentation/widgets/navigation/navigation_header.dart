@@ -653,17 +653,22 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 20.0), // Reduced padding
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.spaceXL,
+      ), // Reduced padding
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Logo on the left with subtle styling
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceMD,
+              vertical: AppDesignSystem.spaceSM,
+            ),
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
               border: Border.all(
                 color: AppDesignSystem.surfaceVariant,
                 width: 1,
@@ -695,7 +700,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
             ),
           ),
 
-          const SizedBox(width: 16), // Reduced spacing between logo and tabs
+          SizedBox(
+            width: AppDesignSystem.spaceLG,
+          ), // Reduced spacing between logo and tabs
           // Brand navigation tabs in the middle - adjust to take appropriate space
           Expanded(
             flex: 3, // Allocate more space for tabs
@@ -705,24 +712,24 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                   child: TabBar(
                     controller: tabController,
                     tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-                    labelColor: Colors.black,
+                    labelColor: AppDesignSystem.onSurface,
                     unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
-                    indicatorColor: Colors.black,
+                    indicatorColor: AppDesignSystem.primary,
                     dividerColor: Colors.transparent, // Remove the divider
                     indicatorSize: TabBarIndicatorSize.label,
                     isScrollable: true,
                     padding: const EdgeInsets.only(
                       left: 0,
                     ), // No additional padding here since we already have the SizedBox for spacing                    tabAlignment: TabAlignment.start, // Set alignment to start to ensure tabs start from left
-                    labelStyle: const TextStyle(
-                      fontSize: 12, // Reduced font size
+                    labelStyle: AppDesignSystem.labelLarge.copyWith(
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 0.8, // Reduced letter spacing
+                      letterSpacing: 0.8,
                     ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontSize: 12, // Reduced font size
+                    unselectedLabelStyle: AppDesignSystem.labelMedium.copyWith(
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: 0.6, // Reduced letter spacing
+                      letterSpacing: 0.6,
                     ),
                     onTap: (index) {
                       if (onTabChanged != null) onTabChanged!(index);
@@ -778,25 +785,32 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   // Helper method to create cool styled icon buttons
   Widget _buildCoolIconButton(IconData icon) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2),
+      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
       child: Material(
         color: AppDesignSystem.surface, // Ensure white background
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
           onTap: () {
             // Handle icon action based on icon type
           },
+          hoverColor: AppDesignSystem.surfaceVariant,
+          focusColor: AppDesignSystem.surfaceVariant,
+          splashColor: AppDesignSystem.primary.withValues(alpha: 0.08),
           child: Container(
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(AppDesignSystem.spaceSM),
             decoration: BoxDecoration(
               color: AppDesignSystem.surface, // Ensure white background
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
               border: Border.all(
                 color: AppDesignSystem.surfaceVariant,
                 width: 0.5,
               ),
             ),
-            child: Icon(icon, size: 18, color: Colors.grey.shade700),
+            child: Icon(
+              icon,
+              size: AppDesignSystem.iconSizeSM,
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
           ),
         ),
       ),

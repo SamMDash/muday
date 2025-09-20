@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/design/app_design_system.dart';
 import 'banner_base.dart';
 
 class TopPromotionBanner extends StatelessWidget {
@@ -21,7 +22,7 @@ class TopPromotionBanner extends StatelessWidget {
       subtitle: subtitle,
       buttonText: buttonText,
       onTap: onTap,
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppDesignSystem.surface,
     );
   }
 }

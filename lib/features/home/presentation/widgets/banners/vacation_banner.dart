@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/design/app_design_system.dart';
 import 'banner_base.dart';
 
 class VacationBanner extends StatelessWidget {
@@ -22,7 +23,7 @@ class VacationBanner extends StatelessWidget {
       subtitle: subtitle,
       buttonText: buttonText,
       onTap: onTap,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignSystem.surface,
     );
   }
 }

@@ -1,143 +1,137 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/shared/services/logger_service.dart';
-// For SystemMouseCursors
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
+import '../../../../../core/design/app_design_system.dart';
+import '../../../../../shared/services/logger_service.dart';
 
 class TrendReport extends StatelessWidget {
   final List<Map<String, String>> trends;
   final Function(String title, String category, String imageUrl)? onTrendTap;
 
-  const TrendReport({
-    super.key, 
-    required this.trends, 
-    this.onTrendTap,
-  });
+  const TrendReport({super.key, required this.trends, this.onTrendTap});
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final isPortrait = screenHeight > screenWidth;
-    final isDesktop = screenWidth > 1024;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
-    final crossAxisCount = isDesktop || !isPortrait ? 4 : (isTablet ? 3 : 2);
-    final itemWidth = screenWidth / crossAxisCount; // Use full width
-    final itemHeight = itemWidth * 1.4; // Adjust height proportionally
+    final isDesktop = AppDesignSystem.isDesktop(context);
+    final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
+    final spacing = AppDesignSystem.spaceSM;
 
     return Container(
-      color: Colors.white,
+      color: AppDesignSystem.surface,
+      padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 16.0),
-                  child: Text(
-                    "THE TREND REPORT",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
+            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+            child: Text(
+              'THE TREND REPORT',
+              style: AppDesignSystem.labelSmall.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
           ),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              childAspectRatio: itemWidth / itemHeight,
-              mainAxisSpacing: 0.0, // Remove grid spacing, handle with containers
-              crossAxisSpacing: 0.0, // Remove grid spacing, handle with containers
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                mainAxisSpacing: spacing,
+                crossAxisSpacing: spacing,
+                childAspectRatio: 0.9,
+              ),
+              itemCount: trends.length,
+              itemBuilder: (context, index) {
+                final title = trends[index]['title'] ?? '';
+                final imagePath = trends[index]['imagePath'] ?? '';
+                return _buildTrendItem(context, title, imagePath);
+              },
             ),
-            itemCount: trends.length,
-            itemBuilder: (context, index) {
-              return Container(
-                margin: EdgeInsets.all(4.0), // Control spacing through container margins
-                color: Colors.white,
-                child: _buildTrendItem(
-                  context,
-                  trends[index]['title'] ?? '',
-                  trends[index]['imagePath'] ?? '',
-                  itemWidth,
-                  itemHeight,
-                ),
-              );
-            },
           ),
         ],
       ),
     );
-  }  Widget _buildTrendItem(BuildContext context, String title, String imagePath, double width, double height) {
-    // Get the category from the trend data
-    final category = trends.firstWhere(
-      (trend) => trend['title'] == title,
-      orElse: () => {'category': ''},
-    )['category'] ?? '';
-    
+  }
+
+  Widget _buildTrendItem(BuildContext context, String title, String imagePath) {
+    // Recompute category safely
+    final category =
+        trends.firstWhere(
+          (t) => t['title'] == title,
+          orElse: () => {'category': ''},
+        )['category'] ??
+        '';
+
     return GestureDetector(
       onTap: () {
         try {
-          if (onTrendTap != null) {
-            onTrendTap!(title, category, imagePath);
-          }
+          if (onTrendTap != null) onTrendTap!(title, category, imagePath);
         } catch (e, stack) {
-          LoggerService.logError('TrendReport: Error on trend tap', error: e, stackTrace: stack);
+          LoggerService.logError(
+            'TrendReport: Error on trend tap',
+            error: e,
+            stackTrace: stack,
+          );
         }
       },
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-          ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded( // Use Expanded to prevent overflow
+              Expanded(
                 child: Stack(
                   children: [
-                    SizedBox(
-                      width: width,
-                      height: double.infinity,                      child: ClipRRect(
-                        child: Image.network(
-                          imagePath,
-                          width: width,
-                          height: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {                            return Container(
-                              width: width,
-                              height: double.infinity,
-                              color: Colors.white,
-                              child: Icon(Icons.broken_image, color: Colors.grey[500], size: 40),
-                            );
-                          },
-                        ),
+                    Positioned.fill(
+                      child: CachedNetworkImage(
+                        imageUrl: imagePath,
+                        fit: BoxFit.cover,
+                        placeholder:
+                            (context, url) => Shimmer.fromColors(
+                              baseColor: AppDesignSystem.surfaceVariant,
+                              highlightColor: AppDesignSystem.outline
+                                  .withValues(alpha: 0.2),
+                              child: Container(
+                                color: AppDesignSystem.surfaceVariant,
+                              ),
+                            ),
+                        errorWidget:
+                            (context, url, error) => Container(
+                              color: AppDesignSystem.surfaceVariant,
+                              child: Icon(
+                                Icons.broken_image,
+                                color: AppDesignSystem.onSurfaceVariant,
+                                size: 40,
+                              ),
+                            ),
                       ),
                     ),
                     Positioned(
-                      bottom: 8,
-                      right: 8,
+                      bottom: AppDesignSystem.spaceSM,
+                      right: AppDesignSystem.spaceSM,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spaceSM,
+                          vertical: AppDesignSystem.spaceXS,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.black.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusSM,
+                          ),
                         ),
                         child: Text(
-                          "NEW",
-                          style: TextStyle(
+                          'NEW',
+                          style: AppDesignSystem.labelSmall.copyWith(
                             color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -146,15 +140,14 @@ class TrendReport extends StatelessWidget {
                 ),
               ),
               Container(
-                width: width,
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                padding: EdgeInsets.symmetric(
+                  vertical: AppDesignSystem.spaceSM,
+                ),
+                color: AppDesignSystem.surface,
                 child: Text(
                   title.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                    letterSpacing: 0.5,
+                  style: AppDesignSystem.labelMedium.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 2,

@@ -213,20 +213,33 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   }
 
   Widget _buildBadge(String text, Color color) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.spaceSM,
-        vertical: AppDesignSystem.spaceXS,
-      ),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusXS),
-      ),
-      child: Text(
-        text,
-        style: AppDesignSystem.labelSmall.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
+    // Use a compact chip-style badge with higher contrast and subtle elevation
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppDesignSystem.spaceSM,
+          vertical: AppDesignSystem.spaceXS - 2,
+        ),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+          boxShadow: [
+            BoxShadow(
+              color: AppDesignSystem.overlay,
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Text(
+          text,
+          semanticsLabel: text,
+          style: AppDesignSystem.labelSmall.copyWith(
+            color: AppDesignSystem.onPrimary, // consistent contrast color
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
         ),
       ),
     );
@@ -281,23 +294,30 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
     required VoidCallback onTap,
     Color? color,
   }) {
-    return Container(
-      width: AppDesignSystem.iconSizeLG,
-      height: AppDesignSystem.iconSizeLG,
-      decoration: BoxDecoration(
+    // Elevated circular action with subtle glass effect and tooltip for accessibility
+    return Tooltip(
+      message:
+          icon == Icons.favorite_rounded ||
+                  icon == Icons.favorite_border_rounded
+              ? 'Add to wishlist'
+              : (icon == Icons.shopping_bag_outlined ? 'Add to cart' : ''),
+      child: Material(
         color: AppDesignSystem.background,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        boxShadow: AppDesignSystem.shadowSM,
-      ),
-      child: Material(
-        color: Colors.transparent,
+        elevation: 2,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-          child: Icon(
-            icon,
-            size: AppDesignSystem.iconSizeSM,
-            color: color ?? AppDesignSystem.primary,
+          splashColor: AppDesignSystem.primary.withValues(alpha: 0.08),
+          child: Container(
+            width: AppDesignSystem.iconSizeLG,
+            height: AppDesignSystem.iconSizeLG,
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              size: AppDesignSystem.iconSizeSM,
+              color: color ?? AppDesignSystem.primary,
+            ),
           ),
         ),
       ),

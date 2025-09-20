@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/design/app_design_system.dart';
 import 'banner_base.dart';
 
 class PromotionBanner extends StatelessWidget {
@@ -25,7 +26,7 @@ class PromotionBanner extends StatelessWidget {
       buttonText: buttonText,
       onTap: onTap,
       isDark: true,
-      backgroundColor: Colors.black,
+      backgroundColor: AppDesignSystem.primary,
     );
   }
 }

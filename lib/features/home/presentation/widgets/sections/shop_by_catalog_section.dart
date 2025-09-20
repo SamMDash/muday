@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/shared/services/logger_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
+import '../../../../../core/design/app_design_system.dart';
+import '../../../../../shared/services/logger_service.dart';
 // For SystemMouseCursors
 
 class ShopByCatalogSection extends StatefulWidget {
@@ -84,15 +87,14 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
     final double bottomImageHeight = baseBottomHeight;
 
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.all(AppDesignSystem.spaceLG),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Shop By Category",
-            style: TextStyle(
-              fontSize: isDesktop ? 32.0 : 22.0,
-              fontWeight: FontWeight.bold,
+            'Shop By Category',
+            style: AppDesignSystem.headlineSmall.copyWith(
+              fontWeight: FontWeight.w800,
             ),
           ),
           SizedBox(height: standardSpacing),
@@ -112,7 +114,9 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                           height: featuredImageHeight,
                         ),
                       ),
-                      SizedBox(width: standardSpacing),                      // Remaining images taking the right 2/3
+                      SizedBox(
+                        width: standardSpacing,
+                      ), // Remaining images taking the right 2/3
                       Expanded(
                         flex: 2,
                         child: Column(
@@ -174,7 +178,8 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                                 height: featuredImageHeight,
                               ),
                             ),
-                            SizedBox(width: standardSpacing),                            Expanded(
+                            SizedBox(width: standardSpacing),
+                            Expanded(
                               flex: 1,
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
@@ -192,7 +197,8 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                                 }),
                               ),
                             ),
-                          ],                        ),
+                          ],
+                        ),
                         // Consistent spacing for small screens
                         SizedBox(height: standardSpacing),
                         SingleChildScrollView(
@@ -202,7 +208,9 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                             children: List.generate(4, (index) {
                               final isLast = index == 3;
                               return Container(
-                                margin: EdgeInsets.only(right: isLast ? 0 : standardSpacing),
+                                margin: EdgeInsets.only(
+                                  right: isLast ? 0 : standardSpacing,
+                                ),
                                 width: (maxWidth - (3 * standardSpacing)) / 4,
                                 child: _buildCategoryImage(
                                   widget.categories[index + 3],
@@ -228,7 +236,6 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
   }) {
     // Use the height directly as we've already calculated it properly
     final adjustedHeight = height;
-
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -238,53 +245,81 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
               widget.onCategoryTap!(category['name']!, category['imageUrl']!);
             }
           } catch (e, stack) {
-            LoggerService.logError('ShopByCatalogSection: Error on category tap', error: e, stackTrace: stack);
+            LoggerService.logError(
+              'ShopByCatalogSection: Error on category tap',
+              error: e,
+              stackTrace: stack,
+            );
           }
         },
-        child: Container(
-          height: adjustedHeight,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: NetworkImage(category['imageUrl']!),
-              fit: BoxFit.cover,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withAlpha(25),
-                blurRadius: 5,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              // Gradient overlay for better text visibility
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withAlpha((0.6 * 255).toInt())],
-                    stops: const [0.6, 1.0],
-                  ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          child: Container(
+            height: adjustedHeight,
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.overlay,
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
-              ),
-              Align(
-                alignment: Alignment.bottomLeft,
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Text(
-                    category['name']!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16.0,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 4.0)],
+              ],
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CachedNetworkImage(
+                  imageUrl: category['imageUrl'] ?? '',
+                  fit: BoxFit.cover,
+                  placeholder:
+                      (context, url) => Shimmer.fromColors(
+                        baseColor: AppDesignSystem.surfaceVariant,
+                        highlightColor: AppDesignSystem.outline.withValues(
+                          alpha: 0.2,
+                        ),
+                        child: Container(color: AppDesignSystem.surfaceVariant),
+                      ),
+                  errorWidget:
+                      (context, url, error) => Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Icon(
+                          Icons.broken_image,
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                ),
+                // Gradient overlay for better text visibility
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        AppDesignSystem.overlay.withValues(alpha: 0.6),
+                      ],
+                      stops: const [0.6, 1.0],
                     ),
                   ),
                 ),
-              ),
-            ],
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                    child: Text(
+                      category['name']!,
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        color: AppDesignSystem.onSurface,
+                        fontWeight: FontWeight.w800,
+                        shadows: [
+                          const Shadow(color: Colors.black26, blurRadius: 4.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
