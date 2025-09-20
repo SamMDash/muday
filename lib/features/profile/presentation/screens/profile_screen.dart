@@ -282,15 +282,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 borderRadius: BorderRadius.circular(24),
                 gradient: LinearGradient(
                   colors: [
-                    Colors.blue.shade100.withOpacity(0.7),
-                    Colors.white.withOpacity(0.6),
+                    Colors.blue.shade100.withValues(alpha: 0.7),
+                    Colors.white.withValues(alpha: 0.6),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blue.shade100.withOpacity(0.2),
+                    color: Colors.blue.shade100.withValues(alpha: 0.2),
                     blurRadius: 16,
                     spreadRadius: 2,
                   ),

@@ -5,6 +5,8 @@ class StickyHeaderComponent extends StatelessWidget {
   final Widget child;
   final double? top;
   final bool useElevation;
+  final Color backgroundColor;
+  final Duration animationDuration;
 
   const StickyHeaderComponent({
     super.key,
@@ -12,29 +14,46 @@ class StickyHeaderComponent extends StatelessWidget {
     required this.child,
     this.top,
     this.useElevation = false,
+    this.backgroundColor = Colors.white,
+    this.animationDuration = const Duration(milliseconds: 220),
   });
 
   @override
   Widget build(BuildContext context) {
     // If not visible, return empty widget without any dimensions
-    if (!isVisible) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: useElevation
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
-                ),
-              ]
-            : null,
+    // Use AnimatedOpacity + AnimatedContainer for smooth transitions and
+    // subtle elevation animation. Wrap in SafeArea to respect notches.
+    return SafeArea(
+      top: top == null || top! <= 0,
+      child: AnimatedOpacity(
+        duration: animationDuration,
+        opacity: isVisible ? 1.0 : 0.0,
+        curve: Curves.easeInOut,
+        child: AnimatedContainer(
+          duration: animationDuration,
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            boxShadow:
+                useElevation
+                    ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 6,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                    : null,
+          ),
+          padding: EdgeInsets.only(top: top ?? 0),
+          child: Semantics(
+            container: true,
+            header: true,
+            label: 'Sticky navigation header',
+            child: child,
+          ),
+        ),
       ),
-      child: child,
     );
   }
 }

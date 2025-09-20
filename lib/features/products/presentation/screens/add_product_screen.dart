@@ -1621,14 +1621,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            ...fields
-                .map(
-                  (field) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: field,
-                  ),
-                )
-                ,
+            ...fields.map(
+              (field) => Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: field,
+              ),
+            ),
           ],
         ),
       ),
@@ -1952,14 +1950,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            ...fields
-                .map(
-                  (field) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: field,
-                  ),
-                )
-                ,
+            ...fields.map(
+              (field) => Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: field,
+              ),
+            ),
           ],
         ),
       ),
@@ -2273,14 +2269,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            ...fields
-                .map(
-                  (field) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: field,
-                  ),
-                )
-                ,
+            ...fields.map(
+              (field) => Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: field,
+              ),
+            ),
           ],
         ),
       ),
@@ -2625,14 +2619,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            ...fields
-                .map(
-                  (field) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: field,
-                  ),
-                )
-                ,
+            ...fields.map(
+              (field) => Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: field,
+              ),
+            ),
           ],
         ),
       ),
@@ -4227,37 +4219,33 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           const SizedBox(height: 16),
 
           // Validation Items
-          ...validationItems
-              .map(
-                (item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Icon(
-                        item['isValid']
-                            ? Icons.check_circle
-                            : Icons.error_outline,
-                        size: 20,
-                        color: item['isValid'] ? Colors.green : Colors.red,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          item['title'],
-                          style: TextStyle(
-                            color:
-                                item['isValid']
-                                    ? Colors.green.shade700
-                                    : Colors.red.shade700,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
+          ...validationItems.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    item['isValid'] ? Icons.check_circle : Icons.error_outline,
+                    size: 20,
+                    color: item['isValid'] ? Colors.green : Colors.red,
                   ),
-                ),
-              )
-              ,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item['title'],
+                      style: TextStyle(
+                        color:
+                            item['isValid']
+                                ? Colors.green.shade700
+                                : Colors.red.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -4274,7 +4262,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         border: Border.all(color: Colors.grey.shade300),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
