@@ -5,7 +5,6 @@ import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
-import 'package:zemen/features/home/presentation/providers/trend_provider.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
@@ -160,7 +159,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
     final shopLatestFilters = ref.watch(shopLatestFilterProvider);
-    final trends = ref.watch(trendProvider);
+    // trendProvider removed / not available; we'll build trends from categories below
+    final trends = <TrendModel>[];
     final brandsAsync = ref.watch(primaryCategoryProvider);
 
     // Convert model objects to maps for compatibility with existing components
@@ -643,6 +643,151 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
   ) {
+    // Prepare brand name for matching
+    final brandNameLower = brand.name.toLowerCase().trim();
+
+    // If there's no external trend provider data, build a basic trend list
+    // from the available categories so the TrendReport can display something
+    // relevant to the current tab.
+    String imageForCategory(String name) {
+      final n = name.toLowerCase();
+      if (n.contains('habesha')) {
+        return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
+      }
+      if (n.contains('chiffon')) {
+        return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
+      }
+      if (n.contains('leather') || n.contains('lether')) {
+        return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
+      }
+      // Fallback: empty string will cause TrendReport to show shimmer/placeholder
+      return '';
+    }
+
+    // Curated local trend items per primary tab (Ethiopian-focused)
+    final Map<String, List<Map<String, String>>> curatedTrends = {
+      'Habesha Kemis': [
+        {
+          'title': 'Habesha Chic',
+          'imagePath':
+              'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+          'category': 'Habesha Kemis',
+        },
+        {
+          'title': 'Ceremonial Colors',
+          'imagePath':
+              'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
+          'category': 'Traditional',
+        },
+        {
+          'title': 'Cultural Accessories',
+          'imagePath':
+              'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
+          'category': 'Jewellery',
+        },
+      ],
+      'Chiffon': [
+        {
+          'title': 'Chiffon Elegance',
+          'imagePath':
+              'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+          'category': 'Chiffon',
+        },
+        {
+          'title': 'Soft Drapes',
+          'imagePath':
+              'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+          'category': 'Chiffon Dresses',
+        },
+      ],
+      'Leather': [
+        {
+          'title': 'Crafted Leather',
+          'imagePath':
+              'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+          'category': 'Leather',
+        },
+      ],
+    };
+
+    // try to find a curated match for the current brand
+    String? curatedKey;
+    for (final key in curatedTrends.keys) {
+      final kl = key.toLowerCase();
+      if (brandNameLower.contains(kl) || kl.contains(brandNameLower)) {
+        curatedKey = key;
+        break;
+      }
+    }
+
+    final List<Map<String, String>> baseTrends =
+        trendMaps.isNotEmpty
+            ? List<Map<String, String>>.from(trendMaps)
+            : (curatedKey != null
+                ? curatedTrends[curatedKey]!
+                : categories
+                    .map(
+                      (c) => {
+                        'title': c.name,
+                        'imagePath': imageForCategory(c.name),
+                        'category': c.name,
+                      },
+                    )
+                    .toList());
+
+    // First try to match trends by the primary brand/tab name (case-insensitive)
+    List<Map<String, String>> filteredTrends =
+        baseTrends.where((trend) {
+          final cat = (trend['category'] ?? '').toLowerCase();
+          return cat.contains(brandNameLower) || brandNameLower.contains(cat);
+        }).toList();
+
+    // If no direct matches, try matching by the tab's categories list
+    if (filteredTrends.isEmpty && categories.isNotEmpty) {
+      final categoryNames =
+          categories.map((c) => c.name.toLowerCase()).toList();
+      filteredTrends =
+          baseTrends.where((trend) {
+            final cat = (trend['category'] ?? '').toLowerCase();
+            return categoryNames.any(
+              (cn) => cn.contains(cat) || cat.contains(cn),
+            );
+          }).toList();
+    }
+
+    // Fallback aliases - common variants
+    if (filteredTrends.isEmpty) {
+      final Map<String, List<String>> trendAliases = {
+        'Habesha Kemis': ['habesha', 'habesha kemis', 'traditional'],
+        'Chiffon': ['chiffon', 'chiffon dresses'],
+        'Leather': ['leather', 'lether'],
+      };
+      String? matchedAliasKey;
+      for (final entry in trendAliases.entries) {
+        for (final alias in entry.value) {
+          final a = alias.toLowerCase();
+          if (brandNameLower.contains(a) || a.contains(brandNameLower)) {
+            matchedAliasKey = entry.key;
+            break;
+          }
+        }
+        if (matchedAliasKey != null) break;
+      }
+      if (matchedAliasKey != null) {
+        filteredTrends =
+            baseTrends
+                .where(
+                  (t) => (t['category'] ?? '').toLowerCase().contains(
+                    matchedAliasKey!.toLowerCase(),
+                  ),
+                )
+                .toList();
+      }
+    }
+
+    // Final fallback: show constructed base trends if nothing matched to avoid empty UI
+    if (filteredTrends.isEmpty)
+      filteredTrends = List<Map<String, String>>.from(baseTrends);
     // Generate a truly unique identifier for this tab content
     final String tabIdentifier =
         categories.isNotEmpty
@@ -698,32 +843,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
                   // Ethiopian-themed Trend Report (use local assets)
                   TrendReport(
-                    trends: [
-                      {
-                        'title': 'Habesha Chic',
-                        'imagePath':
-                            'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
-                        'category': 'Habesha Kemis',
-                      },
-                      {
-                        'title': 'Chiffon Elegance',
-                        'imagePath':
-                            'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
-                        'category': 'Chiffon',
-                      },
-                      {
-                        'title': 'Ceremonial Colors',
-                        'imagePath':
-                            'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
-                        'category': 'Traditional',
-                      },
-                      {
-                        'title': 'Cultural Accessories',
-                        'imagePath':
-                            'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
-                        'category': 'Jewellery',
-                      },
-                    ],
+                    trends: filteredTrends,
                     onTrendTap: (title, category, imageUrl) {
                       final productState = ref.read(productProvider);
                       // Filter products based on the trend category
