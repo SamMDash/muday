@@ -23,7 +23,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
   final _styleController = TextEditingController();
-  final _countInStockController = TextEditingController();
+  // _countInStockController removed as part of inventory management cleanup
   final _discountController = TextEditingController();
   final _skuController = TextEditingController();
   final _metaDescriptionController = TextEditingController();
@@ -42,17 +42,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // Specification controllers removed
 
   // Inventory management controllers
-  final _lowStockThresholdController = TextEditingController();
-  final _reorderPointController = TextEditingController();
-  final _reorderQuantityController = TextEditingController();
-  final _supplierController = TextEditingController();
-  final _supplierContactController = TextEditingController();
-  final _batchNumberController = TextEditingController();
-  final _lotNumberController = TextEditingController();
-  final _expirationDateController = TextEditingController();
-  final _storageLocationController = TextEditingController();
-  final _warehouseController = TextEditingController();
-  final _shelfLocationController = TextEditingController();
+  // Inventory management removed per request
 
   // SEO and Marketing controllers
   final _seoTitleController = TextEditingController();
@@ -71,16 +61,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _bulkQuantity2Controller = TextEditingController();
   final _bulkPrice3Controller = TextEditingController();
   final _bulkQuantity3Controller = TextEditingController();
-  final _taxRateController = TextEditingController();
-
-  // Shipping and logistics controllers
-  final _shippingClassController = TextEditingController();
-  final _handlingTimeController = TextEditingController();
-  final _packagingInstructions = TextEditingController();
-  final _shippingRestrictions = TextEditingController();
-  final _deliveryOptions = TextEditingController();
-  final _shippingCostController = TextEditingController();
-  final _freeShippingThreshold = TextEditingController();
+  // _taxRateController removed
 
   // Enhanced brand selection
   String? _selectedBrand; // Selected brand from dropdown
@@ -103,14 +84,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String _selectedPricingStrategy = 'fixed';
   bool _enableBulkPricing = false;
   bool _enableWholesalePricing = false;
-  bool _applyTax = true;
-
-  // Shipping and logistics properties
-  String _selectedShippingClass = 'standard';
-  bool _enableFreeShipping = false;
-  bool _requiresSignature = false;
-  bool _allowPickup = false;
-  bool _expressShippingAvailable = false;
+  // _applyTax removed
 
   // Non-attribute product properties (managed locally)
   List<String> _selectedTags = [];
@@ -126,8 +100,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // UI state
   bool _isLoading = false;
-  bool _showAdvancedFields =
-      false; // Predefined options for non-attribute fields
 
   // Progress tracking and auto-save
   double _formProgress = 0.0;
@@ -136,31 +108,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Timer? _autoSaveTimer;
   final List<String> _availableTags = [
     'trending',
-    'new-arrival',
-    'bestseller',
     'sale',
     'limited-edition',
     'casual',
     'formal',
-    'party',
-    'work',
-    'weekend',
-    'vacation',
-    'comfortable',
-    'stylish',
-    'elegant',
-    'sporty',
-    'classic',
   ];
 
   final List<String> _availableOccasions = [
-    'Casual',
-    'Work',
-    'Party',
-    'Date Night',
     'Wedding',
     'Vacation',
-    'Sports',
     'Formal',
     'Weekend',
     'Holiday',
@@ -208,11 +164,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _warrantyController,
       _originCountryController,
       // Specification controllers removed
-      _lowStockThresholdController,
-      _reorderPointController,
-      _reorderQuantityController,
-      _supplierController,
-      _supplierContactController,
+      // Inventory controllers removed
       _seoTitleController,
       _seoKeywordsController,
       _urlSlugController,
@@ -227,14 +179,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _bulkQuantity2Controller,
       _bulkPrice3Controller,
       _bulkQuantity3Controller,
-      _taxRateController,
-      _shippingClassController,
-      _handlingTimeController,
-      _packagingInstructions,
-      _shippingRestrictions,
-      _deliveryOptions,
-      _shippingCostController,
-      _freeShippingThreshold,
     ];
 
     for (final controller in controllers) {
@@ -266,11 +210,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Check product details
     // Specification fields removed from progress tracking
 
-    // Check inventory
-    if (_countInStockController.text.isNotEmpty) completedFields++;
-    if (_lowStockThresholdController.text.isNotEmpty) completedFields++;
-    if (_reorderPointController.text.isNotEmpty) completedFields++;
-    if (_supplierController.text.isNotEmpty) completedFields++;
+    // Inventory checks removed from progress tracking
 
     // Check SEO
     if (_seoTitleController.text.isNotEmpty) completedFields++;
@@ -278,11 +218,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (_urlSlugController.text.isNotEmpty) completedFields++;
 
     // Check pricing
-    if (_taxRateController.text.isNotEmpty) completedFields++;
-
-    // Check shipping
-    if (_handlingTimeController.text.isNotEmpty) completedFields++;
-    if (_packagingInstructions.text.isNotEmpty) completedFields++;
+    // tax removed from progress tracking
+    // packaging instructions removed from progress tracking
 
     // Check colors
     final productAttributes = ref.read(productAttributesProvider);
@@ -325,7 +262,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _descriptionController.dispose();
     _priceController.dispose();
     _styleController.dispose();
-    _countInStockController.dispose();
+    // _countInStockController removed
     _discountController.dispose();
     _skuController.dispose();
     _metaDescriptionController.dispose();
@@ -343,18 +280,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Product details controllers
     // Specification controllers disposed earlier have been removed
 
-    // Inventory management controllers
-    _lowStockThresholdController.dispose();
-    _reorderPointController.dispose();
-    _reorderQuantityController.dispose();
-    _supplierController.dispose();
-    _supplierContactController.dispose();
-    _batchNumberController.dispose();
-    _lotNumberController.dispose();
-    _expirationDateController.dispose();
-    _storageLocationController.dispose();
-    _warehouseController.dispose();
-    _shelfLocationController.dispose();
+    // Inventory management removed
 
     // SEO and Marketing controllers
     _seoTitleController.dispose();
@@ -373,16 +299,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _bulkQuantity2Controller.dispose();
     _bulkPrice3Controller.dispose();
     _bulkQuantity3Controller.dispose();
-    _taxRateController.dispose();
-
-    // Shipping and logistics controllers
-    _shippingClassController.dispose();
-    _handlingTimeController.dispose();
-    _packagingInstructions.dispose();
-    _shippingRestrictions.dispose();
-    _deliveryOptions.dispose();
-    _shippingCostController.dispose();
-    _freeShippingThreshold.dispose();
+    // tax controller removed
 
     // Dispose auto-save timer
     _autoSaveTimer?.cancel();
@@ -393,101 +310,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(64),
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF212121), Color(0xFF424242)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            title: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.add_box_rounded, color: Colors.white),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Add Product',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    if (_isAutoSaving) ...[
-                      const SizedBox(width: 12),
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white70,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Text(
-                        'Saving...',
-                        style: TextStyle(color: Colors.white70, fontSize: 12),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: 2,
-                  child: LinearProgressIndicator(
-                    value: _formProgress,
-                    backgroundColor: Colors.white24,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  child:
-                      _isLoading
-                          ? const SizedBox(
-                            key: ValueKey('loading'),
-                            width: 28,
-                            height: 28,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.white,
-                            ),
-                          )
-                          : ElevatedButton(
-                            key: const ValueKey('save'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed: _submitProduct,
-                            child: const Text(
-                              'SAVE',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      // AppBar removed per request — content occupies full screen
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -499,25 +322,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildBasicInfoSection(),
                 const SizedBox(height: 24),
-                _buildProductDetailsSection(),
                 const SizedBox(height: 24),
-                _buildInventoryManagementSection(),
-                const SizedBox(height: 24),
+                // Inventory Management removed per request
                 _buildSEOMarketingSection(),
                 const SizedBox(height: 24),
-                _buildShippingLogisticsSection(),
                 const SizedBox(height: 24),
                 _buildAttributesSection(),
                 const SizedBox(height: 24),
                 _buildImageSection(),
-                const SizedBox(height: 24),
-                _buildAdvancedSection(),
                 const SizedBox(height: 24),
                 _buildProductPreviewSection(),
                 const SizedBox(height: 32),
@@ -1088,7 +906,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
                           // Stock Quantity
                           TextFormField(
-                            controller: _countInStockController,
+                            // Stock Quantity removed
                             decoration: const InputDecoration(
                               labelText: 'Stock Quantity *',
                               hintText: '0',
@@ -1209,48 +1027,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
                           const SizedBox(height: 16),
 
-                          // Tax Settings
-                          SwitchListTile(
-                            title: const Text('Apply Tax'),
-                            subtitle: const Text(
-                              'Include tax in price calculation',
-                            ),
-                            value: _applyTax,
-                            onChanged: (value) {
-                              setState(() {
-                                _applyTax = value;
-                              });
-                            },
-                          ),
-
-                          if (_applyTax) ...[
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _taxRateController,
-                              decoration: const InputDecoration(
-                                labelText: 'Tax Rate (%)',
-                                hintText: '15.0',
-                                prefixIcon: Icon(Icons.receipt_outlined),
-                                suffixText: '%',
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                                helperText: 'VAT or applicable tax rate',
-                              ),
-                              keyboardType: TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
-                                ),
-                              ],
-                            ),
-                          ],
-
+                          // Tax settings removed
                           const SizedBox(height: 16),
                           TextFormField(
                             controller: _styleController,
@@ -1269,6 +1046,57 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Moved Advanced Options (previously in _buildAdvancedSection)
+                  // These fields are now part of the Basic Information card.
+                  TextFormField(
+                    controller: _discountController,
+                    decoration: const InputDecoration(
+                      labelText: 'Discount (%)',
+                      hintText: '0',
+                      prefixIcon: Icon(Icons.percent_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d+\.?\d{0,2}'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _skuController,
+                    decoration: const InputDecoration(
+                      labelText: 'SKU',
+                      hintText: 'Product identifier',
+                      prefixIcon: Icon(Icons.qr_code_2_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _metaDescriptionController,
+                    decoration: const InputDecoration(
+                      labelText: 'Meta Description',
+                      hintText: 'SEO meta description',
+                      prefixIcon: Icon(Icons.search_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                    maxLines: 2,
                   ),
                 ],
               ),
@@ -1333,377 +1161,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         ),
       ],
     );
-  }
-
-  Widget _buildProductDetailsSection() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 600),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.inventory_outlined,
-                        color: Colors.black54,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Product Details & Specifications',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  // Product details & specifications removed per request
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  // Specification helper widgets removed
-
-  Widget _buildInventoryManagementSection() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 600),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.warehouse_outlined,
-                        color: Colors.black54,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Inventory Management',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Stock Alerts & Thresholds
-                  _buildInventoryCard(
-                    'Stock Alerts & Thresholds',
-                    Icons.notifications_outlined,
-                    [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _lowStockThresholdController,
-                              decoration: const InputDecoration(
-                                labelText: 'Low Stock Threshold',
-                                hintText: '10',
-                                prefixIcon: Icon(Icons.warning_outlined),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                                helperText:
-                                    'Alert when stock drops below this level',
-                              ),
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _reorderPointController,
-                              decoration: const InputDecoration(
-                                labelText: 'Reorder Point',
-                                hintText: '20',
-                                prefixIcon: Icon(Icons.refresh_outlined),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                                helperText:
-                                    'Reorder when stock reaches this level',
-                              ),
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      TextFormField(
-                        controller: _reorderQuantityController,
-                        decoration: const InputDecoration(
-                          labelText: 'Reorder Quantity',
-                          hintText: '100',
-                          prefixIcon: Icon(Icons.add_shopping_cart_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Standard quantity to reorder',
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Supplier Information
-                  _buildInventoryCard(
-                    'Supplier Information',
-                    Icons.business_outlined,
-                    [
-                      TextFormField(
-                        controller: _supplierController,
-                        decoration: const InputDecoration(
-                          labelText: 'Primary Supplier',
-                          hintText: 'Supplier name',
-                          prefixIcon: Icon(Icons.storefront_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                      ),
-                      TextFormField(
-                        controller: _supplierContactController,
-                        decoration: const InputDecoration(
-                          labelText: 'Supplier Contact',
-                          hintText: 'Email or phone number',
-                          prefixIcon: Icon(Icons.contact_phone_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Batch & Lot Tracking
-                  _buildInventoryCard(
-                    'Batch & Lot Tracking',
-                    Icons.qr_code_2_outlined,
-                    [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _batchNumberController,
-                              decoration: const InputDecoration(
-                                labelText: 'Batch Number',
-                                hintText: 'BTC001',
-                                prefixIcon: Icon(
-                                  Icons.batch_prediction_outlined,
-                                ),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _lotNumberController,
-                              decoration: const InputDecoration(
-                                labelText: 'Lot Number',
-                                hintText: 'LOT001',
-                                prefixIcon: Icon(Icons.numbers_outlined),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      TextFormField(
-                        controller: _expirationDateController,
-                        decoration: const InputDecoration(
-                          labelText: 'Expiration Date',
-                          hintText: 'YYYY-MM-DD (if applicable)',
-                          prefixIcon: Icon(Icons.event_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Leave empty for non-perishable items',
-                        ),
-                        onTap: () => _selectExpirationDate(),
-                        readOnly: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Storage & Location
-                  _buildInventoryCard(
-                    'Storage & Location',
-                    Icons.location_on_outlined,
-                    [
-                      TextFormField(
-                        controller: _warehouseController,
-                        decoration: const InputDecoration(
-                          labelText: 'Warehouse',
-                          hintText: 'Main Warehouse A',
-                          prefixIcon: Icon(Icons.warehouse_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _storageLocationController,
-                              decoration: const InputDecoration(
-                                labelText: 'Storage Location',
-                                hintText: 'Aisle A1',
-                                prefixIcon: Icon(Icons.place_outlined),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _shelfLocationController,
-                              decoration: const InputDecoration(
-                                labelText: 'Shelf/Bin',
-                                hintText: 'Shelf B-01',
-                                prefixIcon: Icon(Icons.shelves),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildInventoryCard(String title, IconData icon, List<Widget> fields) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: Colors.black87),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...fields.map(
-              (field) => Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: field,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _selectExpirationDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now().add(const Duration(days: 365)),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 3650)), // 10 years
-      helpText: 'Select Expiration Date',
-    );
-
-    if (picked != null) {
-      setState(() {
-        _expirationDateController.text =
-            '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
-      });
-    }
   }
 
   Widget _buildSEOMarketingSection() {
@@ -1973,356 +1430,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Widget _buildSEOCard(String title, IconData icon, List<Widget> fields) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: Colors.black87),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...fields.map(
-              (field) => Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: field,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildShippingLogisticsSection() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 600),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.local_shipping_outlined,
-                        color: Colors.black54,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Shipping & Logistics',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Shipping Configuration
-                  _buildShippingCard(
-                    'Shipping Configuration',
-                    Icons.settings_outlined,
-                    [
-                      DropdownButtonFormField<String>(
-                        initialValue: _selectedShippingClass,
-                        decoration: const InputDecoration(
-                          labelText: 'Shipping Class',
-                          prefixIcon: Icon(Icons.category_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'standard',
-                            child: Text('Standard Shipping'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'express',
-                            child: Text('Express Shipping'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'overnight',
-                            child: Text('Overnight Delivery'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'economy',
-                            child: Text('Economy Shipping'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'fragile',
-                            child: Text('Fragile Items'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'oversized',
-                            child: Text('Oversized Items'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedShippingClass = value;
-                            });
-                          }
-                        },
-                      ),
-                      TextFormField(
-                        controller: _handlingTimeController,
-                        decoration: const InputDecoration(
-                          labelText: 'Handling Time',
-                          hintText: 'e.g., 1-2 business days',
-                          prefixIcon: Icon(Icons.schedule_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Time to prepare item for shipping',
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _shippingCostController,
-                              decoration: const InputDecoration(
-                                labelText: 'Shipping Cost',
-                                hintText: '0.00',
-                                prefixIcon: Icon(Icons.attach_money),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                              ),
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _freeShippingThreshold,
-                              decoration: const InputDecoration(
-                                labelText: 'Free Shipping Above',
-                                hintText: '500.00',
-                                prefixIcon: Icon(Icons.card_giftcard_outlined),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                              ),
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Delivery Options
-                  _buildShippingCard(
-                    'Delivery Options',
-                    Icons.delivery_dining_outlined,
-                    [
-                      SwitchListTile(
-                        title: const Text('Free Shipping Available'),
-                        subtitle: const Text(
-                          'Offer free shipping for this product',
-                        ),
-                        value: _enableFreeShipping,
-                        onChanged: (value) {
-                          setState(() {
-                            _enableFreeShipping = value;
-                          });
-                        },
-                      ),
-                      SwitchListTile(
-                        title: const Text('Express Shipping Available'),
-                        subtitle: const Text(
-                          'Offer expedited delivery options',
-                        ),
-                        value: _expressShippingAvailable,
-                        onChanged: (value) {
-                          setState(() {
-                            _expressShippingAvailable = value;
-                          });
-                        },
-                      ),
-                      SwitchListTile(
-                        title: const Text('In-Store Pickup Available'),
-                        subtitle: const Text(
-                          'Allow customers to pick up locally',
-                        ),
-                        value: _allowPickup,
-                        onChanged: (value) {
-                          setState(() {
-                            _allowPickup = value;
-                          });
-                        },
-                      ),
-                      SwitchListTile(
-                        title: const Text('Signature Required'),
-                        subtitle: const Text('Require signature upon delivery'),
-                        value: _requiresSignature,
-                        onChanged: (value) {
-                          setState(() {
-                            _requiresSignature = value;
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Packaging & Special Instructions
-                  _buildShippingCard(
-                    'Packaging & Instructions',
-                    Icons.inventory_outlined,
-                    [
-                      TextFormField(
-                        controller: _packagingInstructions,
-                        decoration: const InputDecoration(
-                          labelText: 'Packaging Instructions',
-                          hintText: 'Special packaging requirements',
-                          prefixIcon: Icon(Icons.category_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Instructions for warehouse staff',
-                        ),
-                        maxLines: 2,
-                      ),
-                      TextFormField(
-                        controller: _shippingRestrictions,
-                        decoration: const InputDecoration(
-                          labelText: 'Shipping Restrictions',
-                          hintText:
-                              'Countries/regions where shipping is not available',
-                          prefixIcon: Icon(Icons.block_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Specify any shipping limitations',
-                        ),
-                        maxLines: 2,
-                      ),
-                      TextFormField(
-                        controller: _deliveryOptions,
-                        decoration: const InputDecoration(
-                          labelText: 'Special Delivery Options',
-                          hintText: 'White glove, installation, etc.',
-                          prefixIcon: Icon(Icons.room_service_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Additional delivery services',
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Dimensional Weight Info
-                  if (_requiresShipping) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.blue[50],
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.blue[200]!),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                color: Colors.blue[700],
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Dimensional Weight Calculation',
-                                style: TextStyle(
-                                  color: Colors.blue[700],
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Shipping cost will be calculated based on both actual weight and dimensional weight (L × W × H ÷ 5000). The higher value will be used for shipping calculations.',
-                            style: TextStyle(
-                              color: Colors.blue[700],
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildShippingCard(String title, IconData icon, List<Widget> fields) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -2943,122 +2050,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  Widget _buildAdvancedSection() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.settings_outlined,
-                            color: Colors.black54,
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Advanced Options',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _showAdvancedFields = !_showAdvancedFields;
-                          });
-                        },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: Text(_showAdvancedFields ? 'Hide' : 'Show'),
-                      ),
-                    ],
-                  ),
-                  if (_showAdvancedFields) ...[
-                    const SizedBox(height: 18),
-                    TextFormField(
-                      controller: _discountController,
-                      decoration: const InputDecoration(
-                        labelText: 'Discount (%)',
-                        hintText: '0',
-                        prefixIcon: Icon(Icons.percent_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d+\.?\d{0,2}'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _skuController,
-                      decoration: const InputDecoration(
-                        labelText: 'SKU',
-                        hintText: 'Product identifier',
-                        prefixIcon: Icon(Icons.qr_code_2_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _metaDescriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Meta Description',
-                        hintText: 'SEO meta description',
-                        prefixIcon: Icon(Icons.search_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                      maxLines: 2,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Widget _buildMultiSelectField(
     String label,
     List<String> options,
@@ -3408,7 +2399,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             productAttributes.selectedMaterialIds.isNotEmpty
                 ? productAttributes.selectedMaterialIds.first
                 : '',
-        'countInStock': int.parse(_countInStockController.text),
+        // 'countInStock' removed as inventory is managed elsewhere
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
         // Server expects occasion as an array
@@ -3489,7 +2480,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _descriptionController.clear();
     _priceController.clear();
     _styleController.clear();
-    _countInStockController.clear();
+    // countInStock cleared elsewhere or removed
     _discountController.clear();
     _skuController.clear();
     _metaDescriptionController.clear();
@@ -3713,7 +2704,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildValidationSummary() {
     final validationItems = _getValidationItems();
     final completedItems =
-        validationItems.where((item) => item['isValid']).length;
+        validationItems.where((item) => item['isValid'] == true).length;
     final totalItems = validationItems.length;
 
     return Container(
@@ -3756,9 +2747,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               child: Row(
                 children: [
                   Icon(
-                    item['isValid'] ? Icons.check_circle : Icons.error_outline,
+                    item['isValid'] == true
+                        ? Icons.check_circle
+                        : Icons.error_outline,
                     size: 20,
-                    color: item['isValid'] ? Colors.green : Colors.red,
+                    color: item['isValid'] == true ? Colors.green : Colors.red,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -3766,7 +2759,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       item['title'],
                       style: TextStyle(
                         color:
-                            item['isValid']
+                            item['isValid'] == true
                                 ? Colors.green.shade700
                                 : Colors.red.shade700,
                         fontWeight: FontWeight.w500,
@@ -3927,10 +2920,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   children: [
                     if (_skuController.text.isNotEmpty)
                       _buildDetailChip('SKU: ${_skuController.text}'),
-                    if (_countInStockController.text.isNotEmpty)
-                      _buildDetailChip(
-                        'Stock: ${_countInStockController.text}',
-                      ),
+                    // Stock preview removed
                     if (productAttributes.selectedColorIds.isNotEmpty)
                       _buildDetailChip(
                         '${productAttributes.selectedColorIds.length} Colors',
@@ -3981,7 +2971,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       },
       {
         'title': 'Stock quantity',
-        'isValid': _countInStockController.text.isNotEmpty,
+        // Stock validation removed (inventory handled separately)
+        // Provide a default isValid value to avoid null issues in the UI
+        'isValid': true,
       },
       {
         'title': 'SKU (Stock Keeping Unit)',
@@ -3991,12 +2983,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'title': 'Product specifications',
         'isValid':
             _brandController.text.isNotEmpty || _specifications.isNotEmpty,
-      },
-      {
-        'title': 'Shipping information',
-        'isValid':
-            _shippingClassController.text.isNotEmpty ||
-            _requiresShipping == false,
       },
     ];
   }

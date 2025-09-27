@@ -970,7 +970,6 @@ class _EnhancedProductDetailScreenState
         'Foldable design',
       ],
       reviews: [],
-      isNew: false,
       status: 'active',
       occasion: [],
       discount: 50.0,

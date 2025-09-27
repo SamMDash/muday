@@ -42,11 +42,11 @@ class Product {
   final DateTime? updatedAt; // NEW: Last update timestamp
   final List<String> careInstructions;
   final List<String> features;
-  // Add missing fields for isNew, occasion, originalPrice
-  final bool isNew;
+  // Add missing field for originalPrice
   final double originalPrice;
 
-  // Trust-related properties
+  // Removed seller/trust related fields (kept model lean and server-aligned)
+  // Reintroduce optional seller/trust fields for UI compatibility
   final bool hasWarranty;
   final bool isFreeShipping;
   final bool isFastDelivery;
@@ -55,17 +55,16 @@ class Product {
   final double sellerRating;
   final int sellerReviewCount;
 
+  /// Backwards-compatible `isNew` (maps to `isNewArrival`)
+  bool get isNew => isNewArrival;
+
   /// Returns discount percentage if discount is available
   double get discountPercentage =>
-      discount != null && discount! > 0 && originalPrice > 0
-          ? (discount! / originalPrice) * 100
-          : 0.0;
+      // server stores `discount` as a percentage (e.g. 20 means 20%)
+      discount ?? 0.0;
 
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
-
-  /// Returns number of reviews
-  int get reviewsCount => numReviews;
 
   /// Returns number of reviews
   int get reviewCount => numReviews;
@@ -106,7 +105,6 @@ class Product {
     required this.specifications,
     required this.reviews,
     this.thumbnailUrl,
-    required this.isNew,
     this.selectedColor,
     this.selectedSize,
     required this.status,
@@ -125,6 +123,7 @@ class Product {
     this.isNewArrival = false,
     this.isBestseller = false,
     this.isOnSale = false,
+    // seller/trust-related fields (optional)
     this.hasWarranty = false,
     this.isFreeShipping = false,
     this.isFastDelivery = false,
@@ -162,19 +161,12 @@ class Product {
                 .toList() ??
             [],
         thumbnailUrl: json['thumbnailUrl']?.toString(),
-        isNew: json['isNewArrival'] ?? json['isNew'] ?? false,
+        // map server `isNewArrival` directly
         occasion: _toStringList(json['occasion']),
         originalPrice: _toDouble(json['originalPrice']),
         isNewArrival: json['isNewArrival'] ?? false,
         isBestseller: json['isBestseller'] ?? false,
         isOnSale: json['isOnSale'] ?? false,
-        hasWarranty: json['hasWarranty'] ?? false,
-        isFreeShipping: json['isFreeShipping'] ?? false,
-        isFastDelivery: json['isFastDelivery'] ?? false,
-        sellerName: json['sellerName']?.toString(),
-        isVerifiedSeller: json['isVerifiedSeller'] ?? false,
-        sellerRating: _toDouble(json['sellerRating']),
-        sellerReviewCount: _toInt(json['sellerReviewCount']),
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
@@ -228,13 +220,6 @@ class Product {
       'isNewArrival': isNewArrival,
       'isBestseller': isBestseller,
       'isOnSale': isOnSale,
-      'hasWarranty': hasWarranty,
-      'isFreeShipping': isFreeShipping,
-      'isFastDelivery': isFastDelivery,
-      'sellerName': sellerName,
-      'isVerifiedSeller': isVerifiedSeller,
-      'sellerRating': sellerRating,
-      'sellerReviewCount': sellerReviewCount,
       'selectedColor': selectedColor,
       'selectedSize': selectedSize,
       'status': status,
@@ -305,7 +290,8 @@ class Product {
       specifications: specifications ?? this.specifications,
       reviews: reviews ?? this.reviews,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      isNew: isNew ?? this.isNew,
+      // preserve isNewArrival via isNew param for backward compat
+      isNewArrival: isNew ?? this.isNewArrival,
       selectedColor: selectedColor ?? this.selectedColor,
       selectedSize: selectedSize ?? this.selectedSize,
       status: status ?? this.status,
