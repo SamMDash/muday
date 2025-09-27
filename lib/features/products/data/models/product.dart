@@ -291,7 +291,7 @@ class Product {
       reviews: reviews ?? this.reviews,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       // preserve isNewArrival via isNew param for backward compat
-      isNewArrival: isNew ?? this.isNewArrival,
+      isNewArrival: isNew ?? isNewArrival,
       selectedColor: selectedColor ?? this.selectedColor,
       selectedSize: selectedSize ?? this.selectedSize,
       status: status ?? this.status,

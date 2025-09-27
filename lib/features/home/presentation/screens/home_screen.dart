@@ -786,8 +786,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
 
     // Final fallback: show constructed base trends if nothing matched to avoid empty UI
-    if (filteredTrends.isEmpty)
+    if (filteredTrends.isEmpty) {
       filteredTrends = List<Map<String, String>>.from(baseTrends);
+    }
     // Generate a truly unique identifier for this tab content
     final String tabIdentifier =
         categories.isNotEmpty
@@ -1224,8 +1225,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         return result;
                       }
 
-                      if (matchedKey != null)
+                      if (matchedKey != null) {
                         return ensureSeven(categoryGroups[matchedKey]!);
+                      }
 
                       // If no curated group matched, fall back to the runtime categories
                       if (categories.isNotEmpty) {

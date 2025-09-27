@@ -3150,12 +3150,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                                 c.hexCode != null
                                                     ? Color(
                                                       int.parse(
-                                                        '0xFF' +
-                                                            c.hexCode!
+                                                        '0xFF${c.hexCode!
                                                                 .replaceAll(
                                                                   '#',
                                                                   '',
-                                                                ),
+                                                                )}',
                                                       ),
                                                     )
                                                     : Colors.grey,

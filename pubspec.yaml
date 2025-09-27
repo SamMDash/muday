@@ -100,6 +100,7 @@ dev_dependencies:
   mockito: ^5.4.4
   json_serializable: ^6.7.1
   build_runner: ^2.4.9
+
 flutter:
   uses-material-design: true
   assets:
