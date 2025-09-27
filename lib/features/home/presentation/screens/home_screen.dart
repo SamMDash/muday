@@ -1124,43 +1124,137 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Shop by Category Section
             SliverToBoxAdapter(
               child: ShopByCatalogSection(
-                categories: [
-                  {
-                    'name': 'Habesha Kemis',
-                    'imageUrl':
-                        'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
-                  },
-                  {
-                    'name': 'Chiffon Dresses',
-                    'imageUrl':
-                        'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
-                  },
-                  {
-                    'name': 'Ethiopian Jewelry',
-                    'imageUrl':
-                        'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
-                  },
-                  {
-                    'name': 'Handwoven Shawls',
-                    'imageUrl':
-                        'assets/images/habesha_kemis/selam_design/selam_design_2.jpg',
-                  },
-                  {
-                    'name': 'Traditional Scarves',
-                    'imageUrl':
-                        'assets/images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
-                  },
-                  {
-                    'name': 'Wedding Habesha',
-                    'imageUrl':
-                        'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
-                  },
-                  {
-                    'name': 'Coffee Ceremony Attire',
-                    'imageUrl':
-                        'assets/images/habesha_kemis/weg_design/weg_design_3.jpg',
-                  },
-                ],
+                categories:
+                    (() {
+                      // Define curated category groups per primary tab.
+                      final Map<String, List<Map<String, String>>>
+                      categoryGroups = {
+                        'Habesha Kemis': [
+                          {
+                            'name': 'Habesha Kemis',
+                            'imageUrl':
+                                'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+                          },
+                          {
+                            'name': 'Traditional Accessories',
+                            'imageUrl':
+                                'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+                          },
+                          {
+                            'name': 'Ceremonial Colors',
+                            'imageUrl':
+                                'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+                          },
+                        ],
+                        'Chiffon': [
+                          {
+                            'name': 'Chiffon Dresses',
+                            'imageUrl':
+                                'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+                          },
+                          {
+                            'name': 'Soft Drapes',
+                            'imageUrl':
+                                'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+                          },
+                          {
+                            'name': 'Evening Chiffon',
+                            'imageUrl':
+                                'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
+                          },
+                        ],
+                        'Leather': [
+                          {
+                            'name': 'Leather Bags',
+                            'imageUrl':
+                                'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+                          },
+                          {
+                            'name': 'Leather Shoes',
+                            'imageUrl':
+                                'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+                          },
+                        ],
+                      };
+
+                      final brandNameLower = brand.name.toLowerCase().trim();
+                      String? matchedKey;
+                      for (final key in categoryGroups.keys) {
+                        final keyLower = key.toLowerCase();
+                        if (brandNameLower == keyLower ||
+                            brandNameLower.contains(keyLower) ||
+                            keyLower.contains(brandNameLower)) {
+                          matchedKey = key;
+                          break;
+                        }
+                      }
+
+                      // Try simple aliases if nothing matched exactly
+                      if (matchedKey == null) {
+                        final Map<String, List<String>> aliases = {
+                          'Habesha Kemis': [
+                            'habesha',
+                            'habesha kemis',
+                            'traditional',
+                          ],
+                          'Chiffon': ['chiffon', 'chiffon dresses'],
+                          'Leather': ['leather', 'lether'],
+                        };
+                        for (final entry in aliases.entries) {
+                          for (final alias in entry.value) {
+                            final a = alias.toLowerCase();
+                            if (brandNameLower.contains(a) ||
+                                a.contains(brandNameLower)) {
+                              matchedKey = entry.key;
+                              break;
+                            }
+                          }
+                          if (matchedKey != null) break;
+                        }
+                      }
+
+                      // Helper to ensure the returned list has at least 7 items
+                      List<Map<String, String>> ensureSeven(
+                        List<Map<String, String>> src,
+                      ) {
+                        final result = List<Map<String, String>>.from(src);
+                        while (result.length < 7) {
+                          result.add({'name': '', 'imageUrl': ''});
+                        }
+                        return result;
+                      }
+
+                      if (matchedKey != null)
+                        return ensureSeven(categoryGroups[matchedKey]!);
+
+                      // If no curated group matched, fall back to the runtime categories
+                      if (categories.isNotEmpty) {
+                        final runtimeList =
+                            categories
+                                .map(
+                                  (c) => {
+                                    'name': c.name,
+                                    'imageUrl': imageForCategory(c.name),
+                                  },
+                                )
+                                .toList();
+                        return ensureSeven(runtimeList);
+                      }
+
+                      // Final fallback: minimal default set to preserve layout (padded)
+                      return ensureSeven([
+                        {
+                          'name': 'All Categories',
+                          'imageUrl':
+                              'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+                        },
+                        {
+                          'name': 'New Arrivals',
+                          'imageUrl':
+                              'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+                        },
+                      ]);
+                    })(),
                 onCategoryTap: (categoryName, imageUrl) {
                   final productState = ref.read(productProvider);
 
