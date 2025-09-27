@@ -3861,42 +3861,73 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         }
       }
 
+      // Map frontend/ad-hoc form fields to canonical server product fields.
+      // Notes/assumptions:
+      // - server expects plural fields: 'colors', 'sizes'
+      // - thumbnailUrl is set to the first uploaded image if available
+      // - 'isNew' on the form maps to server's 'isNewArrival'
+      // - 'occasion' becomes an array on the server
+      // - brand is normalized to uppercase and underscores replaced with spaces
+      // - category is required by server schema; use a sensible fallback when not provided
+      String normalizeBrand(String raw) {
+        if (raw.trim().isEmpty) return raw.trim();
+        return raw.replaceAll('_', ' ').toUpperCase();
+      }
+
+      String fallbackCategory() {
+        // Prefer a sensible category derived from brand or use UNSPECIFIED
+        if (_selectedBrand != null && _selectedBrand!.isNotEmpty) {
+          return _selectedBrand!.replaceAll('_', ' ');
+        }
+        return 'UNSPECIFIED';
+      }
+
+      final parsedOriginalPrice =
+          _originalPriceController.text.isNotEmpty
+              ? double.tryParse(_originalPriceController.text)
+              : null;
+
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
+        // Normalize brand for server enum/consistency
         'brand':
             _isCustomBrand
-                ? _brandController.text.trim()
-                : (_selectedBrand ?? _brandController.text.trim()),
-        // Category fields removed - products will be categorized by attributes instead
-        // Existing fields
-        'color': productAttributes.selectedColorIds,
-        'size': productAttributes.selectedSizeIds,
+                ? _brandController.text.trim().toUpperCase()
+                : normalizeBrand(
+                  _selectedBrand ?? _brandController.text.trim(),
+                ),
+        // Provide a fallback category (server requires it)
+        'category': fallbackCategory(),
+        // Attributes (server expects arrays)
+        'colors': productAttributes.selectedColorIds,
+        'sizes': productAttributes.selectedSizeIds,
         'material':
             productAttributes.selectedMaterialIds.isNotEmpty
                 ? productAttributes.selectedMaterialIds.first
-                : '', // Take first material or empty string
+                : '',
         'countInStock': int.parse(_countInStockController.text),
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
-        'occasion':
-            _selectedOccasions.isNotEmpty
-                ? _selectedOccasions.first
-                : '', // Take first occasion or empty string
+        // Server expects occasion as an array
+        'occasion': _selectedOccasions,
         'discount':
             _discountController.text.isNotEmpty
                 ? double.parse(_discountController.text)
                 : null,
         'sku': sku,
-        'slug': slug, // Add unique slug
+        'slug': slug,
         'metaDescription': _metaDescriptionController.text.trim(),
         'keywords': _selectedKeywords,
-        'images': imageUrls, // Now contains actual uploaded image URLs
+        'images': imageUrls,
+        'thumbnailUrl': imageUrls.isNotEmpty ? imageUrls.first : null,
         'specifications': _specifications,
-        'isNew': true,
-        'status': 'pending', // Products start as pending approval
-      };
+        'originalPrice': parsedOriginalPrice,
+        // Map UI 'isNew' flag to server's 'isNewArrival'
+        'isNewArrival': true,
+        'status': 'pending',
+      }..removeWhere((key, value) => value == null);
 
       final product = await ref
           .read(productManagementProvider.notifier)

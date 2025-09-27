@@ -19,8 +19,8 @@ class Product {
   final double rating;
   final int numReviews;
   final String material;
-  final String
-  style; // NEW: Product style (e.g., "Casual", "Formal")  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
+  final String style; // NEW: Product style (e.g., "Casual", "Formal")
+  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
   final List<String> tags; // NEW: Product tags for search and categorization
   final double? discount;
   final List<String> specifications;
@@ -44,9 +44,8 @@ class Product {
   final List<String> features;
   // Add missing fields for isNew, occasion, originalPrice
   final bool isNew;
-  final List<String> occasion;
   final double originalPrice;
-  
+
   // Trust-related properties
   final bool hasWarranty;
   final bool isFreeShipping;
@@ -57,7 +56,7 @@ class Product {
   final int sellerReviewCount;
 
   /// Returns discount percentage if discount is available
-  double get discountPercentage => 
+  double get discountPercentage =>
       discount != null && discount! > 0 && originalPrice > 0
           ? (discount! / originalPrice) * 100
           : 0.0;
