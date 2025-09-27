@@ -27,37 +27,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _discountController = TextEditingController();
   final _skuController = TextEditingController();
   final _metaDescriptionController = TextEditingController();
-  final _materialController = TextEditingController();
+  // _materialController removed
 
   // Enhanced product information controllers
   final _brandController = TextEditingController();
   final _manufacturerController = TextEditingController();
   final _modelNumberController = TextEditingController();
-  final _weightController = TextEditingController();
-  final _lengthController = TextEditingController();
-  final _widthController = TextEditingController();
-  final _heightController = TextEditingController();
+  // _weightController removed
   final _warrantyController = TextEditingController();
   final _originCountryController = TextEditingController();
-  final _minOrderQuantityController = TextEditingController();
+  // _minOrderQuantityController removed
 
   // Product details controllers
-  final _technicalDetailsController = TextEditingController();
-  final _powerRequirementsController = TextEditingController();
-  final _operatingTempController = TextEditingController();
-  final _storageTempController = TextEditingController();
-  final _certificationsController = TextEditingController();
-  final _safetyStandardsController = TextEditingController();
-  final _environmentalController = TextEditingController();
-  final _qualityStandardsController = TextEditingController();
-  final _keyFeaturesController = TextEditingController();
-  final _performanceController = TextEditingController();
-  final _compatibilityController = TextEditingController();
-  final _accessoriesController = TextEditingController();
-  final _careInstructionsController = TextEditingController();
-  final _maintenanceController = TextEditingController();
-  final _cleaningController = TextEditingController();
-  final _storageInstructionsController = TextEditingController();
+  // Specification controllers removed
 
   // Inventory management controllers
   final _lowStockThresholdController = TextEditingController();
@@ -82,7 +64,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _searchTagsController = TextEditingController();
 
   // Advanced pricing controllers
-  final _originalPriceController = TextEditingController();
   final _wholeSalePriceController = TextEditingController();
   final _bulkPrice1Controller = TextEditingController();
   final _bulkQuantity1Controller = TextEditingController();
@@ -107,8 +88,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // Enhanced product properties
   String _selectedCondition = 'new';
-  String _selectedWeightUnit = 'kg';
-  String _selectedDimensionUnit = 'cm';
+  // _selectedWeightUnit removed
   bool _isDigitalProduct = false;
   bool _requiresShipping = true;
   bool _isTaxable = true;
@@ -137,6 +117,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   List<String> _selectedOccasions = [];
   final List<String> _selectedKeywords = [];
   final List<String> _specifications = [];
+  // Specification-related controllers removed
   final List<XFile> _selectedImages =
       []; // Changed from File to XFile for web compatibility
 
@@ -224,29 +205,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _brandController,
       _manufacturerController,
       _modelNumberController,
-      _weightController,
-      _lengthController,
-      _widthController,
-      _heightController,
       _warrantyController,
       _originCountryController,
-      _minOrderQuantityController,
-      _technicalDetailsController,
-      _powerRequirementsController,
-      _operatingTempController,
-      _storageTempController,
-      _certificationsController,
-      _safetyStandardsController,
-      _environmentalController,
-      _qualityStandardsController,
-      _keyFeaturesController,
-      _performanceController,
-      _compatibilityController,
-      _accessoriesController,
-      _careInstructionsController,
-      _maintenanceController,
-      _cleaningController,
-      _storageInstructionsController,
+      // Specification controllers removed
       _lowStockThresholdController,
       _reorderPointController,
       _reorderQuantityController,
@@ -259,7 +220,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _socialMediaDescriptionController,
       _promotionalTagsController,
       _searchTagsController,
-      _originalPriceController,
       _wholeSalePriceController,
       _bulkPrice1Controller,
       _bulkQuantity1Controller,
@@ -299,21 +259,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     }
     if (_manufacturerController.text.isNotEmpty) completedFields++;
     if (_modelNumberController.text.isNotEmpty) completedFields++;
-    if (_weightController.text.isNotEmpty) completedFields++;
-    if (_lengthController.text.isNotEmpty) completedFields++;
-    if (_widthController.text.isNotEmpty) completedFields++;
-    if (_heightController.text.isNotEmpty) completedFields++;
     if (_warrantyController.text.isNotEmpty) completedFields++;
     if (_originCountryController.text.isNotEmpty) completedFields++;
-    if (_minOrderQuantityController.text.isNotEmpty) completedFields++;
+    // weight and min order removed from progress tracking
 
     // Check product details
-    if (_technicalDetailsController.text.isNotEmpty) completedFields++;
-    if (_powerRequirementsController.text.isNotEmpty) completedFields++;
-    if (_operatingTempController.text.isNotEmpty) completedFields++;
-    if (_storageTempController.text.isNotEmpty) completedFields++;
-    if (_certificationsController.text.isNotEmpty) completedFields++;
-    if (_safetyStandardsController.text.isNotEmpty) completedFields++;
+    // Specification fields removed from progress tracking
 
     // Check inventory
     if (_countInStockController.text.isNotEmpty) completedFields++;
@@ -327,7 +278,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (_urlSlugController.text.isNotEmpty) completedFields++;
 
     // Check pricing
-    if (_originalPriceController.text.isNotEmpty) completedFields++;
     if (_taxRateController.text.isNotEmpty) completedFields++;
 
     // Check shipping
@@ -379,37 +329,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _discountController.dispose();
     _skuController.dispose();
     _metaDescriptionController.dispose();
-    _materialController.dispose();
+    // material controller removed
 
     // Enhanced product information controllers
     _brandController.dispose();
     _manufacturerController.dispose();
     _modelNumberController.dispose();
-    _weightController.dispose();
-    _lengthController.dispose();
-    _widthController.dispose();
-    _heightController.dispose();
+    // weight controller removed
     _warrantyController.dispose();
     _originCountryController.dispose();
-    _minOrderQuantityController.dispose();
+    // min order controller removed
 
     // Product details controllers
-    _technicalDetailsController.dispose();
-    _powerRequirementsController.dispose();
-    _operatingTempController.dispose();
-    _storageTempController.dispose();
-    _certificationsController.dispose();
-    _safetyStandardsController.dispose();
-    _environmentalController.dispose();
-    _qualityStandardsController.dispose();
-    _keyFeaturesController.dispose();
-    _performanceController.dispose();
-    _compatibilityController.dispose();
-    _accessoriesController.dispose();
-    _careInstructionsController.dispose();
-    _maintenanceController.dispose();
-    _cleaningController.dispose();
-    _storageInstructionsController.dispose();
+    // Specification controllers disposed earlier have been removed
 
     // Inventory management controllers
     _lowStockThresholdController.dispose();
@@ -434,7 +366,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _searchTagsController.dispose();
 
     // Advanced pricing controllers
-    _originalPriceController.dispose();
     _wholeSalePriceController.dispose();
     _bulkPrice1Controller.dispose();
     _bulkQuantity1Controller.dispose();
@@ -1009,9 +940,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  _buildEnhancedMaterialSelector(),
-                  const SizedBox(height: 16),
+                  // Material & specifications section removed
 
                   // Pricing and Inventory
                   Card(
@@ -1152,33 +1081,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 ),
                               ),
                               const SizedBox(width: 16),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _originalPriceController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Original Price',
-                                    hintText: '0.00',
-                                    prefixIcon: Icon(
-                                      Icons.price_change_outlined,
-                                    ),
-                                    filled: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(12),
-                                      ),
-                                    ),
-                                    helperText: 'For displaying discounts',
-                                  ),
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'^\d+\.?\d{0,2}'),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              // Original Price field removed per request
                             ],
                           ),
                           const SizedBox(height: 16),
@@ -1466,124 +1369,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
-
-                  // Technical Specifications
-                  _buildSpecificationCard(
-                    'Technical Specifications',
-                    Icons.engineering_outlined,
-                    [
-                      _buildSpecField(
-                        'Technical Details',
-                        'Enter technical specifications',
-                        _technicalDetailsController,
-                      ),
-                      _buildSpecField(
-                        'Power Requirements',
-                        'e.g., 110-240V AC, 50/60Hz',
-                        _powerRequirementsController,
-                      ),
-                      _buildSpecField(
-                        'Operating Temperature',
-                        'e.g., 0°C to 40°C',
-                        _operatingTempController,
-                      ),
-                      _buildSpecField(
-                        'Storage Temperature',
-                        'e.g., -20°C to 60°C',
-                        _storageTempController,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Compliance & Certifications
-                  _buildSpecificationCard(
-                    'Compliance & Certifications',
-                    Icons.verified_outlined,
-                    [
-                      _buildSpecField(
-                        'Certifications',
-                        'e.g., CE, FCC, UL, ISO',
-                        _certificationsController,
-                      ),
-                      _buildSpecField(
-                        'Safety Standards',
-                        'e.g., IEC 62368-1',
-                        _safetyStandardsController,
-                      ),
-                      _buildSpecField(
-                        'Environmental Compliance',
-                        'e.g., RoHS, WEEE',
-                        _environmentalController,
-                      ),
-                      _buildSpecField(
-                        'Quality Standards',
-                        'e.g., ISO 9001, Six Sigma',
-                        _qualityStandardsController,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Performance Characteristics
-                  _buildSpecificationCard(
-                    'Performance & Features',
-                    Icons.speed_outlined,
-                    [
-                      _buildSpecField(
-                        'Key Features',
-                        'List main product features',
-                        _keyFeaturesController,
-                        maxLines: 3,
-                      ),
-                      _buildSpecField(
-                        'Performance Specs',
-                        'Speed, capacity, efficiency metrics',
-                        _performanceController,
-                      ),
-                      _buildSpecField(
-                        'Compatibility',
-                        'Compatible devices/systems',
-                        _compatibilityController,
-                      ),
-                      _buildSpecField(
-                        'Included Accessories',
-                        'Items included in package',
-                        _accessoriesController,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Care & Maintenance
-                  _buildSpecificationCard(
-                    'Care & Maintenance',
-                    Icons.build_outlined,
-                    [
-                      _buildSpecField(
-                        'Care Instructions',
-                        'How to care for the product',
-                        _careInstructionsController,
-                        maxLines: 2,
-                      ),
-                      _buildSpecField(
-                        'Maintenance Schedule',
-                        'Recommended maintenance',
-                        _maintenanceController,
-                      ),
-                      _buildSpecField(
-                        'Cleaning Instructions',
-                        'How to clean the product',
-                        _cleaningController,
-                      ),
-                      _buildSpecField(
-                        'Storage Instructions',
-                        'Proper storage guidelines',
-                        _storageInstructionsController,
-                      ),
-                    ],
-                  ),
+                  // Product details & specifications removed per request
                 ],
               ),
             ),
@@ -1593,66 +1379,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  Widget _buildSpecificationCard(
-    String title,
-    IconData icon,
-    List<Widget> fields,
-  ) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: Colors.black87),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...fields.map(
-              (field) => Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: field,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSpecField(
-    String label,
-    String hint,
-    TextEditingController controller, {
-    int maxLines = 1,
-  }) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        filled: true,
-        border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
-      maxLines: maxLines,
-    );
-  }
+  // Specification helper widgets removed
 
   Widget _buildInventoryManagementSection() {
     return TweenAnimationBuilder<double>(
@@ -3400,230 +3127,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  /// Advanced material selector using server-managed materials
-  Widget _buildEnhancedMaterialSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Material & Specifications',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          elevation: 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                // Material
-                TextFormField(
-                  controller: _materialController,
-                  decoration: const InputDecoration(
-                    labelText: 'Material',
-                    hintText: 'e.g., Cotton, Polyester, Leather',
-                    prefixIcon: Icon(Icons.texture_outlined),
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Weight and Dimensions
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: TextFormField(
-                        controller: _weightController,
-                        decoration: const InputDecoration(
-                          labelText: 'Weight',
-                          hintText: '0.0',
-                          prefixIcon: Icon(Icons.scale_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d+\.?\d{0,2}'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 1,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedWeightUnit,
-                        decoration: const InputDecoration(
-                          labelText: 'Unit',
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'kg', child: Text('kg')),
-                          DropdownMenuItem(value: 'g', child: Text('g')),
-                          DropdownMenuItem(value: 'lb', child: Text('lb')),
-                          DropdownMenuItem(value: 'oz', child: Text('oz')),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedWeightUnit = value;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Dimensions
-                const Text(
-                  'Dimensions (L × W × H)',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _lengthController,
-                        decoration: const InputDecoration(
-                          labelText: 'Length',
-                          hintText: '0.0',
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d+\.?\d{0,2}'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _widthController,
-                        decoration: const InputDecoration(
-                          labelText: 'Width',
-                          hintText: '0.0',
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d+\.?\d{0,2}'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _heightController,
-                        decoration: const InputDecoration(
-                          labelText: 'Height',
-                          hintText: '0.0',
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d+\.?\d{0,2}'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 80,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedDimensionUnit,
-                        decoration: const InputDecoration(
-                          labelText: 'Unit',
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'cm', child: Text('cm')),
-                          DropdownMenuItem(value: 'm', child: Text('m')),
-                          DropdownMenuItem(value: 'in', child: Text('in')),
-                          DropdownMenuItem(value: 'ft', child: Text('ft')),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedDimensionUnit = value;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Min Order Quantity
-                TextFormField(
-                  controller: _minOrderQuantityController,
-                  decoration: const InputDecoration(
-                    labelText: 'Minimum Order Quantity',
-                    hintText: '1',
-                    prefixIcon: Icon(Icons.shopping_cart_outlined),
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
-                    helperText: 'Minimum quantity customers must order',
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (value) {
-                    if (value != null && value.isNotEmpty) {
-                      final qty = int.tryParse(value);
-                      if (qty == null || qty < 1) {
-                        return 'Must be at least 1';
-                      }
-                    }
-                    return null;
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  // _buildEnhancedMaterialSelector removed
 
   Future<void> _pickImages() async {
     try {
@@ -3882,10 +3386,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return 'UNSPECIFIED';
       }
 
-      final parsedOriginalPrice =
-          _originalPriceController.text.isNotEmpty
-              ? double.tryParse(_originalPriceController.text)
-              : null;
+      // originalPrice removed; pricing handled via 'price' and 'discount'
 
       final productData = {
         'name': _nameController.text.trim(),
@@ -3923,7 +3424,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'images': imageUrls,
         'thumbnailUrl': imageUrls.isNotEmpty ? imageUrls.first : null,
         'specifications': _specifications,
-        'originalPrice': parsedOriginalPrice,
         // Map UI 'isNew' flag to server's 'isNewArrival'
         'isNewArrival': true,
         'status': 'pending',
@@ -4398,19 +3898,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         color: Colors.black,
                       ),
                     ),
-                    if (_originalPriceController.text.isNotEmpty &&
-                        _originalPriceController.text !=
-                            _priceController.text) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        '\$${_originalPriceController.text}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          decoration: TextDecoration.lineThrough,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
+                    // Original price preview removed
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -4447,8 +3935,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       _buildDetailChip(
                         '${productAttributes.selectedColorIds.length} Colors',
                       ),
-                    if (_weightController.text.isNotEmpty)
-                      _buildDetailChip('Weight: ${_weightController.text}'),
+                    // Weight detail removed
                   ],
                 ),
               ],
@@ -4503,8 +3990,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       {
         'title': 'Product specifications',
         'isValid':
-            _brandController.text.isNotEmpty ||
-            _materialController.text.isNotEmpty,
+            _brandController.text.isNotEmpty || _specifications.isNotEmpty,
       },
       {
         'title': 'Shipping information',
