@@ -22,6 +22,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
+  final _originalPriceController = TextEditingController();
+  final _stockController = TextEditingController();
   final _styleController = TextEditingController();
   // _countInStockController removed as part of inventory management cleanup
   final _discountController = TextEditingController();
@@ -52,6 +54,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _socialMediaDescriptionController = TextEditingController();
   final _promotionalTagsController = TextEditingController();
   final _searchTagsController = TextEditingController();
+  final _sectionController = TextEditingController();
 
   // Advanced pricing controllers
   final _wholeSalePriceController = TextEditingController();
@@ -91,12 +94,22 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   List<String> _selectedOccasions = [];
   final List<String> _selectedKeywords = [];
   final List<String> _specifications = [];
+  final List<String> _features = [];
+  final List<String> _careInstructions = [];
+  final _specController = TextEditingController();
+  final _featureController = TextEditingController();
+  final _careController = TextEditingController();
   // Specification-related controllers removed
   final List<XFile> _selectedImages =
       []; // Changed from File to XFile for web compatibility
 
   // UI state
   bool _isGeneratingVariants = false;
+
+  // Product classification toggles
+  bool _isNewArrival = true; // default true for convenience
+  bool _isBestseller = false;
+  bool _isOnSale = false;
 
   // UI state
   bool _isLoading = false;
@@ -156,6 +169,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _nameController,
       _descriptionController,
       _priceController,
+      _originalPriceController,
+      _stockController,
       _skuController,
       _metaDescriptionController,
       _brandController,
@@ -172,6 +187,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _socialMediaDescriptionController,
       _promotionalTagsController,
       _searchTagsController,
+      _sectionController,
+      _specController,
+      _featureController,
+      _careController,
       _wholeSalePriceController,
       _bulkPrice1Controller,
       _bulkQuantity1Controller,
@@ -291,6 +310,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _promotionalTagsController.dispose();
     _searchTagsController.dispose();
 
+    // Newly added controllers
+    _sectionController.dispose();
+    _specController.dispose();
+    _featureController.dispose();
+    _careController.dispose();
+    _originalPriceController.dispose();
+    _stockController.dispose();
+
     // Advanced pricing controllers
     _wholeSalePriceController.dispose();
     _bulkPrice1Controller.dispose();
@@ -337,9 +364,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 const SizedBox(height: 24),
                 _buildImageSection(),
                 const SizedBox(height: 24),
-                _buildProductPreviewSection(),
-                const SizedBox(height: 32),
                 _buildVariantsSection(),
+                const SizedBox(height: 32),
+                _buildProductPreviewSection(),
               ],
             ),
           ),
@@ -545,6 +572,21 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Section (sub-category / section within category)
+                  TextFormField(
+                    controller: _sectionController,
+                    decoration: const InputDecoration(
+                      labelText: 'Section',
+                      hintText: 'e.g., New In, Shop By Occasion',
+                      prefixIcon: Icon(Icons.segment_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -754,6 +796,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               });
                             },
                           ),
+                          const SizedBox(height: 8),
+                          // Product classification toggles
+                          SwitchListTile(
+                            title: const Text('New Arrival'),
+                            subtitle: const Text('Mark as a new arrival'),
+                            value: _isNewArrival,
+                            onChanged: (v) => setState(() => _isNewArrival = v),
+                          ),
+                          SwitchListTile(
+                            title: const Text('Bestseller'),
+                            subtitle: const Text('Highlight as a bestseller'),
+                            value: _isBestseller,
+                            onChanged: (v) => setState(() => _isBestseller = v),
+                          ),
+                          SwitchListTile(
+                            title: const Text('On Sale'),
+                            subtitle: const Text('Indicate product is on sale'),
+                            value: _isOnSale,
+                            onChanged: (v) => setState(() => _isOnSale = v),
+                          ),
                         ],
                       ),
                     ),
@@ -899,14 +961,38 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 ),
                               ),
                               const SizedBox(width: 16),
-                              // Original Price field removed per request
+                              // Original Price field (optional)
+                              Expanded(
+                                child: TextFormField(
+                                  controller: _originalPriceController,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Original Price',
+                                    hintText: '0.00',
+                                    prefixIcon: Icon(Icons.receipt_long),
+                                    filled: true,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(12),
+                                      ),
+                                    ),
+                                  ),
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d+\.?\d{0,2}'),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 16),
 
                           // Stock Quantity
                           TextFormField(
-                            // Stock Quantity removed
+                            controller: _stockController,
                             decoration: const InputDecoration(
                               labelText: 'Stock Quantity *',
                               hintText: '0',
@@ -1097,6 +1183,75 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       ),
                     ),
                     maxLines: 2,
+                  ),
+                  const SizedBox(height: 12),
+                  // Features and Care Instructions quick entry
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _featureController,
+                          decoration: const InputDecoration(
+                            labelText: 'Add Feature',
+                            hintText: 'Lightweight, Breathable...',
+                            prefixIcon: Icon(Icons.star_outline),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        onPressed: () {
+                          final v = _featureController.text.trim();
+                          if (v.isNotEmpty) {
+                            setState(() {
+                              _features.add(v);
+                              _featureController.clear();
+                            });
+                          }
+                        },
+                        icon: const Icon(Icons.add),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _careController,
+                          decoration: const InputDecoration(
+                            labelText: 'Add Care Instruction',
+                            hintText: 'Hand wash only, Do not bleach...',
+                            prefixIcon: Icon(Icons.cleaning_services_outlined),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        onPressed: () {
+                          final v = _careController.text.trim();
+                          if (v.isNotEmpty) {
+                            setState(() {
+                              _careInstructions.add(v);
+                              _careController.clear();
+                            });
+                          }
+                        },
+                        icon: const Icon(Icons.add),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -2383,6 +2538,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
+        'originalPrice':
+            _originalPriceController.text.isNotEmpty
+                ? double.parse(_originalPriceController.text)
+                : null,
         // Normalize brand for server enum/consistency
         'brand':
             _isCustomBrand
@@ -2399,7 +2558,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             productAttributes.selectedMaterialIds.isNotEmpty
                 ? productAttributes.selectedMaterialIds.first
                 : '',
-        // 'countInStock' removed as inventory is managed elsewhere
+        // 'countInStock' (inventory) - include if provided
+        'countInStock':
+            _stockController.text.isNotEmpty
+                ? int.tryParse(_stockController.text) ?? 0
+                : 0,
         'style': _styleController.text.trim(),
         'tags': _selectedTags,
         // Server expects occasion as an array
@@ -2415,8 +2578,16 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'images': imageUrls,
         'thumbnailUrl': imageUrls.isNotEmpty ? imageUrls.first : null,
         'specifications': _specifications,
-        // Map UI 'isNew' flag to server's 'isNewArrival'
-        'isNewArrival': true,
+        'features': _features,
+        'careInstructions': _careInstructions,
+        'section':
+            _sectionController.text.trim().isNotEmpty
+                ? _sectionController.text.trim()
+                : null,
+        // Map UI classification toggles
+        'isNewArrival': _isNewArrival,
+        'isBestseller': _isBestseller,
+        'isOnSale': _isOnSale,
         'status': 'pending',
       }..removeWhere((key, value) => value == null);
 
@@ -2485,6 +2656,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _skuController.clear();
     _metaDescriptionController.clear();
     _brandController.clear();
+    _originalPriceController.clear();
+    _stockController.clear();
+    _sectionController.clear();
+    _specController.clear();
+    _featureController.clear();
+    _careController.clear();
 
     setState(() {
       _selectedBrand = null;
@@ -2493,6 +2670,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _selectedOccasions.clear();
       _selectedKeywords.clear();
       _specifications.clear();
+      _features.clear();
+      _careInstructions.clear();
+      _isNewArrival = true;
+      _isBestseller = false;
+      _isOnSale = false;
       _selectedImages.clear();
     });
 
@@ -2920,14 +3102,109 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   children: [
                     if (_skuController.text.isNotEmpty)
                       _buildDetailChip('SKU: ${_skuController.text}'),
-                    // Stock preview removed
-                    if (productAttributes.selectedColorIds.isNotEmpty)
-                      _buildDetailChip(
-                        '${productAttributes.selectedColorIds.length} Colors',
-                      ),
-                    // Weight detail removed
+                    if (_stockController.text.isNotEmpty)
+                      _buildDetailChip('Stock: ${_stockController.text}'),
+                    if (_features.isNotEmpty)
+                      _buildDetailChip('${_features.length} Features'),
+                    if (_careInstructions.isNotEmpty)
+                      _buildDetailChip('${_careInstructions.length} Care'),
                   ],
                 ),
+
+                const SizedBox(height: 12),
+                // Selected Colors (swatches) and Sizes (chips) from attribute providers
+                if (productAttributes.selectedColorIds.isNotEmpty ||
+                    productAttributes.selectedSizeIds.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      if (productAttributes.selectedColorIds.isNotEmpty)
+                        Expanded(
+                          child: Consumer(
+                            builder: (context, ref, _) {
+                              final allColors = ref.watch(
+                                categoryColorsProvider,
+                              );
+                              final selected =
+                                  allColors
+                                      .where(
+                                        (c) => productAttributes
+                                            .selectedColorIds
+                                            .contains(c.id),
+                                      )
+                                      .toList();
+                              return Wrap(
+                                spacing: 8,
+                                children:
+                                    selected.map((c) {
+                                      return Tooltip(
+                                        message:
+                                            c.displayName.isNotEmpty
+                                                ? c.displayName
+                                                : (c.hexCode ?? 'Color'),
+                                        child: Container(
+                                          width: 28,
+                                          height: 28,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                c.hexCode != null
+                                                    ? Color(
+                                                      int.parse(
+                                                        '0xFF' +
+                                                            c.hexCode!
+                                                                .replaceAll(
+                                                                  '#',
+                                                                  '',
+                                                                ),
+                                                      ),
+                                                    )
+                                                    : Colors.grey,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: Colors.grey.shade300,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                              );
+                            },
+                          ),
+                        ),
+
+                      if (productAttributes.selectedSizeIds.isNotEmpty)
+                        Expanded(
+                          child: Consumer(
+                            builder: (context, ref, _) {
+                              final allSizes = ref.watch(categorySizesProvider);
+                              final selected =
+                                  allSizes
+                                      .where(
+                                        (s) => productAttributes.selectedSizeIds
+                                            .contains(s.id),
+                                      )
+                                      .toList();
+                              return Wrap(
+                                spacing: 8,
+                                children:
+                                    selected
+                                        .map(
+                                          (s) => Chip(
+                                            label: Text(
+                                              s.displayName.isNotEmpty
+                                                  ? s.displayName
+                                                  : s.value,
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
