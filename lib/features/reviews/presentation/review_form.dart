@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/features/products/data/models/review.dart';
-import 'package:zemen/features/products/services/review_service.dart';
+import 'package:zemen/features/reviews/presentation/review_service.dart';
 
 /// A form for submitting or editing product reviews
 class ReviewForm extends StatefulWidget {

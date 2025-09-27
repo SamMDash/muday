@@ -1,9 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../cart/data/models/cart_item.dart';
-import '../../../cart/presentation/providers/cart_provider.dart';
-import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../data/models/product.dart';
@@ -27,7 +24,7 @@ class ProductCard extends StatefulWidget {
   final VoidCallback? onRemove;
   final String imageUrl;
   final String? heroTag;
-  
+
   // Enhanced features from EnhancedProductCard
   final Product? product; // For enhanced features
   final bool showTrustIndicators;
@@ -73,39 +70,40 @@ class ProductCard extends StatefulWidget {
     String? heroTag,
     Key? key,
   }) : this(
-    key: key,
-    id: product.id,
-    name: product.name,
-    description: product.description ?? '',
-    price: product.price,
-    imageUrl: product.imageUrl,
-    category: product.category ?? '',
-    color: const [], // TODO: Map from product if available
-    images: [product.imageUrl], // TODO: Map from product if available
-    brand: product.brand ?? 'Unknown',
-    countInStock: product.stock,
-    rating: product.rating,
-    numReviews: product.reviewCount,
-    material: '', // TODO: Map from product if available
-    discount: product.discountPercentage,
-    onPress: onPress,
-    heroTag: heroTag,
-    product: product,
-    showTrustIndicators: showTrustIndicators,
-    showSellerInfo: showSellerInfo,
-    onFavorite: onFavorite,
-    isFavorite: isFavorite,
-  );
+         key: key,
+         id: product.id,
+         name: product.name,
+         description: product.description,
+         price: product.price,
+         imageUrl: product.imageUrl,
+         category: product.category,
+         color: product.colors.isNotEmpty ? product.colors : const [],
+         images:
+             product.images.isNotEmpty ? product.images : [product.imageUrl],
+         brand: product.brand,
+         countInStock: product.stock,
+         rating: product.rating,
+         numReviews: product.reviewCount,
+         material: product.material,
+         discount: product.discountPercentage,
+         onPress: onPress,
+         heroTag: heroTag,
+         product: product,
+         showTrustIndicators: showTrustIndicators,
+         showSellerInfo: showSellerInfo,
+         onFavorite: onFavorite,
+         isFavorite: isFavorite,
+       );
 
   @override
   ProductCardState createState() => ProductCardState();
 }
 
-class ProductCardState extends State<ProductCard> with SingleTickerProviderStateMixin {
+class ProductCardState extends State<ProductCard>
+    with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
-  bool _isHovered = false;
 
   @override
   void initState() {
@@ -114,9 +112,10 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
       duration: const Duration(milliseconds: 200),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -160,7 +159,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
     final screenSize = MediaQuery.of(context).size;
     final isSmallScreen = screenSize.width < 768;
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
-    
+
     // Calculate image height based on screen size
     final imageHeight = isSmallScreen ? 160.0 : 220.0;
     // Define a maximum card height for mobile
@@ -168,20 +167,9 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
 
     return Consumer(
       builder: (context, ref, child) {
-        final wishlistState = ref.watch(wishlistProvider);
-        final wishlistNotifier = ref.read(wishlistProvider.notifier);
-        final isInWishlist = wishlistState.isInWishlist(widget.id);
-        final cartNotifier = ref.read(cartProviderNotifier.notifier);
-
         return MouseRegion(
-          onEnter: (_) {
-            setState(() => _isHovered = true);
-            _controller.forward();
-          },
-          onExit: (_) {
-            setState(() => _isHovered = false);
-            _controller.reverse();
-          },
+          onEnter: (_) => _controller.forward(),
+          onExit: (_) => _controller.reverse(),
           child: GestureDetector(
             onTap: widget.onPress,
             child: ScaleTransition(
@@ -201,7 +189,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                       children: [
                         // Image Section with Stacked Elements
                         _buildImageSection(imageHeight, hasDiscount),
-                        
+
                         // Product Info
                         Expanded(
                           child: Padding(
@@ -221,9 +209,9 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                
+
                                 SizedBox(height: AppDesignSystem.spaceXS),
-                                
+
                                 // Title
                                 Text(
                                   widget.name,
@@ -233,45 +221,51 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                                   maxLines: isSmallScreen ? 1 : 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                
+
                                 SizedBox(height: AppDesignSystem.spaceXS),
-                                
+
                                 // Seller info (if enabled)
-                                if (widget.showSellerInfo && widget.product != null) ...[
+                                if (widget.showSellerInfo &&
+                                    widget.product != null) ...[
                                   _buildSellerInfo(),
                                   SizedBox(height: AppDesignSystem.spaceXS),
                                 ],
-                                
+
                                 // Rating
                                 _buildRating(),
-                                
+
                                 SizedBox(height: AppDesignSystem.spaceXS),
-                                
+
                                 // Price Section
                                 _buildPriceSection(hasDiscount),
-                                
+
                                 // Trust indicators (if enabled)
-                                if (widget.showTrustIndicators && widget.product != null) ...[
+                                if (widget.showTrustIndicators &&
+                                    widget.product != null) ...[
                                   SizedBox(height: AppDesignSystem.spaceXS),
                                   ProductTrustIndicators(
                                     rating: widget.product!.rating,
                                     reviewCount: widget.product!.reviewCount,
                                     isAuthentic: true,
                                     hasWarranty: widget.product!.hasWarranty,
-                                    isFreeShipping: widget.product!.isFreeShipping,
-                                    isFastDelivery: widget.product!.isFastDelivery,
+                                    isFreeShipping:
+                                        widget.product!.isFreeShipping,
+                                    isFastDelivery:
+                                        widget.product!.isFastDelivery,
                                     isNewArrival: widget.product!.isNewArrival,
                                     isBestseller: widget.product!.isBestseller,
                                   ),
                                 ],
-                                
+
                                 // Color Options (legacy)
-                                if (widget.color.isNotEmpty && !isSmallScreen) ...[
+                                if (widget.color.isNotEmpty &&
+                                    !isSmallScreen) ...[
                                   SizedBox(height: AppDesignSystem.spaceXS),
                                   _buildColorOptions(theme, isSmallScreen),
                                 ],
                                 // For mobile, show limited color dots in a row
-                                if (widget.color.isNotEmpty && isSmallScreen) ...[
+                                if (widget.color.isNotEmpty &&
+                                    isSmallScreen) ...[
                                   SizedBox(height: AppDesignSystem.spaceXS),
                                   _buildMobileColorOptions(),
                                 ],
@@ -290,13 +284,13 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
       },
     );
   }
-  
+
   Widget _buildImageSection(double imageHeight, bool hasDiscount) {
     return Stack(
       children: [
         // Product Image
         _buildProductImage(imageHeight),
-        
+
         // Discount Badge
         if (hasDiscount)
           Positioned(
@@ -320,7 +314,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
               ),
             ),
           ),
-        
+
         // Favorite button (top right) - Enhanced version
         if (widget.onFavorite != null)
           Positioned(
@@ -335,20 +329,22 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                 onPressed: widget.onFavorite,
                 icon: Icon(
                   widget.isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: widget.isFavorite ? AppDesignSystem.error : AppDesignSystem.onSurfaceVariant,
+                  color:
+                      widget.isFavorite
+                          ? AppDesignSystem.error
+                          : AppDesignSystem.onSurfaceVariant,
                 ),
                 iconSize: AppDesignSystem.iconSizeMD,
                 padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-                constraints: BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
-                ),
+                constraints: BoxConstraints(minWidth: 32, minHeight: 32),
               ),
             ),
           ),
-        
+
         // Stock Badge - Enhanced version
-        if (widget.product != null && widget.product!.stock <= 5 && widget.product!.stock > 0)
+        if (widget.product != null &&
+            widget.product!.stock <= 5 &&
+            widget.product!.stock > 0)
           Positioned(
             bottom: AppDesignSystem.spaceXS,
             left: AppDesignSystem.spaceXS,
@@ -370,9 +366,10 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
               ),
             ),
           ),
-          
+
         // Out of stock overlay
-        if (widget.countInStock == 0 || (widget.product != null && widget.product!.stock == 0))
+        if (widget.countInStock == 0 ||
+            (widget.product != null && widget.product!.stock == 0))
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -457,9 +454,10 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
       // Enhanced pricing using Product model
       final hasDiscount = widget.product!.discountPercentage > 0;
       final originalPrice = widget.product!.price;
-      final discountedPrice = hasDiscount 
-          ? originalPrice * (1 - widget.product!.discountPercentage / 100)
-          : originalPrice;
+      final discountedPrice =
+          hasDiscount
+              ? originalPrice * (1 - widget.product!.discountPercentage / 100)
+              : originalPrice;
 
       return Row(
         children: [
@@ -468,10 +466,13 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
             '\$${discountedPrice.toStringAsFixed(2)}',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
-              color: hasDiscount ? AppDesignSystem.error : AppDesignSystem.onSurface,
+              color:
+                  hasDiscount
+                      ? AppDesignSystem.error
+                      : AppDesignSystem.onSurface,
             ),
           ),
-          
+
           // Original price (if discounted)
           if (hasDiscount) ...[
             SizedBox(width: AppDesignSystem.spaceXS),
@@ -483,9 +484,9 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
               ),
             ),
           ],
-          
+
           Spacer(),
-          
+
           // Rating
           if (widget.product!.rating > 0) ...[
             Icon(
@@ -548,7 +549,7 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
           final colorName = widget.color[index];
           final color = _mapColorNameToColor(colorName);
           final isSelected = index == selectedColorIndex;
-          
+
           return GestureDetector(
             onTap: () {
               setState(() {
@@ -563,16 +564,24 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
                 color: color,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppDesignSystem.primary : AppDesignSystem.outline,
+                  color:
+                      isSelected
+                          ? AppDesignSystem.primary
+                          : AppDesignSystem.outline,
                   width: 2,
                 ),
-                boxShadow: isSelected ? [
-                  BoxShadow(
-                    color: AppDesignSystem.primary.withValues(alpha: 0.3),
-                    blurRadius: 4,
-                    spreadRadius: 1,
-                  ),
-                ] : null,
+                boxShadow:
+                    isSelected
+                        ? [
+                          BoxShadow(
+                            color: AppDesignSystem.primary.withValues(
+                              alpha: 0.3,
+                            ),
+                            blurRadius: 4,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                        : null,
               ),
             ),
           );
@@ -584,28 +593,30 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
   Widget _buildMobileColorOptions() {
     return Row(
       children: [
-        ...List.generate(
-          widget.color.length > 3 ? 3 : widget.color.length,
-          (index) {
-            final colorName = widget.color[index];
-            final color = _mapColorNameToColor(colorName);
-            final isSelected = index == selectedColorIndex;
-            
-            return Container(
-              width: 16,
-              height: 16,
-              margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? AppDesignSystem.primary : AppDesignSystem.outline,
-                  width: 1,
-                ),
+        ...List.generate(widget.color.length > 3 ? 3 : widget.color.length, (
+          index,
+        ) {
+          final colorName = widget.color[index];
+          final color = _mapColorNameToColor(colorName);
+          final isSelected = index == selectedColorIndex;
+
+          return Container(
+            width: 16,
+            height: 16,
+            margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color:
+                    isSelected
+                        ? AppDesignSystem.primary
+                        : AppDesignSystem.outline,
+                width: 1,
               ),
-            );
-          },
-        ),
+            ),
+          );
+        }),
         // Show a "+more" indicator if more colors are available
         if (widget.color.length > 3)
           Row(
@@ -622,33 +633,8 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
       ],
     );
   }
-  
-  Widget _buildActionButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(30),
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(128), // 0.5 * 255 ~= 128
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 18,
-          ),
-        ),
-      ),
-    );
-  }
+
+  // ...existing code...
 
   Widget _buildRatingStars(double rating) {
     return Row(
@@ -661,47 +647,50 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
           // Partial star
           return const Icon(Icons.star_half, color: Colors.amber, size: 14);
         } else {
-          // Empty star  
-          return Icon(Icons.star_border, color: Colors.amber.withAlpha(179), size: 14); // 0.7 * 255 ~= 179
+          // Empty star
+          return Icon(
+            Icons.star_border,
+            color: Colors.amber.withAlpha(179),
+            size: 14,
+          ); // 0.7 * 255 ~= 179
         }
       }),
     );
   }
-  
+
   // Helper method to build product image with or without Hero animation
   Widget _buildProductImage(double imageHeight) {
     final imageWidget = SizedBox(
       height: imageHeight,
       width: double.infinity,
       child: CachedNetworkImage(
-        imageUrl: widget.images.isNotEmpty && selectedColorIndex < widget.images.length
-            ? widget.images[selectedColorIndex]
-            : widget.imageUrl,
+        imageUrl:
+            widget.images.isNotEmpty &&
+                    selectedColorIndex < widget.images.length
+                ? widget.images[selectedColorIndex]
+                : widget.imageUrl,
         fit: BoxFit.cover,
-        placeholder: (context, url) => Shimmer.fromColors(
-          baseColor: Colors.grey[300]!,
-          highlightColor: Colors.grey[200]!,
-          child: Container(
-            color: Colors.white,
-          ),
-        ),
-        errorWidget: (context, url, error) => Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, color: Colors.grey.shade400),
-            const SizedBox(height: 4),
-            Text(
-              'Image not available',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade400,
-              ),
+        placeholder:
+            (context, url) => Shimmer.fromColors(
+              baseColor: Colors.grey[300]!,
+              highlightColor: Colors.grey[200]!,
+              child: Container(color: Colors.white),
             ),
-          ],
-        ),
+        errorWidget:
+            (context, url, error) => Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline, color: Colors.grey.shade400),
+                const SizedBox(height: 4),
+                Text(
+                  'Image not available',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+                ),
+              ],
+            ),
       ),
     );
-    
+
     // Only use Hero if heroTag is provided
     if (widget.heroTag != null) {
       return Hero(
@@ -709,10 +698,10 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
         child: imageWidget,
       );
     }
-    
+
     return imageWidget;
   }
-  
+
   // Helper method to calculate original price before discount
   double _calculateOriginalPrice() {
     if (widget.discount != null && widget.discount! > 0) {
@@ -720,25 +709,6 @@ class ProductCardState extends State<ProductCard> with SingleTickerProviderState
     }
     return widget.price;
   }
-  
-  // Helper method to create a CartItem
-  CartItem _createCartItem() {
-    return CartItem(
-      id: widget.id,
-      productId: widget.id,
-      name: widget.name,
-      price: widget.price,
-      quantity: 1,
-      imageUrl: widget.imageUrl,
-      description: widget.description,
-      category: widget.category,
-      color: widget.color,
-      images: widget.images,
-      brand: widget.brand,
-      countInStock: widget.countInStock,
-      numReviews: widget.numReviews,
-      rating: widget.rating,
-      material: widget.material,
-    );
-  }
+
+  // ...existing code...
 }

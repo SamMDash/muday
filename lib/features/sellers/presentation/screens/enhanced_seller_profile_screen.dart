@@ -2,22 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
 
 /// Enhanced Seller Profile Screen with comprehensive trust indicators
-class EnhancedSellerProfileScreen extends ConsumerWidget {
+class EnhancedSellerProfileScreen extends ConsumerStatefulWidget {
   final String sellerId;
 
-  const EnhancedSellerProfileScreen({
-    super.key,
-    required this.sellerId,
-  });
+  const EnhancedSellerProfileScreen({super.key, required this.sellerId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sellerAsync = ref.watch(sellerProfileProvider(sellerId));
+  ConsumerState<EnhancedSellerProfileScreen> createState() =>
+      _EnhancedSellerProfileScreenState();
+}
+
+class _EnhancedSellerProfileScreenState
+    extends ConsumerState<EnhancedSellerProfileScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final sellerAsync = ref.watch(sellerProfileProvider(widget.sellerId));
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -41,10 +47,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
         backgroundColor: AppDesignSystem.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: AppDesignSystem.onBackground,
-          ),
+          icon: Icon(Icons.arrow_back_ios, color: AppDesignSystem.onBackground),
           onPressed: () => context.pop(),
         ),
       ),
@@ -74,10 +77,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
         backgroundColor: AppDesignSystem.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: AppDesignSystem.onBackground,
-          ),
+          icon: Icon(Icons.arrow_back_ios, color: AppDesignSystem.onBackground),
           onPressed: () => context.pop(),
         ),
       ),
@@ -96,10 +96,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
                   color: AppDesignSystem.error,
                 ),
                 SizedBox(height: AppDesignSystem.spaceMD),
-                Text(
-                  'Seller not found',
-                  style: AppDesignSystem.headlineSmall,
-                ),
+                Text('Seller not found', style: AppDesignSystem.headlineSmall),
                 SizedBox(height: AppDesignSystem.spaceSM),
                 Text(
                   'The seller profile could not be loaded.',
@@ -132,16 +129,11 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
         backgroundColor: AppDesignSystem.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: AppDesignSystem.onBackground,
-          ),
+          icon: Icon(Icons.arrow_back_ios, color: AppDesignSystem.onBackground),
           onPressed: () => context.pop(),
         ),
       ),
-      body: Center(
-        child: Text('Seller not found'),
-      ),
+      body: Center(child: Text('Seller not found')),
     );
   }
 
@@ -150,7 +142,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
       slivers: [
         // Enhanced app bar with seller image
         _buildSellerAppBar(context, seller),
-        
+
         // Seller information with trust indicators
         SliverToBoxAdapter(
           child: Container(
@@ -160,32 +152,32 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
               children: [
                 // Enhanced business header with trust indicators
                 _buildBusinessHeader(seller),
-                
+
                 SizedBox(height: AppDesignSystem.spaceMD),
-                
+
                 // Trust & Safety section
                 _buildTrustSection(seller),
-                
+
                 SizedBox(height: AppDesignSystem.spaceMD),
-                
+
                 // Business information
                 _buildBusinessInfo(seller),
-                
+
                 SizedBox(height: AppDesignSystem.spaceMD),
-                
+
                 // Performance metrics
                 _buildPerformanceMetrics(seller),
-                
+
                 SizedBox(height: AppDesignSystem.spaceMD),
-                
+
                 // Contact information
-                _buildContactInfo(seller),
-                
+                _buildContactInfo(context, seller),
+
                 SizedBox(height: AppDesignSystem.spaceMD),
-                
+
                 // Action buttons
                 _buildActionButtons(context, seller),
-                
+
                 SizedBox(height: AppDesignSystem.spaceLG),
               ],
             ),
@@ -229,8 +221,12 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
               size: 18,
             ),
           ),
-          onPressed: () {
-            // TODO: Implement share functionality
+          onPressed: () async {
+            final link =
+                '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
+            await Share.share(
+              'Check out ${seller.businessName} on Zemen: $link',
+            );
           },
         ),
         SizedBox(width: AppDesignSystem.spaceSM),
@@ -242,35 +238,37 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
             // Background image
             seller.businessImages.isNotEmpty
                 ? CachedNetworkImage(
-                    imageUrl: seller.businessImages.first,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: AppDesignSystem.surfaceVariant,
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppDesignSystem.primary,
-                          strokeWidth: 2,
+                  imageUrl: seller.businessImages.first,
+                  fit: BoxFit.cover,
+                  placeholder:
+                      (context, url) => Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppDesignSystem.primary,
+                            strokeWidth: 2,
+                          ),
                         ),
                       ),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: AppDesignSystem.surfaceVariant,
-                      child: Icon(
-                        Icons.store_outlined,
-                        size: AppDesignSystem.iconSizeLG * 3,
-                        color: AppDesignSystem.onSurfaceVariant,
+                  errorWidget:
+                      (context, url, error) => Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Icon(
+                          Icons.store_outlined,
+                          size: AppDesignSystem.iconSizeLG * 3,
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  )
+                )
                 : Container(
-                    color: AppDesignSystem.surfaceVariant,
-                    child: Icon(
-                      Icons.store_outlined,
-                      size: AppDesignSystem.iconSizeLG * 3,
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
+                  color: AppDesignSystem.surfaceVariant,
+                  child: Icon(
+                    Icons.store_outlined,
+                    size: AppDesignSystem.iconSizeLG * 3,
+                    color: AppDesignSystem.onSurfaceVariant,
                   ),
-            
+                ),
+
             // Gradient overlay
             Container(
               decoration: BoxDecoration(
@@ -284,7 +282,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            
+
             // Verification badge overlay
             if (seller.isVerified)
               Positioned(
@@ -389,37 +387,39 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: AppDesignSystem.surfaceVariant,
                   borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                  border: Border.all(
-                    color: AppDesignSystem.outline,
-                    width: 1,
-                  ),
+                  border: Border.all(color: AppDesignSystem.outline, width: 1),
                 ),
-                child: seller.businessImages.length > 1
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                        child: CachedNetworkImage(
-                          imageUrl: seller.businessImages[1],
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Icon(
-                            Icons.store,
-                            color: AppDesignSystem.onSurfaceVariant,
+                child:
+                    seller.businessImages.length > 1
+                        ? ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.space2,
                           ),
-                          errorWidget: (context, url, error) => Icon(
-                            Icons.store,
-                            color: AppDesignSystem.onSurfaceVariant,
+                          child: CachedNetworkImage(
+                            imageUrl: seller.businessImages[1],
+                            fit: BoxFit.cover,
+                            placeholder:
+                                (context, url) => Icon(
+                                  Icons.store,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
+                            errorWidget:
+                                (context, url, error) => Icon(
+                                  Icons.store,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
                           ),
+                        )
+                        : Icon(
+                          Icons.store,
+                          color: AppDesignSystem.onSurfaceVariant,
                         ),
-                      )
-                    : Icon(
-                        Icons.store,
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
               ),
             ],
           ),
-          
+
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           // Business description
           if (seller.businessDescription?.isNotEmpty == true) ...[
             Text(
@@ -432,7 +432,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
             ),
             SizedBox(height: AppDesignSystem.spaceMD),
           ],
-          
+
           // Quick trust indicators
           TrustIndicators(
             isVerified: seller.isVerified,
@@ -486,25 +486,25 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           _buildInfoRow(
             icon: Icons.business,
             title: 'Business Type',
             value: seller.businessType,
           ),
-          
+
           _buildInfoRow(
             icon: Icons.location_on,
             title: 'Location',
             value: seller.businessLocation,
           ),
-          
+
           _buildInfoRow(
             icon: Icons.access_time,
             title: 'Business Hours',
             value: '9:00 AM - 6:00 PM (Mon-Fri)',
           ),
-          
+
           _buildInfoRow(
             icon: Icons.language,
             title: 'Languages',
@@ -534,7 +534,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           Row(
             children: [
               Expanded(
@@ -556,9 +556,9 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           SizedBox(height: AppDesignSystem.spaceSM),
-          
+
           Row(
             children: [
               Expanded(
@@ -585,7 +585,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildContactInfo(SellerItem seller) {
+  Widget _buildContactInfo(BuildContext context, SellerItem seller) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -604,32 +604,26 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           _buildContactRow(
             icon: Icons.email,
             title: 'Email',
             value: seller.email,
-            onTap: () {
-              // TODO: Open email client
-            },
+            onTap: () => _messageSeller(context, seller.id),
           ),
-          
+
           _buildContactRow(
             icon: Icons.phone,
             title: 'Phone',
             value: seller.phone,
-            onTap: () {
-              // TODO: Make phone call
-            },
+            onTap: () => _messageSeller(context, seller.id),
           ),
-          
+
           _buildContactRow(
             icon: Icons.language,
             title: 'Website',
             value: 'www.example.com',
-            onTap: () {
-              // TODO: Open website
-            },
+            onTap: () => _openWebsite('https://www.example.com'),
           ),
         ],
       ),
@@ -647,54 +641,52 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () {
-                    // TODO: Navigate to seller products
+                    context.push('/seller/${seller.id}');
                   },
                   icon: Icon(Icons.shopping_bag),
                   label: Text('View Products'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppDesignSystem.primary,
                     foregroundColor: AppDesignSystem.onPrimary,
-                    padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceMD),
+                    padding: EdgeInsets.symmetric(
+                      vertical: AppDesignSystem.spaceMD,
+                    ),
                   ),
                 ),
               ),
               SizedBox(width: AppDesignSystem.spaceSM),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    // TODO: Start chat with seller
-                  },
+                  onPressed: () => _messageSeller(context, seller.id),
                   icon: Icon(Icons.chat),
                   label: Text('Chat'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppDesignSystem.primary,
                     side: BorderSide(color: AppDesignSystem.primary),
-                    padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceMD),
+                    padding: EdgeInsets.symmetric(
+                      vertical: AppDesignSystem.spaceMD,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          
+
           SizedBox(height: AppDesignSystem.spaceSM),
-          
+
           // Secondary actions
           Row(
             children: [
               Expanded(
                 child: TextButton.icon(
-                  onPressed: () {
-                    // TODO: Follow seller
-                  },
+                  onPressed: () => _followSeller(context, seller.id),
                   icon: Icon(Icons.favorite_border),
                   label: Text('Follow'),
                 ),
               ),
               Expanded(
                 child: TextButton.icon(
-                  onPressed: () {
-                    // TODO: Report seller
-                  },
+                  onPressed: () => _reportSeller(context, seller.id),
                   icon: Icon(Icons.report_outlined),
                   label: Text('Report'),
                 ),
@@ -704,6 +696,122 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  // Helpers
+
+  Future<void> _openWebsite(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> _followSeller(BuildContext context, String sellerId) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final followersCount = await SellerService.followSeller(sellerId);
+    if (followersCount != null) {
+      // Invalidate the seller profile so it refreshes with new follower counts
+      ref.invalidate(sellerProfileProvider(sellerId));
+      messenger.showSnackBar(
+        SnackBar(content: Text('Following seller • $followersCount followers')),
+      );
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text('Failed to follow')));
+    }
+  }
+
+  Future<void> _reportSeller(BuildContext context, String sellerId) async {
+    final controller = TextEditingController();
+    final res = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: Text('Report Seller'),
+            content: TextField(
+              controller: controller,
+              maxLines: 3,
+              decoration: InputDecoration(hintText: 'Reason'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text('Report'),
+              ),
+            ],
+          ),
+    );
+    if (res == true && controller.text.trim().isNotEmpty) {
+      final messenger = ScaffoldMessenger.of(context);
+      final reportsCount = await SellerService.reportSeller(
+        sellerId,
+        controller.text.trim(),
+      );
+      if (reportsCount != null) {
+        // Refresh UI
+        ref.invalidate(sellerProfileProvider(sellerId));
+        messenger.showSnackBar(
+          SnackBar(content: Text('Reported • $reportsCount reports')),
+        );
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
+      }
+    }
+  }
+
+  // Show an in-app dialog to message the seller using server-side contact endpoint
+  Future<void> _messageSeller(BuildContext context, String sellerId) async {
+    final subjectController = TextEditingController();
+    final bodyController = TextEditingController();
+
+    final res = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: Text('Message Seller'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: subjectController,
+                  decoration: InputDecoration(hintText: 'Subject'),
+                ),
+                SizedBox(height: AppDesignSystem.spaceSM),
+                TextField(
+                  controller: bodyController,
+                  maxLines: 4,
+                  decoration: InputDecoration(hintText: 'Message'),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text('Send'),
+              ),
+            ],
+          ),
+    );
+
+    if (res == true && bodyController.text.trim().isNotEmpty) {
+      final messenger = ScaffoldMessenger.of(context);
+      final ok = await SellerService.contactSeller(
+        sellerId,
+        subject: subjectController.text.trim(),
+        message: bodyController.text.trim(),
+      );
+      messenger.showSnackBar(
+        SnackBar(content: Text(ok ? 'Message sent' : 'Failed to send message')),
+      );
+    }
   }
 
   Widget _buildInfoRow({
@@ -760,11 +868,7 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          Icon(
-            icon,
-            color: color,
-            size: AppDesignSystem.iconSizeMD,
-          ),
+          Icon(icon, color: color, size: AppDesignSystem.iconSizeMD),
           SizedBox(height: AppDesignSystem.spaceXS),
           Text(
             value,
@@ -837,6 +941,9 @@ class EnhancedSellerProfileScreen extends ConsumerWidget {
 }
 
 /// Provider for seller profile - reusing from original file
-final sellerProfileProvider = FutureProvider.family<SellerItem?, String>((ref, sellerId) async {
+final sellerProfileProvider = FutureProvider.family<SellerItem?, String>((
+  ref,
+  sellerId,
+) async {
   return await SellerService.getSellerProfile(sellerId);
 });

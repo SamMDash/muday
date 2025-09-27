@@ -17,39 +17,51 @@ class SellerService {
     return DateTime.now().difference(_lastFetched!) < _cacheExpiration;
   }
 
+  // Internal cache helpers
+  static List<SellerItem>? _getCached(String categoryUpper) {
+    if (!_isCacheValid()) return null;
+    if (_cachedSellers == null) return null;
+    return _cachedSellers![categoryUpper];
+  }
+
+  static void _saveCached(String categoryUpper, List<SellerItem> sellers) {
+    _cachedSellers ??= {};
+    _cachedSellers![categoryUpper] = sellers;
+    _lastFetched = DateTime.now();
+  }
+
   /// Get sellers by category
   static Future<List<SellerItem>> getSellersByCategory(String category) async {
     final categoryUpper = category.toUpperCase();
-    
-    // Check cache first
-    if (_cachedSellers != null && _isCacheValid() && _cachedSellers!.containsKey(categoryUpper)) {
+
+    // fast path: valid cache
+    final cached = _getCached(categoryUpper);
+    if (cached != null) return cached;
+
+    // try network
+    try {
+      final response = await _apiService.get(
+        '/sellers/category/$categoryUpper',
+      );
+      final data = response.data;
+      if (data['success'] == true && data['sellers'] is List) {
+        final sellers =
+            (data['sellers'] as List)
+                .map((s) => SellerItem.fromJson(s))
+                .toList();
+        _saveCached(categoryUpper, sellers);
+        return sellers;
+      }
+    } catch (e) {
+      // ignore and try fallback cache
+    }
+
+    // fallback to any cached value even if expired
+    if (_cachedSellers != null && _cachedSellers!.containsKey(categoryUpper)) {
       return _cachedSellers![categoryUpper]!;
     }
 
-    try {
-      final response = await _apiService.get('/sellers/category/$categoryUpper');
-      final data = response.data;
-      
-      if (data['success'] == true && data['sellers'] is List) {
-        final sellers = (data['sellers'] as List).map((sellerData) {
-          return SellerItem.fromJson(sellerData);
-        }).toList();
-
-        // Cache the result
-        _cachedSellers ??= {};
-        _cachedSellers![categoryUpper] = sellers;
-        _lastFetched = DateTime.now();
-
-        return sellers;
-      }
-      return [];
-    } catch (e) {
-      // Return cached data if available, even if expired
-      if (_cachedSellers != null && _cachedSellers!.containsKey(categoryUpper)) {
-        return _cachedSellers![categoryUpper]!;
-      }
-      return [];
-    }
+    return [];
   }
 
   /// Get all sellers across all categories
@@ -80,7 +92,7 @@ class SellerService {
     try {
       final response = await _apiService.get('/sellers/$sellerId');
       final data = response.data;
-      
+
       if (data['success'] == true && data['seller'] != null) {
         return SellerItem.fromJson(data['seller']);
       }
@@ -96,6 +108,59 @@ class SellerService {
     _lastFetched = null;
   }
 
+  /// Follow a seller (requires auth headers from ApiService)
+  /// Follow seller. Returns updated followers count on success, null on failure.
+  static Future<int?> followSeller(String sellerId) async {
+    return await _postCount('/sellers/$sellerId/follow', 'followersCount');
+  }
+
+  /// Report a seller
+  /// Report seller. Returns updated reports count on success, null on failure.
+  static Future<int?> reportSeller(String sellerId, String reason) async {
+    return await _postCount('/sellers/$sellerId/report', 'reportsCount', {
+      'reason': reason,
+    });
+  }
+
+  /// Helper to POST and extract an integer count field from the response
+  static Future<int?> _postCount(
+    String path,
+    String countKey, [
+    Map<String, dynamic>? data,
+  ]) async {
+    try {
+      final response = await _apiService.post(path, data: data ?? {});
+      final d = response.data;
+      if (d != null && d['success'] == true && d[countKey] != null) {
+        // Accept cases where the server returns an int or a number-like value
+        final val = d[countKey];
+        if (val is int) return val;
+        if (val is num) return val.toInt();
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Contact seller via server-side email
+  static Future<bool> contactSeller(
+    String sellerId, {
+    required String subject,
+    required String message,
+    String? fromEmail,
+  }) async {
+    try {
+      final response = await _apiService.post(
+        '/sellers/$sellerId/contact',
+        data: {'subject': subject, 'message': message, 'fromEmail': fromEmail},
+      );
+      return response.data['success'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// Get categories with seller counts
   static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
     const categories = [
@@ -106,18 +171,20 @@ class SellerService {
     ];
 
     final catalogItems = <CatalogItem>[];
-    
+
     for (int i = 0; i < categories.length; i++) {
       final category = categories[i];
       final sellers = await getSellersByCategory(category['name']!);
-      
-      catalogItems.add(CatalogItem(
-        id: category['id']!,
-        name: category['name']!,
-        isSelected: i == 0, // First category selected by default
-        categoryType: 'primary',
-        sellerCount: sellers.length,
-      ));
+
+      catalogItems.add(
+        CatalogItem(
+          id: category['id']!,
+          name: category['name']!,
+          isSelected: i == 0, // First category selected by default
+          categoryType: 'primary',
+          sellerCount: sellers.length,
+        ),
+      );
     }
 
     return catalogItems;
@@ -140,7 +207,7 @@ class SellerItem {
   final DateTime? joinedMarketplaceAt;
   final Map<String, String> socialMedia;
   final Map<String, String> businessAddress;
-  
+
   // Additional trust-related properties
   final String businessType;
   final String businessLocation;
@@ -181,9 +248,10 @@ class SellerItem {
       isVerified: json['isVerified'] ?? false,
       establishedYear: json['establishedYear'],
       specialties: List<String>.from(json['specialties'] ?? []),
-      joinedMarketplaceAt: json['joinedMarketplaceAt'] != null 
-          ? DateTime.parse(json['joinedMarketplaceAt']) 
-          : null,
+      joinedMarketplaceAt:
+          json['joinedMarketplaceAt'] != null
+              ? DateTime.parse(json['joinedMarketplaceAt'])
+              : null,
       socialMedia: Map<String, String>.from(json['socialMedia'] ?? {}),
       businessAddress: Map<String, String>.from(json['businessAddress'] ?? {}),
       businessType: json['businessType'] ?? 'Retail',

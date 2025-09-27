@@ -18,8 +18,15 @@ import 'package:share_plus/share_plus.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
-import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
+import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:zemen/app/theme/utils/color_utils.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/sellers/presentation/widgets/trust_indicators.dart';
+import 'package:zemen/features/reviews/presentation/review_card.dart';
+import 'package:zemen/shared/models/review.dart' as shared_review;
+import 'package:zemen/features/products/data/models/review.dart'
+    as product_review;
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -30,6 +37,996 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<ProductDetailScreen> createState() =>
       _ProductDetailScreenState();
+}
+
+/// Enhanced Product Detail Screen with comprehensive trust indicators
+class EnhancedProductDetailScreen extends ConsumerStatefulWidget {
+  final String productId;
+
+  const EnhancedProductDetailScreen({super.key, required this.productId});
+
+  @override
+  ConsumerState<EnhancedProductDetailScreen> createState() =>
+      _EnhancedProductDetailScreenState();
+}
+
+class _EnhancedProductDetailScreenState
+    extends ConsumerState<EnhancedProductDetailScreen>
+    with TickerProviderStateMixin {
+  late TabController _tabController;
+  int _currentImageIndex = 0;
+  String? _selectedSize;
+  String? _selectedColor;
+  int _quantity = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Mock product data - replace with actual provider
+    final product = _getMockProduct();
+
+    return Scaffold(
+      backgroundColor: AppDesignSystem.background,
+      body: CustomScrollView(
+        slivers: [
+          // Product images app bar
+          _buildProductImagesAppBar(product),
+
+          // Product information
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product header with trust indicators
+                _buildProductHeader(product),
+
+                SizedBox(height: AppDesignSystem.spaceMD),
+
+                // Seller information with trust indicators
+                _buildSellerSection(product),
+
+                SizedBox(height: AppDesignSystem.spaceMD),
+
+                // Product details tabs
+                _buildProductDetailsTabs(product),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _buildBottomActions(product),
+    );
+  }
+
+  Widget _buildProductImagesAppBar(Product product) {
+    return SliverAppBar(
+      expandedHeight: 400,
+      pinned: true,
+      backgroundColor: AppDesignSystem.surface,
+      leading: IconButton(
+        icon: Container(
+          padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+          decoration: BoxDecoration(
+            color: AppDesignSystem.surface.withValues(alpha: 0.9),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(
+            Icons.arrow_back_ios,
+            color: AppDesignSystem.onSurface,
+            size: 18,
+          ),
+        ),
+        onPressed: () => context.pop(),
+      ),
+      actions: [
+        IconButton(
+          icon: Container(
+            padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface.withValues(alpha: 0.9),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Consumer(
+              builder: (context, ref, child) {
+                final wishlistState = ref.watch(wishlistProvider);
+                final isInWishlist = wishlistState.isInWishlist(product.id);
+                return Icon(
+                  isInWishlist ? Icons.favorite : Icons.favorite_border,
+                  color:
+                      isInWishlist
+                          ? AppDesignSystem.error
+                          : AppDesignSystem.onSurface,
+                  size: 18,
+                );
+              },
+            ),
+          ),
+          onPressed: () {
+            final wishlistNotifier = ref.read(wishlistProvider.notifier);
+            final isInWishlist = ref
+                .read(wishlistProvider)
+                .isInWishlist(product.id);
+            if (isInWishlist) {
+              wishlistNotifier.removeFromWishlist(product.id);
+            } else {
+              wishlistNotifier.addToWishlist(
+                ProductGrid.createDefaultCartItem(product),
+              );
+            }
+          },
+        ),
+        IconButton(
+          icon: Container(
+            padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface.withValues(alpha: 0.9),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.share,
+              color: AppDesignSystem.onSurface,
+              size: 18,
+            ),
+          ),
+          onPressed: () {
+            Share.share(
+              'Check out this amazing product!\n\n${product.name}\nPrice: \$${product.finalPrice.toStringAsFixed(2)}\n\n${product.description}',
+              subject: product.name,
+            );
+          },
+        ),
+        SizedBox(width: AppDesignSystem.spaceSM),
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        background: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Image carousel
+            PageView.builder(
+              itemCount: product.images.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentImageIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                return CachedNetworkImage(
+                  imageUrl: product.images[index],
+                  fit: BoxFit.cover,
+                  placeholder:
+                      (context, url) =>
+                          Container(color: AppDesignSystem.surfaceVariant),
+                  errorWidget:
+                      (context, url, err) =>
+                          Container(color: AppDesignSystem.surfaceVariant),
+                );
+              },
+            ),
+
+            // Page indicators
+            if (product.images.length > 1)
+              Positioned(
+                bottom: 20,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children:
+                      product.images.asMap().entries.map((entry) {
+                        return Container(
+                          width: _currentImageIndex == entry.key ? 24 : 8,
+                          height: 8,
+                          margin: EdgeInsets.symmetric(horizontal: 3),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color:
+                                _currentImageIndex == entry.key
+                                    ? AppDesignSystem.primary
+                                    : AppDesignSystem.surfaceVariant,
+                          ),
+                        );
+                      }).toList(),
+                ),
+              ),
+
+            // Discount badge
+            if (product.discountPercentage > 0)
+              Positioned(
+                top: 80,
+                left: 20,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppDesignSystem.spaceSM,
+                    vertical: AppDesignSystem.spaceXS,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.error.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+                  ),
+                  child: Text(
+                    '${product.discountPercentage.toInt()}% OFF',
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.onError,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductHeader(Product product) {
+    return Container(
+      padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDesignSystem.space4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Product name and brand
+          Text(
+            product.name,
+            style: AppDesignSystem.headlineSmall.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceXS),
+
+          Text(
+            product.brand,
+            style: AppDesignSystem.bodyLarge.copyWith(
+              color: AppDesignSystem.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Rating and reviews
+          Row(
+            children: [
+              Row(
+                children: List.generate(5, (index) {
+                  return Icon(
+                    Icons.star,
+                    size: 16,
+                    color:
+                        index < product.rating.round()
+                            ? AppDesignSystem.primary
+                            : AppDesignSystem.onSurfaceVariant,
+                  );
+                }),
+              ),
+              SizedBox(width: AppDesignSystem.spaceXS),
+              Text(
+                '${product.rating.toStringAsFixed(1)} (${product.reviewCount} reviews)',
+                style: AppDesignSystem.bodyMedium.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Price
+          Row(
+            children: [
+              Text(
+                '\$${product.finalPrice.toStringAsFixed(2)}',
+                style: AppDesignSystem.headlineMedium.copyWith(),
+              ),
+              if (product.discountPercentage > 0) ...[
+                SizedBox(width: AppDesignSystem.spaceSM),
+                Text(
+                  '\$${product.originalPrice.toStringAsFixed(2)}',
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    decoration: TextDecoration.lineThrough,
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Product trust indicators
+          ProductTrustIndicators(
+            rating: product.rating,
+            reviewCount: product.reviewCount,
+            isAuthentic: true,
+            hasWarranty: product.hasWarranty,
+            isFreeShipping: product.isFreeShipping,
+            isFastDelivery: product.isFastDelivery,
+            isNewArrival: product.isNewArrival,
+            isBestseller: product.isBestseller,
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Size and color selection
+          if (product.sizes.isNotEmpty) ...[
+            _buildSizeSelection(product),
+            SizedBox(height: AppDesignSystem.spaceMD),
+          ],
+
+          if (product.colors.isNotEmpty) ...[
+            _buildColorSelection(product),
+            SizedBox(height: AppDesignSystem.spaceMD),
+          ],
+
+          // Quantity selector
+          _buildQuantitySelector(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSellerSection(Product product) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+        border: Border.all(color: AppDesignSystem.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppDesignSystem.surfaceVariant,
+                child: Text(
+                  (product.sellerName?.isNotEmpty ?? false)
+                      ? product.sellerName!.substring(0, 1)
+                      : 'S',
+                ),
+              ),
+              SizedBox(width: AppDesignSystem.spaceMD),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.sellerName ?? 'Unknown Seller',
+                      style: AppDesignSystem.bodyLarge.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceXS),
+                    Text(
+                      '${product.sellerRating.toStringAsFixed(1)} (${product.sellerReviewCount})',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () {
+                  // View store
+                },
+                child: Text('View Store'),
+              ),
+            ],
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Seller trust indicators
+          TrustIndicators(
+            isVerified: product.isVerifiedSeller,
+            rating: product.sellerRating,
+            reviewCount: product.sellerReviewCount,
+            completedOrders: 15420,
+            hasReturnPolicy: true,
+            hasSecurePayment: true,
+            showDetailed: false,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductDetailsTabs(Product product) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+        border: Border.all(color: AppDesignSystem.outline),
+      ),
+      child: Column(
+        children: [
+          // Tab bar
+          Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: AppDesignSystem.outline),
+              ),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              labelColor: AppDesignSystem.primary,
+              unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
+              indicatorColor: AppDesignSystem.primary,
+              tabs: [
+                Tab(text: 'Description'),
+                Tab(text: 'Reviews'),
+                Tab(text: 'Shipping'),
+              ],
+            ),
+          ),
+
+          // Tab content
+          SizedBox(
+            height: 400,
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildDescriptionTab(product),
+                _buildReviewsTab(product),
+                _buildShippingTab(product),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescriptionTab(Product product) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Product Description',
+            style: AppDesignSystem.titleMedium.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+          Text(
+            product.description,
+            style: AppDesignSystem.bodyMedium.copyWith(height: 1.5),
+          ),
+
+          if (product.specifications.isNotEmpty) ...[
+            SizedBox(height: AppDesignSystem.spaceLG),
+            Text(
+              'Specifications',
+              style: AppDesignSystem.titleMedium.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: AppDesignSystem.spaceMD),
+            ...product.specifications.map(
+              (spec) => Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: AppDesignSystem.spaceXS / 2,
+                ),
+                child: Row(children: [Expanded(child: Text(spec))]),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReviewsTab(Product product) {
+    final reviews = _getMockReviews();
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          // Review summary
+          Padding(
+            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+            child: ReviewSummary(
+              averageRating: product.rating,
+              totalReviews: product.reviewCount,
+              ratingDistribution: {5: 120, 4: 40, 3: 10, 2: 12, 1: 2},
+              verifiedPurchasePercentage: 0.89,
+            ),
+          ),
+
+          // Reviews list
+          ListView.builder(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            itemCount: reviews.length,
+            itemBuilder: (context, index) {
+              final r = reviews[index];
+              // Convert shared review model to product review model expected by ReviewCard
+              final productReview = product_review.Review(
+                id: r.id,
+                userId: r.userId ?? '',
+                userName: r.userName,
+                productId: product.id,
+                rating: r.rating.toDouble(),
+                title: r.title ?? '',
+                comment: r.comment,
+                userImage: null,
+                createdAt: r.createdAt ?? DateTime.now(),
+                updatedAt: r.createdAt ?? DateTime.now(),
+                helpfulCount: r.helpfulCount ?? 0,
+                isHelpful: false,
+                isVerifiedPurchase: r.isVerifiedPurchase ?? false,
+              );
+
+              return Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDesignSystem.spaceLG,
+                  vertical: AppDesignSystem.spaceXS,
+                ),
+                child: ReviewCard(review: productReview),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShippingTab(Product product) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildShippingOption(
+            icon: Icons.local_shipping,
+            title: 'Standard Shipping',
+            subtitle: '5-7 business days',
+            price: product.isFreeShipping ? 'Free' : '\$5.99',
+            isRecommended: product.isFreeShipping,
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          _buildShippingOption(
+            icon: Icons.speed,
+            title: 'Express Shipping',
+            subtitle: '2-3 business days',
+            price: '\$12.99',
+            isRecommended: false,
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          _buildShippingOption(
+            icon: Icons.flash_on,
+            title: 'Next Day Delivery',
+            subtitle: '1 business day',
+            price: '\$24.99',
+            isRecommended: false,
+          ),
+
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          Container(
+            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.info.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+              border: Border.all(
+                color: AppDesignSystem.info.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Shipping & Returns',
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: AppDesignSystem.spaceSM),
+                Text(
+                  'We offer free returns within 30 days. Delivery times may vary based on location.',
+                  style: AppDesignSystem.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSizeSelection(Product product) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Size',
+          style: AppDesignSystem.bodyMedium.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: AppDesignSystem.spaceXS),
+        Wrap(
+          spacing: AppDesignSystem.spaceXS,
+          children:
+              product.sizes.map((size) {
+                final isSelected = _selectedSize == size;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedSize = size;
+                    });
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDesignSystem.spaceMD,
+                      vertical: AppDesignSystem.spaceXS,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          isSelected
+                              ? AppDesignSystem.primary.withValues(alpha: 0.08)
+                              : AppDesignSystem.surfaceVariant,
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.space2,
+                      ),
+                      border: Border.all(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.outline,
+                      ),
+                    ),
+                    child: Text(
+                      size,
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildColorSelection(Product product) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Color',
+          style: AppDesignSystem.bodyMedium.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: AppDesignSystem.spaceXS),
+        Wrap(
+          spacing: AppDesignSystem.spaceXS,
+          children:
+              product.colors.map((color) {
+                final isSelected = _selectedColor == color;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedColor = color;
+                    });
+                  },
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.outline,
+                      ),
+                    ),
+                    child: Center(child: Text(color[0])),
+                  ),
+                );
+              }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuantitySelector() {
+    return Row(
+      children: [
+        Text(
+          'Quantity',
+          style: AppDesignSystem.bodyMedium.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Spacer(),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: AppDesignSystem.outline),
+            borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                icon: Icon(Icons.remove),
+                onPressed: () {
+                  if (_quantity > 1) {
+                    setState(() {
+                      _quantity--;
+                    });
+                  }
+                },
+                constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDesignSystem.spaceMD,
+                ),
+                child: Text('$_quantity', style: AppDesignSystem.bodyLarge),
+              ),
+              IconButton(
+                icon: Icon(Icons.add),
+                onPressed: () {
+                  setState(() {
+                    _quantity++;
+                  });
+                },
+                constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildShippingOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String price,
+    required bool isRecommended,
+  }) {
+    return Container(
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color:
+            isRecommended
+                ? AppDesignSystem.primary.withValues(alpha: 0.05)
+                : AppDesignSystem.surfaceVariant,
+        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+        border: Border.all(
+          color:
+              isRecommended ? AppDesignSystem.primary : AppDesignSystem.outline,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color:
+                isRecommended
+                    ? AppDesignSystem.primary
+                    : AppDesignSystem.onSurfaceVariant,
+            size: AppDesignSystem.iconSizeMD,
+          ),
+          SizedBox(width: AppDesignSystem.spaceMD),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: AppDesignSystem.spaceXS),
+                Text(
+                  subtitle,
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            price,
+            style: AppDesignSystem.bodyLarge.copyWith(
+              fontWeight: FontWeight.bold,
+              color:
+                  price == 'Free'
+                      ? AppDesignSystem.success
+                      : AppDesignSystem.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomActions(Product product) {
+    return Container(
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        border: Border(top: BorderSide(color: AppDesignSystem.outline)),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: OutlinedButton.icon(
+                onPressed: () {},
+                icon: Icon(Icons.chat_bubble_outline),
+                label: Text('Message Seller'),
+              ),
+            ),
+            SizedBox(width: AppDesignSystem.spaceSM),
+            Expanded(
+              flex: 3,
+              child: FilledButton.icon(
+                onPressed: product.countInStock > 0 ? () {} : null,
+                icon: Icon(Icons.shopping_cart),
+                label: Text('Add to Cart'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Mock data methods
+  Product _getMockProduct() {
+    return Product(
+      id: widget.productId,
+      name: 'Premium Wireless Bluetooth Headphones',
+      description:
+          'Experience crystal-clear audio with our premium wireless headphones featuring advanced noise cancellation technology, 30-hour battery life, and premium comfort padding.',
+      price: 199.99,
+      originalPrice: 249.99,
+      category: 'Electronics',
+      brand: 'AudioTech Pro',
+      colors: ['Black', 'White', 'Silver'],
+      sizes: [],
+      images: [
+        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500',
+        'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=500',
+        'https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=500',
+      ],
+      countInStock: 25,
+      rating: 4.7,
+      numReviews: 184,
+      material: 'Premium ABS Plastic',
+      specifications: [
+        'Active Noise Cancellation',
+        '30-hour battery life',
+        'Bluetooth 5.0 connectivity',
+        'Quick charge: 5 min = 2 hours playback',
+        'Premium comfort padding',
+        'Foldable design',
+      ],
+      reviews: [],
+      isNew: false,
+      status: 'active',
+      occasion: [],
+      discount: 50.0,
+      hasWarranty: true,
+      isFreeShipping: true,
+      isFastDelivery: true,
+      sellerName: 'Premium Electronics Store',
+      isVerifiedSeller: true,
+      sellerRating: 4.8,
+      sellerReviewCount: 2847,
+      isNewArrival: false,
+      isBestseller: true,
+    );
+  }
+
+  List<shared_review.Review> _getMockReviews() {
+    return [
+      shared_review.Review(
+        id: '1',
+        userName: 'Sarah Johnson',
+        comment:
+            'Amazing sound quality! The noise cancellation works perfectly and the battery life is exactly as advertised. Comfortable to wear for long periods.',
+        rating: 5,
+        createdAt: DateTime.now().subtract(Duration(days: 2)),
+        title: 'Excellent headphones, worth every penny!',
+        isVerifiedPurchase: true,
+        helpfulCount: 23,
+        purchaseDetails: shared_review.PurchaseDetails(
+          orderId: 'ORD-2024-001',
+          purchaseDate: DateTime.now().subtract(Duration(days: 5)),
+          variant: 'Black',
+          pricePaid: 199.99,
+        ),
+      ),
+      shared_review.Review(
+        id: '2',
+        userName: 'Michael Chen',
+        comment:
+            'Good headphones overall, but the noise cancellation could be better. Sound quality is great though.',
+        rating: 4,
+        createdAt: DateTime.now().subtract(Duration(days: 5)),
+        isVerifiedPurchase: true,
+        helpfulCount: 12,
+      ),
+      shared_review.Review(
+        id: '3',
+        userName: 'Emily Davis',
+        comment:
+            'Love these headphones! Perfect for my daily commute. The quick charge feature is a game changer.',
+        rating: 5,
+        createdAt: DateTime.now().subtract(Duration(days: 8)),
+        isVerifiedPurchase: true,
+        helpfulCount: 18,
+      ),
+    ];
+  }
 }
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>

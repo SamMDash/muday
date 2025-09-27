@@ -11,7 +11,7 @@ class PromotionBanner extends StatefulWidget {
   final VoidCallback onTap;
   final String routePath;
 
-  PromotionBanner({
+  const PromotionBanner({
     super.key,
     required this.title,
     required this.subtitle,
@@ -48,8 +48,9 @@ class _PromotionBannerState extends State<PromotionBanner> {
 
       if (product != null) {
         final images = <String>[];
-        if (product.images.isNotEmpty)
+        if (product.images.isNotEmpty) {
           images.addAll(List<String>.from(product.images));
+        }
 
         if (images.length < 4) {
           for (final p in pool) {

@@ -16,7 +16,7 @@ class BannerBase extends StatelessWidget {
   final Color? backgroundColor;
   final bool isDark;
   // Use a non-const constructor so adding/removing fields won't break hot reload
-  BannerBase({
+  const BannerBase({
     super.key,
     required this.title,
     required this.subtitle,
@@ -131,7 +131,7 @@ class _BannerContent extends StatefulWidget {
   final Color? backgroundColor;
   final bool isDark;
 
-  _BannerContent({
+  const _BannerContent({
     required this.title,
     required this.subtitle,
     required this.buttonBuilder,
@@ -271,7 +271,7 @@ class BannerCarousel extends StatefulWidget {
   final bool isDark;
 
   const BannerCarousel({
-    Key? key,
+    super.key,
     required this.images,
     required this.title,
     required this.subtitle,
@@ -281,7 +281,7 @@ class BannerCarousel extends StatefulWidget {
     this.showIndicators = true,
     this.enableSwipe = true,
     this.isDark = false,
-  }) : super(key: key);
+  });
 
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
@@ -379,10 +379,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (oldWidget.images.length != widget.images.length) {
       _currentPage = 0;
       _pageController.jumpToPage(0);
-      if (widget.images.isNotEmpty)
+      if (widget.images.isNotEmpty) {
         _startAutoPlay();
-      else
+      } else {
         _timer?.cancel();
+      }
     }
   }
 
@@ -486,13 +487,13 @@ class BannerOverlay extends StatelessWidget {
   final bool isDark;
 
   const BannerOverlay({
-    Key? key,
+    super.key,
     required this.title,
     required this.subtitle,
     required this.buttonText,
     required this.onTap,
     this.isDark = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

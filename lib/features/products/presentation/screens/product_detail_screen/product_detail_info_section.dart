@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:zemen/features/products/presentation/widgets/reviews/reviews_section.dart';
+import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart'; // Import kIsWeb
 import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';

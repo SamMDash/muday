@@ -35,6 +35,7 @@ import 'features/notifications/presentation/screens/push_notifications_screen.da
 import 'features/notifications/presentation/screens/notify_me_list_screen.dart'; // Added import for NotifyMeListScreen
 import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
 import 'features/help/presentation/screens/help_center_screen.dart';
+import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
@@ -252,6 +253,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final productId = state.pathParameters['id']!;
           return ProductDetailScreen(productId: productId);
+        },
+      ),
+      // Seller Profile Route
+      GoRoute(
+        path: '/seller/:id',
+        name: 'sellerProfile',
+        builder: (context, state) {
+          final sellerId = state.pathParameters['id']!;
+          return SellerProfileScreen(sellerId: sellerId);
         },
       ),
       // Order Management Routes

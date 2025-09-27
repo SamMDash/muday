@@ -1,11 +1,12 @@
 /// Enhanced Review model with trust and verification features
 class Review {
   final String id;
+  final String? userId;
   final String userName;
   final String comment;
   final int rating;
   final DateTime? createdAt;
-  
+
   // Enhanced trust features
   final String? title;
   final List<String>? images;
@@ -17,6 +18,7 @@ class Review {
 
   Review({
     this.id = '',
+    this.userId,
     required this.userName,
     required this.comment,
     required this.rating,
@@ -33,6 +35,7 @@ class Review {
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
       id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? json['user_id']?.toString(),
       userName: json['userName']?.toString() ?? 'Anonymous',
       comment: json['comment']?.toString() ?? '',
       rating: json['rating'] != null ? _toInt(json['rating']) : 0,
@@ -43,14 +46,17 @@ class Review {
       title: json['title']?.toString(),
       images: _toStringList(json['images']),
       isVerifiedPurchase: json['isVerifiedPurchase'] as bool?,
-      helpfulCount: json['helpfulCount'] != null ? _toInt(json['helpfulCount']) : 0,
-      purchaseDetails: json['purchaseDetails'] != null 
-          ? PurchaseDetails.fromJson(json['purchaseDetails'])
-          : null,
+      helpfulCount:
+          json['helpfulCount'] != null ? _toInt(json['helpfulCount']) : 0,
+      purchaseDetails:
+          json['purchaseDetails'] != null
+              ? PurchaseDetails.fromJson(json['purchaseDetails'])
+              : null,
       sellerResponse: json['sellerResponse']?.toString(),
-      sellerResponseDate: json['sellerResponseDate'] != null
-          ? DateTime.tryParse(json['sellerResponseDate'].toString())
-          : null,
+      sellerResponseDate:
+          json['sellerResponseDate'] != null
+              ? DateTime.tryParse(json['sellerResponseDate'].toString())
+              : null,
     );
   }
 
@@ -107,9 +113,12 @@ class PurchaseDetails {
   factory PurchaseDetails.fromJson(Map<String, dynamic> json) {
     return PurchaseDetails(
       orderId: json['orderId']?.toString() ?? '',
-      purchaseDate: DateTime.tryParse(json['purchaseDate']?.toString() ?? '') ?? DateTime.now(),
+      purchaseDate:
+          DateTime.tryParse(json['purchaseDate']?.toString() ?? '') ??
+          DateTime.now(),
       variant: json['variant']?.toString(),
-      pricePaid: json['pricePaid'] != null ? _toDouble(json['pricePaid']) : null,
+      pricePaid:
+          json['pricePaid'] != null ? _toDouble(json['pricePaid']) : null,
     );
   }
 

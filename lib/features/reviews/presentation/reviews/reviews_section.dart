@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/features/products/services/review_service.dart';
-import 'package:zemen/features/products/presentation/widgets/reviews/reviews_summary.dart';
-import 'package:zemen/features/products/presentation/widgets/reviews/review_item.dart';
+import 'package:zemen/features/reviews/presentation/review_service.dart';
+import 'package:zemen/features/reviews/presentation/reviews/reviews_summary.dart';
+import 'package:zemen/features/reviews/presentation/reviews/review_item.dart';
 
 /// A comprehensive widget for displaying product reviews
 class ReviewsSection extends ConsumerStatefulWidget {
