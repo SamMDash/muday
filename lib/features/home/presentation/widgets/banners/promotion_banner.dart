@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../../../../core/design/app_design_system.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
 
@@ -85,13 +84,22 @@ class _PromotionBannerState extends State<PromotionBanner> {
 
     // If still loading, show a compact loader where the banner would be
     if (_isLoading) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final isMobile = screenWidth <= 768;
+      final isTablet = screenWidth > 768 && screenWidth <= 1024;
+
+      // Calculate height based on width with different ratios for different screen sizes
+      double height;
+      if (isMobile) {
+        height = screenWidth * 1.3;
+      } else if (isTablet) {
+        height = screenWidth * 0.8;
+      } else {
+        height = screenWidth * 0.5;
+      }
+
       return SizedBox(
-        height: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: 280.0,
-          tablet: 320.0,
-          desktop: 360.0,
-        ),
+        height: height,
         child: const Center(child: CircularProgressIndicator()),
       );
     }

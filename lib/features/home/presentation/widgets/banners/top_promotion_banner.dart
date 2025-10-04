@@ -81,13 +81,22 @@ class _TopPromotionBannerState extends State<TopPromotionBanner> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final isMobile = screenWidth <= 768;
+      final isTablet = screenWidth > 768 && screenWidth <= 1024;
+
+      // Calculate height based on width with different ratios for different screen sizes
+      double height;
+      if (isMobile) {
+        height = screenWidth * 1.3;
+      } else if (isTablet) {
+        height = screenWidth * 0.8;
+      } else {
+        height = screenWidth * 0.5;
+      }
+
       return SizedBox(
-        height: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: 280.0,
-          tablet: 320.0,
-          desktop: 360.0,
-        ),
+        height: height,
         child: const Center(child: CircularProgressIndicator()),
       );
     }

@@ -29,11 +29,19 @@ class BannerBase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= 768;
+
     // isMobile handled inside _BannerContent where needed
     return Container(
-      margin: AppDesignSystem.getResponsivePadding(
-        context,
-      ).copyWith(top: AppDesignSystem.spaceMD, bottom: AppDesignSystem.spaceMD),
+      margin:
+          isMobile
+              ? EdgeInsets
+                  .zero // No edges on mobile
+              : AppDesignSystem.getResponsivePadding(context).copyWith(
+                top: AppDesignSystem.spaceMD,
+                bottom: AppDesignSystem.spaceMD,
+              ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -153,13 +161,22 @@ class _BannerContentState extends State<_BannerContent> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = AppDesignSystem.isMobile(context);
-    final height = AppDesignSystem.getResponsiveValue(
-      context,
-      mobile: 280.0,
-      tablet: 320.0,
-      desktop: 360.0,
-    );
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= 768;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+
+    // Calculate height based on width with different ratios for different screen sizes
+    double height;
+    if (isMobile) {
+      // Small screens: height = 1.3 × width
+      height = screenWidth * 1.3;
+    } else if (isTablet) {
+      // Medium screens: height = 0.8 × width (between mobile and desktop)
+      height = screenWidth * 0.8;
+    } else {
+      // Large screens: height = 0.5 × width
+      height = screenWidth * 0.5;
+    }
 
     return AnimatedScale(
       scale: _pressed ? 0.995 : 1.0,

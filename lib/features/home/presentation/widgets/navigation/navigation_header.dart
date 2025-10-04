@@ -102,16 +102,9 @@ class _CustomSearchBarState extends State<CustomSearchBar>
         color:
             _isHovering
                 ? AppDesignSystem.surfaceVariant
-                : AppDesignSystem.surface,
+                : AppDesignSystem.surfaceVariant.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        border: Border.all(
-          color:
-              _isHovering
-                  ? AppDesignSystem.primary.withValues(alpha: 0.2)
-                  : AppDesignSystem.outline,
-          width: 1,
-        ),
-        boxShadow: _isHovering ? AppDesignSystem.shadowSM : null,
+        // Removed border completely to match Fashion Nova style
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD),
@@ -127,7 +120,8 @@ class _CustomSearchBarState extends State<CustomSearchBar>
         Icon(
           Icons.search_rounded,
           color: AppDesignSystem.onSurfaceVariant,
-          size: AppDesignSystem.iconSizeSM,
+          size:
+              AppDesignSystem.iconSize, // Increased from iconSizeSM to iconSize
         ),
         SizedBox(width: AppDesignSystem.spaceSM),
         Expanded(
@@ -188,26 +182,36 @@ class CustomSliverAppBar extends StatelessWidget {
 
   /// Builds the app title with modern typography
   Widget _buildAppTitle() {
-    return RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: 'ZEMEN',
-            style: AppDesignSystem.headlineMedium.copyWith(
-              fontWeight: FontWeight.w600,
-              letterSpacing: 2.0,
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: 'ZEMEN',
+              style: AppDesignSystem.displaySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.5,
+                color: AppDesignSystem.onSurface,
+              ),
             ),
-          ),
-          TextSpan(
-            text: 'NOVA',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppDesignSystem.onSurface,
-              letterSpacing: 1.0,
+            TextSpan(
+              text: 'NOVA',
+              style: AppDesignSystem.displaySmall.copyWith(
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.0,
+                color: AppDesignSystem.onSurface,
+                shadows: [
+                  Shadow(
+                    offset: Offset(0.5, 0.5),
+                    blurRadius: 0.5,
+                    color: AppDesignSystem.onSurface.withValues(alpha: 0.3),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -215,16 +219,27 @@ class CustomSliverAppBar extends StatelessWidget {
   /// Builds the action buttons for the app bar
   List<Widget> _buildActions() {
     return [
-      IconButton(
-        icon: const Icon(
-          Icons.refresh,
-          color: AppDesignSystem.onSurface,
-          size: 20,
+      // History button that will slide to search bar on scroll
+      AnimatedOpacity(
+        opacity: isScrolled ? 0.0 : 1.0,
+        duration: const Duration(milliseconds: 400),
+        curve: isScrolled ? Curves.easeInBack : Curves.elasticOut,
+        child: AnimatedScale(
+          scale: isScrolled ? 0.8 : 1.0,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
+          child: IconButton(
+            icon: const Icon(
+              Icons.history,
+              color: AppDesignSystem.onSurface,
+              size: 20,
+            ),
+            onPressed: () {
+              // History functionality
+            },
+            tooltip: 'Search History',
+          ),
         ),
-        onPressed: () {
-          // Refresh functionality
-        },
-        tooltip: 'Refresh',
       ),
     ];
   }
@@ -316,111 +331,84 @@ class AnimatedSearchBarWithHistory extends StatefulWidget {
 }
 
 class _AnimatedSearchBarWithHistoryState
-    extends State<AnimatedSearchBarWithHistory>
-    with SingleTickerProviderStateMixin {
-  /// Controller for the animation
-  late final AnimationController _animController;
-
-  /// Animation for the history button opacity
-  late final Animation<double> _opacityAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _initAnimations();
-  }
-
-  /// Initialize animations with proper curve and duration
-  void _initAnimations() {
-    // Create animation controller
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-
-    // Create opacity animation with delayed start for smoother effect
-    _opacityAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.5, 1.0, curve: Curves.easeInOut),
-      ),
-    );
-
-    // Set initial animation state
-    if (widget.isScrolled) {
-      _animController.value = 1.0;
-    }
-  }
-
-  @override
-  void didUpdateWidget(AnimatedSearchBarWithHistory oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    // Update animation when scroll state changes
-    if (widget.isScrolled != oldWidget.isScrolled) {
-      _updateAnimationState();
-    }
-  }
-
-  /// Update animation based on current scroll state
-  void _updateAnimationState() {
-    if (widget.isScrolled) {
-      _animController.forward();
-    } else {
-      _animController.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
+    extends State<AnimatedSearchBarWithHistory> {
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Search bar with flexible width
-        Expanded(child: widget.child),
+        // Search bar with flexible width that decreases when history button slides in
+        Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeInOutQuart,
+            margin: EdgeInsets.only(
+              right:
+                  widget.isScrolled
+                      ? 12.0
+                      : 0.0, // Slightly more margin for smoother feel
+            ),
+            child: widget.child,
+          ),
+        ),
 
-        // Animated history button
-        _buildAnimatedHistoryButton(),
+        // Sliding history button with smooth position animation
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOutCubic,
+          width:
+              widget.isScrolled
+                  ? 44.0
+                  : 0.0, // Slightly wider for better proportions
+          child: AnimatedOpacity(
+            opacity: widget.isScrolled ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 350),
+            curve: widget.isScrolled ? Curves.elasticOut : Curves.easeInCubic,
+            child:
+                widget.isScrolled
+                    ? _buildSlidingHistoryButton()
+                    : const SizedBox.shrink(),
+          ),
+        ),
       ],
     );
   }
 
-  /// Build the animated history button with size and opacity transitions
-  Widget _buildAnimatedHistoryButton() {
-    return ClipRect(
-      child: SizeTransition(
-        sizeFactor: _animController,
-        axis: Axis.horizontal,
-        child: SizedBox(
-          width: 40,
-          child: FadeTransition(
-            opacity: _opacityAnimation,
-            child: _buildHistoryButton(),
-          ),
+  /// Build the sliding history button that appears from the right
+  Widget _buildSlidingHistoryButton() {
+    return AnimatedScale(
+      scale: widget.isScrolled ? 1.0 : 0.7,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.elasticOut,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: AppDesignSystem.overlay.withValues(alpha: 0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  /// Build the history button with proper styling
-  Widget _buildHistoryButton() {
-    return Center(
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-        icon: const Icon(Icons.history, size: 18),
-        onPressed:
-            widget.onHistoryTap ??
-            () {
-              // Default history action if no callback provided
-            },
-        tooltip: 'Search History',
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          icon: const Icon(
+            Icons.history,
+            size: 18,
+            color: AppDesignSystem.onSurfaceVariant,
+          ),
+          onPressed:
+              widget.onHistoryTap ??
+              () {
+                // Default history action if no callback provided
+              },
+          tooltip: 'Search History',
+        ),
       ),
     );
   }
@@ -680,19 +668,28 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                   TextSpan(
                     text: 'ZEMEN',
                     style: TextStyle(
-                      fontSize: 16, // Reduced font size
-                      fontWeight: FontWeight.w400,
+                      fontSize: 24, // Much larger font size
+                      fontWeight: FontWeight.w600, // Changed to w600
                       color: AppDesignSystem.onSurface,
-                      letterSpacing: 0.8, // Reduced letter spacing
+                      letterSpacing: 1.2,
                     ),
                   ),
                   TextSpan(
                     text: 'NOVA',
                     style: TextStyle(
-                      fontSize: 16, // Reduced font size
-                      fontWeight: FontWeight.bold,
+                      fontSize: 24, // Much larger font size
+                      fontWeight: FontWeight.w900, // Very bold
                       color: AppDesignSystem.onSurface,
-                      letterSpacing: 0.8, // Reduced letter spacing
+                      letterSpacing: 1.0,
+                      shadows: [
+                        Shadow(
+                          offset: Offset(0.5, 0.5),
+                          blurRadius: 0.5,
+                          color: AppDesignSystem.onSurface.withValues(
+                            alpha: 0.3,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
