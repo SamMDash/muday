@@ -28,6 +28,7 @@ import 'package:zemen/shared/models/review.dart' as shared_review;
 import 'package:zemen/features/products/data/models/review.dart'
     as product_review;
 import 'package:zemen/shared/widgets/app_image.dart' show AppImages;
+// ...existing code...
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -2105,7 +2106,7 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
                 return PhotoViewGalleryPageOptions(
                   imageProvider: AssetImage(
                     // Use centralized placeholder constant
-                    AppImages.placeholder,
+                    'images/placeholder.png',
                   ),
                   initialScale: PhotoViewComputedScale.contained,
                 );

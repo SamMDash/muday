@@ -15,6 +15,54 @@
 			"problemMatcher": [
 				"$dart-analyze"
 			]
+		},
+		{
+			"label": "Build and Test Unified Category System",
+			"type": "shell",
+			"command": "flutter",
+			"args": [
+				"analyze",
+				"lib/shared/",
+				"--fatal-infos"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Build and Test Unified Category System",
+			"type": "shell",
+			"command": "flutter",
+			"args": [
+				"analyze",
+				"lib/shared/",
+				"--fatal-infos"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Build and Test Unified Category System",
+			"type": "shell",
+			"command": "flutter",
+			"args": [
+				"analyze",
+				"lib/shared/",
+				"--fatal-infos"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Build and Test Unified Category System",
+			"type": "shell",
+			"command": "flutter",
+			"args": [
+				"analyze",
+				"lib/shared/",
+				"--fatal-infos"
+			],
+			"isBackground": false,
+			"group": "build"
 		}
 	]
 }

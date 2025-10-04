@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../../shared/widgets/app_image.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
@@ -102,17 +101,19 @@ class TrendReport extends StatelessWidget {
                               ),
                             );
                           }
-                          return AppImage(
-                            source: imagePath,
+                          return Image.asset(
+                            imagePath,
                             fit: BoxFit.cover,
-                            fallback: Container(
-                              color: AppDesignSystem.surfaceVariant,
-                              child: Icon(
-                                Icons.broken_image,
-                                color: AppDesignSystem.onSurfaceVariant,
-                                size: 40,
-                              ),
-                            ),
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: AppDesignSystem.surfaceVariant,
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                  size: 40,
+                                ),
+                              );
+                            },
                           );
                         },
                       ),

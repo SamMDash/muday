@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 // Using local asset images instead of network images for brand tiles
 import 'package:shimmer/shimmer.dart';
-import '../../../../../shared/widgets/app_image.dart';
+// ...existing code...
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 
@@ -102,30 +102,19 @@ class ShopByBrandSection extends StatelessWidget {
                               );
                             }
 
-                            // Directly use Image.asset with errorBuilder — this avoids a failing
-                            // rootBundle.load pre-check which can falsely fail on web if the
-                            // asset key differs. Image.asset will show the image if available
-                            // and call errorBuilder on failure where we log details.
-                            // On the web engine the framework will prepend '/assets/' to
-                            // the asset key when requesting it from the dev server.
-                            // If our key already starts with 'assets/' that causes a
-                            // duplicated '/assets/assets/...' URL and a 404. To avoid
-                            // that, strip the leading 'assets/' only on web. On
-                            // non-web platforms the asset key must include the
-                            // 'assets/' prefix so we leave it unchanged.
-                            // Use FlexibleAssetImage to robustly resolve assets across
-                            // platforms (handles 'assets/' prefix differences).
-                            return AppImage(
-                              source: imagePath,
+                            return Image.asset(
+                              imagePath,
                               fit: BoxFit.cover,
-                              fallback: Container(
-                                color: AppDesignSystem.surfaceVariant,
-                                child: Icon(
-                                  Icons.storefront_outlined,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                  size: AppDesignSystem.iconSizeXL,
-                                ),
-                              ),
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: AppDesignSystem.surfaceVariant,
+                                  child: Icon(
+                                    Icons.storefront_outlined,
+                                    color: AppDesignSystem.onSurfaceVariant,
+                                    size: AppDesignSystem.iconSizeXL,
+                                  ),
+                                );
+                              },
                             );
                           },
                         ),

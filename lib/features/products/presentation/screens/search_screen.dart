@@ -7,7 +7,7 @@ import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
-import 'package:zemen/shared/widgets/app_image.dart' show AppImages;
+// ...existing code...
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
@@ -45,17 +45,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   // Mock data for top searches and trending items
   final List<Map<String, dynamic>> _topSearches = [
-    {'rank': 1, 'title': 'Graduation', 'image': AppImages.graduation},
-    {'rank': 2, 'title': 'Spring Dresses', 'image': AppImages.springDress},
-    {'rank': 3, 'title': '2 piece set', 'image': AppImages.twoPiece},
-    {'rank': 4, 'title': 'Swimwear', 'image': AppImages.swimwear},
+    {'rank': 1, 'title': 'Graduation', 'image': 'images/graduation.jpg'},
+    {'rank': 2, 'title': 'Spring Dresses', 'image': 'images/spring-dress.jpg'},
+    {'rank': 3, 'title': '2 piece set', 'image': 'images/two-piece.jpg'},
+    {'rank': 4, 'title': 'Swimwear', 'image': 'images/swimwear.jpg'},
   ];
 
   final List<Map<String, dynamic>> _trendingItems = [
-    {'rank': 1, 'title': 'Resort', 'image': AppImages.resort},
-    {'rank': 2, 'title': 'Florals', 'image': AppImages.florals},
-    {'rank': 3, 'title': 'Linen', 'image': AppImages.linen},
-    {'rank': 4, 'title': 'Crochet', 'image': AppImages.crochet},
+    {'rank': 1, 'title': 'Resort', 'image': 'images/resort.jpg'},
+    {'rank': 2, 'title': 'Florals', 'image': 'images/florals.jpg'},
+    {'rank': 3, 'title': 'Linen', 'image': 'images/linen.jpg'},
+    {'rank': 4, 'title': 'Crochet', 'image': 'images/crochet.jpg'},
   ];
   @override
   void initState() {

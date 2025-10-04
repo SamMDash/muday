@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../../../shared/widgets/app_image.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 // For SystemMouseCursors
@@ -283,18 +282,20 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                     }
 
                     // Local asset handling: delegate to AppImage which handles
-                    // both local and network images.
-                    return AppImage(
-                      source: imageUrl,
+                    // Local asset handling: use Image.asset directly
+                    return Image.asset(
+                      imageUrl,
                       fit: BoxFit.cover,
-                      fallback: Container(
-                        color: AppDesignSystem.surfaceVariant,
-                        child: Icon(
-                          Icons.broken_image,
-                          color: AppDesignSystem.onSurfaceVariant,
-                          size: 40,
-                        ),
-                      ),
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: AppDesignSystem.surfaceVariant,
+                          child: Icon(
+                            Icons.broken_image,
+                            color: AppDesignSystem.onSurfaceVariant,
+                            size: 40,
+                          ),
+                        );
+                      },
                     );
                   },
                 ),
