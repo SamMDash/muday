@@ -814,15 +814,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ),
 
-            // Shop by Brand Section
-            SliverToBoxAdapter(
-              child: ShopByBrandSection(
-                brands: ShopByBrandSection.generateBrandsForCategory(
-                  brand.name,
-                  categories,
-                ),
-              ),
-            ),
+            // Shop by Brand Section - now loads real sellers from API
+            SliverToBoxAdapter(child: ShopByBrandSection()),
 
             // Island Escape Banner
             SliverToBoxAdapter(

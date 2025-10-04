@@ -9,53 +9,91 @@ final primaryCategoryProvider = FutureProvider<List<CatalogItem>>((ref) async {
 });
 
 /// Sellers by Category Provider - provides sellers for a specific category
-final sellersByCategoryProvider = FutureProvider.family<List<SellerItem>, String>((ref, category) async {
-  return await SellerService.getSellersByCategory(category);
+final sellersByCategoryProvider =
+    FutureProvider.family<List<SellerItem>, String>((ref, category) async {
+      return await SellerService.getSellersByCategory(category);
+    });
+
+/// Top Sellers Provider - provides top featured sellers for home screen
+final topSellersProvider = FutureProvider<List<SellerItem>>((ref) async {
+  return await SellerService.getTopSellers(limit: 6);
+});
+
+/// Seller Profile Provider - provides detailed seller profile by ID
+final sellerProfileProvider = FutureProvider.family<SellerItem?, String>((
+  ref,
+  sellerId,
+) async {
+  return await SellerService.getSellerProfile(sellerId);
 });
 
 /// Current Selected Primary Category Provider - manages primary category selection state
-final selectedPrimaryCategoryProvider = StateNotifierProvider<SelectedPrimaryCategoryNotifier, String>((ref) {
-  return SelectedPrimaryCategoryNotifier();
-});
+final selectedPrimaryCategoryProvider =
+    StateNotifierProvider<SelectedPrimaryCategoryNotifier, String>((ref) {
+      return SelectedPrimaryCategoryNotifier();
+    });
 
 /// Secondary Category Provider - provides secondary categories for current primary category
-final secondaryCategoryProvider = FutureProvider<List<CatalogItem>>((ref) async {
+final secondaryCategoryProvider = FutureProvider<List<CatalogItem>>((
+  ref,
+) async {
   final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-  return await NavigationService.getSecondaryCategories(selectedPrimaryCategory);
+  return await NavigationService.getSecondaryCategories(
+    selectedPrimaryCategory,
+  );
 });
 
 /// Current Selected Secondary Category Provider - manages secondary category selection state
-final selectedSecondaryCategoryProvider = StateNotifierProvider<SelectedSecondaryCategoryNotifier, String?>((ref) {
-  return SelectedSecondaryCategoryNotifier();
-});
+final selectedSecondaryCategoryProvider =
+    StateNotifierProvider<SelectedSecondaryCategoryNotifier, String?>((ref) {
+      return SelectedSecondaryCategoryNotifier();
+    });
 
 /// Current Selected Tertiary Category Provider - manages tertiary category selection state
-final selectedTertiaryCategoryProvider = StateNotifierProvider<SelectedTertiaryCategoryNotifier, String?>((ref) {
-  return SelectedTertiaryCategoryNotifier();
-});
+final selectedTertiaryCategoryProvider =
+    StateNotifierProvider<SelectedTertiaryCategoryNotifier, String?>((ref) {
+      return SelectedTertiaryCategoryNotifier();
+    });
 
 /// Tertiary Categories Provider - provides tertiary categories for a specific secondary category
-final tertiaryCategoriesProvider = FutureProvider.family<List<CatalogItem>, String>((ref, secondaryCategoryName) async {
+final tertiaryCategoriesProvider = FutureProvider.family<
+  List<CatalogItem>,
+  String
+>((ref, secondaryCategoryName) async {
   final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-  return await NavigationService.getTertiaryCategories(selectedPrimaryCategory, secondaryCategoryName);
+  return await NavigationService.getTertiaryCategories(
+    selectedPrimaryCategory,
+    secondaryCategoryName,
+  );
 });
 
 /// Dynamic Tertiary Categories Provider - provides tertiary categories for current selection
-final currentTertiaryCategoriesProvider = FutureProvider<List<CatalogItem>>((ref) async {
+final currentTertiaryCategoriesProvider = FutureProvider<List<CatalogItem>>((
+  ref,
+) async {
   final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-  final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
-  
+  final selectedSecondaryCategory = ref.watch(
+    selectedSecondaryCategoryProvider,
+  );
+
   if (selectedSecondaryCategory == null) return [];
-  
-  return await NavigationService.getTertiaryCategories(selectedPrimaryCategory, selectedSecondaryCategory);
+
+  return await NavigationService.getTertiaryCategories(
+    selectedPrimaryCategory,
+    selectedSecondaryCategory,
+  );
 });
 
 /// Navigation Breadcrumb Provider - provides breadcrumb navigation
-final navigationBreadcrumbProvider = FutureProvider<List<Map<String, String>>>((ref) async {
+final navigationBreadcrumbProvider = FutureProvider<List<Map<String, String>>>((
+  ref,
+) async {
   final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-  final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
+  final selectedSecondaryCategory = ref.watch(
+    selectedSecondaryCategoryProvider,
+  );
   final selectedTertiaryCategory = ref.watch(selectedTertiaryCategoryProvider);
-  
+
   return await NavigationService.getNavigationBreadcrumb(
     selectedPrimaryCategory,
     selectedSecondaryCategory,
@@ -70,8 +108,9 @@ final sitemapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
 
 /// Selected Primary Category Notifier - manages the currently selected primary category
 class SelectedPrimaryCategoryNotifier extends StateNotifier<String> {
-  SelectedPrimaryCategoryNotifier() : super('HABESHA KEMIS'); // Default to habesha kemis
-  
+  SelectedPrimaryCategoryNotifier()
+    : super('HABESHA KEMIS'); // Default to habesha kemis
+
   void selectPrimaryCategory(String categoryName) {
     state = categoryName;
   }
@@ -80,11 +119,11 @@ class SelectedPrimaryCategoryNotifier extends StateNotifier<String> {
 /// Selected Secondary Category Notifier - manages the currently selected secondary category
 class SelectedSecondaryCategoryNotifier extends StateNotifier<String?> {
   SelectedSecondaryCategoryNotifier() : super(null);
-  
+
   void selectSecondaryCategory(String? categoryName) {
     state = categoryName;
   }
-  
+
   void clearSelection() {
     state = null;
   }
@@ -93,11 +132,11 @@ class SelectedSecondaryCategoryNotifier extends StateNotifier<String?> {
 /// Selected Tertiary Category Notifier - manages the currently selected tertiary category
 class SelectedTertiaryCategoryNotifier extends StateNotifier<String?> {
   SelectedTertiaryCategoryNotifier() : super(null);
-  
+
   void selectTertiaryCategory(String? categoryName) {
     state = categoryName;
   }
-  
+
   void clearSelection() {
     state = null;
   }
@@ -109,14 +148,14 @@ class NavigationSearchState {
   final List<CatalogItem> results;
   final bool isLoading;
   final String? selectedPrimaryCategory;
-  
+
   const NavigationSearchState({
     this.query = '',
     this.results = const [],
     this.isLoading = false,
     this.selectedPrimaryCategory,
   });
-  
+
   NavigationSearchState copyWith({
     String? query,
     List<CatalogItem>? results,
@@ -127,7 +166,8 @@ class NavigationSearchState {
       query: query ?? this.query,
       results: results ?? this.results,
       isLoading: isLoading ?? this.isLoading,
-      selectedPrimaryCategory: selectedPrimaryCategory ?? this.selectedPrimaryCategory,
+      selectedPrimaryCategory:
+          selectedPrimaryCategory ?? this.selectedPrimaryCategory,
     );
   }
 }
@@ -135,18 +175,21 @@ class NavigationSearchState {
 /// Navigation Search Notifier - manages navigation search functionality
 class NavigationSearchNotifier extends StateNotifier<NavigationSearchState> {
   NavigationSearchNotifier() : super(const NavigationSearchState());
-  
+
   Future<void> search(String query, {String? primaryCategory}) async {
     if (query.isEmpty) {
       state = state.copyWith(query: query, results: []);
       return;
     }
-    
+
     state = state.copyWith(isLoading: true, query: query);
-    
+
     try {
-      final results = await NavigationService.searchNavigationItems(query, primaryCategory: primaryCategory);
-      
+      final results = await NavigationService.searchNavigationItems(
+        query,
+        primaryCategory: primaryCategory,
+      );
+
       state = state.copyWith(
         results: results,
         isLoading: false,
@@ -160,7 +203,7 @@ class NavigationSearchNotifier extends StateNotifier<NavigationSearchState> {
       );
     }
   }
-  
+
   void clearSearch() {
     state = const NavigationSearchState();
   }
@@ -169,17 +212,17 @@ class NavigationSearchNotifier extends StateNotifier<NavigationSearchState> {
 /// Navigation Filter Notifier - manages navigation item filtering
 class NavigationFilterNotifier extends StateNotifier<List<String>> {
   NavigationFilterNotifier() : super([]);
-  
+
   void addFilter(String categoryId) {
     if (!state.contains(categoryId)) {
       state = [...state, categoryId];
     }
   }
-  
+
   void removeFilter(String categoryId) {
     state = state.where((id) => id != categoryId).toList();
   }
-  
+
   void toggleFilter(String categoryId) {
     if (state.contains(categoryId)) {
       removeFilter(categoryId);
@@ -187,11 +230,11 @@ class NavigationFilterNotifier extends StateNotifier<List<String>> {
       addFilter(categoryId);
     }
   }
-  
+
   void clearFilters() {
     state = [];
   }
-  
+
   bool isFilterActive(String categoryId) {
     return state.contains(categoryId);
   }
@@ -200,7 +243,7 @@ class NavigationFilterNotifier extends StateNotifier<List<String>> {
 /// Selected Category Notifier - manages the currently selected category name (legacy compatibility)
 class SelectedCategoryNotifier extends StateNotifier<String?> {
   SelectedCategoryNotifier() : super(null);
-  
+
   void selectCategory(String? categoryName) {
     state = categoryName;
   }
@@ -209,52 +252,65 @@ class SelectedCategoryNotifier extends StateNotifier<String?> {
 /// Legacy Brand Notifier - for backward compatibility
 class BrandNotifier extends StateNotifier<List<CatalogItem>> {
   BrandNotifier() : super([]);
-  
+
   void initializeBrands(List<CatalogItem> brands) {
-    state = brands.asMap().entries.map((entry) {
-      int index = entry.key;
-      var brand = entry.value;
-      return brand.copyWith(isSelected: index == 0); // First brand selected
-    }).toList();
+    state =
+        brands.asMap().entries.map((entry) {
+          int index = entry.key;
+          var brand = entry.value;
+          return brand.copyWith(isSelected: index == 0); // First brand selected
+        }).toList();
   }
-  
+
   void selectBrand(int index) {
     state = [
       for (int i = 0; i < state.length; i++)
         state[i].copyWith(isSelected: i == index),
     ];
   }
-  
+
   void selectBrandByName(String brandName) {
     final index = state.indexWhere((brand) => brand.name == brandName);
     if (index != -1) {
       selectBrand(index);
     }
   }
-  
+
   String get selectedBrandName {
-    return state.firstWhere(
-      (brand) => brand.isSelected,
-      orElse: () => state.isNotEmpty ? state.first : 
-        CatalogItem(id: 'habesha-kemis', name: 'HABESHA KEMIS', categoryType: 'brand'),
-    ).name;
+    return state
+        .firstWhere(
+          (brand) => brand.isSelected,
+          orElse:
+              () =>
+                  state.isNotEmpty
+                      ? state.first
+                      : CatalogItem(
+                        id: 'habesha-kemis',
+                        name: 'HABESHA KEMIS',
+                        categoryType: 'brand',
+                      ),
+        )
+        .name;
   }
 }
 
 /// Legacy Category Notifier - for backward compatibility
 class CategoryNotifier extends StateNotifier<List<CatalogItem>> {
   final String brandName;
-  
+
   CategoryNotifier(this.brandName) : super([]);
-  
+
   void initializeCategories(List<CatalogItem> categories) {
-    state = categories.asMap().entries.map((entry) {
-      int index = entry.key;
-      var category = entry.value;
-      return category.copyWith(isSelected: index == 0); // First category selected
-    }).toList();
+    state =
+        categories.asMap().entries.map((entry) {
+          int index = entry.key;
+          var category = entry.value;
+          return category.copyWith(
+            isSelected: index == 0,
+          ); // First category selected
+        }).toList();
   }
-  
+
   void selectCategory(int index) {
     if (index >= 0 && index < state.length) {
       state = [
@@ -263,18 +319,23 @@ class CategoryNotifier extends StateNotifier<List<CatalogItem>> {
       ];
     }
   }
-  
+
   void selectCategoryByName(String categoryName) {
-    final index = state.indexWhere((cat) => cat.name.toUpperCase() == categoryName.toUpperCase());
+    final index = state.indexWhere(
+      (cat) => cat.name.toUpperCase() == categoryName.toUpperCase(),
+    );
     if (index != -1) {
       selectCategory(index);
     }
   }
-    Future<void> refreshCategories() async {
-    final categories = await NavigationService.getSecondaryCategories(brandName);
+
+  Future<void> refreshCategories() async {
+    final categories = await NavigationService.getSecondaryCategories(
+      brandName,
+    );
     initializeCategories(categories);
   }
-  
+
   CatalogItem? get selectedCategory {
     try {
       return state.firstWhere((cat) => cat.isSelected);
@@ -282,7 +343,7 @@ class CategoryNotifier extends StateNotifier<List<CatalogItem>> {
       return state.isNotEmpty ? state.first : null;
     }
   }
-  
+
   String? get selectedCategoryName => selectedCategory?.name;
 }
 
@@ -292,14 +353,14 @@ class CategorySearchState {
   final List<CatalogItem> results;
   final bool isLoading;
   final String? selectedBrand;
-  
+
   const CategorySearchState({
     this.query = '',
     this.results = const [],
     this.isLoading = false,
     this.selectedBrand,
   });
-  
+
   CategorySearchState copyWith({
     String? query,
     List<CatalogItem>? results,
@@ -318,17 +379,20 @@ class CategorySearchState {
 /// Category Search Notifier - manages category search
 class CategorySearchNotifier extends StateNotifier<CategorySearchState> {
   CategorySearchNotifier() : super(const CategorySearchState());
-  
+
   Future<void> search(String query, {String? brand}) async {
     if (query.isEmpty) {
       state = state.copyWith(query: query, results: []);
       return;
     }
-    
+
     state = state.copyWith(isLoading: true, query: query);
-      try {
-      final results = await NavigationService.searchNavigationItems(query, primaryCategory: brand);
-      
+    try {
+      final results = await NavigationService.searchNavigationItems(
+        query,
+        primaryCategory: brand,
+      );
+
       state = state.copyWith(
         results: results,
         isLoading: false,
@@ -342,7 +406,7 @@ class CategorySearchNotifier extends StateNotifier<CategorySearchState> {
       );
     }
   }
-  
+
   void clearSearch() {
     state = const CategorySearchState();
   }
@@ -351,17 +415,17 @@ class CategorySearchNotifier extends StateNotifier<CategorySearchState> {
 /// Category Filter Notifier - manages category filtering for products
 class CategoryFilterNotifier extends StateNotifier<List<String>> {
   CategoryFilterNotifier() : super([]);
-  
+
   void addCategory(String categoryId) {
     if (!state.contains(categoryId)) {
       state = [...state, categoryId];
     }
   }
-  
+
   void removeCategory(String categoryId) {
     state = state.where((id) => id != categoryId).toList();
   }
-  
+
   void toggleCategory(String categoryId) {
     if (state.contains(categoryId)) {
       removeCategory(categoryId);
@@ -369,24 +433,31 @@ class CategoryFilterNotifier extends StateNotifier<List<String>> {
       addCategory(categoryId);
     }
   }
-  
+
   void clearFilters() {
     state = [];
   }
-  
+
   bool isSelected(String categoryId) {
     return state.contains(categoryId);
   }
 }
 
 /// Backward compatibility providers (for existing code)
-final shopLatestFilterProvider = StateNotifierProvider<CategoryNotifier, List<CatalogItem>>((ref) {
-  return CategoryNotifier('HABESHA KEMIS'); // Default to habesha kemis categories
-});
+final shopLatestFilterProvider =
+    StateNotifierProvider<CategoryNotifier, List<CatalogItem>>((ref) {
+      return CategoryNotifier(
+        'HABESHA KEMIS',
+      ); // Default to habesha kemis categories
+    });
 
 /// Helper provider to get highlighted categories
-final highlightedCategoriesProvider = FutureProvider<List<CatalogItem>>((ref) async {
+final highlightedCategoriesProvider = FutureProvider<List<CatalogItem>>((
+  ref,
+) async {
   final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
-  final categories = await NavigationService.getSecondaryCategories(selectedPrimaryCategory);
+  final categories = await NavigationService.getSecondaryCategories(
+    selectedPrimaryCategory,
+  );
   return categories.where((cat) => cat.isHighlighted).toList();
 });

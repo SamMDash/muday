@@ -7,6 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
+import '../../../products/presentation/widgets/product_card.dart';
+import '../../../products/data/models/product.dart';
+import '../../../../core/services/api/api_service.dart';
+import 'package:zemen/app/config/config.dart';
 
 /// Enhanced Seller Profile Screen with comprehensive trust indicators
 class SellerProfileScreen extends ConsumerStatefulWidget {
@@ -20,6 +24,42 @@ class SellerProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
+  List<Product> _sellerProducts = [];
+  bool _loadingProducts = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSellerProducts();
+  }
+
+  Future<void> _loadSellerProducts() async {
+    try {
+      final apiService = ApiService();
+      final response = await apiService.get(
+        ApiConfig.getUrl('/sellers/${widget.sellerId}'),
+      );
+
+      if (response.data['success'] == true &&
+          response.data['products'] != null) {
+        final productsList = response.data['products'] as List;
+        setState(() {
+          _sellerProducts =
+              productsList.map((p) => Product.fromJson(p)).toList();
+          _loadingProducts = false;
+        });
+      } else {
+        setState(() {
+          _loadingProducts = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _loadingProducts = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sellerAsync = ref.watch(sellerProfileProvider(widget.sellerId));
@@ -142,20 +182,15 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
         // Enhanced app bar with seller image
         _buildSellerAppBar(context, seller),
 
-        // Seller information with trust indicators
+        // Seller information
         SliverToBoxAdapter(
           child: Container(
             color: AppDesignSystem.background,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Enhanced business header with trust indicators
+                // Business header
                 _buildBusinessHeader(seller),
-
-                SizedBox(height: AppDesignSystem.spaceMD),
-
-                // Trust & Safety section
-                _buildTrustSection(seller),
 
                 SizedBox(height: AppDesignSystem.spaceMD),
 
@@ -164,18 +199,13 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
 
                 SizedBox(height: AppDesignSystem.spaceMD),
 
-                // Performance metrics
-                _buildPerformanceMetrics(seller),
-
-                SizedBox(height: AppDesignSystem.spaceMD),
-
                 // Contact information
                 _buildContactInfo(context, seller),
 
-                SizedBox(height: AppDesignSystem.spaceMD),
+                SizedBox(height: AppDesignSystem.spaceLG),
 
-                // Action buttons
-                _buildActionButtons(context, seller),
+                // Seller's Products Section
+                _buildProductsSection(context, seller),
 
                 SizedBox(height: AppDesignSystem.spaceLG),
               ],
@@ -434,36 +464,63 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             SizedBox(height: AppDesignSystem.spaceMD),
           ],
 
-          // Quick trust indicators
-          TrustIndicators(
-            isVerified: seller.isVerified,
-            rating: 4.8,
-            reviewCount: 2847,
-            completedOrders: 15420,
-            hasReturnPolicy: true,
-            hasSecurePayment: true,
-            yearsInBusiness: 5,
-            showDetailed: false,
+          // Trust indicators with action icons on the right
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TrustIndicators(
+                  isVerified: seller.isVerified,
+                  rating: seller.rating,
+                  reviewCount: seller.totalSales,
+                  completedOrders: seller.totalSales,
+                  hasReturnPolicy: true,
+                  hasSecurePayment: true,
+                  yearsInBusiness:
+                      seller.establishedYear != null
+                          ? DateTime.now().year - seller.establishedYear!
+                          : 0,
+                  showDetailed: false,
+                ),
+              ),
+              SizedBox(width: AppDesignSystem.spaceSM),
+              // Action icons row
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () => _messageSeller(context, seller.id),
+                    icon: Icon(Icons.chat_bubble_outline),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                    ),
+                    tooltip: 'Chat',
+                  ),
+                  SizedBox(width: AppDesignSystem.spaceXS),
+                  IconButton(
+                    onPressed: () => _followSeller(context, seller.id),
+                    icon: Icon(Icons.favorite_border),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppDesignSystem.surfaceVariant,
+                      foregroundColor: AppDesignSystem.primary,
+                    ),
+                    tooltip: 'Follow',
+                  ),
+                  SizedBox(width: AppDesignSystem.spaceXS),
+                  IconButton(
+                    onPressed: () => _reportSeller(context, seller.id),
+                    icon: Icon(Icons.report_outlined),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppDesignSystem.surfaceVariant,
+                      foregroundColor: AppDesignSystem.error,
+                    ),
+                    tooltip: 'Report',
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTrustSection(SellerItem seller) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-      child: TrustIndicators(
-        isVerified: seller.isVerified,
-        rating: 4.8,
-        reviewCount: 2847,
-        completedOrders: 15420,
-        verificationBadge: 'Business License #BL2023-4567',
-        hasReturnPolicy: true,
-        hasSecurePayment: true,
-        businessLicense: 'BL2023-4567',
-        yearsInBusiness: 5,
-        showDetailed: true,
       ),
     );
   }
@@ -516,76 +573,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Widget _buildPerformanceMetrics(SellerItem seller) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-        border: Border.all(color: AppDesignSystem.outline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Performance Metrics',
-            style: AppDesignSystem.titleMedium.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildMetricCard(
-                  'Response Time',
-                  '< 2 hours',
-                  Icons.schedule,
-                  AppDesignSystem.success,
-                ),
-              ),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: _buildMetricCard(
-                  'Order Accuracy',
-                  '99.2%',
-                  Icons.check_circle,
-                  AppDesignSystem.success,
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: AppDesignSystem.spaceSM),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildMetricCard(
-                  'Shipping Speed',
-                  '1-2 days',
-                  Icons.local_shipping,
-                  AppDesignSystem.info,
-                ),
-              ),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: _buildMetricCard(
-                  'Return Rate',
-                  '< 1%',
-                  Icons.assignment_return,
-                  AppDesignSystem.success,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildContactInfo(BuildContext context, SellerItem seller) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
@@ -631,69 +618,91 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Widget _buildActionButtons(BuildContext context, SellerItem seller) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+  Widget _buildProductsSection(BuildContext context, SellerItem seller) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Primary actions
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () {
-                    context.push('/seller/${seller.id}');
+              Text(
+                'PRODUCTS FROM ${seller.businessName.toUpperCase()}',
+                style: AppDesignSystem.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              Text(
+                '${_sellerProducts.length} items',
+                style: AppDesignSystem.bodyMedium.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          if (_loadingProducts)
+            Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                child: CircularProgressIndicator(
+                  color: AppDesignSystem.primary,
+                  strokeWidth: 2,
+                ),
+              ),
+            )
+          else if (_sellerProducts.isEmpty)
+            Container(
+              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+              ),
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 48,
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceSM),
+                    Text(
+                      'No products yet',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: AppDesignSystem.spaceSM,
+                mainAxisSpacing: AppDesignSystem.spaceSM,
+                childAspectRatio: 0.65,
+              ),
+              itemCount: _sellerProducts.length,
+              itemBuilder: (context, index) {
+                final product = _sellerProducts[index];
+                return ProductCard.fromProduct(
+                  product: product,
+                  onPress: () {
+                    context.push('/product/${product.id}');
                   },
-                  icon: Icon(Icons.shopping_bag),
-                  label: Text('View Products'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppDesignSystem.primary,
-                    foregroundColor: AppDesignSystem.onPrimary,
-                    padding: EdgeInsets.symmetric(
-                      vertical: AppDesignSystem.spaceMD,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _messageSeller(context, seller.id),
-                  icon: Icon(Icons.chat),
-                  label: Text('Chat'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppDesignSystem.primary,
-                    side: BorderSide(color: AppDesignSystem.primary),
-                    padding: EdgeInsets.symmetric(
-                      vertical: AppDesignSystem.spaceMD,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: AppDesignSystem.spaceSM),
-
-          // Secondary actions
-          Row(
-            children: [
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: () => _followSeller(context, seller.id),
-                  icon: Icon(Icons.favorite_border),
-                  label: Text('Follow'),
-                ),
-              ),
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: () => _reportSeller(context, seller.id),
-                  icon: Icon(Icons.report_outlined),
-                  label: Text('Report'),
-                ),
-              ),
-            ],
-          ),
+                  showTrustIndicators: false,
+                );
+              },
+            ),
         ],
       ),
     );
@@ -852,42 +861,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricCard(
-    String title,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: AppDesignSystem.iconSizeMD),
-          SizedBox(height: AppDesignSystem.spaceXS),
-          Text(
-            value,
-            style: AppDesignSystem.bodyLarge.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            title,
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),

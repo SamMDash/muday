@@ -36,6 +36,7 @@ import 'features/notifications/presentation/screens/notify_me_list_screen.dart';
 import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
 import 'features/help/presentation/screens/help_center_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
+import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
@@ -105,7 +106,7 @@ void main() async {
 Future<void> _initializeApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   _configureSilentLogging();
-  
+
   await _initializePathProvider();
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
@@ -115,7 +116,7 @@ Future<void> _initializeApp() async {
 /// Initialize path provider for persistent storage
 Future<void> _initializePathProvider() async {
   if (kIsWeb) return;
-  
+
   try {
     await path_provider.getApplicationDocumentsDirectory();
     log('Path provider initialized successfully');
@@ -141,7 +142,7 @@ Future<bool> _initializeFirebase() async {
 /// Initialize notification services if Firebase is available
 Future<void> _initializeNotifications(bool firebaseInitialized) async {
   if (!firebaseInitialized) return;
-  
+
   try {
     await ProductNotificationHelper.init();
     log('Product notifications initialized successfully');
@@ -274,6 +275,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           final productId = state.pathParameters['id']!;
           return ProductDetailScreen(productId: productId);
         },
+      ),
+      // All Sellers Route
+      GoRoute(
+        path: '/sellers',
+        name: 'allSellers',
+        builder: (context, state) => const AllSellersScreen(),
       ),
       // Seller Profile Route
       GoRoute(

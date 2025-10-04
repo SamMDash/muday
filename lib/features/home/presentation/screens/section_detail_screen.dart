@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-// Removed responsive_framework dependency. Use standard Flutter responsive helpers.
-import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/home/presentation/constants/section_styles.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import '../../../../core/design/app_design_system.dart';
 
@@ -29,19 +27,52 @@ class SectionDetailScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SectionDetailScreen> createState() => _SectionDetailScreenState();
+  ConsumerState<SectionDetailScreen> createState() =>
+      _SectionDetailScreenState();
 }
 
 class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
-  /// Toggles the search bar visibility and resets search state.
-  void _toggleSearch() {
-    setState(() {
-      _isSearching = !_isSearching;
-      if (!_isSearching) {
-        _searchController.clear();
-        _filteredProducts = widget.products;
+  final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  List<dynamic> _filteredProducts = [];
+  final bool _isLoading = false;
+  bool _showSearchBar = true;
+  double _lastScrollOffset = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredProducts = widget.products;
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Handles scroll events to show/hide search bar
+  void _onScroll() {
+    final currentScrollOffset = _scrollController.offset;
+    final scrollingDown = currentScrollOffset > _lastScrollOffset;
+    final scrollingUp = currentScrollOffset < _lastScrollOffset;
+
+    // Only toggle if scrolled more than 10 pixels
+    if ((currentScrollOffset - _lastScrollOffset).abs() > 10) {
+      if (scrollingDown && _showSearchBar && currentScrollOffset > 60) {
+        setState(() {
+          _showSearchBar = false;
+        });
+      } else if (scrollingUp && !_showSearchBar) {
+        setState(() {
+          _showSearchBar = true;
+        });
       }
-    });
+      _lastScrollOffset = currentScrollOffset;
+    }
   }
 
   /// Filters products by search query.
@@ -51,220 +82,323 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
         _filteredProducts = widget.products;
       } else {
         try {
-          _filteredProducts = widget.products
-              .where((product) => 
-                  product.name.toLowerCase().contains(query.toLowerCase()) ||
-                  (product.description?.toLowerCase() ?? "").contains(query.toLowerCase()) ||
-                  (product.brand?.toLowerCase() ?? "").contains(query.toLowerCase()))
-              .toList();
+          _filteredProducts =
+              widget.products
+                  .where(
+                    (product) =>
+                        product.name.toLowerCase().contains(
+                          query.toLowerCase(),
+                        ) ||
+                        (product.description?.toLowerCase() ?? "").contains(
+                          query.toLowerCase(),
+                        ) ||
+                        (product.brand?.toLowerCase() ?? "").contains(
+                          query.toLowerCase(),
+                        ),
+                  )
+                  .toList();
         } catch (e, stack) {
-          LoggerService.logError('SectionDetailScreen: Error filtering products', error: e, stackTrace: stack);
+          LoggerService.logError(
+            'SectionDetailScreen: Error filtering products',
+            error: e,
+            stackTrace: stack,
+          );
           _filteredProducts = widget.products;
         }
       }
     });
   }
-  final TextEditingController _searchController = TextEditingController();
-  List<dynamic> _filteredProducts = [];
-  bool _isSearching = false;
-  final bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _filteredProducts = widget.products;
-  }
 
   @override
   @override
   Widget build(BuildContext context) {
-  // Use static members directly from AppDesignSystem
-  // Use static members directly from AppDesignSystem
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
+    // Use static members directly from AppDesignSystem
+    // Use static members directly from AppDesignSystem
     final cartState = ref.watch(cartProviderNotifier);
     final cartItemCount = cartState.items.length;
-    final sectionTheme = SectionStyles.getThemeForSection(widget.title);
-    final titleColor = widget.backgroundColor != null ? Colors.black : sectionTheme.titleColor;
 
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? AppDesignSystem.background,
       body: SafeArea(
         child: CustomScrollView(
+          controller: _scrollController,
           slivers: [
             SliverAppBar(
               pinned: true,
               automaticallyImplyLeading: false,
-              backgroundColor: widget.backgroundColor ?? AppDesignSystem.surface,
+              backgroundColor: AppDesignSystem.surface,
               elevation: 0,
-              toolbarHeight: isMobile ? 56.0 : 70.0,
+              shadowColor: AppDesignSystem.outline.withValues(alpha: 0.1),
+              surfaceTintColor: AppDesignSystem.surface,
+              toolbarHeight: 60.0,
               title: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // Back button
                   IconButton(
-                    icon: Icon(Icons.arrow_back, size: isMobile ? 22.0 : 24.0, color: AppDesignSystem.onSurface),
+                    icon: Icon(
+                      Icons.arrow_back,
+                      size: 24.0,
+                      color: AppDesignSystem.onSurface,
+                    ),
                     onPressed: () {
                       try {
                         Navigator.of(context).pop();
                       } catch (e, stack) {
-                        LoggerService.logError('SectionDetailScreen: Error on back navigation', error: e, stackTrace: stack);
+                        LoggerService.logError(
+                          'SectionDetailScreen: Error on back navigation',
+                          error: e,
+                          stackTrace: stack,
+                        );
                       }
                     },
                   ),
+
+                  // Title
                   Expanded(
                     child: Text(
-                      widget.title,
-                      style: AppDesignSystem.headlineMedium.copyWith(color: titleColor),
-                      textAlign: TextAlign.center,
+                      widget.title.toUpperCase(),
+                      style: AppDesignSystem.titleLarge.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                        color: AppDesignSystem.onSurface,
+                      ),
+                      textAlign: TextAlign.left,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Row(
+
+                  // Item count
+                  Text(
+                    '${_filteredProducts.length} items',
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+
+                  SizedBox(width: AppDesignSystem.spaceSM),
+
+                  // Search icon
+                  IconButton(
+                    icon: Icon(
+                      Icons.search,
+                      size: 24.0,
+                      color: AppDesignSystem.onSurface,
+                    ),
+                    onPressed: () {
+                      // Handle search
+                    },
+                  ),
+
+                  // Cart icon with badge
+                  Stack(
                     children: [
                       IconButton(
-                        icon: Icon(_isSearching ? Icons.close : Icons.search, size: isMobile ? 22.0 : 24.0, color: AppDesignSystem.onSurface),
-                        onPressed: _toggleSearch,
+                        icon: Icon(
+                          Icons.shopping_bag_outlined,
+                          size: 24.0,
+                          color: AppDesignSystem.onSurface,
+                        ),
+                        onPressed: () {
+                          try {
+                            Navigator.of(context).pushNamed('/cart');
+                          } catch (e, stack) {
+                            LoggerService.logError(
+                              'SectionDetailScreen: Error navigating to cart',
+                              error: e,
+                              stackTrace: stack,
+                            );
+                          }
+                        },
                       ),
-                      Stack(
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.shopping_bag_outlined, size: isMobile ? 22.0 : 24.0, color: AppDesignSystem.onSurface),
-                            onPressed: () {
-                              try {
-                                Navigator.of(context).pushNamed('/cart');
-                              } catch (e, stack) {
-                                LoggerService.logError('SectionDetailScreen: Error navigating to cart', error: e, stackTrace: stack);
-                              }
-                            },
-                          ),
-                          if (cartItemCount > 0)
-                            Positioned(
-                              right: 5,
-                              top: 5,
-                              child: Container(
-                                padding: EdgeInsets.all(AppDesignSystem.space1),
-                                decoration: BoxDecoration(
-                                  color: AppDesignSystem.primary,
-                                  borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                                ),
-                                constraints: BoxConstraints(minWidth: 16, minHeight: 16),
-                                child: Text(
-                                  '$cartItemCount',
-                                  style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.onPrimary),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
+                      if (cartItemCount > 0)
+                        Positioned(
+                          right: 8,
+                          top: 8,
+                          child: Container(
+                            padding: EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: AppDesignSystem.primary,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                        ],
-                      ),
+                            constraints: BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: Text(
+                              '$cartItemCount',
+                              style: AppDesignSystem.labelSmall.copyWith(
+                                color: AppDesignSystem.onPrimary,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ],
               ),
-              bottom: _isSearching
-                  ? PreferredSize(
-                      preferredSize: Size.fromHeight(60.0),
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          bottom: AppDesignSystem.space2,
-                          left: AppDesignSystem.space4,
-                          right: AppDesignSystem.space4,
-                        ),
-                        child: TextField(
-                          controller: _searchController,
-                          decoration: InputDecoration(
-                            hintText: 'Search in ${widget.title}',
-                            prefixIcon: Icon(Icons.search),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                              borderSide: BorderSide(color: AppDesignSystem.outlineVariant),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                              borderSide: BorderSide(color: AppDesignSystem.outlineVariant),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                              borderSide: BorderSide(color: AppDesignSystem.primary),
-                            ),
-                            contentPadding: EdgeInsets.symmetric(vertical: AppDesignSystem.space1, horizontal: AppDesignSystem.space3),
-                            filled: true,
-                            fillColor: AppDesignSystem.surface,
-                          ),
-                          onChanged: _filterProducts,
-                        ),
-                      ),
-                    )
-                  : null,
             ),
-            if (widget.subtitle != null || widget.products.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: AppDesignSystem.space2,
-                    horizontal: AppDesignSystem.space4,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      if (widget.subtitle != null)
-                        Text(
-                          widget.subtitle!,
-                          style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.onSurfaceVariant),
-                        ),
-                      Text(
-                        '${_filteredProducts.length} items',
-                        style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
+
+            // Search bar and filter section
+            SliverToBoxAdapter(
+              child: AnimatedContainer(
+                duration: Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                height: _showSearchBar ? 60 : 0,
+                color: AppDesignSystem.surface,
+                child: AnimatedOpacity(
+                  duration: Duration(milliseconds: 150),
+                  opacity: _showSearchBar ? 1.0 : 0.0,
+                  child:
+                      _showSearchBar
+                          ? Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppDesignSystem.spaceMD,
+                              vertical: AppDesignSystem.spaceSM,
+                            ),
+                            child: Row(
+                              children: [
+                                // Search bar
+                                Expanded(
+                                  child: Container(
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade100,
+                                      borderRadius: BorderRadius.circular(22),
+                                    ),
+                                    child: TextField(
+                                      controller: _searchController,
+                                      onChanged: _filterProducts,
+                                      decoration: InputDecoration(
+                                        hintText:
+                                            'Search within ${widget.title}',
+                                        hintStyle: AppDesignSystem.bodyMedium
+                                            .copyWith(
+                                              color:
+                                                  AppDesignSystem
+                                                      .onSurfaceVariant,
+                                            ),
+                                        prefixIcon: Icon(
+                                          Icons.search,
+                                          color:
+                                              AppDesignSystem.onSurfaceVariant,
+                                          size: 20,
+                                        ),
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: AppDesignSystem.spaceSM,
+                                          vertical: AppDesignSystem.spaceSM,
+                                        ),
+                                      ),
+                                      style: AppDesignSystem.bodyMedium,
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(width: AppDesignSystem.spaceSM),
+
+                                // Filter button
+                                Container(
+                                  height: 44,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppDesignSystem.spaceMD,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppDesignSystem.surfaceVariant
+                                        .withValues(alpha: 0.7),
+                                    borderRadius: BorderRadius.circular(22),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.tune,
+                                        size: 18,
+                                        color: AppDesignSystem.onSurfaceVariant,
+                                      ),
+                                      SizedBox(width: AppDesignSystem.spaceXS),
+                                      Text(
+                                        'Filter',
+                                        style: AppDesignSystem.labelMedium
+                                            .copyWith(
+                                              color:
+                                                  AppDesignSystem
+                                                      .onSurfaceVariant,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                          : SizedBox.shrink(),
                 ),
               ),
-            if (widget.backgroundImageUrl != null)
-              SliverToBoxAdapter(
-                child: Container(
-                  height: 150.0,
-                  width: double.infinity,
-                  margin: EdgeInsets.only(bottom: AppDesignSystem.space2),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                    image: DecorationImage(
-                      image: NetworkImage(widget.backgroundImageUrl!),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
+            ),
+
+            // Product grid
             if (_isLoading)
               SliverFillRemaining(
                 child: Center(
-                  child: CircularProgressIndicator(color: AppDesignSystem.primary),
+                  child: CircularProgressIndicator(
+                    color: AppDesignSystem.primary,
+                  ),
                 ),
               )
             else
-              SliverToBoxAdapter(
-                child: ProductGrid(
-                  products: _filteredProducts,
-                  isLoading: false,
-                  createCartItemCallback: widget.createCartItemCallback ?? ProductGrid.createDefaultCartItem,
-                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.space1, vertical: AppDesignSystem.space1),
-                  physics: ClampingScrollPhysics(),
-                  heroTagPrefix: 'section_detail',
+              SliverPadding(
+                padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.65, // Taller cards for product images
+                    crossAxisSpacing: AppDesignSystem.spaceSM,
+                    mainAxisSpacing: AppDesignSystem.spaceMD,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    if (index >= _filteredProducts.length) return null;
+                    final product = _filteredProducts[index];
+
+                    return FashionProductCard(
+                      id: product.id?.toString(),
+                      name: product.name ?? 'Unknown Product',
+                      price: (product.price ?? 0.0).toDouble(),
+                      imageUrl:
+                          (product.images != null && product.images.isNotEmpty)
+                              ? product.images.first
+                              : '',
+                      discount: (product.discount ?? 0.0).toDouble(),
+                      isNew: product.isNew ?? false,
+                      isWishlisted: false, // TODO: Check actual wishlist status
+                      onTap: () {
+                        // Navigate to product detail
+                      },
+                      onFavorite: () {
+                        // Handle favorite toggle
+                      },
+                      onAddToCart: () {
+                        // Handle add to cart
+                        ref
+                            .read(cartProviderNotifier.notifier)
+                            .addItem(product, 1);
+                      },
+                      colors: product.colors?.cast<String>(),
+                      heroTag: 'section_detail_$index',
+                    );
+                  }, childCount: _filteredProducts.length),
                 ),
               ),
           ],
         ),
       ),
     );
-  }
-            
-            // Optional background image
-            // ...existing code...
-            // The improved widget tree is already present above. Remove duplicate/invalid blocks.
-            // ...existing code...
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 }

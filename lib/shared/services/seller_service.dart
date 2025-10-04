@@ -89,6 +89,44 @@ class SellerService {
     return allSellers;
   }
 
+  /// Get top featured sellers (highest rated/most popular) for home screen
+  /// Returns up to [limit] sellers sorted by rating and sales
+  static Future<List<SellerItem>> getTopSellers({int limit = 6}) async {
+    try {
+      // Fetch all sellers from all categories
+      final allSellersMap = await getAllSellers();
+
+      // Flatten all sellers into a single list
+      final List<SellerItem> allSellers = [];
+      allSellersMap.forEach((category, sellers) {
+        allSellers.addAll(sellers);
+      });
+
+      // Remove duplicates (in case a seller appears in multiple categories)
+      final uniqueSellers = <String, SellerItem>{};
+      for (var seller in allSellers) {
+        uniqueSellers[seller.id] = seller;
+      }
+
+      // Sort by rating (descending) and total sales (descending)
+      final sortedSellers =
+          uniqueSellers.values.toList()..sort((a, b) {
+            // First sort by rating
+            final ratingComparison = b.rating.compareTo(a.rating);
+            if (ratingComparison != 0) return ratingComparison;
+
+            // If rating is same, sort by total sales
+            return b.totalSales.compareTo(a.totalSales);
+          });
+
+      // Return top sellers up to limit
+      return sortedSellers.take(limit).toList();
+    } catch (e) {
+      // Return empty list on error
+      return [];
+    }
+  }
+
   /// Get seller profile by ID
   static Future<SellerItem?> getSellerProfile(String sellerId) async {
     try {

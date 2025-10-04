@@ -1,146 +1,46 @@
 import 'package:flutter/material.dart';
-// Using local asset images instead of network images for brand tiles
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
-// ...existing code...
+import 'package:go_router/go_router.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
+import '../../../../../shared/providers/navigation_providers.dart';
 
-/// ShopByBrandSection displays a grid of brands for navigation.
-/// Uses LoggerService for error handling and provides a polished tile UI.
-class ShopByBrandSection extends StatelessWidget {
-  /// Brand image configuration data grouped by primary categories
-  static Map<String, List<Map<String, String>>> get brandGroups => {
-    'Chiffon': [
-      {
-        'name': 'Aniye chiffon',
-        'imagePath': 'assets/assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
-      },
-      {
-        'name': 'Chiffon by messi',
-        'imagePath': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
-      },
-      {
-        'name': 'Lewam chiffon',
-        'imagePath': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
-      },
-      {
-        'name': 'Lidiya chiffon',
-        'imagePath': 'assets/images/chiffon/lidiya_chiffon/lidiya_chiffon_1.jpg',
-      },
-      {
-        'name': 'Mercy chiffon',
-        'imagePath': 'assets/images/chiffon/mercy_chiffon/mercy_chiffon_1.jpg',
-      },
-    ],
-    'Habesha Kemis': [
-      {
-        'name': 'weg design',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
-      },
-      {
-        'name': 'Selam design',
-        'imagePath': 'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
-      },
-      {
-        'name': 'Queens closet',
-        'imagePath': 'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
-      },
-      {
-        'name': 'Hindeke habesha dress',
-        'imagePath':
-            'assets/images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
-      },
-      {
-        'name': 'Habesha dress(store)',
-        'imagePath':
-            'assets/images/habesha_kemis/habesha_dress(store)/habesha_dress(store)_1.jpg',
-      },
-    ],
-    'Leather': [
-      {
-        'name': 'Abyssinia lether',
-        'imagePath': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
-      },
-      {
-        'name': 'Dalga leather',
-        'imagePath': 'assets/images/leather/dalga_leather/dalga_leather_1.jpg',
-      },
-      {
-        'name': 'Infinite lether',
-        'imagePath': 'assets/images/leather/infinite_lether/infinite_lether_1.jpg',
-      },
-      {
-        'name': 'Sabawian lether',
-        'imagePath': 'assets/images/leather/sabawian_lether/sabawian_lether_1.jpg',
-      },
-      {
-        'name': 'Tibeb lether',
-        'imagePath': 'assets/images/leather/tibeb_lether/tibeb_lether_1.jpg',
-      },
-    ],
-  };
-
-  /// Generate brands list for a specific primary category/brand
-  static List<Map<String, String>> generateBrandsForCategory(
-    String brandName,
-    List<dynamic> fallbackCategories,
-  ) {
-    final brandNameLower = brandName.toLowerCase().trim();
-
-    // Find matching brand group
-    String? matchedKey;
-    for (final key in brandGroups.keys) {
-      final keyLower = key.toLowerCase();
-      if (brandNameLower == keyLower ||
-          brandNameLower.contains(keyLower) ||
-          keyLower.contains(brandNameLower)) {
-        matchedKey = key;
-        break;
-      }
-    }
-
-    // Try aliases for common variants
-    if (matchedKey == null) {
-      final Map<String, List<String>> aliases = {
-        'Chiffon': ['chiffon dresses', 'chiffon'],
-        'Habesha Kemis': ['habesha', 'habesha kemis', 'traditional'],
-        'Leather': ['leather', 'lether'],
-      };
-      for (final entry in aliases.entries) {
-        for (final alias in entry.value) {
-          final a = alias.toLowerCase();
-          if (brandNameLower.contains(a) || a.contains(brandNameLower)) {
-            matchedKey = entry.key;
-            break;
-          }
-        }
-        if (matchedKey != null) break;
-      }
-    }
-
-    // Return matched brand group or fallback
-    if (matchedKey != null && brandGroups.containsKey(matchedKey)) {
-      return brandGroups[matchedKey]!;
-    }
-
-    // Fallback to general brands or empty list
-    return [
-      {
-        'name': 'Featured Brand',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
-      },
-    ];
-  }
-
-  final List<Map<String, String>> brands;
-
-  const ShopByBrandSection({super.key, required this.brands});
+/// ShopByBrandSection displays a grid of top sellers/brands for navigation.
+/// Now uses real seller data from the API instead of static images.
+class ShopByBrandSection extends ConsumerWidget {
+  const ShopByBrandSection({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sellersAsync = ref.watch(topSellersProvider);
+
+    return sellersAsync.when(
+      loading: () {
+        LoggerService.logInfo('ShopByBrandSection: Loading sellers...');
+        return _buildLoadingState(context);
+      },
+      error: (error, stack) {
+        LoggerService.logError(
+          'ShopByBrandSection: Error loading sellers',
+          error: error,
+          stackTrace: stack,
+        );
+        return _buildErrorState(context, error);
+      },
+      data: (sellers) {
+        LoggerService.logInfo(
+          'ShopByBrandSection: Loaded ${sellers.length} sellers',
+        );
+        return _buildSellerGrid(context, sellers);
+      },
+    );
+  }
+
+  Widget _buildLoadingState(BuildContext context) {
     final isDesktop = AppDesignSystem.isDesktop(context);
     final isTablet = AppDesignSystem.isTablet(context);
-
     final crossAxisCount = isDesktop ? 6 : (isTablet ? 4 : 3);
     final spacing = AppDesignSystem.spaceSM;
 
@@ -157,11 +57,16 @@ class ShopByBrandSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'SHOP BY BRAND',
-            style: AppDesignSystem.labelLarge.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'SHOP BY BRAND',
+                style: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
           GridView.builder(
@@ -173,18 +78,214 @@ class ShopByBrandSection extends StatelessWidget {
               mainAxisSpacing: spacing,
               childAspectRatio: 1.0,
             ),
-            itemCount: brands.length,
+            itemCount: 6,
             itemBuilder: (context, index) {
-              final brand = brands[index];
+              return Shimmer.fromColors(
+                baseColor: AppDesignSystem.surfaceVariant,
+                highlightColor: AppDesignSystem.outline.withValues(alpha: 0.2),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.surfaceVariant,
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusMD,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context, Object error) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.spaceLG,
+        vertical: AppDesignSystem.spaceMD,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'SHOP BY BRAND',
+            style: AppDesignSystem.labelLarge.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+          Container(
+            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.errorContainer,
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  color: AppDesignSystem.error,
+                  size: 24,
+                ),
+                SizedBox(width: AppDesignSystem.spaceSM),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Unable to load sellers',
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.onSurface,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        error.toString(),
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSellerGrid(BuildContext context, List sellers) {
+    if (sellers.isEmpty) {
+      // Show message instead of hiding the section
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppDesignSystem.spaceLG,
+          vertical: AppDesignSystem.spaceMD,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'SHOP BY BRAND',
+              style: AppDesignSystem.labelLarge.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: AppDesignSystem.spaceMD),
+            Container(
+              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+              ),
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.storefront_outlined,
+                      size: 48,
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceSM),
+                    Text(
+                      'No sellers available yet',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final isDesktop = AppDesignSystem.isDesktop(context);
+    final isTablet = AppDesignSystem.isTablet(context);
+    final crossAxisCount = isDesktop ? 6 : (isTablet ? 4 : 3);
+    final spacing = AppDesignSystem.spaceSM;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: AppDesignSystem.spaceLG,
+          tablet: AppDesignSystem.spaceXL,
+          desktop: AppDesignSystem.space2XL,
+        ),
+        vertical: AppDesignSystem.spaceMD,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'SHOP BY BRAND',
+                style: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  try {
+                    context.push('/sellers');
+                  } catch (e, stack) {
+                    LoggerService.logError(
+                      'ShopByBrandSection: Error navigating to all sellers',
+                      error: e,
+                      stackTrace: stack,
+                    );
+                  }
+                },
+                child: Row(
+                  children: [
+                    Text(
+                      'SEE ALL',
+                      style: AppDesignSystem.labelMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_ios, size: 14),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              crossAxisSpacing: spacing,
+              mainAxisSpacing: spacing,
+              childAspectRatio: 1.0,
+            ),
+            itemCount: sellers.length,
+            itemBuilder: (context, index) {
+              final seller = sellers[index];
+              final sellerImage =
+                  seller.businessImages.isNotEmpty
+                      ? seller.businessImages.first
+                      : null;
+
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {
                     try {
-                      Navigator.pushNamed(context, '/brand/${brand['name']}');
+                      context.push('/seller/${seller.id}');
                     } catch (e, stack) {
                       LoggerService.logError(
-                        'ShopByBrandSection: Error navigating to brand',
+                        'ShopByBrandSection: Error navigating to seller profile',
                         error: e,
                         stackTrace: stack,
                       );
@@ -198,51 +299,60 @@ class ShopByBrandSection extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        // Load images from assets (first image from each brand folder)
-                        Builder(
-                          builder: (context) {
-                            final imagePath = brand['imagePath'] ?? '';
-
-                            if (imagePath.isEmpty) {
-                              return Shimmer.fromColors(
-                                baseColor: AppDesignSystem.surfaceVariant,
-                                highlightColor: AppDesignSystem.outline
-                                    .withValues(alpha: 0.2),
-                                child: Container(
-                                  color: AppDesignSystem.surfaceVariant,
+                        // Seller Image
+                        if (sellerImage != null)
+                          CachedNetworkImage(
+                            imageUrl: sellerImage,
+                            fit: BoxFit.cover,
+                            placeholder:
+                                (context, url) => Shimmer.fromColors(
+                                  baseColor: AppDesignSystem.surfaceVariant,
+                                  highlightColor: AppDesignSystem.outline
+                                      .withValues(alpha: 0.2),
+                                  child: Container(
+                                    color: AppDesignSystem.surfaceVariant,
+                                  ),
                                 ),
-                              );
-                            }
-
-                            // If there's no imagePath, show shimmer placeholder
-                            if (imagePath.isEmpty) {
-                              return Shimmer.fromColors(
-                                baseColor: AppDesignSystem.surfaceVariant,
-                                highlightColor: AppDesignSystem.outline
-                                    .withValues(alpha: 0.2),
-                                child: Container(
-                                  color: AppDesignSystem.surfaceVariant,
-                                ),
-                              );
-                            }
-
-                            return Image.asset(
-                              imagePath,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
+                            errorWidget:
+                                (context, url, error) => Container(
                                   color: AppDesignSystem.surfaceVariant,
                                   child: Icon(
                                     Icons.storefront_outlined,
                                     color: AppDesignSystem.onSurfaceVariant,
-                                    size: AppDesignSystem.iconSizeXL,
+                                    size: 32,
                                   ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                        // Label overlay
+                                ),
+                          )
+                        else
+                          Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(
+                              Icons.storefront_outlined,
+                              color: AppDesignSystem.onSurfaceVariant,
+                              size: 32,
+                            ),
+                          ),
+
+                        // Verified Badge
+                        if (seller.isVerified)
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              padding: EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: AppDesignSystem.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.verified,
+                                color: AppDesignSystem.onPrimary,
+                                size: 16,
+                              ),
+                            ),
+                          ),
+
+                        // Seller Name Overlay
                         Align(
                           alignment: Alignment.bottomCenter,
                           child: Container(
@@ -252,19 +362,50 @@ class ShopByBrandSection extends StatelessWidget {
                               horizontal: AppDesignSystem.spaceSM,
                             ),
                             decoration: BoxDecoration(
-                              color: AppDesignSystem.overlay.withValues(
-                                alpha: 0.55,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: 0.7),
+                                ],
                               ),
                             ),
-                            child: Text(
-                              brand['name'] ?? '',
-                              textAlign: TextAlign.center,
-                              style: AppDesignSystem.labelMedium.copyWith(
-                                color: AppDesignSystem.onSurface,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  seller.businessName,
+                                  textAlign: TextAlign.center,
+                                  style: AppDesignSystem.labelMedium.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (seller.rating > 0)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.star,
+                                        color: Colors.amber,
+                                        size: 12,
+                                      ),
+                                      SizedBox(width: 2),
+                                      Text(
+                                        seller.rating.toStringAsFixed(1),
+                                        style: AppDesignSystem.labelSmall
+                                            .copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                              ],
                             ),
                           ),
                         ),
