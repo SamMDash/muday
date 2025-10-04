@@ -27,8 +27,6 @@ import 'package:zemen/features/reviews/presentation/review_card.dart';
 import 'package:zemen/shared/models/review.dart' as shared_review;
 import 'package:zemen/features/products/data/models/review.dart'
     as product_review;
-import 'package:zemen/shared/widgets/app_image.dart' show AppImages;
-// ...existing code...
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;

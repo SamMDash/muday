@@ -5,6 +5,158 @@ import '../../../../../shared/services/logger_service.dart';
 // For SystemMouseCursors
 
 class ShopByCatalogSection extends StatefulWidget {
+  /// Category image configuration data organized by primary brand/tab
+  static Map<String, List<Map<String, String>>> get categoryGroups => {
+    'Habesha Kemis': [
+      {
+        'name': 'Habesha Kemis',
+        'imageUrl': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+      },
+      {
+        'name': 'Traditional Accessories',
+        'imageUrl': 'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+      },
+      {
+        'name': 'Ceremonial Colors',
+        'imageUrl': 'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+      },
+    ],
+    'Chiffon': [
+      {
+        'name': 'Chiffon Dresses',
+        'imageUrl': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+      },
+      {
+        'name': 'Soft Drapes',
+        'imageUrl': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+      },
+      {
+        'name': 'Evening Chiffon',
+        'imageUrl': 'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
+      },
+    ],
+    'Leather': [
+      {
+        'name': 'Leather Bags',
+        'imageUrl': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+      },
+      {
+        'name': 'Leather Shoes',
+        'imageUrl': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+      },
+    ],
+  };
+
+  /// Get image for a category name (fallback utility)
+  static String getImageForCategory(String name) {
+    final n = name.toLowerCase();
+    if (n.contains('habesha')) {
+      return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
+    }
+    if (n.contains('chiffon')) {
+      return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
+    }
+    if (n.contains('leather') || n.contains('lether')) {
+      return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
+    }
+    return '';
+  }
+
+  /// Generate categories for a specific brand with proper image mappings
+  static List<Map<String, String>> generateCategoriesForBrand(
+    String brandName,
+    List<dynamic> fallbackCategories,
+  ) {
+    final brandNameLower = brandName.toLowerCase().trim();
+
+    // Find matching curated group
+    String? matchedKey;
+    for (final key in categoryGroups.keys) {
+      final keyLower = key.toLowerCase();
+      if (brandNameLower == keyLower ||
+          brandNameLower.contains(keyLower) ||
+          keyLower.contains(brandNameLower)) {
+        matchedKey = key;
+        break;
+      }
+    }
+
+    // Try aliases if no direct match
+    if (matchedKey == null) {
+      final Map<String, List<String>> aliases = {
+        'Habesha Kemis': ['habesha', 'habesha kemis', 'traditional'],
+        'Chiffon': ['chiffon', 'chiffon dresses'],
+        'Leather': ['leather', 'lether'],
+      };
+      for (final entry in aliases.entries) {
+        for (final alias in entry.value) {
+          final a = alias.toLowerCase();
+          if (brandNameLower.contains(a) || a.contains(brandNameLower)) {
+            matchedKey = entry.key;
+            break;
+          }
+        }
+        if (matchedKey != null) break;
+      }
+    }
+
+    // Helper to ensure minimum 7 items for layout
+    List<Map<String, String>> ensureSeven(List<Map<String, String>> src) {
+      final result = List<Map<String, String>>.from(src);
+      while (result.length < 7) {
+        result.add({'name': '', 'imageUrl': ''});
+      }
+      return result;
+    }
+
+    // Return matched curated group
+    if (matchedKey != null) {
+      return ensureSeven(categoryGroups[matchedKey]!);
+    }
+
+    // Fallback to runtime categories
+    if (fallbackCategories.isNotEmpty) {
+      final runtimeList =
+          fallbackCategories
+              .map((c) {
+                String categoryName = '';
+
+                // Safely extract name from category object
+                if (c is Map) {
+                  categoryName = (c['name'] ?? '').toString();
+                } else if (c != null) {
+                  // Try to access name property if it exists
+                  try {
+                    categoryName =
+                        (c as dynamic).name?.toString() ?? c.toString();
+                  } catch (e) {
+                    categoryName = c.toString();
+                  }
+                }
+
+                return {
+                  'name': categoryName,
+                  'imageUrl': getImageForCategory(categoryName),
+                };
+              })
+              .toList()
+              .cast<Map<String, String>>();
+      return ensureSeven(runtimeList);
+    }
+
+    // Final fallback with default layout
+    return ensureSeven([
+      {
+        'name': 'All Categories',
+        'imageUrl': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+      },
+      {
+        'name': 'New Arrivals',
+        'imageUrl': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+      },
+    ]);
+  }
+
   final List<Map<String, String>> categories;
   final Function(String categoryName, String imageUrl)? onCategoryTap;
 

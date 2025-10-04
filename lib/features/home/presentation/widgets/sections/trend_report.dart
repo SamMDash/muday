@@ -4,6 +4,208 @@ import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 
 class TrendReport extends StatelessWidget {
+  /// Image configuration utility for trend categories
+  static String _getImageForCategory(String name) {
+    final n = name.toLowerCase();
+    if (n.contains('habesha')) {
+      return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
+    }
+    if (n.contains('chiffon')) {
+      return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
+    }
+    if (n.contains('leather') || n.contains('lether')) {
+      return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
+    }
+    return '';
+  }
+
+  /// Curated trend data configurations (Ethiopian-focused)
+  static Map<String, List<Map<String, String>>> get curatedTrends => {
+    'Habesha Kemis': [
+      {
+        'title': 'Habesha Chic',
+        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+        'category': 'Habesha Kemis',
+      },
+      {
+        'title': 'Ceremonial Colors',
+        'imagePath': 'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
+        'category': 'Traditional',
+      },
+      {
+        'title': 'Cultural Accessories',
+        'imagePath': 'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
+        'category': 'Jewellery',
+      },
+    ],
+    'Chiffon': [
+      {
+        'title': 'Chiffon Elegance',
+        'imagePath': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+        'category': 'Chiffon',
+      },
+      {
+        'title': 'Soft Drapes',
+        'imagePath': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+        'category': 'Chiffon Dresses',
+      },
+    ],
+    'Leather': [
+      {
+        'title': 'Crafted Leather',
+        'imagePath': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+        'category': 'Leather',
+      },
+    ],
+  };
+
+  /// Generate filtered trends based on brand/category name
+  static List<Map<String, String>> generateTrendsForCategory(
+    String brandName,
+    List<dynamic> categories, {
+    List<Map<String, String>>? baseTrends,
+  }) {
+    final brandNameLower = brandName.toLowerCase().trim();
+
+    // Start with base trends or create from curated data
+    List<Map<String, String>> workingTrends =
+        baseTrends != null && baseTrends.isNotEmpty
+            ? List<Map<String, String>>.from(baseTrends)
+            : _buildBaseTrends(brandNameLower, categories);
+
+    // Filter trends by brand name
+    List<Map<String, String>> filteredTrends =
+        workingTrends.where((trend) {
+          final cat = (trend['category'] ?? '').toLowerCase();
+          return cat.contains(brandNameLower) || brandNameLower.contains(cat);
+        }).toList();
+
+    // If no direct matches, try matching by categories
+    if (filteredTrends.isEmpty && categories.isNotEmpty) {
+      final categoryNames =
+          categories
+              .map((c) {
+                // Safely extract name from category object
+                if (c is Map) {
+                  return (c['name'] ?? '').toString().toLowerCase();
+                } else if (c != null && c.toString().isNotEmpty) {
+                  // Try to access name property if it exists
+                  try {
+                    return (c as dynamic).name?.toString().toLowerCase() ?? '';
+                  } catch (e) {
+                    return c.toString().toLowerCase();
+                  }
+                }
+                return '';
+              })
+              .where((name) => name.isNotEmpty)
+              .toList();
+
+      filteredTrends =
+          workingTrends.where((trend) {
+            final cat = (trend['category'] ?? '').toLowerCase();
+            return categoryNames.any(
+              (cn) => cn.contains(cat) || cat.contains(cn),
+            );
+          }).toList();
+    }
+
+    // Fallback with aliases
+    if (filteredTrends.isEmpty) {
+      final Map<String, List<String>> trendAliases = {
+        'Habesha Kemis': ['habesha', 'habesha kemis', 'traditional'],
+        'Chiffon': ['chiffon', 'chiffon dresses'],
+        'Leather': ['leather', 'lether'],
+      };
+
+      String? matchedAliasKey;
+      for (final entry in trendAliases.entries) {
+        for (final alias in entry.value) {
+          final a = alias.toLowerCase();
+          if (brandNameLower.contains(a) || a.contains(brandNameLower)) {
+            matchedAliasKey = entry.key;
+            break;
+          }
+        }
+        if (matchedAliasKey != null) break;
+      }
+
+      if (matchedAliasKey != null) {
+        filteredTrends =
+            workingTrends
+                .where(
+                  (t) => (t['category'] ?? '').toLowerCase().contains(
+                    matchedAliasKey!.toLowerCase(),
+                  ),
+                )
+                .toList();
+      }
+    }
+
+    // Final fallback to prevent empty UI
+    if (filteredTrends.isEmpty) {
+      filteredTrends = List<Map<String, String>>.from(workingTrends);
+    }
+
+    return filteredTrends;
+  }
+
+  static List<Map<String, String>> _buildBaseTrends(
+    String brandNameLower,
+    List<dynamic> categories,
+  ) {
+    // Try to find curated match
+    String? curatedKey;
+    for (final key in curatedTrends.keys) {
+      final kl = key.toLowerCase();
+      if (brandNameLower.contains(kl) || kl.contains(brandNameLower)) {
+        curatedKey = key;
+        break;
+      }
+    }
+
+    if (curatedKey != null) {
+      return curatedTrends[curatedKey]!;
+    }
+
+    // Build from categories if available
+    if (categories.isNotEmpty) {
+      return categories
+          .map((c) {
+            String categoryName = '';
+
+            // Safely extract name from category object
+            if (c is Map) {
+              categoryName = (c['name'] ?? '').toString();
+            } else if (c != null) {
+              // Try to access name property if it exists
+              try {
+                categoryName = (c as dynamic).name?.toString() ?? c.toString();
+              } catch (e) {
+                categoryName = c.toString();
+              }
+            }
+
+            return {
+              'title': categoryName,
+              'imagePath': _getImageForCategory(categoryName),
+              'category': categoryName,
+            };
+          })
+          .toList()
+          .cast<Map<String, String>>();
+    }
+
+    // Default fallback
+    return [
+      {
+        'title': 'New Arrivals',
+        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+        'category': 'Fashion',
+      },
+    ];
+  }
+
   final List<Map<String, String>> trends;
   final Function(String title, String category, String imageUrl)? onTrendTap;
 

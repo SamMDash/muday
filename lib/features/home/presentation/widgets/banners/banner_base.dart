@@ -178,7 +178,10 @@ class _BannerContentState extends State<_BannerContent> {
           image:
               widget.imageUrl != null
                   ? DecorationImage(
-                    image: NetworkImage(widget.imageUrl!),
+                    image:
+                        widget.imageUrl!.startsWith('assets/')
+                            ? AssetImage(widget.imageUrl!)
+                            : NetworkImage(widget.imageUrl!),
                     fit: BoxFit.cover,
                   )
                   : null,

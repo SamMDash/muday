@@ -139,49 +139,68 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           aspectRatio: 0.55,
           child:
               hasImage
-                  ? CachedNetworkImage(
-                    imageUrl: imageUrl,
-                    fit: BoxFit.cover,
-                    placeholder:
-                        (context, url) => Shimmer.fromColors(
-                          baseColor: AppDesignSystem.surfaceVariant,
-                          highlightColor: AppDesignSystem.outline.withValues(
-                            alpha: 0.3,
-                          ),
-                          child: Container(
+                  ? imageUrl.startsWith('assets/')
+                      ? Image.asset(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          LoggerService.logError(
+                            'FashionProductCard: Asset image load failed for URL: $imageUrl',
+                            error: error,
+                            stackTrace: stackTrace,
+                          );
+                          return Container(
                             color: AppDesignSystem.surfaceVariant,
-                          ),
-                        ),
-                    errorWidget: (context, url, error) {
-                      LoggerService.logError(
-                        'FashionProductCard: Image load failed for URL: $url',
-                        error: error,
-                      );
-
-                      // Use asset fallback for complete failure
-                      return Container(
-                        color: AppDesignSystem.surfaceVariant,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.checkroom,
+                            child: Icon(
+                              Icons.broken_image,
                               color: AppDesignSystem.onSurfaceVariant,
-                              size: AppDesignSystem.iconSize,
+                              size: 40,
                             ),
-                            SizedBox(height: AppDesignSystem.spaceXS),
-                            Text(
-                              'Product Image',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
+                          );
+                        },
+                      )
+                      : CachedNetworkImage(
+                        imageUrl: imageUrl,
+                        fit: BoxFit.cover,
+                        placeholder:
+                            (context, url) => Shimmer.fromColors(
+                              baseColor: AppDesignSystem.surfaceVariant,
+                              highlightColor: AppDesignSystem.outline
+                                  .withValues(alpha: 0.3),
+                              child: Container(
+                                color: AppDesignSystem.surfaceVariant,
                               ),
-                              textAlign: TextAlign.center,
                             ),
-                          ],
-                        ),
-                      );
-                    },
-                  )
+                        errorWidget: (context, url, error) {
+                          LoggerService.logError(
+                            'FashionProductCard: Image load failed for URL: $url',
+                            error: error,
+                          );
+
+                          // Use asset fallback for complete failure
+                          return Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.checkroom,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                  size: AppDesignSystem.iconSize,
+                                ),
+                                SizedBox(height: AppDesignSystem.spaceXS),
+                                Text(
+                                  'Product Image',
+                                  style: AppDesignSystem.bodySmall.copyWith(
+                                    color: AppDesignSystem.onSurfaceVariant,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
                   : Container(
                     color: AppDesignSystem.surfaceVariant,
                     child: Icon(

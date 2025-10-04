@@ -643,146 +643,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
   ) {
-    // Prepare brand name for matching
-    final brandNameLower = brand.name.toLowerCase().trim();
-
     // If there's no external trend provider data, build a basic trend list
     // from the available categories so the TrendReport can display something
     // relevant to the current tab.
-    String imageForCategory(String name) {
-      final n = name.toLowerCase();
-      if (n.contains('habesha')) {
-        return 'images/habesha_kemis/weg_design/weg_design_2.jpg';
-      }
-      if (n.contains('chiffon')) {
-        return 'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
-      }
-      if (n.contains('leather') || n.contains('lether')) {
-        return 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
-      }
-      // Fallback: empty string will cause TrendReport to show shimmer/placeholder
-      return '';
-    }
 
     // Curated local trend items per primary tab (Ethiopian-focused)
-    final Map<String, List<Map<String, String>>> curatedTrends = {
-      'Habesha Kemis': [
-        {
-          'title': 'Habesha Chic',
-          'imagePath': 'images/habesha_kemis/weg_design/weg_design_2.jpg',
-          'category': 'Habesha Kemis',
-        },
-        {
-          'title': 'Ceremonial Colors',
-          'imagePath': 'images/habesha_kemis/selam_design/selam_design_3.jpg',
-          'category': 'Traditional',
-        },
-        {
-          'title': 'Cultural Accessories',
-          'imagePath': 'images/habesha_kemis/queens_closet/queens_closet_2.jpg',
-          'category': 'Jewellery',
-        },
-      ],
-      'Chiffon': [
-        {
-          'title': 'Chiffon Elegance',
-          'imagePath': 'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
-          'category': 'Chiffon',
-        },
-        {
-          'title': 'Soft Drapes',
-          'imagePath': 'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
-          'category': 'Chiffon Dresses',
-        },
-      ],
-      'Leather': [
-        {
-          'title': 'Crafted Leather',
-          'imagePath': 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
-          'category': 'Leather',
-        },
-      ],
-    };
-
-    // try to find a curated match for the current brand
-    String? curatedKey;
-    for (final key in curatedTrends.keys) {
-      final kl = key.toLowerCase();
-      if (brandNameLower.contains(kl) || kl.contains(brandNameLower)) {
-        curatedKey = key;
-        break;
-      }
-    }
+    // Now handled by TrendReport.generateTrendsForCategory
 
     final List<Map<String, String>> baseTrends =
         trendMaps.isNotEmpty
             ? List<Map<String, String>>.from(trendMaps)
-            : (curatedKey != null
-                ? curatedTrends[curatedKey]!
-                : categories
-                    .map(
-                      (c) => {
-                        'title': c.name,
-                        'imagePath': imageForCategory(c.name),
-                        'category': c.name,
-                      },
-                    )
-                    .toList());
-
-    // First try to match trends by the primary brand/tab name (case-insensitive)
-    List<Map<String, String>> filteredTrends =
-        baseTrends.where((trend) {
-          final cat = (trend['category'] ?? '').toLowerCase();
-          return cat.contains(brandNameLower) || brandNameLower.contains(cat);
-        }).toList();
-
-    // If no direct matches, try matching by the tab's categories list
-    if (filteredTrends.isEmpty && categories.isNotEmpty) {
-      final categoryNames =
-          categories.map((c) => c.name.toLowerCase()).toList();
-      filteredTrends =
-          baseTrends.where((trend) {
-            final cat = (trend['category'] ?? '').toLowerCase();
-            return categoryNames.any(
-              (cn) => cn.contains(cat) || cat.contains(cn),
+            : TrendReport.generateTrendsForCategory(
+              brand.name,
+              categories,
+              baseTrends: trendMaps,
             );
-          }).toList();
-    }
 
-    // Fallback aliases - common variants
-    if (filteredTrends.isEmpty) {
-      final Map<String, List<String>> trendAliases = {
-        'Habesha Kemis': ['habesha', 'habesha kemis', 'traditional'],
-        'Chiffon': ['chiffon', 'chiffon dresses'],
-        'Leather': ['leather', 'lether'],
-      };
-      String? matchedAliasKey;
-      for (final entry in trendAliases.entries) {
-        for (final alias in entry.value) {
-          final a = alias.toLowerCase();
-          if (brandNameLower.contains(a) || a.contains(brandNameLower)) {
-            matchedAliasKey = entry.key;
-            break;
-          }
-        }
-        if (matchedAliasKey != null) break;
-      }
-      if (matchedAliasKey != null) {
-        filteredTrends =
-            baseTrends
-                .where(
-                  (t) => (t['category'] ?? '').toLowerCase().contains(
-                    matchedAliasKey!.toLowerCase(),
-                  ),
-                )
-                .toList();
-      }
-    }
+    // Use TrendReport utility for filtering trends
+    final List<Map<String, String>> filteredTrends = baseTrends;
 
-    // Final fallback: show constructed base trends if nothing matched to avoid empty UI
-    if (filteredTrends.isEmpty) {
-      filteredTrends = List<Map<String, String>>.from(baseTrends);
-    }
     // Generate a truly unique identifier for this tab content
     final String tabIdentifier =
         categories.isNotEmpty
@@ -938,137 +817,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Shop by Brand Section
             SliverToBoxAdapter(
               child: ShopByBrandSection(
-                brands:
-                    (() {
-                      // Group brands by primary category so we can show only the
-                      // relevant brands for the active primary tab.
-                      final Map<String, List<Map<String, String>>>
-                      brandGroups = {
-                        'Chiffon': [
-                          {
-                            'name': 'Aniye chiffon',
-                            'imagePath':
-                                'images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
-                          },
-                          {
-                            'name': 'Chiffon by messi',
-                            'imagePath':
-                                'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
-                          },
-                          {
-                            'name': 'Lewam chiffon',
-                            'imagePath':
-                                'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
-                          },
-                          {
-                            'name': 'Lidiya chiffon',
-                            'imagePath':
-                                'images/chiffon/lidiya_chiffon/lidiya_chiffon_1.jpg',
-                          },
-                          {
-                            'name': 'Mercy chiffon',
-                            'imagePath':
-                                'images/chiffon/mercy_chiffon/mercy_chiffon_1.jpg',
-                          },
-                        ],
-                        'Habesha Kemis': [
-                          {
-                            'name': 'weg design',
-                            'imagePath':
-                                'images/habesha_kemis/weg_design/weg_design_1.jpg',
-                          },
-                          {
-                            'name': 'Selam design',
-                            'imagePath':
-                                'images/habesha_kemis/selam_design/selam_design_1.jpg',
-                          },
-                          {
-                            'name': 'Queens closet',
-                            'imagePath':
-                                'images/habesha_kemis/queens_closet/queens_closet_1.jpg',
-                          },
-                          {
-                            'name': 'Hindeke habesha dress',
-                            'imagePath':
-                                'images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
-                          },
-                          {
-                            'name': 'Habesha dress(store)',
-                            'imagePath':
-                                'images/habesha_kemis/habesha_dress(store)/habesha_dress(store)_1.jpg',
-                          },
-                        ],
-                        'Leather': [
-                          {
-                            'name': 'Abyssinia lether',
-                            'imagePath':
-                                'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
-                          },
-                          {
-                            'name': 'Dalga leather',
-                            'imagePath':
-                                'images/leather/dalga_leather/dalga_leather_1.jpg',
-                          },
-                          {
-                            'name': 'Infinite lether',
-                            'imagePath':
-                                'images/leather/infinite_lether/infinite_lether_1.jpg',
-                          },
-                          {
-                            'name': 'Sabawian lether',
-                            'imagePath':
-                                'images/leather/sabawian_lether/sabawian_lether_1.jpg',
-                          },
-                          {
-                            'name': 'Tibeb lether',
-                            'imagePath':
-                                'images/leather/tibeb_lether/tibeb_lether_1.jpg',
-                          },
-                        ],
-                      };
-
-                      // Use the primary brand's name to pick the right group.
-                      // Try exact, partial and alias matches (case-insensitive)
-                      final brandNameLower = brand.name.toLowerCase().trim();
-                      String? matchedKey;
-                      for (final key in brandGroups.keys) {
-                        final keyLower = key.toLowerCase();
-                        if (brandNameLower == keyLower ||
-                            brandNameLower.contains(keyLower) ||
-                            keyLower.contains(brandNameLower)) {
-                          matchedKey = key;
-                          break;
-                        }
-                      }
-
-                      // Fallback alias mapping for common variants/spelling
-                      if (matchedKey == null) {
-                        final Map<String, List<String>> aliases = {
-                          'Chiffon': ['chiffon dresses', 'chiffon'],
-                          'Habesha Kemis': [
-                            'habesha',
-                            'habesha kemis',
-                            'habesha kemise',
-                          ],
-                          'Leather': ['leather', 'lether'],
-                        };
-                        for (final entry in aliases.entries) {
-                          for (final alias in entry.value) {
-                            final a = alias.toLowerCase();
-                            if (brandNameLower.contains(a) ||
-                                a.contains(brandNameLower)) {
-                              matchedKey = entry.key;
-                              break;
-                            }
-                          }
-                          if (matchedKey != null) break;
-                        }
-                      }
-
-                      return matchedKey != null
-                          ? brandGroups[matchedKey]!
-                          : <Map<String, String>>[];
-                    })(),
+                brands: ShopByBrandSection.generateBrandsForCategory(
+                  brand.name,
+                  categories,
+                ),
               ),
             ),
 
@@ -1119,138 +871,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Shop by Category Section
             SliverToBoxAdapter(
               child: ShopByCatalogSection(
-                categories:
-                    (() {
-                      // Define curated category groups per primary tab.
-                      final Map<String, List<Map<String, String>>>
-                      categoryGroups = {
-                        'Habesha Kemis': [
-                          {
-                            'name': 'Habesha Kemis',
-                            'imageUrl':
-                                'images/habesha_kemis/weg_design/weg_design_1.jpg',
-                          },
-                          {
-                            'name': 'Traditional Accessories',
-                            'imageUrl':
-                                'images/habesha_kemis/queens_closet/queens_closet_1.jpg',
-                          },
-                          {
-                            'name': 'Ceremonial Colors',
-                            'imageUrl':
-                                'images/habesha_kemis/selam_design/selam_design_1.jpg',
-                          },
-                        ],
-                        'Chiffon': [
-                          {
-                            'name': 'Chiffon Dresses',
-                            'imageUrl':
-                                'images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
-                          },
-                          {
-                            'name': 'Soft Drapes',
-                            'imageUrl':
-                                'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
-                          },
-                          {
-                            'name': 'Evening Chiffon',
-                            'imageUrl':
-                                'images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
-                          },
-                        ],
-                        'Leather': [
-                          {
-                            'name': 'Leather Bags',
-                            'imageUrl':
-                                'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
-                          },
-                          {
-                            'name': 'Leather Shoes',
-                            'imageUrl':
-                                'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
-                          },
-                        ],
-                      };
-
-                      final brandNameLower = brand.name.toLowerCase().trim();
-                      String? matchedKey;
-                      for (final key in categoryGroups.keys) {
-                        final keyLower = key.toLowerCase();
-                        if (brandNameLower == keyLower ||
-                            brandNameLower.contains(keyLower) ||
-                            keyLower.contains(brandNameLower)) {
-                          matchedKey = key;
-                          break;
-                        }
-                      }
-
-                      // Try simple aliases if nothing matched exactly
-                      if (matchedKey == null) {
-                        final Map<String, List<String>> aliases = {
-                          'Habesha Kemis': [
-                            'habesha',
-                            'habesha kemis',
-                            'traditional',
-                          ],
-                          'Chiffon': ['chiffon', 'chiffon dresses'],
-                          'Leather': ['leather', 'lether'],
-                        };
-                        for (final entry in aliases.entries) {
-                          for (final alias in entry.value) {
-                            final a = alias.toLowerCase();
-                            if (brandNameLower.contains(a) ||
-                                a.contains(brandNameLower)) {
-                              matchedKey = entry.key;
-                              break;
-                            }
-                          }
-                          if (matchedKey != null) break;
-                        }
-                      }
-
-                      // Helper to ensure the returned list has at least 7 items
-                      List<Map<String, String>> ensureSeven(
-                        List<Map<String, String>> src,
-                      ) {
-                        final result = List<Map<String, String>>.from(src);
-                        while (result.length < 7) {
-                          result.add({'name': '', 'imageUrl': ''});
-                        }
-                        return result;
-                      }
-
-                      if (matchedKey != null) {
-                        return ensureSeven(categoryGroups[matchedKey]!);
-                      }
-
-                      // If no curated group matched, fall back to the runtime categories
-                      if (categories.isNotEmpty) {
-                        final runtimeList =
-                            categories
-                                .map(
-                                  (c) => {
-                                    'name': c.name,
-                                    'imageUrl': imageForCategory(c.name),
-                                  },
-                                )
-                                .toList();
-                        return ensureSeven(runtimeList);
-                      }
-
-                      // Final fallback: minimal default set to preserve layout (padded)
-                      return ensureSeven([
-                        {
-                          'name': 'All Categories',
-                          'imageUrl':
-                              'images/habesha_kemis/weg_design/weg_design_1.jpg',
-                        },
-                        {
-                          'name': 'New Arrivals',
-                          'imageUrl':
-                              'images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
-                        },
-                      ]);
-                    })(),
+                categories: ShopByCatalogSection.generateCategoriesForBrand(
+                  brand.name,
+                  categories,
+                ),
                 onCategoryTap: (categoryName, imageUrl) {
                   final productState = ref.read(productProvider);
 
