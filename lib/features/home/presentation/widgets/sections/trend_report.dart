@@ -8,13 +8,13 @@ class TrendReport extends StatelessWidget {
   static String _getImageForCategory(String name) {
     final n = name.toLowerCase();
     if (n.contains('habesha')) {
-      return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
+      return 'images/habesha_kemis/weg_design/weg_design_2.jpg';
     }
     if (n.contains('chiffon')) {
-      return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
+      return 'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
     }
     if (n.contains('leather') || n.contains('lether')) {
-      return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
+      return 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
     }
     return '';
   }
@@ -24,36 +24,36 @@ class TrendReport extends StatelessWidget {
     'Habesha Kemis': [
       {
         'title': 'Habesha Chic',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+        'imagePath': 'images/habesha_kemis/weg_design/weg_design_2.jpg',
         'category': 'Habesha Kemis',
       },
       {
         'title': 'Ceremonial Colors',
-        'imagePath': 'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
+        'imagePath': 'images/habesha_kemis/selam_design/selam_design_3.jpg',
         'category': 'Traditional',
       },
       {
         'title': 'Cultural Accessories',
-        'imagePath': 'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
+        'imagePath': 'images/habesha_kemis/queens_closet/queens_closet_2.jpg',
         'category': 'Jewellery',
       },
     ],
     'Chiffon': [
       {
         'title': 'Chiffon Elegance',
-        'imagePath': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+        'imagePath': 'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
         'category': 'Chiffon',
       },
       {
         'title': 'Soft Drapes',
-        'imagePath': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+        'imagePath': 'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
         'category': 'Chiffon Dresses',
       },
     ],
     'Leather': [
       {
         'title': 'Crafted Leather',
-        'imagePath': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+        'imagePath': 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
         'category': 'Leather',
       },
     ],
@@ -200,7 +200,7 @@ class TrendReport extends StatelessWidget {
     return [
       {
         'title': 'New Arrivals',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+        'imagePath': 'images/habesha_kemis/weg_design/weg_design_2.jpg',
         'category': 'Fashion',
       },
     ];

@@ -10,39 +10,39 @@ class ShopByCatalogSection extends StatefulWidget {
     'Habesha Kemis': [
       {
         'name': 'Habesha Kemis',
-        'imageUrl': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+        'imageUrl': 'images/habesha_kemis/weg_design/weg_design_1.jpg',
       },
       {
         'name': 'Traditional Accessories',
-        'imageUrl': 'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+        'imageUrl': 'images/habesha_kemis/queens_closet/queens_closet_1.jpg',
       },
       {
         'name': 'Ceremonial Colors',
-        'imageUrl': 'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+        'imageUrl': 'images/habesha_kemis/selam_design/selam_design_1.jpg',
       },
     ],
     'Chiffon': [
       {
         'name': 'Chiffon Dresses',
-        'imageUrl': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+        'imageUrl': 'images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
       },
       {
         'name': 'Soft Drapes',
-        'imageUrl': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+        'imageUrl': 'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
       },
       {
         'name': 'Evening Chiffon',
-        'imageUrl': 'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
+        'imageUrl': 'images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
       },
     ],
     'Leather': [
       {
         'name': 'Leather Bags',
-        'imageUrl': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+        'imageUrl': 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
       },
       {
         'name': 'Leather Shoes',
-        'imageUrl': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+        'imageUrl': 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
       },
     ],
   };
@@ -51,13 +51,13 @@ class ShopByCatalogSection extends StatefulWidget {
   static String getImageForCategory(String name) {
     final n = name.toLowerCase();
     if (n.contains('habesha')) {
-      return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
+      return 'images/habesha_kemis/weg_design/weg_design_2.jpg';
     }
     if (n.contains('chiffon')) {
-      return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
+      return 'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
     }
     if (n.contains('leather') || n.contains('lether')) {
-      return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
+      return 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
     }
     return '';
   }
@@ -148,11 +148,11 @@ class ShopByCatalogSection extends StatefulWidget {
     return ensureSeven([
       {
         'name': 'All Categories',
-        'imageUrl': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+        'imageUrl': 'images/habesha_kemis/weg_design/weg_design_1.jpg',
       },
       {
         'name': 'New Arrivals',
-        'imageUrl': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+        'imageUrl': 'images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
       },
     ]);
   }

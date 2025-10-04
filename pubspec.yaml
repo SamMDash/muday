@@ -111,9 +111,106 @@ flutter:
   # The package should handle its own assets
 
   fonts:
-    # Using Roboto from Google Fonts for Fashion Nova-inspired typography
-    # Roboto is Google's signature font, perfect for modern e-commerce apps
-    # Local fonts kept for fallback scenarios only
+    # Primary Roboto font family - comprehensive local font setup
+    - family: Roboto
+      fonts:
+        # Regular weight variants
+        - asset: assets/fonts/static/Roboto-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/static/Roboto-ThinItalic.ttf
+          weight: 100
+          style: italic
+        - asset: assets/fonts/static/Roboto-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/static/Roboto-ExtraLightItalic.ttf
+          weight: 200
+          style: italic
+        - asset: assets/fonts/static/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/static/Roboto-LightItalic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/static/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/static/Roboto-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/static/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/static/Roboto-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/static/Roboto-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/static/Roboto-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/static/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/static/Roboto-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/static/Roboto-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/static/Roboto-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
+        - asset: assets/fonts/static/Roboto-Black.ttf
+          weight: 900
+        - asset: assets/fonts/static/Roboto-BlackItalic.ttf
+          weight: 900
+          style: italic
+
+    # Roboto Condensed variant for specialized use cases
+    - family: RobotoCondensed
+      fonts:
+        - asset: assets/fonts/static/Roboto_Condensed-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/static/Roboto_Condensed-ThinItalic.ttf
+          weight: 100
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/static/Roboto_Condensed-ExtraLightItalic.ttf
+          weight: 200
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-Light.ttf
+          weight: 300
+        - asset: assets/fonts/static/Roboto_Condensed-LightItalic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/static/Roboto_Condensed-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/static/Roboto_Condensed-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/static/Roboto_Condensed-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/static/Roboto_Condensed-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/static/Roboto_Condensed-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
+        - asset: assets/fonts/static/Roboto_Condensed-Black.ttf
+          weight: 900
+        - asset: assets/fonts/static/Roboto_Condensed-BlackItalic.ttf
+          weight: 900
+          style: italic
+
+    # SpaceMono kept for special use cases (code/monospace)
     - family: SpaceMono
       fonts:
         - asset: assets/fonts/SpaceMono-Regular.ttf

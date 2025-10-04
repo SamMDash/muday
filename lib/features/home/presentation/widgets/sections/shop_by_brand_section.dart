@@ -13,69 +13,69 @@ class ShopByBrandSection extends StatelessWidget {
     'Chiffon': [
       {
         'name': 'Aniye chiffon',
-        'imagePath': 'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
+        'imagePath': 'images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
       },
       {
         'name': 'Chiffon by messi',
-        'imagePath': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+        'imagePath': 'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
       },
       {
         'name': 'Lewam chiffon',
-        'imagePath': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+        'imagePath': 'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
       },
       {
         'name': 'Lidiya chiffon',
-        'imagePath': 'assets/images/chiffon/lidiya_chiffon/lidiya_chiffon_1.jpg',
+        'imagePath': 'images/chiffon/lidiya_chiffon/lidiya_chiffon_1.jpg',
       },
       {
         'name': 'Mercy chiffon',
-        'imagePath': 'assets/images/chiffon/mercy_chiffon/mercy_chiffon_1.jpg',
+        'imagePath': 'images/chiffon/mercy_chiffon/mercy_chiffon_1.jpg',
       },
     ],
     'Habesha Kemis': [
       {
         'name': 'weg design',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+        'imagePath': 'images/habesha_kemis/weg_design/weg_design_1.jpg',
       },
       {
         'name': 'Selam design',
-        'imagePath': 'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+        'imagePath': 'images/habesha_kemis/selam_design/selam_design_1.jpg',
       },
       {
         'name': 'Queens closet',
-        'imagePath': 'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+        'imagePath': 'images/habesha_kemis/queens_closet/queens_closet_1.jpg',
       },
       {
         'name': 'Hindeke habesha dress',
         'imagePath':
-            'assets/images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
+            'images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
       },
       {
         'name': 'Habesha dress(store)',
         'imagePath':
-            'assets/images/habesha_kemis/habesha_dress(store)/habesha_dress(store)_1.jpg',
+            'images/habesha_kemis/habesha_dress(store)/habesha_dress(store)_1.jpg',
       },
     ],
     'Leather': [
       {
         'name': 'Abyssinia lether',
-        'imagePath': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+        'imagePath': 'images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
       },
       {
         'name': 'Dalga leather',
-        'imagePath': 'assets/images/leather/dalga_leather/dalga_leather_1.jpg',
+        'imagePath': 'images/leather/dalga_leather/dalga_leather_1.jpg',
       },
       {
         'name': 'Infinite lether',
-        'imagePath': 'assets/images/leather/infinite_lether/infinite_lether_1.jpg',
+        'imagePath': 'images/leather/infinite_lether/infinite_lether_1.jpg',
       },
       {
         'name': 'Sabawian lether',
-        'imagePath': 'assets/images/leather/sabawian_lether/sabawian_lether_1.jpg',
+        'imagePath': 'images/leather/sabawian_lether/sabawian_lether_1.jpg',
       },
       {
         'name': 'Tibeb lether',
-        'imagePath': 'assets/images/leather/tibeb_lether/tibeb_lether_1.jpg',
+        'imagePath': 'images/leather/tibeb_lether/tibeb_lether_1.jpg',
       },
     ],
   };
@@ -127,7 +127,7 @@ class ShopByBrandSection extends StatelessWidget {
     return [
       {
         'name': 'Featured Brand',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+        'imagePath': 'images/habesha_kemis/weg_design/weg_design_1.jpg',
       },
     ];
   }
