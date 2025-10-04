@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
 
 /// Central design system and theme configuration for the entire application.
@@ -125,7 +126,7 @@ class AppDesignSystem {
   // ===========================================================================
   // TYPOGRAPHY
   // ===========================================================================
-  static const String fontFamily = 'Inter';
+  static const String fontFamily = 'Roboto';
   static const String fontFamilyFallback = 'system-ui';
   static const List<String> fontFamilyFallbacks = [
     'Material Icons', // For Material Icons
@@ -136,7 +137,7 @@ class AppDesignSystem {
     '-apple-system',
     'BlinkMacSystemFont',
     'Segoe UI',
-    'Roboto',
+    'Inter', // Fallback to Inter if Roboto fails
     'Helvetica Neue',
     'Arial',
     'sans-serif',
@@ -672,28 +673,49 @@ class AppDesignSystem {
 
   /// Get TextTheme with proper font fallbacks using GoogleFonts
   static TextTheme getTextTheme() {
+    // On web, avoid GoogleFonts asset lookup to prevent AssetManifest errors
+    if (kIsWeb) {
+      return const TextTheme(
+        displayLarge: displayLarge,
+        displayMedium: displayMedium,
+        displaySmall: displaySmall,
+        headlineLarge: headlineLarge,
+        headlineMedium: headlineMedium,
+        headlineSmall: headlineSmall,
+        titleLarge: titleLarge,
+        titleMedium: titleMedium,
+        titleSmall: titleSmall,
+        bodyLarge: bodyLarge,
+        bodyMedium: bodyMedium,
+        bodySmall: bodySmall,
+        labelLarge: labelLarge,
+        labelMedium: labelMedium,
+        labelSmall: labelSmall,
+      );
+    }
+
     try {
-      // Use GoogleFonts.inter for the base theme, which will handle fallbacks better
-      return GoogleFonts.interTextTheme().copyWith(
-        displayLarge: GoogleFonts.inter(textStyle: displayLarge),
-        displayMedium: GoogleFonts.inter(textStyle: displayMedium),
-        displaySmall: GoogleFonts.inter(textStyle: displaySmall),
-        headlineLarge: GoogleFonts.inter(textStyle: headlineLarge),
-        headlineMedium: GoogleFonts.inter(textStyle: headlineMedium),
-        headlineSmall: GoogleFonts.inter(textStyle: headlineSmall),
-        titleLarge: GoogleFonts.inter(textStyle: titleLarge),
-        titleMedium: GoogleFonts.inter(textStyle: titleMedium),
-        titleSmall: GoogleFonts.inter(textStyle: titleSmall),
-        bodyLarge: GoogleFonts.inter(textStyle: bodyLarge),
-        bodyMedium: GoogleFonts.inter(textStyle: bodyMedium),
-        bodySmall: GoogleFonts.inter(textStyle: bodySmall),
-        labelLarge: GoogleFonts.inter(textStyle: labelLarge),
-        labelMedium: GoogleFonts.inter(textStyle: labelMedium),
-        labelSmall: GoogleFonts.inter(textStyle: labelSmall),
+      // Use GoogleFonts.roboto for non-web platforms
+      return GoogleFonts.robotoTextTheme().copyWith(
+        displayLarge: GoogleFonts.roboto(textStyle: displayLarge),
+        displayMedium: GoogleFonts.roboto(textStyle: displayMedium),
+        displaySmall: GoogleFonts.roboto(textStyle: displaySmall),
+        headlineLarge: GoogleFonts.roboto(textStyle: headlineLarge),
+        headlineMedium: GoogleFonts.roboto(textStyle: headlineMedium),
+        headlineSmall: GoogleFonts.roboto(textStyle: headlineSmall),
+        titleLarge: GoogleFonts.roboto(textStyle: titleLarge),
+        titleMedium: GoogleFonts.roboto(textStyle: titleMedium),
+        titleSmall: GoogleFonts.roboto(textStyle: titleSmall),
+        bodyLarge: GoogleFonts.roboto(textStyle: bodyLarge),
+        bodyMedium: GoogleFonts.roboto(textStyle: bodyMedium),
+        bodySmall: GoogleFonts.roboto(textStyle: bodySmall),
+        labelLarge: GoogleFonts.roboto(textStyle: labelLarge),
+        labelMedium: GoogleFonts.roboto(textStyle: labelMedium),
+        labelSmall: GoogleFonts.roboto(textStyle: labelSmall),
       );
     } catch (e) {
       // Fallback to local font with fallbacks if GoogleFonts fails
-      return TextTheme(
+      return const TextTheme(
         displayLarge: displayLarge,
         displayMedium: displayMedium,
         displaySmall: displaySmall,
@@ -715,6 +737,47 @@ class AppDesignSystem {
 
   /// Get dark TextTheme with appropriate colors for dark mode
   static TextTheme getDarkTextTheme() {
+    // On web, avoid GoogleFonts to prevent AssetManifest errors
+    if (kIsWeb) {
+      // Dark theme text colors
+      const Color darkOnSurface = Color(0xFFE8E8E8);
+      const Color darkOnSurfaceVariant = Color(0xFFB0B0B0);
+
+      // Create dark versions of text styles
+      final darkDisplayLarge = displayLarge.copyWith(color: darkOnSurface);
+      final darkDisplayMedium = displayMedium.copyWith(color: darkOnSurface);
+      final darkDisplaySmall = displaySmall.copyWith(color: darkOnSurface);
+      final darkHeadlineLarge = headlineLarge.copyWith(color: darkOnSurface);
+      final darkHeadlineMedium = headlineMedium.copyWith(color: darkOnSurface);
+      final darkHeadlineSmall = headlineSmall.copyWith(color: darkOnSurface);
+      final darkTitleLarge = titleLarge.copyWith(color: darkOnSurface);
+      final darkTitleMedium = titleMedium.copyWith(color: darkOnSurface);
+      final darkTitleSmall = titleSmall.copyWith(color: darkOnSurface);
+      final darkBodyLarge = bodyLarge.copyWith(color: darkOnSurface);
+      final darkBodyMedium = bodyMedium.copyWith(color: darkOnSurface);
+      final darkBodySmall = bodySmall.copyWith(color: darkOnSurfaceVariant);
+      final darkLabelLarge = labelLarge.copyWith(color: darkOnSurface);
+      final darkLabelMedium = labelMedium.copyWith(color: darkOnSurface);
+      final darkLabelSmall = labelSmall.copyWith(color: darkOnSurfaceVariant);
+
+      return TextTheme(
+        displayLarge: darkDisplayLarge,
+        displayMedium: darkDisplayMedium,
+        displaySmall: darkDisplaySmall,
+        headlineLarge: darkHeadlineLarge,
+        headlineMedium: darkHeadlineMedium,
+        headlineSmall: darkHeadlineSmall,
+        titleLarge: darkTitleLarge,
+        titleMedium: darkTitleMedium,
+        titleSmall: darkTitleSmall,
+        bodyLarge: darkBodyLarge,
+        bodyMedium: darkBodyMedium,
+        bodySmall: darkBodySmall,
+        labelLarge: darkLabelLarge,
+        labelMedium: darkLabelMedium,
+        labelSmall: darkLabelSmall,
+      );
+    }
     // Dark theme text colors
     const Color darkOnSurface = Color(0xFFE8E8E8);
     const Color darkOnSurfaceVariant = Color(0xFFB0B0B0);
@@ -737,23 +800,23 @@ class AppDesignSystem {
     final darkLabelSmall = labelSmall.copyWith(color: darkOnSurfaceVariant);
 
     try {
-      // Use GoogleFonts.inter for the dark theme as well
-      return GoogleFonts.interTextTheme().copyWith(
-        displayLarge: GoogleFonts.inter(textStyle: darkDisplayLarge),
-        displayMedium: GoogleFonts.inter(textStyle: darkDisplayMedium),
-        displaySmall: GoogleFonts.inter(textStyle: darkDisplaySmall),
-        headlineLarge: GoogleFonts.inter(textStyle: darkHeadlineLarge),
-        headlineMedium: GoogleFonts.inter(textStyle: darkHeadlineMedium),
-        headlineSmall: GoogleFonts.inter(textStyle: darkHeadlineSmall),
-        titleLarge: GoogleFonts.inter(textStyle: darkTitleLarge),
-        titleMedium: GoogleFonts.inter(textStyle: darkTitleMedium),
-        titleSmall: GoogleFonts.inter(textStyle: darkTitleSmall),
-        bodyLarge: GoogleFonts.inter(textStyle: darkBodyLarge),
-        bodyMedium: GoogleFonts.inter(textStyle: darkBodyMedium),
-        bodySmall: GoogleFonts.inter(textStyle: darkBodySmall),
-        labelLarge: GoogleFonts.inter(textStyle: darkLabelLarge),
-        labelMedium: GoogleFonts.inter(textStyle: darkLabelMedium),
-        labelSmall: GoogleFonts.inter(textStyle: darkLabelSmall),
+      // Use GoogleFonts.roboto for the dark theme as well
+      return GoogleFonts.robotoTextTheme().copyWith(
+        displayLarge: GoogleFonts.roboto(textStyle: darkDisplayLarge),
+        displayMedium: GoogleFonts.roboto(textStyle: darkDisplayMedium),
+        displaySmall: GoogleFonts.roboto(textStyle: darkDisplaySmall),
+        headlineLarge: GoogleFonts.roboto(textStyle: darkHeadlineLarge),
+        headlineMedium: GoogleFonts.roboto(textStyle: darkHeadlineMedium),
+        headlineSmall: GoogleFonts.roboto(textStyle: darkHeadlineSmall),
+        titleLarge: GoogleFonts.roboto(textStyle: darkTitleLarge),
+        titleMedium: GoogleFonts.roboto(textStyle: darkTitleMedium),
+        titleSmall: GoogleFonts.roboto(textStyle: darkTitleSmall),
+        bodyLarge: GoogleFonts.roboto(textStyle: darkBodyLarge),
+        bodyMedium: GoogleFonts.roboto(textStyle: darkBodyMedium),
+        bodySmall: GoogleFonts.roboto(textStyle: darkBodySmall),
+        labelLarge: GoogleFonts.roboto(textStyle: darkLabelLarge),
+        labelMedium: GoogleFonts.roboto(textStyle: darkLabelMedium),
+        labelSmall: GoogleFonts.roboto(textStyle: darkLabelSmall),
       );
     } catch (e) {
       // Fallback to local font with fallbacks if GoogleFonts fails

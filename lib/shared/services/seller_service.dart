@@ -1,5 +1,6 @@
 import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
+import 'package:zemen/app/config/config.dart';
 
 /// Seller Service for marketplace navigation
 /// Handles API calls to fetch sellers by category for the marketplace navigation
@@ -40,8 +41,9 @@ class SellerService {
 
     // try network
     try {
+      // Use full API URL to ensure versioned path (/api/v1)
       final response = await _apiService.get(
-        '/sellers/category/$categoryUpper',
+        ApiConfig.getUrl('/sellers/category/$categoryUpper'),
       );
       final data = response.data;
       if (data['success'] == true && data['sellers'] is List) {
@@ -90,7 +92,9 @@ class SellerService {
   /// Get seller profile by ID
   static Future<SellerItem?> getSellerProfile(String sellerId) async {
     try {
-      final response = await _apiService.get('/sellers/$sellerId');
+      final response = await _apiService.get(
+        ApiConfig.getUrl('/sellers/$sellerId'),
+      );
       final data = response.data;
 
       if (data['success'] == true && data['seller'] != null) {
@@ -129,7 +133,11 @@ class SellerService {
     Map<String, dynamic>? data,
   ]) async {
     try {
-      final response = await _apiService.post(path, data: data ?? {});
+      // Ensure full API path
+      final response = await _apiService.post(
+        path.startsWith('http') ? path : ApiConfig.getUrl(path),
+        data: data ?? {},
+      );
       final d = response.data;
       if (d != null && d['success'] == true && d[countKey] != null) {
         // Accept cases where the server returns an int or a number-like value
@@ -152,7 +160,7 @@ class SellerService {
   }) async {
     try {
       final response = await _apiService.post(
-        '/sellers/$sellerId/contact',
+        ApiConfig.getUrl('/sellers/$sellerId/contact'),
         data: {'subject': subject, 'message': message, 'fromEmail': fromEmail},
       );
       return response.data['success'] == true;

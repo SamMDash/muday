@@ -111,9 +111,7 @@ class _AppImageState extends State<AppImage> {
           _triedAlternate = true;
           // If source already starts with '', try without it. Otherwise try adding it.
           final alt =
-              source.startsWith('')
-                  ? source.replaceFirst('', '')
-                  : '$source';
+              source.startsWith('') ? source.replaceFirst('', '') : source;
           // Defer the setState to avoid modifying state during build from errorBuilder.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
@@ -151,8 +149,7 @@ class AppImages {
   static const crochet = 'images/crochet.jpg';
 
   // Home screen curated images (examples)
-  static const wegDesign2 =
-      'images/habesha_kemis/weg_design/weg_design_2.jpg';
+  static const wegDesign2 = 'images/habesha_kemis/weg_design/weg_design_2.jpg';
   static const chiffonByMessi1 =
       'images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
   static const abyssiniaLeather1 =
@@ -163,8 +160,7 @@ class AppImages {
       'images/habesha_kemis/queens_closet/queens_closet_2.jpg';
   static const queensCloset1 =
       'images/habesha_kemis/queens_closet/queens_closet_1.jpg';
-  static const wegDesign1 =
-      'images/habesha_kemis/weg_design/weg_design_1.jpg';
+  static const wegDesign1 = 'images/habesha_kemis/weg_design/weg_design_1.jpg';
   static const chiffonLewam1 =
       'images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg';
   static const chiffonByMessi2 =
@@ -172,8 +168,7 @@ class AppImages {
 
   // Add more entries here as needed.
   // Folder helpers
-  static String habesha(String fileName) =>
-      'images/habesha_kemis/$fileName';
+  static String habesha(String fileName) => 'images/habesha_kemis/$fileName';
   static String chiffon(String fileName) => 'images/chiffon/$fileName';
   static String leather(String fileName) => 'images/leather/$fileName';
 }

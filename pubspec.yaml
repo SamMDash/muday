@@ -111,13 +111,9 @@ flutter:
   # The package should handle its own assets
 
   fonts:
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
-          weight: 700
+    # Using Roboto from Google Fonts for Fashion Nova-inspired typography
+    # Roboto is Google's signature font, perfect for modern e-commerce apps
+    # Local fonts kept for fallback scenarios only
     - family: SpaceMono
       fonts:
         - asset: assets/fonts/SpaceMono-Regular.ttf
