@@ -79,9 +79,11 @@ void _configureSilentLogging() {
 
   final originalDebugPrint = debugPrint;
   debugPrint = (String? message, {int? wrapWidth}) {
-    if (message != null && _shouldFilterMessage(message)) {
-      return;
-    }
+    // Avoid forwarding null messages to the debug service (causes "Cannot send Null" on web)
+    if (message == null) return;
+
+    // Drop overly verbose messages
+    if (_shouldFilterMessage(message)) return;
 
     originalDebugPrint(message, wrapWidth: wrapWidth);
   };
@@ -90,68 +92,84 @@ void _configureSilentLogging() {
 }
 
 void main() async {
-  // Critical initialization with comprehensive error handling
   try {
-    // Ensure Flutter is initialized
-    WidgetsFlutterBinding.ensureInitialized();
-
-    // IMMEDIATE FIX: Disable verbose logging
-    _configureSilentLogging();
-
-    // Initialize path_provider for persistent storage - NON-BLOCKING
-    if (!kIsWeb) {
-      try {
-        await path_provider.getApplicationDocumentsDirectory();
-        log('Path provider initialized successfully');
-      } catch (e) {
-        log('Path provider failed, using default storage: $e');
-        // This is not a critical error, continue with app initialization
-      }
-    }
-
-    // Initialize Firebase with enhanced error handling - NON-BLOCKING
-    bool firebaseInitialized = false;
-    try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      firebaseInitialized = true;
-      log('Firebase initialized successfully');
-    } catch (e) {
-      log('Firebase initialization failed - continuing without Firebase: $e');
-      // Continue without Firebase to prevent app crash
-    }
-
-    // Initialize notifications only if Firebase is working - NON-BLOCKING
-    if (firebaseInitialized) {
-      try {
-        await ProductNotificationHelper.init();
-        log('Product notifications initialized successfully');
-      } catch (e) {
-        log('Notifications failed - continuing without push notifications: $e');
-      }
-    }
-
-    // Initialize authentication state with timeout - NON-BLOCKING
-    try {
-      await _preloadAuthState();
-    } catch (e) {
-      log('Auth preload failed - will initialize on demand: $e');
-    }
-
-    // Launch the app regardless of initialization failures
-    runApp(ProviderScope(child: MyApp()));
-    
-    } catch (e) {
-      // Last resort error handling - launch minimal app
-      log('Critical initialization error - launching minimal app: $e');    // Ensure Flutter binding is at least initialized
-    try {
-      WidgetsFlutterBinding.ensureInitialized();
-    } catch (_) {}
-    
-    // Launch minimal app without services
-    runApp(ProviderScope(child: MyApp()));
+    await _initializeApp();
+    _launchApp();
+  } catch (e) {
+    log('Critical initialization error - launching minimal app: $e');
+    _launchMinimalApp();
   }
+}
+
+/// Initialize all app services and configurations
+Future<void> _initializeApp() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  _configureSilentLogging();
+  
+  await _initializePathProvider();
+  final firebaseInitialized = await _initializeFirebase();
+  await _initializeNotifications(firebaseInitialized);
+  await _initializeAuth();
+}
+
+/// Initialize path provider for persistent storage
+Future<void> _initializePathProvider() async {
+  if (kIsWeb) return;
+  
+  try {
+    await path_provider.getApplicationDocumentsDirectory();
+    log('Path provider initialized successfully');
+  } catch (e) {
+    log('Path provider failed, using default storage: $e');
+  }
+}
+
+/// Initialize Firebase services
+Future<bool> _initializeFirebase() async {
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    log('Firebase initialized successfully');
+    return true;
+  } catch (e) {
+    log('Firebase initialization failed - continuing without Firebase: $e');
+    return false;
+  }
+}
+
+/// Initialize notification services if Firebase is available
+Future<void> _initializeNotifications(bool firebaseInitialized) async {
+  if (!firebaseInitialized) return;
+  
+  try {
+    await ProductNotificationHelper.init();
+    log('Product notifications initialized successfully');
+  } catch (e) {
+    log('Notifications failed - continuing without push notifications: $e');
+  }
+}
+
+/// Initialize authentication state
+Future<void> _initializeAuth() async {
+  try {
+    await _preloadAuthState();
+  } catch (e) {
+    log('Auth preload failed - will initialize on demand: $e');
+  }
+}
+
+/// Launch the main application
+void _launchApp() {
+  runApp(ProviderScope(child: MyApp()));
+}
+
+/// Launch minimal app as fallback
+void _launchMinimalApp() {
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+  } catch (_) {}
+  runApp(ProviderScope(child: MyApp()));
 }
 
 // Function to preload authentication state with timeout
@@ -160,14 +178,16 @@ Future<void> _preloadAuthState() async {
 
   try {
     // Add timeout to prevent hanging
-    await Future.delayed(Duration(milliseconds: 100)).timeout(
-      Duration(seconds: 5), // 5 second timeout
-    ).then((_) async {
-      // Use the provider container to read the auth service provider
-      // This will trigger the auth service initialization
-      providerContainer.read(authServiceProvider.notifier);
-      log('Authentication state initialized');
-    });
+    await Future.delayed(Duration(milliseconds: 100))
+        .timeout(
+          Duration(seconds: 5), // 5 second timeout
+        )
+        .then((_) async {
+          // Use the provider container to read the auth service provider
+          // This will trigger the auth service initialization
+          providerContainer.read(authServiceProvider.notifier);
+          log('Authentication state initialized');
+        });
   } catch (e) {
     log('Authentication preload timeout or error: $e');
     // This is acceptable - auth will initialize on first use
@@ -413,7 +433,11 @@ class MyApp extends ConsumerWidget {
                     SizedBox(height: 16),
                     Text(
                       'App Error',
-                      style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 8),
                     Text(
@@ -431,7 +455,7 @@ class MyApp extends ConsumerWidget {
       );
     } catch (e) {
       log('Critical error in MyApp build: $e');
-      
+
       // Return a minimal fallback app
       return MaterialApp(
         title: 'Zemen',
