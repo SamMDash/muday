@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../core/utils/image_fallback_service.dart';
 import '../../../../../shared/services/logger_service.dart';
+import '../../../../products/data/models/attribute_models.dart';
 
 class FashionProductCard extends ConsumerStatefulWidget {
   final String? id;
@@ -16,8 +17,10 @@ class FashionProductCard extends ConsumerStatefulWidget {
   final bool isWishlisted;
   final VoidCallback onTap;
   final VoidCallback onFavorite;
-  final VoidCallback onAddToCart;
+  final VoidCallback? onAddToCart;
   final List<String>? colors;
+  final List<String>? sizes;
+  final List<ProductVariant>? variants; // Product variants
   final String? heroTag;
 
   const FashionProductCard({
@@ -31,8 +34,10 @@ class FashionProductCard extends ConsumerStatefulWidget {
     this.isWishlisted = false,
     required this.onTap,
     required this.onFavorite,
-    required this.onAddToCart,
+    this.onAddToCart,
     this.colors,
+    this.sizes,
+    this.variants,
 
     /// FashionProductCard displays a product card with image, price, actions, and color options.
     /// Uses AppDesignSystem for design and LoggerService for error handling.
@@ -45,6 +50,84 @@ class FashionProductCard extends ConsumerStatefulWidget {
 
 class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   bool _isHovered = false;
+  int _selectedColorIndex = 0;
+  String? _selectedColorId;
+  String? _selectedSizeId;
+  String _currentImageUrl = '';
+  int _currentImageIndex = 0; // Track which image in variant is shown
+  List<String> _currentVariantImages = []; // All images for current variant
+
+  @override
+  void initState() {
+    super.initState();
+    _currentImageUrl = widget.imageUrl;
+    _initializeVariantSelection();
+  }
+
+  void _initializeVariantSelection() {
+    if (widget.variants != null && widget.variants!.isNotEmpty) {
+      final firstVariant = widget.variants!.first;
+      _selectedColorId = firstVariant.attributes['color'];
+      _selectedSizeId = firstVariant.attributes['size'];
+      if (firstVariant.images.isNotEmpty) {
+        _currentVariantImages = firstVariant.images;
+        _currentImageIndex = 0;
+        _currentImageUrl = firstVariant.images.first;
+      }
+    }
+  }
+
+  void _onColorSelected(int index, String? colorId) {
+    setState(() {
+      _selectedColorIndex = index;
+      _selectedColorId = colorId;
+      _updateImageForVariant();
+    });
+  }
+
+  void _updateImageForVariant() {
+    if (widget.variants == null || widget.variants!.isEmpty) {
+      return;
+    }
+
+    // Find variant matching the selected color (and size if selected)
+    final matchingVariant = widget.variants!.firstWhere((variant) {
+      final colorMatches =
+          _selectedColorId == null ||
+          variant.attributes['color'] == _selectedColorId;
+      final sizeMatches =
+          _selectedSizeId == null ||
+          variant.attributes['size'] == _selectedSizeId;
+      return colorMatches && sizeMatches;
+    }, orElse: () => widget.variants!.first);
+
+    if (matchingVariant.images.isNotEmpty) {
+      setState(() {
+        _currentVariantImages = matchingVariant.images;
+        _currentImageIndex = 0; // Reset to first image of new variant
+        _currentImageUrl = matchingVariant.images.first;
+      });
+    }
+  }
+
+  void _nextImage() {
+    if (_currentVariantImages.isEmpty) return;
+    setState(() {
+      _currentImageIndex =
+          (_currentImageIndex + 1) % _currentVariantImages.length;
+      _currentImageUrl = _currentVariantImages[_currentImageIndex];
+    });
+  }
+
+  void _previousImage() {
+    if (_currentVariantImages.isEmpty) return;
+    setState(() {
+      _currentImageIndex =
+          (_currentImageIndex - 1 + _currentVariantImages.length) %
+          _currentVariantImages.length;
+      _currentImageUrl = _currentVariantImages[_currentImageIndex];
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +158,11 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
                     children: [
                       _buildProductImage(),
                       _buildBadges(),
+                      // Image navigation arrows (show when multiple images)
+                      if (_currentVariantImages.length > 1)
+                        _buildImageNavigation(),
+                      if (_currentVariantImages.length > 1)
+                        _buildImageIndicators(),
                       if (isMobile)
                         _buildAlwaysVisibleActions()
                       else
@@ -112,13 +200,13 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   }
 
   Widget _buildProductImage() {
-    final hasImage = widget.imageUrl.isNotEmpty;
+    final hasImage = _currentImageUrl.isNotEmpty;
 
     // Use original URL if valid, only fallback if it's unreliable
     final imageUrl =
         hasImage
             ? ImageFallbackService.getReliableImageUrl(
-              widget.imageUrl,
+              _currentImageUrl,
               productId: widget.id,
             )
             : '';
@@ -284,7 +372,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
             SizedBox(height: AppDesignSystem.spaceXS),
             _buildActionButton(
               icon: Icons.shopping_bag_outlined,
-              onTap: widget.onAddToCart,
+              onTap: widget.onAddToCart ?? () {},
             ),
           ],
         ),
@@ -301,7 +389,7 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
           right: AppDesignSystem.spaceSM,
           child: _buildActionButton(
             icon: Icons.shopping_bag_outlined,
-            onTap: widget.onAddToCart,
+            onTap: widget.onAddToCart ?? () {},
           ),
         ),
       ],
@@ -415,39 +503,163 @@ class _FashionProductCardState extends ConsumerState<FashionProductCard> {
   }
 
   Widget _buildColorOptions() {
+    if (widget.colors == null || widget.colors!.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Get unique colors from variants if available
+    final List<Map<String, dynamic>> colorOptions = [];
+
+    if (widget.variants != null && widget.variants!.isNotEmpty) {
+      final seenColors = <String>{};
+      for (var variant in widget.variants!) {
+        final colorId = variant.attributes['color'];
+        // Extract the color label from variant for display
+        final colorLabel =
+            variant.attributes['colorLabel'] ??
+            variant.attributes['color'] ??
+            'Unknown';
+        if (colorId != null && !seenColors.contains(colorId)) {
+          seenColors.add(colorId);
+          colorOptions.add({
+            'id': colorId,
+            'name': colorLabel, // Use colorLabel for display, not colorId
+          });
+        }
+      }
+    }
+
+    // Fallback to colors list if no variants (these should already be labels)
+    if (colorOptions.isEmpty) {
+      for (var i = 0; i < widget.colors!.length; i++) {
+        colorOptions.add({'id': null, 'name': widget.colors![i]});
+      }
+    }
+
     return Row(
       children:
-          widget.colors!.take(4).map((colorName) {
+          colorOptions.take(4).toList().asMap().entries.map((entry) {
+            final index = entry.key;
+            final colorData = entry.value;
+            final colorName = colorData['name'] as String;
+            final colorId = colorData['id'] as String?;
             final color = _getColorFromName(colorName);
-            return Tooltip(
-              message: colorName,
-              child: Container(
-                margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
-                width: AppDesignSystem.spaceMD,
-                height: AppDesignSystem.spaceMD,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(
-                    AppDesignSystem.radiusFull,
-                  ),
-                  border: Border.all(
-                    color:
-                        color == Colors.white
-                            ? AppDesignSystem.outline
-                            : Colors.transparent,
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 2,
-                      offset: Offset(0, 1),
+            final isSelected = index == _selectedColorIndex;
+
+            return GestureDetector(
+              onTap: () => _onColorSelected(index, colorId),
+              child: Tooltip(
+                message: colorName,
+                child: Container(
+                  margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+                  width: AppDesignSystem.spaceMD,
+                  height: AppDesignSystem.spaceMD,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusFull,
                     ),
-                  ],
+                    border: Border.all(
+                      color:
+                          isSelected
+                              ? AppDesignSystem.primary
+                              : (color == Colors.white
+                                  ? AppDesignSystem.outline
+                                  : Colors.transparent),
+                      width: isSelected ? 2 : 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary.withValues(alpha: 0.3)
+                                : Colors.black.withValues(alpha: 0.05),
+                        blurRadius: isSelected ? 4 : 2,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           }).toList(),
+    );
+  }
+
+  Widget _buildImageNavigation() {
+    return Positioned.fill(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Previous image button
+          if (_currentImageIndex > 0)
+            Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+              child: _buildNavButton(
+                icon: Icons.chevron_left,
+                onTap: _previousImage,
+              ),
+            ),
+          const Spacer(),
+          // Next image button
+          if (_currentImageIndex < _currentVariantImages.length - 1)
+            Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+              child: _buildNavButton(
+                icon: Icons.chevron_right,
+                onTap: _nextImage,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppDesignSystem.background.withValues(alpha: 0.8),
+      borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+        child: Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          child: Icon(icon, size: 20, color: AppDesignSystem.primary),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageIndicators() {
+    if (_currentVariantImages.length <= 1) return const SizedBox.shrink();
+
+    return Positioned(
+      bottom: AppDesignSystem.spaceXS,
+      left: 0,
+      right: 0,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(
+          _currentVariantImages.length,
+          (index) => Container(
+            margin: EdgeInsets.symmetric(horizontal: 2),
+            width: index == _currentImageIndex ? 8 : 6,
+            height: index == _currentImageIndex ? 8 : 6,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  index == _currentImageIndex
+                      ? AppDesignSystem.primary
+                      : AppDesignSystem.outline.withValues(alpha: 0.5),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

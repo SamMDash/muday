@@ -26,6 +26,7 @@ class ProductGrid extends ConsumerWidget {
   final EdgeInsetsGeometry? padding;
   final ScrollPhysics? physics;
   final String? heroTagPrefix;
+
   /// Creates a responsive product grid that can be reused across the app
   ///
   /// [products] - The list of product objects to display
@@ -47,6 +48,7 @@ class ProductGrid extends ConsumerWidget {
     this.physics,
     this.heroTagPrefix,
   });
+
   /// Helper method to create a CartItem from a product
   ///
   /// This is the default implementation that can be used if createCartItemCallback is not provided
@@ -121,27 +123,35 @@ class ProductGrid extends ConsumerWidget {
         itemCount: itemCount,
         itemBuilder: (context, index) {
           final product = products[index];
-          final isInWishlist = wishlistState.isInWishlist(product.id);          // Create unique hero tag for each product in grid
-          final heroTag = '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
+          final isInWishlist = wishlistState.isInWishlist(
+            product.id,
+          ); // Create unique hero tag for each product in grid
+          final heroTag =
+              '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
           return FashionProductCard(
             id: product.id,
             name: product.name,
             price: product.price,
             imageUrl: product.images.isNotEmpty ? product.images[0] : '',
             discount: product.discount ?? 0.0,
-            isNew: product.isNew ?? false,            isWishlisted: isInWishlist,
-            colors: product.colors,
-            heroTag: heroTag,            onTap: () {
+            isNew: product.isNew ?? false,
+            isWishlisted: isInWishlist,
+            colors: product.variantColors, // Use colors from variants
+            sizes: product.variantSizes,
+            variants:
+                product.productVariants, // Pass variants for image switching
+            heroTag: heroTag,
+            onTap: () {
               // Navigate to product detail page
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ProductDetailScreen(
-                    productId: product.id,
-                  ),
+                  builder:
+                      (context) => ProductDetailScreen(productId: product.id),
                 ),
               );
-            },onFavorite: () async {
+            },
+            onFavorite: () async {
               final wishlistNotifier = ref.read(wishlistProvider.notifier);
               final authState = ref.read(authServiceProvider);
 
@@ -156,8 +166,9 @@ class ProductGrid extends ConsumerWidget {
                 final cartItem =
                     createCartItemCallback != null
                         ? createCartItemCallback!(product)
-                        : ProductGrid.createDefaultCartItem(product);                wishlistNotifier.addToWishlist(cartItem);
-                
+                        : ProductGrid.createDefaultCartItem(product);
+                wishlistNotifier.addToWishlist(cartItem);
+
                 // Show promotional bottom sheet for guest users
                 if (!authState.isAuthenticated) {
                   // Use a slight delay to ensure the action is processed first

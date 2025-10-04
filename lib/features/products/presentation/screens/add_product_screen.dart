@@ -10,8 +10,11 @@ import 'package:device_info_plus/device_info_plus.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
 import '../../services/product_management_service.dart';
-import '../widgets/addproducts/advanced_color_picker.dart';
-import '../widgets/addproducts/advanced_size_selector.dart';
+import '../../services/product_draft_service.dart';
+import '../widgets/addproducts/color_picker.dart';
+import '../widgets/addproducts/size_selector.dart';
+import 'package:uuid/uuid.dart';
+import 'drafts_screen.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key});
@@ -25,13 +28,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
-  final _originalPriceController = TextEditingController();
   final _stockController = TextEditingController();
   final _styleController = TextEditingController();
   // _countInStockController removed as part of inventory management cleanup
   final _discountController = TextEditingController();
   final _skuController = TextEditingController();
-  final _metaDescriptionController = TextEditingController();
   // _materialController removed
 
   // Enhanced product information controllers
@@ -48,16 +49,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // Inventory management controllers
   // Inventory management removed per request
-
-  // SEO and Marketing controllers
-  final _seoTitleController = TextEditingController();
-  final _seoKeywordsController = TextEditingController();
-  final _urlSlugController = TextEditingController();
-  final _socialMediaTitleController = TextEditingController();
-  final _socialMediaDescriptionController = TextEditingController();
-  final _promotionalTagsController = TextEditingController();
-  final _searchTagsController = TextEditingController();
-  final _sectionController = TextEditingController();
 
   // Advanced pricing controllers
   final _wholeSalePriceController = TextEditingController();
@@ -80,11 +71,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   bool _requiresShipping = true;
   bool _isTaxable = true;
 
-  // SEO and Marketing properties
-  bool _enableRichSnippets = true;
-  bool _includeInSitemap = true;
-  bool _enableSocialSharing = true;
-
   // Advanced pricing properties
   String _selectedCurrency = 'ETB';
   String _selectedPricingStrategy = 'fixed';
@@ -93,21 +79,21 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // _applyTax removed
 
   // Non-attribute product properties (managed locally)
-  List<String> _selectedTags = [];
-  List<String> _selectedOccasions = [];
   final List<String> _selectedKeywords = [];
   final List<String> _specifications = [];
   final List<String> _features = [];
   final List<String> _careInstructions = [];
   final _specController = TextEditingController();
-  final _featureController = TextEditingController();
-  final _careController = TextEditingController();
   // Specification-related controllers removed
   final List<XFile> _selectedImages =
       []; // Changed from File to XFile for web compatibility
 
-  // UI state
-  bool _isGeneratingVariants = false;
+  // Variant creation state
+  String? _currentVariantColorId; // Currently selected color for variant
+  String? _currentVariantSizeId; // Currently selected size for variant
+  final List<XFile> _currentVariantImages = []; // Images for current variant
+  final List<Map<String, dynamic>> _createdVariants =
+      []; // List of created variants
 
   // Product classification toggles
   bool _isNewArrival = true; // default true for convenience
@@ -123,26 +109,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   bool _isAutoSaving = false;
   bool _hasUnsavedChanges = false;
   Timer? _autoSaveTimer;
-  final List<String> _availableTags = [
-    'trending',
-    'sale',
-    'limited-edition',
-    'casual',
-    'formal',
-  ];
 
-  final List<String> _availableOccasions = [
-    'Wedding',
-    'Vacation',
-    'Formal',
-    'Weekend',
-    'Holiday',
-    'Business',
-  ];
+  // Draft management
+  final ProductDraftService _draftService = ProductDraftService();
+  String? _draftId; // Current draft ID
 
   @override
   void initState() {
     super.initState();
+    // Initialize draft ID
+    _draftId = const Uuid().v4();
+
     // Load default category attributes (if any default category is available)
     // This will ensure colors are available when the widget first loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -150,6 +127,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       ref
           .read(categoryAttributesProvider.notifier)
           .loadCategoryAttributes('all');
+
+      // Check for recent draft and offer recovery
+      _checkForRecentDraft();
     });
 
     // Initialize auto-save functionality
@@ -173,10 +153,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _nameController,
       _descriptionController,
       _priceController,
-      _originalPriceController,
       _stockController,
       _skuController,
-      _metaDescriptionController,
       _brandController,
       _manufacturerController,
       _modelNumberController,
@@ -184,17 +162,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _originCountryController,
       // Specification controllers removed
       // Inventory controllers removed
-      _seoTitleController,
-      _seoKeywordsController,
-      _urlSlugController,
-      _socialMediaTitleController,
-      _socialMediaDescriptionController,
-      _promotionalTagsController,
-      _searchTagsController,
-      _sectionController,
       _specController,
-      _featureController,
-      _careController,
       _wholeSalePriceController,
       _bulkPrice1Controller,
       _bulkQuantity1Controller,
@@ -235,11 +203,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Inventory checks removed from progress tracking
 
-    // Check SEO
-    if (_seoTitleController.text.isNotEmpty) completedFields++;
-    if (_seoKeywordsController.text.isNotEmpty) completedFields++;
-    if (_urlSlugController.text.isNotEmpty) completedFields++;
-
     // Check pricing
     // tax removed from progress tracking
     // packaging instructions removed from progress tracking
@@ -264,19 +227,237 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     });
 
     try {
-      // Simulate saving to local storage or draft
-      await Future.delayed(const Duration(milliseconds: 500));
+      // Create draft from current form state
+      final draft = _createDraftFromCurrentState();
 
-      // Here you would typically save to local storage or send a draft to server
-      // For now, we'll just mark changes as saved
+      // Save to local storage
+      await _draftService.saveDraft(draft);
+
       _hasUnsavedChanges = false;
     } catch (e) {
-      print('Auto-save failed: $e');
+      debugPrint('Auto-save failed: $e');
     } finally {
       setState(() {
         _isAutoSaving = false;
       });
     }
+  }
+
+  /// Check if there's a recent draft and offer to recover it
+  Future<void> _checkForRecentDraft() async {
+    final hasRecent = await _draftService.hasRecentDraft();
+    if (!hasRecent || !mounted) return;
+
+    final lastDraft = await _draftService.getLastDraft();
+    if (lastDraft == null || !mounted) return;
+
+    // Don't show dialog if form already has data
+    if (_nameController.text.isNotEmpty) return;
+
+    final recover = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Row(
+              children: [
+                Icon(Icons.restore, color: Colors.blue),
+                SizedBox(width: 8),
+                Text('Recover Draft?'),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('We found an unsaved draft from your last session:'),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        lastDraft.name.isNotEmpty
+                            ? lastDraft.name
+                            : 'Untitled Product',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Last updated: ${_formatDateTime(lastDraft.updatedAt)}',
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                      if (lastDraft.completionPercentage > 0) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: LinearProgressIndicator(
+                                value: lastDraft.completionPercentage / 100,
+                                backgroundColor: Colors.grey[300],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${lastDraft.completionPercentage.toInt()}%',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Start Fresh'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Recover'),
+              ),
+            ],
+          ),
+    );
+
+    if (recover == true) {
+      _loadDraft(lastDraft);
+    }
+  }
+
+  /// Load a draft into the form
+  void _loadDraft(ProductDraft draft) {
+    setState(() {
+      _draftId = draft.id;
+      _nameController.text = draft.name;
+      _descriptionController.text = draft.description;
+      _priceController.text = draft.price ?? '';
+      _brandController.text = draft.brand ?? '';
+      _manufacturerController.text = draft.manufacturer ?? '';
+      _modelNumberController.text = draft.modelNumber ?? '';
+      _skuController.text = draft.sku ?? '';
+      _warrantyController.text = draft.warranty ?? '';
+      _originCountryController.text = draft.originCountry ?? '';
+      _stockController.text = draft.stock ?? '';
+      _discountController.text = draft.discount ?? '';
+      _selectedCondition = draft.condition;
+      _isDigitalProduct = draft.isDigitalProduct;
+      _requiresShipping = draft.requiresShipping;
+      _isTaxable = draft.isTaxable;
+      _isNewArrival = draft.isNewArrival;
+      _isBestseller = draft.isBestseller;
+      _isOnSale = draft.isOnSale;
+
+      // Note: Variants with images cannot be fully restored from JSON
+      // as XFile requires file paths. This would need additional implementation
+      // for image persistence if needed.
+    });
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Draft recovered successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+  /// Create a draft from current form state
+  ProductDraft _createDraftFromCurrentState() {
+    // Calculate completion percentage
+    var completedFields = 0;
+    const totalRequiredFields =
+        6; // name, desc, price, brand, condition, variants
+
+    if (_nameController.text.isNotEmpty) completedFields++;
+    if (_descriptionController.text.isNotEmpty) completedFields++;
+    if (_priceController.text.isNotEmpty) completedFields++;
+    if (_selectedBrand != null || _brandController.text.isNotEmpty)
+      completedFields++;
+    if (_selectedCondition.isNotEmpty) completedFields++;
+    if (_createdVariants.isNotEmpty) completedFields++;
+
+    final completionPercentage = (completedFields / totalRequiredFields * 100)
+        .clamp(0.0, 100.0);
+
+    // Convert variants (note: images can't be persisted in JSON, would need separate handling)
+    final variantsJson =
+        _createdVariants.map((v) {
+          return {
+            'id': v['id'],
+            'colorId': v['colorId'],
+            'colorLabel': v['colorLabel'],
+            'sizeId': v['sizeId'],
+            'sizeLabel': v['sizeLabel'],
+            // Note: Images are not persisted in this simple implementation
+            'imageCount': (v['images'] as List).length,
+          };
+        }).toList();
+
+    return ProductDraft(
+      id: _draftId ?? const Uuid().v4(),
+      name: _nameController.text,
+      description: _descriptionController.text,
+      price: _priceController.text.isNotEmpty ? _priceController.text : null,
+      brand:
+          _brandController.text.isNotEmpty
+              ? _brandController.text
+              : _selectedBrand,
+      manufacturer:
+          _manufacturerController.text.isNotEmpty
+              ? _manufacturerController.text
+              : null,
+      modelNumber:
+          _modelNumberController.text.isNotEmpty
+              ? _modelNumberController.text
+              : null,
+      sku: _skuController.text.isNotEmpty ? _skuController.text : null,
+      warranty:
+          _warrantyController.text.isNotEmpty ? _warrantyController.text : null,
+      originCountry:
+          _originCountryController.text.isNotEmpty
+              ? _originCountryController.text
+              : null,
+      stock: _stockController.text.isNotEmpty ? _stockController.text : null,
+      discount:
+          _discountController.text.isNotEmpty ? _discountController.text : null,
+      condition: _selectedCondition,
+      isDigitalProduct: _isDigitalProduct,
+      requiresShipping: _requiresShipping,
+      isTaxable: _isTaxable,
+      isNewArrival: _isNewArrival,
+      isBestseller: _isBestseller,
+      isOnSale: _isOnSale,
+      variants: variantsJson,
+      completionPercentage: completionPercentage,
+    );
+  }
+
+  String _formatDateTime(DateTime dt) {
+    final now = DateTime.now();
+    final difference = now.difference(dt);
+
+    if (difference.inMinutes < 1) return 'Just now';
+    if (difference.inMinutes < 60) return '${difference.inMinutes}m ago';
+    if (difference.inHours < 24) return '${difference.inHours}h ago';
+    if (difference.inDays < 7) return '${difference.inDays}d ago';
+
+    return '${dt.day}/${dt.month}/${dt.year}';
   }
 
   @override
@@ -288,7 +469,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // _countInStockController removed
     _discountController.dispose();
     _skuController.dispose();
-    _metaDescriptionController.dispose();
     // material controller removed
 
     // Enhanced product information controllers
@@ -305,21 +485,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Inventory management removed
 
-    // SEO and Marketing controllers
-    _seoTitleController.dispose();
-    _seoKeywordsController.dispose();
-    _urlSlugController.dispose();
-    _socialMediaTitleController.dispose();
-    _socialMediaDescriptionController.dispose();
-    _promotionalTagsController.dispose();
-    _searchTagsController.dispose();
-
     // Newly added controllers
-    _sectionController.dispose();
     _specController.dispose();
-    _featureController.dispose();
-    _careController.dispose();
-    _originalPriceController.dispose();
     _stockController.dispose();
 
     // Advanced pricing controllers
@@ -361,12 +528,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 const SizedBox(height: 24),
                 const SizedBox(height: 24),
                 // Inventory Management removed per request
-                _buildSEOMarketingSection(),
-                const SizedBox(height: 24),
-                const SizedBox(height: 24),
                 _buildAttributesSection(),
-                const SizedBox(height: 24),
-                _buildImageSection(),
                 const SizedBox(height: 24),
                 _buildVariantsSection(),
                 const SizedBox(height: 32),
@@ -576,21 +738,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Section (sub-category / section within category)
-                  TextFormField(
-                    controller: _sectionController,
-                    decoration: const InputDecoration(
-                      labelText: 'Section',
-                      hintText: 'e.g., New In, Shop By Occasion',
-                      prefixIcon: Icon(Icons.segment_outlined),
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -965,14 +1112,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 ),
                               ),
                               const SizedBox(width: 16),
-                              // Original Price field (optional)
+                              // Discount field
                               Expanded(
                                 child: TextFormField(
-                                  controller: _originalPriceController,
+                                  controller: _discountController,
                                   decoration: const InputDecoration(
-                                    labelText: 'Original Price',
-                                    hintText: '0.00',
-                                    prefixIcon: Icon(Icons.receipt_long),
+                                    labelText: 'Discount (%)',
+                                    hintText: '0',
+                                    prefixIcon: Icon(Icons.percent_outlined),
                                     filled: true,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.all(
@@ -1138,125 +1285,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // Moved Advanced Options (previously in _buildAdvancedSection)
-                  // These fields are now part of the Basic Information card.
-                  TextFormField(
-                    controller: _discountController,
-                    decoration: const InputDecoration(
-                      labelText: 'Discount (%)',
-                      hintText: '0',
-                      prefixIcon: Icon(Icons.percent_outlined),
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
-                    keyboardType: TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d+\.?\d{0,2}'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _skuController,
-                    decoration: const InputDecoration(
-                      labelText: 'SKU',
-                      hintText: 'Product identifier',
-                      prefixIcon: Icon(Icons.qr_code_2_outlined),
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _metaDescriptionController,
-                    decoration: const InputDecoration(
-                      labelText: 'Meta Description',
-                      hintText: 'SEO meta description',
-                      prefixIcon: Icon(Icons.search_outlined),
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: 12),
-                  // Features and Care Instructions quick entry
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _featureController,
-                          decoration: const InputDecoration(
-                            labelText: 'Add Feature',
-                            hintText: 'Lightweight, Breathable...',
-                            prefixIcon: Icon(Icons.star_outline),
-                            filled: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        onPressed: () {
-                          final v = _featureController.text.trim();
-                          if (v.isNotEmpty) {
-                            setState(() {
-                              _features.add(v);
-                              _featureController.clear();
-                            });
-                          }
-                        },
-                        icon: const Icon(Icons.add),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _careController,
-                          decoration: const InputDecoration(
-                            labelText: 'Add Care Instruction',
-                            hintText: 'Hand wash only, Do not bleach...',
-                            prefixIcon: Icon(Icons.cleaning_services_outlined),
-                            filled: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        onPressed: () {
-                          final v = _careController.text.trim();
-                          if (v.isNotEmpty) {
-                            setState(() {
-                              _careInstructions.add(v);
-                              _careController.clear();
-                            });
-                          }
-                        },
-                        icon: const Icon(Icons.add),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
@@ -1322,308 +1350,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  Widget _buildSEOMarketingSection() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 600),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.search_outlined, color: Colors.black54),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'SEO & Marketing Optimization',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Search Engine Optimization
-                  _buildSEOCard(
-                    'Search Engine Optimization',
-                    Icons.trending_up_outlined,
-                    [
-                      TextFormField(
-                        controller: _seoTitleController,
-                        decoration: InputDecoration(
-                          labelText: 'SEO Title',
-                          hintText: 'Optimized title for search engines',
-                          prefixIcon: const Icon(Icons.title_outlined),
-                          filled: true,
-                          border: const OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          suffixText: '${_seoTitleController.text.length}/60',
-                          helperText: 'Recommended: 50-60 characters',
-                        ),
-                        maxLength: 60,
-                        onChanged: (value) => setState(() {}),
-                        validator: (value) {
-                          if (value != null &&
-                              value.isNotEmpty &&
-                              value.length < 30) {
-                            return 'SEO title should be at least 30 characters';
-                          }
-                          return null;
-                        },
-                      ),
-                      TextFormField(
-                        controller: _metaDescriptionController,
-                        decoration: InputDecoration(
-                          labelText: 'Meta Description',
-                          hintText: 'Brief description for search results',
-                          prefixIcon: const Icon(Icons.description_outlined),
-                          filled: true,
-                          border: const OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          suffixText:
-                              '${_metaDescriptionController.text.length}/160',
-                          helperText: 'Recommended: 150-160 characters',
-                        ),
-                        maxLines: 3,
-                        maxLength: 160,
-                        onChanged: (value) => setState(() {}),
-                        validator: (value) {
-                          if (value != null &&
-                              value.isNotEmpty &&
-                              value.length < 120) {
-                            return 'Meta description should be at least 120 characters';
-                          }
-                          return null;
-                        },
-                      ),
-                      TextFormField(
-                        controller: _seoKeywordsController,
-                        decoration: const InputDecoration(
-                          labelText: 'SEO Keywords',
-                          hintText: 'keyword1, keyword2, keyword3',
-                          prefixIcon: Icon(Icons.tag_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText:
-                              'Separate keywords with commas (5-10 keywords recommended)',
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // URL & Social Media
-                  _buildSEOCard('URL & Social Media', Icons.link_outlined, [
-                    TextFormField(
-                      controller: _urlSlugController,
-                      decoration: InputDecoration(
-                        labelText: 'URL Slug',
-                        hintText: 'product-friendly-url-name',
-                        prefixIcon: const Icon(Icons.link_outlined),
-                        prefixText: '/product/',
-                        filled: true,
-                        border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                        helperText:
-                            'Auto-generated from product name if left empty',
-                      ),
-                      validator: (value) {
-                        if (value != null && value.isNotEmpty) {
-                          if (!RegExp(r'^[a-z0-9-]+$').hasMatch(value)) {
-                            return 'Only lowercase letters, numbers, and hyphens allowed';
-                          }
-                        }
-                        return null;
-                      },
-                    ),
-                    TextFormField(
-                      controller: _socialMediaTitleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Social Media Title',
-                        hintText: 'Engaging title for social sharing',
-                        prefixIcon: Icon(Icons.share_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                        helperText:
-                            'Title displayed when shared on social media',
-                      ),
-                      maxLength: 70,
-                    ),
-                    TextFormField(
-                      controller: _socialMediaDescriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Social Media Description',
-                        hintText: 'Compelling description for social sharing',
-                        prefixIcon: Icon(Icons.campaign_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                        helperText:
-                            'Description displayed when shared on social media',
-                      ),
-                      maxLines: 2,
-                      maxLength: 200,
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-
-                  // Marketing Tags & Promotion
-                  _buildSEOCard(
-                    'Marketing & Promotion',
-                    Icons.local_offer_outlined,
-                    [
-                      TextFormField(
-                        controller: _searchTagsController,
-                        decoration: const InputDecoration(
-                          labelText: 'Search Tags',
-                          hintText: 'trending, popular, bestseller, new',
-                          prefixIcon: Icon(Icons.search_outlined),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Tags to improve product discoverability',
-                        ),
-                      ),
-                      TextFormField(
-                        controller: _promotionalTagsController,
-                        decoration: const InputDecoration(
-                          labelText: 'Promotional Tags',
-                          hintText: 'sale, limited offer, hot deal',
-                          prefixIcon: Icon(
-                            Icons.local_fire_department_outlined,
-                          ),
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
-                          ),
-                          helperText: 'Tags for promotions and special offers',
-                        ),
-                      ),
-
-                      // Structured Data Toggle
-                      Card(
-                        elevation: 1,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'SEO Features',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              SwitchListTile(
-                                title: const Text('Enable Rich Snippets'),
-                                subtitle: const Text(
-                                  'Add structured data for better search results',
-                                ),
-                                value: _enableRichSnippets,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _enableRichSnippets = value;
-                                  });
-                                },
-                              ),
-                              SwitchListTile(
-                                title: const Text('Include in Sitemap'),
-                                subtitle: const Text(
-                                  'Add product to XML sitemap',
-                                ),
-                                value: _includeInSitemap,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _includeInSitemap = value;
-                                  });
-                                },
-                              ),
-                              SwitchListTile(
-                                title: const Text('Enable Social Sharing'),
-                                subtitle: const Text(
-                                  'Optimize for social media sharing',
-                                ),
-                                value: _enableSocialSharing,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _enableSocialSharing = value;
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSEOCard(String title, IconData icon, List<Widget> fields) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: Colors.black87),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...fields.map(
-              (field) => Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: field,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildAttributesSection() {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
@@ -1647,7 +1373,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       const Icon(Icons.tune_outlined, color: Colors.black54),
                       const SizedBox(width: 8),
                       const Text(
-                        'Product Attributes',
+                        'Create Product Variant',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -1655,27 +1381,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Select color, size, and images for this variant',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
                   const SizedBox(height: 18),
-                  // Enhanced Color Selection
-                  _buildEnhancedColorSelector(),
+                  // Single Color Selection for current variant
+                  _buildSingleColorSelector(),
                   const SizedBox(height: 16),
-                  // Enhanced Size Selection
-                  _buildEnhancedSizeSelector(),
+                  // Single Size Selection for current variant
+                  _buildSingleSizeSelector(),
                   const SizedBox(height: 16),
-                  _buildMultiSelectField(
-                    'Tags',
-                    _availableTags,
-                    _selectedTags,
-                    (tags) => setState(() => _selectedTags = tags),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildMultiSelectField(
-                    'Occasions',
-                    _availableOccasions,
-                    _selectedOccasions,
-                    (occasions) =>
-                        setState(() => _selectedOccasions = occasions),
-                  ),
+                  // Variant-specific images
+                  _buildVariantImageSection(),
                 ],
               ),
             ),
@@ -1713,26 +1432,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             color: Colors.black54,
                           ),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Product Variants',
-                            style: TextStyle(
+                          Text(
+                            'Product Variants (${_createdVariants.length})',
+                            style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
-                      ElevatedButton(
-                        onPressed: () {
-                          final productAttrs = ref.read(
-                            productAttributesProvider,
-                          );
-                          return (productAttrs.selectedColorIds.isNotEmpty &&
-                                  productAttrs.selectedSizeIds.isNotEmpty &&
-                                  !_isGeneratingVariants)
-                              ? _generateVariants
-                              : null;
-                        }(),
+                      ElevatedButton.icon(
+                        onPressed: _canAddVariant() ? _addVariant : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.black,
                           foregroundColor: Colors.white,
@@ -1741,80 +1451,37 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child:
-                            _isGeneratingVariants
-                                ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                                : const Text('Generate Variants'),
+                        icon: const Icon(Icons.add, size: 20),
+                        label: const Text('Add Variant'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
-                  Consumer(
-                    builder: (context, ref, child) {
-                      final generatedVariants = ref.watch(
-                        productVariantsProvider,
-                      );
-                      if (generatedVariants.isEmpty) {
-                        return const Text(
-                          'Select colors and sizes, then click "Generate Variants" to create product variations.',
+                  if (_createdVariants.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey[300]!),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'No variants created yet.\nSelect color, size, and images above, then click "Add Variant"',
+                          textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.grey),
-                        );
-                      } else {
-                        return Column(
-                          children: [
-                            Text(
-                              '${generatedVariants.length} variants generated',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: generatedVariants.length,
-                              itemBuilder: (context, index) {
-                                final variant = generatedVariants[index];
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: ListTile(
-                                    leading: const Icon(
-                                      Icons.widgets_outlined,
-                                      color: Colors.black54,
-                                    ),
-                                    title: Text(
-                                      variant.sku.isEmpty
-                                          ? 'SKU-${variant.id}'
-                                          : variant.sku,
-                                    ),
-                                    subtitle: Text(
-                                      'Color: ${variant.attributes['color']} | Size: ${variant.attributes['size']}',
-                                    ),
-                                    trailing: Text(
-                                      'Stock: ${variant.stock}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        );
-                      }
-                    },
-                  ),
+                        ),
+                      ),
+                    )
+                  else
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _createdVariants.length,
+                      itemBuilder: (context, index) {
+                        return _buildVariantCard(index);
+                      },
+                    ),
                 ],
               ),
             ),
@@ -2209,47 +1876,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  Widget _buildMultiSelectField(
-    String label,
-    List<String> options,
-    List<String> selectedItems,
-    Function(List<String>) onChanged,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8.0,
-          runSpacing: 4.0,
-          children:
-              options.map((option) {
-                final isSelected = selectedItems.contains(option);
-                return FilterChip(
-                  label: Text(option),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    final newList = List<String>.from(selectedItems);
-                    if (selected) {
-                      newList.add(option);
-                    } else {
-                      newList.remove(option);
-                    }
-                    onChanged(newList);
-                  },
-                );
-              }).toList(),
-        ),
-      ],
-    );
-  }
-
   /// Advanced color selector using server-managed colors and custom colors
   Widget _buildEnhancedColorSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
 
-    return AdvancedColorPicker(
+    return ColorPicker(
       category: 'all',
       selectedColorIds: productAttributes.selectedColorIds,
       onSelectionChanged: (List<String> colorIds) {
@@ -2265,7 +1896,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildEnhancedSizeSelector() {
     final productAttributes = ref.watch(productAttributesProvider);
 
-    return AdvancedSizeSelector(
+    return SizeSelector(
       category: 'all',
       selectedSizeIds: productAttributes.selectedSizeIds,
       onSelectionChanged: (List<String> sizeIds) {
@@ -2278,6 +1909,540 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   // _buildEnhancedMaterialSelector removed
+
+  /// Single color selector for variant creation
+  Widget _buildSingleColorSelector() {
+    final availableColors = ref.watch(categoryColorsProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Select Color',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(width: 8),
+            if (_currentVariantColorId != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.green[100],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.check, size: 14, color: Colors.green),
+                    SizedBox(width: 4),
+                    Text(
+                      'Selected',
+                      style: TextStyle(fontSize: 12, color: Colors.green),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (availableColors.isEmpty)
+          const Text('Loading colors...', style: TextStyle(color: Colors.grey))
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children:
+                availableColors.map((color) {
+                  final isSelected = _currentVariantColorId == color.id;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _currentVariantColorId = color.id;
+                      });
+                    },
+                    child: Container(
+                      width: 80,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: isSelected ? Colors.black : Colors.grey[300]!,
+                          width: isSelected ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        color:
+                            isSelected ? Colors.black.withOpacity(0.05) : null,
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: Color(
+                                int.parse(
+                                  color.hexCode?.replaceFirst('#', '0xFF') ??
+                                      '0xFF000000',
+                                ),
+                              ),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.grey[300]!),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            color.displayName,
+                            style: const TextStyle(fontSize: 11),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+          ),
+      ],
+    );
+  }
+
+  /// Single size selector for variant creation
+  Widget _buildSingleSizeSelector() {
+    final availableSizes = ref.watch(categorySizesProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Select Size',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(width: 8),
+            if (_currentVariantSizeId != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.green[100],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.check, size: 14, color: Colors.green),
+                    SizedBox(width: 4),
+                    Text(
+                      'Selected',
+                      style: TextStyle(fontSize: 12, color: Colors.green),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (availableSizes.isEmpty)
+          const Text('Loading sizes...', style: TextStyle(color: Colors.grey))
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children:
+                availableSizes.map((size) {
+                  final isSelected = _currentVariantSizeId == size.id;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _currentVariantSizeId = size.id;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: isSelected ? Colors.black : Colors.grey[300]!,
+                          width: isSelected ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        color: isSelected ? Colors.black : Colors.transparent,
+                      ),
+                      child: Text(
+                        size.displayName,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.normal,
+                          color: isSelected ? Colors.white : Colors.black,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+          ),
+      ],
+    );
+  }
+
+  /// Variant-specific image section
+  Widget _buildVariantImageSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'Variant Images',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(width: 8),
+                if (_currentVariantImages.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.blue[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${_currentVariantImages.length} image${_currentVariantImages.length > 1 ? 's' : ''}',
+                      style: const TextStyle(fontSize: 12, color: Colors.blue),
+                    ),
+                  ),
+              ],
+            ),
+            TextButton.icon(
+              onPressed: _pickVariantImages,
+              icon: const Icon(Icons.add_photo_alternate, size: 18),
+              label: const Text('Add Images'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (_currentVariantImages.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
+            child: const Center(
+              child: Text(
+                'No images added for this variant',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          )
+        else
+          SizedBox(
+            height: 100,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _currentVariantImages.length,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: FutureBuilder<Uint8List>(
+                          future: _currentVariantImages[index].readAsBytes(),
+                          builder: (context, snapshot) {
+                            if (snapshot.hasData) {
+                              return Image.memory(
+                                snapshot.data!,
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.cover,
+                              );
+                            }
+                            return Container(
+                              width: 100,
+                              height: 100,
+                              color: Colors.grey[300],
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _currentVariantImages.removeAt(index);
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Check if a variant can be added
+  bool _canAddVariant() {
+    return _currentVariantColorId != null &&
+        _currentVariantSizeId != null &&
+        _currentVariantImages.isNotEmpty;
+  }
+
+  /// Add a variant to the list
+  void _addVariant() {
+    if (!_canAddVariant()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select color, size, and at least one image'),
+        ),
+      );
+      return;
+    }
+
+    // Get color and size labels for display
+    final colors = ref.read(categoryColorsProvider);
+    final sizes = ref.read(categorySizesProvider);
+
+    final colorLabel =
+        colors.firstWhere((c) => c.id == _currentVariantColorId).displayName;
+    final sizeLabel =
+        sizes.firstWhere((s) => s.id == _currentVariantSizeId).displayName;
+
+    final variant = {
+      'id': '${_currentVariantColorId}_$_currentVariantSizeId',
+      'colorId': _currentVariantColorId,
+      'colorLabel': colorLabel,
+      'sizeId': _currentVariantSizeId,
+      'sizeLabel': sizeLabel,
+      'images': List<XFile>.from(_currentVariantImages),
+      'createdAt': DateTime.now().toIso8601String(),
+    };
+
+    setState(() {
+      _createdVariants.add(variant);
+      // Clear current selection
+      _currentVariantColorId = null;
+      _currentVariantSizeId = null;
+      _currentVariantImages.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Variant added: $colorLabel - $sizeLabel'),
+        backgroundColor: Colors.green,
+      ),
+    );
+  }
+
+  /// Build a card for displaying a created variant
+  Widget _buildVariantCard(int index) {
+    final variant = _createdVariants[index];
+    final images = variant['images'] as List<XFile>;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Variant images thumbnail
+            if (images.isNotEmpty)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: FutureBuilder<Uint8List>(
+                  future: images.first.readAsBytes(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
+                      return Image.memory(
+                        snapshot.data!,
+                        width: 60,
+                        height: 60,
+                        fit: BoxFit.cover,
+                      );
+                    }
+                    return Container(
+                      width: 60,
+                      height: 60,
+                      color: Colors.grey[300],
+                    );
+                  },
+                ),
+              ),
+            const SizedBox(width: 12),
+            // Variant details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${variant['colorLabel']} - ${variant['sizeLabel']}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${images.length} image${images.length > 1 ? 's' : ''}',
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 8),
+                  // Show all images
+                  SizedBox(
+                    height: 40,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: images.length,
+                      itemBuilder: (context, imgIndex) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: FutureBuilder<Uint8List>(
+                              future: images[imgIndex].readAsBytes(),
+                              builder: (context, snapshot) {
+                                if (snapshot.hasData) {
+                                  return Image.memory(
+                                    snapshot.data!,
+                                    width: 40,
+                                    height: 40,
+                                    fit: BoxFit.cover,
+                                  );
+                                }
+                                return Container(
+                                  width: 40,
+                                  height: 40,
+                                  color: Colors.grey[300],
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Delete button
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  _createdVariants.removeAt(index);
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Variant removed'),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              },
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              tooltip: 'Remove variant',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Pick images specifically for the current variant
+  Future<void> _pickVariantImages() async {
+    final ok = await _ensureImagePermissions();
+    if (!ok) return;
+
+    try {
+      final ImagePicker picker = ImagePicker();
+
+      final source = await showDialog<ImageSource>(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Select Image Source'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.photo_library),
+                  title: const Text('Gallery'),
+                  onTap: () => Navigator.pop(context, ImageSource.gallery),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.camera_alt),
+                  title: const Text('Camera'),
+                  onTap: () => Navigator.pop(context, ImageSource.camera),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+
+      if (source == null) return;
+
+      List<XFile> images = [];
+
+      if (source == ImageSource.gallery) {
+        images = await picker.pickMultiImage(
+          maxWidth: 1920,
+          maxHeight: 1920,
+          imageQuality: 85,
+        );
+      } else {
+        final XFile? image = await picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: 1920,
+          maxHeight: 1920,
+          imageQuality: 85,
+        );
+        if (image != null) {
+          images = [image];
+        }
+      }
+
+      if (images.isNotEmpty) {
+        setState(() {
+          _currentVariantImages.addAll(images);
+        });
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error picking images: $e')));
+      }
+    }
+  }
 
   Future<void> _pickImages() async {
     // Ensure runtime permissions for Android (and iOS photo access)
@@ -2415,10 +2580,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Request runtime permissions required for image picker.
   /// Returns true if permissions are granted, false otherwise.
   Future<bool> _ensureImagePermissions() async {
-    // On web this is a no-op
+    // On web, permissions are handled by the browser automatically
+    try {
+      if (!Platform.isAndroid && !Platform.isIOS) {
+        // Web or other platforms - no permission handling needed
+        return true;
+      }
+    } catch (_) {
+      // If Platform check fails (e.g., on web), just return true
+      return true;
+    }
+
     if (!mounted) return false;
 
-    // Camera permission
+    // Camera permission (mobile only)
     final cameraStatus = await Permission.camera.status;
     if (!cameraStatus.isGranted) {
       final res = await Permission.camera.request();
@@ -2528,10 +2703,43 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         if (!photosStatus.isGranted) {
           final res = await Permission.photos.request();
           if (!res.isGranted) {
+            if (res.isPermanentlyDenied && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text(
+                    'Photo access is permanently denied. Please enable it in app settings.',
+                  ),
+                  duration: const Duration(seconds: 5),
+                  action: SnackBarAction(
+                    label: 'Settings',
+                    onPressed: () => openAppSettings(),
+                  ),
+                ),
+              );
+              return false;
+            }
+
+            // Try storage permission as fallback
             final storageStatus = await Permission.storage.status;
             if (!storageStatus.isGranted) {
               final res2 = await Permission.storage.request();
-              if (!res2.isGranted) return false;
+              if (!res2.isGranted) {
+                if (res2.isPermanentlyDenied && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text(
+                        'Storage permission is permanently denied. Please enable it in app settings.',
+                      ),
+                      duration: const Duration(seconds: 5),
+                      action: SnackBarAction(
+                        label: 'Settings',
+                        onPressed: () => openAppSettings(),
+                      ),
+                    ),
+                  );
+                }
+                return false;
+              }
             }
           }
         }
@@ -2595,9 +2803,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       return;
     }
 
-    if (_selectedImages.isEmpty) {
+    // Validate that at least one variant has been created
+    if (_createdVariants.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one product image')),
+        const SnackBar(
+          content: Text('Please create at least one product variant'),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
@@ -2606,8 +2818,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isLoading = true;
     });
     try {
-      final productAttributes = ref.read(productAttributesProvider);
-
       // Generate unique SKU if not provided
       final sku =
           _skuController.text.trim().isNotEmpty
@@ -2617,30 +2827,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // Generate unique slug for SEO
       final slug = _generateSlug();
 
-      // Process and upload images first
-      List<String> imageUrls = [];
-      if (_selectedImages.isNotEmpty) {
+      // Process and upload variant data
+      final List<Map<String, dynamic>> variantsData = [];
+      final managementService = ref.read(productManagementServiceProvider);
+
+      for (final variant in _createdVariants) {
+        final variantImages = variant['images'] as List<XFile>;
+        final List<String> variantImageUrls = [];
+
+        // Upload images for this variant
         try {
-          for (int i = 0; i < _selectedImages.length; i++) {
-            final XFile imageFile = _selectedImages[i];
-
-            // Create multipart request for image upload using the web-compatible method
-            final managementService = ref.read(
-              productManagementServiceProvider,
-            );
-
-            // Upload the image directly from XFile (web-compatible)
+          for (final imageFile in variantImages) {
             final imageUrl = await managementService
                 .uploadProductImageFromXFile(imageFile);
-            imageUrls.add(imageUrl);
-
-            // Log successful image upload (removed print for production)
+            variantImageUrls.add(imageUrl);
           }
         } catch (imageError) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Error uploading images: $imageError'),
+                content: Text('Error uploading variant images: $imageError'),
                 backgroundColor: Colors.red,
               ),
             );
@@ -2649,6 +2855,31 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             _isLoading = false;
           });
           return;
+        }
+
+        // Create variant data
+        variantsData.add({
+          'colorId': variant['colorId'],
+          'colorLabel': variant['colorLabel'],
+          'sizeId': variant['sizeId'],
+          'sizeLabel': variant['sizeLabel'],
+          'images': variantImageUrls,
+          'stock': 0, // Default stock, can be updated later
+          'sku': '${sku}_${variant['colorId']}_${variant['sizeId']}',
+        });
+      }
+
+      // Use first variant's first image as product thumbnail
+      final firstVariantImages =
+          (_createdVariants.first['images'] as List<XFile>);
+      List<String> thumbnailUrls = [];
+      if (firstVariantImages.isNotEmpty) {
+        try {
+          final thumbnailUrl = await managementService
+              .uploadProductImageFromXFile(firstVariantImages.first);
+          thumbnailUrls.add(thumbnailUrl);
+        } catch (e) {
+          // Thumbnail upload failed, but continue
         }
       }
 
@@ -2675,14 +2906,16 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       // originalPrice removed; pricing handled via 'price' and 'discount'
 
+      // Extract unique color and size IDs from variants
+      final colorIds =
+          _createdVariants.map((v) => v['colorId'] as String).toSet().toList();
+      final sizeIds =
+          _createdVariants.map((v) => v['sizeId'] as String).toSet().toList();
+
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
-        'originalPrice':
-            _originalPriceController.text.isNotEmpty
-                ? double.parse(_originalPriceController.text)
-                : null,
         // Normalize brand for server enum/consistency
         'brand':
             _isCustomBrand
@@ -2692,44 +2925,35 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 ),
         // Provide a fallback category (server requires it)
         'category': fallbackCategory(),
-        // Attributes (server expects arrays)
-        'colors': productAttributes.selectedColorIds,
-        'sizes': productAttributes.selectedSizeIds,
-        'material':
-            productAttributes.selectedMaterialIds.isNotEmpty
-                ? productAttributes.selectedMaterialIds.first
-                : '',
+        // Attributes (server expects arrays) - extracted from variants
+        'colors': colorIds,
+        'sizes': sizeIds,
+        'material': '',
         // 'countInStock' (inventory) - include if provided
         'countInStock':
             _stockController.text.isNotEmpty
                 ? int.tryParse(_stockController.text) ?? 0
                 : 0,
         'style': _styleController.text.trim(),
-        'tags': _selectedTags,
-        // Server expects occasion as an array
-        'occasion': _selectedOccasions,
         'discount':
             _discountController.text.isNotEmpty
                 ? double.parse(_discountController.text)
                 : null,
         'sku': sku,
         'slug': slug,
-        'metaDescription': _metaDescriptionController.text.trim(),
         'keywords': _selectedKeywords,
-        'images': imageUrls,
-        'thumbnailUrl': imageUrls.isNotEmpty ? imageUrls.first : null,
+        'images': thumbnailUrls,
+        'thumbnailUrl': thumbnailUrls.isNotEmpty ? thumbnailUrls.first : null,
         'specifications': _specifications,
         'features': _features,
         'careInstructions': _careInstructions,
-        'section':
-            _sectionController.text.trim().isNotEmpty
-                ? _sectionController.text.trim()
-                : null,
         // Map UI classification toggles
         'isNewArrival': _isNewArrival,
         'isBestseller': _isBestseller,
         'isOnSale': _isOnSale,
         'status': 'pending',
+        // Add variants data
+        'variants': variantsData,
       }..removeWhere((key, value) => value == null);
 
       final product = await ref
@@ -2795,20 +3019,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // countInStock cleared elsewhere or removed
     _discountController.clear();
     _skuController.clear();
-    _metaDescriptionController.clear();
     _brandController.clear();
-    _originalPriceController.clear();
     _stockController.clear();
-    _sectionController.clear();
     _specController.clear();
-    _featureController.clear();
-    _careController.clear();
 
     setState(() {
       _selectedBrand = null;
       _isCustomBrand = false;
-      _selectedTags.clear();
-      _selectedOccasions.clear();
       _selectedKeywords.clear();
       _specifications.clear();
       _features.clear();
@@ -2817,50 +3034,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isBestseller = false;
       _isOnSale = false;
       _selectedImages.clear();
+      _createdVariants.clear();
+      _currentVariantColorId = null;
+      _currentVariantSizeId = null;
+      _currentVariantImages.clear();
     });
 
     // Clear attribute selections
     ref.read(productAttributesProvider.notifier).clearSelections();
-  }
-
-  /// Load attributes when category changes  /// Generate product variants from selected attributes
-  Future<void> _generateVariants() async {
-    final productAttributes = ref.read(productAttributesProvider);
-
-    if (productAttributes.selectedColorIds.isEmpty ||
-        productAttributes.selectedSizeIds.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select colors and sizes to generate variants'),
-        ),
-      );
-      return;
-    }
-
-    setState(() => _isGeneratingVariants = true);
-
-    try {
-      // Use the provider to generate variants
-      final variants =
-          ref.read(productAttributesProvider.notifier).generateVariants();
-
-      setState(() {
-        _isGeneratingVariants = false;
-      });
-
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Generated ${variants.length} variants')),
-      );
-    } catch (e) {
-      setState(() => _isGeneratingVariants = false);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to generate variants: $e')),
-        );
-      }
-    }
   }
 
   Widget _buildProductPreviewSection() {
@@ -2973,23 +3154,43 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             // Final Actions
             Row(
               children: [
+                // View Drafts Button
+                IconButton(
+                  onPressed: _navigateToDrafts,
+                  icon: const Icon(Icons.drafts_outlined),
+                  tooltip: 'View Drafts',
+                  style: IconButton.styleFrom(
+                    padding: const EdgeInsets.all(12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(color: Colors.grey[300]!),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: OutlinedButton(
+                  child: OutlinedButton.icon(
                     onPressed: _saveAsDraft,
+                    icon: const Icon(Icons.save_outlined, size: 18),
+                    label: const Text('Save Draft'),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text('Save as Draft'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: ElevatedButton(
+                  child: ElevatedButton.icon(
                     onPressed: _isProductValid() ? _submitProduct : null,
+                    icon: const Icon(Icons.publish, size: 18),
+                    label: const Text(
+                      'Publish Product',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
@@ -2998,26 +3199,39 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child:
-                        _isLoading
-                            ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                            : const Text(
-                              'Publish Product',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
                   ),
                 ),
               ],
             ),
+            // Auto-save indicator
+            if (_isAutoSaving)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 12,
+                      height: 12,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Colors.grey[600]!,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Auto-saving...',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[600],
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -3099,8 +3313,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Widget _buildProductPreviewCard() {
-    final productAttributes = ref.watch(productAttributesProvider);
-
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -3118,7 +3330,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Image Preview
+          // Product Image Preview (from first variant)
           Container(
             height: 200,
             width: double.infinity,
@@ -3130,14 +3342,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ),
             ),
             child:
-                _selectedImages.isNotEmpty
+                _createdVariants.isNotEmpty &&
+                        (_createdVariants.first['images'] as List<XFile>)
+                            .isNotEmpty
                     ? ClipRRect(
                       borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(12),
                         topRight: Radius.circular(12),
                       ),
                       child: FutureBuilder<Uint8List>(
-                        future: _selectedImages.first.readAsBytes(),
+                        future:
+                            (_createdVariants.first['images'] as List<XFile>)
+                                .first
+                                .readAsBytes(),
                         builder: (context, snapshot) {
                           if (snapshot.hasData) {
                             return Image.memory(
@@ -3168,7 +3385,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           Icon(Icons.image, size: 48, color: Colors.grey),
                           SizedBox(height: 8),
                           Text(
-                            'No image selected',
+                            'No variants created yet',
                             style: TextStyle(color: Colors.grey),
                           ),
                         ],
@@ -3253,89 +3470,82 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 ),
 
                 const SizedBox(height: 12),
-                // Selected Colors (swatches) and Sizes (chips) from attribute providers
-                if (productAttributes.selectedColorIds.isNotEmpty ||
-                    productAttributes.selectedSizeIds.isNotEmpty) ...[
+                // Variant Information (colors, sizes from created variants)
+                if (_createdVariants.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (productAttributes.selectedColorIds.isNotEmpty)
-                        Expanded(
-                          child: Consumer(
-                            builder: (context, ref, _) {
-                              final allColors = ref.watch(
-                                categoryColorsProvider,
-                              );
-                              final selected =
-                                  allColors
-                                      .where(
-                                        (c) => productAttributes
-                                            .selectedColorIds
-                                            .contains(c.id),
-                                      )
-                                      .toList();
-                              return Wrap(
-                                spacing: 8,
-                                children:
-                                    selected.map((c) {
-                                      return Tooltip(
-                                        message:
-                                            c.displayName.isNotEmpty
-                                                ? c.displayName
-                                                : (c.hexCode ?? 'Color'),
-                                        child: Container(
-                                          width: 28,
-                                          height: 28,
-                                          decoration: BoxDecoration(
-                                            color:
-                                                c.hexCode != null
-                                                    ? Color(
-                                                      int.parse(
-                                                        '0xFF${c.hexCode!.replaceAll('#', '')}',
-                                                      ),
-                                                    )
-                                                    : Colors.grey,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.grey.shade300,
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                              );
-                            },
-                          ),
+                      // Variants badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-
-                      if (productAttributes.selectedSizeIds.isNotEmpty)
-                        Expanded(
-                          child: Consumer(
-                            builder: (context, ref, _) {
-                              final allSizes = ref.watch(categorySizesProvider);
-                              final selected =
-                                  allSizes
-                                      .where(
-                                        (s) => productAttributes.selectedSizeIds
-                                            .contains(s.id),
-                                      )
-                                      .toList();
-                              return Wrap(
-                                spacing: 8,
-                                children:
-                                    selected
-                                        .map(
-                                          (s) => Chip(
-                                            label: Text(
-                                              s.displayName.isNotEmpty
-                                                  ? s.displayName
-                                                  : s.value,
-                                            ),
-                                          ),
-                                        )
-                                        .toList(),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.blue.shade200),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.style,
+                              size: 16,
+                              color: Colors.blue.shade700,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${_createdVariants.length} Variant${_createdVariants.length > 1 ? 's' : ''}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.blue.shade700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Show first few variants as preview
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children:
+                            _createdVariants.take(3).map((variant) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${variant['colorLabel']} - ${variant['sizeLabel']}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               );
-                            },
+                            }).toList(),
+                      ),
+                      if (_createdVariants.length > 3)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            '+${_createdVariants.length - 3} more',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade600,
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
                         ),
                     ],
@@ -3379,31 +3589,50 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             double.tryParse(_priceController.text) != null,
       },
       {
-        'title': 'At least one product image',
-        'isValid': _selectedImages.isNotEmpty,
+        'title': 'At least one product variant',
+        'isValid': _createdVariants.isNotEmpty,
       },
       {
-        'title': 'Stock quantity',
-        // Stock validation removed (inventory handled separately)
-        // Provide a default isValid value to avoid null issues in the UI
-        'isValid': true,
+        'title': 'Brand information',
+        'isValid': _selectedBrand != null || _brandController.text.isNotEmpty,
       },
+      {'title': 'Product condition', 'isValid': _selectedCondition.isNotEmpty},
       {
-        'title': 'SKU (Stock Keeping Unit)',
-        'isValid': _skuController.text.isNotEmpty,
-      },
-      {
-        'title': 'Product specifications',
+        'title': 'All variants have images',
         'isValid':
-            _brandController.text.isNotEmpty || _specifications.isNotEmpty,
+            _createdVariants.isNotEmpty &&
+            _createdVariants.every(
+              (v) => (v['images'] as List<XFile>).isNotEmpty,
+            ),
       },
     ];
   }
 
   bool _isProductValid() {
-    final validationItems = _getValidationItems();
-    final requiredItems = validationItems.take(6); // First 6 are required
-    return requiredItems.every((item) => item['isValid']);
+    // Basic required fields
+    final hasBasicInfo =
+        _nameController.text.isNotEmpty &&
+        _descriptionController.text.isNotEmpty;
+
+    // Price validation
+    final hasValidPrice =
+        _priceController.text.isNotEmpty &&
+        double.tryParse(_priceController.text) != null;
+
+    // Brand validation
+    final hasBrand = _selectedBrand != null || _brandController.text.isNotEmpty;
+
+    // Variant validation
+    final hasVariants = _createdVariants.isNotEmpty;
+    final allVariantsHaveImages = _createdVariants.every(
+      (v) => (v['images'] as List<XFile>).isNotEmpty,
+    );
+
+    return hasBasicInfo &&
+        hasValidPrice &&
+        hasBrand &&
+        hasVariants &&
+        allVariantsHaveImages;
   }
 
   Future<void> _saveAsDraft() async {
@@ -3412,16 +3641,36 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     });
 
     try {
-      // Simulate saving draft
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Create draft from current state
+      final draft = _createDraftFromCurrentState();
+
+      // Save to local storage
+      final success = await _draftService.saveDraft(draft);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product saved as draft successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Draft saved successfully!'),
+              backgroundColor: Colors.green,
+              action: SnackBarAction(
+                label: 'View Drafts',
+                textColor: Colors.white,
+                onPressed: () => _navigateToDrafts(),
+              ),
+            ),
+          );
+
+          // Reset unsaved changes flag
+          _hasUnsavedChanges = false;
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Failed to save draft'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -3436,6 +3685,21 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       setState(() {
         _isLoading = false;
       });
+    }
+  }
+
+  /// Navigate to drafts screen
+  Future<void> _navigateToDrafts() async {
+    final result = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const DraftsScreen()));
+
+    // If a draft ID was returned, load that draft
+    if (result is String) {
+      final draft = await _draftService.getDraft(result);
+      if (draft != null) {
+        _loadDraft(draft);
+      }
     }
   }
 }

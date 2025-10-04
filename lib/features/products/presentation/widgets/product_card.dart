@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../data/models/product.dart';
+import '../../data/models/attribute_models.dart';
 import '../../../sellers/presentation/widgets/trust_indicators.dart';
 
 class ProductCard extends StatefulWidget {
@@ -24,6 +25,7 @@ class ProductCard extends StatefulWidget {
   final VoidCallback? onRemove;
   final String imageUrl;
   final String? heroTag;
+  final List<ProductVariant>? variants; // Product variants
 
   // Enhanced features from EnhancedProductCard
   final Product? product; // For enhanced features
@@ -50,6 +52,7 @@ class ProductCard extends StatefulWidget {
     required this.onPress,
     this.onRemove,
     this.heroTag,
+    this.variants,
     // Enhanced parameters
     this.product,
     this.showTrustIndicators = false,
@@ -67,6 +70,7 @@ class ProductCard extends StatefulWidget {
     bool isFavorite = false,
     bool showTrustIndicators = true,
     bool showSellerInfo = false,
+    List<ProductVariant>? variants,
     String? heroTag,
     Key? key,
   }) : this(
@@ -88,6 +92,7 @@ class ProductCard extends StatefulWidget {
          discount: product.discountPercentage,
          onPress: onPress,
          heroTag: heroTag,
+         variants: variants,
          product: product,
          showTrustIndicators: showTrustIndicators,
          showSellerInfo: showSellerInfo,
@@ -102,6 +107,11 @@ class ProductCard extends StatefulWidget {
 class ProductCardState extends State<ProductCard>
     with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
+  String? _selectedColorId;
+  String? _selectedSizeId;
+  String _currentImageUrl = '';
+  int _currentImageIndex = 0; // Track which image in variant is shown
+  List<String> _currentVariantImages = []; // All images for current variant
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -116,6 +126,91 @@ class ProductCardState extends State<ProductCard>
       begin: 1.0,
       end: 1.03,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _initializeImageAndVariant();
+  }
+
+  void _initializeImageAndVariant() {
+    // Initialize current image URL
+    _currentImageUrl = widget.imageUrl;
+
+    if (widget.variants != null && widget.variants!.isNotEmpty) {
+      final firstVariant = widget.variants!.first;
+      _selectedColorId = firstVariant.attributes['color'];
+      _selectedSizeId = firstVariant.attributes['size'];
+      if (firstVariant.images.isNotEmpty) {
+        _currentVariantImages = firstVariant.images;
+        _currentImageIndex = 0;
+        _currentImageUrl = firstVariant.images.first;
+      }
+    } else if (widget.images.isNotEmpty) {
+      _currentVariantImages = widget.images;
+      _currentImageIndex = 0;
+      _currentImageUrl = widget.images.first;
+    }
+  }
+
+  void _onColorSelected(int index, String? colorId) {
+    setState(() {
+      selectedColorIndex = index;
+      _selectedColorId = colorId;
+      _updateImageForVariant();
+    });
+  }
+
+  void _updateImageForVariant() {
+    if (widget.variants == null || widget.variants!.isEmpty) {
+      // Fallback to legacy images array
+      if (widget.images.isNotEmpty) {
+        setState(() {
+          _currentVariantImages = widget.images;
+          _currentImageIndex =
+              selectedColorIndex < widget.images.length
+                  ? selectedColorIndex
+                  : 0;
+          _currentImageUrl = widget.images[_currentImageIndex];
+        });
+      }
+      return;
+    }
+
+    // Find variant matching the selected color (and size if selected)
+    final matchingVariant = widget.variants!.firstWhere((variant) {
+      final colorMatches =
+          _selectedColorId == null ||
+          variant.attributes['color'] == _selectedColorId;
+      final sizeMatches =
+          _selectedSizeId == null ||
+          variant.attributes['size'] == _selectedSizeId;
+      return colorMatches && sizeMatches;
+    }, orElse: () => widget.variants!.first);
+
+    if (matchingVariant.images.isNotEmpty) {
+      setState(() {
+        _currentVariantImages = matchingVariant.images;
+        _currentImageIndex = 0; // Reset to first image of new variant
+        _currentImageUrl = matchingVariant.images.first;
+      });
+    }
+  }
+
+  void _nextImage() {
+    if (_currentVariantImages.isEmpty) return;
+    setState(() {
+      _currentImageIndex =
+          (_currentImageIndex + 1) % _currentVariantImages.length;
+      _currentImageUrl = _currentVariantImages[_currentImageIndex];
+    });
+  }
+
+  void _previousImage() {
+    if (_currentVariantImages.isEmpty) return;
+    setState(() {
+      _currentImageIndex =
+          (_currentImageIndex - 1 + _currentVariantImages.length) %
+          _currentVariantImages.length;
+      _currentImageUrl = _currentVariantImages[_currentImageIndex];
+    });
   }
 
   @override
@@ -290,6 +385,61 @@ class ProductCardState extends State<ProductCard>
       children: [
         // Product Image
         _buildProductImage(imageHeight),
+
+        // Image navigation arrows (show when multiple images)
+        if (_currentVariantImages.length > 1)
+          Positioned.fill(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Previous image button
+                if (_currentImageIndex > 0)
+                  Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                    child: _buildNavButton(
+                      icon: Icons.chevron_left,
+                      onTap: _previousImage,
+                    ),
+                  ),
+                const Spacer(),
+                // Next image button
+                if (_currentImageIndex < _currentVariantImages.length - 1)
+                  Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                    child: _buildNavButton(
+                      icon: Icons.chevron_right,
+                      onTap: _nextImage,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
+        // Image indicators
+        if (_currentVariantImages.length > 1)
+          Positioned(
+            bottom: AppDesignSystem.spaceXS,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                _currentVariantImages.length,
+                (index) => Container(
+                  margin: EdgeInsets.symmetric(horizontal: 2),
+                  width: index == _currentImageIndex ? 8 : 6,
+                  height: index == _currentImageIndex ? 8 : 6,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color:
+                        index == _currentImageIndex
+                            ? AppDesignSystem.primary
+                            : AppDesignSystem.outline.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+            ),
+          ),
 
         // Discount Badge
         if (hasDiscount)
@@ -539,23 +689,55 @@ class ProductCardState extends State<ProductCard>
   }
 
   Widget _buildColorOptions(ThemeData theme, bool isSmallScreen) {
+    if (widget.color.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Get unique colors from variants if available
+    final List<Map<String, dynamic>> colorOptions = [];
+
+    if (widget.variants != null && widget.variants!.isNotEmpty) {
+      final seenColors = <String>{};
+      for (var variant in widget.variants!) {
+        final colorId = variant.attributes['color'];
+        // Extract the color label from variant for display
+        final colorLabel =
+            variant.attributes['colorLabel'] ??
+            variant.attributes['color'] ??
+            'Unknown';
+        if (colorId != null && !seenColors.contains(colorId)) {
+          seenColors.add(colorId);
+          colorOptions.add({
+            'id': colorId,
+            'name': colorLabel, // Use colorLabel for display, not colorId
+            'index': colorOptions.length,
+          });
+        }
+      }
+    }
+
+    // Fallback to color list if no variants (these should already be labels)
+    if (colorOptions.isEmpty) {
+      for (var i = 0; i < widget.color.length; i++) {
+        colorOptions.add({'id': null, 'name': widget.color[i], 'index': i});
+      }
+    }
+
     return SizedBox(
       height: 22,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: widget.color.length,
+        itemCount: colorOptions.length,
         shrinkWrap: true,
         itemBuilder: (context, index) {
-          final colorName = widget.color[index];
+          final colorData = colorOptions[index];
+          final colorName = colorData['name'] as String;
+          final colorId = colorData['id'] as String?;
           final color = _mapColorNameToColor(colorName);
           final isSelected = index == selectedColorIndex;
 
           return GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedColorIndex = index;
-              });
-            },
+            onTap: () => _onColorSelected(index, colorId),
             child: Container(
               width: 22,
               height: 22,
@@ -591,39 +773,73 @@ class ProductCardState extends State<ProductCard>
   }
 
   Widget _buildMobileColorOptions() {
+    if (widget.color.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Get unique colors from variants if available
+    final List<Map<String, dynamic>> colorOptions = [];
+
+    if (widget.variants != null && widget.variants!.isNotEmpty) {
+      final seenColors = <String>{};
+      for (var variant in widget.variants!) {
+        final colorId = variant.attributes['color'];
+        if (colorId != null && !seenColors.contains(colorId)) {
+          seenColors.add(colorId);
+          colorOptions.add({
+            'id': colorId,
+            'name': colorId,
+            'index': colorOptions.length,
+          });
+        }
+      }
+    }
+
+    // Fallback to color list if no variants
+    if (colorOptions.isEmpty) {
+      for (var i = 0; i < widget.color.length; i++) {
+        colorOptions.add({'id': null, 'name': widget.color[i], 'index': i});
+      }
+    }
+
+    final displayColors = colorOptions.take(3).toList();
+
     return Row(
       children: [
-        ...List.generate(widget.color.length > 3 ? 3 : widget.color.length, (
-          index,
-        ) {
-          final colorName = widget.color[index];
+        ...List.generate(displayColors.length, (index) {
+          final colorData = displayColors[index];
+          final colorName = colorData['name'] as String;
+          final colorId = colorData['id'] as String?;
           final color = _mapColorNameToColor(colorName);
           final isSelected = index == selectedColorIndex;
 
-          return Container(
-            width: 16,
-            height: 16,
-            margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color:
-                    isSelected
-                        ? AppDesignSystem.primary
-                        : AppDesignSystem.outline,
-                width: 1,
+          return GestureDetector(
+            onTap: () => _onColorSelected(index, colorId),
+            child: Container(
+              width: 16,
+              height: 16,
+              margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color:
+                      isSelected
+                          ? AppDesignSystem.primary
+                          : AppDesignSystem.outline,
+                  width: 1,
+                ),
               ),
             ),
           );
         }),
         // Show a "+more" indicator if more colors are available
-        if (widget.color.length > 3)
+        if (colorOptions.length > 3)
           Row(
             children: [
               SizedBox(width: AppDesignSystem.spaceXS),
               Text(
-                "+${widget.color.length - 3}",
+                "+${colorOptions.length - 3}",
                 style: AppDesignSystem.bodySmall.copyWith(
                   color: AppDesignSystem.onSurfaceVariant,
                 ),
@@ -664,11 +880,7 @@ class ProductCardState extends State<ProductCard>
       height: imageHeight,
       width: double.infinity,
       child: CachedNetworkImage(
-        imageUrl:
-            widget.images.isNotEmpty &&
-                    selectedColorIndex < widget.images.length
-                ? widget.images[selectedColorIndex]
-                : widget.imageUrl,
+        imageUrl: _currentImageUrl,
         fit: BoxFit.cover,
         placeholder:
             (context, url) => Shimmer.fromColors(
@@ -708,6 +920,26 @@ class ProductCardState extends State<ProductCard>
       return widget.price / (1 - (widget.discount! / 100));
     }
     return widget.price;
+  }
+
+  Widget _buildNavButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppDesignSystem.background.withValues(alpha: 0.8),
+      borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+        child: Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          child: Icon(icon, size: 20, color: AppDesignSystem.primary),
+        ),
+      ),
+    );
   }
 
   // ...existing code...

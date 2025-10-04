@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'attribute_models.dart';
 
 /// A model class representing a product in the e-commerce application.
 ///
@@ -44,6 +45,8 @@ class Product {
   final List<String> features;
   // Add missing field for originalPrice
   final double originalPrice;
+  final List<Map<String, dynamic>>
+  variants; // Product variants with color, size, images
 
   // Removed seller/trust related fields (kept model lean and server-aligned)
   // Reintroduce optional seller/trust fields for UI compatibility
@@ -84,6 +87,63 @@ class Product {
   /// Backward compatibility getter for color (renamed to colors)
   List<String> get color => colors;
 
+  /// Extract unique color labels from variants (preferred over colors array)
+  List<String> get variantColors {
+    if (variants.isEmpty) return colors;
+    return variants
+        .map((v) => v['colorLabel'] as String?)
+        .whereType<String>()
+        .toSet()
+        .toList();
+  }
+
+  /// Extract unique size labels from variants
+  List<String> get variantSizes {
+    if (variants.isEmpty) return sizes;
+    return variants
+        .map((v) => v['sizeLabel'] as String?)
+        .whereType<String>()
+        .toSet()
+        .toList();
+  }
+
+  /// Convert variants to ProductVariant objects if needed
+  List<ProductVariant>? get productVariants {
+    if (variants.isEmpty) return null;
+    try {
+      return variants.map((v) {
+        return ProductVariant(
+          id: v['id'] ?? v['_id'] ?? '',
+          productId: id,
+          sku: v['sku'] ?? '',
+          attributes: Map<String, String>.from({
+            'color': v['colorId'] ?? v['colorLabel'] ?? '',
+            'size': v['sizeId'] ?? v['sizeLabel'] ?? '',
+            'colorLabel': v['colorLabel'] ?? '', // Add label for display
+            'sizeLabel': v['sizeLabel'] ?? '', // Add label for display
+          }),
+          images:
+              (v['images'] as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              [],
+          stock: v['stock'] ?? 0,
+          priceAdjustment: v['priceAdjustment']?.toDouble(),
+          isActive: v['isActive'] ?? true,
+          createdAt:
+              DateTime.tryParse(v['createdAt']?.toString() ?? '') ??
+              DateTime.now(),
+          updatedAt:
+              DateTime.tryParse(v['updatedAt']?.toString() ?? '') ??
+              DateTime.now(),
+        );
+      }).toList();
+    } catch (e) {
+      log('Error converting variants: $e');
+      return null;
+    }
+  }
+
   Product({
     required this.id,
     required this.name,
@@ -120,6 +180,7 @@ class Product {
     this.features = const [],
     this.occasion = const [],
     this.originalPrice = 0.0,
+    this.variants = const [],
     this.isNewArrival = false,
     this.isBestseller = false,
     this.isOnSale = false,
@@ -184,6 +245,11 @@ class Product {
             json['updatedAt'] != null
                 ? DateTime.tryParse(json['updatedAt'].toString())
                 : null,
+        variants:
+            (json['variants'] as List<dynamic>?)
+                ?.map((v) => Map<String, dynamic>.from(v as Map))
+                .toList() ??
+            [],
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -231,6 +297,7 @@ class Product {
       'slug': slug,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
+      'variants': variants,
     };
   }
 
