@@ -12,6 +12,7 @@ import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/shared/widgets/app_image.dart' show AppImages;
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -652,13 +653,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     String imageForCategory(String name) {
       final n = name.toLowerCase();
       if (n.contains('habesha')) {
-        return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
+        return AppImages.wegDesign2;
       }
       if (n.contains('chiffon')) {
-        return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
+        return AppImages.chiffonByMessi1;
       }
       if (n.contains('leather') || n.contains('lether')) {
-        return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
+        return AppImages.abyssiniaLeather1;
       }
       // Fallback: empty string will cause TrendReport to show shimmer/placeholder
       return '';
@@ -669,42 +670,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       'Habesha Kemis': [
         {
           'title': 'Habesha Chic',
-          'imagePath':
-              'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+          'imagePath': AppImages.wegDesign2,
           'category': 'Habesha Kemis',
         },
         {
           'title': 'Ceremonial Colors',
-          'imagePath':
-              'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
+          'imagePath': AppImages.selamDesign3,
           'category': 'Traditional',
         },
         {
           'title': 'Cultural Accessories',
-          'imagePath':
-              'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
+          'imagePath': AppImages.queensCloset2,
           'category': 'Jewellery',
         },
       ],
       'Chiffon': [
         {
           'title': 'Chiffon Elegance',
-          'imagePath':
-              'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+          'imagePath': AppImages.chiffonByMessi1,
           'category': 'Chiffon',
         },
         {
           'title': 'Soft Drapes',
-          'imagePath':
-              'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+          'imagePath': AppImages.chiffonLewam1,
           'category': 'Chiffon Dresses',
         },
       ],
       'Leather': [
         {
           'title': 'Crafted Leather',
-          'imagePath':
-              'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+          'imagePath': AppImages.abyssiniaLeather1,
           'category': 'Leather',
         },
       ],
@@ -953,82 +948,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         'Chiffon': [
                           {
                             'name': 'Aniye chiffon',
-                            'imagePath':
-                                'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
+                            'imagePath': AppImages.chiffon(
+                              'aniye_chiffon/aniye_chiffon_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Chiffon by messi',
-                            'imagePath':
-                                'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+                            'imagePath': AppImages.chiffonByMessi1,
                           },
                           {
                             'name': 'Lewam chiffon',
-                            'imagePath':
-                                'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+                            'imagePath': AppImages.chiffonLewam1,
                           },
                           {
                             'name': 'Lidiya chiffon',
-                            'imagePath':
-                                'assets/images/chiffon/lidiya_chiffon/lidiya_chiffon_1.jpg',
+                            'imagePath': AppImages.chiffon(
+                              'lidiya_chiffon/lidiya_chiffon_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Mercy chiffon',
-                            'imagePath':
-                                'assets/images/chiffon/mercy_chiffon/mercy_chiffon_1.jpg',
+                            'imagePath': AppImages.chiffon(
+                              'mercy_chiffon/mercy_chiffon_1.jpg',
+                            ),
                           },
                         ],
                         'Habesha Kemis': [
                           {
                             'name': 'weg design',
-                            'imagePath':
-                                'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+                            'imagePath': AppImages.wegDesign1,
                           },
                           {
                             'name': 'Selam design',
-                            'imagePath':
-                                'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+                            'imagePath': AppImages.habesha(
+                              'selam_design/selam_design_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Queens closet',
-                            'imagePath':
-                                'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+                            'imagePath': AppImages.queensCloset1,
                           },
                           {
                             'name': 'Hindeke habesha dress',
-                            'imagePath':
-                                'assets/images/habesha_kemis/hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
+                            'imagePath': AppImages.habesha(
+                              'hindeke_habesha_dress/hindeke_habesha_dress_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Habesha dress(store)',
-                            'imagePath':
-                                'assets/images/habesha_kemis/habesha_dress(store)/habesha_dress(store)_1.jpg',
+                            'imagePath': AppImages.habesha(
+                              'habesha_dress(store)/habesha_dress(store)_1.jpg',
+                            ),
                           },
                         ],
                         'Leather': [
                           {
                             'name': 'Abyssinia lether',
-                            'imagePath':
-                                'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+                            'imagePath': AppImages.abyssiniaLeather1,
                           },
                           {
                             'name': 'Dalga leather',
-                            'imagePath':
-                                'assets/images/leather/dalga_leather/dalga_leather_1.jpg',
+                            'imagePath': AppImages.leather(
+                              'dalga_leather/dalga_leather_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Infinite lether',
-                            'imagePath':
-                                'assets/images/leather/infinite_lether/infinite_lether_1.jpg',
+                            'imagePath': AppImages.leather(
+                              'infinite_lether/infinite_lether_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Sabawian lether',
-                            'imagePath':
-                                'assets/images/leather/sabawian_lether/sabawian_lether_1.jpg',
+                            'imagePath': AppImages.leather(
+                              'sabawian_lether/sabawian_lether_1.jpg',
+                            ),
                           },
                           {
                             'name': 'Tibeb lether',
-                            'imagePath':
-                                'assets/images/leather/tibeb_lether/tibeb_lether_1.jpg',
+                            'imagePath': AppImages.leather(
+                              'tibeb_lether/tibeb_lether_1.jpg',
+                            ),
                           },
                         ],
                       };
@@ -1133,47 +1133,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         'Habesha Kemis': [
                           {
                             'name': 'Habesha Kemis',
-                            'imageUrl':
-                                'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+                            'imageUrl': AppImages.wegDesign1,
                           },
                           {
                             'name': 'Traditional Accessories',
-                            'imageUrl':
-                                'assets/images/habesha_kemis/queens_closet/queens_closet_1.jpg',
+                            'imageUrl': AppImages.queensCloset1,
                           },
                           {
                             'name': 'Ceremonial Colors',
-                            'imageUrl':
-                                'assets/images/habesha_kemis/selam_design/selam_design_1.jpg',
+                            'imageUrl': AppImages.habesha(
+                              'selam_design/selam_design_1.jpg',
+                            ),
                           },
                         ],
                         'Chiffon': [
                           {
                             'name': 'Chiffon Dresses',
-                            'imageUrl':
-                                'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+                            'imageUrl': AppImages.chiffonByMessi2,
                           },
                           {
                             'name': 'Soft Drapes',
-                            'imageUrl':
-                                'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
+                            'imageUrl': AppImages.chiffonLewam1,
                           },
                           {
                             'name': 'Evening Chiffon',
-                            'imageUrl':
-                                'assets/images/chiffon/aniye_chiffon/aniye_chiffon_1.jpg',
+                            'imageUrl': AppImages.chiffon(
+                              'aniye_chiffon/aniye_chiffon_1.jpg',
+                            ),
                           },
                         ],
                         'Leather': [
                           {
                             'name': 'Leather Bags',
-                            'imageUrl':
-                                'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+                            'imageUrl': AppImages.abyssiniaLeather1,
                           },
                           {
                             'name': 'Leather Shoes',
-                            'imageUrl':
-                                'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+                            'imageUrl': AppImages.abyssiniaLeather1,
                           },
                         ],
                       };
@@ -1247,13 +1243,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       return ensureSeven([
                         {
                           'name': 'All Categories',
-                          'imageUrl':
-                              'assets/images/habesha_kemis/weg_design/weg_design_1.jpg',
+                          'imageUrl': AppImages.wegDesign1,
                         },
                         {
                           'name': 'New Arrivals',
-                          'imageUrl':
-                              'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_2.jpg',
+                          'imageUrl': AppImages.chiffonByMessi2,
                         },
                       ]);
                     })(),

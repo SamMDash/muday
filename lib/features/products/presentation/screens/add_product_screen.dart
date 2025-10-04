@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'dart:io' show Platform;
+import 'package:device_info_plus/device_info_plus.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
 import '../../services/product_management_service.dart';
@@ -115,6 +118,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   bool _isLoading = false;
 
   // Progress tracking and auto-save
+  // ignore: unused_field
   double _formProgress = 0.0;
   bool _isAutoSaving = false;
   bool _hasUnsavedChanges = false;
@@ -2276,6 +2280,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // _buildEnhancedMaterialSelector removed
 
   Future<void> _pickImages() async {
+    // Ensure runtime permissions for Android (and iOS photo access)
+    final ok = await _ensureImagePermissions();
+    if (!ok) return;
     try {
       final ImagePicker picker = ImagePicker();
 
@@ -2334,7 +2341,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         });
       }
     } on PlatformException catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -2343,15 +2350,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'Settings',
-              onPressed: () {
-                // You can add app settings navigation here if needed
-              },
+              onPressed: () => openAppSettings(),
             ),
           ),
         );
       }
     } catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Error picking images: $e')));
@@ -2366,6 +2371,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Future<void> _pickCamera() async {
+    // Ensure runtime permissions for camera
+    final ok = await _ensureImagePermissions();
+    if (!ok) return;
     try {
       final ImagePicker picker = ImagePicker();
       final XFile? image = await picker.pickImage(
@@ -2388,6 +2396,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               'Camera permission denied: ${e.message ?? "Please enable camera permission in app settings"}',
             ),
             duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Settings',
+              onPressed: () => openAppSettings(),
+            ),
           ),
         );
       }
@@ -2398,6 +2410,135 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         ).showSnackBar(SnackBar(content: Text('Error taking photo: $e')));
       }
     }
+  }
+
+  /// Request runtime permissions required for image picker.
+  /// Returns true if permissions are granted, false otherwise.
+  Future<bool> _ensureImagePermissions() async {
+    // On web this is a no-op
+    if (!mounted) return false;
+
+    // Camera permission
+    final cameraStatus = await Permission.camera.status;
+    if (!cameraStatus.isGranted) {
+      final res = await Permission.camera.request();
+      if (!res.isGranted) {
+        // If permanently denied, prompt user to open settings
+        if (res.isPermanentlyDenied) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text(
+                  'Camera permission is permanently denied. Please enable it in app settings.',
+                ),
+                duration: const Duration(seconds: 5),
+                action: SnackBarAction(
+                  label: 'Settings',
+                  onPressed: () => openAppSettings(),
+                ),
+              ),
+            );
+          }
+          return false;
+        }
+        return false;
+      }
+    }
+
+    // For iOS and Android, choose the best permission for photos access.
+    if (Platform.isIOS) {
+      final photosStatus = await Permission.photos.status;
+      if (!photosStatus.isGranted) {
+        final res = await Permission.photos.request();
+        if (!res.isGranted) {
+          if (res.isPermanentlyDenied && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text(
+                  'Photo access is permanently denied. Please enable it in app settings.',
+                ),
+                duration: const Duration(seconds: 5),
+                action: SnackBarAction(
+                  label: 'Settings',
+                  onPressed: () => openAppSettings(),
+                ),
+              ),
+            );
+          }
+          return false;
+        }
+      }
+    } else if (Platform.isAndroid) {
+      // Determine Android SDK level and request READ_MEDIA_IMAGES (via Permission.photos)
+      // on Android 13+ (SDK 33+) or fall back to storage on older versions.
+      try {
+        final deviceInfo = DeviceInfoPlugin();
+        final androidInfo = await deviceInfo.androidInfo;
+        final sdkInt = androidInfo.version.sdkInt;
+
+        if (sdkInt >= 33) {
+          // Android 13+: prefer READ_MEDIA_IMAGES (mapped to Permission.photos)
+          final photosStatus = await Permission.photos.status;
+          if (!photosStatus.isGranted) {
+            final res = await Permission.photos.request();
+            if (!res.isGranted) {
+              if (res.isPermanentlyDenied && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text(
+                      'Photo access is permanently denied. Please enable it in app settings.',
+                    ),
+                    duration: const Duration(seconds: 5),
+                    action: SnackBarAction(
+                      label: 'Settings',
+                      onPressed: () => openAppSettings(),
+                    ),
+                  ),
+                );
+              }
+              return false;
+            }
+          }
+        } else {
+          final storageStatus = await Permission.storage.status;
+          if (!storageStatus.isGranted) {
+            final res = await Permission.storage.request();
+            if (!res.isGranted) {
+              if (res.isPermanentlyDenied && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text(
+                      'Storage permission is permanently denied. Please enable it in app settings.',
+                    ),
+                    duration: const Duration(seconds: 5),
+                    action: SnackBarAction(
+                      label: 'Settings',
+                      onPressed: () => openAppSettings(),
+                    ),
+                  ),
+                );
+              }
+              return false;
+            }
+          }
+        }
+      } catch (_) {
+        // If device info fails, fallback to requesting photos then storage as needed
+        final photosStatus = await Permission.photos.status;
+        if (!photosStatus.isGranted) {
+          final res = await Permission.photos.request();
+          if (!res.isGranted) {
+            final storageStatus = await Permission.storage.status;
+            if (!storageStatus.isGranted) {
+              final res2 = await Permission.storage.request();
+              if (!res2.isGranted) return false;
+            }
+          }
+        }
+      }
+    }
+
+    return true;
   }
 
   void _moveImageUp(int index) {
@@ -3150,11 +3291,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                                 c.hexCode != null
                                                     ? Color(
                                                       int.parse(
-                                                        '0xFF${c.hexCode!
-                                                                .replaceAll(
-                                                                  '#',
-                                                                  '',
-                                                                )}',
+                                                        '0xFF${c.hexCode!.replaceAll('#', '')}',
                                                       ),
                                                     )
                                                     : Colors.grey,

@@ -19,8 +19,7 @@ class SellerProfileScreen extends ConsumerStatefulWidget {
       _SellerProfileScreenState();
 }
 
-class _SellerProfileScreenState
-    extends ConsumerState<SellerProfileScreen> {
+class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final sellerAsync = ref.watch(sellerProfileProvider(widget.sellerId));
@@ -224,8 +223,10 @@ class _SellerProfileScreenState
           onPressed: () async {
             final link =
                 '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
-            await Share.share(
-              'Check out ${seller.businessName} on Zemen: $link',
+            await SharePlus.instance.share(
+              ShareParams(
+                text: 'Check out ${seller.businessName} on Zemen: $link',
+              ),
             );
           },
         ),
@@ -754,11 +755,15 @@ class _SellerProfileScreenState
       if (reportsCount != null) {
         // Refresh UI
         ref.invalidate(sellerProfileProvider(sellerId));
-        messenger.showSnackBar(
-          SnackBar(content: Text('Reported • $reportsCount reports')),
-        );
+        if (context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(content: Text('Reported • $reportsCount reports')),
+          );
+        }
       } else {
-        messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
+        if (context.mounted) {
+          messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
+        }
       }
     }
   }

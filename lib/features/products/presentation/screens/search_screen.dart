@@ -7,29 +7,29 @@ import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
+import 'package:zemen/shared/widgets/app_image.dart' show AppImages;
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
 
-  const SearchScreen({
-    this.initialQuery,
-    super.key,
-  });
+  const SearchScreen({this.initialQuery, super.key});
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProviderStateMixin {
-  final TextEditingController _searchController = TextEditingController();  final FocusNode _searchFocusNode = FocusNode();
+class _SearchScreenState extends ConsumerState<SearchScreen>
+    with TickerProviderStateMixin {
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
   final ProductService _productService = ProductService();
   List<String> _searchSuggestions = [];
   bool _isLoadingSuggestions = false;
-  
+
   // Tab controller for category tabs - will be initialized dynamically
   TabController? _tabController;
   List<String> _brandNames = [];
-  
+
   // Mock data for hot searches and trending
   final List<String> _hotSearches = [
     'Graduation',
@@ -40,59 +40,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     'Wedding Guest Dress',
     'Formal Dress',
     'Skirt Sets',
-    'One Piece Swimsuit'
+    'One Piece Swimsuit',
   ];
-  
+
   // Mock data for top searches and trending items
   final List<Map<String, dynamic>> _topSearches = [
-    {
-      'rank': 1,
-      'title': 'Graduation',
-      'image': 'assets/images/graduation.jpg',
-    },
-    {
-      'rank': 2,
-      'title': 'Spring Dresses',
-      'image': 'assets/images/spring-dress.jpg',
-    },
-    {
-      'rank': 3,
-      'title': '2 piece set',
-      'image': 'assets/images/two-piece.jpg',
-    },
-    {
-      'rank': 4,
-      'title': 'Swimwear',
-      'image': 'assets/images/swimwear.jpg',
-    },
+    {'rank': 1, 'title': 'Graduation', 'image': AppImages.graduation},
+    {'rank': 2, 'title': 'Spring Dresses', 'image': AppImages.springDress},
+    {'rank': 3, 'title': '2 piece set', 'image': AppImages.twoPiece},
+    {'rank': 4, 'title': 'Swimwear', 'image': AppImages.swimwear},
   ];
-  
+
   final List<Map<String, dynamic>> _trendingItems = [
-    {
-      'rank': 1,
-      'title': 'Resort',
-      'image': 'assets/images/resort.jpg',
-    },
-    {
-      'rank': 2,
-      'title': 'Florals',
-      'image': 'assets/images/florals.jpg',
-    },
-    {
-      'rank': 3,
-      'title': 'Linen',
-      'image': 'assets/images/linen.jpg',
-    },
-    {
-      'rank': 4,
-      'title': 'Crochet',
-      'image': 'assets/images/crochet.jpg',
-    },
-  ];  @override
+    {'rank': 1, 'title': 'Resort', 'image': AppImages.resort},
+    {'rank': 2, 'title': 'Florals', 'image': AppImages.florals},
+    {'rank': 3, 'title': 'Linen', 'image': AppImages.linen},
+    {'rank': 4, 'title': 'Crochet', 'image': AppImages.crochet},
+  ];
+  @override
   void initState() {
     super.initState();
     _searchController.text = widget.initialQuery ?? '';
-    
+
     // Initialize tab controller dynamically after getting brands
     _initializeTabController();
 
@@ -105,7 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     });
 
     // Load initial products
-    _loadProducts();    // Set up focus listener for additional suggestions when focused
+    _loadProducts(); // Set up focus listener for additional suggestions when focused
     _searchFocusNode.addListener(() {
       if (_searchFocusNode.hasFocus && _searchController.text.isNotEmpty) {
         _fetchSearchSuggestions(_searchController.text);
@@ -117,6 +86,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       _searchFocusNode.requestFocus();
     });
   }
+
   Future<void> _initializeTabController() async {
     try {
       final brands = await NavigationService.getAllPrimaryCategories();
@@ -146,7 +116,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     try {
       final products = await _productService.getProducts();
       ref.read(searchProvider.notifier).setProducts(products);
-      
+
       // If initial query was provided, perform search
       if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
         ref.read(searchProvider.notifier).updateQuery(widget.initialQuery!);
@@ -161,12 +131,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       }
     }
   }
+
   void _onSearchChanged() {
     final query = _searchController.text;
-    
+
     if (query.isNotEmpty) {
       ref.read(searchProvider.notifier).updateQuery(query);
-      
+
       // Fetch suggestions when user is typing
       _fetchSearchSuggestions(query);
     } else {
@@ -180,7 +151,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
   Future<void> _fetchSearchSuggestions(String query) async {
     if (query.isEmpty) return;
-    
+
     // Don't fetch for very short queries
     if (query.length < 2) {
       setState(() {
@@ -216,28 +187,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
 
     // Remove focus from search field
     _searchFocusNode.unfocus();
-    
+
     // Update search query in provider
     final searchNotifier = ref.read(searchProvider.notifier);
     searchNotifier.updateQuery(query);
   }
+
   void _onSuggestionTapped(String suggestion) {
     _searchController.text = suggestion;
     _onSearchSubmitted(suggestion);
-  }  @override
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final searchState = ref.watch(searchProvider);return Scaffold(
+    final searchState = ref.watch(searchProvider);
+    return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(        children: [
+      body: Column(
+        children: [
           // Custom app bar with search
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border(
-                bottom: BorderSide(
-                  color: Colors.grey[200]!,
-                  width: 1,
-                ),
+                bottom: BorderSide(color: Colors.grey[200]!, width: 1),
               ),
             ),
             child: SafeArea(
@@ -251,7 +224,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                         Expanded(
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,                            decoration: BoxDecoration(
+                            curve: Curves.easeInOut,
+                            decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(25),
                               color: Colors.grey[100],
                             ),
@@ -271,40 +245,45 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                                   fontWeight: FontWeight.w400,
                                 ),
                                 prefixIcon: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),                                  child: Icon(
+                                  duration: const Duration(milliseconds: 200),
+                                  child: Icon(
                                     Icons.search_rounded,
                                     color: Colors.grey[600],
                                     size: 24,
                                   ),
                                 ),
-                                suffixIcon: _searchController.text.isNotEmpty
-                                    ? AnimatedScale(
-                                        scale: 1.0,
-                                        duration: const Duration(milliseconds: 200),
-                                        child: IconButton(
-                                          onPressed: () {
-                                            _searchController.clear();
-                                            _searchSuggestions.clear();
-                                            setState(() {});
-                                          },
-                                          icon: Container(
-                                            padding: const EdgeInsets.all(4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.grey[300],
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Icon(
-                                              Icons.clear_rounded,
-                                              color: Colors.grey[700],
-                                              size: 16,
+                                suffixIcon:
+                                    _searchController.text.isNotEmpty
+                                        ? AnimatedScale(
+                                          scale: 1.0,
+                                          duration: const Duration(
+                                            milliseconds: 200,
+                                          ),
+                                          child: IconButton(
+                                            onPressed: () {
+                                              _searchController.clear();
+                                              _searchSuggestions.clear();
+                                              setState(() {});
+                                            },
+                                            icon: Container(
+                                              padding: const EdgeInsets.all(4),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[300],
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Icon(
+                                                Icons.clear_rounded,
+                                                color: Colors.grey[700],
+                                                size: 16,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      )
-                                    : null,
+                                        )
+                                        : null,
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,                                contentPadding: const EdgeInsets.symmetric(
+                                focusedBorder: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                   horizontal: 20,
                                 ),
@@ -322,14 +301,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                               Navigator.pop(context);
                             },
                             style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               backgroundColor: Colors.transparent,
                             ),
                             child: Text(
-                              'Cancel',                              style: TextStyle(
+                              'Cancel',
+                              style: TextStyle(
                                 color: Colors.black87,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -338,107 +321,118 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                           ),
                         ),
                       ],
-                    ),                    // Tab bar (show both when searching and not searching)
+                    ), // Tab bar (show both when searching and not searching)
                     const SizedBox(height: 16),
-                    if (_tabController != null) TabBar(
-                      controller: _tabController!,
-                      tabs: _brandNames.map((brand) => Tab(text: brand.toUpperCase())).toList(),                        labelColor: Colors.black87,
-                      unselectedLabelColor: Colors.grey[600],
-                      indicatorColor: Colors.black87,
-                      labelStyle: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                    if (_tabController != null)
+                      TabBar(
+                        controller: _tabController!,
+                        tabs:
+                            _brandNames
+                                .map((brand) => Tab(text: brand.toUpperCase()))
+                                .toList(),
+                        labelColor: Colors.black87,
+                        unselectedLabelColor: Colors.grey[600],
+                        indicatorColor: Colors.black87,
+                        labelStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontWeight: FontWeight.normal,
+                          fontSize: 14,
+                        ),
                       ),
-                      unselectedLabelStyle: const TextStyle(
-                        fontWeight: FontWeight.normal,
-                        fontSize: 14,
-                      ),
-                    ),
                     const SizedBox(height: 8),
                   ],
                 ),
               ),
             ),
-          ),        // Content area
+          ), // Content area
           Expanded(
-            child: _searchController.text.isNotEmpty && _searchSuggestions.isNotEmpty
-                ? _buildSuggestionsList()
-                : _searchController.text.isNotEmpty
+            child:
+                _searchController.text.isNotEmpty &&
+                        _searchSuggestions.isNotEmpty
+                    ? _buildSuggestionsList()
+                    : _searchController.text.isNotEmpty
                     ? _buildSearchResultsWithTabs(searchState)
-                    : _tabController == null 
-                        ? const Center(child: CircularProgressIndicator())
-                        : TabBarView(
-                            controller: _tabController!,
-                            children: _brandNames.map((brand) => 
-                              _buildBrandTab(brand)
-                            ).toList(),
-                          ),
+                    : _tabController == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : TabBarView(
+                      controller: _tabController!,
+                      children:
+                          _brandNames
+                              .map((brand) => _buildBrandTab(brand))
+                              .toList(),
+                    ),
           ),
         ],
       ),
     );
   }
-    Widget _buildSuggestionsList() {
-    return _isLoadingSuggestions        ? Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              color: Colors.black87,
-            ),
-          ): Container(
-            color: Colors.white,
-            child: ListView.builder(
-              itemCount: _searchSuggestions.length,
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-              itemBuilder: (context, index) {
-                final suggestion = _searchSuggestions[index];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 4),                  decoration: BoxDecoration(
-                    color: Colors.white,
+
+  Widget _buildSuggestionsList() {
+    return _isLoadingSuggestions
+        ? Center(
+          child: CircularProgressIndicator(
+            strokeWidth: 3,
+            color: Colors.black87,
+          ),
+        )
+        : Container(
+          color: Colors.white,
+          child: ListView.builder(
+            itemCount: _searchSuggestions.length,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+            itemBuilder: (context, index) {
+              final suggestion = _searchSuggestions[index];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey[200]!, width: 1),
+                ),
+                child: ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.search_rounded,
+                      color: Colors.grey[600],
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    suggestion,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.arrow_outward_rounded,
+                    color: Colors.grey[400],
+                    size: 18,
+                  ),
+                  onTap: () => _onSuggestionTapped(suggestion),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.grey[200]!,
-                      width: 1,
-                    ),
                   ),
-                  child: ListTile(
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        Icons.search_rounded,
-                        color: Colors.grey[600],
-                        size: 20,
-                      ),
-                    ),
-                    title: Text(
-                      suggestion,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.arrow_outward_rounded,
-                      color: Colors.grey[400],
-                      size: 18,
-                    ),
-                    onTap: () => _onSuggestionTapped(suggestion),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
+                ),
+              );
+            },
+          ),
+        );
   }
+
   Widget _buildSearchResultsWithTabs(SearchState searchState) {
     if (searchState.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    
+
     if (searchState.hasError) {
       return Center(
         child: Column(
@@ -482,18 +476,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         ),
       );
     }
-      // Show search results organized by tabs with brand/category filtering
+    // Show search results organized by tabs with brand/category filtering
     if (_tabController == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    
+
     return TabBarView(
       controller: _tabController!,
-      children: _brandNames.map((brand) => 
-        _buildSearchResultsForTab(searchState, brand.toUpperCase())
-      ).toList(),
+      children:
+          _brandNames
+              .map(
+                (brand) =>
+                    _buildSearchResultsForTab(searchState, brand.toUpperCase()),
+              )
+              .toList(),
     );
   }
+
   Widget _buildSearchResultsForTab(SearchState searchState, String tabName) {
     return FutureBuilder<List<Product>>(
       future: _filterProductsForTab(searchState.searchResults, tabName),
@@ -501,13 +500,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        
+
         if (snapshot.hasError) {
           // On error, show all products for this tab without filtering
           return _buildProductGrid(searchState.searchResults);
         }
-          final filteredProducts = snapshot.data ?? [];
-        
+        final filteredProducts = snapshot.data ?? [];
+
         return _buildTabContent(filteredProducts, tabName);
       },
     );
@@ -534,9 +533,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         ),
       );
     }
-    
+
     return Column(
-      children: [        // Search categories section (like in the image)
+      children: [
+        // Search categories section (like in the image)
         Container(
           padding: const EdgeInsets.all(16),
           color: Colors.grey[50],
@@ -556,7 +556,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
             ],
           ),
         ),
-        
+
         // Popular searches section
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -577,7 +577,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
             ],
           ),
         ),
-        
+
         // Pages section (like in the screenshot)
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -596,8 +596,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
               const SizedBox(height: 12),
               _buildPagesSection(tabName),
             ],
-          ),        ),
-          // Products section header
+          ),
+        ),
+        // Products section header
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           color: Colors.white,
@@ -614,20 +615,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
               const Spacer(),
               Text(
                 '${filteredProducts.length} items',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
               ),
             ],
           ),
         ),
-        
+
         // Product list (like in the image)
         Expanded(
-          child: filteredProducts.isEmpty 
-            ? _buildExampleProducts(tabName)
-            : _buildProductGrid(filteredProducts),
+          child:
+              filteredProducts.isEmpty
+                  ? _buildExampleProducts(tabName)
+                  : _buildProductGrid(filteredProducts),
         ),
       ],
     );
@@ -636,153 +635,199 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
   Widget _buildCategoryChips(List<Product> products, String tabName) {
     // Get unique categories from filtered products
     Set<String> categories = products.map((p) => p.category).toSet();
-    
+
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: categories.map((category) {
-        return GestureDetector(
-          onTap: () => _performSearch(category),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey[300]!),
-            ),
-            child: Text(
-              category,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.black87,
+      children:
+          categories.map((category) {
+            return GestureDetector(
+              onTap: () => _performSearch(category),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey[300]!),
+                ),
+                child: Text(
+                  category,
+                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                ),
               ),
-            ),
-          ),
-        );
-      }).toList(),
+            );
+          }).toList(),
     );
   }
+
   Widget _buildPopularSearches(String tabName) {
     List<String> popularSearches = _getPopularSearchesForTab(tabName);
-    
+
     return Column(
-      children: popularSearches.map((search) {
-        int count = _getSearchCount(search, tabName);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              Icon(Icons.search, size: 16, color: Colors.grey[600]),
-              const SizedBox(width: 8),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _performSearch(search),
-                  child: Text(
-                    search,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[800],
+      children:
+          popularSearches.map((search) {
+            int count = _getSearchCount(search, tabName);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(Icons.search, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => _performSearch(search),
+                      child: Text(
+                        search,
+                        style: TextStyle(fontSize: 14, color: Colors.grey[800]),
+                      ),
                     ),
                   ),
-                ),
+                  Text(
+                    count.toString(),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                ],
               ),
-              Text(
-                count.toString(),
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
+            );
+          }).toList(),
     );
   }
 
   Widget _buildPagesSection(String tabName) {
     List<Map<String, String>> pages = _getPagesForTab(tabName);
-    
+
     return Column(
-      children: pages.map((page) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              Icon(Icons.description_outlined, size: 16, color: Colors.grey[600]),
-              const SizedBox(width: 8),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _performSearch(page['title']!),
-                  child: Text(
-                    page['title']!,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[800],
+      children:
+          pages.map((page) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.description_outlined,
+                    size: 16,
+                    color: Colors.grey[600],
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => _performSearch(page['title']!),
+                      child: Text(
+                        page['title']!,
+                        style: TextStyle(fontSize: 14, color: Colors.grey[800]),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        );
-      }).toList(),
+            );
+          }).toList(),
     );
-  }  Future<List<Product>> _filterProductsForTab(List<Product> products, String tabName) async {
+  }
+
+  Future<List<Product>> _filterProductsForTab(
+    List<Product> products,
+    String tabName,
+  ) async {
     try {
       // Get categories from server for the specified brand/tab
-      final categories = await NavigationService.getSecondaryCategories(tabName.toLowerCase());
-      
+      final categories = await NavigationService.getSecondaryCategories(
+        tabName.toLowerCase(),
+      );
+
       // Extract category names and keywords from server data
       List<String> categoryKeywords = [];
       List<String> brandKeywords = [];
-      
+
       for (var category in categories) {
         categoryKeywords.add(category.name.toLowerCase());
         categoryKeywords.addAll(category.tags.map((tag) => tag.toLowerCase()));
-        
+
         // Extract brand information if available
         if (category.brand != null) {
           brandKeywords.add(category.brand!.toLowerCase());
         }
-        
+
         // Add subcategory names
         for (var subcategory in category.subcategories) {
           categoryKeywords.add(subcategory.name.toLowerCase());
-          categoryKeywords.addAll(subcategory.tags.map((tag) => tag.toLowerCase()));
+          categoryKeywords.addAll(
+            subcategory.tags.map((tag) => tag.toLowerCase()),
+          );
         }
       }
-      
+
       // Fallback to hardcoded mappings if server data is unavailable
       if (categoryKeywords.isEmpty) {
         Map<String, List<String>> fallbackCategories = {
-          'HABESHA KEMIS': ['dresses', 'tops', 'bottoms', 'jeans', 'skirts', 'blouses', 'habesha', 'kemis'],
-          'CHIFFON': ['shirts', 'pants', 'jeans', 'suits', 'jackets', 'chiffon'],
+          'HABESHA KEMIS': [
+            'dresses',
+            'tops',
+            'bottoms',
+            'jeans',
+            'skirts',
+            'blouses',
+            'habesha',
+            'kemis',
+          ],
+          'CHIFFON': [
+            'shirts',
+            'pants',
+            'jeans',
+            'suits',
+            'jackets',
+            'chiffon',
+          ],
           'LEATHER': ['leather', 'children', 'boys', 'girls', 'baby'],
-          'JEWELLERY': ['makeup', 'skincare', 'fragrance', 'cosmetics', 'jewellery', 'jewelry'],
+          'JEWELLERY': [
+            'makeup',
+            'skincare',
+            'fragrance',
+            'cosmetics',
+            'jewellery',
+            'jewelry',
+          ],
         };
         categoryKeywords = fallbackCategories[tabName] ?? [];
       }
-      
+
       if (brandKeywords.isEmpty) {
         Map<String, List<String>> fallbackBrands = {
-          'HABESHA KEMIS': ['habesha', 'kemis', 'traditional', 'ethiopian', 'cultural'],
+          'HABESHA KEMIS': [
+            'habesha',
+            'kemis',
+            'traditional',
+            'ethiopian',
+            'cultural',
+          ],
           'CHIFFON': ['chiffon', 'fabric', 'lightweight', 'flowing'],
           'LEATHER': ['leather', 'durable', 'classic', 'genuine'],
-          'JEWELLERY': ['jewellery', 'jewelry', 'accessories', 'precious', 'gems'],
+          'JEWELLERY': [
+            'jewellery',
+            'jewelry',
+            'accessories',
+            'precious',
+            'gems',
+          ],
         };
         brandKeywords = fallbackBrands[tabName] ?? [];
       }
 
       return products.where((product) {
         // Check if product brand matches the tab
-        bool brandMatch = brandKeywords.any((brand) => 
-          product.brand.toLowerCase().contains(brand.toLowerCase()));
-        
+        bool brandMatch = brandKeywords.any(
+          (brand) => product.brand.toLowerCase().contains(brand.toLowerCase()),
+        );
+
         // Check if product category matches the tab
-        bool categoryMatch = categoryKeywords.any((category) => 
-          product.category.toLowerCase().contains(category.toLowerCase()));
-        
+        bool categoryMatch = categoryKeywords.any(
+          (category) =>
+              product.category.toLowerCase().contains(category.toLowerCase()),
+        );
+
         return brandMatch || categoryMatch;
       }).toList();
     } catch (e) {
@@ -791,14 +836,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       return products;
     }
   }
+
   List<String> _getPopularSearchesForTab(String tabName) {
     Map<String, List<String>> popularSearches = {
-      'HABESHA KEMIS': ['jeans', 'black jeans', 'tall jeans', 'cargo jeans', 'high waisted jeans'],
-      'CHIFFON': ['jeans', 'mens jeans', 'slim jeans', 'straight jeans', 'denim'],
+      'HABESHA KEMIS': [
+        'jeans',
+        'black jeans',
+        'tall jeans',
+        'cargo jeans',
+        'high waisted jeans',
+      ],
+      'CHIFFON': [
+        'jeans',
+        'mens jeans',
+        'slim jeans',
+        'straight jeans',
+        'denim',
+      ],
       'LEATHER': ['kids jeans', 'boys jeans', 'girls jeans', 'denim shorts'],
-      'JEWELLERY': ['lipstick', 'foundation', 'mascara', 'skincare', 'fragrance'],
+      'JEWELLERY': [
+        'lipstick',
+        'foundation',
+        'mascara',
+        'skincare',
+        'fragrance',
+      ],
     };
-    
+
     return popularSearches[tabName] ?? [];
   }
 
@@ -833,7 +897,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         'fragrance': 987,
       },
     };
-    
+
     return searchCounts[tabName]?[search] ?? 0;
   }
 
@@ -860,12 +924,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         {'title': 'Makeup Tutorials'},
       ],
     };
-      return pages[tabName] ?? [];
+    return pages[tabName] ?? [];
   }
 
   Widget _buildExampleProducts(String tabName) {
-    List<Map<String, dynamic>> exampleProducts = _getExampleProductsForTab(tabName);
-    
+    List<Map<String, dynamic>> exampleProducts = _getExampleProductsForTab(
+      tabName,
+    );
+
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: exampleProducts.length,
@@ -897,29 +963,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: product['image'] != null
-                      ? Image.network(
-                          product['image'],
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: Colors.grey[200],
-                              child: Icon(
-                                Icons.image,
-                                color: Colors.grey[400],
-                                size: 32,
-                              ),
-                            );
-                          },
-                        )
-                      : Icon(
-                          Icons.image,
-                          color: Colors.grey[400],
-                          size: 32,
-                        ),
+                  child:
+                      product['image'] != null
+                          ? Image.network(
+                            product['image'],
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: Colors.grey[200],
+                                child: Icon(
+                                  Icons.image,
+                                  color: Colors.grey[400],
+                                  size: 32,
+                                ),
+                              );
+                            },
+                          )
+                          : Icon(
+                            Icons.image,
+                            color: Colors.grey[400],
+                            size: 32,
+                          ),
                 ),
               ),
-              
+
               // Product details
               Expanded(
                 child: Padding(
@@ -962,7 +1029,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
     Map<String, List<Map<String, dynamic>>> examples = {
       'HABESHA KEMIS': [
         {
-          'title': 'Only One Non Stretch Ripped Straight Leg Jean - Medium Wash',
+          'title':
+              'Only One Non Stretch Ripped Straight Leg Jean - Medium Wash',
           'subtitle': null,
           'image': null,
         },
@@ -1029,14 +1097,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
         },
       ],
     };
-    
+
     return examples[tabName] ?? [];
   }
 
   Widget _buildProductGrid(List<Product> products) {
     final isSmallScreen = MediaQuery.of(context).size.width < 768;
     final crossAxisCount = isSmallScreen ? 2 : 3;
-    
+
     return GridView.builder(
       padding: const EdgeInsets.all(8),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1052,7 +1120,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           id: product.id,
           name: product.name,
           description: product.description,
-          price: product.price,          category: product.category,
+          price: product.price,
+          category: product.category,
           color: product.colors,
           images: product.images,
           brand: product.brand,
@@ -1067,13 +1136,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ProductDetailScreen(productId: product.id),
+                builder:
+                    (context) => ProductDetailScreen(productId: product.id),
               ),
             );
           },
         );
       },
-    );  }  Widget _buildBrandTab(String brandName) {
+    );
+  }
+
+  Widget _buildBrandTab(String brandName) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1086,10 +1159,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
               SizedBox(width: 8),
               Text(
                 'Hot Searches',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -1097,30 +1167,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _hotSearches.map((search) {
-              return GestureDetector(
-                onTap: () => _performSearch(search),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.grey[300]!),
-                  ),
-                  child: Text(
-                    search,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.black87,
+            children:
+                _hotSearches.map((search) {
+                  return GestureDetector(
+                    onTap: () => _performSearch(search),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.grey[300]!),
+                      ),
+                      child: Text(
+                        search,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.black87,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Top Searches and Trending Section
           Row(
             children: [
@@ -1140,9 +1214,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                   ],
                 ),
               ),
-              
+
               const SizedBox(width: 32),
-              
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1165,7 +1239,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
       ),
     );
   }
-  
+
   Widget _buildRankedItem(Map<String, dynamic> item) {
     return GestureDetector(
       onTap: () => _performSearch(item['title']),
@@ -1203,9 +1277,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 ),
               ),
             ),
-            
+
             const SizedBox(width: 12),
-            
+
             // Product image placeholder
             Container(
               width: 40,
@@ -1214,15 +1288,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
                 color: Colors.grey[300],
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Icon(
-                Icons.image,
-                color: Colors.grey,
-                size: 20,
-              ),
+              child: const Icon(Icons.image, color: Colors.grey, size: 20),
             ),
-            
+
             const SizedBox(width: 12),
-            
+
             // Title
             Expanded(
               child: Text(
@@ -1236,8 +1306,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with TickerProvider
           ],
         ),
       ),
-    );  }
-  
+    );
+  }
+
   void _performSearch(String query) {
     _searchController.text = query;
     _onSearchSubmitted(query);

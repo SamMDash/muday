@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 // Using local asset images instead of network images for brand tiles
 import 'package:shimmer/shimmer.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../../../../shared/widgets/app_image.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 
@@ -113,29 +113,19 @@ class ShopByBrandSection extends StatelessWidget {
                             // that, strip the leading 'assets/' only on web. On
                             // non-web platforms the asset key must include the
                             // 'assets/' prefix so we leave it unchanged.
-                            final assetKey =
-                                (kIsWeb && imagePath.startsWith('assets/'))
-                                    ? imagePath.substring('assets/'.length)
-                                    : imagePath;
-
-                            return Image.asset(
-                              assetKey,
+                            // Use FlexibleAssetImage to robustly resolve assets across
+                            // platforms (handles 'assets/' prefix differences).
+                            return AppImage(
+                              source: imagePath,
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                LoggerService.logError(
-                                  'ShopByBrandSection: Failed to load asset',
-                                  error: error,
-                                  stackTrace: stackTrace,
-                                );
-                                return Container(
-                                  color: AppDesignSystem.surfaceVariant,
-                                  child: Icon(
-                                    Icons.storefront_outlined,
-                                    color: AppDesignSystem.onSurfaceVariant,
-                                    size: AppDesignSystem.iconSizeXL,
-                                  ),
-                                );
-                              },
+                              fallback: Container(
+                                color: AppDesignSystem.surfaceVariant,
+                                child: Icon(
+                                  Icons.storefront_outlined,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                  size: AppDesignSystem.iconSizeXL,
+                                ),
+                              ),
                             );
                           },
                         ),

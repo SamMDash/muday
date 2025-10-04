@@ -27,6 +27,7 @@ import 'package:zemen/features/reviews/presentation/review_card.dart';
 import 'package:zemen/shared/models/review.dart' as shared_review;
 import 'package:zemen/features/products/data/models/review.dart'
     as product_review;
+import 'package:zemen/shared/widgets/app_image.dart' show AppImages;
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -201,9 +202,12 @@ class _EnhancedProductDetailScreenState
             ),
           ),
           onPressed: () {
-            Share.share(
-              'Check out this amazing product!\n\n${product.name}\nPrice: \$${product.finalPrice.toStringAsFixed(2)}\n\n${product.description}',
-              subject: product.name,
+            SharePlus.instance.share(
+              ShareParams(
+                text:
+                    'Check out this amazing product!\n\n${product.name}\nPrice: \$${product.finalPrice.toStringAsFixed(2)}\n\n${product.description}',
+                subject: product.name,
+              ),
             );
           },
         ),
@@ -2099,8 +2103,9 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               // Ensure index is within bounds
               if (index >= widget.images.length || widget.images.isEmpty) {
                 return PhotoViewGalleryPageOptions(
-                  imageProvider: const AssetImage(
-                    'assets/images/placeholder.png',
+                  imageProvider: AssetImage(
+                    // Use centralized placeholder constant
+                    AppImages.placeholder,
                   ),
                   initialScale: PhotoViewComputedScale.contained,
                 );

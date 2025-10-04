@@ -224,8 +224,10 @@ class _EnhancedSellerProfileScreenState
           onPressed: () async {
             final link =
                 '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
-            await Share.share(
-              'Check out ${seller.businessName} on Zemen: $link',
+            await SharePlus.instance.share(
+              ShareParams(
+                text: 'Check out ${seller.businessName} on Zemen: $link',
+              ),
             );
           },
         ),
@@ -754,11 +756,15 @@ class _EnhancedSellerProfileScreenState
       if (reportsCount != null) {
         // Refresh UI
         ref.invalidate(sellerProfileProvider(sellerId));
-        messenger.showSnackBar(
-          SnackBar(content: Text('Reported • $reportsCount reports')),
-        );
+        if (context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(content: Text('Reported • $reportsCount reports')),
+          );
+        }
       } else {
-        messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
+        if (context.mounted) {
+          messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
+        }
       }
     }
   }

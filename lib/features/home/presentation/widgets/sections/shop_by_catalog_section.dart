@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../../../../shared/widgets/app_image.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 // For SystemMouseCursors
@@ -283,54 +282,19 @@ class _ShopByCatalogSectionState extends State<ShopByCatalogSection> {
                       );
                     }
 
-                    // Local asset handling: follow the same web-safe approach used in ShopByBrandSection
-                    if (imageUrl.startsWith('assets/')) {
-                      final assetKey =
-                          (kIsWeb && imageUrl.startsWith('assets/'))
-                              ? imageUrl.substring('assets/'.length)
-                              : imageUrl;
-
-                      return Image.asset(
-                        assetKey,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          LoggerService.logError(
-                            'ShopByCatalogSection: Failed to load asset',
-                            error: error,
-                            stackTrace: stackTrace,
-                          );
-                          return Container(
-                            color: AppDesignSystem.surfaceVariant,
-                            child: Icon(
-                              Icons.broken_image,
-                              color: AppDesignSystem.onSurfaceVariant,
-                            ),
-                          );
-                        },
-                      );
-                    }
-
-                    return CachedNetworkImage(
-                      imageUrl: imageUrl,
+                    // Local asset handling: delegate to AppImage which handles
+                    // both local and network images.
+                    return AppImage(
+                      source: imageUrl,
                       fit: BoxFit.cover,
-                      placeholder:
-                          (context, url) => Shimmer.fromColors(
-                            baseColor: AppDesignSystem.surfaceVariant,
-                            highlightColor: AppDesignSystem.outline.withValues(
-                              alpha: 0.2,
-                            ),
-                            child: Container(
-                              color: AppDesignSystem.surfaceVariant,
-                            ),
-                          ),
-                      errorWidget:
-                          (context, url, error) => Container(
-                            color: AppDesignSystem.surfaceVariant,
-                            child: Icon(
-                              Icons.broken_image,
-                              color: AppDesignSystem.onSurfaceVariant,
-                            ),
-                          ),
+                      fallback: Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Icon(
+                          Icons.broken_image,
+                          color: AppDesignSystem.onSurfaceVariant,
+                          size: 40,
+                        ),
+                      ),
                     );
                   },
                 ),

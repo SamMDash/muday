@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../../shared/widgets/app_image.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 
@@ -103,55 +102,17 @@ class TrendReport extends StatelessWidget {
                               ),
                             );
                           }
-
-                          if (imagePath.startsWith('assets/')) {
-                            final assetKey =
-                                (kIsWeb && imagePath.startsWith('assets/'))
-                                    ? imagePath.substring('assets/'.length)
-                                    : imagePath;
-
-                            return Image.asset(
-                              assetKey,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                LoggerService.logError(
-                                  'TrendReport: Failed to load asset',
-                                  error: error,
-                                  stackTrace: stackTrace,
-                                );
-                                return Container(
-                                  color: AppDesignSystem.surfaceVariant,
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    color: AppDesignSystem.onSurfaceVariant,
-                                    size: 40,
-                                  ),
-                                );
-                              },
-                            );
-                          }
-
-                          return CachedNetworkImage(
-                            imageUrl: imagePath,
+                          return AppImage(
+                            source: imagePath,
                             fit: BoxFit.cover,
-                            placeholder:
-                                (context, url) => Shimmer.fromColors(
-                                  baseColor: AppDesignSystem.surfaceVariant,
-                                  highlightColor: AppDesignSystem.outline
-                                      .withValues(alpha: 0.2),
-                                  child: Container(
-                                    color: AppDesignSystem.surfaceVariant,
-                                  ),
-                                ),
-                            errorWidget:
-                                (context, url, error) => Container(
-                                  color: AppDesignSystem.surfaceVariant,
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    color: AppDesignSystem.onSurfaceVariant,
-                                    size: 40,
-                                  ),
-                                ),
+                            fallback: Container(
+                              color: AppDesignSystem.surfaceVariant,
+                              child: Icon(
+                                Icons.broken_image,
+                                color: AppDesignSystem.onSurfaceVariant,
+                                size: 40,
+                              ),
+                            ),
                           );
                         },
                       ),

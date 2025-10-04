@@ -97,7 +97,7 @@ class _ReviewCardState extends State<ReviewCard> {
         widget.authToken!,
       );
 
-      if (!mounted) return;
+      if (!context.mounted) return;
 
       setState(() {
         _review = _review.copyWith(
@@ -112,7 +112,7 @@ class _ReviewCardState extends State<ReviewCard> {
 
       widget.onActionComplete?.call();
     } catch (e) {
-      if (!mounted) return;
+      if (!context.mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -155,7 +155,7 @@ class _ReviewCardState extends State<ReviewCard> {
       final service = await _reviewServiceFuture;
       await service.deleteReview(_review.id, widget.authToken!);
 
-      if (!mounted) return;
+      if (!context.mounted) return;
       widget.onReviewDeleted?.call();
     } catch (e) {
       if (!mounted) return;
