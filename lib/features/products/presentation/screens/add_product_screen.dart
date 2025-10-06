@@ -387,8 +387,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (_nameController.text.isNotEmpty) completedFields++;
     if (_descriptionController.text.isNotEmpty) completedFields++;
     if (_priceController.text.isNotEmpty) completedFields++;
-    if (_selectedBrand != null || _brandController.text.isNotEmpty)
+    if (_selectedBrand != null || _brandController.text.isNotEmpty) {
       completedFields++;
+    }
     if (_selectedCondition.isNotEmpty) completedFields++;
     if (_createdVariants.isNotEmpty) completedFields++;
 
