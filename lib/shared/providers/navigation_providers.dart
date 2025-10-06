@@ -19,8 +19,8 @@ final topSellersProvider = FutureProvider<List<SellerItem>>((ref) async {
   return await SellerService.getTopSellers(limit: 6);
 });
 
-/// Seller Profile Provider - provides detailed seller profile by ID
-final sellerProfileProvider = FutureProvider.family<SellerItem?, String>((
+/// Seller Profile Provider - provides detailed seller profile by ID with products
+final sellerProfileProvider = FutureProvider.family<SellerProfile?, String>((
   ref,
   sellerId,
 ) async {

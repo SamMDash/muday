@@ -8,9 +8,6 @@ import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
 import '../../../products/presentation/widgets/product_card.dart';
-import '../../../products/data/models/product.dart';
-import '../../../../core/services/api/api_service.dart';
-import 'package:zemen/app/config/config.dart';
 
 /// Enhanced Seller Profile Screen with comprehensive trust indicators
 class SellerProfileScreen extends ConsumerStatefulWidget {
@@ -24,42 +21,6 @@ class SellerProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
-  List<Product> _sellerProducts = [];
-  bool _loadingProducts = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSellerProducts();
-  }
-
-  Future<void> _loadSellerProducts() async {
-    try {
-      final apiService = ApiService();
-      final response = await apiService.get(
-        ApiConfig.getUrl('/sellers/${widget.sellerId}'),
-      );
-
-      if (response.data['success'] == true &&
-          response.data['products'] != null) {
-        final productsList = response.data['products'] as List;
-        setState(() {
-          _sellerProducts =
-              productsList.map((p) => Product.fromJson(p)).toList();
-          _loadingProducts = false;
-        });
-      } else {
-        setState(() {
-          _loadingProducts = false;
-        });
-      }
-    } catch (e) {
-      setState(() {
-        _loadingProducts = false;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final sellerAsync = ref.watch(sellerProfileProvider(widget.sellerId));
@@ -176,7 +137,8 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Widget _buildSellerProfile(BuildContext context, SellerItem seller) {
+  Widget _buildSellerProfile(BuildContext context, SellerProfile sellerProfile) {
+    final seller = sellerProfile.seller;
     return CustomScrollView(
       slivers: [
         // Enhanced app bar with seller image
@@ -205,7 +167,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 SizedBox(height: AppDesignSystem.spaceLG),
 
                 // Seller's Products Section
-                _buildProductsSection(context, seller),
+                _buildProductsSection(context, sellerProfile),
 
                 SizedBox(height: AppDesignSystem.spaceLG),
               ],
@@ -618,7 +580,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Widget _buildProductsSection(BuildContext context, SellerItem seller) {
+  Widget _buildProductsSection(BuildContext context, SellerProfile sellerProfile) {
+    final seller = sellerProfile.seller;
+    final products = sellerProfile.products;
+    
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
       child: Column(
@@ -635,7 +600,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 ),
               ),
               Text(
-                '${_sellerProducts.length} items',
+                '${products.length} items',
                 style: AppDesignSystem.bodyMedium.copyWith(
                   color: AppDesignSystem.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
@@ -645,17 +610,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          if (_loadingProducts)
-            Center(
-              child: Padding(
-                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                child: CircularProgressIndicator(
-                  color: AppDesignSystem.primary,
-                  strokeWidth: 2,
-                ),
-              ),
-            )
-          else if (_sellerProducts.isEmpty)
+          if (products.isEmpty)
             Container(
               padding: EdgeInsets.all(AppDesignSystem.spaceLG),
               decoration: BoxDecoration(
@@ -691,9 +646,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 mainAxisSpacing: AppDesignSystem.spaceSM,
                 childAspectRatio: 0.65,
               ),
-              itemCount: _sellerProducts.length,
+              itemCount: products.length,
               itemBuilder: (context, index) {
-                final product = _sellerProducts[index];
+                final product = products[index];
                 return ProductCard.fromProduct(
                   product: product,
                   onPress: () {
@@ -919,7 +874,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
 }
 
 /// Provider for seller profile - reusing from original file
-final sellerProfileProvider = FutureProvider.family<SellerItem?, String>((
+final sellerProfileProvider = FutureProvider.family<SellerProfile?, String>((
   ref,
   sellerId,
 ) async {

@@ -30,7 +30,7 @@ class ApiService {
       ),
     );
 
-    // // Add logging interceptor in development mode
+    // Add logging interceptor in development mode (disabled for now)
     // if (ApiConfig.enableLogging) {
     //   _dio.interceptors.add(LogInterceptor(
     //     request: true,

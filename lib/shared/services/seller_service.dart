@@ -1,6 +1,7 @@
 import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
 import 'package:zemen/app/config/config.dart';
+import '../../features/products/data/models/product.dart';
 
 /// Seller Service for marketplace navigation
 /// Handles API calls to fetch sellers by category for the marketplace navigation
@@ -42,9 +43,10 @@ class SellerService {
     // try network
     try {
       // Use full API URL to ensure versioned path (/api/v1)
-      final response = await _apiService.get(
-        ApiConfig.getUrl('/sellers/category/$categoryUpper'),
-      );
+      final url = ApiConfig.getUrl('/sellers/category/$categoryUpper');
+
+      final response = await _apiService.get(url);
+
       final data = response.data;
       if (data['success'] == true && data['sellers'] is List) {
         final sellers =
@@ -127,8 +129,8 @@ class SellerService {
     }
   }
 
-  /// Get seller profile by ID
-  static Future<SellerItem?> getSellerProfile(String sellerId) async {
+  /// Get seller profile by ID with products
+  static Future<SellerProfile?> getSellerProfile(String sellerId) async {
     try {
       final response = await _apiService.get(
         ApiConfig.getUrl('/sellers/$sellerId'),
@@ -136,7 +138,7 @@ class SellerService {
       final data = response.data;
 
       if (data['success'] == true && data['seller'] != null) {
-        return SellerItem.fromJson(data['seller']);
+        return SellerProfile.fromJson(data);
       }
       return null;
     } catch (e) {
@@ -234,6 +236,32 @@ class SellerService {
     }
 
     return catalogItems;
+  }
+}
+
+/// Seller profile model with products and additional data
+class SellerProfile {
+  final SellerItem seller;
+  final List<Product> products;
+  final int followersCount;
+  final int reportsCount;
+
+  SellerProfile({
+    required this.seller,
+    required this.products,
+    required this.followersCount,
+    required this.reportsCount,
+  });
+
+  factory SellerProfile.fromJson(Map<String, dynamic> json) {
+    return SellerProfile(
+      seller: SellerItem.fromJson(json['seller']),
+      products: (json['products'] as List? ?? [])
+          .map((p) => Product.fromJson(p))
+          .toList(),
+      followersCount: json['followersCount'] ?? 0,
+      reportsCount: json['reportsCount'] ?? 0,
+    );
   }
 }
 

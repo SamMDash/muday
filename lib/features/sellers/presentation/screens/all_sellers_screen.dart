@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/logger_service.dart';
 import '../../../../shared/services/seller_service.dart';
@@ -552,7 +553,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
       child: InkWell(
         onTap: () {
           try {
-            Navigator.pushNamed(context, '/seller/${seller.id}');
+            context.push('/seller/${seller.id}');
           } catch (e, stack) {
             LoggerService.logError(
               'AllSellersScreen: Error navigating to seller profile',
