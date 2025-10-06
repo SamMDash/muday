@@ -256,9 +256,10 @@ class SellerProfile {
   factory SellerProfile.fromJson(Map<String, dynamic> json) {
     return SellerProfile(
       seller: SellerItem.fromJson(json['seller']),
-      products: (json['products'] as List? ?? [])
-          .map((p) => Product.fromJson(p))
-          .toList(),
+      products:
+          (json['products'] as List? ?? [])
+              .map((p) => Product.fromJson(p))
+              .toList(),
       followersCount: json['followersCount'] ?? 0,
       reportsCount: json['reportsCount'] ?? 0,
     );

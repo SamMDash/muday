@@ -137,7 +137,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Widget _buildSellerProfile(BuildContext context, SellerProfile sellerProfile) {
+  Widget _buildSellerProfile(
+    BuildContext context,
+    SellerProfile sellerProfile,
+  ) {
     final seller = sellerProfile.seller;
     return CustomScrollView(
       slivers: [
@@ -580,10 +583,13 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Widget _buildProductsSection(BuildContext context, SellerProfile sellerProfile) {
+  Widget _buildProductsSection(
+    BuildContext context,
+    SellerProfile sellerProfile,
+  ) {
     final seller = sellerProfile.seller;
     final products = sellerProfile.products;
-    
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
       child: Column(
