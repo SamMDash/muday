@@ -308,15 +308,22 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   imageUrl: product['image'] ?? '',
                   category: product['category'] ?? '',
                   color: product['colors']?.cast<String>() ?? [],
-                  images: product['images']?.cast<String>() ?? [product['image'] ?? ''],
+                  images:
+                      product['images']?.cast<String>() ??
+                      [product['image'] ?? ''],
                   brand: product['brand'] ?? '',
                   countInStock: product['stock']?.toInt() ?? 0,
                   rating: product['rating']?.toDouble() ?? 0.0,
                   numReviews: product['numReviews']?.toInt() ?? 0,
                   material: product['material'] ?? '',
-                  discount: product['originalPrice'] != null && product['originalPrice'] > product['price']
-                      ? ((product['originalPrice'] - product['price']) / product['originalPrice'] * 100).toDouble()
-                      : null,
+                  discount:
+                      product['originalPrice'] != null &&
+                              product['originalPrice'] > product['price']
+                          ? ((product['originalPrice'] - product['price']) /
+                                  product['originalPrice'] *
+                                  100)
+                              .toDouble()
+                          : null,
                   onPress: () {
                     // Navigate to product detail
                   },
@@ -331,7 +338,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
                       cartItemCount: 1,
                       onViewBag: () {
                         // Navigate to cart screen (index 2 in the shell)
-                        ref.read(navigationStateProvider.notifier).setSelectedTab(2);
+                        ref
+                            .read(navigationStateProvider.notifier)
+                            .setSelectedTab(2);
                       },
                     );
 
