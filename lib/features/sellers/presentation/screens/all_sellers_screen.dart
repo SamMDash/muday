@@ -386,15 +386,9 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                   (option) => ListTile(
                     leading: Radio<SortOption>(
                       value: option,
-                      groupValue: _sortBy,
-                      onChanged: (value) {
-                        setState(() {
-                          _sortBy = value!;
-                          _applySortAndFilter();
-                        });
-                        Navigator.pop(context);
-                      },
+                      toggleable: false,
                     ),
+                    selected: _sortBy == option,
                     title: Text(_getSortOptionLabel(option)),
                     onTap: () {
                       setState(() {

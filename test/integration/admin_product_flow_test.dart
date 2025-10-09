@@ -24,10 +24,7 @@ void main() {
 
       // Step 1: Test Add Product Screen renders
       await tester.pumpWidget(
-        ProviderScope(
-          parent: container,
-          child: MaterialApp(home: const AddProductScreen()),
-        ),
+        ProviderScope(child: MaterialApp(home: const AddProductScreen())),
       );
 
       // Verify add product form is present
@@ -42,10 +39,7 @@ void main() {
 
       // Step 3: Test Manage Products Screen renders
       await tester.pumpWidget(
-        ProviderScope(
-          parent: container,
-          child: MaterialApp(home: const ManageProductsScreen()),
-        ),
+        ProviderScope(child: MaterialApp(home: const ManageProductsScreen())),
       );
 
       expect(find.text('Manage Products'), findsOneWidget);

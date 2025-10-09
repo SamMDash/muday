@@ -4,7 +4,6 @@ import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart'; // Added for debugPrint
-import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart'; // For XFile
 import 'package:zemen/app/config/config.dart';
@@ -25,7 +24,7 @@ final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((
 
 /// A centralized service for handling user authentication
 class AuthService extends StateNotifier<AuthState> {
-  final Logger _logger = AppLogger.getModuleLogger('AuthService');
+  final ModuleLogger _logger = AppLogger.getModuleLogger('AuthService');
   final String _baseUrl = ApiConfig.authUrl;
   final String _userDataKey = 'user_data';
   Timer? _autoRefreshTimer;

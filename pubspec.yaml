@@ -45,6 +45,7 @@ dependencies:
   
   # Network and API
   http: ^1.2.0
+  http_parser: ^4.0.2
   dio: ^5.4.0
   connectivity_plus: ^7.0.0
   crypto: ^3.0.3

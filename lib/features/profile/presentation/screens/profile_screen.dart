@@ -619,7 +619,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _handleEmailContinue(BuildContext context, WidgetRef ref) async {
     final email = _emailController.text.trim();
-    print('DEBUG: Email entered: $email'); // Add debug print
 
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -638,27 +637,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     try {
-      print('DEBUG: Checking if email exists...'); // Add debug print
       // Check if email exists
       final emailExists = await ref
           .read(authServiceProvider.notifier)
           .checkEmailExists(email);
 
-      print('DEBUG: Email exists result: $emailExists'); // Add debug print
-
       if (!context.mounted) return;
 
       if (emailExists) {
-        print('DEBUG: Navigating to login screen'); // Add debug print
         // Email exists, navigate to login screen
         context.push('/login', extra: email);
       } else {
-        print('DEBUG: Navigating to register screen'); // Add debug print
         // Email doesn't exist, navigate to register screen
         context.push('/register', extra: email);
       }
     } catch (e) {
-      print('DEBUG: Error checking email: $e'); // Add debug print
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

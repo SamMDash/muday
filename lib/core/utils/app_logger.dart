@@ -65,7 +65,7 @@ class AppLogger {
   }
 
   /// Configure logger for specific modules with config-based filtering
-  static Logger getModuleLogger(String module, {Level? level}) {
+  static ModuleLogger getModuleLogger(String module, {Level? level}) {
     return ModuleLogger(
       module: module,
       level: level ?? _getLogLevel(),
@@ -116,42 +116,51 @@ class CustomLogFilter extends LogFilter {
 }
 
 /// Module-specific logger that can be completely disabled
-class ModuleLogger extends Logger {
+class ModuleLogger {
   final String module;
   final bool enabled;
+  final Logger _logger;
 
   ModuleLogger({
     required this.module,
     required Level level,
     required this.enabled,
-  }) : super(
+  }) : _logger = Logger(
          level: level,
          printer: SimplePrinter(colors: false),
          filter: ProductionFilter(),
        );
 
-  @override
+  /// Log a message with the module prefix
   void log(
     Level level,
     dynamic message, {
     Object? error,
     StackTrace? stackTrace,
-    DateTime? time,
   }) {
-    // Don't log anything if module is disabled
-    if (!enabled) return;
-
-    // Don't log debug/info in production mode
-    if (LoggerConfig.productionMode && level.value < Level.warning.value) {
-      return;
-    }
-
-    super.log(
+    if (!_shouldLogMessage(level)) return;
+    _logger.log(
       level,
       '[$module] $message',
       error: error,
       stackTrace: stackTrace,
-      time: time,
     );
+  }
+
+  /// Convenience methods for different log levels
+  void d(dynamic message) => log(Level.debug, message);
+  void i(dynamic message) => log(Level.info, message);
+  void w(dynamic message) => log(Level.warning, message);
+  void e(dynamic message, {Object? error, StackTrace? stackTrace}) {
+    log(Level.error, message, error: error, stackTrace: stackTrace);
+  }
+
+  /// Check if message should be logged based on module and production settings
+  bool _shouldLogMessage(Level level) {
+    if (!enabled) return false;
+    if (LoggerConfig.productionMode && level.value < Level.warning.value) {
+      return false;
+    }
+    return true;
   }
 }

@@ -221,7 +221,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
                     return;
                   }
                   final hexCode =
-                      '#${pickerColor.value.toRadixString(16).substring(2).toUpperCase()}';
+                      '#${pickerColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
                   _addColor(nameController.text.trim(), hexCode);
                   Navigator.pop(context);
                 },
@@ -371,8 +371,10 @@ class _ColorSwatch extends StatelessWidget {
   }
 
   Color _getContrastColor(Color color) {
-    final luminance =
-        (0.299 * color.red + 0.587 * color.green + 0.114 * color.blue) / 255;
+    final red = (color.r * 255.0).round() & 0xff;
+    final green = (color.g * 255.0).round() & 0xff;
+    final blue = (color.b * 255.0).round() & 0xff;
+    final luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
     return luminance > 0.5 ? Colors.black : Colors.white;
   }
 }

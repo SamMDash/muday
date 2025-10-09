@@ -41,5 +41,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(favorited, isTrue);
     }
+
+    // Tap add to cart icon/button if present
+    final cartIcon = find.byIcon(Icons.shopping_bag_outlined);
+    if (cartIcon.evaluate().isNotEmpty) {
+      await tester.tap(cartIcon);
+      await tester.pumpAndSettle();
+      expect(addedToCart, isTrue);
+    }
   });
 }

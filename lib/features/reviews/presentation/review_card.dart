@@ -112,7 +112,7 @@ class _ReviewCardState extends State<ReviewCard> {
 
       widget.onActionComplete?.call();
     } catch (e) {
-      if (!context.mounted) return;
+      if (!mounted || !context.mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -195,6 +195,8 @@ class _ReviewCardState extends State<ReviewCard> {
     );
 
     if (result == true && controller.text.trim().isNotEmpty) {
+      if (!mounted) return;
+
       if (widget.authToken == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('You must be signed in to reply')),
@@ -256,6 +258,8 @@ class _ReviewCardState extends State<ReviewCard> {
     );
 
     if (result == true && controller.text.trim().isNotEmpty) {
+      if (!mounted) return;
+
       if (widget.authToken == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('You must be signed in to report')),
@@ -378,7 +382,7 @@ class _ReviewCardState extends State<ReviewCard> {
                           ? NetworkImage(_review.userImage!)
                           : null,
                   radius: 20,
-                  onBackgroundImageError: (_, __) {},
+                  onBackgroundImageError: (_, _) {},
                   child:
                       _review.userImage == null
                           ? Text(

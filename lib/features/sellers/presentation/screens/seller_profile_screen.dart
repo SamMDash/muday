@@ -760,13 +760,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     }
   }
 
-  Future<void> _openWebsite(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
   Future<void> _followSeller(BuildContext context, String sellerId) async {
     final messenger = ScaffoldMessenger.of(context);
     final followersCount = await SellerService.followSeller(sellerId);
@@ -806,23 +799,21 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           ),
     );
     if (res == true && controller.text.trim().isNotEmpty) {
-      final messenger = ScaffoldMessenger.of(context);
       final reportsCount = await SellerService.reportSeller(
         sellerId,
         controller.text.trim(),
       );
+      if (!mounted || !context.mounted) return;
+
+      final messenger = ScaffoldMessenger.of(context);
       if (reportsCount != null) {
         // Refresh UI
         ref.invalidate(sellerProfileProvider(sellerId));
-        if (context.mounted) {
-          messenger.showSnackBar(
-            SnackBar(content: Text('Reported • $reportsCount reports')),
-          );
-        }
+        messenger.showSnackBar(
+          SnackBar(content: Text('Reported • $reportsCount reports')),
+        );
       } else {
-        if (context.mounted) {
-          messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
-        }
+        messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
       }
     }
   }
@@ -866,12 +857,14 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
 
     if (res == true && bodyController.text.trim().isNotEmpty) {
-      final messenger = ScaffoldMessenger.of(context);
       final ok = await SellerService.contactSeller(
         sellerId,
         subject: subjectController.text.trim(),
         message: bodyController.text.trim(),
       );
+      if (!mounted || !context.mounted) return;
+
+      final messenger = ScaffoldMessenger.of(context);
       messenger.showSnackBar(
         SnackBar(content: Text(ok ? 'Message sent' : 'Failed to send message')),
       );

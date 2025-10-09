@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'lib/shared/providers/navigation_providers.dart';
 import 'lib/shared/services/seller_service.dart';
+import 'lib/shared/services/logger_service.dart';
 
 void main() {
   runApp(ProviderScope(child: MyApp()));
@@ -74,16 +75,21 @@ class SellerTestScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          print('Testing direct API call...');
+          LoggerService.logInfo('Testing direct API call...');
           try {
             final sellers = await SellerService.getTopSellers(limit: 6);
-            print('Direct call result: ${sellers.length} sellers');
+            LoggerService.logInfo(
+              'Direct call result: ${sellers.length} sellers',
+            );
             for (var seller in sellers) {
-              print('- ${seller.businessName}');
+              LoggerService.logInfo('- ${seller.businessName}');
             }
           } catch (e, stack) {
-            print('Direct call error: $e');
-            print('Stack: $stack');
+            LoggerService.logError(
+              'Direct call error',
+              error: e,
+              stackTrace: stack,
+            );
           }
         },
         child: Icon(Icons.api),

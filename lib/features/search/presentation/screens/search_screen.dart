@@ -3,12 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../services/search_service.dart';
 import '../../models/search_filters.dart';
-import '../../../products/data/models/product.dart';
 import '../../../products/presentation/widgets/product_card.dart';
+import '../../../products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import '../widgets/search_bar_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../widgets/sort_bottom_sheet.dart';
-import '../../../cart/data/models/cart_item.dart';
 import '../../../../shared/services/logger_service.dart';
 
 /// Professional search screen with comprehensive filtering and sorting
@@ -16,11 +15,7 @@ class SearchScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
   final SearchFilters? initialFilters;
 
-  const SearchScreen({
-    super.key,
-    this.initialQuery,
-    this.initialFilters,
-  });
+  const SearchScreen({super.key, this.initialQuery, this.initialFilters});
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -29,7 +24,7 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  
+
   SearchResult? _currentResult;
   SearchFilters _filters = const SearchFilters();
   SortOption _sortBy = SortOption.relevance;
@@ -41,7 +36,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize with provided values
     if (widget.initialQuery != null) {
       _query = widget.initialQuery!;
@@ -53,7 +48,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     // Setup scroll listener for pagination
     _scrollController.addListener(_onScroll);
-    
+
     // Perform initial search if query provided
     if (_query.isNotEmpty) {
       _performSearch();
@@ -68,7 +63,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= 
+    if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       _loadMore();
     }
@@ -85,11 +80,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     try {
       final searchService = ref.read(searchServiceProvider);
       final result = await searchService.searchProducts(
-        query: _query,
-        filters: _filters,
-        sortBy: _sortBy,
-        page: _currentPage,
-        limit: 20,
+        SearchParams(
+          query: _query,
+          filters: _filters,
+          sortBy: _sortBy,
+          page: _currentPage,
+          limit: 20,
+        ),
       );
 
       setState(() {
@@ -101,7 +98,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       setState(() {
         _isLoading = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -124,11 +121,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     try {
       final searchService = ref.read(searchServiceProvider);
       final result = await searchService.searchProducts(
-        query: _query,
-        filters: _filters,
-        sortBy: _sortBy,
-        page: _currentPage,
-        limit: 20,
+        SearchParams(
+          query: _query,
+          filters: _filters,
+          sortBy: _sortBy,
+          page: _currentPage,
+          limit: 20,
+        ),
       );
 
       setState(() {
@@ -177,10 +176,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => FilterBottomSheet(
-        currentFilters: _filters,
-        onFiltersApplied: _onFiltersChanged,
-      ),
+      builder:
+          (context) => FilterBottomSheet(
+            currentFilters: _filters,
+            onFiltersApplied: _onFiltersChanged,
+          ),
     );
   }
 
@@ -188,30 +188,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => SortBottomSheet(
-        currentSort: _sortBy,
-        onSortChanged: _onSortChanged,
-      ),
-    );
-  }
-
-  CartItem _createCartItem(Product product) {
-    return CartItem(
-      id: product.id,
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      imageUrl: product.imageUrl,
-      description: product.description,
-      category: product.category,
-      color: product.colors,
-      images: product.images,
-      brand: product.brand,
-      countInStock: product.countInStock,
-      numReviews: product.numReviews,
-      rating: product.rating,
-      material: product.material,
+      builder:
+          (context) => SortBottomSheet(
+            currentSort: _sortBy,
+            onSortChanged: _onSortChanged,
+          ),
     );
   }
 
@@ -222,10 +203,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       appBar: AppBar(
         backgroundColor: AppDesignSystem.surface,
         elevation: 0,
-        title: Text(
-          'Search Products',
-          style: AppDesignSystem.titleLarge,
-        ),
+        title: Text('Search Products', style: AppDesignSystem.titleLarge),
         centerTitle: true,
       ),
       body: Column(
@@ -251,9 +229,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onSubmitted: _onSearchSubmitted,
                   hintText: 'Search for products...',
                 ),
-                
+
                 SizedBox(height: AppDesignSystem.spaceSM),
-                
+
                 // Filter and sort controls
                 Row(
                   children: [
@@ -262,13 +240,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       child: Text(
                         _currentResult != null
                             ? '${_currentResult!.totalCount} results'
-                            : _query.isEmpty ? 'Enter search query' : 'Search products',
+                            : _query.isEmpty
+                            ? 'Enter search query'
+                            : 'Search products',
                         style: AppDesignSystem.bodyMedium.copyWith(
                           color: AppDesignSystem.onSurfaceVariant,
                         ),
                       ),
                     ),
-                    
+
                     // Filter button
                     OutlinedButton.icon(
                       onPressed: _showFilters,
@@ -277,31 +257,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         size: AppDesignSystem.iconSizeSM,
                       ),
                       label: Text(
-                        _filters.hasActiveFilters 
+                        _filters.hasActiveFilters
                             ? 'Filters (${_filters.activeFilterCount})'
                             : 'Filters',
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: _filters.hasActiveFilters
-                            ? AppDesignSystem.primary
-                            : AppDesignSystem.onSurfaceVariant,
+                        foregroundColor:
+                            _filters.hasActiveFilters
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.onSurfaceVariant,
                         side: BorderSide(
-                          color: _filters.hasActiveFilters
-                              ? AppDesignSystem.primary
-                              : AppDesignSystem.outline,
+                          color:
+                              _filters.hasActiveFilters
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.outline,
                         ),
                       ),
                     ),
-                    
+
                     SizedBox(width: AppDesignSystem.spaceSM),
-                    
+
                     // Sort button
                     OutlinedButton.icon(
                       onPressed: _showSort,
-                      icon: Icon(
-                        Icons.sort,
-                        size: AppDesignSystem.iconSizeSM,
-                      ),
+                      icon: Icon(Icons.sort, size: AppDesignSystem.iconSizeSM),
                       label: const Text('Sort'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppDesignSystem.onSurfaceVariant,
@@ -313,11 +292,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ],
             ),
           ),
-          
+
           // Search results
-          Expanded(
-            child: _buildSearchResults(),
-          ),
+          Expanded(child: _buildSearchResults()),
         ],
       ),
     );
@@ -329,9 +306,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(
-              color: AppDesignSystem.primary,
-            ),
+            CircularProgressIndicator(color: AppDesignSystem.primary),
             SizedBox(height: AppDesignSystem.spaceMD),
             Text(
               'Searching products...',
@@ -400,7 +375,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           discount: product.discount,
           onPress: () {
             // Navigate to product detail
-            // TODO: Implement navigation to product detail screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) => ProductDetailScreen(productId: product.id),
+              ),
+            );
           },
         );
       },

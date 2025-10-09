@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -336,13 +335,14 @@ class _SellerRegistrationScreenState
     try {
       final hasPermission = await _ensureImagePermissions();
       if (!hasPermission) return;
+      if (!mounted) return;
 
       final ImagePicker picker = ImagePicker();
 
       // Show options for camera or gallery
       final source = await showDialog<ImageSource>(
         context: context,
-        builder: (BuildContext context) {
+        builder: (dialogContext) {
           return AlertDialog(
             title: const Text('Select Image Source'),
             content: Column(
@@ -351,12 +351,15 @@ class _SellerRegistrationScreenState
                 ListTile(
                   leading: const Icon(Icons.photo_library),
                   title: const Text('Gallery'),
-                  onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+                  onTap:
+                      () =>
+                          Navigator.of(dialogContext).pop(ImageSource.gallery),
                 ),
                 ListTile(
                   leading: const Icon(Icons.camera_alt),
                   title: const Text('Camera'),
-                  onTap: () => Navigator.of(context).pop(ImageSource.camera),
+                  onTap:
+                      () => Navigator.of(dialogContext).pop(ImageSource.camera),
                 ),
               ],
             ),
@@ -438,20 +441,20 @@ class _SellerRegistrationScreenState
       if (!res.isGranted) {
         // If permanently denied, prompt user to open settings
         if (res.isPermanentlyDenied) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
-                  'Camera permission is permanently denied. Please enable it in app settings.',
-                ),
-                duration: const Duration(seconds: 5),
-                action: SnackBarAction(
-                  label: 'Settings',
-                  onPressed: () => openAppSettings(),
-                ),
+          if (!mounted || !context.mounted) return false;
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text(
+                'Camera permission is permanently denied. Please enable it in app settings.',
               ),
-            );
-          }
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(
+                label: 'Settings',
+                onPressed: () => openAppSettings(),
+              ),
+            ),
+          );
           return false;
         }
         return false;
@@ -464,7 +467,9 @@ class _SellerRegistrationScreenState
       if (!photosStatus.isGranted) {
         final res = await Permission.photos.request();
         if (!res.isGranted) {
-          if (res.isPermanentlyDenied && context.mounted) {
+          if (res.isPermanentlyDenied) {
+            if (!mounted || !context.mounted) return false;
+
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: const Text(
@@ -495,7 +500,9 @@ class _SellerRegistrationScreenState
           if (!photosStatus.isGranted) {
             final res = await Permission.photos.request();
             if (!res.isGranted) {
-              if (res.isPermanentlyDenied && context.mounted) {
+              if (res.isPermanentlyDenied) {
+                if (!mounted || !context.mounted) return false;
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: const Text(
@@ -517,7 +524,9 @@ class _SellerRegistrationScreenState
           if (!storageStatus.isGranted) {
             final res = await Permission.storage.request();
             if (!res.isGranted) {
-              if (res.isPermanentlyDenied && context.mounted) {
+              if (res.isPermanentlyDenied) {
+                if (!mounted || !context.mounted) return false;
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: const Text(
@@ -541,7 +550,9 @@ class _SellerRegistrationScreenState
         if (!photosStatus.isGranted) {
           final res = await Permission.photos.request();
           if (!res.isGranted) {
-            if (res.isPermanentlyDenied && context.mounted) {
+            if (res.isPermanentlyDenied) {
+              if (!mounted || !context.mounted) return false;
+
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text(
@@ -562,7 +573,9 @@ class _SellerRegistrationScreenState
             if (!storageStatus.isGranted) {
               final res2 = await Permission.storage.request();
               if (!res2.isGranted) {
-                if (res2.isPermanentlyDenied && context.mounted) {
+                if (res2.isPermanentlyDenied) {
+                  if (!mounted || !context.mounted) return false;
+
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: const Text(
@@ -1519,7 +1532,7 @@ class _SellerRegistrationScreenState
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                   SizedBox(height: AppDesignSystem.spaceSM),
                   Container(
                     padding: EdgeInsets.all(AppDesignSystem.spaceSM),

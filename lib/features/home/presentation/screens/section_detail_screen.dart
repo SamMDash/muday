@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import '../../../../core/design/app_design_system.dart';
 
@@ -116,6 +117,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     // Use static members directly from AppDesignSystem
     final cartState = ref.watch(cartProviderNotifier);
     final cartItemCount = cartState.items.length;
+    final wishlistState = ref.watch(wishlistProvider);
 
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? AppDesignSystem.background,
@@ -377,12 +379,44 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                               : '',
                       discount: (product.discount ?? 0.0).toDouble(),
                       isNew: product.isNew ?? false,
-                      isWishlisted: false, // TODO: Check actual wishlist status
+                      isWishlisted: wishlistState.isInWishlist(product.id),
                       onTap: () {
                         // Navigate to product detail
                       },
                       onFavorite: () {
                         // Handle favorite toggle
+                        final wishlistNotifier = ref.read(
+                          wishlistProvider.notifier,
+                        );
+                        if (wishlistState.isInWishlist(product.id)) {
+                          wishlistNotifier.removeFromWishlist(product.id);
+                        } else {
+                          // Create CartItem from product for wishlist
+                          final cartItem = CartItem(
+                            id: product.id ?? '',
+                            productId: product.id ?? '',
+                            name: product.name ?? '',
+                            price: (product.price ?? 0.0).toDouble(),
+                            quantity: 1,
+                            imageUrl:
+                                (product.images != null &&
+                                        product.images.isNotEmpty)
+                                    ? product.images.first
+                                    : '',
+                            description: product.description ?? '',
+                            category: product.category ?? '',
+                            color: product.colors?.cast<String>() ?? [],
+                            images: product.images ?? [],
+                            brand: product.brand ?? '',
+                            countInStock: product.countInStock ?? 0,
+                            numReviews: product.numReviews ?? 0,
+                            rating: (product.rating ?? 0.0).toDouble(),
+                            material: product.material ?? '',
+                            discount: (product.discount ?? 0.0).toDouble(),
+                            isNew: product.isNew ?? false,
+                          );
+                          wishlistNotifier.addToWishlist(cartItem);
+                        }
                       },
                       onAddToCart: () {
                         // Handle add to cart
