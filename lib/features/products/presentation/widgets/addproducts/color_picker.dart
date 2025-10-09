@@ -24,21 +24,6 @@ class ColorPicker extends ConsumerStatefulWidget {
 }
 
 class _ColorPickerState extends ConsumerState<ColorPicker> {
-  static const _colorPalette = [
-    {'name': 'Black', 'hex': '#000000'},
-    {'name': 'White', 'hex': '#FFFFFF'},
-    {'name': 'Red', 'hex': '#F44336'},
-    {'name': 'Blue', 'hex': '#2196F3'},
-    {'name': 'Green', 'hex': '#4CAF50'},
-    {'name': 'Yellow', 'hex': '#FFEB3B'},
-    {'name': 'Orange', 'hex': '#FF9800'},
-    {'name': 'Purple', 'hex': '#9C27B0'},
-    {'name': 'Pink', 'hex': '#E91E63'},
-    {'name': 'Brown', 'hex': '#795548'},
-    {'name': 'Grey', 'hex': '#9E9E9E'},
-    {'name': 'Navy', 'hex': '#000080'},
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -109,64 +94,170 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
           ),
           const SizedBox(height: AppDesignSystem.spaceMD),
           if (selectedColors.isNotEmpty) ...[
-            Wrap(
-              spacing: AppDesignSystem.spaceSM,
-              runSpacing: AppDesignSystem.spaceSM,
-              children:
-                  selectedColors.map((color) {
-                    final colorValue = _parseColor(color.hexCode);
-                    return Chip(
-                      avatar: CircleAvatar(
-                        backgroundColor: colorValue,
-                        radius: 10,
+            Container(
+              padding: const EdgeInsets.all(AppDesignSystem.spaceSM),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                border: Border.all(color: AppDesignSystem.primary),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: AppDesignSystem.primary,
                       ),
-                      label: Text(
-                        color.displayName,
-                        style: AppDesignSystem.bodySmall,
+                      const SizedBox(width: AppDesignSystem.spaceSM),
+                      Text(
+                        'Selected Colors:',
+                        style: AppDesignSystem.labelMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppDesignSystem.primary,
+                        ),
                       ),
-                      onDeleted: () => _removeColor(color.id),
-                      deleteIcon: const Icon(Icons.close, size: 16),
-                      visualDensity: VisualDensity.compact,
-                    );
-                  }).toList(),
+                    ],
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceSM),
+                  Wrap(
+                    spacing: AppDesignSystem.spaceSM,
+                    runSpacing: AppDesignSystem.spaceSM,
+                    children:
+                        selectedColors.map((color) {
+                          final colorValue = _parseColor(color.hexCode);
+                          return Chip(
+                            avatar: Container(
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                color: colorValue,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppDesignSystem.outline,
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                            label: Text(
+                              color.displayName,
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            onDeleted: () => _removeColor(color.id),
+                            deleteIcon: const Icon(Icons.close, size: 16),
+                            visualDensity: VisualDensity.compact,
+                            backgroundColor: AppDesignSystem.surface,
+                          );
+                        }).toList(),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppDesignSystem.spaceMD),
           ],
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 6,
-              crossAxisSpacing: AppDesignSystem.spaceSM,
-              mainAxisSpacing: AppDesignSystem.spaceSM,
-              childAspectRatio: 1,
+          // Show all server-loaded colors (includes custom colors)
+          if (availableColors.isNotEmpty) ...[
+            Divider(color: AppDesignSystem.outline),
+            const SizedBox(height: AppDesignSystem.spaceSM),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Available Colors',
+                  style: AppDesignSystem.labelMedium.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '${availableColors.length} total',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
-            itemCount: _colorPalette.length,
-            itemBuilder: (context, index) {
-              final colorData = _colorPalette[index];
-              final color = _parseColor(colorData['hex']!);
-              final isSelected = _isColorSelected(colorData['hex']!);
-              return _ColorSwatch(
-                color: color,
-                name: colorData['name']!,
-                isSelected: isSelected,
-                onTap: () => _addColor(colorData['name']!, colorData['hex']!),
-              );
-            },
-          ),
-          const SizedBox(height: AppDesignSystem.spaceMD),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: _showCustomColorDialog,
-              icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('Add Custom Color'),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppDesignSystem.spaceSM,
+            const SizedBox(height: AppDesignSystem.spaceSM),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 8,
+                crossAxisSpacing: AppDesignSystem.spaceSM,
+                mainAxisSpacing: AppDesignSystem.spaceSM,
+                childAspectRatio: 1,
+              ),
+              itemCount: availableColors.length,
+              itemBuilder: (context, index) {
+                final colorAttr = availableColors[index];
+                final color = _parseColor(colorAttr.hexCode);
+                final isSelected = widget.selectedColorIds.contains(
+                  colorAttr.id,
+                );
+                return _ColorSwatch(
+                  color: color,
+                  name: colorAttr.displayName,
+                  isSelected: isSelected,
+                  onTap: () => _toggleColorSelection(colorAttr.id),
+                );
+              },
+            ),
+            const SizedBox(height: AppDesignSystem.spaceMD),
+          ] else ...[
+            // Show loading state
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+                child: Column(
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: AppDesignSystem.spaceSM),
+                    Text(
+                      'Loading colors...',
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
+            const SizedBox(height: AppDesignSystem.spaceMD),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _showCustomColorDialog,
+                  icon: const Icon(Icons.add_circle_outline, size: 18),
+                  label: const Text('Add Custom Color'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDesignSystem.spaceSM,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppDesignSystem.spaceSM),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _showManageColorsDialog,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text('Manage Colors'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDesignSystem.spaceSM,
+                    ),
+                    foregroundColor: AppDesignSystem.error,
+                    side: BorderSide(color: AppDesignSystem.error),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -181,7 +272,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Custom Color'),
+            title: const Text('Add Custom Color'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -205,6 +296,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
+                    autofocus: true,
                   ),
                 ],
               ),
@@ -215,21 +307,380 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                onPressed: () {
+                onPressed: () async {
                   if (nameController.text.trim().isEmpty) {
-                    _showSnackBar('Please enter a color name', isError: true);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: const Text('Please enter a color name'),
+                        backgroundColor: AppDesignSystem.error,
+                      ),
+                    );
                     return;
                   }
+
+                  Navigator.pop(context);
+
                   final hexCode =
                       '#${pickerColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
-                  _addColor(nameController.text.trim(), hexCode);
-                  Navigator.pop(context);
+
+                  // Show loading indicator
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Row(
+                          children: [
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 12),
+                            Text('Adding custom color...'),
+                          ],
+                        ),
+                        duration: Duration(seconds: 3),
+                      ),
+                    );
+                  }
+
+                  await _addColor(nameController.text.trim(), hexCode);
                 },
                 child: const Text('Add'),
               ),
             ],
           ),
     );
+  }
+
+  void _showManageColorsDialog() {
+    final availableColors = ref.read(categoryColorsProvider);
+    final customColors =
+        availableColors.where((c) => c.metadata?['isCustom'] == true).toList();
+
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: Row(
+              children: [
+                Icon(Icons.palette, color: AppDesignSystem.error),
+                const SizedBox(width: 8),
+                const Text('Manage Colors'),
+              ],
+            ),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (customColors.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.error.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppDesignSystem.error),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: AppDesignSystem.error,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${customColors.length} custom color(s) found',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.error,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _deleteAllCustomColors(context),
+                            child: Text(
+                              'Delete All',
+                              style: TextStyle(color: AppDesignSystem.error),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  Flexible(
+                    child:
+                        availableColors.isEmpty
+                            ? const Padding(
+                              padding: EdgeInsets.all(32.0),
+                              child: Center(child: Text('No colors available')),
+                            )
+                            : ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: availableColors.length,
+                              itemBuilder: (context, index) {
+                                final color = availableColors[index];
+                                final colorValue = _parseColor(color.hexCode);
+                                // Check if it's a custom color
+                                final isCustom =
+                                    color.metadata?['isCustom'] == true;
+
+                                return ListTile(
+                                  leading: Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: colorValue,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppDesignSystem.outline,
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                  title: Text(color.displayName),
+                                  subtitle: Text(
+                                    color.hexCode ?? 'No hex code',
+                                    style: AppDesignSystem.bodySmall,
+                                  ),
+                                  trailing:
+                                      isCustom
+                                          ? IconButton(
+                                            icon: Icon(
+                                              Icons.delete,
+                                              color: AppDesignSystem.error,
+                                            ),
+                                            onPressed:
+                                                () => _confirmDeleteColor(
+                                                  context,
+                                                  color.id,
+                                                  color.displayName,
+                                                ),
+                                            tooltip: 'Delete custom color',
+                                          )
+                                          : Chip(
+                                            label: Text(
+                                              'System',
+                                              style: AppDesignSystem.labelSmall,
+                                            ),
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                          ),
+                                );
+                              },
+                            ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+    );
+  }
+
+  Future<void> _deleteAllCustomColors(BuildContext dialogContext) async {
+    final availableColors = ref.read(categoryColorsProvider);
+    final customColors =
+        availableColors.where((c) => c.metadata?['isCustom'] == true).toList();
+
+    if (customColors.isEmpty) {
+      _showSnackBar('No custom colors to delete');
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: dialogContext,
+      builder:
+          (context) => AlertDialog(
+            title: Row(
+              children: [
+                Icon(Icons.warning, color: AppDesignSystem.error),
+                const SizedBox(width: 8),
+                const Text('Delete All Custom Colors?'),
+              ],
+            ),
+            content: Text(
+              'Are you sure you want to delete ALL ${customColors.length} custom color(s)?\n\nThis action cannot be undone.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppDesignSystem.error,
+                ),
+                child: const Text('Delete All'),
+              ),
+            ],
+          ),
+    );
+
+    if (confirmed == true && mounted) {
+      try {
+        // Show loading
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text('Deleting ${customColors.length} colors...'),
+              ],
+            ),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+
+        final attributeService = ref.read(attributeServiceProvider);
+        int deletedCount = 0;
+
+        for (final color in customColors) {
+          final success = await attributeService.removeCustomColor(color.id);
+          if (success) {
+            deletedCount++;
+            // Remove from selection if it was selected
+            if (widget.selectedColorIds.contains(color.id)) {
+              final newSelection =
+                  widget.selectedColorIds
+                      .where((id) => id != color.id)
+                      .toList();
+              widget.onSelectionChanged(newSelection);
+            }
+          }
+        }
+
+        // Reload colors
+        await ref
+            .read(categoryAttributesProvider.notifier)
+            .loadCategoryAttributes(widget.category, forceReload: true);
+
+        if (mounted) {
+          setState(() {});
+          // Close manage dialog
+          Navigator.pop(dialogContext);
+          _showSnackBar('$deletedCount custom color(s) deleted successfully');
+        }
+      } catch (e) {
+        debugPrint('Error deleting all custom colors: $e');
+        _showSnackBar('Error deleting colors: ${e.toString()}', isError: true);
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteColor(
+    BuildContext context,
+    String colorId,
+    String colorName,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Delete Color?'),
+            content: Text(
+              'Are you sure you want to delete "$colorName"?\n\nThis action cannot be undone.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppDesignSystem.error,
+                ),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+    );
+
+    if (confirmed == true && mounted) {
+      await _deleteColorFromServer(colorId, colorName);
+    }
+  }
+
+  Future<void> _deleteColorFromServer(String colorId, String colorName) async {
+    try {
+      // Show loading
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                ),
+                SizedBox(width: 12),
+                Text('Deleting color...'),
+              ],
+            ),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+
+      final attributeService = ref.read(attributeServiceProvider);
+      final success = await attributeService.removeCustomColor(colorId);
+
+      if (success) {
+        // Remove from selection if it was selected
+        if (widget.selectedColorIds.contains(colorId)) {
+          final newSelection =
+              widget.selectedColorIds.where((id) => id != colorId).toList();
+          widget.onSelectionChanged(newSelection);
+        }
+
+        // Reload colors
+        await ref
+            .read(categoryAttributesProvider.notifier)
+            .loadCategoryAttributes(widget.category, forceReload: true);
+
+        if (mounted) {
+          setState(() {});
+          // Don't close the manage dialog - just refresh it
+          _showSnackBar('$colorName deleted successfully');
+
+          // Close and reopen the manage dialog to show updated list
+          Navigator.pop(context); // Close manage dialog
+          await Future.delayed(const Duration(milliseconds: 100));
+          _showManageColorsDialog(); // Reopen with refreshed data
+        }
+      } else {
+        _showSnackBar('Failed to delete color', isError: true);
+      }
+    } catch (e) {
+      debugPrint('Error deleting color: $e');
+      _showSnackBar('Error deleting color: ${e.toString()}', isError: true);
+    }
   }
 
   Color _parseColor(String? hexCode) {
@@ -241,11 +692,20 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
     }
   }
 
-  bool _isColorSelected(String hexCode) {
-    final availableColors = ref.read(categoryColorsProvider);
-    return availableColors.any(
-      (c) => c.hexCode == hexCode && widget.selectedColorIds.contains(c.id),
-    );
+  void _toggleColorSelection(String colorId) {
+    final isCurrentlySelected = widget.selectedColorIds.contains(colorId);
+    final List<String> newSelection;
+
+    if (isCurrentlySelected) {
+      // Remove from selection
+      newSelection =
+          widget.selectedColorIds.where((id) => id != colorId).toList();
+    } else {
+      // Add to selection
+      newSelection = [...widget.selectedColorIds, colorId];
+    }
+
+    widget.onSelectionChanged(newSelection);
   }
 
   void _removeColor(String colorId) {
@@ -256,8 +716,13 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
 
   Future<void> _addColor(String name, String hexCode) async {
     try {
+      debugPrint('ColorPicker: Adding color - Name: $name, Hex: $hexCode');
+
       // Check if color already exists in the available colors
       final availableColors = ref.read(categoryColorsProvider);
+      debugPrint(
+        'ColorPicker: Current available colors: ${availableColors.length}',
+      );
 
       // Try to find existing color by hex code first
       AttributeValue? existingColor;
@@ -265,8 +730,11 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
         existingColor = availableColors.firstWhere(
           (c) => c.hexCode?.toLowerCase() == hexCode.toLowerCase(),
         );
+        debugPrint(
+          'ColorPicker: Found existing color: ${existingColor.displayName}',
+        );
       } catch (e) {
-        // Color doesn't exist, which is fine
+        debugPrint('ColorPicker: Color does not exist yet, will create new');
       }
 
       // If color exists, just select it instead of creating duplicate
@@ -282,21 +750,47 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
       }
 
       // Color doesn't exist, try to add as custom color
+      debugPrint('ColorPicker: Calling attributeService.addCustomColor');
       final attributeService = ref.read(attributeServiceProvider);
       final customColor = await attributeService.addCustomColor(name, hexCode);
 
       if (customColor != null) {
+        debugPrint(
+          'ColorPicker: Custom color added successfully: ${customColor.id}',
+        );
+
+        // Reload colors from server with force reload to get the new custom color
+        debugPrint('ColorPicker: Force reloading category attributes');
         await ref
             .read(categoryAttributesProvider.notifier)
-            .loadCategoryAttributes(widget.category);
+            .loadCategoryAttributes(widget.category, forceReload: true);
+
+        // Force a rebuild to show the new color
+        if (mounted) {
+          setState(() {});
+        }
+
+        // Give a small delay to ensure the provider has updated
+        await Future.delayed(const Duration(milliseconds: 300));
+
+        // Select the newly added color
         final newSelection = [...widget.selectedColorIds, customColor.id];
+        debugPrint(
+          'ColorPicker: Selecting new color. New selection: $newSelection',
+        );
         widget.onSelectionChanged(newSelection);
-        _showSnackBar('$name color added successfully');
+
+        _showSnackBar('$name color added and selected');
       } else {
+        debugPrint(
+          'ColorPicker: Failed to add custom color - service returned null',
+        );
         _showSnackBar('Failed to add color', isError: true);
       }
-    } catch (e) {
-      _showSnackBar('Unable to add color', isError: true);
+    } catch (e, stackTrace) {
+      debugPrint('ColorPicker Error adding color: $e');
+      debugPrint('Stack trace: $stackTrace');
+      _showSnackBar('Unable to add color: ${e.toString()}', isError: true);
     }
   }
 

@@ -37,24 +37,37 @@ class CategoryAttributesState {
 }
 
 /// Notifier for managing category attributes
-class CategoryAttributesNotifier extends StateNotifier<CategoryAttributesState> {
+class CategoryAttributesNotifier
+    extends StateNotifier<CategoryAttributesState> {
   final AttributeService _attributeService;
 
-  CategoryAttributesNotifier(this._attributeService) : super(const CategoryAttributesState());
+  CategoryAttributesNotifier(this._attributeService)
+    : super(const CategoryAttributesState());
 
   /// Load attributes for a specific category
-  Future<void> loadCategoryAttributes(String category) async {
+  Future<void> loadCategoryAttributes(
+    String category, {
+    bool forceReload = false,
+  }) async {
     if (category.isEmpty) return;
-    
-    // Don't reload if we already have data for this category
-    if (state.currentCategory == category && state.attributes.isNotEmpty) {
+
+    // Don't reload if we already have data for this category (unless forced)
+    if (!forceReload &&
+        state.currentCategory == category &&
+        state.attributes.isNotEmpty) {
       return;
     }
 
-    state = state.copyWith(isLoading: true, error: null, currentCategory: category);
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      currentCategory: category,
+    );
 
     try {
-      final attributes = await _attributeService.getCategoryAttributes(category);
+      final attributes = await _attributeService.getCategoryAttributes(
+        category,
+      );
       state = state.copyWith(
         attributes: attributes,
         isLoading: false,
@@ -86,10 +99,13 @@ class CategoryAttributesNotifier extends StateNotifier<CategoryAttributesState> 
 }
 
 /// Provider for category attributes
-final categoryAttributesProvider = StateNotifierProvider<CategoryAttributesNotifier, CategoryAttributesState>((ref) {
-  final attributeService = ref.watch(attributeServiceProvider);
-  return CategoryAttributesNotifier(attributeService);
-});
+final categoryAttributesProvider =
+    StateNotifierProvider<CategoryAttributesNotifier, CategoryAttributesState>((
+      ref,
+    ) {
+      final attributeService = ref.watch(attributeServiceProvider);
+      return CategoryAttributesNotifier(attributeService);
+    });
 
 /// Provider for colors based on current category
 final categoryColorsProvider = Provider<List<AttributeValue>>((ref) {
@@ -170,37 +186,38 @@ class ProductAttributesNotifier extends StateNotifier<ProductAttributesState> {
   void clearSelections() {
     state = const ProductAttributesState();
   }
+
   /// Generate variants based on selected attributes
   List<ProductVariant> generateVariants() {
     final variants = <ProductVariant>[];
-    
+
     // Generate variants for color and size combinations
     for (final colorId in state.selectedColorIds) {
       for (final sizeId in state.selectedSizeIds) {
         final variant = ProductVariant(
           id: '${colorId}_$sizeId',
           productId: '', // Will be set when product is created
-          attributes: {
-            'color': colorId,
-            'size': sizeId,
-          },
-          stock: 0,   // Will be set by user
-          sku: '',    // Will be generated
+          attributes: {'color': colorId, 'size': sizeId},
+          stock: 0, // Will be set by user
+          sku: '', // Will be generated
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
         );
         variants.add(variant);
       }
     }
-    
+
     return variants;
   }
 }
 
 /// Provider for selected product attributes
-final productAttributesProvider = StateNotifierProvider<ProductAttributesNotifier, ProductAttributesState>((ref) {
-  return ProductAttributesNotifier();
-});
+final productAttributesProvider =
+    StateNotifierProvider<ProductAttributesNotifier, ProductAttributesState>((
+      ref,
+    ) {
+      return ProductAttributesNotifier();
+    });
 
 /// Provider for generated variants
 final productVariantsProvider = Provider<List<ProductVariant>>((ref) {

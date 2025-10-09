@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import '../data/models/attribute_models.dart';
 import 'package:zemen/app/config/config.dart';
+import 'package:zemen/features/auth/utils/token_storage.dart';
 
 /// Service for managing product attributes (colors, sizes, materials, etc.)
 /// Loads data from the server API
@@ -18,7 +19,9 @@ class AttributeService {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> colorsJson = data['data'];
-          return colorsJson.map((json) => AttributeValue.fromJson(json)).toList();
+          return colorsJson
+              .map((json) => AttributeValue.fromJson(json))
+              .toList();
         }
       }
       throw Exception('Failed to load colors: ${response.statusCode}');
@@ -28,17 +31,22 @@ class AttributeService {
       return [];
     }
   }
+
   /// Get sizes for a specific category
   Future<List<AttributeValue>> getSizes(String category) async {
     try {
       final response = await http.get(
-        Uri.parse('$_baseUrl/sizes').replace(queryParameters: {'category': category})
+        Uri.parse(
+          '$_baseUrl/sizes',
+        ).replace(queryParameters: {'category': category}),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> sizesJson = data['data'];
-          return sizesJson.map((json) => AttributeValue.fromJson(json)).toList();
+          return sizesJson
+              .map((json) => AttributeValue.fromJson(json))
+              .toList();
         }
       }
       throw Exception('Failed to load sizes: ${response.statusCode}');
@@ -48,17 +56,22 @@ class AttributeService {
       return [];
     }
   }
+
   /// Get materials for a specific category
   Future<List<AttributeValue>> getMaterials(String category) async {
     try {
       final response = await http.get(
-        Uri.parse('$_baseUrl/materials').replace(queryParameters: {'category': category})
+        Uri.parse(
+          '$_baseUrl/materials',
+        ).replace(queryParameters: {'category': category}),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> materialsJson = data['data'];
-          return materialsJson.map((json) => AttributeValue.fromJson(json)).toList();
+          return materialsJson
+              .map((json) => AttributeValue.fromJson(json))
+              .toList();
         }
       }
       throw Exception('Failed to load materials: ${response.statusCode}');
@@ -67,44 +80,63 @@ class AttributeService {
       // Fallback to empty list
       return [];
     }
-  }  /// Get all attributes for a specific category
-  Future<Map<String, AttributeDefinition>> getCategoryAttributes(String category) async {
+  }
+
+  /// Get all attributes for a specific category
+  /// Get category attributes including user-specific custom colors
+  Future<Map<String, AttributeDefinition>> getCategoryAttributes(
+    String category,
+  ) async {
     try {
+      // Get user token for authentication (to include user-specific custom colors)
+      final token = await TokenStorage.getAccessToken();
+
+      final headers = <String, String>{'Content-Type': 'application/json'};
+
+      // Add auth header if user is logged in
+      if (token != null) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+
       final response = await http.get(
-        Uri.parse('$_baseUrl/categories/$category/attributes')
+        Uri.parse('$_baseUrl/categories/$category/attributes'),
+        headers: headers,
       );
-        if (response.statusCode == 200) {
+      if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true && data['attributes'] != null) {
           final Map<String, dynamic> attributesJson = data['attributes'];
           Map<String, AttributeDefinition> attributes = {};
-          
+
           attributesJson.forEach((key, value) {
             // The API response has 'definition' and 'values' fields
             // We need to merge them for the AttributeDefinition model
             final definition = value['definition'];
             final values = value['values'] as List<dynamic>;
-            
+
             // Create a merged JSON object for AttributeDefinition
             final mergedJson = Map<String, dynamic>.from(definition);
             mergedJson['values'] = values;
-            
+
             attributes[key] = AttributeDefinition.fromJson(mergedJson);
           });
-          
+
           return attributes;
         } else {
           _logger.e('DEBUG: Invalid response structure: ${data.keys.toList()}');
         }
       }
-      throw Exception('Failed to load category attributes: ${response.statusCode}');
+      throw Exception(
+        'Failed to load category attributes: ${response.statusCode}',
+      );
     } catch (e) {
       _logger.e('Error loading category attributes from API: $e');
       // Fallback to empty map
       return {};
     }
   }
+
   /// Generate product variants based on selected attributes
   Future<List<ProductVariant>> generateVariants({
     required List<String> colorIds,
@@ -129,7 +161,9 @@ class AttributeService {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final List<dynamic> variantsJson = data['data'] ?? [];
-        return variantsJson.map((json) => ProductVariant.fromJson(json)).toList();
+        return variantsJson
+            .map((json) => ProductVariant.fromJson(json))
+            .toList();
       }
       throw Exception('Failed to generate variants: ${response.statusCode}');
     } catch (e) {
@@ -137,16 +171,27 @@ class AttributeService {
       return [];
     }
   }
-  /// Add a custom color to the server
-  Future<AttributeValue?> addCustomColor(String colorName, String hexCode) async {
+
+  /// Add a custom color to the server (user-specific)
+  Future<AttributeValue?> addCustomColor(
+    String colorName,
+    String hexCode,
+  ) async {
     try {
+      // Get user token for authentication
+      final token = await TokenStorage.getAccessToken();
+      if (token == null) {
+        _logger.e('No authentication token available');
+        return null;
+      }
+
       final response = await http.post(
         Uri.parse('$_baseUrl/colors/custom'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'colorName': colorName,
-          'hexCode': hexCode,
-        }),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: json.encode({'colorName': colorName, 'hexCode': hexCode}),
       );
 
       if (response.statusCode == 201) {
@@ -159,15 +204,25 @@ class AttributeService {
       return null;
     }
   }
-  /// Remove a custom color from the server
+
+  /// Remove a custom color from the server (user-specific)
   Future<bool> removeCustomColor(String colorId) async {
     try {
+      // Get user token for authentication
+      final token = await TokenStorage.getAccessToken();
+      if (token == null) {
+        _logger.e('No authentication token available');
+        return false;
+      }
+
       final response = await http.delete(
         Uri.parse('$_baseUrl/colors/custom/$colorId'),
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       return response.statusCode == 200;
-    } catch (e) {      _logger.e('Error removing custom color: $e');
+    } catch (e) {
+      _logger.e('Error removing custom color: $e');
       return false;
     }
   }

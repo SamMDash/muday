@@ -14,6 +14,7 @@ import '../../services/product_management_service.dart';
 import '../../services/product_draft_service.dart';
 import 'package:uuid/uuid.dart';
 import 'drafts_screen.dart';
+import '../widgets/addproducts/color_picker.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key});
@@ -517,158 +518,88 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return 'Keep going! You\'re making progress';
   }
 
-  Widget _buildStepIndicator() {
+  Widget _buildCompactStepIndicator() {
     final steps = [
-      {'icon': Icons.info_outline, 'label': 'Basic Info', 'step': 0},
-      {'icon': Icons.attach_money, 'label': 'Pricing', 'step': 1},
-      {'icon': Icons.palette_outlined, 'label': 'Attributes', 'step': 2},
+      {'icon': Icons.info_outline, 'label': 'Basic', 'step': 0},
+      {'icon': Icons.attach_money, 'label': 'Price', 'step': 1},
+      {'icon': Icons.palette_outlined, 'label': 'Attrs', 'step': 2},
       {'icon': Icons.style, 'label': 'Variants', 'step': 3},
     ];
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignSystem.outline),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.shadow.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children:
-            steps.asMap().entries.map((entry) {
-              final step = entry.value;
-              final stepNum = step['step'] as int;
-              final isCompleted = _isStepComplete(stepNum);
-              final isCurrent = _currentStep == stepNum;
-              final isClickable = stepNum <= _currentStep || isCompleted;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children:
+          steps.asMap().entries.map((entry) {
+            final step = entry.value;
+            final stepNum = step['step'] as int;
+            final isCompleted = _isStepComplete(stepNum);
+            final isCurrent = _currentStep == stepNum;
 
-              return Expanded(
-                child: Tooltip(
-                  message:
-                      isClickable
-                          ? 'Go to ${step['label']}'
-                          : 'Complete previous steps first',
-                  child: MouseRegion(
-                    cursor:
-                        isClickable
-                            ? SystemMouseCursors.click
-                            : SystemMouseCursors.forbidden,
-                    child: InkWell(
-                      onTap: isClickable ? () => _goToStep(stepNum) : null,
-                      borderRadius: BorderRadius.circular(24),
-                      splashColor:
-                          isClickable
-                              ? AppDesignSystem.primary.withValues(alpha: 0.2)
-                              : Colors.transparent,
-                      highlightColor:
-                          isClickable
-                              ? AppDesignSystem.primary.withValues(alpha: 0.1)
-                              : Colors.transparent,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+            return Expanded(
+              child: InkWell(
+                onTap: () => _goToStep(stepNum),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 4,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color:
+                              isCompleted
+                                  ? AppDesignSystem.success
+                                  : isCurrent
+                                  ? AppDesignSystem.onPrimary
+                                  : AppDesignSystem.onPrimary.withValues(
+                                    alpha: 0.3,
+                                  ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color:
+                                isCurrent
+                                    ? AppDesignSystem.onPrimary
+                                    : Colors.transparent,
+                            width: 2,
+                          ),
                         ),
-                        child: Column(
-                          children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color:
-                                    isCompleted
-                                        ? AppDesignSystem.success
-                                        : isCurrent
-                                        ? AppDesignSystem.primary
-                                        : AppDesignSystem.surfaceContainer,
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color:
-                                      isCompleted
-                                          ? AppDesignSystem.success
-                                          : isCurrent
-                                          ? AppDesignSystem.primary
-                                          : AppDesignSystem.outline,
-                                  width: isCurrent ? 3 : 2,
-                                ),
-                                boxShadow:
-                                    isCurrent
-                                        ? [
-                                          BoxShadow(
-                                            color: AppDesignSystem.primary
-                                                .withValues(alpha: 0.3),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                        : null,
-                              ),
-                              child: Icon(
-                                isCompleted
-                                    ? Icons.check_circle
-                                    : step['icon'] as IconData,
-                                color:
-                                    isCompleted || isCurrent
-                                        ? AppDesignSystem.onPrimary
-                                        : AppDesignSystem.onSurfaceVariant,
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              step['label'] as String,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight:
-                                    isCurrent
-                                        ? FontWeight.bold
-                                        : isCompleted
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                color:
-                                    isCompleted || isCurrent
-                                        ? AppDesignSystem.onSurface
-                                        : AppDesignSystem.onSurfaceVariant,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            if (isCurrent)
-                              Container(
-                                margin: const EdgeInsets.only(top: 4),
-                                width: 24,
-                                height: 3,
-                                decoration: BoxDecoration(
-                                  color: AppDesignSystem.primary,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                            if (!isClickable && !isCurrent)
-                              Container(
-                                margin: const EdgeInsets.only(top: 4),
-                                child: Icon(
-                                  Icons.lock_outline,
-                                  size: 12,
-                                  color: AppDesignSystem.onSurfaceVariant
-                                      .withValues(alpha: 0.5),
-                                ),
-                              ),
-                          ],
+                        child: Icon(
+                          isCompleted
+                              ? Icons.check_circle
+                              : step['icon'] as IconData,
+                          color:
+                              isCompleted || isCurrent
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.onPrimary.withValues(
+                                    alpha: 0.7,
+                                  ),
+                          size: 20,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 4),
+                      Text(
+                        step['label'] as String,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight:
+                              isCurrent ? FontWeight.bold : FontWeight.normal,
+                          color: AppDesignSystem.onPrimary,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
-              );
-            }).toList(),
-      ),
+              ),
+            );
+          }).toList(),
     );
   }
 
@@ -742,31 +673,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ],
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
+          preferredSize: const Size.fromHeight(80),
           child: Container(
             color: AppDesignSystem.primary,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Step counter
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: LinearProgressIndicator(
-                        value: completedSteps / totalSteps,
-                        backgroundColor: AppDesignSystem.onPrimary.withValues(
-                          alpha: 0.3,
-                        ),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppDesignSystem.success,
-                        ),
-                        minHeight: 6,
-                        borderRadius: BorderRadius.circular(3),
+                    Text(
+                      _getProgressText(completedSteps, totalSteps),
+                      style: TextStyle(
+                        color: AppDesignSystem.onPrimary.withValues(alpha: 0.9),
+                        fontSize: 12,
                       ),
                     ),
-                    const SizedBox(width: 12),
                     Text(
-                      '$completedSteps/$totalSteps',
+                      'Step ${_currentStep + 1}/$totalSteps',
                       style: const TextStyle(
                         color: AppDesignSystem.onPrimary,
                         fontWeight: FontWeight.bold,
@@ -775,14 +701,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  _getProgressText(completedSteps, totalSteps),
-                  style: TextStyle(
-                    color: AppDesignSystem.onPrimary.withValues(alpha: 0.9),
-                    fontSize: 12,
-                  ),
-                ),
+                const SizedBox(height: 12),
+                // Step icons navigation
+                _buildCompactStepIndicator(),
               ],
             ),
           ),
@@ -834,8 +755,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildStepIndicator(),
-                const SizedBox(height: 24),
                 // Show only current step content
                 if (_currentStep == 0) _buildBasicInfoSection(),
                 if (_currentStep == 1) _buildPricingSection(),
@@ -893,10 +812,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           Expanded(
             flex: _currentStep == 0 ? 1 : 2,
             child: ElevatedButton.icon(
-              onPressed:
-                  _currentStep < 3
-                      ? (_isStepComplete(_currentStep) ? _goToNextStep : null)
-                      : null,
+              onPressed: _currentStep < 3 ? _goToNextStep : null,
               icon: Icon(
                 _currentStep < 3 ? Icons.arrow_forward : Icons.check,
                 size: 20,
@@ -907,9 +823,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor:
-                    _isStepComplete(_currentStep)
+                    _currentStep < 3
                         ? AppDesignSystem.primary
-                        : AppDesignSystem.disabled,
+                        : (_isStepComplete(_currentStep)
+                            ? AppDesignSystem.primary
+                            : AppDesignSystem.disabled),
                 foregroundColor: AppDesignSystem.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 elevation: 0,
@@ -2243,15 +2161,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   /// Single color selector for variant creation
   Widget _buildSingleColorSelector() {
-    final availableColors = ref.watch(categoryColorsProvider);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
+            const Icon(
+              Icons.palette_outlined,
+              color: AppDesignSystem.primary,
+              size: 20,
+            ),
+            const SizedBox(width: 8),
             const Text(
-              'Select Color',
+              'Select Color for Variant',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 8),
@@ -2259,82 +2181,39 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.green[100],
+                  color: AppDesignSystem.successContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.check, size: 14, color: Colors.green),
-                    SizedBox(width: 4),
+                    Icon(Icons.check, size: 14, color: AppDesignSystem.success),
+                    const SizedBox(width: 4),
                     Text(
                       'Selected',
-                      style: TextStyle(fontSize: 12, color: Colors.green),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppDesignSystem.success,
+                      ),
                     ),
                   ],
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 12),
-        if (availableColors.isEmpty)
-          const Text('Loading colors...', style: TextStyle(color: Colors.grey))
-        else
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children:
-                availableColors.map((color) {
-                  final isSelected = _currentVariantColorId == color.id;
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _currentVariantColorId = color.id;
-                      });
-                    },
-                    child: Container(
-                      width: 80,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: isSelected ? Colors.black : Colors.grey[300]!,
-                          width: isSelected ? 2 : 1,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                        color:
-                            isSelected
-                                ? Colors.black.withValues(alpha: 0.05)
-                                : null,
-                      ),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: Color(
-                                int.parse(
-                                  color.hexCode?.replaceFirst('#', '0xFF') ??
-                                      '0xFF000000',
-                                ),
-                              ),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.grey[300]!),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            color.displayName,
-                            style: const TextStyle(fontSize: 11),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-          ),
+        const SizedBox(height: 16),
+        // Use the ColorPicker widget with single selection mode
+        ColorPicker(
+          category: 'all',
+          selectedColorIds:
+              _currentVariantColorId != null ? [_currentVariantColorId!] : [],
+          onSelectionChanged: (selectedIds) {
+            setState(() {
+              // For variant creation, we only want one color at a time
+              _currentVariantColorId =
+                  selectedIds.isNotEmpty ? selectedIds.last : null;
+            });
+          },
+        ),
       ],
     );
   }
