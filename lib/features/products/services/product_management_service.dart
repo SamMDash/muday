@@ -181,21 +181,31 @@ class ProductManagementService {
       logger.i('Response body: ${response.body}');
 
       if (response.statusCode == 200) {
-        final product = Product.fromJson(json.decode(response.body));
+        final responseData = json.decode(response.body);
+        logger.i('Response data keys: ${responseData.keys.toList()}');
+
+        final product = Product.fromJson(responseData);
         logger.i('Successfully updated product status to: ${product.status}');
+        logger.i('Product has ${product.variants.length} variants');
 
         // Clear the cache to ensure fresh data is loaded
         await _productService.clearCache();
 
         return product;
       } else {
-        logger.e('Failed to update product status: ${response.statusCode}');
-        throw Exception(
-          'Failed to update product status: ${response.statusCode}',
+        final errorData = json.decode(response.body);
+        final errorMessage =
+            errorData['message'] ?? 'Failed to update product status';
+        logger.e(
+          'Failed to update product status: ${response.statusCode} - $errorMessage',
         );
+        throw Exception('$errorMessage (Status: ${response.statusCode})');
       }
     } catch (e) {
       logger.e('Error updating product status: $e');
+      if (e is Exception) {
+        rethrow;
+      }
       throw Exception('Failed to update product status: $e');
     }
   }

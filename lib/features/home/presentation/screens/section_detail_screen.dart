@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
@@ -369,18 +369,28 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                     if (index >= _filteredProducts.length) return null;
                     final product = _filteredProducts[index];
 
-                    return FashionProductCard(
-                      id: product.id?.toString(),
+                    return ProductCard(
+                      id: product.id?.toString() ?? '',
                       name: product.name ?? 'Unknown Product',
+                      description: product.description ?? '',
                       price: (product.price ?? 0.0).toDouble(),
                       imageUrl:
                           (product.images != null && product.images.isNotEmpty)
                               ? product.images.first
                               : '',
+                      category: product.category ?? '',
+                      color: product.colors?.cast<String>() ?? [],
+                      images: product.images ?? [],
+                      brand: product.brand ?? '',
+                      countInStock: product.countInStock ?? 0,
+                      rating: (product.rating ?? 0.0).toDouble(),
+                      numReviews: product.numReviews ?? 0,
+                      material: product.material ?? '',
                       discount: (product.discount ?? 0.0).toDouble(),
                       isNew: product.isNew ?? false,
-                      isWishlisted: wishlistState.isInWishlist(product.id),
-                      onTap: () {
+                      isFavorite: wishlistState.isInWishlist(product.id),
+                      heroTag: 'section_detail_$index',
+                      onPress: () {
                         // Navigate to product detail
                       },
                       onFavorite: () {
@@ -424,8 +434,6 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                             .read(cartProviderNotifier.notifier)
                             .addItem(product, 1);
                       },
-                      colors: product.colors?.cast<String>(),
-                      heroTag: 'section_detail_$index',
                     );
                   }, childCount: _filteredProducts.length),
                 ),

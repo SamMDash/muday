@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_item_widget.dart';
-import 'package:zemen/features/cart/presentation/widgets/simple_product_card.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/cart/presentation/widgets/sticky_checkout_bar.dart';
 import 'package:zemen/features/cart/presentation/widgets/discount_code_section.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/added_to_bag_sheet.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -298,16 +300,41 @@ class _CartScreenState extends ConsumerState<CartScreen>
               itemCount: products.length,
               itemBuilder: (context, index) {
                 final product = products[index];
-                return SimpleProductCard(
+                return ProductCard(
+                  id: product['id']?.toString() ?? index.toString(),
                   name: product['name'] ?? 'Product Name',
+                  description: product['description'] ?? '',
                   price: product['price']?.toDouble() ?? 0.0,
-                  originalPrice: product['originalPrice']?.toDouble(),
-                  imageUrl: product['image'],
-                  onTap: () {
+                  imageUrl: product['image'] ?? '',
+                  category: product['category'] ?? '',
+                  color: product['colors']?.cast<String>() ?? [],
+                  images: product['images']?.cast<String>() ?? [product['image'] ?? ''],
+                  brand: product['brand'] ?? '',
+                  countInStock: product['stock']?.toInt() ?? 0,
+                  rating: product['rating']?.toDouble() ?? 0.0,
+                  numReviews: product['numReviews']?.toInt() ?? 0,
+                  material: product['material'] ?? '',
+                  discount: product['originalPrice'] != null && product['originalPrice'] > product['price']
+                      ? ((product['originalPrice'] - product['price']) / product['originalPrice'] * 100).toDouble()
+                      : null,
+                  onPress: () {
                     // Navigate to product detail
                   },
-                  onAddToBag: () {
-                    // Add to cart functionality
+                  onAddToCart: () {
+                    // Show the added to bag sheet
+                    AddedToBagSheet.show(
+                      context,
+                      productName: product['name'] ?? 'Product',
+                      price: product['price']?.toDouble() ?? 0.0,
+                      originalPrice: product['originalPrice']?.toDouble(),
+                      imageUrl: product['image'],
+                      cartItemCount: 1,
+                      onViewBag: () {
+                        // Navigate to cart screen (index 2 in the shell)
+                        ref.read(navigationStateProvider.notifier).setSelectedTab(2);
+                      },
+                    );
+
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('${product['name']} added to bag'),

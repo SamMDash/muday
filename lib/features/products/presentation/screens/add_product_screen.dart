@@ -2459,7 +2459,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  /// Build live product preview using FashionProductCard
+  /// Build live product preview using ProductCard
   Widget _buildProductPreview() {
     // Need at least name and one variant with image to show preview
     if (_nameController.text.isEmpty || _createdVariants.isEmpty) {

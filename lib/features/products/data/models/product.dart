@@ -91,7 +91,14 @@ class Product {
   List<String> get variantColors {
     if (variants.isEmpty) return colors;
     return variants
-        .map((v) => v['colorLabel'] as String?)
+        .map((v) {
+          // Try attributeLabels first (new format)
+          if (v['attributeLabels'] != null && v['attributeLabels'] is Map) {
+            return v['attributeLabels']['color'] as String?;
+          }
+          // Fallback to legacy format
+          return v['colorLabel'] as String?;
+        })
         .whereType<String>()
         .toSet()
         .toList();
@@ -101,7 +108,14 @@ class Product {
   List<String> get variantSizes {
     if (variants.isEmpty) return sizes;
     return variants
-        .map((v) => v['sizeLabel'] as String?)
+        .map((v) {
+          // Try attributeLabels first (new format)
+          if (v['attributeLabels'] != null && v['attributeLabels'] is Map) {
+            return v['attributeLabels']['size'] as String?;
+          }
+          // Fallback to legacy format
+          return v['sizeLabel'] as String?;
+        })
         .whereType<String>()
         .toSet()
         .toList();
@@ -112,20 +126,50 @@ class Product {
     if (variants.isEmpty) return null;
     try {
       return variants.map((v) {
+        // Extract attributes and attributeLabels from backend response
+        Map<String, String> attributes = {};
+        Map<String, String> attributeLabels = {};
+
+        // Backend sends attributes and attributeLabels as objects
+        if (v['attributes'] != null) {
+          final attrsData = v['attributes'];
+          if (attrsData is Map) {
+            attrsData.forEach((key, value) {
+              attributes[key.toString()] = value.toString();
+            });
+          }
+        }
+
+        if (v['attributeLabels'] != null) {
+          final labelsData = v['attributeLabels'];
+          if (labelsData is Map) {
+            labelsData.forEach((key, value) {
+              attributeLabels[key.toString()] = value.toString();
+            });
+          }
+        }
+
+        // Fallback to legacy format (colorId, sizeId, colorLabel, sizeLabel)
+        if (attributes.isEmpty) {
+          attributes = {
+            'color': v['colorId'] ?? v['color'] ?? '',
+            'size': v['sizeId'] ?? v['size'] ?? '',
+          };
+        }
+
+        if (attributeLabels.isEmpty) {
+          attributeLabels = {
+            'color': v['colorLabel'] ?? v['color'] ?? '',
+            'size': v['sizeLabel'] ?? v['size'] ?? '',
+          };
+        }
+
         return ProductVariant(
           id: v['id'] ?? v['_id'] ?? '',
           productId: id,
           sku: v['sku'] ?? '',
-          // attributes Map stores IDs for database queries
-          attributes: Map<String, String>.from({
-            'color': v['colorId'] ?? v['color'] ?? '',
-            'size': v['sizeId'] ?? v['size'] ?? '',
-          }),
-          // attributeLabels Map stores display names for UI
-          attributeLabels: Map<String, String>.from({
-            'color': v['colorLabel'] ?? v['color'] ?? '',
-            'size': v['sizeLabel'] ?? v['size'] ?? '',
-          }),
+          attributes: attributes,
+          attributeLabels: attributeLabels,
           images:
               (v['images'] as List<dynamic>?)
                   ?.map((e) => e.toString())

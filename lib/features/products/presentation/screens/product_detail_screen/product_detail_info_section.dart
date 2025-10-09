@@ -4,7 +4,7 @@ import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart'; // Import kIsWeb
-import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
@@ -543,20 +543,29 @@ class _ProductDetailRightSectionState
                     padding: const EdgeInsets.only(right: 16.0),
                     child: SizedBox(
                       width: 140, // Increased width for each card
-                      child: FashionProductCard(
+                      child: ProductCard(
+                        id: product.id,
                         name: product.name,
+                        description: product.description,
                         price: product.price,
                         imageUrl:
                             product.images.isNotEmpty
                                 ? product.images.first
                                 : product.imageUrl,
+                        category: product.category,
+                        color: product.colors,
+                        images: product.images,
+                        brand: product.brand,
+                        countInStock: product.stock,
+                        rating: product.rating,
+                        numReviews: product.reviewCount,
+                        material: product.material,
                         discount: product.discount ?? 0,
                         isNew: false,
-                        isWishlisted: ref
+                        isFavorite: ref
                             .read(wishlistProvider)
                             .isInWishlist(product.id),
-                        colors: product.colors,
-                        onTap: () {
+                        onPress: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(

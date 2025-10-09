@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/home/presentation/widgets/cards/fashion_product_card.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -128,20 +128,27 @@ class ProductGrid extends ConsumerWidget {
           ); // Create unique hero tag for each product in grid
           final heroTag =
               '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
-          return FashionProductCard(
+          return ProductCard(
             id: product.id,
             name: product.name,
+            description: product.description ?? '',
             price: product.price,
             imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+            category: product.category ?? '',
+            color: product.variantColors ?? [],
+            images: product.images ?? [],
+            brand: product.brand ?? '',
+            countInStock: product.countInStock ?? 0,
+            rating: product.rating ?? 0.0,
+            numReviews: product.numReviews ?? 0,
+            material: product.material ?? '',
             discount: product.discount ?? 0.0,
             isNew: product.isNew ?? false,
-            isWishlisted: isInWishlist,
-            colors: product.variantColors, // Use colors from variants
-            sizes: product.variantSizes,
+            isFavorite: isInWishlist,
             variants:
                 product.productVariants, // Pass variants for image switching
             heroTag: heroTag,
-            onTap: () {
+            onPress: () {
               // Navigate to product detail page
               Navigator.push(
                 context,

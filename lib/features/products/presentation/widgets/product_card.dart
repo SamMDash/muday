@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/utils/image_fallback_service.dart';
+import '../../../../shared/services/logger_service.dart';
 import '../../data/models/product.dart';
 import '../../data/models/attribute_models.dart';
 import '../../../sellers/presentation/widgets/trust_indicators.dart';
@@ -34,6 +36,10 @@ class ProductCard extends StatefulWidget {
   final VoidCallback? onFavorite;
   final bool isFavorite;
 
+  // Fashion card specific features
+  final bool isNew;
+  final VoidCallback? onAddToCart;
+
   const ProductCard({
     required this.id,
     required this.name,
@@ -59,6 +65,9 @@ class ProductCard extends StatefulWidget {
     this.showSellerInfo = false,
     this.onFavorite,
     this.isFavorite = false,
+    // Fashion card parameters
+    this.isNew = false,
+    this.onAddToCart,
     super.key,
   });
 
@@ -72,6 +81,8 @@ class ProductCard extends StatefulWidget {
     bool showSellerInfo = false,
     List<ProductVariant>? variants,
     String? heroTag,
+    bool isNew = false,
+    VoidCallback? onAddToCart,
     Key? key,
   }) : this(
          key: key,
@@ -98,6 +109,8 @@ class ProductCard extends StatefulWidget {
          showSellerInfo: showSellerInfo,
          onFavorite: onFavorite,
          isFavorite: isFavorite,
+         isNew: isNew,
+         onAddToCart: onAddToCart,
        );
 
   @override
@@ -441,29 +454,26 @@ class ProductCardState extends State<ProductCard>
             ),
           ),
 
-        // Discount Badge
-        if (hasDiscount)
-          Positioned(
-            top: AppDesignSystem.spaceXS,
-            left: AppDesignSystem.spaceXS,
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceXS,
-                vertical: AppDesignSystem.spaceXS / 2,
-              ),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.error,
-                borderRadius: BorderRadius.circular(AppDesignSystem.space1),
-              ),
-              child: Text(
-                '-${widget.discount!.toStringAsFixed(0)}%',
-                style: AppDesignSystem.labelSmall.copyWith(
-                  color: AppDesignSystem.onError,
-                  fontWeight: FontWeight.bold,
+        // Badges (NEW and Discount)
+        Positioned(
+          top: AppDesignSystem.spaceXS,
+          left: AppDesignSystem.spaceXS,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // NEW Badge
+              if (widget.isNew) _buildBadge('NEW', AppDesignSystem.primary),
+              // Discount Badge
+              if (hasDiscount) ...[
+                if (widget.isNew) SizedBox(height: AppDesignSystem.spaceXS),
+                _buildBadge(
+                  '-${widget.discount!.toStringAsFixed(0)}%',
+                  AppDesignSystem.error,
                 ),
-              ),
-            ),
+              ],
+            ],
           ),
+        ),
 
         // Favorite button (top right) - Enhanced version
         if (widget.onFavorite != null)
@@ -874,31 +884,93 @@ class ProductCardState extends State<ProductCard>
 
   // Helper method to build product image with or without Hero animation
   Widget _buildProductImage(double imageHeight) {
+    final hasImage = _currentImageUrl.isNotEmpty;
+
+    // Use original URL if valid, only fallback if it's unreliable
+    final imageUrl =
+        hasImage
+            ? ImageFallbackService.getReliableImageUrl(
+              _currentImageUrl,
+              productId: widget.id,
+            )
+            : '';
+
     final imageWidget = SizedBox(
       height: imageHeight,
       width: double.infinity,
-      child: CachedNetworkImage(
-        imageUrl: _currentImageUrl,
-        fit: BoxFit.cover,
-        placeholder:
-            (context, url) => Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: Colors.grey[200]!,
-              child: Container(color: Colors.white),
-            ),
-        errorWidget:
-            (context, url, error) => Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error_outline, color: Colors.grey.shade400),
-                const SizedBox(height: 4),
-                Text(
-                  'Image not available',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+      child:
+          hasImage
+              ? imageUrl.startsWith('assets/')
+                  ? Image.asset(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      LoggerService.logError(
+                        'ProductCard: Asset image load failed for URL: $imageUrl',
+                        error: error,
+                        stackTrace: stackTrace,
+                      );
+                      return Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Icon(
+                          Icons.broken_image,
+                          color: AppDesignSystem.onSurfaceVariant,
+                          size: 40,
+                        ),
+                      );
+                    },
+                  )
+                  : CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    fit: BoxFit.cover,
+                    placeholder:
+                        (context, url) => Shimmer.fromColors(
+                          baseColor: AppDesignSystem.surfaceVariant,
+                          highlightColor: AppDesignSystem.outline.withValues(
+                            alpha: 0.3,
+                          ),
+                          child: Container(
+                            color: AppDesignSystem.surfaceVariant,
+                          ),
+                        ),
+                    errorWidget: (context, url, error) {
+                      LoggerService.logError(
+                        'ProductCard: Image load failed for URL: $url',
+                        error: error,
+                      );
+
+                      // Use asset fallback for complete failure
+                      return Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.checkroom,
+                              color: AppDesignSystem.onSurfaceVariant,
+                              size: AppDesignSystem.iconSize,
+                            ),
+                            SizedBox(height: AppDesignSystem.spaceXS),
+                            Text(
+                              'Product Image',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  )
+              : Container(
+                color: AppDesignSystem.surfaceVariant,
+                child: Icon(
+                  Icons.image_outlined,
+                  color: AppDesignSystem.onSurfaceVariant,
+                  size: AppDesignSystem.iconSize,
                 ),
-              ],
-            ),
-      ),
+              ),
     );
 
     // Only use Hero if heroTag is provided
@@ -935,6 +1007,39 @@ class ProductCardState extends State<ProductCard>
           height: 28,
           alignment: Alignment.center,
           child: Icon(icon, size: 20, color: AppDesignSystem.primary),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBadge(String text, Color color) {
+    // Use a compact chip-style badge with higher contrast and subtle elevation
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppDesignSystem.spaceSM,
+          vertical: AppDesignSystem.spaceXS - 2,
+        ),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+          boxShadow: [
+            BoxShadow(
+              color: AppDesignSystem.overlay,
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Text(
+          text,
+          semanticsLabel: text,
+          style: AppDesignSystem.labelSmall.copyWith(
+            color: AppDesignSystem.onPrimary, // consistent contrast color
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
         ),
       ),
     );
