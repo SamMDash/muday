@@ -270,7 +270,9 @@ class ProductVariant {
   final String productId;
   final String sku;
   final Map<String, String>
-  attributes; // Stores colorId, sizeId, colorLabel, sizeLabel // attributeType: valueId
+  attributes; // Stores colorId, sizeId (IDs for database queries)
+  final Map<String, String>
+  attributeLabels; // Stores color/size display names (e.g., "Ocean Blue", "Medium")
   final List<String> images; // Variant-specific images
   final int stock;
   final double? priceAdjustment; // Additional cost/discount for this variant
@@ -283,6 +285,7 @@ class ProductVariant {
     required this.productId,
     required this.sku,
     required this.attributes,
+    required this.attributeLabels,
     this.images = const [],
     this.stock = 0,
     this.priceAdjustment,
@@ -292,17 +295,53 @@ class ProductVariant {
   });
 
   factory ProductVariant.fromJson(Map<String, dynamic> json) {
+    // Parse attributes Map (IDs)
+    final Map<String, String> attrs = {};
+    if (json['attributes'] != null) {
+      if (json['attributes'] is Map) {
+        json['attributes'].forEach((key, value) {
+          attrs[key.toString()] = value.toString();
+        });
+      }
+    }
+
+    // Parse attributeLabels Map (display names)
+    final Map<String, String> labels = {};
+    if (json['attributeLabels'] != null) {
+      if (json['attributeLabels'] is Map) {
+        json['attributeLabels'].forEach((key, value) {
+          labels[key.toString()] = value.toString();
+        });
+      }
+    }
+
+    // Fallback: If no attributeLabels, try to extract from attributes (legacy support)
+    if (labels.isEmpty && attrs.isNotEmpty) {
+      // Check if attributes contain labels (old format)
+      if (attrs.containsKey('colorLabel')) {
+        labels['color'] = attrs['colorLabel'] ?? 'Unknown';
+      }
+      if (attrs.containsKey('sizeLabel')) {
+        labels['size'] = attrs['sizeLabel'] ?? 'Unknown';
+      }
+    }
+
     return ProductVariant(
-      id: json['id'],
-      productId: json['productId'],
-      sku: json['sku'],
-      attributes: Map<String, String>.from(json['attributes']),
+      id: json['_id'] ?? json['id'] ?? '',
+      productId: json['product'] ?? json['productId'] ?? '',
+      sku: json['sku'] ?? '',
+      attributes: attrs,
+      attributeLabels: labels,
       images: List<String>.from(json['images'] ?? []),
       stock: json['stock'] ?? 0,
       priceAdjustment: json['priceAdjustment']?.toDouble(),
       isActive: json['isActive'] ?? true,
-      createdAt: DateTime.parse(json['createdAt']),
-      updatedAt: DateTime.parse(json['updatedAt']),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -312,6 +351,7 @@ class ProductVariant {
       'productId': productId,
       'sku': sku,
       'attributes': attributes,
+      'attributeLabels': attributeLabels,
       'images': images,
       'stock': stock,
       'priceAdjustment': priceAdjustment,
@@ -321,10 +361,21 @@ class ProductVariant {
     };
   }
 
-  /// Get attribute value for a specific type
+  /// Get attribute value for a specific type (ID)
   String? getAttributeValue(String attributeType) {
     return attributes[attributeType];
   }
+
+  /// Get attribute label for a specific type (display name)
+  String? getAttributeLabel(String attributeType) {
+    return attributeLabels[attributeType];
+  }
+
+  /// Helper getters for common attributes
+  String get colorId => attributes['color'] ?? '';
+  String get sizeId => attributes['size'] ?? '';
+  String get colorLabel => attributeLabels['color'] ?? 'Unknown';
+  String get sizeLabel => attributeLabels['size'] ?? 'Unknown';
 
   /// Check if variant has specific attribute combination
   bool hasAttributes(Map<String, String> requiredAttributes) {

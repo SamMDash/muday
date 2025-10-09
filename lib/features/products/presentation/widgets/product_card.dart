@@ -699,17 +699,15 @@ class ProductCardState extends State<ProductCard>
     if (widget.variants != null && widget.variants!.isNotEmpty) {
       final seenColors = <String>{};
       for (var variant in widget.variants!) {
-        final colorId = variant.attributes['color'];
-        // Extract the color label from variant for display
+        final colorId = variant.colorId; // Use helper getter for color ID
         final colorLabel =
-            variant.attributes['colorLabel'] ??
-            variant.attributes['color'] ??
-            'Unknown';
-        if (colorId != null && !seenColors.contains(colorId)) {
+            variant.colorLabel; // Use helper getter for display name
+
+        if (colorId.isNotEmpty && !seenColors.contains(colorId)) {
           seenColors.add(colorId);
           colorOptions.add({
             'id': colorId,
-            'name': colorLabel, // Use colorLabel for display, not colorId
+            'name': colorLabel, // Use attributeLabels['color'] for display
             'index': colorOptions.length,
           });
         }

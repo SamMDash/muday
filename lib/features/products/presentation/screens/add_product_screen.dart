@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../../core/design/app_design_system.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import '../../services/product_draft_service.dart';
 import 'package:uuid/uuid.dart';
 import 'drafts_screen.dart';
 import '../widgets/addproducts/color_picker.dart';
+import '../../data/models/attribute_models.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key});
@@ -448,7 +450,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       completed++;
     }
 
-    // Step 3: Variants
+    // Step 3: Preview (Variants created)
     if (_createdVariants.isNotEmpty) {
       completed++;
     }
@@ -469,7 +471,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return _currentVariantColorId != null &&
             _currentVariantSizeId != null &&
             _currentVariantImages.isNotEmpty;
-      case 3: // Variants
+      case 3: // Preview
         return _createdVariants.isNotEmpty;
       default:
         return false;
@@ -522,8 +524,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     final steps = [
       {'icon': Icons.info_outline, 'label': 'Basic', 'step': 0},
       {'icon': Icons.attach_money, 'label': 'Price', 'step': 1},
-      {'icon': Icons.palette_outlined, 'label': 'Attrs', 'step': 2},
-      {'icon': Icons.style, 'label': 'Variants', 'step': 3},
+      {'icon': Icons.palette_outlined, 'label': 'Attributes', 'step': 2},
+      {'icon': Icons.preview_outlined, 'label': 'Preview', 'step': 3},
     ];
 
     return Row(
@@ -761,14 +763,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 if (_currentStep == 2) _buildAttributesSection(),
                 if (_currentStep == 3) _buildVariantsSection(),
                 const SizedBox(height: 24),
-                // Navigation buttons
-                _buildNavigationButtons(),
-                const SizedBox(height: 24),
-                // Show preview only on last step
-                if (_currentStep == 3) ...[
-                  _buildProductPreviewSection(),
-                  const SizedBox(height: 80),
-                ],
+                // Navigation buttons (only for steps 0-2)
+                if (_currentStep < 3) _buildNavigationButtons(),
+                if (_currentStep < 3) const SizedBox(height: 24),
+                // Draft and Publish buttons (only on Preview section - step 3)
+                if (_currentStep == 3) _buildActionButtons(),
+                if (_currentStep == 3) const SizedBox(height: 24),
               ],
             ),
           ),
@@ -812,22 +812,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           Expanded(
             flex: _currentStep == 0 ? 1 : 2,
             child: ElevatedButton.icon(
-              onPressed: _currentStep < 3 ? _goToNextStep : null,
-              icon: Icon(
-                _currentStep < 3 ? Icons.arrow_forward : Icons.check,
-                size: 20,
-              ),
-              label: Text(
-                _currentStep < 3 ? 'Next Step' : 'Complete',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              onPressed: _goToNextStep,
+              icon: const Icon(Icons.arrow_forward, size: 20),
+              label: const Text(
+                'Next Step',
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _currentStep < 3
-                        ? AppDesignSystem.primary
-                        : (_isStepComplete(_currentStep)
-                            ? AppDesignSystem.primary
-                            : AppDesignSystem.disabled),
+                backgroundColor: AppDesignSystem.primary,
                 foregroundColor: AppDesignSystem.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 elevation: 0,
@@ -837,6 +829,137 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Draft and Publish action buttons - always visible
+  Widget _buildActionButtons() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppDesignSystem.outline),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Validation status indicator
+          if (!_isProductValid())
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.warningContainer,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppDesignSystem.warning),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.warning, color: AppDesignSystem.warning, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Complete all required fields to publish',
+                      style: TextStyle(
+                        color: AppDesignSystem.warning,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          // Action buttons row
+          Row(
+            children: [
+              // View Drafts Button
+              IconButton(
+                onPressed: _navigateToDrafts,
+                icon: const Icon(Icons.drafts_outlined),
+                tooltip: 'View Drafts',
+                style: IconButton.styleFrom(
+                  padding: const EdgeInsets.all(12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: AppDesignSystem.outline),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _saveAsDraft,
+                  icon: const Icon(Icons.save_outlined, size: 18),
+                  label: const Text('Save Draft'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton.icon(
+                  onPressed: _isProductValid() ? _submitProduct : null,
+                  icon: const Icon(Icons.publish, size: 18),
+                  label: const Text(
+                    'Publish Product',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppDesignSystem.primary,
+                    foregroundColor: AppDesignSystem.onPrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          // Auto-save indicator
+          if (_isAutoSaving)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Auto-saving...',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppDesignSystem.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -886,7 +1009,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                         SizedBox(width: 12),
                         Text(
-                          'Pricing & Stock',
+                          'Pricing & Inventory',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -907,6 +1030,86 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 24),
 
+                  // Currency and Pricing Strategy
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: _selectedCurrency,
+                          decoration: const InputDecoration(
+                            labelText: 'Currency',
+                            prefixIcon: Icon(Icons.monetization_on_outlined),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'ETB',
+                              child: Text('Ethiopian Birr (ETB)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'USD',
+                              child: Text('US Dollar (USD)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'EUR',
+                              child: Text('Euro (EUR)'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() {
+                                _selectedCurrency = value;
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: _selectedPricingStrategy,
+                          decoration: const InputDecoration(
+                            labelText: 'Pricing Strategy',
+                            prefixIcon: Icon(Icons.trending_up_outlined),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'fixed',
+                              child: Text('Fixed Price'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'dynamic',
+                              child: Text('Dynamic Pricing'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'negotiable',
+                              child: Text('Negotiable'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() {
+                                _selectedPricingStrategy = value;
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
                   // Main Pricing Row
                   Row(
                     children: [
@@ -915,9 +1118,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         child: TextFormField(
                           controller: _priceController,
                           decoration: const InputDecoration(
-                            labelText: 'Price *',
+                            labelText: 'Selling Price *',
                             hintText: '0.00',
-                            prefixText: 'ETB ',
                             prefixIcon: Icon(Icons.attach_money),
                             filled: true,
                             border: OutlineInputBorder(
@@ -981,8 +1183,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   TextFormField(
                     controller: _stockController,
                     decoration: const InputDecoration(
-                      labelText: 'Stock Quantity',
-                      hintText: 'Enter available quantity',
+                      labelText: 'Stock Quantity *',
+                      hintText: '0',
                       prefixIcon: Icon(Icons.inventory_2_outlined),
                       filled: true,
                       border: OutlineInputBorder(
@@ -992,6 +1194,71 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Stock quantity is required';
+                      }
+                      final stock = int.tryParse(value);
+                      if (stock == null || stock < 0) {
+                        return 'Enter a valid quantity';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Wholesale Pricing Toggle
+                  SwitchListTile(
+                    title: const Text('Enable Wholesale Pricing'),
+                    subtitle: const Text(
+                      'Offer discounted prices for bulk buyers',
+                    ),
+                    value: _enableWholesalePricing,
+                    onChanged: (value) {
+                      setState(() {
+                        _enableWholesalePricing = value;
+                      });
+                    },
+                  ),
+
+                  // Wholesale Price Field
+                  if (_enableWholesalePricing) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _wholeSalePriceController,
+                      decoration: const InputDecoration(
+                        labelText: 'Wholesale Price',
+                        hintText: '0.00',
+                        prefixIcon: Icon(Icons.business_center_outlined),
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
+                        helperText: 'Price for wholesale customers',
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d+\.?\d{0,2}'),
+                        ),
+                      ],
+                    ),
+                  ],
+
+                  const SizedBox(height: 16),
+
+                  // Bulk Pricing Toggle
+                  SwitchListTile(
+                    title: const Text('Enable Bulk Pricing'),
+                    subtitle: const Text('Tiered pricing based on quantity'),
+                    value: _enableBulkPricing,
+                    onChanged: (value) {
+                      setState(() {
+                        _enableBulkPricing = value;
+                      });
+                    },
                   ),
                 ],
               ),
@@ -1887,7 +2154,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                         SizedBox(width: 12),
                         Text(
-                          'Create Product Variant',
+                          'Create Product Variants',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -1926,7 +2193,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Select color, size, and images for each product variant',
+                            'Select color, size, and images for each product variant, then click "Add Variant"',
                             style: TextStyle(
                               color: AppDesignSystem.info,
                               fontSize: 13,
@@ -1946,6 +2213,132 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   const SizedBox(height: 16),
                   // Variant-specific images
                   _buildVariantImageSection(),
+                  const SizedBox(height: 20),
+                  // Add Variant Button - MOVED HERE
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color:
+                          _canAddVariant()
+                              ? AppDesignSystem.successContainer
+                              : AppDesignSystem.surfaceContainer,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color:
+                            _canAddVariant()
+                                ? AppDesignSystem.success
+                                : AppDesignSystem.outline,
+                        width: 2,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _canAddVariant()
+                                    ? 'Variant Ready!'
+                                    : 'Create a Variant',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color:
+                                      _canAddVariant()
+                                          ? AppDesignSystem.success
+                                          : AppDesignSystem.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _canAddVariant()
+                                    ? 'Click to add this variant to your product'
+                                    : 'Select color, size, and add images above',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: _canAddVariant() ? _addVariant : null,
+                          icon: const Icon(Icons.add, size: 20),
+                          label: const Text('Add Variant'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                _canAddVariant()
+                                    ? AppDesignSystem.success
+                                    : AppDesignSystem.disabled,
+                            foregroundColor: AppDesignSystem.onPrimary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Show created variants list
+                  if (_createdVariants.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    Divider(color: AppDesignSystem.outline),
+                    const SizedBox(height: 16),
+                    // Variants list header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.inventory_2,
+                              size: 20,
+                              color: AppDesignSystem.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Created Variants (${_createdVariants.length})',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              _createdVariants.clear();
+                            });
+                          },
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          label: const Text('Clear All'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppDesignSystem.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    // Variants list
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _createdVariants.length,
+                      itemBuilder: (context, index) {
+                        return _buildVariantCard(index);
+                      },
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1980,6 +2373,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Section Header
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -1995,13 +2389,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         const Row(
                           children: [
                             Icon(
-                              Icons.view_module_outlined,
+                              Icons.preview_outlined,
                               color: AppDesignSystem.onPrimary,
                               size: 24,
                             ),
                             SizedBox(width: 12),
                             Text(
-                              'Product Variants',
+                              'Preview & Validation',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -2048,112 +2442,383 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // Add Variant Button
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color:
-                          _canAddVariant()
-                              ? AppDesignSystem.successContainer
-                              : AppDesignSystem.surfaceContainer,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color:
-                            _canAddVariant()
-                                ? AppDesignSystem.success
-                                : AppDesignSystem.outline,
-                        width: 2,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _canAddVariant()
-                                    ? 'Variant Ready!'
-                                    : 'Create a Variant',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      _canAddVariant()
-                                          ? AppDesignSystem.success
-                                          : AppDesignSystem.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _canAddVariant()
-                                    ? 'Click to add this variant'
-                                    : 'Select color, size, and add images above',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: _canAddVariant() ? _addVariant : null,
-                          icon: const Icon(Icons.add, size: 20),
-                          label: const Text('Add Variant'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                _canAddVariant()
-                                    ? AppDesignSystem.success
-                                    : AppDesignSystem.disabled,
-                            foregroundColor: AppDesignSystem.onPrimary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 12,
-                            ),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (_createdVariants.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey[300]!),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'No variants created yet.\nSelect color, size, and images above, then click "Add Variant"',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    )
-                  else
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _createdVariants.length,
-                      itemBuilder: (context, index) {
-                        return _buildVariantCard(index);
-                      },
-                    ),
+
+                  // Validation Status Card
+                  _buildValidationStatusCard(),
+
+                  const SizedBox(height: 24),
+
+                  // Product Preview Section
+                  _buildProductPreview(),
                 ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  /// Build live product preview using FashionProductCard
+  Widget _buildProductPreview() {
+    // Need at least name and one variant with image to show preview
+    if (_nameController.text.isEmpty || _createdVariants.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: AppDesignSystem.surfaceContainer,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppDesignSystem.outline),
+        ),
+        child: Center(
+          child: Column(
+            children: [
+              Icon(
+                Icons.preview_outlined,
+                size: 64,
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Product Preview',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppDesignSystem.onSurface,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Fill in product details and add variants to see how it will look to customers',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppDesignSystem.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Get first variant for preview
+    final firstVariant = _createdVariants.first;
+    final variantImages = firstVariant['images'] as List<XFile>;
+
+    // Convert created variants to ProductVariant objects
+    final productVariants =
+        _createdVariants.map((v) {
+          final vImages = v['images'] as List<XFile>;
+          return ProductVariant(
+            id: 'preview_${v['colorId']}_${v['sizeId']}',
+            productId: 'preview',
+            sku: 'preview_sku',
+            attributes: {
+              'color': v['colorId'] as String,
+              'size': v['sizeId'] as String,
+            },
+            attributeLabels: {
+              'color': v['colorLabel'] as String,
+              'size': v['sizeLabel'] as String,
+            },
+            images: vImages.map((img) => img.path).toList(),
+            stock: int.tryParse(_stockController.text) ?? 0,
+            priceAdjustment: 0,
+            isActive: true,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
+        }).toList();
+
+    // Extract unique colors and sizes from variants
+    final colors =
+        _createdVariants.map((v) => v['colorLabel'] as String).toSet().toList();
+    final sizes =
+        _createdVariants.map((v) => v['sizeLabel'] as String).toSet().toList();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppDesignSystem.outline),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Preview header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surfaceContainer,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(12),
+                topRight: Radius.circular(12),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.visibility,
+                  color: AppDesignSystem.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Live Product Preview',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppDesignSystem.primary,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.primary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'How customers will see it',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppDesignSystem.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Product preview content
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Info message
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.infoContainer,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppDesignSystem.info.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: AppDesignSystem.info,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'This is how your product will appear on the store',
+                          style: TextStyle(
+                            color: AppDesignSystem.info,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Product preview using custom preview card
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Calculate responsive width based on available space
+                    double previewWidth;
+                    if (constraints.maxWidth > 800) {
+                      // Large screens: show 3 cards side by side
+                      previewWidth = (constraints.maxWidth / 3).clamp(
+                        200.0,
+                        300.0,
+                      );
+                    } else if (constraints.maxWidth > 500) {
+                      // Medium screens: show 2 cards side by side
+                      previewWidth = (constraints.maxWidth / 2).clamp(
+                        200.0,
+                        300.0,
+                      );
+                    } else {
+                      // Small screens: single card centered
+                      previewWidth = constraints.maxWidth.clamp(180.0, 300.0);
+                    }
+
+                    return Center(
+                      child: SizedBox(
+                        width: previewWidth,
+                        child: _PreviewFashionCard(
+                          name: _nameController.text.trim(),
+                          price: double.tryParse(_priceController.text) ?? 0.0,
+                          imageFile:
+                              variantImages.isNotEmpty
+                                  ? variantImages.first
+                                  : null,
+                          discount:
+                              _discountController.text.isNotEmpty
+                                  ? double.tryParse(_discountController.text) ??
+                                      0.0
+                                  : 0.0,
+                          isNew: _isNewArrival,
+                          colors: colors,
+                          sizes: sizes,
+                          variants: productVariants,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build validation status card showing product readiness
+  Widget _buildValidationStatusCard() {
+    final hasBasicInfo =
+        _nameController.text.isNotEmpty &&
+        _descriptionController.text.isNotEmpty;
+    final hasValidPrice =
+        _priceController.text.isNotEmpty &&
+        double.tryParse(_priceController.text) != null;
+    final hasBrand = _selectedBrand != null || _brandController.text.isNotEmpty;
+    final hasVariants = _createdVariants.isNotEmpty;
+    final allVariantsHaveImages = _createdVariants.every(
+      (v) => (v['images'] as List<XFile>).isNotEmpty,
+    );
+
+    final isValid =
+        hasBasicInfo &&
+        hasValidPrice &&
+        hasBrand &&
+        hasVariants &&
+        allVariantsHaveImages;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color:
+            isValid
+                ? AppDesignSystem.successContainer
+                : AppDesignSystem.warningContainer,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isValid ? AppDesignSystem.success : AppDesignSystem.warning,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isValid ? Icons.check_circle : Icons.warning,
+                color:
+                    isValid ? AppDesignSystem.success : AppDesignSystem.warning,
+                size: 24,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                isValid ? 'Product Ready to Publish!' : 'Product Validation',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color:
+                      isValid
+                          ? AppDesignSystem.success
+                          : AppDesignSystem.warning,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _buildValidationItem(
+            'Basic Information',
+            hasBasicInfo,
+            'Name and description required',
+          ),
+          _buildValidationItem(
+            'Valid Price',
+            hasValidPrice,
+            'Price must be a valid number',
+          ),
+          _buildValidationItem(
+            'Brand Selected',
+            hasBrand,
+            'Select or enter a brand name',
+          ),
+          _buildValidationItem(
+            'Variants Created',
+            hasVariants,
+            'At least one variant required',
+          ),
+          _buildValidationItem(
+            'Variant Images',
+            allVariantsHaveImages,
+            'All variants must have at least one image',
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build individual validation item
+  Widget _buildValidationItem(String label, bool isValid, String requirement) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(
+            isValid ? Icons.check_circle : Icons.cancel,
+            size: 18,
+            color: isValid ? AppDesignSystem.success : AppDesignSystem.error,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color:
+                        isValid
+                            ? AppDesignSystem.onSurface
+                            : AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+                if (!isValid)
+                  Text(
+                    requirement,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -2872,12 +3537,22 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Future<void> _submitProduct() async {
+    print('🚀 _submitProduct called');
+
     if (!_formKey.currentState!.validate()) {
+      print('❌ Form validation failed');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all required fields correctly'),
+          backgroundColor: Colors.orange,
+        ),
+      );
       return;
     }
 
     // Validate that at least one variant has been created
     if (_createdVariants.isEmpty) {
+      print('❌ No variants created');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please create at least one product variant'),
@@ -2886,6 +3561,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       );
       return;
     }
+
+    print(
+      '✅ Starting product submission with ${_createdVariants.length} variants',
+    );
 
     // Submit product logic
     try {
@@ -3106,570 +3785,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     ref.read(productAttributesProvider.notifier).clearSelections();
   }
 
-  Widget _buildProductPreviewSection() {
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.preview_rounded, color: Colors.black54),
-                const SizedBox(width: 8),
-                const Text(
-                  'Product Preview & Validation',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        _isProductValid()
-                            ? Colors.green.shade50
-                            : Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: _isProductValid() ? Colors.green : Colors.orange,
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _isProductValid() ? Icons.check_circle : Icons.warning,
-                        size: 16,
-                        color: _isProductValid() ? Colors.green : Colors.orange,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _isProductValid()
-                            ? 'Ready to Publish'
-                            : 'Needs Attention',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              _isProductValid()
-                                  ? Colors.green.shade700
-                                  : Colors.orange.shade700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Validation Summary
-            _buildValidationSummary(),
-            const SizedBox(height: 24),
-
-            // Product Preview Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.visibility,
-                        size: 20,
-                        color: Colors.black54,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Live Product Preview',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Product Preview Content
-                  _buildProductPreviewCard(),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Final Actions
-            Row(
-              children: [
-                // View Drafts Button
-                IconButton(
-                  onPressed: _navigateToDrafts,
-                  icon: const Icon(Icons.drafts_outlined),
-                  tooltip: 'View Drafts',
-                  style: IconButton.styleFrom(
-                    padding: const EdgeInsets.all(12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(color: Colors.grey[300]!),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _saveAsDraft,
-                    icon: const Icon(Icons.save_outlined, size: 18),
-                    label: const Text('Save Draft'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton.icon(
-                    onPressed: _isProductValid() ? _submitProduct : null,
-                    icon: const Icon(Icons.publish, size: 18),
-                    label: const Text(
-                      'Publish Product',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            // Auto-save indicator
-            if (_isAutoSaving)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Colors.grey[600]!,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Auto-saving...',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildValidationSummary() {
-    final validationItems = _getValidationItems();
-    final completedItems =
-        validationItems.where((item) => item['isValid'] == true).length;
-    final totalItems = validationItems.length;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.checklist, color: Colors.blue),
-              const SizedBox(width: 8),
-              Text(
-                'Validation Summary ($completedItems/$totalItems)',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Progress Bar
-          LinearProgressIndicator(
-            value: completedItems / totalItems,
-            backgroundColor: Colors.blue.shade100,
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-          ),
-          const SizedBox(height: 16),
-
-          // Validation Items
-          ...validationItems.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    item['isValid'] == true
-                        ? Icons.check_circle
-                        : Icons.error_outline,
-                    size: 20,
-                    color: item['isValid'] == true ? Colors.green : Colors.red,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      item['title'],
-                      style: TextStyle(
-                        color:
-                            item['isValid'] == true
-                                ? Colors.green.shade700
-                                : Colors.red.shade700,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProductPreviewCard() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade300),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Product Image Preview (from first variant)
-          Container(
-            height: 200,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-            ),
-            child:
-                _createdVariants.isNotEmpty &&
-                        (_createdVariants.first['images'] as List<XFile>)
-                            .isNotEmpty
-                    ? ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
-                      ),
-                      child: FutureBuilder<Uint8List>(
-                        future:
-                            (_createdVariants.first['images'] as List<XFile>)
-                                .first
-                                .readAsBytes(),
-                        builder: (context, snapshot) {
-                          if (snapshot.hasData) {
-                            return Image.memory(
-                              snapshot.data!,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                            );
-                          } else {
-                            return Container(
-                              width: double.infinity,
-                              height: double.infinity,
-                              color: Colors.grey.shade300,
-                              child: const Center(
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    )
-                    : const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.image, size: 48, color: Colors.grey),
-                          SizedBox(height: 8),
-                          Text(
-                            'No variants created yet',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                    ),
-          ),
-
-          // Product Details
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product Name & Brand
-                Text(
-                  _nameController.text.isNotEmpty
-                      ? _nameController.text
-                      : 'Product Name',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (_brandController.text.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'by ${_brandController.text}',
-                    style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                  ),
-                ],
-                const SizedBox(height: 12),
-
-                // Price
-                Row(
-                  children: [
-                    Text(
-                      _priceController.text.isNotEmpty
-                          ? '\$${_priceController.text}'
-                          : '\$0.00',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                    // Original price preview removed
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // Description
-                Text(
-                  _descriptionController.text.isNotEmpty
-                      ? _descriptionController.text
-                      : 'Product description will appear here...',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color:
-                        _descriptionController.text.isNotEmpty
-                            ? Colors.black87
-                            : Colors.grey.shade500,
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 16),
-
-                // Key Details
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    if (_skuController.text.isNotEmpty)
-                      _buildDetailChip('SKU: ${_skuController.text}'),
-                    if (_stockController.text.isNotEmpty)
-                      _buildDetailChip('Stock: ${_stockController.text}'),
-                    if (_features.isNotEmpty)
-                      _buildDetailChip('${_features.length} Features'),
-                    if (_careInstructions.isNotEmpty)
-                      _buildDetailChip('${_careInstructions.length} Care'),
-                  ],
-                ),
-
-                const SizedBox(height: 12),
-                // Variant Information (colors, sizes from created variants)
-                if (_createdVariants.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Variants badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.blue.shade200),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.style,
-                              size: 16,
-                              color: Colors.blue.shade700,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${_createdVariants.length} Variant${_createdVariants.length > 1 ? 's' : ''}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.blue.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Show first few variants as preview
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children:
-                            _createdVariants.take(3).map((variant) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: Colors.grey.shade300,
-                                  ),
-                                ),
-                                child: Text(
-                                  '${variant['colorLabel']} - ${variant['sizeLabel']}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                      ),
-                      if (_createdVariants.length > 3)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            '+${_createdVariants.length - 3} more',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey.shade600,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailChip(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-      ),
-    );
-  }
-
-  List<Map<String, dynamic>> _getValidationItems() {
-    return [
-      {
-        'title': 'Product name and description',
-        'isValid':
-            _nameController.text.isNotEmpty &&
-            _descriptionController.text.isNotEmpty,
-      },
-      {
-        'title': 'Product price',
-        'isValid':
-            _priceController.text.isNotEmpty &&
-            double.tryParse(_priceController.text) != null,
-      },
-      {
-        'title': 'At least one product variant',
-        'isValid': _createdVariants.isNotEmpty,
-      },
-      {
-        'title': 'Brand information',
-        'isValid': _selectedBrand != null || _brandController.text.isNotEmpty,
-      },
-      {'title': 'Product condition', 'isValid': _selectedCondition.isNotEmpty},
-      {
-        'title': 'All variants have images',
-        'isValid':
-            _createdVariants.isNotEmpty &&
-            _createdVariants.every(
-              (v) => (v['images'] as List<XFile>).isNotEmpty,
-            ),
-      },
-    ];
-  }
-
   bool _isProductValid() {
     // Basic required fields
     final hasBasicInfo =
@@ -3756,5 +3871,470 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _loadDraft(draft);
       }
     }
+  }
+}
+
+/// Custom Preview Fashion Card that handles XFile images with interactive color selection
+class _PreviewFashionCard extends StatefulWidget {
+  final String name;
+  final double price;
+  final XFile? imageFile;
+  final double discount;
+  final bool isNew;
+  final List<String> colors;
+  final List<String> sizes;
+  final List<ProductVariant> variants;
+
+  const _PreviewFashionCard({
+    required this.name,
+    required this.price,
+    this.imageFile,
+    this.discount = 0,
+    this.isNew = false,
+    this.colors = const [],
+    this.sizes = const [],
+    this.variants = const [],
+  });
+
+  @override
+  State<_PreviewFashionCard> createState() => _PreviewFashionCardState();
+}
+
+class _PreviewFashionCardState extends State<_PreviewFashionCard> {
+  String? _selectedColorId;
+  String? _selectedSizeId;
+  XFile? _currentImage;
+  List<String> _availableSizes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeSelection();
+  }
+
+  void _initializeSelection() {
+    if (widget.variants.isNotEmpty) {
+      final firstVariant = widget.variants.first;
+      _selectedColorId = firstVariant.attributes['color'];
+      _selectedSizeId = firstVariant.attributes['size'];
+      _updateAvailableSizes();
+      _updateCurrentImage();
+    } else {
+      _currentImage = widget.imageFile;
+    }
+  }
+
+  void _updateAvailableSizes() {
+    // Get sizes available for the selected color
+    _availableSizes =
+        widget.variants
+            .where((v) => v.attributes['color'] == _selectedColorId)
+            .map((v) => v.attributeLabels['size'] ?? '')
+            .where((s) => s.isNotEmpty)
+            .toSet()
+            .toList();
+
+    // If current size is not available in new color, select first available
+    if (_availableSizes.isNotEmpty &&
+        !_availableSizes.contains(_selectedSizeId)) {
+      _selectedSizeId = _availableSizes.first;
+    }
+  }
+
+  void _updateCurrentImage() {
+    // Find the variant matching current color and size
+    final matchingVariant = widget.variants.firstWhere(
+      (v) =>
+          v.attributes['color'] == _selectedColorId &&
+          v.attributes['size'] == _selectedSizeId,
+      orElse:
+          () => widget.variants.firstWhere(
+            (v) => v.attributes['color'] == _selectedColorId,
+            orElse: () => widget.variants.first,
+          ),
+    );
+
+    if (matchingVariant.images.isNotEmpty) {
+      // Convert path back to XFile for the preview
+      _currentImage = XFile(matchingVariant.images.first);
+    }
+  }
+
+  void _onColorSelected(int index, String colorId) {
+    setState(() {
+      _selectedColorId = colorId;
+      _updateAvailableSizes();
+      _updateCurrentImage();
+    });
+  }
+
+  void _onSizeSelected(String sizeLabel) {
+    setState(() {
+      _selectedSizeId = sizeLabel;
+      _updateCurrentImage();
+    });
+  }
+
+  // Get unique colors with their IDs from variants
+  List<Map<String, String>> _getUniqueColors() {
+    final seen = <String>{};
+    return widget.variants
+        .where((v) {
+          final colorId = v.attributes['color'] ?? '';
+          if (seen.contains(colorId)) return false;
+          seen.add(colorId);
+          return true;
+        })
+        .map(
+          (v) => {
+            'id': v.attributes['color'] ?? '',
+            'label': v.attributeLabels['color'] ?? '',
+          },
+        )
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uniqueColors = _getUniqueColors();
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Product Image with XFile support
+          Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppDesignSystem.radiusSM),
+                ),
+                child: AspectRatio(
+                  aspectRatio: 0.55,
+                  child:
+                      _currentImage != null
+                          ? FutureBuilder<Uint8List>(
+                            future: _currentImage!.readAsBytes(),
+                            builder: (context, snapshot) {
+                              if (snapshot.hasData) {
+                                return Image.memory(
+                                  snapshot.data!,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                );
+                              } else if (snapshot.hasError) {
+                                return Container(
+                                  color: AppDesignSystem.surfaceVariant,
+                                  child: Icon(
+                                    Icons.broken_image,
+                                    color: AppDesignSystem.onSurfaceVariant,
+                                    size: 40,
+                                  ),
+                                );
+                              } else {
+                                return Container(
+                                  color: AppDesignSystem.surfaceVariant,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppDesignSystem.primary,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                          )
+                          : Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(
+                              Icons.image_outlined,
+                              color: AppDesignSystem.onSurfaceVariant,
+                              size: 40,
+                            ),
+                          ),
+                ),
+              ),
+              // Discount badge
+              if (widget.discount > 0)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.error,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '-${widget.discount.toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              // New badge
+              if (widget.isNew)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Text(
+                      'NEW',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              // Favorite icon
+              Positioned(
+                bottom: 8,
+                right: 8,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.favorite_border,
+                    size: 18,
+                    color: AppDesignSystem.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          // Product Details
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product Name
+                Text(
+                  widget.name,
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+
+                // Price
+                Row(
+                  children: [
+                    Text(
+                      '\$${widget.price.toStringAsFixed(2)}',
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (widget.discount > 0) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        '\$${(widget.price / (1 - widget.discount / 100)).toStringAsFixed(2)}',
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          decoration: TextDecoration.lineThrough,
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+
+                // Color Selector - Interactive circular swatches
+                if (uniqueColors.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children:
+                        uniqueColors.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final colorData = entry.value;
+                          final colorId = colorData['id']!;
+                          final colorLabel = colorData['label']!;
+                          final isSelected = colorId == _selectedColorId;
+
+                          return GestureDetector(
+                            onTap: () => _onColorSelected(index, colorId),
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color:
+                                      isSelected
+                                          ? AppDesignSystem.primary
+                                          : AppDesignSystem.outline,
+                                  width: isSelected ? 2 : 1,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _getColorFromLabel(colorLabel),
+                                  ),
+                                  child:
+                                      isSelected
+                                          ? Icon(
+                                            Icons.check,
+                                            size: 16,
+                                            color:
+                                                _isLightColor(
+                                                      _getColorFromLabel(
+                                                        colorLabel,
+                                                      ),
+                                                    )
+                                                    ? Colors.black
+                                                    : Colors.white,
+                                          )
+                                          : null,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                  ),
+                ],
+
+                // Size Selector - Interactive size chips
+                if (_availableSizes.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children:
+                        _availableSizes.map((size) {
+                          final isSelected = size == _selectedSizeId;
+
+                          return GestureDetector(
+                            onTap: () => _onSizeSelected(size),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    isSelected
+                                        ? AppDesignSystem.primary
+                                        : AppDesignSystem.surface,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color:
+                                      isSelected
+                                          ? AppDesignSystem.primary
+                                          : AppDesignSystem.outline,
+                                  width: isSelected ? 2 : 1,
+                                ),
+                              ),
+                              child: Text(
+                                size,
+                                style: AppDesignSystem.bodySmall.copyWith(
+                                  color:
+                                      isSelected
+                                          ? AppDesignSystem.onPrimary
+                                          : AppDesignSystem.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                  ),
+                ],
+
+                // Variant count
+                if (widget.variants.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${widget.variants.length} variant${widget.variants.length > 1 ? 's' : ''} available',
+                    style: AppDesignSystem.bodySmall.copyWith(
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Helper to get color from label
+  Color _getColorFromLabel(String label) {
+    final lowerLabel = label.toLowerCase();
+    final colorMap = {
+      'black': Colors.black,
+      'white': Colors.white,
+      'red': Colors.red,
+      'blue': Colors.blue,
+      'green': Colors.green,
+      'yellow': Colors.yellow,
+      'orange': Colors.orange,
+      'purple': Colors.purple,
+      'pink': Colors.pink,
+      'brown': Colors.brown,
+      'grey': Colors.grey,
+      'gray': Colors.grey,
+      'navy': const Color(0xFF000080),
+      'beige': const Color(0xFFF5F5DC),
+      'olive': const Color(0xFF808000),
+      'maroon': const Color(0xFF800000),
+      'teal': Colors.teal,
+      'cyan': Colors.cyan,
+      'indigo': Colors.indigo,
+    };
+
+    return colorMap[lowerLabel] ?? AppDesignSystem.primary;
+  }
+
+  // Helper to determine if color is light (for check icon color)
+  bool _isLightColor(Color color) {
+    final luminance =
+        (0.299 * color.red + 0.587 * color.green + 0.114 * color.blue) / 255;
+    return luminance > 0.5;
   }
 }

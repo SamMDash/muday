@@ -197,7 +197,11 @@ class ProductAttributesNotifier extends StateNotifier<ProductAttributesState> {
         final variant = ProductVariant(
           id: '${colorId}_$sizeId',
           productId: '', // Will be set when product is created
-          attributes: {'color': colorId, 'size': sizeId},
+          attributes: {'color': colorId, 'size': sizeId}, // IDs for queries
+          attributeLabels: {
+            'color': colorId, // Will be replaced with actual label by backend
+            'size': sizeId, // Will be replaced with actual label by backend
+          },
           stock: 0, // Will be set by user
           sku: '', // Will be generated
           createdAt: DateTime.now(),

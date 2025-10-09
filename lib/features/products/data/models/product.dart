@@ -116,11 +116,15 @@ class Product {
           id: v['id'] ?? v['_id'] ?? '',
           productId: id,
           sku: v['sku'] ?? '',
+          // attributes Map stores IDs for database queries
           attributes: Map<String, String>.from({
-            'color': v['colorId'] ?? v['colorLabel'] ?? '',
-            'size': v['sizeId'] ?? v['sizeLabel'] ?? '',
-            'colorLabel': v['colorLabel'] ?? '', // Add label for display
-            'sizeLabel': v['sizeLabel'] ?? '', // Add label for display
+            'color': v['colorId'] ?? v['color'] ?? '',
+            'size': v['sizeId'] ?? v['size'] ?? '',
+          }),
+          // attributeLabels Map stores display names for UI
+          attributeLabels: Map<String, String>.from({
+            'color': v['colorLabel'] ?? v['color'] ?? '',
+            'size': v['sizeLabel'] ?? v['size'] ?? '',
           }),
           images:
               (v['images'] as List<dynamic>?)
