@@ -3,9 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/reviews/presentation/review_service.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_summary.dart';
-import 'package:zemen/features/reviews/presentation/reviews/review_item.dart';
+import 'package:zemen/features/products/data/models/review.dart';
+import 'package:zemen/features/reviews/presentation/review_card.dart';
+import 'package:zemen/features/reviews/presentation/review_form.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 
-/// A comprehensive widget for displaying product reviews
+/// A comprehensive widget for displaying product reviews with full functionality
+/// - Fetches real reviews from backend API
+/// - Displays review statistics (average rating, total reviews)
+/// - Allows users to write new reviews
+/// - Mark reviews as helpful
+/// - Modern, responsive UI design
 class ReviewsSection extends ConsumerStatefulWidget {
   /// The product ID for which to display reviews
   final String productId;
@@ -22,85 +31,110 @@ class ReviewsSection extends ConsumerStatefulWidget {
 
 class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
   late Future<ReviewService> _reviewServiceFuture;
-  // Initialize with empty data
-  late Future<Map<String, dynamic>> _reviewStatsFuture = Future.value({
-    'averageRating': 3.5,
-    'totalReviews': 210,
-  });
+  late Future<Map<String, dynamic>> _reviewStatsFuture;
+  late Future<List<Review>> _reviewsFuture;
   
-  // Sample review data - expanded to show multiple reviews for horizontal scrolling
-  final List<Map<String, dynamic>> _sampleReviews = [
-    {
-      'id': '1',
-      'userName': 'Ash M.',
-      'rating': 5.0,
-      'date': 'May 05, 2025',
-      'comment': 'Love😍 #FNSweepstakes',
-      'helpfulVotes': 9,
-      'fitType': 'True to Size',
-      'sizePurchased': '0',
-      'reviewTag': '#FNSWEEPSTAKES',
-    },
-    {
-      'id': '2',
-      'userName': 'Sarah K.',
-      'rating': 4.0,
-      'date': 'April 28, 2025',
-      'comment': 'Great fit and really comfortable. The material is high quality.',
-      'helpfulVotes': 5,
-      'fitType': 'True to Size',
-      'sizePurchased': 'S',
-    },
-    {
-      'id': '3',
-      'userName': 'Michael T.',
-      'rating': 3.0,
-      'date': 'April 15, 2025',
-      'comment': 'Nice but runs a bit small. Order one size up.',
-      'helpfulVotes': 12,
-      'fitType': 'Runs Small',
-      'sizePurchased': 'M',
-    },
-  ];
-  
-  final PageController _pageController = PageController();
-  int _currentReviewPage = 0;
+  int _currentPage = 1;
+  final int _pageSize = 10;
+  bool _isLoadingMore = false;
+  List<Review> _allReviews = [];
+  bool _hasMoreReviews = true;
   
   @override
   void initState() {
     super.initState();
     _reviewServiceFuture = ReviewService.create();
-    _initReviewData();
+    _loadInitialData();
   }
   
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  Future<void> _loadInitialData() async {
+    setState(() {
+      _reviewStatsFuture = _loadReviewStats();
+      _reviewsFuture = _loadReviews(page: 1);
+    });
   }
   
-  Future<void> _initReviewData() async {
-    final reviewService = await _reviewServiceFuture;
+  Future<Map<String, dynamic>> _loadReviewStats() async {
+    try {
+      final service = await _reviewServiceFuture;
+      return await service.getReviewStats(widget.productId);
+    } catch (e) {
+      return {
+        'averageRating': 0.0,
+        'totalReviews': 0,
+        'ratingCounts': {'5': 0, '4': 0, '3': 0, '2': 0, '1': 0}
+      };
+    }
+  }
+  
+  Future<List<Review>> _loadReviews({required int page}) async {
+    try {
+      final service = await _reviewServiceFuture;
+      final reviews = await service.getProductReviews(
+        widget.productId,
+        page: page,
+        limit: _pageSize,
+      );
+      
+      if (mounted) {
+        setState(() {
+          if (page == 1) {
+            _allReviews = reviews;
+          } else {
+            _allReviews.addAll(reviews);
+          }
+          _hasMoreReviews = reviews.length >= _pageSize;
+        });
+      }
+      
+      return reviews;
+    } catch (e) {
+      return [];
+    }
+  }
+  
+  Future<void> _loadMoreReviews() async {
+    if (_isLoadingMore || !_hasMoreReviews) return;
     
     setState(() {
-      _reviewStatsFuture = reviewService.getReviewStats(widget.productId);
+      _isLoadingMore = true;
+      _currentPage++;
     });
+    
+    await _loadReviews(page: _currentPage);
+    
+    if (mounted) {
+      setState(() {
+        _isLoadingMore = false;
+      });
+    }
+  }
+  
+  void _refreshReviews() {
+    setState(() {
+      _currentPage = 1;
+      _hasMoreReviews = true;
+      _allReviews = [];
+    });
+    _loadInitialData();
   }
 
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    final authService = ref.watch(authServiceProvider);
+    final isAuthenticated = authService.isAuthenticated;
+    final authToken = authService.currentUser?.token;
     
     return FutureBuilder<Map<String, dynamic>>(
       future: _reviewStatsFuture,
-      builder: (context, snapshot) {
-        double rating = 3.5; // Default value matching the image
-        int reviewCount = 210; // Default value matching the image
+      builder: (context, statsSnapshot) {
+        final stats = statsSnapshot.data ?? {
+          'averageRating': 0.0,
+          'totalReviews': 0,
+        };
         
-        if (snapshot.hasData) {
-          rating = snapshot.data!['averageRating'] ?? rating;
-          reviewCount = snapshot.data!['totalReviews'] ?? reviewCount;
-        }
+        final rating = (stats['averageRating'] ?? 0.0).toDouble();
+        final reviewCount = (stats['totalReviews'] ?? 0) as int;
         
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

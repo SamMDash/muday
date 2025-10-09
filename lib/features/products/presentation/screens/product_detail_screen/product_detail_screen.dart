@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
@@ -1381,167 +1380,399 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   }
 
   Widget _buildImageCarousel(Product product) {
-    final imageHeight =
-        MediaQuery.of(context).size.width > 768
-            ? 700.0
-            : 500.0; // Increased image height
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 768;
+    final imageHeight = isDesktop ? 700.0 : 500.0;
 
     // Handle empty images array
     if (product.images.isEmpty) {
       return Container(
         height: imageHeight,
-        color: Colors.grey[200],
+        decoration: BoxDecoration(
+          color: AppDesignSystem.surfaceContainer,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.image_not_supported,
-              color: Colors.grey.shade400,
+              Icons.image_not_supported_outlined,
+              color: AppDesignSystem.onSurfaceVariant,
               size: 80,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: AppDesignSystem.spaceMD),
             Text(
               'No images available',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
           ],
         ),
       );
     }
 
-    return Stack(
+    return Column(
       children: [
-        // Main carousel
-        CarouselSlider.builder(
-          itemCount: product.images.length,
-          options: CarouselOptions(
-            height: imageHeight,
-            autoPlay: product.images.length > 1,
-            autoPlayInterval: const Duration(seconds: 4),
-            viewportFraction: 1,
-            onPageChanged: (index, reason) {
-              setState(() {
-                _currentImageIndex = index;
-              });
-            },
-            enlargeCenterPage: true,
-          ),
-          itemBuilder: (context, index, realIndex) {
-            // Ensure index is within bounds
-            if (index >= product.images.length) {
-              return Container(
-                color: Colors.grey[200],
-                child: const Center(
-                  child: Icon(Icons.error_outline, color: Colors.grey),
-                ),
-              );
-            }
-
-            // Use Hero animation if heroTag is provided
-            Widget imageWidget = GestureDetector(
-              onTap: () => _openImageGallery(product.images, index),
-              child: CachedNetworkImage(
-                imageUrl: product.images[index],
-                fit: BoxFit.contain,
-                placeholder:
-                    (context, url) => Shimmer.fromColors(
-                      baseColor: Colors.grey[300]!,
-                      highlightColor: Colors.grey[100]!,
-                      child: Container(color: Colors.white),
-                    ),
-                errorWidget:
-                    (context, url, error) => Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.error_outline, color: Colors.grey.shade400),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Image not available',
-                          style: TextStyle(color: Colors.grey.shade500),
+        // Main image display with PageView for smooth horizontal swiping
+        SizedBox(
+          height: imageHeight,
+          child: Stack(
+            children: [
+              // PageView for smooth horizontal swipe
+              PageView.builder(
+                itemCount: product.images.length,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentImageIndex = index;
+                  });
+                },
+                itemBuilder: (context, index) {
+                  if (index >= product.images.length) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surfaceContainer,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusLG,
                         ),
-                      ],
-                    ),
-              ),
-            );
-
-            if (widget.heroTag != null && index == 0) {
-              imageWidget = Hero(
-                tag:
-                    '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
-                child: imageWidget,
-              );
-            }
-
-            return imageWidget;
-          },
-        ),
-
-        // Carousel indicators
-        if (product.images.length > 1)
-          Positioned(
-            bottom: 20,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children:
-                  product.images.asMap().entries.map((entry) {
-                    return GestureDetector(
-                      onTap: () {
-                        /* Add functionality to navigate to specific image */
-                      },
-                      child: Container(
-                        width: _currentImageIndex == entry.key ? 24 : 8,
-                        height: 8,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          color:
-                              _currentImageIndex == entry.key
-                                  ? Theme.of(context).primaryColor
-                                  : Colors.white.withAlpha(127),
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.error_outline,
+                          color: AppDesignSystem.error,
                         ),
                       ),
                     );
-                  }).toList(),
-            ),
-          ),
+                  }
 
-        // Small thumbnail preview selector
-        Positioned(
-          bottom: 16,
-          right: 16,
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.black.withAlpha(127),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  '${_currentImageIndex + 1}/${product.images.length}',
-                  style: const TextStyle(color: Colors.white),
-                ),
-                const SizedBox(width: 4),
-                const Icon(Icons.photo_library, color: Colors.white, size: 16),
-              ],
-            ),
-          ),
-        ),
+                  Widget imageWidget = GestureDetector(
+                    onTap: () => _openImageGallery(product.images, index),
+                    child: Container(
+                      margin: EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceSM,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surface,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusLG,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusLG,
+                        ),
+                        child: CachedNetworkImage(
+                          imageUrl: product.images[index],
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          placeholder:
+                              (context, url) => Shimmer.fromColors(
+                                baseColor: AppDesignSystem.surfaceContainer,
+                                highlightColor: AppDesignSystem.surface,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppDesignSystem.surfaceContainer,
+                                    borderRadius: BorderRadius.circular(
+                                      AppDesignSystem.radiusLG,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          errorWidget:
+                              (context, url, error) => Container(
+                                decoration: BoxDecoration(
+                                  color: AppDesignSystem.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesignSystem.radiusLG,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.broken_image_outlined,
+                                      color: AppDesignSystem.onSurfaceVariant,
+                                      size: 48,
+                                    ),
+                                    SizedBox(height: AppDesignSystem.spaceXS),
+                                    Text(
+                                      'Image not available',
+                                      style: AppDesignSystem.bodySmall.copyWith(
+                                        color: AppDesignSystem.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                        ),
+                      ),
+                    ),
+                  );
 
-        // Gradient overlay for better readability of app bar elements
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.center,
-                colors: [Colors.black.withAlpha(127), Colors.transparent],
+                  // Hero animation for first image
+                  if (widget.heroTag != null && index == 0) {
+                    imageWidget = Hero(
+                      tag:
+                          '${widget.heroTag}_${DateTime.now().millisecondsSinceEpoch}',
+                      child: imageWidget,
+                    );
+                  }
+
+                  return imageWidget;
+                },
               ),
-            ),
+
+              // Modern page indicators
+              if (product.images.length > 1)
+                Positioned(
+                  bottom: 20,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDesignSystem.spaceSM,
+                      vertical: AppDesignSystem.spaceXS,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusFull,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        product.images.length,
+                        (index) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          width: _currentImageIndex == index ? 24 : 8,
+                          height: 8,
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              AppDesignSystem.radiusFull,
+                            ),
+                            color:
+                                _currentImageIndex == index
+                                    ? AppDesignSystem.primary
+                                    : Colors.white.withOpacity(0.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // Image counter badge
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppDesignSystem.spaceSM,
+                    vertical: AppDesignSystem.spaceXS,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusFull,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.photo_library,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      SizedBox(width: AppDesignSystem.spaceXS),
+                      Text(
+                        '${_currentImageIndex + 1}/${product.images.length}',
+                        style: AppDesignSystem.labelMedium.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Navigation arrows for desktop
+              if (isDesktop && product.images.length > 1) ...[
+                // Previous button
+                Positioned(
+                  left: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Material(
+                      color: Colors.black.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusFull,
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusFull,
+                        ),
+                        onTap: () {
+                          if (_currentImageIndex > 0) {
+                            setState(() {
+                              _currentImageIndex--;
+                            });
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                          child: const Icon(
+                            Icons.chevron_left,
+                            color: Colors.white,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // Next button
+                Positioned(
+                  right: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Material(
+                      color: Colors.black.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusFull,
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusFull,
+                        ),
+                        onTap: () {
+                          if (_currentImageIndex < product.images.length - 1) {
+                            setState(() {
+                              _currentImageIndex++;
+                            });
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                          child: const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+
+              // Fullscreen button
+              Positioned(
+                top: 16,
+                left: 16,
+                child: Material(
+                  color: Colors.black.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(
+                    AppDesignSystem.radiusFull,
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusFull,
+                    ),
+                    onTap:
+                        () => _openImageGallery(
+                          product.images,
+                          _currentImageIndex,
+                        ),
+                    child: Container(
+                      padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                      child: const Icon(
+                        Icons.fullscreen,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
+
+        // Thumbnail navigation (for multiple images)
+        if (product.images.length > 1) ...[
+          SizedBox(height: AppDesignSystem.spaceMD),
+          SizedBox(
+            height: 80,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: product.images.length,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceSM,
+              ),
+              itemBuilder: (context, index) {
+                final isSelected = _currentImageIndex == index;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _currentImageIndex = index;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 80,
+                    height: 80,
+                    margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.outline,
+                        width: isSelected ? 3 : 1,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusMD,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusMD,
+                      ),
+                      child: CachedNetworkImage(
+                        imageUrl: product.images[index],
+                        fit: BoxFit.cover,
+                        placeholder:
+                            (context, url) => Shimmer.fromColors(
+                              baseColor: AppDesignSystem.surfaceContainer,
+                              highlightColor: AppDesignSystem.surface,
+                              child: Container(
+                                color: AppDesignSystem.surfaceContainer,
+                              ),
+                            ),
+                        errorWidget:
+                            (context, url, error) => Container(
+                              color: AppDesignSystem.surfaceContainer,
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                color: AppDesignSystem.onSurfaceVariant,
+                                size: 24,
+                              ),
+                            ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ],
     );
   }
