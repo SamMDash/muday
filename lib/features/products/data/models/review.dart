@@ -70,14 +70,17 @@ class Review {
       title: json['title']?.toString() ?? '',
       comment: json['comment']?.toString() ?? '',
       userImage:
-          json['userImage']?.toString(), // This field is nullable, so no null check needed
+          json['userImage']
+              ?.toString(), // This field is nullable, so no null check needed
       createdAt:
           json['createdAt'] != null
-              ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+              ? DateTime.tryParse(json['createdAt'].toString()) ??
+                  DateTime.now()
               : DateTime.now(),
       updatedAt:
           json['updatedAt'] != null
-              ? DateTime.tryParse(json['updatedAt'].toString()) ?? DateTime.now()
+              ? DateTime.tryParse(json['updatedAt'].toString()) ??
+                  DateTime.now()
               : DateTime.now(),
       helpfulCount: (json['helpfulCount'] as num?)?.toInt() ?? 0,
       isHelpful: json['isHelpful'] == true,

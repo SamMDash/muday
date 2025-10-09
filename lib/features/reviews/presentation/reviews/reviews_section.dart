@@ -336,12 +336,12 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                         itemBuilder: (context, index) {
                           try {
                             final review = _allReviews[index];
-                            
+
                             // Safety check for review data
                             if (review.id.isEmpty || review.userId.isEmpty) {
                               return const SizedBox.shrink();
                             }
-                            
+
                             // Check if the current user owns this review
                             final canEdit =
                                 currentUserId != null &&
@@ -366,12 +366,18 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                             // Log error and return empty widget to prevent crash
                             debugPrint('Error building review card: $e');
                             return Card(
-                              color: AppDesignSystem.error.withValues(alpha: 0.1),
+                              color: AppDesignSystem.error.withValues(
+                                alpha: 0.1,
+                              ),
                               child: Padding(
-                                padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                                padding: EdgeInsets.all(
+                                  AppDesignSystem.spaceMD,
+                                ),
                                 child: Text(
                                   'Error loading review',
-                                  style: TextStyle(color: AppDesignSystem.error),
+                                  style: TextStyle(
+                                    color: AppDesignSystem.error,
+                                  ),
                                 ),
                               ),
                             );
