@@ -1,6 +1,4 @@
 // This file exports all the widgets used in the home screen of the app.
-
-export 'cards/fashion_product_card.dart';
 // Using our custom QuickFilters instead of the filter_navigation.dart one
 // export 'filter_navigation.dart';
 export 'filters/quick_filters.dart';

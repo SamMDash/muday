@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/features/products/data/models/review.dart';
 import 'package:zemen/features/reviews/presentation/review_service.dart';
+import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
 /// Merged and enhanced ReviewCard.
@@ -79,7 +80,7 @@ class _ReviewCardState extends State<ReviewCard> {
   }
 
   Future<void> _toggleHelpful() async {
-    if (!widget.isAuthenticated || widget.authToken == null) {
+    if (!widget.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please sign in to mark reviews as helpful'),
@@ -88,14 +89,23 @@ class _ReviewCardState extends State<ReviewCard> {
       return;
     }
 
+    // Get token from TokenStorage
+    final token = await TokenStorage.getAccessToken();
+    if (token == null || token.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please sign in to mark reviews as helpful'),
+          ),
+        );
+      }
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
       final service = await _reviewServiceFuture;
-      await service.markReviewHelpful(
-        _review.id,
-        !_review.isHelpful,
-        widget.authToken!,
-      );
+      await service.markReviewHelpful(_review.id, !_review.isHelpful, token);
 
       if (!context.mounted) return;
 
@@ -124,7 +134,18 @@ class _ReviewCardState extends State<ReviewCard> {
   }
 
   Future<void> _deleteReview() async {
-    if (!widget.canEdit || widget.authToken == null) return;
+    if (!widget.canEdit) return;
+
+    // Get token from TokenStorage
+    final token = await TokenStorage.getAccessToken();
+    if (token == null || token.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please sign in to delete reviews')),
+        );
+      }
+      return;
+    }
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -153,7 +174,7 @@ class _ReviewCardState extends State<ReviewCard> {
     setState(() => _isLoading = true);
     try {
       final service = await _reviewServiceFuture;
-      await service.deleteReview(_review.id, widget.authToken!);
+      await service.deleteReview(_review.id, token);
 
       if (!context.mounted) return;
       widget.onReviewDeleted?.call();
@@ -197,21 +218,21 @@ class _ReviewCardState extends State<ReviewCard> {
     if (result == true && controller.text.trim().isNotEmpty) {
       if (!mounted) return;
 
-      if (widget.authToken == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('You must be signed in to reply')),
-        );
+      // Get token from TokenStorage
+      final token = await TokenStorage.getAccessToken();
+      if (token == null || token.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('You must be signed in to reply')),
+          );
+        }
         return;
       }
 
       setState(() => _isLoading = true);
       try {
         final service = await _reviewServiceFuture;
-        await service.replyToReview(
-          _review.id,
-          controller.text.trim(),
-          widget.authToken!,
-        );
+        await service.replyToReview(_review.id, controller.text.trim(), token);
 
         if (!mounted) return;
         setState(() => _isLoading = false);
@@ -260,21 +281,21 @@ class _ReviewCardState extends State<ReviewCard> {
     if (result == true && controller.text.trim().isNotEmpty) {
       if (!mounted) return;
 
-      if (widget.authToken == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('You must be signed in to report')),
-        );
+      // Get token from TokenStorage
+      final token = await TokenStorage.getAccessToken();
+      if (token == null || token.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('You must be signed in to report')),
+          );
+        }
         return;
       }
 
       setState(() => _isLoading = true);
       try {
         final service = await _reviewServiceFuture;
-        await service.reportReview(
-          _review.id,
-          controller.text.trim(),
-          widget.authToken!,
-        );
+        await service.reportReview(_review.id, controller.text.trim(), token);
 
         if (!mounted) return;
         setState(() => _isLoading = false);
@@ -359,38 +380,42 @@ class _ReviewCardState extends State<ReviewCard> {
 
   @override
   Widget build(BuildContext context) {
-    // theme was unused in the enhanced UI; keep the context usage direct below.
-    final isPending = _review.id.startsWith('pending_');
+    try {
+        // Validate review data before building
+        if (_review.id.isEmpty) {
+          return const SizedBox.shrink();
+        }
 
-    return Card(
-      margin: EdgeInsets.symmetric(vertical: AppDesignSystem.space2),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      final isPending = _review.id.startsWith('pending_');
+
+      return Card(
+        margin: EdgeInsets.symmetric(vertical: AppDesignSystem.space2),
+        elevation: 1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
             Row(
               children: [
                 CircleAvatar(
                   backgroundImage:
-                      _review.userImage != null
+                      _review.userImage != null && _review.userImage!.isNotEmpty
                           ? NetworkImage(_review.userImage!)
                           : null,
                   radius: 20,
-                  onBackgroundImageError: (_, _) {},
                   child:
-                      _review.userImage == null
+                      _review.userImage == null || _review.userImage!.isEmpty
                           ? Text(
                             _review.userName.isNotEmpty
                                 ? _review.userName[0].toUpperCase()
                                 : '?',
                           )
-                          : const SizedBox.shrink(),
+                          : null,
                 ),
                 SizedBox(width: AppDesignSystem.spaceSM),
                 Expanded(
@@ -547,6 +572,28 @@ class _ReviewCardState extends State<ReviewCard> {
         ),
       ),
     );
+    } catch (e) {
+      // Return error widget if review card fails to build
+      return Card(
+        margin: EdgeInsets.symmetric(vertical: AppDesignSystem.space2),
+        color: AppDesignSystem.error.withValues(alpha: 0.1),
+        child: Padding(
+          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+          child: Row(
+            children: [
+              Icon(Icons.error_outline, color: AppDesignSystem.error),
+              SizedBox(width: AppDesignSystem.spaceSM),
+              Expanded(
+                child: Text(
+                  'Error loading review. Please try again later.',
+                  style: TextStyle(color: AppDesignSystem.error),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
   }
 }
 

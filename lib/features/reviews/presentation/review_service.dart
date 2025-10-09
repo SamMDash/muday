@@ -152,7 +152,30 @@ class ReviewService {
 
           return review;
         } else {
-          throw Exception('Failed to submit review: ${response.statusCode}');
+          // Log the error response for debugging
+          final errorBody = response.body;
+          logger.e(
+            'Failed to submit review. Status: ${response.statusCode}, Body: $errorBody',
+          );
+
+          // Try to parse error message from response
+          String errorMessage =
+              'Failed to submit review (${response.statusCode})';
+          try {
+            final errorData = jsonDecode(errorBody);
+            if (errorData['message'] != null) {
+              errorMessage = errorData['message'];
+            } else if (errorData['errors'] != null) {
+              errorMessage = errorData['errors'].toString();
+            }
+          } catch (e) {
+            // If JSON parsing fails, use the raw body
+            if (errorBody.isNotEmpty) {
+              errorMessage = errorBody;
+            }
+          }
+
+          throw Exception(errorMessage);
         }
       } else {
         // If offline, queue the review for later submission

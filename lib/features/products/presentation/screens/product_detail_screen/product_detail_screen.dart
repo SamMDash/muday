@@ -589,18 +589,18 @@ class _EnhancedProductDetailScreenState
               // Convert shared review model to product review model expected by ReviewCard
               final productReview = product_review.Review(
                 id: r.id,
-                userId: r.userId ?? '',
+                userId: r.userId,
                 userName: r.userName,
                 productId: product.id,
-                rating: r.rating.toDouble(),
-                title: r.title ?? '',
+                rating: r.rating,
+                title: r.title,
                 comment: r.comment,
-                userImage: null,
-                createdAt: r.createdAt ?? DateTime.now(),
-                updatedAt: r.createdAt ?? DateTime.now(),
-                helpfulCount: r.helpfulCount ?? 0,
-                isHelpful: false,
-                isVerifiedPurchase: r.isVerifiedPurchase ?? false,
+                userImage: r.userImage,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                helpfulCount: r.helpfulCount,
+                isHelpful: r.isHelpful,
+                isVerifiedPurchase: r.isVerifiedPurchase,
               );
 
               return Padding(
@@ -988,43 +988,52 @@ class _EnhancedProductDetailScreenState
   }
 
   List<shared_review.Review> _getMockReviews() {
+    final product = _getMockProduct();
     return [
       shared_review.Review(
         id: '1',
+        userId: 'user_1',
         userName: 'Sarah Johnson',
+        productId: product.id,
+        rating: 5.0,
+        title: 'Excellent headphones, worth every penny!',
         comment:
             'Amazing sound quality! The noise cancellation works perfectly and the battery life is exactly as advertised. Comfortable to wear for long periods.',
-        rating: 5,
-        createdAt: DateTime.now().subtract(Duration(days: 2)),
-        title: 'Excellent headphones, worth every penny!',
+        createdAt: DateTime.now().subtract(const Duration(days: 2)),
+        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
         isVerifiedPurchase: true,
         helpfulCount: 23,
-        purchaseDetails: shared_review.PurchaseDetails(
-          orderId: 'ORD-2024-001',
-          purchaseDate: DateTime.now().subtract(Duration(days: 5)),
-          variant: 'Black',
-          pricePaid: 199.99,
-        ),
+        isHelpful: false,
       ),
       shared_review.Review(
         id: '2',
+        userId: 'user_2',
         userName: 'Michael Chen',
+        productId: product.id,
+        rating: 4.0,
+        title: 'Good headphones overall',
         comment:
             'Good headphones overall, but the noise cancellation could be better. Sound quality is great though.',
-        rating: 4,
-        createdAt: DateTime.now().subtract(Duration(days: 5)),
+        createdAt: DateTime.now().subtract(const Duration(days: 5)),
+        updatedAt: DateTime.now().subtract(const Duration(days: 5)),
         isVerifiedPurchase: true,
         helpfulCount: 12,
+        isHelpful: false,
       ),
       shared_review.Review(
         id: '3',
+        userId: 'user_3',
         userName: 'Emily Davis',
+        productId: product.id,
+        rating: 5.0,
+        title: 'Perfect for daily commute',
         comment:
             'Love these headphones! Perfect for my daily commute. The quick charge feature is a game changer.',
-        rating: 5,
-        createdAt: DateTime.now().subtract(Duration(days: 8)),
+        createdAt: DateTime.now().subtract(const Duration(days: 8)),
+        updatedAt: DateTime.now().subtract(const Duration(days: 8)),
         isVerifiedPurchase: true,
         helpfulCount: 18,
+        isHelpful: false,
       ),
     ];
   }

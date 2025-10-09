@@ -2,40 +2,40 @@
 class Review {
   /// Unique identifier for the review
   final String id;
-  
+
   /// User ID of the reviewer
   final String userId;
-  
+
   /// User's display name
   final String userName;
-  
+
   /// Product ID that was reviewed
   final String productId;
-  
+
   /// Rating given (1-5)
   final double rating;
-  
+
   /// Review title
   final String title;
-  
+
   /// Review content/comment
   final String comment;
-  
+
   /// User's profile image URL (optional)
   final String? userImage;
-  
+
   /// When the review was created
   final DateTime createdAt;
-  
+
   /// When the review was last updated
   final DateTime updatedAt;
-  
+
   /// Helpful votes count
   final int helpfulCount;
-  
+
   /// Whether the current user marked this review as helpful
   final bool isHelpful;
-  
+
   /// Whether the reviewer has purchased the product (verified purchase)
   final bool isVerifiedPurchase;
 
@@ -59,21 +59,29 @@ class Review {
   /// Create a Review from JSON
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
-      id: json['id'] ?? '',
-      userId: json['userId'] ?? '',
-      userName: json['userName'] ?? '',
-      productId: json['productId'] ?? '',
-      rating: (json['rating'] is int) 
-          ? (json['rating'] as int).toDouble() 
-          : (json['rating'] ?? 0.0),
-      title: json['title'] ?? '',
-      comment: json['comment'] ?? '',
-      userImage: json['userImage'],  // This field is nullable, so no null check needed
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : DateTime.now(),
-      helpfulCount: json['helpfulCount'] ?? 0,
-      isHelpful: json['isHelpful'] ?? false,
-      isVerifiedPurchase: json['isVerifiedPurchase'] ?? false,
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      userName: json['userName']?.toString() ?? 'Anonymous',
+      productId: json['productId']?.toString() ?? '',
+      rating:
+          (json['rating'] is int)
+              ? (json['rating'] as int).toDouble()
+              : ((json['rating'] as num?)?.toDouble() ?? 0.0),
+      title: json['title']?.toString() ?? '',
+      comment: json['comment']?.toString() ?? '',
+      userImage:
+          json['userImage']?.toString(), // This field is nullable, so no null check needed
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+              : DateTime.now(),
+      updatedAt:
+          json['updatedAt'] != null
+              ? DateTime.tryParse(json['updatedAt'].toString()) ?? DateTime.now()
+              : DateTime.now(),
+      helpfulCount: (json['helpfulCount'] as num?)?.toInt() ?? 0,
+      isHelpful: json['isHelpful'] == true,
+      isVerifiedPurchase: json['isVerifiedPurchase'] == true,
     );
   }
 
@@ -95,7 +103,7 @@ class Review {
       'isVerifiedPurchase': isVerifiedPurchase,
     };
   }
-  
+
   /// Create a copy of this Review with given fields replaced with new values
   Review copyWith({
     String? id,
