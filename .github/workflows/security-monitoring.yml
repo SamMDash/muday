@@ -190,7 +190,8 @@ jobs:
     - name: Send security alert
       if: contains(needs.*.result, 'failure')
       uses: 8398a7/action-slack@v3
+      env:
+        SLACK_WEBHOOK: ${{ secrets.SLACK_SECURITY_WEBHOOK }}
       with:
         status: 'warning'
         text: "🚨 Security scan detected issues! Check the security dashboard for details."
-        webhook_url: ${{ secrets.SLACK_SECURITY_WEBHOOK }}

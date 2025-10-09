@@ -124,31 +124,48 @@ class AnalyticsService {
   /// Set app and device information for analytics and crash reports
   Future<void> _setAppAndDeviceInfo() async {
     try {
-      // Set app info
-      _analytics.setAnalyticsCollectionEnabled(_analyticsEnabled);
-
-      // Set custom keys for crashlytics
-      _crashlytics.setCustomKey('app_version', _appVersion);
-      _crashlytics.setCustomKey('build_number', _buildNumber);
-
-      // Get and set device info
-      if (defaultTargetPlatform == TargetPlatform.android) {
-        final androidInfo = await _deviceInfo.androidInfo;
-        _crashlytics.setCustomKey('device_model', androidInfo.model);
-        _crashlytics.setCustomKey(
-          'android_version',
-          androidInfo.version.release,
-        );
-        _crashlytics.setCustomKey('manufacturer', androidInfo.manufacturer);
-      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-        final iosInfo = await _deviceInfo.iosInfo;
-        _crashlytics.setCustomKey('device_model', iosInfo.model);
-        _crashlytics.setCustomKey('ios_version', iosInfo.systemVersion);
-        _crashlytics.setCustomKey('device_name', iosInfo.name);
-      }
+      _setAnalyticsEnabled();
+      _setAppVersionInfo();
+      await _setPlatformSpecificDeviceInfo();
     } catch (e) {
       debugPrint('Error setting device info: $e');
     }
+  }
+
+  /// Enable or disable analytics collection
+  void _setAnalyticsEnabled() {
+    _analytics.setAnalyticsCollectionEnabled(_analyticsEnabled);
+  }
+
+  /// Set app version information in crashlytics
+  void _setAppVersionInfo() {
+    _crashlytics.setCustomKey('app_version', _appVersion);
+    _crashlytics.setCustomKey('build_number', _buildNumber);
+  }
+
+  /// Set platform-specific device information
+  Future<void> _setPlatformSpecificDeviceInfo() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      await _setAndroidDeviceInfo();
+    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _setIOSDeviceInfo();
+    }
+  }
+
+  /// Set Android-specific device information
+  Future<void> _setAndroidDeviceInfo() async {
+    final androidInfo = await _deviceInfo.androidInfo;
+    _crashlytics.setCustomKey('device_model', androidInfo.model);
+    _crashlytics.setCustomKey('android_version', androidInfo.version.release);
+    _crashlytics.setCustomKey('manufacturer', androidInfo.manufacturer);
+  }
+
+  /// Set iOS-specific device information
+  Future<void> _setIOSDeviceInfo() async {
+    final iosInfo = await _deviceInfo.iosInfo;
+    _crashlytics.setCustomKey('device_model', iosInfo.model);
+    _crashlytics.setCustomKey('ios_version', iosInfo.systemVersion);
+    _crashlytics.setCustomKey('device_name', iosInfo.name);
   }
 
   /// Handle connectivity changes
