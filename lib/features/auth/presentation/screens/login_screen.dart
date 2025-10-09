@@ -13,7 +13,7 @@ final logger = Logger();
 
 class LoginScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
-  
+
   const LoginScreen({super.key, this.initialEmail});
 
   @override
@@ -27,7 +27,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
-  
+
   @override
   void initState() {
     super.initState();
@@ -35,12 +35,12 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
       _emailController.text = widget.initialEmail!;
     }
   }
-  
+
   Future<void> _login() async {
     setState(() {
       _errorMessage = null;
     });
-    
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -50,11 +50,13 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      final success = await ref.read(authServiceProvider.notifier).login(
-        email: _emailController.text,
-        password: _passwordController.text
-      );
-      
+      final success = await ref
+          .read(authServiceProvider.notifier)
+          .login(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+
       if (success && mounted) {
         GoRouter.of(context).goNamed('home');
       } else if (!success && mounted) {
@@ -65,25 +67,28 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           });
         } else {
           setState(() {
-            _errorMessage = "Login failed. Please check your credentials and try again.";
+            _errorMessage =
+                "Login failed. Please check your credentials and try again.";
           });
         }
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         if (e is SocketException) {
-          _errorMessage = "No internet connection. Please try again when you're online.";
+          _errorMessage =
+              "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
           _errorMessage = "Connection problem. Please try again later.";
         } else if (e is FormatException) {
           _errorMessage = "Unexpected response from server. Please try again.";
         } else {
           final message = e.toString();
-          _errorMessage = message.contains('Exception:') 
-              ? message.split('Exception:')[1].trim() 
-              : "An unexpected error occurred. Please try again.";
+          _errorMessage =
+              message.contains('Exception:')
+                  ? message.split('Exception:')[1].trim()
+                  : "An unexpected error occurred. Please try again.";
         }
       });
       logger.e('Login error: $e');
@@ -100,7 +105,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
-    
+
     if (authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         GoRouter.of(context).goNamed('home');
@@ -118,7 +123,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 80),
-                
+
                 // Simple brand text
                 Center(
                   child: Text(
@@ -132,7 +137,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 80),
-                
+
                 // Email Field
                 TextFormField(
                   controller: _emailController,
@@ -144,7 +149,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -155,7 +163,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Password Field
                 TextFormField(
                   controller: _passwordController,
@@ -167,10 +175,15 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                        _obscurePassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: Colors.grey[600],
                       ),
                       onPressed: () {
@@ -189,26 +202,34 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 32),
-                
+
                 // Login Button
                 SizedBox(
                   height: 50,
-                  child: _isLoading || authState.isLoading
-                      ? const Center(child: CircularProgressIndicator(color: Colors.black))
-                      : ElevatedButton(
-                          onPressed: _login,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                  child:
+                      _isLoading || authState.isLoading
+                          ? const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.black,
+                            ),
+                          )
+                          : ElevatedButton(
+                            onPressed: _login,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.black,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text(
+                              'Sign In',
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
-                          child: const Text('Sign In', style: TextStyle(fontSize: 16)),
-                        ),
                 ),
-                
+
                 // Error Message
                 if (_errorMessage != null || authState.errorMessage != null)
                   Padding(
@@ -220,7 +241,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 const SizedBox(height: 32),
-                
+
                 // Register Link
                 Center(
                   child: TextButton(
@@ -229,11 +250,35 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                     child: const Text(
                       "Create account",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: Colors.black, fontSize: 16),
                     ),
+                  ),
+                ),
+
+                // Seller Registration Link
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        'Want to sell on Zemen?',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                      ),
+                      TextButton(
+                        onPressed:
+                            () => GoRouter.of(
+                              context,
+                            ).goNamed('sellerRegistration'),
+                        child: const Text(
+                          'Become a Seller',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

@@ -12,7 +12,7 @@ final logger = Logger();
 
 class RegisterScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
-  
+
   const RegisterScreen({super.key, this.initialEmail});
 
   @override
@@ -24,13 +24,12 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   bool _isLoading = false;
   String? _errorMessage;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  String _selectedRole = 'buyer';
-  String? _selectedBusinessCategory; // For sellers
 
   @override
   void initState() {
@@ -44,22 +43,14 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() {
       _errorMessage = null;
     });
-    
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    
+
     if (_passwordController.text != _confirmPasswordController.text) {
       setState(() {
         _errorMessage = "Passwords don't match";
-      });
-      return;
-    }
-
-    // Validate business category for sellers
-    if (_selectedRole == 'seller' && _selectedBusinessCategory == null) {
-      setState(() {
-        _errorMessage = "Please select a business category";
       });
       return;
     }
@@ -74,10 +65,9 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
-        role: _selectedRole,
-        businessCategory: _selectedRole == 'seller' ? _selectedBusinessCategory : null,
+        role: 'buyer', // All registrations through this screen are buyers
       );
-      
+
       if (success) {
         if (mounted) {
           GoRouter.of(context).goNamed('home');
@@ -91,26 +81,30 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
             });
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Registration failed. Please try again.')),
+              const SnackBar(
+                content: Text('Registration failed. Please try again.'),
+              ),
             );
           }
         }
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         if (e is SocketException) {
-          _errorMessage = "No internet connection. Please try again when you're online.";
+          _errorMessage =
+              "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
           _errorMessage = "Connection problem. Please try again later.";
         } else if (e is FormatException) {
           _errorMessage = "Unexpected response from server. Please try again.";
         } else {
           final message = e.toString();
-          _errorMessage = message.contains('Exception:') 
-              ? message.split('Exception:')[1].trim() 
-              : "An unexpected error occurred. Please try again.";
+          _errorMessage =
+              message.contains('Exception:')
+                  ? message.split('Exception:')[1].trim()
+                  : "An unexpected error occurred. Please try again.";
         }
       });
       logger.e('Registration error: $e');
@@ -127,7 +121,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final theme = Theme.of(context);
-    
+
     if (authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         GoRouter.of(context).goNamed('home');
@@ -145,7 +139,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 60),
-                
+
                 // Simple brand text
                 Center(
                   child: Text(
@@ -159,7 +153,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 60),
-                
+
                 // Name Field
                 TextFormField(
                   controller: _nameController,
@@ -171,7 +165,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                   ),
                   keyboardType: TextInputType.name,
                   validator: (value) {
@@ -194,7 +191,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -221,10 +221,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                        _obscurePassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: Colors.grey[600],
                       ),
                       onPressed: () {
@@ -258,10 +263,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 16,
+                    ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscureConfirmPassword ? Icons.visibility : Icons.visibility_off,
+                        _obscureConfirmPassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: Colors.grey[600],
                       ),
                       onPressed: () {
@@ -284,127 +294,13 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Role Selection
-                Text(
-                  'I am a:',
-                  style: TextStyle(
-                    color: Colors.grey[700],
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selectedRole = 'buyer'),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: _selectedRole == 'buyer' ? Colors.black : Colors.grey[50],
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: Text(
-                              'Buyer',
-                              style: TextStyle(
-                                color: _selectedRole == 'buyer' ? Colors.white : Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selectedRole = 'seller'),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: _selectedRole == 'seller' ? Colors.black : Colors.grey[50],
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: Text(
-                              'Seller',
-                              style: TextStyle(
-                                color: _selectedRole == 'seller' ? Colors.white : Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Business Category Selection (for sellers only)
-                if (_selectedRole == 'seller') ...[
-                  Text(
-                    'Business Category:',
-                    style: TextStyle(
-                      color: Colors.grey[700],
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: _selectedBusinessCategory == null ? Colors.red.withValues(alpha: 0.3) : Colors.transparent,
-                      ),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selectedBusinessCategory,
-                        hint: const Text('Select your business category'),
-                        isExpanded: true,
-                        onChanged: (String? newValue) {
-                          setState(() {
-                            _selectedBusinessCategory = newValue;
-                          });
-                        },
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'HABESHA KEMIS',
-                            child: Text('Habesha Kemis'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'CHIFFON',
-                            child: Text('Chiffon'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'LEATHER',
-                            child: Text('Leather'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'JEWELLERY',
-                            child: Text('Jewellery'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
-
                 // Error Message
                 if (_errorMessage != null || authState.errorMessage != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
                       _errorMessage ?? authState.errorMessage ?? '',
-                      style: TextStyle(
-                        color: Colors.grey[800],
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.grey[800], fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -413,39 +309,69 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 SizedBox(
                   height: 50,
                   width: double.infinity,
-                  child: _isLoading || authState.isLoading
-                      ? const Center(child: CircularProgressIndicator(color: Colors.black))
-                      : ElevatedButton(
-                          onPressed: _register,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                  child:
+                      _isLoading || authState.isLoading
+                          ? const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.black,
+                            ),
+                          )
+                          : ElevatedButton(
+                            onPressed: _register,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.black,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text(
+                              'Join',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
-                          child: const Text(
-                            'Join',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
                 ),
                 const SizedBox(height: 24),
-                
+
+                // Seller Registration Link
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        'Want to sell on Zemen?',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                      ),
+                      TextButton(
+                        onPressed:
+                            () => GoRouter.of(
+                              context,
+                            ).goNamed('sellerRegistration'),
+                        child: const Text(
+                          'Become a Seller',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+
                 // Login Link
                 Center(
                   child: TextButton(
                     onPressed: () => GoRouter.of(context).goNamed('login'),
                     child: const Text(
                       'Already have an account?',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.black, fontSize: 14),
                     ),
                   ),
                 ),

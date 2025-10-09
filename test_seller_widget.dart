@@ -8,6 +8,8 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(title: 'Seller Test', home: SellerTestScreen());
@@ -15,6 +17,8 @@ class MyApp extends StatelessWidget {
 }
 
 class SellerTestScreen extends ConsumerWidget {
+  const SellerTestScreen({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sellersAsync = ref.watch(topSellersProvider);

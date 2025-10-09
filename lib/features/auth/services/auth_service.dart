@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart'; // Added for debugPrint
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart'; // For XFile
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
@@ -260,6 +261,132 @@ class AuthService extends StateNotifier<AuthState> {
         'method': 'email',
         'success': 'false', // Changed from boolean false to string 'false'
         'error': 'network_error',
+      });
+      return false;
+    }
+  }
+
+  /// Register a seller with complete business profile
+  /// Register a new seller with business profile and images
+  Future<bool> registerSeller({
+    required String name,
+    required String email,
+    required String password,
+    required Map<String, dynamic> sellerProfile,
+    List<XFile>? businessImages,
+  }) async {
+    state = AuthState.loading;
+
+    try {
+      _logger.i('Starting seller registration for: $email');
+
+      // Create form data for multipart upload
+      final formData = FormData();
+
+      // Add basic user info
+      formData.fields.add(MapEntry('name', name));
+      formData.fields.add(MapEntry('email', email));
+      formData.fields.add(MapEntry('password', password));
+      formData.fields.add(MapEntry('role', 'seller'));
+
+      // Add seller profile data as JSON string
+      formData.fields.add(
+        MapEntry('sellerProfile', json.encode(sellerProfile)),
+      );
+
+      // Add business images if provided
+      if (businessImages != null && businessImages.isNotEmpty) {
+        _logger.i('Adding ${businessImages.length} business images');
+        for (var i = 0; i < businessImages.length; i++) {
+          final image = businessImages[i];
+          try {
+            // Use fromBytes for cross-platform compatibility (works on web, mobile, desktop)
+            final bytes = await image.readAsBytes();
+            final fileName =
+                image.name.isNotEmpty ? image.name : 'business_image_$i.jpg';
+            final file = MultipartFile.fromBytes(bytes, filename: fileName);
+            formData.files.add(MapEntry('businessImages', file));
+            _logger.d('Added image: $fileName (${bytes.length} bytes)');
+          } catch (e) {
+            _logger.e('Error reading image $i: $e');
+            // Continue with other images even if one fails
+          }
+        }
+      }
+
+      _logger.i('Sending registration request to: $_baseUrl/register');
+
+      final response = await _httpClient.post(
+        '$_baseUrl/register',
+        data: formData,
+        options: Options(headers: {'Content-Type': 'multipart/form-data'}),
+      );
+
+      _logger.i('Response status: ${response.statusCode}');
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        _logger.i('Registration successful');
+        await _handleAuthResponse(response.data);
+        _logAnalyticsEvent('sign_up', {
+          'method': 'seller_registration',
+          'success': 'true',
+          'role': 'seller',
+          'business_category': sellerProfile['businessCategory'],
+        });
+        return true;
+      } else {
+        final errorMsg = response.data['message'] ?? 'Registration failed';
+        _logger.w(
+          'Registration failed: $errorMsg (Status: ${response.statusCode})',
+        );
+        state = AuthState.error(errorMsg);
+        _logAnalyticsEvent('sign_up', {
+          'method': 'seller_registration',
+          'success': 'false',
+          'error': errorMsg,
+        });
+        return false;
+      }
+    } on DioException catch (e) {
+      _logger.e(
+        'Dio error during seller registration: ${e.type} - ${e.message}',
+      );
+
+      String errorMessage = 'Network error. Please check your connection.';
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        errorMessage = 'Connection timeout. Please try again.';
+      } else if (e.type == DioExceptionType.badResponse) {
+        final responseData = e.response?.data;
+        if (responseData != null && responseData is Map) {
+          errorMessage = responseData['message'] ?? errorMessage;
+        }
+      } else if (e.type == DioExceptionType.connectionError) {
+        errorMessage =
+            'Cannot connect to server. Please check if the server is running.';
+      }
+
+      state = AuthState.error(errorMessage);
+      _logAnalyticsEvent('sign_up', {
+        'method': 'seller_registration',
+        'success': 'false',
+        'error': e.type.toString(),
+      });
+      return false;
+    } catch (e, stackTrace) {
+      _logger.e(
+        'Unexpected seller registration error: $e',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      state = AuthState.error(
+        'An unexpected error occurred. Please try again.',
+      );
+      _logAnalyticsEvent('sign_up', {
+        'method': 'seller_registration',
+        'success': 'false',
+        'error': 'unexpected_error',
       });
       return false;
     }

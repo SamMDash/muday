@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/design/app_design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,8 +12,6 @@ import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_draft_service.dart';
-import '../widgets/addproducts/color_picker.dart';
-import '../widgets/addproducts/size_selector.dart';
 import 'package:uuid/uuid.dart';
 import 'drafts_screen.dart';
 
@@ -102,6 +101,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // UI state
   bool _isLoading = false;
+  int _currentStep = 0; // Track current step (0-3)
 
   // Progress tracking and auto-save
   // ignore: unused_field
@@ -461,6 +461,253 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 
+  int _getCompletedSteps() {
+    int completed = 0;
+
+    // Step 0: Basic Information
+    if (_nameController.text.isNotEmpty &&
+        _descriptionController.text.isNotEmpty &&
+        (_selectedBrand != null || _brandController.text.isNotEmpty)) {
+      completed++;
+    }
+
+    // Step 1: Pricing
+    if (_priceController.text.isNotEmpty &&
+        double.tryParse(_priceController.text) != null) {
+      completed++;
+    }
+
+    // Step 2: Attributes & Images
+    if (_currentVariantColorId != null &&
+        _currentVariantSizeId != null &&
+        _currentVariantImages.isNotEmpty) {
+      completed++;
+    }
+
+    // Step 3: Variants
+    if (_createdVariants.isNotEmpty) {
+      completed++;
+    }
+
+    return completed;
+  }
+
+  bool _isStepComplete(int step) {
+    switch (step) {
+      case 0: // Basic Information
+        return _nameController.text.isNotEmpty &&
+            _descriptionController.text.isNotEmpty &&
+            (_selectedBrand != null || _brandController.text.isNotEmpty);
+      case 1: // Pricing
+        return _priceController.text.isNotEmpty &&
+            double.tryParse(_priceController.text) != null;
+      case 2: // Attributes
+        return _currentVariantColorId != null &&
+            _currentVariantSizeId != null &&
+            _currentVariantImages.isNotEmpty;
+      case 3: // Variants
+        return _createdVariants.isNotEmpty;
+      default:
+        return false;
+    }
+  }
+
+  void _goToNextStep() {
+    if (_currentStep < 3) {
+      setState(() {
+        _currentStep++;
+      });
+      // Scroll to top when changing steps
+      Future.delayed(const Duration(milliseconds: 100), () {
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      });
+    }
+  }
+
+  void _goToPreviousStep() {
+    if (_currentStep > 0) {
+      setState(() {
+        _currentStep--;
+      });
+    }
+  }
+
+  void _goToStep(int step) {
+    if (step >= 0 && step <= 3) {
+      setState(() {
+        _currentStep = step;
+      });
+    }
+  }
+
+  String _getProgressText(int completed, int total) {
+    if (completed == 0) return 'Let\'s start with basic information';
+    if (completed == 1) return 'Add pricing details';
+    if (completed == 2) return 'Select attributes and add images';
+    if (completed == 3) return 'Create product variants';
+    if (completed == total) return 'Ready to publish! Review your product';
+    return 'Keep going! You\'re making progress';
+  }
+
+  Widget _buildStepIndicator() {
+    final steps = [
+      {'icon': Icons.info_outline, 'label': 'Basic Info', 'step': 0},
+      {'icon': Icons.attach_money, 'label': 'Pricing', 'step': 1},
+      {'icon': Icons.palette_outlined, 'label': 'Attributes', 'step': 2},
+      {'icon': Icons.style, 'label': 'Variants', 'step': 3},
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppDesignSystem.outline),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children:
+            steps.asMap().entries.map((entry) {
+              final step = entry.value;
+              final stepNum = step['step'] as int;
+              final isCompleted = _isStepComplete(stepNum);
+              final isCurrent = _currentStep == stepNum;
+              final isClickable = stepNum <= _currentStep || isCompleted;
+
+              return Expanded(
+                child: Tooltip(
+                  message:
+                      isClickable
+                          ? 'Go to ${step['label']}'
+                          : 'Complete previous steps first',
+                  child: MouseRegion(
+                    cursor:
+                        isClickable
+                            ? SystemMouseCursors.click
+                            : SystemMouseCursors.forbidden,
+                    child: InkWell(
+                      onTap: isClickable ? () => _goToStep(stepNum) : null,
+                      borderRadius: BorderRadius.circular(24),
+                      splashColor:
+                          isClickable
+                              ? AppDesignSystem.primary.withValues(alpha: 0.2)
+                              : Colors.transparent,
+                      highlightColor:
+                          isClickable
+                              ? AppDesignSystem.primary.withValues(alpha: 0.1)
+                              : Colors.transparent,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Column(
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color:
+                                    isCompleted
+                                        ? AppDesignSystem.success
+                                        : isCurrent
+                                        ? AppDesignSystem.primary
+                                        : AppDesignSystem.surfaceContainer,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color:
+                                      isCompleted
+                                          ? AppDesignSystem.success
+                                          : isCurrent
+                                          ? AppDesignSystem.primary
+                                          : AppDesignSystem.outline,
+                                  width: isCurrent ? 3 : 2,
+                                ),
+                                boxShadow:
+                                    isCurrent
+                                        ? [
+                                          BoxShadow(
+                                            color: AppDesignSystem.primary
+                                                .withValues(alpha: 0.3),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ]
+                                        : null,
+                              ),
+                              child: Icon(
+                                isCompleted
+                                    ? Icons.check_circle
+                                    : step['icon'] as IconData,
+                                color:
+                                    isCompleted || isCurrent
+                                        ? AppDesignSystem.onPrimary
+                                        : AppDesignSystem.onSurfaceVariant,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              step['label'] as String,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight:
+                                    isCurrent
+                                        ? FontWeight.bold
+                                        : isCompleted
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
+                                color:
+                                    isCompleted || isCurrent
+                                        ? AppDesignSystem.onSurface
+                                        : AppDesignSystem.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            if (isCurrent)
+                              Container(
+                                margin: const EdgeInsets.only(top: 4),
+                                width: 24,
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: AppDesignSystem.primary,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            if (!isClickable && !isCurrent)
+                              Container(
+                                margin: const EdgeInsets.only(top: 4),
+                                child: Icon(
+                                  Icons.lock_outline,
+                                  size: 12,
+                                  color: AppDesignSystem.onSurfaceVariant
+                                      .withValues(alpha: 0.5),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -508,12 +755,110 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final completedSteps = _getCompletedSteps();
+    final totalSteps = 4;
+
     return Scaffold(
-      // AppBar removed per request — content occupies full screen
+      backgroundColor: AppDesignSystem.background,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: AppDesignSystem.primary,
+        foregroundColor: AppDesignSystem.onPrimary,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Add New Product',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              'Create a new product listing',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
+            ),
+          ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Container(
+            color: AppDesignSystem.primary,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: LinearProgressIndicator(
+                        value: completedSteps / totalSteps,
+                        backgroundColor: AppDesignSystem.onPrimary.withValues(
+                          alpha: 0.3,
+                        ),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppDesignSystem.success,
+                        ),
+                        minHeight: 6,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      '$completedSteps/$totalSteps',
+                      style: const TextStyle(
+                        color: AppDesignSystem.onPrimary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _getProgressText(completedSteps, totalSteps),
+                  style: TextStyle(
+                    color: AppDesignSystem.onPrimary.withValues(alpha: 0.9),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          if (_hasUnsavedChanges)
+            Container(
+              margin: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.warning.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.edit, size: 16, color: AppDesignSystem.warning),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Unsaved',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppDesignSystem.warning,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          IconButton(
+            icon: const Icon(Icons.drafts_outlined),
+            onPressed: _navigateToDrafts,
+            tooltip: 'View Drafts',
+          ),
+        ],
+      ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFF5F5F5), Color(0xFFE0E0E0)],
+            colors: [AppDesignSystem.surfaceVariant, AppDesignSystem.surface],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -521,19 +866,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildBasicInfoSection(),
+                _buildStepIndicator(),
                 const SizedBox(height: 24),
+                // Show only current step content
+                if (_currentStep == 0) _buildBasicInfoSection(),
+                if (_currentStep == 1) _buildPricingSection(),
+                if (_currentStep == 2) _buildAttributesSection(),
+                if (_currentStep == 3) _buildVariantsSection(),
                 const SizedBox(height: 24),
-                // Inventory Management removed per request
-                _buildAttributesSection(),
+                // Navigation buttons
+                _buildNavigationButtons(),
                 const SizedBox(height: 24),
-                _buildVariantsSection(),
-                const SizedBox(height: 32),
-                _buildProductPreviewSection(),
+                // Show preview only on last step
+                if (_currentStep == 3) ...[
+                  _buildProductPreviewSection(),
+                  const SizedBox(height: 80),
+                ],
               ],
             ),
           ),
@@ -542,38 +894,296 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  Widget _buildBasicInfoSection() {
+  Widget _buildNavigationButtons() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppDesignSystem.outline),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          if (_currentStep > 0)
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _goToPreviousStep,
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('Previous'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          if (_currentStep > 0) const SizedBox(width: 16),
+          Expanded(
+            flex: _currentStep == 0 ? 1 : 2,
+            child: ElevatedButton.icon(
+              onPressed:
+                  _currentStep < 3
+                      ? (_isStepComplete(_currentStep) ? _goToNextStep : null)
+                      : null,
+              icon: Icon(
+                _currentStep < 3 ? Icons.arrow_forward : Icons.check,
+                size: 20,
+              ),
+              label: Text(
+                _currentStep < 3 ? 'Next Step' : 'Complete',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor:
+                    _isStepComplete(_currentStep)
+                        ? AppDesignSystem.primary
+                        : AppDesignSystem.disabled,
+                foregroundColor: AppDesignSystem.onPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPricingSection() {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Section Header
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.attach_money,
+                          color: AppDesignSystem.onPrimary,
+                          size: 24,
+                        ),
+                        SizedBox(width: 12),
+                        Text(
+                          'Pricing & Stock',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+                        Spacer(),
+                        Text(
+                          'Step 2',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Main Pricing Row
                   Row(
                     children: [
-                      const Icon(Icons.info_outline, color: Colors.black54),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Basic Information',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        flex: 2,
+                        child: TextFormField(
+                          controller: _priceController,
+                          decoration: const InputDecoration(
+                            labelText: 'Price *',
+                            hintText: '0.00',
+                            prefixText: 'ETB ',
+                            prefixIcon: Icon(Icons.attach_money),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                            helperText: 'Set your product price',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\d+\.?\d{0,2}'),
+                            ),
+                          ],
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Price is required';
+                            }
+                            final price = double.tryParse(value);
+                            if (price == null || price <= 0) {
+                              return 'Please enter a valid price';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _discountController,
+                          decoration: const InputDecoration(
+                            labelText: 'Discount %',
+                            hintText: '0',
+                            suffixText: '%',
+                            prefixIcon: Icon(Icons.discount_outlined),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\d{0,2}\.?\d{0,2}'),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
+
+                  // Stock Quantity
+                  TextFormField(
+                    controller: _stockController,
+                    decoration: const InputDecoration(
+                      labelText: 'Stock Quantity',
+                      hintText: 'Enter available quantity',
+                      prefixIcon: Icon(Icons.inventory_2_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                      helperText: 'Initial stock quantity',
+                    ),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBasicInfoSection() {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 400),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Section Header
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          color: AppDesignSystem.onPrimary,
+                          size: 24,
+                        ),
+                        SizedBox(width: 12),
+                        Text(
+                          'Basic Information',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+                        Spacer(),
+                        Text(
+                          'Step 1',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
 
                   // Product Name
                   TextFormField(
@@ -1354,40 +1964,98 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildAttributesSection() {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.tune_outlined, color: Colors.black54),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Create Product Variant',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                  // Section Header
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.palette_outlined,
+                          color: AppDesignSystem.onPrimary,
+                          size: 24,
                         ),
+                        SizedBox(width: 12),
+                        Text(
+                          'Create Product Variant',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+                        Spacer(),
+                        Text(
+                          'Step 3',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.onPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.infoContainer,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppDesignSystem.info.withValues(alpha: 0.3),
                       ),
-                    ],
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          size: 20,
+                          color: AppDesignSystem.info,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Select color, size, and images for each product variant',
+                            style: TextStyle(
+                              color: AppDesignSystem.info,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Select color, size, and images for this variant',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 20),
                   // Single Color Selection for current variant
                   _buildSingleColorSelector(),
                   const SizedBox(height: 16),
@@ -1408,56 +2076,171 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildVariantsSection() {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.view_module_outlined,
-                            color: Colors.black54,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Product Variants (${_createdVariants.length})',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.view_module_outlined,
+                              color: AppDesignSystem.onPrimary,
+                              size: 24,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 12),
+                            Text(
+                              'Product Variants',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: AppDesignSystem.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    _createdVariants.isEmpty
+                                        ? AppDesignSystem.warning
+                                        : AppDesignSystem.success,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${_createdVariants.length} variant${_createdVariants.length != 1 ? 's' : ''}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppDesignSystem.onPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Step 4',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppDesignSystem.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Add Variant Button
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color:
+                          _canAddVariant()
+                              ? AppDesignSystem.successContainer
+                              : AppDesignSystem.surfaceContainer,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color:
+                            _canAddVariant()
+                                ? AppDesignSystem.success
+                                : AppDesignSystem.outline,
+                        width: 2,
                       ),
-                      ElevatedButton.icon(
-                        onPressed: _canAddVariant() ? _addVariant : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _canAddVariant()
+                                    ? 'Variant Ready!'
+                                    : 'Create a Variant',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color:
+                                      _canAddVariant()
+                                          ? AppDesignSystem.success
+                                          : AppDesignSystem.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _canAddVariant()
+                                    ? 'Click to add this variant'
+                                    : 'Select color, size, and add images above',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        icon: const Icon(Icons.add, size: 20),
-                        label: const Text('Add Variant'),
-                      ),
-                    ],
+                        ElevatedButton.icon(
+                          onPressed: _canAddVariant() ? _addVariant : null,
+                          icon: const Icon(Icons.add, size: 20),
+                          label: const Text('Add Variant'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                _canAddVariant()
+                                    ? AppDesignSystem.success
+                                    : AppDesignSystem.disabled,
+                            foregroundColor: AppDesignSystem.onPrimary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 20),
                   if (_createdVariants.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(24),
@@ -1874,38 +2657,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  /// Advanced color selector using server-managed colors and custom colors
-  Widget _buildEnhancedColorSelector() {
-    final productAttributes = ref.watch(productAttributesProvider);
-
-    return ColorPicker(
-      category: 'all',
-      selectedColorIds: productAttributes.selectedColorIds,
-      onSelectionChanged: (List<String> colorIds) {
-        // Update the selected colors in the provider
-        ref
-            .read(productAttributesProvider.notifier)
-            .updateSelectedColors(colorIds);
-      },
-    );
-  }
-
-  /// Advanced size selector using server-managed sizes
-  Widget _buildEnhancedSizeSelector() {
-    final productAttributes = ref.watch(productAttributesProvider);
-
-    return SizeSelector(
-      category: 'all',
-      selectedSizeIds: productAttributes.selectedSizeIds,
-      onSelectionChanged: (List<String> sizeIds) {
-        // Update the selected sizes in the provider
-        ref
-            .read(productAttributesProvider.notifier)
-            .updateSelectedSizes(sizeIds);
-      },
     );
   }
 

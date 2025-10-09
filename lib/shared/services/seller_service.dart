@@ -3,6 +3,16 @@ import '../../core/services/api/api_service.dart';
 import 'package:zemen/app/config/config.dart';
 import '../../features/products/data/models/product.dart';
 
+/// Helper to construct full image URLs from relative paths
+String _getFullImageUrl(String imageUrl) {
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    return imageUrl; // Already a full URL
+  }
+  // Remove leading slash if present to avoid double slashes
+  final path = imageUrl.startsWith('/') ? imageUrl.substring(1) : imageUrl;
+  return '${ApiConfig.baseUrl}/$path';
+}
+
 /// Seller Service for marketplace navigation
 /// Handles API calls to fetch sellers by category for the marketplace navigation
 class SellerService {
@@ -311,13 +321,39 @@ class SellerItem {
   });
 
   factory SellerItem.fromJson(Map<String, dynamic> json) {
+    // Convert relative image paths to full URLs
+    List<String> processedImages = [];
+    if (json['businessImages'] != null) {
+      processedImages =
+          (json['businessImages'] as List).map((img) {
+            final imageUrl = img.toString();
+            return _getFullImageUrl(imageUrl);
+          }).toList();
+    }
+
+    // Extract business address info
+    final businessAddress = Map<String, String>.from(
+      json['businessAddress'] ?? {},
+    );
+
+    // Build location string from address
+    String location = 'Unknown';
+    if (businessAddress['city']?.isNotEmpty == true) {
+      location = businessAddress['city']!;
+      if (businessAddress['region']?.isNotEmpty == true) {
+        location += ', ${businessAddress['region']}';
+      }
+    } else if (businessAddress['region']?.isNotEmpty == true) {
+      location = businessAddress['region']!;
+    }
+
     return SellerItem(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
       businessName: json['businessName'] ?? '',
       businessDescription: json['businessDescription'],
       businessCategory: json['businessCategory'] ?? '',
-      businessImages: List<String>.from(json['businessImages'] ?? []),
+      businessImages: processedImages,
       rating: (json['rating'] ?? 0).toDouble(),
       totalSales: json['totalSales'] ?? 0,
       isVerified: json['isVerified'] ?? false,
@@ -328,11 +364,11 @@ class SellerItem {
               ? DateTime.parse(json['joinedMarketplaceAt'])
               : null,
       socialMedia: Map<String, String>.from(json['socialMedia'] ?? {}),
-      businessAddress: Map<String, String>.from(json['businessAddress'] ?? {}),
-      businessType: json['businessType'] ?? 'Retail',
-      businessLocation: json['businessLocation'] ?? 'Unknown',
-      email: json['email'] ?? 'contact@store.com',
-      phone: json['phone'] ?? '+1-555-0123',
+      businessAddress: businessAddress,
+      businessType: json['businessType'] ?? 'Retail Store',
+      businessLocation: json['businessLocation'] ?? location,
+      email: json['email'] ?? '',
+      phone: businessAddress['phone'] ?? json['phone'] ?? '',
     );
   }
 

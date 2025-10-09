@@ -519,20 +519,22 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           _buildInfoRow(
             icon: Icons.location_on,
             title: 'Location',
-            value: seller.businessLocation,
+            value: _getFullAddress(seller),
           ),
 
-          _buildInfoRow(
-            icon: Icons.access_time,
-            title: 'Business Hours',
-            value: '9:00 AM - 6:00 PM (Mon-Fri)',
-          ),
+          if (seller.establishedYear != null)
+            _buildInfoRow(
+              icon: Icons.calendar_today,
+              title: 'Established',
+              value: seller.establishedYear.toString(),
+            ),
 
-          _buildInfoRow(
-            icon: Icons.language,
-            title: 'Languages',
-            value: 'English, Spanish, French',
-          ),
+          if (seller.specialties.isNotEmpty)
+            _buildInfoRow(
+              icon: Icons.star,
+              title: 'Specialties',
+              value: seller.specialties.join(', '),
+            ),
         ],
       ),
     );
@@ -568,16 +570,59 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           _buildContactRow(
             icon: Icons.phone,
             title: 'Phone',
-            value: seller.phone,
-            onTap: () => _messageSeller(context, seller.id),
+            value: seller.businessAddress['phone'] ?? seller.phone,
+            onTap:
+                () =>
+                    _callPhone(seller.businessAddress['phone'] ?? seller.phone),
           ),
 
-          _buildContactRow(
-            icon: Icons.language,
-            title: 'Website',
-            value: 'www.example.com',
-            onTap: () => _openWebsite('https://www.example.com'),
-          ),
+          // Social media links
+          if (seller.socialMedia.isNotEmpty) ...[
+            SizedBox(height: AppDesignSystem.spaceSM),
+            Divider(color: AppDesignSystem.outline),
+            SizedBox(height: AppDesignSystem.spaceSM),
+            Text(
+              'Social Media',
+              style: AppDesignSystem.labelMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(height: AppDesignSystem.spaceSM),
+            if (seller.socialMedia['instagram'] != null)
+              _buildContactRow(
+                icon: Icons.camera_alt,
+                title: 'Instagram',
+                value: seller.socialMedia['instagram']!,
+                onTap:
+                    () => _openSocialMedia(
+                      'instagram',
+                      seller.socialMedia['instagram']!,
+                    ),
+              ),
+            if (seller.socialMedia['facebook'] != null)
+              _buildContactRow(
+                icon: Icons.facebook,
+                title: 'Facebook',
+                value: seller.socialMedia['facebook']!,
+                onTap:
+                    () => _openSocialMedia(
+                      'facebook',
+                      seller.socialMedia['facebook']!,
+                    ),
+              ),
+            if (seller.socialMedia['telegram'] != null)
+              _buildContactRow(
+                icon: Icons.telegram,
+                title: 'Telegram',
+                value: seller.socialMedia['telegram']!,
+                onTap:
+                    () => _openSocialMedia(
+                      'telegram',
+                      seller.socialMedia['telegram']!,
+                    ),
+              ),
+          ],
         ],
       ),
     );
@@ -670,6 +715,50 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   }
 
   // Helpers
+
+  String _getFullAddress(SellerItem seller) {
+    final address = seller.businessAddress;
+    final parts = <String>[];
+
+    if (address['street']?.isNotEmpty == true) parts.add(address['street']!);
+    if (address['city']?.isNotEmpty == true) parts.add(address['city']!);
+    if (address['region']?.isNotEmpty == true) parts.add(address['region']!);
+
+    return parts.isNotEmpty ? parts.join(', ') : seller.businessLocation;
+  }
+
+  Future<void> _callPhone(String phone) async {
+    final uri = Uri.parse('tel:$phone');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    }
+  }
+
+  Future<void> _openSocialMedia(String platform, String handle) async {
+    String url;
+
+    // Remove @ if present
+    final cleanHandle = handle.startsWith('@') ? handle.substring(1) : handle;
+
+    switch (platform.toLowerCase()) {
+      case 'instagram':
+        url = 'https://instagram.com/$cleanHandle';
+        break;
+      case 'facebook':
+        url = 'https://facebook.com/$cleanHandle';
+        break;
+      case 'telegram':
+        url = 'https://t.me/$cleanHandle';
+        break;
+      default:
+        return;
+    }
+
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
 
   Future<void> _openWebsite(String url) async {
     final uri = Uri.parse(url);

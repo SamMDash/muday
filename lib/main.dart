@@ -5,6 +5,7 @@ import 'core/design/app_design_system.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -219,6 +220,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final email = state.extra as String?;
           return RegisterScreen(initialEmail: email);
+        },
+      ),
+      GoRoute(
+        path: '/seller-registration',
+        name: 'sellerRegistration',
+        builder: (context, state) {
+          final email = state.extra as String?;
+          return SellerRegistrationScreen(initialEmail: email);
         },
       ),
       // Search route

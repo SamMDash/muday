@@ -1,60 +1,154 @@
+import 'package:zemen/app/config/config.dart';
+
+/// Helper to construct full image URLs from relative paths
+String _getFullImageUrl(String imageUrl) {
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    return imageUrl; // Already a full URL
+  }
+  // Remove leading slash if present to avoid double slashes
+  final path = imageUrl.startsWith('/') ? imageUrl.substring(1) : imageUrl;
+  return '${ApiConfig.baseUrl}/$path';
+}
+
 /// Seller model representing a seller/brand profile
+/// Maps to User model with role='seller' from the server
 class Seller {
   final String id;
-  final String name;
-  final String displayName;
+  final String name; // User's full name
   final String email;
-  final String? photoUrl;
-  final String? coverImageUrl;
-  final String? description;
-  final String? location;
+
+  // Seller Profile Data
+  final String businessName;
+  final String businessCategory;
+  final String? businessDescription;
+  final String? businessLicense;
+  final int? establishedYear;
+  final List<String> specialties;
+
+  // Business Address
+  final String? street;
+  final String? city;
+  final String? region;
+  final String? phone;
+
+  // Business Images
+  final List<String> businessImages;
+
+  // Social Media
+  final String? instagram;
+  final String? facebook;
+  final String? telegram;
+  final String? website;
+
+  // Business Hours
+  final Map<String, Map<String, String>>? businessHours;
+
+  // Metrics
   final double rating;
-  final int reviewCount;
-  final int productCount;
-  final List<String> categories;
+  final int totalSales;
   final bool isVerified;
-  final DateTime? joinedDate;
+  final DateTime? verificationDate;
+  final DateTime? joinedMarketplaceAt;
+
+  // Followers
+  final int followerCount;
 
   Seller({
     required this.id,
     required this.name,
-    required this.displayName,
     required this.email,
-    this.photoUrl,
-    this.coverImageUrl,
-    this.description,
-    this.location,
+    required this.businessName,
+    required this.businessCategory,
+    this.businessDescription,
+    this.businessLicense,
+    this.establishedYear,
+    this.specialties = const [],
+    this.street,
+    this.city,
+    this.region,
+    this.phone,
+    this.businessImages = const [],
+    this.instagram,
+    this.facebook,
+    this.telegram,
+    this.website,
+    this.businessHours,
     this.rating = 0.0,
-    this.reviewCount = 0,
-    this.productCount = 0,
-    this.categories = const [],
+    this.totalSales = 0,
     this.isVerified = false,
-    this.joinedDate,
+    this.verificationDate,
+    this.joinedMarketplaceAt,
+    this.followerCount = 0,
   });
 
   factory Seller.fromJson(Map<String, dynamic> json) {
+    final sellerProfile = json['sellerProfile'] as Map<String, dynamic>?;
+    final businessAddress =
+        sellerProfile?['businessAddress'] as Map<String, dynamic>?;
+    final socialMedia = sellerProfile?['socialMedia'] as Map<String, dynamic>?;
+    final businessHoursData =
+        sellerProfile?['businessHours'] as Map<String, dynamic>?;
+
+    // Parse business hours
+    Map<String, Map<String, String>>? businessHours;
+    if (businessHoursData != null) {
+      businessHours = {};
+      businessHoursData.forEach((day, hours) {
+        if (hours is Map) {
+          businessHours![day] = {
+            'open': hours['open']?.toString() ?? '',
+            'close': hours['close']?.toString() ?? '',
+          };
+        }
+      });
+    }
+
     return Seller(
-      id: json['id']?.toString() ?? json['_id']?.toString() ?? '',
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      displayName:
-          json['displayName']?.toString() ?? json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
-      photoUrl: json['photoUrl']?.toString(),
-      coverImageUrl: json['coverImageUrl']?.toString(),
-      description: json['description']?.toString(),
-      location: json['location']?.toString(),
-      rating: (json['rating'] ?? 0.0).toDouble(),
-      reviewCount: (json['reviewCount'] ?? 0) as int,
-      productCount: (json['productCount'] ?? 0) as int,
-      categories:
-          json['categories'] != null
-              ? List<String>.from(json['categories'])
+      businessName: sellerProfile?['businessName']?.toString() ?? '',
+      businessCategory: sellerProfile?['businessCategory']?.toString() ?? '',
+      businessDescription: sellerProfile?['businessDescription']?.toString(),
+      businessLicense: sellerProfile?['businessLicense']?.toString(),
+      establishedYear: sellerProfile?['establishedYear'] as int?,
+      specialties:
+          sellerProfile?['specialties'] != null
+              ? List<String>.from(sellerProfile!['specialties'])
               : [],
-      isVerified: json['isVerified'] ?? false,
-      joinedDate:
-          json['joinedDate'] != null
-              ? DateTime.parse(json['joinedDate'])
+      street: businessAddress?['street']?.toString(),
+      city: businessAddress?['city']?.toString(),
+      region: businessAddress?['region']?.toString(),
+      phone: businessAddress?['phone']?.toString(),
+      businessImages:
+          sellerProfile?['businessImages'] != null
+              ? (sellerProfile!['businessImages'] as List).map((img) {
+                final imageUrl = img.toString();
+                return _getFullImageUrl(imageUrl);
+              }).toList()
+              : [],
+      instagram: socialMedia?['instagram']?.toString(),
+      facebook: socialMedia?['facebook']?.toString(),
+      telegram: socialMedia?['telegram']?.toString(),
+      website: sellerProfile?['website']?.toString(),
+      businessHours: businessHours,
+      rating: (sellerProfile?['rating'] ?? 0.0).toDouble(),
+      totalSales: (sellerProfile?['totalSales'] ?? 0) as int,
+      isVerified: sellerProfile?['isVerified'] ?? false,
+      verificationDate:
+          sellerProfile?['verificationDate'] != null
+              ? DateTime.parse(sellerProfile!['verificationDate'])
               : null,
+      joinedMarketplaceAt:
+          sellerProfile?['joinedMarketplaceAt'] != null
+              ? DateTime.parse(sellerProfile!['joinedMarketplaceAt'])
+              : json['createdAt'] != null
+              ? DateTime.parse(json['createdAt'])
+              : null,
+      followerCount:
+          sellerProfile?['followers'] != null
+              ? (sellerProfile!['followers'] as List).length
+              : 0,
     );
   }
 
@@ -62,52 +156,99 @@ class Seller {
     return {
       'id': id,
       'name': name,
-      'displayName': displayName,
       'email': email,
-      'photoUrl': photoUrl,
-      'coverImageUrl': coverImageUrl,
-      'description': description,
-      'location': location,
-      'rating': rating,
-      'reviewCount': reviewCount,
-      'productCount': productCount,
-      'categories': categories,
-      'isVerified': isVerified,
-      'joinedDate': joinedDate?.toIso8601String(),
+      'sellerProfile': {
+        'businessName': businessName,
+        'businessCategory': businessCategory,
+        'businessDescription': businessDescription,
+        'businessLicense': businessLicense,
+        'establishedYear': establishedYear,
+        'specialties': specialties,
+        'businessAddress': {
+          'street': street,
+          'city': city,
+          'region': region,
+          'phone': phone,
+        },
+        'businessImages': businessImages,
+        'socialMedia': {
+          'instagram': instagram,
+          'facebook': facebook,
+          'telegram': telegram,
+        },
+        'website': website,
+        'businessHours': businessHours,
+        'rating': rating,
+        'totalSales': totalSales,
+        'isVerified': isVerified,
+        'verificationDate': verificationDate?.toIso8601String(),
+        'joinedMarketplaceAt': joinedMarketplaceAt?.toIso8601String(),
+      },
     };
   }
 
   Seller copyWith({
     String? id,
     String? name,
-    String? displayName,
     String? email,
-    String? photoUrl,
-    String? coverImageUrl,
-    String? description,
-    String? location,
+    String? businessName,
+    String? businessCategory,
+    String? businessDescription,
+    String? businessLicense,
+    int? establishedYear,
+    List<String>? specialties,
+    String? street,
+    String? city,
+    String? region,
+    String? phone,
+    List<String>? businessImages,
+    String? instagram,
+    String? facebook,
+    String? telegram,
+    String? website,
+    Map<String, Map<String, String>>? businessHours,
     double? rating,
-    int? reviewCount,
-    int? productCount,
-    List<String>? categories,
+    int? totalSales,
     bool? isVerified,
-    DateTime? joinedDate,
+    DateTime? verificationDate,
+    DateTime? joinedMarketplaceAt,
+    int? followerCount,
   }) {
     return Seller(
       id: id ?? this.id,
       name: name ?? this.name,
-      displayName: displayName ?? this.displayName,
       email: email ?? this.email,
-      photoUrl: photoUrl ?? this.photoUrl,
-      coverImageUrl: coverImageUrl ?? this.coverImageUrl,
-      description: description ?? this.description,
-      location: location ?? this.location,
+      businessName: businessName ?? this.businessName,
+      businessCategory: businessCategory ?? this.businessCategory,
+      businessDescription: businessDescription ?? this.businessDescription,
+      businessLicense: businessLicense ?? this.businessLicense,
+      establishedYear: establishedYear ?? this.establishedYear,
+      specialties: specialties ?? this.specialties,
+      street: street ?? this.street,
+      city: city ?? this.city,
+      region: region ?? this.region,
+      phone: phone ?? this.phone,
+      businessImages: businessImages ?? this.businessImages,
+      instagram: instagram ?? this.instagram,
+      facebook: facebook ?? this.facebook,
+      telegram: telegram ?? this.telegram,
+      website: website ?? this.website,
+      businessHours: businessHours ?? this.businessHours,
       rating: rating ?? this.rating,
-      reviewCount: reviewCount ?? this.reviewCount,
-      productCount: productCount ?? this.productCount,
-      categories: categories ?? this.categories,
+      totalSales: totalSales ?? this.totalSales,
       isVerified: isVerified ?? this.isVerified,
-      joinedDate: joinedDate ?? this.joinedDate,
+      verificationDate: verificationDate ?? this.verificationDate,
+      joinedMarketplaceAt: joinedMarketplaceAt ?? this.joinedMarketplaceAt,
+      followerCount: followerCount ?? this.followerCount,
     );
   }
+
+  // Helper getters for backward compatibility and convenience
+  String get displayName => businessName;
+  String? get location =>
+      city != null && region != null ? '$city, $region' : city ?? region;
+  String? get description => businessDescription;
+  String? get photoUrl =>
+      businessImages.isNotEmpty ? businessImages.first : null;
+  List<String> get categories => [businessCategory];
 }

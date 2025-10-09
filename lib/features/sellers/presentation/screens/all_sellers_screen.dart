@@ -647,55 +647,51 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                   padding: EdgeInsets.all(AppDesignSystem.spaceMD),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  seller.businessName,
-                                  style: AppDesignSystem.titleSmall.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                          Expanded(
+                            child: Text(
+                              seller.businessName,
+                              style: AppDesignSystem.titleSmall.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
-                              if (seller.isVerified)
-                                Icon(
-                                  Icons.verified,
-                                  color: AppDesignSystem.primary,
-                                  size: 16,
-                                ),
-                            ],
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            seller.businessCategory,
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (seller.businessDescription != null &&
-                              seller.businessDescription!.isNotEmpty) ...[
-                            SizedBox(height: 4),
-                            Text(
-                              seller.businessDescription!,
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ],
+                          ),
+                          if (seller.isVerified)
+                            Icon(
+                              Icons.verified,
+                              color: AppDesignSystem.primary,
+                              size: 16,
+                            ),
                         ],
                       ),
+                      SizedBox(height: 4),
+                      Text(
+                        seller.businessCategory,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (seller.businessDescription != null &&
+                          seller.businessDescription!.isNotEmpty) ...[
+                        SizedBox(height: 4),
+                        Text(
+                          seller.businessDescription!,
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      Spacer(),
                       Row(
                         children: [
                           if (seller.rating > 0) ...[
