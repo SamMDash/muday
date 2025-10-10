@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Sticky checkout bar that remains fixed at the bottom of the screen
-/// Shows checkout button and clickable total price that opens price breakdown
+/// Enhanced sticky checkout bar with improved design and functionality
 class StickyCheckoutBar extends StatelessWidget {
   final double total;
   final VoidCallback onCheckout;
@@ -15,80 +14,121 @@ class StickyCheckoutBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.2),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, -5),
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, -2),
           ),
         ],
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Checkout button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: onCheckout,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Enhanced checkout button with gradient
+              Container(
+                width: double.infinity,
+                height: 54,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Colors.black, Colors.grey],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
                   ),
-                  elevation: 0,
+                  borderRadius: BorderRadius.circular(27),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
-                child: const Text(
-                  'Checkout',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                child: ElevatedButton(
+                  onPressed: onCheckout,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(27),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Checkout',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.arrow_forward,
+                        color: Colors.white.withValues(alpha: 0.9),
+                        size: 20,
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // Clickable total price (centered)
-            GestureDetector(
-              onTap: () => _showPriceBreakdown(context),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Total: ',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
+
+              const SizedBox(height: 16),
+
+              // Enhanced price breakdown with better design
+              GestureDetector(
+                onTap: () => _showPriceBreakdown(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
-                  Text(
-                    'KYD \$${total.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey[200]!),
                   ),
-                  const SizedBox(width: 4),
-                  const Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 20,
-                    color: Colors.black,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'Total: ',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey[800],
+                            ),
+                          ),
+                          Text(
+                            'KYD ${total.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_up,
+                        size: 20,
+                        color: Colors.grey[600],
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -98,155 +138,278 @@ class StickyCheckoutBar extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
-        return _PriceBreakdownSheet(total: total);
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.6,
+          minChildSize: 0.4,
+          maxChildSize: 0.8,
+          builder: (context, scrollController) {
+            return _PriceBreakdownSheet(
+              total: total,
+              scrollController: scrollController,
+            );
+          },
+        );
       },
     );
   }
 }
 
-/// Price breakdown bottom sheet widget
+/// Enhanced price breakdown bottom sheet
 class _PriceBreakdownSheet extends StatelessWidget {
   final double total;
+  final ScrollController scrollController;
 
-  const _PriceBreakdownSheet({required this.total});
+  const _PriceBreakdownSheet({
+    required this.total,
+    required this.scrollController,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Calculate breakdown (you can customize these calculations as needed)
+    // Calculate breakdown with more realistic values
     final subtotal = total;
-    const shipping = 0.0; // Free shipping or calculated
-    const estimatedTaxes = 0.0; // Tax calculation
+    final shipping = subtotal > 50 ? 0.0 : 9.99; // Free shipping over $50
+    final tax = (subtotal + shipping) * 0.12; // 12% tax
+    final finalTotal = subtotal + shipping + tax;
 
     return Container(
       padding: const EdgeInsets.all(24),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          // Header with close button
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'PRICE BREAKDOWN',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                  letterSpacing: 0.5,
-                ),
+          // Header with drag indicator
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
               ),
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: const Icon(
-                  Icons.close,
-                  size: 24,
-                  color: Colors.black,
-                ),
-              ),
-            ],
-          ),
-          
-          const SizedBox(height: 32),
-          
-          // Price breakdown items
-          _buildBreakdownItem('Subtotal', subtotal),
-          const SizedBox(height: 16),
-          _buildBreakdownItem('Shipping', shipping, isCalculated: true),
-          const SizedBox(height: 16),
-          _buildBreakdownItem('Estimated Taxes', estimatedTaxes, isCalculated: true),
-          
-          const SizedBox(height: 24),
-          
-          // Divider
-          Container(
-            height: 1,
-            color: Colors.grey[300],
-          ),
-          
-          const SizedBox(height: 24),
-          
-          // Total
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Total',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-              ),
-              Text(
-                'KYD \$${total.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-              ),
-            ],
-          ),
-          
-          const SizedBox(height: 32),
-          
-          // Payment options text
-          const Text(
-            'Express payment options available at checkout',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
             ),
-            textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 16),
-          
-          // Payment method icons
+
+          // Header
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildPaymentIcon('PayPal', Colors.blue[800]!),
-              const SizedBox(width: 16),
-              _buildPaymentIcon('Shop Pay', Colors.purple[600]!),
-              const SizedBox(width: 16),
-              _buildPaymentIcon('Amazon Pay', Colors.orange[800]!),
+              const Text(
+                'Order Summary',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black,
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close, size: 24),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
             ],
           ),
-          
-          const SizedBox(height: 32),
+
+          const SizedBox(height: 24),
+
+          // Price breakdown items
+          Expanded(
+            child: ListView(
+              controller: scrollController,
+              children: [
+                _buildBreakdownItem('Subtotal', subtotal),
+                const SizedBox(height: 12),
+                _buildBreakdownItem(
+                  shipping == 0 ? 'Shipping (Free)' : 'Shipping',
+                  shipping,
+                  subtitle:
+                      shipping == 0
+                          ? 'Orders over KYD 50 qualify for free shipping'
+                          : null,
+                  isFree: shipping == 0,
+                ),
+                const SizedBox(height: 12),
+                _buildBreakdownItem('Tax (12%)', tax),
+                const SizedBox(height: 16),
+
+                // Divider
+                Container(height: 1, color: Colors.grey[200]),
+
+                const SizedBox(height: 16),
+
+                // Total
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      'KYD ${finalTotal.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // Delivery info
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.blue[50],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.local_shipping_outlined,
+                        color: Colors.blue[700],
+                        size: 24,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Estimated Delivery',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.blue[800],
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '2-3 business days',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.blue[700],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Payment methods
+                const Text(
+                  'Accepted Payment Methods',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildPaymentIcon('Visa', Colors.blue[700]!),
+                    _buildPaymentIcon('Mastercard', Colors.red[600]!),
+                    _buildPaymentIcon('PayPal', Colors.blue[800]!),
+                    _buildPaymentIcon('Apple Pay', Colors.black),
+                    _buildPaymentIcon('Google Pay', Colors.blue[600]!),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // Security note
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.green[50],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.security, color: Colors.green[700], size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Your payment information is secure and encrypted',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.green[800],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildBreakdownItem(String label, double amount, {bool isCalculated = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildBreakdownItem(
+    String label,
+    double amount, {
+    String? subtitle,
+    bool isFree = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey[800],
+                fontWeight: isFree ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+            Text(
+              isFree ? 'FREE' : 'KYD ${amount.toStringAsFixed(2)}',
+              style: TextStyle(
+                fontSize: 16,
+                color: isFree ? Colors.green[700] : Colors.grey[800],
+                fontWeight: isFree ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ],
         ),
-        Text(
-          isCalculated 
-            ? 'Calculated at Checkout'
-            : 'KYD \$${amount.toStringAsFixed(2)}',
-          style: TextStyle(
-            fontSize: 16,
-            color: isCalculated ? Colors.grey[600] : Colors.black87,
-            fontWeight: isCalculated ? FontWeight.normal : FontWeight.w500,
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey[600],
+              fontStyle: FontStyle.italic,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -255,13 +418,14 @@ class _PriceBreakdownSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color,
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Text(
         name,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: color,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),

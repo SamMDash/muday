@@ -128,6 +128,14 @@ class ProductGrid extends ConsumerWidget {
           ); // Create unique hero tag for each product in grid
           final heroTag =
               '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
+
+          // Handle both Product and CartItem objects
+          final bool isCartItem = product is CartItem;
+          final List<String> colors =
+              isCartItem ? product.color : product.colors;
+          final bool isNewItem =
+              isCartItem ? product.isNew : product.isNewArrival;
+
           return ProductCard(
             id: product.id,
             name: product.name,
@@ -135,7 +143,7 @@ class ProductGrid extends ConsumerWidget {
             price: product.price,
             imageUrl: product.images.isNotEmpty ? product.images[0] : '',
             category: product.category ?? '',
-            color: product.variantColors ?? [],
+            color: colors,
             images: product.images ?? [],
             brand: product.brand ?? '',
             countInStock: product.countInStock ?? 0,
@@ -143,10 +151,9 @@ class ProductGrid extends ConsumerWidget {
             numReviews: product.numReviews ?? 0,
             material: product.material ?? '',
             discount: product.discount ?? 0.0,
-            isNew: product.isNew ?? false,
+            isNew: isNewItem,
             isFavorite: isInWishlist,
-            variants:
-                product.productVariants, // Pass variants for image switching
+            variants: null, // Not essential for wishlist functionality
             heroTag: heroTag,
             onPress: () {
               // Navigate to product detail page

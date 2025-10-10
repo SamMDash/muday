@@ -4,71 +4,20 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_item_widget.dart';
 import 'package:zemen/features/cart/presentation/widgets/sticky_checkout_bar.dart';
-import 'package:zemen/features/cart/presentation/widgets/discount_code_section.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
+import 'package:zemen/features/cart/services/recommendations_service.dart';
+import 'package:zemen/features/cart/presentation/widgets/loading_widgets.dart';
+import 'package:zemen/features/products/data/models/product.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
   @override
   ConsumerState<CartScreen> createState() => _CartScreenState();
-}
-
-/// Simple mock product class for cart recommendations
-class MockProduct {
-  final String id;
-  final String name;
-  final double price;
-  final List<String> images;
-  final String description;
-  final String category;
-  final List<String> colors;
-  final String brand;
-  final int countInStock;
-  final int numReviews;
-  final double rating;
-  final String material;
-  final double? discount;
-  final bool isNew;
-
-  MockProduct({
-    required this.id,
-    required this.name,
-    required this.price,
-    this.images = const [],
-    this.description = '',
-    this.category = '',
-    this.colors = const [],
-    this.brand = '',
-    this.countInStock = 10,
-    this.numReviews = 0,
-    this.rating = 0.0,
-    this.material = '',
-    this.discount,
-    this.isNew = false,
-  });
-
-  /// Convert map data to MockProduct
-  factory MockProduct.fromMap(Map<String, dynamic> data, int index) {
-    return MockProduct(
-      id: 'mock_${index}_${data['name']?.replaceAll(' ', '_').toLowerCase()}',
-      name: data['name'] ?? 'Product',
-      price: data['price']?.toDouble() ?? 0.0,
-      images: data['image'] != null ? [data['image']] : [],
-      discount:
-          data['originalPrice'] != null
-              ? ((data['originalPrice'] - data['price']) /
-                      data['originalPrice'] *
-                      100)
-                  .toDouble()
-              : null,
-      isNew: data['isNew'] ?? false,
-    );
-  }
 }
 
 class _CartScreenState extends ConsumerState<CartScreen>
@@ -124,10 +73,20 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     icon: const Icon(Icons.share_outlined, color: Colors.black),
                   ),
                 ],
-              ), // Cart content
+              ),
+              // Cart content
               cartState.items.isEmpty
                   ? _buildEmptyCartSliver()
                   : _buildCartContentSliver(cartState, cartNotifier),
+
+              // Show error widget if there's an error, regardless of cart state
+              if (cartState.error != null)
+                SliverToBoxAdapter(
+                  child: CartErrorWidget(
+                    error: cartState.error!,
+                    onRetry: () => cartNotifier.fetchCart(),
+                  ),
+                ),
 
               // Always show tabbed recommendations section
               SliverPersistentHeader(
@@ -189,89 +148,114 @@ class _CartScreenState extends ConsumerState<CartScreen>
           final authState = ref.watch(authServiceProvider);
 
           return Container(
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 32),
+            height: MediaQuery.of(context).size.height * 0.4,
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.shopping_bag_outlined,
-                  size: 80,
-                  color: Colors.black,
-                ),
-                SizedBox(height: 24),
-                const Text(
-                  'Your bag is empty',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
+                // Enhanced empty cart illustration
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    shape: BoxShape.circle,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  authState.isAuthenticated
-                      ? 'Ready to start shopping?'
-                      : 'Have an account? Sign in to view your bag',
-                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 32),
-                // Start shopping button
-                SizedBox(
-                  width: 200,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to home screen (tab 0)
-                      TabsScreen.navigateToTab(context, 0);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                    ),
-                    child: const Text(
-                      'Start shopping',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  child: Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 60,
+                    color: Colors.grey[400],
                   ),
                 ),
 
-                // Only show sign in button if user is not authenticated
-                if (!authState.isAuthenticated) ...[
-                  const SizedBox(height: 16),
-                  // Sign in button
-                  SizedBox(
-                    width: 200,
-                    height: 50,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        // Navigate to login screen
-                        context.goNamed('login');
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.grey[300]!),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
+                const SizedBox(height: 32),
+
+                Text(
+                  'Your bag is feeling lonely',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[800],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 12),
+
+                Text(
+                  authState.isAuthenticated
+                      ? 'Ready to add some style to your life?'
+                      : 'Sign in to sync your cart across devices',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey[600],
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 40),
+
+                // Enhanced action buttons
+                Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          // Navigate to home screen (tab 0)
+                          TabsScreen.navigateToTab(context, 0);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(27),
+                          ),
+                          elevation: 0,
                         ),
-                      ),
-                      child: const Text(
-                        'Sign in',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                        child: const Text(
+                          'Start Shopping',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+
+                    if (!authState.isAuthenticated) ...[
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            // Navigate to login screen
+                            context.goNamed('login');
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.grey[300]!),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(27),
+                            ),
+                          ),
+                          child: const Text(
+                            'Sign In to Continue',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+
+                const SizedBox(height: 48),
               ],
             ),
           );
@@ -289,56 +273,117 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
     return SliverList(
       delegate: SliverChildListDelegate([
+        // Loading indicator
+        if (cartState.isLoading)
+          ...List.generate(3, (index) => const CartItemShimmer()),
+
         // Sync notification - only show if user is not authenticated
-        if (!authState.isAuthenticated)
+        if (!authState.isAuthenticated &&
+            !cartState.isLoading &&
+            cartState.error == null)
           Container(
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(8),
+              color: Colors.blue[50],
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.blue[100]!),
             ),
-            child: Center(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  const Text(
-                    "Don't lose your bag! Sync it to ",
-                    style: TextStyle(fontSize: 14, color: Colors.black87),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      GoRouter.of(context).goNamed('login');
-                    },
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text(
-                      'your email.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        decoration: TextDecoration.underline,
-                        fontWeight: FontWeight.w600,
+            child: Row(
+              children: [
+                Icon(Icons.info_outline, color: Colors.blue[700]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.start,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        "Don't lose your bag! ",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.blue[800],
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
+                      GestureDetector(
+                        onTap: () {
+                          GoRouter.of(context).goNamed('login');
+                        },
+                        child: Text(
+                          'Sign in',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.blue[700],
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        ' to sync it to your account.',
+                        style: TextStyle(fontSize: 14, color: Colors.blue[800]),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
 
         // Cart items
         ...cartState.items.map<Widget>((item) => CartItemWidget(item: item)),
 
-        // Discount code section
-        DiscountCodeSection(
-          onApplyDiscount: () {
-            // Handle discount application
-          },
-        ),
+        // Cart summary
+        if (cartState.items.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Subtotal (${cartState.items.length} ${cartState.items.length == 1 ? 'item' : 'items'})',
+                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    ),
+                    Text(
+                      'KYD ${cartState.total.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Shipping',
+                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    ),
+                    Text(
+                      'Calculated at checkout',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey[600],
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+        const SizedBox(height: 16),
       ]),
     );
   }
@@ -347,202 +392,140 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget _buildFavoritesTab() {
     final wishlistState = ref.watch(wishlistProvider);
 
-    return wishlistState.isLoading
-        ? const Center(child: CircularProgressIndicator())
-        : wishlistState.error != null
-        ? Center(child: Text('Error: ${wishlistState.error}'))
-        : wishlistState.items.isEmpty
-        ? const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.favorite_border, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text(
-                'No favorites yet',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-            ],
-          ),
-        )
-        : SingleChildScrollView(
+    if (wishlistState.isLoading) {
+      return const ProductGridShimmer(itemCount: 4);
+    }
+
+    if (wishlistState.error != null) {
+      return CartErrorWidget(
+        error: wishlistState.error!,
+        onRetry: () {
+          // Retry wishlist fetch
+        },
+      );
+    }
+
+    if (wishlistState.items.isEmpty) {
+      return const EmptyRecommendationsWidget(
+        message:
+            'No favorites yet\nAdd items to your wishlist to see them here',
+        icon: Icons.favorite_border,
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: ProductGrid(
+        products: wishlistState.items,
+        isLoading: false,
+        createCartItemCallback: _createCartItemFromProduct,
+        physics: const NeverScrollableScrollPhysics(),
+        heroTagPrefix: 'cart_favorites',
+      ),
+    );
+  }
+
+  /// Build add-ons tab using smart recommendations
+  Widget _buildAddOnsTab() {
+    final cartState = ref.watch(cartProviderNotifier);
+
+    return FutureBuilder<List<Product>>(
+      future: ref
+          .read(recommendationsServiceProvider)
+          .getAddOns(cartState.items),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const ProductGridShimmer(itemCount: 4);
+        }
+
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          return const EmptyRecommendationsWidget(
+            message: 'No add-ons available for your cart',
+            icon: Icons.add_shopping_cart,
+          );
+        }
+
+        final products = snapshot.data!;
+
+        return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: ProductGrid(
-            products: wishlistState.items,
+            products: products,
             isLoading: false,
-            createCartItemCallback: (item) => item as CartItem,
+            createCartItemCallback: _createCartItemFromProduct,
             physics: const NeverScrollableScrollPhysics(),
-            heroTagPrefix: 'cart_favorites',
+            heroTagPrefix: 'cart_addons',
           ),
         );
-  }
-
-  /// Build add-ons tab using mock data (same pattern as wishlist screen)
-  Widget _buildAddOnsTab() {
-    final addOnProductsData = _getAddOnProducts();
-
-    if (addOnProductsData.isEmpty) {
-      return const Center(
-        child: Text(
-          'No add-ons available',
-          style: TextStyle(fontSize: 16, color: Colors.grey),
-        ),
-      );
-    }
-
-    // Convert map data to MockProduct objects
-    final products =
-        addOnProductsData.asMap().entries.map((entry) {
-          return MockProduct.fromMap(entry.value, entry.key);
-        }).toList();
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: ProductGrid(
-        products: products,
-        isLoading: false,
-        maxItems: 6,
-        createCartItemCallback: _createCartItemFromMockProduct,
-        physics: const NeverScrollableScrollPhysics(),
-        heroTagPrefix: 'cart_addons',
-      ),
+      },
     );
   }
 
-  /// Build recommended tab using mock data (same pattern as wishlist screen)
+  /// Build recommended tab using smart recommendations
   Widget _buildRecommendedTab() {
-    final recommendedProductsData = _getRecommendedProducts();
+    final cartState = ref.watch(cartProviderNotifier);
 
-    if (recommendedProductsData.isEmpty) {
-      return const Center(
-        child: Text(
-          'No recommendations available',
-          style: TextStyle(fontSize: 16, color: Colors.grey),
-        ),
-      );
+    return FutureBuilder<List<Product>>(
+      future: ref
+          .read(recommendationsServiceProvider)
+          .getRecommendationsForCart(cartState.items),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const ProductGridShimmer(itemCount: 6);
+        }
+
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          return const EmptyRecommendationsWidget(
+            message: 'No recommendations available',
+            icon: Icons.lightbulb_outline,
+          );
+        }
+
+        final products = snapshot.data!;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ProductGrid(
+            products: products,
+            isLoading: false,
+            createCartItemCallback: _createCartItemFromProduct,
+            physics: const NeverScrollableScrollPhysics(),
+            heroTagPrefix: 'cart_recommended',
+          ),
+        );
+      },
+    );
+  }
+
+  /// Convert Product to CartItem for adding to cart
+  CartItem _createCartItemFromProduct(dynamic product) {
+    // If it's already a CartItem, return it as-is
+    if (product is CartItem) {
+      return product;
     }
 
-    // Convert map data to MockProduct objects
-    final products =
-        recommendedProductsData.asMap().entries.map((entry) {
-          return MockProduct.fromMap(entry.value, entry.key);
-        }).toList();
+    // Otherwise, convert Product to CartItem
+    final realProduct = product as Product;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: ProductGrid(
-        products: products,
-        isLoading: false,
-        maxItems: 6,
-        createCartItemCallback: _createCartItemFromMockProduct,
-        physics: const NeverScrollableScrollPhysics(),
-        heroTagPrefix: 'cart_recommended',
-      ),
-    );
-  }
-
-  /// Convert MockProduct to CartItem for adding to cart
-  CartItem _createCartItemFromMockProduct(dynamic product) {
-    final mockProduct = product as MockProduct;
     return CartItem(
-      id: mockProduct.id,
-      productId: mockProduct.id,
-      name: mockProduct.name,
-      price: mockProduct.price,
+      id: realProduct.id,
+      productId: realProduct.id,
+      name: realProduct.name,
+      price: realProduct.price,
       quantity: 1,
-      imageUrl: mockProduct.images.isNotEmpty ? mockProduct.images[0] : '',
-      description: mockProduct.description,
-      category: mockProduct.category,
-      color: mockProduct.colors,
-      images: mockProduct.images,
-      brand: mockProduct.brand,
-      countInStock: mockProduct.countInStock,
-      numReviews: mockProduct.numReviews,
-      rating: mockProduct.rating,
-      material: mockProduct.material,
-      discount: mockProduct.discount ?? 0.0,
-      isNew: mockProduct.isNew,
+      imageUrl: realProduct.images.isNotEmpty ? realProduct.images[0] : '',
+      description: realProduct.description,
+      category: realProduct.category,
+      color: realProduct.colors.isNotEmpty ? realProduct.colors : ['Default'],
+      images: realProduct.images,
+      brand: realProduct.brand,
+      countInStock: realProduct.countInStock,
+      numReviews: realProduct.numReviews,
+      rating: realProduct.rating,
+      material: realProduct.material,
+      discount: realProduct.discount ?? 0.0,
+      isNew: realProduct.isNew,
     );
-  }
-
-  // Mock data for add-ons tab
-  List<Map<String, dynamic>> _getAddOnProducts() {
-    return [
-      {
-        'name': 'Basic White Tee',
-        'price': 9.00,
-        'originalPrice': 17.00,
-        'image': null,
-      },
-      {
-        'name': 'Curved Hem Dress',
-        'price': 34.00,
-        'originalPrice': 43.00,
-        'image': null,
-      },
-      {
-        'name': 'High Waist Shorts',
-        'price': 6.00,
-        'originalPrice': 11.00,
-        'image': null,
-      },
-      {
-        'name': 'Sheer Tights',
-        'price': 9.00,
-        'originalPrice': 17.00,
-        'image': null,
-      },
-      {
-        'name': 'Long Sleeve Jumpsuit',
-        'price': 16.00,
-        'originalPrice': 20.00,
-        'image': null,
-      },
-      {
-        'name': 'Jogger Set',
-        'price': 6.00,
-        'originalPrice': 13.00,
-        'image': null,
-      },
-    ];
-  }
-
-  // Mock data for recommended tab
-  List<Map<String, dynamic>> _getRecommendedProducts() {
-    return [
-      {
-        'name': 'Zip Up Tracksuit',
-        'price': 28.00,
-        'originalPrice': 34.00,
-        'image': null,
-      },
-      {
-        'name': 'Off Shoulder Dress',
-        'price': 22.00,
-        'originalPrice': 43.00,
-        'image': null,
-      },
-      {'name': 'Gift Card', 'price': 3.00, 'image': null},
-      {
-        'name': 'Makeup Set',
-        'price': 14.00,
-        'originalPrice': 29.00,
-        'image': null,
-        'hasOffer': true,
-      },
-      {
-        'name': 'Blazer Dress',
-        'price': 24.00,
-        'originalPrice': 34.00,
-        'image': null,
-      },
-      {
-        'name': 'Wide Leg Jeans',
-        'price': 23.00,
-        'originalPrice': 33.00,
-        'image': null,
-      },
-    ];
   }
 }
 

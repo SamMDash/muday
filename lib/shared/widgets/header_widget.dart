@@ -98,8 +98,8 @@ class HeaderWidget extends ConsumerWidget {
                   badgeCount: totalWishlistItems,
                   theme: theme,
                   onPressed: () {
-                    // Navigate to wishlist tab (index 2)
-                    TabsScreen.navigateToTab(context, 2);
+                    // Navigate to wishlist tab (index 3)
+                    TabsScreen.navigateToTab(context, 3);
                   },
                 );
               },
@@ -115,8 +115,8 @@ class HeaderWidget extends ConsumerWidget {
                   badgeCount: totalCartItems,
                   theme: theme,
                   onPressed: () {
-                    // Navigate to cart tab (index 3)
-                    TabsScreen.navigateToTab(context, 3);
+                    // Navigate to cart tab (index 2)
+                    TabsScreen.navigateToTab(context, 2);
                   },
                 );
               },
@@ -163,8 +163,8 @@ class HeaderWidget extends ConsumerWidget {
                   theme: theme,
                   badgeCount: totalWishlistItems,
                   onPressed: () {
-                    // Navigate to wishlist tab (index 2)
-                    TabsScreen.navigateToTab(context, 2);
+                    // Navigate to wishlist tab (index 3)
+                    TabsScreen.navigateToTab(context, 3);
                   },
                   showLabel: false,
                   label: 'Wishlist',
@@ -195,8 +195,8 @@ class HeaderWidget extends ConsumerWidget {
                   theme: theme,
                   badgeCount: totalCartItems,
                   onPressed: () {
-                    // Navigate to cart tab (index 3)
-                    TabsScreen.navigateToTab(context, 3);
+                    // Navigate to cart tab (index 2)
+                    TabsScreen.navigateToTab(context, 2);
                   },
                   showLabel: false,
                   label: 'Cart',

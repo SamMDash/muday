@@ -32,8 +32,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   final List<Widget> _screens = [
     const HomeScreen(),
     const SearchScreen(),
-    const WishlistScreen(),
     const CartScreen(),
+    const WishlistScreen(),
     const ProfileScreen(),
   ];
 
@@ -46,6 +46,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       ref.read(wishlistProvider.notifier).fetchWishlist();
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
@@ -53,36 +54,35 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
     // Listen for auth state changes and sync wishlist when user signs in
     ref.listen(authServiceProvider, (AuthState? previous, AuthState current) {
-      if (previous != null && 
-          !previous.isAuthenticated && 
-          current.isAuthenticated && 
-          !_hasSignedIn) {        // User just signed in, sync local data to server
+      if (previous != null &&
+          !previous.isAuthenticated &&
+          current.isAuthenticated &&
+          !_hasSignedIn) {
+        // User just signed in, sync local data to server
         _hasSignedIn = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           ref.read(wishlistProvider.notifier).syncLocalWishlistToServer();
           ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
         });
-      } else if (previous != null && 
-                 previous.isAuthenticated && 
-                 !current.isAuthenticated) {
+      } else if (previous != null &&
+          previous.isAuthenticated &&
+          !current.isAuthenticated) {
         // User signed out, reset the flag
         _hasSignedIn = false;
       }
     });
 
     return Scaffold(
-      body: IndexedStack(
-        index: selectedIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: selectedIndex, children: _screens),
       bottomNavigationBar: const ShellNavigation(),
       floatingActionButton: _buildFloatingActionButton(),
     );
   }
+
   Widget? _buildFloatingActionButton() {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
-    
+
     // Only show FloatingActionButton for sellers and admins
     if (user?.isSeller == true || user?.isAdmin == true) {
       return FloatingActionButton(
@@ -95,7 +95,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         child: const Icon(Icons.add),
       );
     }
-    
+
     return null; // Return null to hide the button
   }
 }
