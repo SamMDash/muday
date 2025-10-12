@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 /// Enhanced sticky checkout bar with improved design and functionality
 class StickyCheckoutBar extends StatelessWidget {
   final double total;
+  final double subtotal;
+  final double discountAmount;
   final VoidCallback onCheckout;
 
   const StickyCheckoutBar({
     super.key,
     required this.total,
+    required this.subtotal,
+    this.discountAmount = 0,
     required this.onCheckout,
   });
 
@@ -151,6 +155,8 @@ class StickyCheckoutBar extends StatelessWidget {
           builder: (context, scrollController) {
             return _PriceBreakdownSheet(
               total: total,
+              subtotal: subtotal,
+              discountAmount: discountAmount,
               scrollController: scrollController,
             );
           },
@@ -163,20 +169,27 @@ class StickyCheckoutBar extends StatelessWidget {
 /// Enhanced price breakdown bottom sheet
 class _PriceBreakdownSheet extends StatelessWidget {
   final double total;
+  final double subtotal;
+  final double discountAmount;
   final ScrollController scrollController;
 
   const _PriceBreakdownSheet({
     required this.total,
+    required this.subtotal,
+    this.discountAmount = 0,
     required this.scrollController,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Calculate breakdown with more realistic values
-    final subtotal = total;
+    // Calculate breakdown with discount
     final shipping = subtotal > 50 ? 0.0 : 9.99; // Free shipping over $50
-    final tax = (subtotal + shipping) * 0.12; // 12% tax
-    final finalTotal = subtotal + shipping + tax;
+    final taxableAmount = subtotal - discountAmount;
+    final tax =
+        taxableAmount > 0
+            ? ((taxableAmount + shipping) * 0.12)
+            : 0.0; // 12% tax
+    final finalTotal = taxableAmount + shipping + tax;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -226,6 +239,14 @@ class _PriceBreakdownSheet extends StatelessWidget {
               children: [
                 _buildBreakdownItem('Subtotal', subtotal),
                 const SizedBox(height: 12),
+                if (discountAmount > 0) ...[
+                  _buildBreakdownItem(
+                    'Discount',
+                    -discountAmount, // Negative to show as reduction
+                    isDiscount: true,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 _buildBreakdownItem(
                   shipping == 0 ? 'Shipping (Free)' : 'Shipping',
                   shipping,
@@ -374,6 +395,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
     double amount, {
     String? subtitle,
     bool isFree = false,
+    bool isDiscount = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,11 +412,21 @@ class _PriceBreakdownSheet extends StatelessWidget {
               ),
             ),
             Text(
-              isFree ? 'FREE' : 'KYD ${amount.toStringAsFixed(2)}',
+              isFree
+                  ? 'FREE'
+                  : isDiscount && amount < 0
+                  ? '-KYD ${(-amount).toStringAsFixed(2)}'
+                  : 'KYD ${amount.toStringAsFixed(2)}',
               style: TextStyle(
                 fontSize: 16,
-                color: isFree ? Colors.green[700] : Colors.grey[800],
-                fontWeight: isFree ? FontWeight.w600 : FontWeight.w500,
+                color:
+                    isFree
+                        ? Colors.green[700]
+                        : isDiscount
+                        ? Colors.green[600]
+                        : Colors.grey[800],
+                fontWeight:
+                    isFree || isDiscount ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
           ],

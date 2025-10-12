@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/cart/presentation/widgets/cart_item_widget.dart';
-import 'package:zemen/features/cart/presentation/widgets/sticky_checkout_bar.dart';
-import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
-import 'package:zemen/features/cart/data/models/cart_item.dart';
-import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
-import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
-import 'package:zemen/features/cart/services/recommendations_service.dart';
-import 'package:zemen/features/cart/presentation/widgets/loading_widgets.dart';
-import 'package:zemen/features/products/data/models/product.dart';
+import '../providers/cart_provider.dart';
+import '../widgets/cart_item_widget.dart';
+import '../widgets/sticky_checkout_bar.dart';
+import '../../../auth/services/auth_service.dart';
+import '../../../home/presentation/widgets/product_grid.dart';
+import '../../data/models/cart_item.dart';
+import '../../../wishlist/presentation/providers/wishlist_provider.dart';
+import '../../../shell/presentation/screens/tabs_screen.dart';
+import '../../services/recommendations_service.dart';
+import '../widgets/coupon_input_widget.dart';
+import '../widgets/loading_widgets.dart';
+import '../../../products/data/models/product.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -130,6 +131,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
               right: 0,
               child: StickyCheckoutBar(
                 total: cartState.total,
+                subtotal: cartState.subtotal,
+                discountAmount: cartState.discountAmount,
                 onCheckout: () {
                   // Navigate to checkout
                 },
@@ -333,6 +336,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
         // Cart items
         ...cartState.items.map<Widget>((item) => CartItemWidget(item: item)),
+
+        // Coupon input widget
+        if (cartState.items.isNotEmpty) const CouponInputWidget(),
 
         // Cart summary
         if (cartState.items.isNotEmpty)
