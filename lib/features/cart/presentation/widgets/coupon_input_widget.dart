@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/core/design/app_design_system.dart';
 import '../providers/cart_provider.dart';
 import '../../data/models/discount.dart';
 
