@@ -23,9 +23,10 @@ import 'features/products/presentation/screens/manage_products_screen.dart'; // 
 import 'features/products/presentation/screens/add_product_screen.dart'; // Main add product screen with enhanced attributes
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
-import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
+import 'features/profile/presentation/screens/edit_profile_screen.dart'; // Added import for EditProfileScreen
+import 'features/profile/presentation/screens/edit_seller_profile_screen.dart'; // Added import for EditSellerProfileScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
@@ -366,11 +367,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
-        path: '/my-info',
-        name: 'myInfo',
-        builder: (context, state) => const MyInfoScreen(),
-      ),
-      GoRoute(
         path: '/reset-password',
         name: 'resetPassword',
         builder: (context, state) => const ResetPasswordScreen(),
@@ -384,6 +380,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/country-region',
         name: 'countryRegion',
         builder: (context, state) => const CountryRegionScreen(),
+      ),
+      // Edit Profile Routes
+      GoRoute(
+        path: '/edit-profile',
+        name: 'editProfile',
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/edit-seller-profile',
+        name: 'editSellerProfile',
+        builder: (context, state) => const EditSellerProfileScreen(),
       ),
       // Notifications Route
       GoRoute(

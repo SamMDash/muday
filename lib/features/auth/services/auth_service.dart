@@ -706,78 +706,6 @@ class AuthService extends StateNotifier<AuthState> {
     _logAnalyticsEvent('logout', {'reason': 'user_initiated'});
   }
 
-  /// Update user profile
-  Future<bool> updateProfile({
-    required String name,
-    required String email,
-  }) async {
-    if (!state.isAuthenticated || state.user == null) {
-      state = AuthState.error('Not authenticated');
-      return false;
-    }
-
-    // Set loading state but keep authentication status and user data
-    state = state.withLoading();
-
-    try {
-      final response = await _httpClient.patch(
-        '${ApiConfig.apiUrl}/users/${state.user!.id}',
-        data: {'name': name, 'email': email},
-        options: await _getAuthOptions(),
-      );
-
-      if (response.statusCode == 200) {
-        // Create updated user
-        final updatedUser = User(
-          id: state.user!.id,
-          name: name,
-          email: email,
-          displayName: name,
-          role: state.user!.role,
-        );
-
-        // Save updated user data to SharedPreferences
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_userDataKey, json.encode(updatedUser.toJson()));
-
-        // Update state
-        state = state.update(
-          AuthStateUpdate(isLoading: false, user: updatedUser),
-        );
-
-        _logAnalyticsEvent('profile_updated', {
-          'success': 'true',
-        }); // Changed from boolean true to string 'true'
-        return true;
-      } else {
-        // Set error but keep authentication status and user data
-        final errorMsg = response.data['message'] ?? 'Failed to update profile';
-        state = state.update(
-          AuthStateUpdate(isLoading: false, errorMessage: errorMsg),
-        );
-
-        _logAnalyticsEvent('profile_update_failed', {
-          'error': errorMsg,
-          'status_code': response.statusCode,
-        });
-        return false;
-      }
-    } catch (e) {
-      _logger.e('Update profile error: $e');
-
-      // Set error but keep authentication status and user data
-      state = state.update(
-        AuthStateUpdate(
-          isLoading: false,
-          errorMessage: 'Network error. Please check your connection.',
-        ),
-      );
-
-      _logAnalyticsEvent('profile_update_error', {'error': 'network_error'});
-      return false;
-    }
-  }
-
   /// Check if user has admin privileges
   bool get isAdmin {
     final user = state.user;
@@ -897,6 +825,146 @@ class AuthService extends StateNotifier<AuthState> {
         ),
       );
       throw Exception('Failed to update user state: $e');
+    }
+  }
+
+  /// Update user profile
+  Future<bool> updateProfile({
+    String? name,
+    String? email,
+    String? photoUrl,
+    // Seller-specific fields
+    String? businessName,
+    String? businessCategory,
+    String? businessDescription,
+    Map<String, dynamic>? businessAddress,
+    Map<String, dynamic>? socialMedia,
+    List<String>? specialties,
+    Map<String, dynamic>? businessHours,
+  }) async {
+    try {
+      _logger.d('Updating user profile');
+
+      final token = await TokenStorage.getAccessToken();
+      if (token == null) {
+        throw Exception('No authentication token available');
+      }
+
+      final userId = state.user?.id;
+      if (userId == null) {
+        throw Exception('No user ID available');
+      }
+
+      final updateData = <String, dynamic>{};
+
+      // Basic fields
+      if (name != null) updateData['name'] = name;
+      if (email != null) updateData['email'] = email;
+      if (photoUrl != null) updateData['photoUrl'] = photoUrl;
+
+      // Seller-specific fields
+      if (businessName != null) updateData['businessName'] = businessName;
+      if (businessCategory != null)
+        updateData['businessCategory'] = businessCategory;
+      if (businessDescription != null)
+        updateData['businessDescription'] = businessDescription;
+      if (businessAddress != null)
+        updateData['businessAddress'] = businessAddress;
+      if (socialMedia != null) updateData['socialMedia'] = socialMedia;
+      if (specialties != null) updateData['specialties'] = specialties;
+      if (businessHours != null) updateData['businessHours'] = businessHours;
+
+      final response = await _httpClient.patch(
+        '${ApiConfig.apiUrl}/users/$userId',
+        data: updateData,
+        options: await _getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        final userData = response.data['user'];
+        final updatedUser = User.fromJson(userData);
+
+        // Update local state
+        state = state.withAuth(
+          user: updatedUser,
+          token: state.token ?? '',
+          tokenExpiry: state.tokenExpiry,
+        );
+
+        _logger.i('Profile updated successfully');
+        return true;
+      } else {
+        throw Exception('Failed to update profile: ${response.statusCode}');
+      }
+    } catch (e) {
+      _logger.e('Profile update error: $e');
+      throw Exception('Failed to update profile: $e');
+    }
+  }
+
+  /// Upload profile picture
+  Future<String?> uploadProfilePicture(XFile imageFile) async {
+    try {
+      _logger.d('Uploading profile picture');
+
+      final token = await TokenStorage.getAccessToken();
+      if (token == null) {
+        throw Exception('No authentication token available');
+      }
+
+      final userId = state.user?.id;
+      if (userId == null) {
+        throw Exception('No user ID available');
+      }
+
+      // Create multipart form data
+      final formData = FormData();
+      formData.files.add(
+        MapEntry(
+          'profilePicture',
+          await MultipartFile.fromFile(
+            imageFile.path,
+            filename: imageFile.name,
+          ),
+        ),
+      );
+
+      final response = await _httpClient.post(
+        '${ApiConfig.apiUrl}/users/$userId/profile-picture',
+        data: formData,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'multipart/form-data',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final photoUrl = response.data['photoUrl'] as String?;
+        final userData = response.data['user'];
+
+        if (userData != null) {
+          final updatedUser = User.fromJson(userData);
+
+          // Update local state
+          state = state.withAuth(
+            user: updatedUser,
+            token: state.token ?? '',
+            tokenExpiry: state.tokenExpiry,
+          );
+        }
+
+        _logger.i('Profile picture uploaded successfully');
+        return photoUrl;
+      } else {
+        throw Exception(
+          'Failed to upload profile picture: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      _logger.e('Profile picture upload error: $e');
+      throw Exception('Failed to upload profile picture: $e');
     }
   }
 

@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../auth/services/auth_service.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool privacyChoicesEnabled = true;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    bool privacyChoicesEnabled = true;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -51,10 +47,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     child: const Text(
                       '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -66,20 +59,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(0),
-        children: [          // My Info
+        children: [
+          // My Info
           _buildSettingItem(
             title: 'My Info',
-            onTap: () => context.push('/my-info'),
+            onTap: () {
+              final user = ref.read(authServiceProvider).user;
+              if (user?.isSeller == true) {
+                context.push('/edit-seller-profile');
+              } else {
+                context.push('/edit-profile');
+              }
+            },
           ),
-          
+
           // Push Notifications
           _buildSettingItem(
             title: 'Push Notifications',
             onTap: () => context.push('/push-notifications'),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Your Privacy Choices with shield icon and toggle
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -102,31 +103,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Expanded(
                   child: Text(
                     'Your Privacy Choices',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.black),
                   ),
                 ),
-                // Toggle switch
+                // Toggle switch (static for now)
                 Transform.scale(
                   scale: 0.8,
                   child: Switch(
                     value: privacyChoicesEnabled,
-                    onChanged: (value) {
-                      setState(() {
-                        privacyChoicesEnabled = value;
-                      });
-                    },
+                    onChanged: null, // Disabled for now
                     activeThumbColor: Colors.blue,
                     activeTrackColor: Colors.blue.shade100,
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey,
-                ),
+                const Icon(Icons.chevron_right, color: Colors.grey),
               ],
             ),
           ),
@@ -146,10 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         decoration: const BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: Colors.transparent,
-              width: 1,
-            ),
+            bottom: BorderSide(color: Colors.transparent, width: 1),
           ),
         ),
         child: Row(
@@ -157,17 +145,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
+                style: const TextStyle(fontSize: 16, color: Colors.black),
               ),
             ),
-            trailing ??
-                const Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey,
-                ),
+            trailing ?? const Icon(Icons.chevron_right, color: Colors.grey),
           ],
         ),
       ),

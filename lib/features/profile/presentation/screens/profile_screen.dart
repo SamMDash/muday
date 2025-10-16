@@ -262,13 +262,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // User greeting
-          Text(
-            'HI, ${(authState.user?.name ?? 'USER').toUpperCase()}',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'HI, ${(authState.user?.name ?? 'USER').toUpperCase()}',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              IconButton(
+                onPressed: () => context.push('/edit-profile'),
+                icon: const Icon(Icons.edit, color: Colors.black),
+                tooltip: 'Edit Profile',
+              ),
+            ],
           ),
           const SizedBox(height: 32),
 
