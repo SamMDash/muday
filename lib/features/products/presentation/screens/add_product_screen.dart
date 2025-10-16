@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../../../core/design/app_design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -3536,10 +3537,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Future<void> _submitProduct() async {
-    print('🚀 _submitProduct called');
+    if (kDebugMode) {
+      debugPrint('🚀 _submitProduct called');
+    }
 
     if (!_formKey.currentState!.validate()) {
-      print('❌ Form validation failed');
+      if (kDebugMode) {
+        debugPrint('❌ Form validation failed');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill in all required fields correctly'),
@@ -3551,7 +3556,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Validate that at least one variant has been created
     if (_createdVariants.isEmpty) {
-      print('❌ No variants created');
+      if (kDebugMode) {
+        debugPrint('❌ No variants created');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please create at least one product variant'),
@@ -3561,9 +3568,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       return;
     }
 
-    print(
-      '✅ Starting product submission with ${_createdVariants.length} variants',
-    );
+    if (kDebugMode) {
+      debugPrint(
+        '✅ Starting product submission with ${_createdVariants.length} variants',
+      );
+    }
 
     // Submit product logic
     try {

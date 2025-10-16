@@ -2,6 +2,7 @@ import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
 import 'package:zemen/app/config/config.dart';
 import '../../features/products/data/models/product.dart';
+import 'package:flutter/foundation.dart';
 
 /// Helper to construct full image URLs from relative paths
 String _getFullImageUrl(String imageUrl) {
@@ -333,10 +334,12 @@ class SellerItem {
     }
 
     // Debug: Log raw image data
-    print(
-      'SellerItem.fromJson: businessImages raw = ${json['businessImages']}',
-    );
-    print('SellerItem.fromJson: processedImages = $processedImages');
+    if (kDebugMode) {
+      debugPrint(
+        'SellerItem.fromJson: businessImages raw = ${json['businessImages']}',
+      );
+      debugPrint('SellerItem.fromJson: processedImages = $processedImages');
+    }
 
     // Extract business address info
     final businessAddress = Map<String, String>.from(
