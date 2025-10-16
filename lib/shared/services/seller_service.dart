@@ -6,7 +6,8 @@ import '../../features/products/data/models/product.dart';
 /// Helper to construct full image URLs from relative paths
 String _getFullImageUrl(String imageUrl) {
   if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-    return imageUrl; // Already a full URL
+    // Already a full URL, return as-is
+    return imageUrl;
   }
   // Remove leading slash if present to avoid double slashes
   final path = imageUrl.startsWith('/') ? imageUrl.substring(1) : imageUrl;
@@ -330,6 +331,10 @@ class SellerItem {
             return _getFullImageUrl(imageUrl);
           }).toList();
     }
+
+    // Debug: Log raw image data
+    print('SellerItem.fromJson: businessImages raw = ${json['businessImages']}');
+    print('SellerItem.fromJson: processedImages = $processedImages');
 
     // Extract business address info
     final businessAddress = Map<String, String>.from(

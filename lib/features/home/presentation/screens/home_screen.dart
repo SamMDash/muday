@@ -173,67 +173,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
     return brandsAsync.when(
       loading:
-          () => Scaffold(
-            backgroundColor: AppDesignSystem.background,
-            body: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.background,
-                    AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
-                  ],
-                ),
-              ),
-              child: Center(
-                child: Card(
-                  elevation: 8,
-                  shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.space4),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(AppDesignSystem.spaceLG * 1.5),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.primary.withValues(
-                              alpha: 0.1,
-                            ),
-                            shape: BoxShape.circle,
-                          ),
-                          child: CircularProgressIndicator(
-                            color: AppDesignSystem.primary,
-                            strokeWidth: 3,
-                            strokeCap: StrokeCap.round,
-                          ),
-                        ),
-                        SizedBox(height: AppDesignSystem.spaceLG),
-                        Text(
-                          'Loading Zemen',
-                          style: AppDesignSystem.headlineSmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.primary,
-                          ),
-                        ),
-                        SizedBox(height: AppDesignSystem.spaceSM),
-                        Text(
-                          'Setting up your shopping experience...',
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          () => _buildScaffoldContent(
+            context,
+            [], // Pass empty list to show content immediately
+            trendMaps,
+            shopLatestFilterMaps,
+            isMobile,
           ),
       error: (error, stack) {
         LoggerService.logError(

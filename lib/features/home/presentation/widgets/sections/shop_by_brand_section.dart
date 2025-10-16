@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/design/app_design_system.dart';
@@ -33,6 +32,12 @@ class ShopByBrandSection extends ConsumerWidget {
         LoggerService.logInfo(
           'ShopByBrandSection: Loaded ${sellers.length} sellers',
         );
+        // Debug: Log seller details
+        for (var seller in sellers) {
+          LoggerService.logInfo(
+            'Seller: ${seller.businessName}, Images: ${seller.businessImages.length}, First image: ${seller.businessImages.isNotEmpty ? seller.businessImages.first : 'none'}',
+          );
+        }
         return _buildSellerGrid(context, sellers);
       },
     );
@@ -205,9 +210,8 @@ class ShopByBrandSection extends ConsumerWidget {
       );
     }
 
-    final isDesktop = AppDesignSystem.isDesktop(context);
-    final isTablet = AppDesignSystem.isTablet(context);
-    final crossAxisCount = isDesktop ? 6 : (isTablet ? 4 : 3);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final crossAxisCount = screenWidth > 1200 ? 5 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
 
     return Padding(
@@ -277,6 +281,11 @@ class ShopByBrandSection extends ConsumerWidget {
                       ? seller.businessImages.first
                       : null;
 
+              // Debug: Log image URL
+              LoggerService.logInfo(
+                'Seller ${seller.businessName}: image URL = $sellerImage',
+              );
+
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -300,28 +309,38 @@ class ShopByBrandSection extends ConsumerWidget {
                       fit: StackFit.expand,
                       children: [
                         // Seller Image
-                        if (sellerImage != null)
-                          CachedNetworkImage(
-                            imageUrl: sellerImage,
-                            fit: BoxFit.cover,
-                            placeholder:
-                                (context, url) => Shimmer.fromColors(
+                        if (sellerImage != null && sellerImage.isNotEmpty)
+                          Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            child: Image.network(
+                              sellerImage,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return Shimmer.fromColors(
                                   baseColor: AppDesignSystem.surfaceVariant,
-                                  highlightColor: AppDesignSystem.outline
-                                      .withValues(alpha: 0.2),
+                                  highlightColor: AppDesignSystem.outline.withValues(alpha: 0.2),
                                   child: Container(
                                     color: AppDesignSystem.surfaceVariant,
                                   ),
-                                ),
-                            errorWidget:
-                                (context, url, error) => Container(
+                                );
+                              },
+                              errorBuilder: (context, error, stackTrace) {
+                                LoggerService.logError(
+                                  'Failed to load seller image: $sellerImage',
+                                  error: error,
+                                );
+                                return Container(
                                   color: AppDesignSystem.surfaceVariant,
                                   child: Icon(
                                     Icons.storefront_outlined,
                                     color: AppDesignSystem.onSurfaceVariant,
                                     size: 32,
                                   ),
-                                ),
+                                );
+                              },
+                            ),
                           )
                         else
                           Container(
