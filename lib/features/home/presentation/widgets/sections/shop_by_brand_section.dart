@@ -316,11 +316,16 @@ class ShopByBrandSection extends ConsumerWidget {
                             child: Image.network(
                               sellerImage,
                               fit: BoxFit.cover,
-                              loadingBuilder: (context, child, loadingProgress) {
+                              loadingBuilder: (
+                                context,
+                                child,
+                                loadingProgress,
+                              ) {
                                 if (loadingProgress == null) return child;
                                 return Shimmer.fromColors(
                                   baseColor: AppDesignSystem.surfaceVariant,
-                                  highlightColor: AppDesignSystem.outline.withValues(alpha: 0.2),
+                                  highlightColor: AppDesignSystem.outline
+                                      .withValues(alpha: 0.2),
                                   child: Container(
                                     color: AppDesignSystem.surfaceVariant,
                                   ),

@@ -333,7 +333,9 @@ class SellerItem {
     }
 
     // Debug: Log raw image data
-    print('SellerItem.fromJson: businessImages raw = ${json['businessImages']}');
+    print(
+      'SellerItem.fromJson: businessImages raw = ${json['businessImages']}',
+    );
     print('SellerItem.fromJson: processedImages = $processedImages');
 
     // Extract business address info
