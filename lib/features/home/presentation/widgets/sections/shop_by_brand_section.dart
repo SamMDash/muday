@@ -310,7 +310,7 @@ class ShopByBrandSection extends ConsumerWidget {
                       children: [
                         // Seller Image
                         if (sellerImage != null && sellerImage.isNotEmpty)
-                          Container(
+                          SizedBox(
                             width: double.infinity,
                             height: double.infinity,
                             child: Image.network(

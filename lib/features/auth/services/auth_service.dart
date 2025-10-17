@@ -864,12 +864,15 @@ class AuthService extends StateNotifier<AuthState> {
 
       // Seller-specific fields
       if (businessName != null) updateData['businessName'] = businessName;
-      if (businessCategory != null)
+      if (businessCategory != null) {
         updateData['businessCategory'] = businessCategory;
-      if (businessDescription != null)
+      }
+      if (businessDescription != null) {
         updateData['businessDescription'] = businessDescription;
-      if (businessAddress != null)
+      }
+      if (businessAddress != null) {
         updateData['businessAddress'] = businessAddress;
+      }
       if (socialMedia != null) updateData['socialMedia'] = socialMedia;
       if (specialties != null) updateData['specialties'] = specialties;
       if (businessHours != null) updateData['businessHours'] = businessHours;

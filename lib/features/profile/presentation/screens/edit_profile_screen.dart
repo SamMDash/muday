@@ -46,7 +46,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   if (subtitle != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      subtitle!,
+                      subtitle,
                       style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                   ],

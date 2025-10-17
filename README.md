@@ -1,5 +1,9 @@
 # Zemen Flutter App
 
+A centered logo for GitHub markdown: use an image and a short caption.
+
+![Zemen Nova logo](assets/images/zemen_nova_logo.svg)
+
 A modern Flutter web application with complete Docker development and production environment.
 
 ## 🚀 Quick Start

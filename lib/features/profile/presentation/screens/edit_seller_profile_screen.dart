@@ -265,7 +265,7 @@ class _EditSellerProfileScreenState
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: _selectedCategory,
+          initialValue: _selectedCategory,
           decoration: InputDecoration(
             labelText: 'Business Category',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
