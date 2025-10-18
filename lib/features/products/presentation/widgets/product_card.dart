@@ -610,7 +610,7 @@ class ProductCardState extends State<ProductCard>
         children: [
           // Current price
           Text(
-            '\$${discountedPrice.toStringAsFixed(2)}',
+            '${discountedPrice.toStringAsFixed(2)} Birr',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color:
@@ -624,7 +624,7 @@ class ProductCardState extends State<ProductCard>
           if (hasDiscount) ...[
             SizedBox(width: AppDesignSystem.spaceXS),
             Text(
-              '\$${originalPrice.toStringAsFixed(2)}',
+              '${originalPrice.toStringAsFixed(2)} Birr',
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -665,7 +665,7 @@ class ProductCardState extends State<ProductCard>
         children: [
           if (hasDiscount) ...[
             Text(
-              '\$${_calculateOriginalPrice().toStringAsFixed(2)}',
+              '${_calculateOriginalPrice().toStringAsFixed(2)} Birr',
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -674,7 +674,7 @@ class ProductCardState extends State<ProductCard>
             SizedBox(width: AppDesignSystem.spaceXS),
           ],
           Text(
-            '\$${widget.price.toStringAsFixed(2)}',
+            '${widget.price.toStringAsFixed(2)} Birr',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color: AppDesignSystem.primary,

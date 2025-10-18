@@ -359,7 +359,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                       style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                     ),
                     Text(
-                      'KYD ${cartState.total.toStringAsFixed(2)}',
+                      '${cartState.total.toStringAsFixed(2)} Birr',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

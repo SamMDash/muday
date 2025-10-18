@@ -118,7 +118,7 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
                   style: TextStyle(fontSize: 14, color: Colors.green[700]),
                 ),
                 Text(
-                  'You saved: KYD ${appliedDiscount.discountAmount.toStringAsFixed(2)}',
+                  'You saved: ${appliedDiscount.discountAmount.toStringAsFixed(2)} Birr',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -264,7 +264,7 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
         setState(() {
           _successMessage =
               'Coupon "${result.discount!.code}" applied successfully! '
-              'You saved KYD ${result.discountAmount.toStringAsFixed(2)}';
+              'You saved ${result.discountAmount.toStringAsFixed(2)} Birr';
           _errorMessage = null;
         });
         _couponController.clear();

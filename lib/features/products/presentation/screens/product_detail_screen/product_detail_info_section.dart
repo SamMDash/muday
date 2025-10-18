@@ -237,7 +237,7 @@ class _ProductDetailRightSectionState
           children: [
             // Current Price
             Text(
-              '€${widget.product.finalPrice.toStringAsFixed(2)}',
+              '${widget.product.finalPrice.toStringAsFixed(2)} Birr',
               style: AppDesignSystem.headlineLarge.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppDesignSystem.primary,
@@ -249,7 +249,7 @@ class _ProductDetailRightSectionState
             if (widget.product.discount != null &&
                 widget.product.discount! > 0) ...[
               Text(
-                '€${widget.product.price.toStringAsFixed(2)}',
+                '${widget.product.price.toStringAsFixed(2)} Birr',
                 style: AppDesignSystem.bodyMedium.copyWith(
                   decoration: TextDecoration.lineThrough,
                   color: AppDesignSystem.onSurfaceVariant,

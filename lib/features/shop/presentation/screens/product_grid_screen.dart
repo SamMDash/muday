@@ -383,7 +383,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   Row(
                     children: [
                       Text(
-                        '\$${product.price.toStringAsFixed(2)}',
+                        '${product.price.toStringAsFixed(2)} Birr',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -392,7 +392,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                       if (product.isOnSale) ...[
                         const SizedBox(width: 8),
                         Text(
-                          '\$${product.originalPrice.toStringAsFixed(2)}',
+                          '${product.originalPrice.toStringAsFixed(2)} Birr',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -482,7 +482,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                     Row(
                       children: [
                         Text(
-                          '\$${product.price.toStringAsFixed(2)}',
+                          '${product.price.toStringAsFixed(2)} Birr',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -491,7 +491,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                         if (product.isOnSale) ...[
                           const SizedBox(width: 8),
                           Text(
-                            '\$${product.originalPrice.toStringAsFixed(2)}',
+                            '${product.originalPrice.toStringAsFixed(2)} Birr',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey.shade600,
@@ -716,7 +716,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   String? _getPriceFilterLabel() {
     if (_activeFilters.containsKey('priceRange')) {
       final range = _activeFilters['priceRange'] as List<double>;
-      return '\$${range[0].toInt()}-\$${range[1].toInt()}';
+      return '${range[0].toInt()}-${range[1].toInt()} Birr';
     }
     return null;
   }

@@ -42,9 +42,7 @@ class AddedToBagSheet extends ConsumerWidget {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
         return AddedToBagSheet(
@@ -59,7 +57,9 @@ class AddedToBagSheet extends ConsumerWidget {
         );
       },
     );
-  }  @override
+  }
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasDiscount = originalPrice != null && originalPrice! > price;
     final authState = ref.watch(authServiceProvider);
@@ -100,21 +100,17 @@ class AddedToBagSheet extends ConsumerWidget {
                   ),
                 ],
               ),
-              
+
               // Close button
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(
-                  Icons.close,
-                  size: 24,
-                  color: Colors.black,
-                ),
+                child: const Icon(Icons.close, size: 24, color: Colors.black),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Product details
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,22 +123,23 @@ class AddedToBagSheet extends ConsumerWidget {
                   color: Colors.grey[200],
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: imageUrl != null && imageUrl!.isNotEmpty
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return _buildPlaceholderImage();
-                          },
-                        ),
-                      )
-                    : _buildPlaceholderImage(),
+                child:
+                    imageUrl != null && imageUrl!.isNotEmpty
+                        ? ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return _buildPlaceholderImage();
+                            },
+                          ),
+                        )
+                        : _buildPlaceholderImage(),
               ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Product info
               Expanded(
                 child: Column(
@@ -159,14 +156,14 @@ class AddedToBagSheet extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Price
                     Row(
                       children: [
                         Text(
-                          'KYD \$${price.toStringAsFixed(2)}',
+                          '${price.toStringAsFixed(2)} Birr',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -176,7 +173,7 @@ class AddedToBagSheet extends ConsumerWidget {
                         if (hasDiscount) ...[
                           const SizedBox(width: 8),
                           Text(
-                            'KYD \$${originalPrice!.toStringAsFixed(2)}',
+                            '${originalPrice!.toStringAsFixed(2)} Birr',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[600],
@@ -187,7 +184,7 @@ class AddedToBagSheet extends ConsumerWidget {
                         ],
                       ],
                     ),
-                    
+
                     // Discount text (if applicable)
                     if (hasDiscount) ...[
                       const SizedBox(height: 4),
@@ -200,9 +197,9 @@ class AddedToBagSheet extends ConsumerWidget {
                         ),
                       ),
                     ],
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Size and Color info
                     if (size != null || color != null)
                       Text(
@@ -210,19 +207,16 @@ class AddedToBagSheet extends ConsumerWidget {
                           if (size != null) 'Size: $size',
                           if (color != null) 'Color: $color',
                         ].join(' | '),
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                       ),
                   ],
                 ),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // View Bag button
           SizedBox(
             width: double.infinity,
@@ -248,17 +242,14 @@ class AddedToBagSheet extends ConsumerWidget {
                 ),
               ),
             ),
-          ),          
+          ),
           const SizedBox(height: 16),
-          
+
           // Sync message - only show if user is not authenticated
           if (!authState.isAuthenticated) ...[
             const Text(
               'Don\'t lose your bag! Sync it to your email.',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 14, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -276,11 +267,7 @@ class AddedToBagSheet extends ConsumerWidget {
         color: Colors.grey[200],
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(
-        Icons.image_outlined,
-        color: Colors.grey[400],
-        size: 30,
-      ),
+      child: Icon(Icons.image_outlined, color: Colors.grey[400], size: 30),
     );
   }
 }

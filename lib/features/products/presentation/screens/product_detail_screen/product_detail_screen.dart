@@ -203,7 +203,7 @@ class _EnhancedProductDetailScreenState
             SharePlus.instance.share(
               ShareParams(
                 text:
-                    'Check out this amazing product!\n\n${product.name}\nPrice: \$${product.finalPrice.toStringAsFixed(2)}\n\n${product.description}',
+                    'Check out this amazing product!\n\n${product.name}\nPrice: ${product.finalPrice.toStringAsFixed(2)} Birr\n\n${product.description}',
                 subject: product.name,
               ),
             );
@@ -354,13 +354,13 @@ class _EnhancedProductDetailScreenState
           Row(
             children: [
               Text(
-                '\$${product.finalPrice.toStringAsFixed(2)}',
+                '${product.finalPrice.toStringAsFixed(2)} Birr',
                 style: AppDesignSystem.headlineMedium.copyWith(),
               ),
               if (product.discountPercentage > 0) ...[
                 SizedBox(width: AppDesignSystem.spaceSM),
                 Text(
-                  '\$${product.originalPrice.toStringAsFixed(2)}',
+                  '${product.originalPrice.toStringAsFixed(2)} Birr',
                   style: AppDesignSystem.bodyMedium.copyWith(
                     decoration: TextDecoration.lineThrough,
                     color: AppDesignSystem.onSurfaceVariant,
@@ -1098,7 +1098,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
     final message = """
 Check out this amazing product!
 ${product.name}
-Price: \$${product.price.toStringAsFixed(2)}
+Price: ${product.price.toStringAsFixed(2)} Birr
 ${product.description.length > 100 ? '${product.description.substring(0, 100)}...' : product.description}
 """;
     await SharePlus.instance.share(ShareParams(text: message));

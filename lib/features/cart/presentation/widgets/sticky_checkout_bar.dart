@@ -113,7 +113,7 @@ class StickyCheckoutBar extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'KYD ${total.toStringAsFixed(2)}',
+                            '${total.toStringAsFixed(2)} Birr',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -252,7 +252,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
                   shipping,
                   subtitle:
                       shipping == 0
-                          ? 'Orders over KYD 50 qualify for free shipping'
+                          ? 'Orders over 50 Birr qualify for free shipping'
                           : null,
                   isFree: shipping == 0,
                 ),
@@ -278,7 +278,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'KYD ${finalTotal.toStringAsFixed(2)}',
+                      '${finalTotal.toStringAsFixed(2)} Birr',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -415,8 +415,8 @@ class _PriceBreakdownSheet extends StatelessWidget {
               isFree
                   ? 'FREE'
                   : isDiscount && amount < 0
-                  ? '-KYD ${(-amount).toStringAsFixed(2)}'
-                  : 'KYD ${amount.toStringAsFixed(2)}',
+                  ? '-${(-amount).toStringAsFixed(2)} Birr'
+                  : '${amount.toStringAsFixed(2)} Birr',
               style: TextStyle(
                 fontSize: 16,
                 color:
