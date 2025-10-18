@@ -269,9 +269,7 @@ class ProductCardState extends State<ProductCard>
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
 
     // Calculate image height based on screen size
-    final imageHeight = isSmallScreen ? 160.0 : 220.0;
-    // Define a maximum card height for mobile
-    final double maxCardHeight = isSmallScreen ? 330.0 : double.infinity;
+    final imageHeight = isSmallScreen ? 300.0 : 400.0;
 
     return Consumer(
       builder: (context, ref, child) {
@@ -285,13 +283,10 @@ class ProductCardState extends State<ProductCard>
               child: Card(
                 elevation: 2,
                 shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                  borderRadius: BorderRadius.zero,
                   child: SizedBox(
-                    height: maxCardHeight,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -365,17 +360,15 @@ class ProductCardState extends State<ProductCard>
                                   ),
                                 ],
 
-                                // Color Options (legacy)
-                                if (widget.color.isNotEmpty &&
-                                    !isSmallScreen) ...[
+                                // Color and Size Options - Interactive selectors like preview
+                                if (widget.variants != null &&
+                                    widget.variants!.isNotEmpty) ...[
+                                  SizedBox(height: AppDesignSystem.spaceXS),
+                                  _buildInteractiveColorSizeSelectors(),
+                                ] else if (widget.color.isNotEmpty) ...[
+                                  // Fallback to legacy color options
                                   SizedBox(height: AppDesignSystem.spaceXS),
                                   _buildColorOptions(theme, isSmallScreen),
-                                ],
-                                // For mobile, show limited color dots in a row
-                                if (widget.color.isNotEmpty &&
-                                    isSmallScreen) ...[
-                                  SizedBox(height: AppDesignSystem.spaceXS),
-                                  _buildMobileColorOptions(),
                                 ],
                               ],
                             ),
@@ -480,24 +473,18 @@ class ProductCardState extends State<ProductCard>
           Positioned(
             top: AppDesignSystem.spaceXS,
             right: AppDesignSystem.spaceXS,
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surface.withValues(alpha: 0.9),
-                shape: BoxShape.circle,
+            child: IconButton(
+              onPressed: widget.onFavorite,
+              icon: Icon(
+                widget.isFavorite ? Icons.favorite : Icons.favorite_border,
+                color:
+                    widget.isFavorite
+                        ? AppDesignSystem.error
+                        : AppDesignSystem.onSurfaceVariant,
               ),
-              child: IconButton(
-                onPressed: widget.onFavorite,
-                icon: Icon(
-                  widget.isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color:
-                      widget.isFavorite
-                          ? AppDesignSystem.error
-                          : AppDesignSystem.onSurfaceVariant,
-                ),
-                iconSize: AppDesignSystem.iconSizeMD,
-                padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-                constraints: BoxConstraints(minWidth: 32, minHeight: 32),
-              ),
+              iconSize: AppDesignSystem.iconSizeMD,
+              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
             ),
           ),
 
@@ -780,85 +767,169 @@ class ProductCardState extends State<ProductCard>
     );
   }
 
-  Widget _buildMobileColorOptions() {
-    if (widget.color.isEmpty) {
-      return const SizedBox.shrink();
-    }
+  Widget _buildInteractiveColorSizeSelectors() {
+    final uniqueColors = _getUniqueColors();
+    final availableSizes = _getAvailableSizes();
 
-    // Get unique colors from variants if available
-    final List<Map<String, dynamic>> colorOptions = [];
-
-    if (widget.variants != null && widget.variants!.isNotEmpty) {
-      final seenColors = <String>{};
-      for (var variant in widget.variants!) {
-        final colorId = variant.attributes['color'];
-        if (colorId != null && !seenColors.contains(colorId)) {
-          seenColors.add(colorId);
-          colorOptions.add({
-            'id': colorId,
-            'name': colorId,
-            'index': colorOptions.length,
-          });
-        }
-      }
-    }
-
-    // Fallback to color list if no variants
-    if (colorOptions.isEmpty) {
-      for (var i = 0; i < widget.color.length; i++) {
-        colorOptions.add({'id': null, 'name': widget.color[i], 'index': i});
-      }
-    }
-
-    final displayColors = colorOptions.take(3).toList();
-
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ...List.generate(displayColors.length, (index) {
-          final colorData = displayColors[index];
-          final colorName = colorData['name'] as String;
-          final colorId = colorData['id'] as String?;
-          final color = _mapColorNameToColor(colorName);
-          final isSelected = index == selectedColorIndex;
+        // Color Selector - Interactive circular swatches
+        if (uniqueColors.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children:
+                uniqueColors.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final colorData = entry.value;
+                  final colorId = colorData['id']!;
+                  final colorLabel = colorData['label']!;
+                  final isSelected = colorId == _selectedColorId;
 
-          return GestureDetector(
-            onTap: () => _onColorSelected(index, colorId),
-            child: Container(
-              width: 16,
-              height: 16,
-              margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color:
-                      isSelected
-                          ? AppDesignSystem.primary
-                          : AppDesignSystem.outline,
-                  width: 1,
-                ),
-              ),
-            ),
-          );
-        }),
-        // Show a "+more" indicator if more colors are available
-        if (colorOptions.length > 3)
-          Row(
-            children: [
-              SizedBox(width: AppDesignSystem.spaceXS),
-              Text(
-                "+${colorOptions.length - 3}",
-                style: AppDesignSystem.bodySmall.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
-              ),
-            ],
+                  return GestureDetector(
+                    onTap: () => _onColorSelected(index, colorId),
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color:
+                              isSelected
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.outline,
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(1.5),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _mapColorNameToColor(colorLabel),
+                          ),
+                          child:
+                              isSelected
+                                  ? Icon(
+                                    Icons.check,
+                                    size: 12,
+                                    color:
+                                        _isLightColor(
+                                              _mapColorNameToColor(colorLabel),
+                                            )
+                                            ? Colors.black
+                                            : Colors.white,
+                                  )
+                                  : null,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
           ),
+        ],
+
+        // Size Selector - Interactive size chips
+        if (availableSizes.isNotEmpty) ...[
+          SizedBox(height: AppDesignSystem.spaceXS),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children:
+                availableSizes.map((size) {
+                  final isSelected = size == _selectedSizeId;
+
+                  return GestureDetector(
+                    onTap: () => _onSizeSelected(size),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.surface,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color:
+                              isSelected
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.outline,
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        size,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color:
+                              isSelected
+                                  ? AppDesignSystem.onPrimary
+                                  : AppDesignSystem.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+          ),
+        ],
       ],
     );
   }
 
-  // ...existing code...
+  // Get unique colors with their IDs from variants
+  List<Map<String, String>> _getUniqueColors() {
+    if (widget.variants == null || widget.variants!.isEmpty) {
+      return [];
+    }
+
+    final seen = <String>{};
+    return widget.variants!
+        .where((v) {
+          final colorId = v.attributes['color'] ?? '';
+          if (seen.contains(colorId)) return false;
+          seen.add(colorId);
+          return true;
+        })
+        .map(
+          (v) => {
+            'id': v.attributes['color'] ?? '',
+            'label': v.attributeLabels['color'] ?? '',
+          },
+        )
+        .toList();
+  }
+
+  // Get available sizes for the selected color
+  List<String> _getAvailableSizes() {
+    if (widget.variants == null ||
+        widget.variants!.isEmpty ||
+        _selectedColorId == null) {
+      return [];
+    }
+
+    return widget.variants!
+        .where((v) => v.attributes['color'] == _selectedColorId)
+        .map((v) => v.attributeLabels['size'] ?? '')
+        .where((s) => s.isNotEmpty)
+        .toSet()
+        .toList();
+  }
+
+  void _onSizeSelected(String sizeLabel) {
+    setState(() {
+      _selectedSizeId = sizeLabel;
+      _updateImageForVariant();
+    });
+  }
+
+  bool _isLightColor(Color color) {
+    final luminance = color.computeLuminance();
+    return luminance > 0.5;
+  }
 
   Widget _buildRatingStars(double rating) {
     return Row(

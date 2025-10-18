@@ -22,13 +22,13 @@ class LoadMoreButton extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: isDesktop ? 800 : (isTablet ? 600 : double.infinity),
+          maxWidth: isDesktop ? 600 : (isTablet ? 400 : double.infinity),
         ),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: AppDesignSystem.spaceLG,
-            vertical:
+            horizontal:
                 isMobile ? AppDesignSystem.spaceMD : AppDesignSystem.spaceLG,
+            vertical: AppDesignSystem.spaceXS,
           ),
           child: Semantics(
             button: true,
@@ -62,21 +62,18 @@ class LoadMoreButton extends StatelessWidget {
                     ),
                   ),
                   padding: EdgeInsets.symmetric(
-                    vertical:
-                        isMobile
-                            ? AppDesignSystem.spaceMD
-                            : AppDesignSystem.spaceLG,
+                    vertical: AppDesignSystem.spaceXS,
                   ),
-                  minimumSize: Size(double.infinity, isMobile ? 48 : 56),
+                  minimumSize: Size(double.infinity, isMobile ? 36 : 40),
                 ),
                 child:
                     isLoading
                         ? SizedBox(
-                          width: isMobile ? 20 : 24,
-                          height: isMobile ? 20 : 24,
+                          width: isMobile ? 14 : 16,
+                          height: isMobile ? 14 : 16,
                           child: CircularProgressIndicator(
                             color: AppDesignSystem.onPrimary,
-                            strokeWidth: isMobile ? 2 : 3,
+                            strokeWidth: 2,
                           ),
                         )
                         : Text(

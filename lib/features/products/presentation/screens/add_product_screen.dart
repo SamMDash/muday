@@ -1260,6 +1260,36 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       });
                     },
                   ),
+
+                  // Bulk Pricing Tiers
+                  if (_enableBulkPricing) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Bulk Pricing Tiers',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildBulkPricingTier(
+                      'Tier 1',
+                      _bulkQuantity1Controller,
+                      _bulkPrice1Controller,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildBulkPricingTier(
+                      'Tier 2',
+                      _bulkQuantity2Controller,
+                      _bulkPrice2Controller,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildBulkPricingTier(
+                      'Tier 3',
+                      _bulkQuantity3Controller,
+                      _bulkPrice3Controller,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1733,318 +1763,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   // Material & specifications section removed
 
-                  // Pricing and Inventory
-                  Card(
-                    elevation: 1,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Advanced Pricing & Inventory',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Currency and Pricing Strategy
-                          Row(
-                            children: [
-                              Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: _selectedCurrency,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Currency',
-                                    prefixIcon: Icon(
-                                      Icons.monetization_on_outlined,
-                                    ),
-                                    filled: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(12),
-                                      ),
-                                    ),
-                                  ),
-                                  items: const [
-                                    DropdownMenuItem(
-                                      value: 'ETB',
-                                      child: Text('Ethiopian Birr (ETB)'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'USD',
-                                      child: Text('US Dollar (USD)'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'EUR',
-                                      child: Text('Euro (EUR)'),
-                                    ),
-                                  ],
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(() {
-                                        _selectedCurrency = value;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: _selectedPricingStrategy,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Pricing Strategy',
-                                    prefixIcon: Icon(
-                                      Icons.trending_up_outlined,
-                                    ),
-                                    filled: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(12),
-                                      ),
-                                    ),
-                                  ),
-                                  items: const [
-                                    DropdownMenuItem(
-                                      value: 'fixed',
-                                      child: Text('Fixed Price'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'dynamic',
-                                      child: Text('Dynamic Pricing'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'negotiable',
-                                      child: Text('Negotiable'),
-                                    ),
-                                  ],
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(() {
-                                        _selectedPricingStrategy = value;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Main Pricing
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _priceController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Selling Price *',
-                                    hintText: '0.00',
-                                    prefixIcon: Icon(Icons.attach_money),
-                                    filled: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(12),
-                                      ),
-                                    ),
-                                  ),
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'^\d+\.?\d{0,2}'),
-                                    ),
-                                  ],
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'Price is required';
-                                    }
-                                    final price = double.tryParse(value);
-                                    if (price == null || price <= 0) {
-                                      return 'Enter a valid price';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              // Discount field
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _discountController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Discount (%)',
-                                    hintText: '0',
-                                    prefixIcon: Icon(Icons.percent_outlined),
-                                    filled: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(12),
-                                      ),
-                                    ),
-                                  ),
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'^\d+\.?\d{0,2}'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Stock Quantity
-                          TextFormField(
-                            controller: _stockController,
-                            decoration: const InputDecoration(
-                              labelText: 'Stock Quantity *',
-                              hintText: '0',
-                              prefixIcon: Icon(Icons.inventory_2_outlined),
-                              filled: true,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(12),
-                                ),
-                              ),
-                            ),
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Stock quantity is required';
-                              }
-                              final stock = int.tryParse(value);
-                              if (stock == null || stock < 0) {
-                                return 'Enter a valid quantity';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Wholesale Pricing Toggle
-                          SwitchListTile(
-                            title: const Text('Enable Wholesale Pricing'),
-                            subtitle: const Text(
-                              'Offer discounted prices for bulk buyers',
-                            ),
-                            value: _enableWholesalePricing,
-                            onChanged: (value) {
-                              setState(() {
-                                _enableWholesalePricing = value;
-                              });
-                            },
-                          ),
-
-                          // Wholesale Price Field
-                          if (_enableWholesalePricing) ...[
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _wholeSalePriceController,
-                              decoration: const InputDecoration(
-                                labelText: 'Wholesale Price',
-                                hintText: '0.00',
-                                prefixIcon: Icon(
-                                  Icons.business_center_outlined,
-                                ),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                ),
-                                helperText: 'Price for wholesale customers',
-                              ),
-                              keyboardType: TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
-                                ),
-                              ],
-                            ),
-                          ],
-
-                          const SizedBox(height: 16),
-
-                          // Bulk Pricing Toggle
-                          SwitchListTile(
-                            title: const Text('Enable Bulk Pricing'),
-                            subtitle: const Text(
-                              'Tiered pricing based on quantity',
-                            ),
-                            value: _enableBulkPricing,
-                            onChanged: (value) {
-                              setState(() {
-                                _enableBulkPricing = value;
-                              });
-                            },
-                          ),
-
-                          // Bulk Pricing Tiers
-                          if (_enableBulkPricing) ...[
-                            const SizedBox(height: 12),
-                            const Text(
-                              'Bulk Pricing Tiers',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            _buildBulkPricingTier(
-                              'Tier 1',
-                              _bulkQuantity1Controller,
-                              _bulkPrice1Controller,
-                            ),
-                            const SizedBox(height: 8),
-                            _buildBulkPricingTier(
-                              'Tier 2',
-                              _bulkQuantity2Controller,
-                              _bulkPrice2Controller,
-                            ),
-                            const SizedBox(height: 8),
-                            _buildBulkPricingTier(
-                              'Tier 3',
-                              _bulkQuantity3Controller,
-                              _bulkPrice3Controller,
-                            ),
-                          ],
-
-                          const SizedBox(height: 16),
-
-                          // Tax settings removed
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _styleController,
-                            decoration: const InputDecoration(
-                              labelText: 'Style',
-                              hintText: 'e.g., Casual, Formal',
-                              prefixIcon: Icon(Icons.style_outlined),
-                              filled: true,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  // Pricing section moved to dedicated pricing step
                 ],
               ),
             ),

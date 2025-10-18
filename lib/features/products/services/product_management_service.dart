@@ -221,6 +221,22 @@ class ProductManagementService {
       final bytes = await imageFile.readAsBytes();
       logger.i('File size: ${bytes.length} bytes');
 
+      // Validate file size (5MB limit)
+      if (bytes.length > 5 * 1024 * 1024) {
+        throw Exception('Image file is too large. Maximum size is 5MB.');
+      }
+
+      // Validate file type
+      final extension = imageFile.name.toLowerCase();
+      if (!extension.endsWith('.jpg') &&
+          !extension.endsWith('.jpeg') &&
+          !extension.endsWith('.png') &&
+          !extension.endsWith('.webp')) {
+        throw Exception(
+          'Invalid file type. Only JPG, PNG, and WebP images are allowed.',
+        );
+      }
+
       // Use web-optimized endpoint for better performance
       final uploadEndpoint =
           kIsWeb
@@ -235,7 +251,6 @@ class ProductManagementService {
 
       // Add file to request using bytes (web-compatible) with proper content type
       String? contentType;
-      final extension = imageFile.name.toLowerCase();
       if (extension.endsWith('.jpg') || extension.endsWith('.jpeg')) {
         contentType = 'image/jpeg';
       } else if (extension.endsWith('.png')) {
@@ -256,8 +271,16 @@ class ProductManagementService {
 
       logger.i('Sending upload request to: ${request.url}');
 
-      // Send the request
-      final streamedResponse = await request.send();
+      // Send the request with timeout
+      final streamedResponse = await request.send().timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {
+          logger.e('Upload request timed out');
+          throw Exception(
+            'Upload timed out. Please check your internet connection and try again.',
+          );
+        },
+      );
       final response = await http.Response.fromStream(streamedResponse);
 
       logger.i('Upload response status: ${response.statusCode}');
@@ -270,11 +293,39 @@ class ProductManagementService {
         return imageUrl;
       } else {
         logger.e('Image upload failed with status ${response.statusCode}');
-        final errorData = json.decode(response.body);
-        throw Exception(errorData['message'] ?? 'Failed to upload image');
+        logger.e('Response body: ${response.body}');
+
+        // Handle empty or invalid response body
+        if (response.body.isEmpty) {
+          throw Exception(
+            'Upload failed: Server returned empty response (Status: ${response.statusCode})',
+          );
+        }
+
+        try {
+          final errorData = json.decode(response.body);
+          final errorMessage =
+              errorData['message'] ??
+              errorData['userMessage'] ??
+              'Failed to upload image';
+          throw Exception('Upload failed: $errorMessage');
+        } catch (parseError) {
+          // If JSON parsing fails, provide a more informative error
+          logger.e('Failed to parse error response as JSON: $parseError');
+          throw Exception(
+            'Upload failed: Server error (Status: ${response.statusCode}). Response: ${response.body}',
+          );
+        }
       }
     } catch (e) {
       logger.e('Upload product image error: $e');
+      // Re-throw with more context for network-related errors
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('Connection')) {
+        throw Exception(
+          'Network error: Please check your internet connection and try again.',
+        );
+      }
       rethrow;
     }
   }
