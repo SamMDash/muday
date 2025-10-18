@@ -106,7 +106,8 @@ class CartNotifier extends StateNotifier<CartState> {
       if (token == null) {
         // User not signed in - just use local storage
         final localItems = await CartStorage.getLocalCart();
-        state = CartState(items: localItems, isLoading: false);
+        final cleanItems = _filterCorruptedItems(localItems);
+        state = CartState(items: cleanItems, isLoading: false);
         return;
       }
 
@@ -139,9 +140,12 @@ class CartNotifier extends StateNotifier<CartState> {
                   .whereType<CartItem>()
                   .toList();
 
+          // Filter out corrupted server items
+          final cleanServerItems = _filterCorruptedItems(serverItems);
+
           // Merge server items with local items
           final mergedItems = await CartStorage.mergeWithServerCart(
-            serverItems,
+            cleanServerItems,
           );
 
           state = CartState(items: mergedItems);
@@ -151,7 +155,8 @@ class CartNotifier extends StateNotifier<CartState> {
         } else {
           // No server items, just use local items
           final localItems = await CartStorage.getLocalCart();
-          state = CartState(items: localItems);
+          final cleanItems = _filterCorruptedItems(localItems);
+          state = CartState(items: cleanItems);
         }
       } else if (response.statusCode == 401) {
         // Handle unauthorized - likely token expired
@@ -159,23 +164,38 @@ class CartNotifier extends StateNotifier<CartState> {
 
         // Fall back to local storage
         final localItems = await CartStorage.getLocalCart();
-        state = CartState(items: localItems, isLoading: false);
+        final cleanItems = _filterCorruptedItems(localItems);
+        state = CartState(items: cleanItems, isLoading: false);
       } else {
         // Keep existing items if we have them, or fall back to local
         final localItems = await CartStorage.getLocalCart();
-        state = CartState(
-          error: 'Failed to refresh cart',
-          items: state.items.isNotEmpty ? state.items : localItems,
-        );
+        final cleanItems = _filterCorruptedItems([
+          ...state.items,
+          ...localItems,
+        ]);
+        state = CartState(error: 'Failed to refresh cart', items: cleanItems);
       }
     } catch (e) {
       // Keep existing items if we have them, or fall back to local
       final localItems = await CartStorage.getLocalCart();
-      state = CartState(
-        error: 'Connection error',
-        items: state.items.isNotEmpty ? state.items : localItems,
-      );
+      final cleanItems = _filterCorruptedItems([...state.items, ...localItems]);
+      state = CartState(error: 'Connection error', items: cleanItems);
     }
+  }
+
+  // Filter out obviously corrupted cart items
+  List<CartItem> _filterCorruptedItems(List<CartItem> items) {
+    return items.where((item) {
+      // Remove items with corrupted data
+      if (item.quantity > 99 ||
+          item.quantity <= 0 ||
+          item.productId.isEmpty ||
+          item.name.isEmpty ||
+          item.price <= 0) {
+        return false;
+      }
+      return true;
+    }).toList();
   }
 
   // Add item to cart with CartItem directly
@@ -204,8 +224,8 @@ class CartNotifier extends StateNotifier<CartState> {
         );
 
         if (response.statusCode == 201 || response.statusCode == 200) {
-          // Successfully added to server, refresh to get updated data
-          fetchCart();
+          // Successfully added to server - no need to fetch since local is already updated
+          // The server will be synced on next fetchCart call
         } else {
           // Server failed but local storage succeeded, that's okay
           // User will see the item locally and it will sync later
@@ -262,8 +282,8 @@ class CartNotifier extends StateNotifier<CartState> {
         );
 
         if (response.statusCode == 200) {
-          // Successfully removed from server
-          fetchCart();
+          // Successfully removed from server - no need to fetch since local is already updated
+          // The server will be synced on next fetchCart call
         } else {
           // Server failed but local storage succeeded, that's okay
           // The item is removed locally and will sync later
@@ -304,7 +324,7 @@ class CartNotifier extends StateNotifier<CartState> {
       // Clear local storage first
       await CartStorage.clearLocalCart();
 
-      // Update state
+      // Update state immediately
       state = CartState(items: []);
 
       final token = await TokenStorage.getToken();
@@ -319,11 +339,41 @@ class CartNotifier extends StateNotifier<CartState> {
         if (response.statusCode == 200) {
           // Successfully cleared server cart
         } else {
-          // Server failed but local storage succeeded, that's okay
+          // Server failed - try alternative clear method
+          await _forceClearServerCart(token);
         }
       }
     } catch (e) {
       state = state.copyWith(error: e.toString());
+    }
+  }
+
+  // Force clear server cart using alternative method
+  Future<void> _forceClearServerCart(String token) async {
+    try {
+      // Try to fetch current cart and remove items one by one
+      final response = await http.get(
+        Uri.parse(ApiConfig.cartUrl),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['cartItems'] != null) {
+          final cartItems = data['cartItems'] as List;
+          for (final item in cartItems) {
+            final productId = item['product']?['_id'] ?? item['productId'];
+            if (productId != null) {
+              await http.delete(
+                Uri.parse('${ApiConfig.cartUrl}/$productId'),
+                headers: {'Authorization': 'Bearer $token'},
+              );
+            }
+          }
+        }
+      }
+    } catch (e) {
+      // Ignore errors in fallback method
     }
   }
 
@@ -385,8 +435,8 @@ class CartNotifier extends StateNotifier<CartState> {
         );
 
         if (response.statusCode == 200) {
-          // Successfully updated on server
-          fetchCart();
+          // Successfully updated on server - no need to fetch since local is already updated
+          // The server will be synced on next fetchCart call
         } else {
           // Server failed but local storage succeeded, that's okay
         }

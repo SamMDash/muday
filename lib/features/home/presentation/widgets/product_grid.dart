@@ -116,7 +116,8 @@ class ProductGrid extends ConsumerWidget {
         physics: physics ?? const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossAxisCount,
-          childAspectRatio: 0.7, // Adjust for card proportions
+          childAspectRatio:
+              0.6, // Further reduced to allow even more height for content
           crossAxisSpacing: 3.0,
           mainAxisSpacing: 3.0,
         ),

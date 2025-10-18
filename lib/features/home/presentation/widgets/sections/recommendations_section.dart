@@ -6,6 +6,7 @@ import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/cart/services/recommendations_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 
 /// RecommendationsSection displays personalized product recommendations
 class RecommendationsSection extends ConsumerStatefulWidget {
@@ -275,7 +276,8 @@ class _RecommendationsSectionState
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: spacing,
         mainAxisSpacing: spacing,
-        childAspectRatio: 0.75,
+        childAspectRatio:
+            0.6, // Reduced to match product grid for consistent card heights
       ),
       itemCount: products.length,
       itemBuilder: (context, index) {
@@ -289,224 +291,89 @@ class _RecommendationsSectionState
     dynamic product,
     bool isMobile,
   ) {
-    // Handle both Product model and dynamic product objects
-    final imageUrl =
-        product.images != null && product.images.isNotEmpty
-            ? product.images[0]
-            : (product.images?.isNotEmpty == true ? product.images[0] : null);
-    final rating = product.rating ?? 0.0;
-    final numReviews = product.numReviews ?? 0;
-    final price = product.price ?? 0.0;
-    final discount = product.discount ?? 0;
-    final productName = product.name ?? '';
-    final productId = product.id;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          try {
-            if (productId != null) {
-              context.go('/product/$productId');
+    return Stack(
+      children: [
+        // Use ProductCard as the base
+        ProductCard.fromProduct(
+          product: product,
+          onPress: () {
+            try {
+              if (product.id != null) {
+                context.go('/product/${product.id}');
+              }
+            } catch (e, stack) {
+              LoggerService.logError(
+                'RecommendationsSection: Error navigating to product',
+                error: e,
+                stackTrace: stack,
+              );
             }
-          } catch (e, stack) {
-            LoggerService.logError(
-              'RecommendationsSection: Error navigating to product',
-              error: e,
-              stackTrace: stack,
-            );
-          }
-        },
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(
-              color: AppDesignSystem.outline.withValues(alpha: 0.1),
+          },
+          showTrustIndicators: true,
+          showSellerInfo: false,
+        ),
+
+        // Recommendation badge overlay
+        Positioned(
+          top: AppDesignSystem.spaceXS,
+          left: AppDesignSystem.spaceXS,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceXS,
+              vertical: 2,
             ),
-            boxShadow: AppDesignSystem.shadowXS,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Product image with recommendation badge
-              Expanded(
-                flex: 3,
-                child: Stack(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(AppDesignSystem.radiusMD),
-                        ),
-                        image:
-                            imageUrl != null
-                                ? DecorationImage(
-                                  image: NetworkImage(imageUrl),
-                                  fit: BoxFit.cover,
-                                )
-                                : null,
-                        color:
-                            imageUrl == null
-                                ? AppDesignSystem.surfaceVariant
-                                : null,
-                      ),
-                      child:
-                          imageUrl == null
-                              ? Icon(
-                                Icons.image_not_supported,
-                                color: AppDesignSystem.onSurfaceVariant,
-                              )
-                              : null,
-                    ),
-
-                    // Recommendation badge
-                    Positioned(
-                      top: AppDesignSystem.spaceXS,
-                      left: AppDesignSystem.spaceXS,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDesignSystem.spaceXS,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppDesignSystem.tertiary,
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.radiusSM,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.thumb_up,
-                              size: 12,
-                              color: AppDesignSystem.onPrimary,
-                            ),
-                            SizedBox(width: 2),
-                            Text(
-                              'Recommended',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppDesignSystem.onPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // Discount badge if applicable
-                    if (discount > 0)
-                      Positioned(
-                        top: AppDesignSystem.spaceXS,
-                        right: AppDesignSystem.spaceXS,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppDesignSystem.spaceXS,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.error,
-                            borderRadius: BorderRadius.circular(
-                              AppDesignSystem.radiusSM,
-                            ),
-                          ),
-                          child: Text(
-                            '-${discount.toInt()}%',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.onError,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+            decoration: BoxDecoration(
+              color: AppDesignSystem.tertiary,
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.thumb_up,
+                  size: 12,
+                  color: AppDesignSystem.onPrimary,
                 ),
-              ),
-
-              // Product details
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Product name
-                      Text(
-                        productName,
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppDesignSystem.onSurface,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      SizedBox(height: AppDesignSystem.spaceXS),
-
-                      // Rating
-                      Row(
-                        children: [
-                          ...List.generate(5, (index) {
-                            return Icon(
-                              index < rating.floor()
-                                  ? Icons.star
-                                  : index < rating
-                                  ? Icons.star_half
-                                  : Icons.star_border,
-                              size: 12,
-                              color: AppDesignSystem.warning,
-                            );
-                          }),
-                          SizedBox(width: AppDesignSystem.spaceXS),
-                          Text(
-                            '${rating.toStringAsFixed(1)} ($numReviews)',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      SizedBox(height: AppDesignSystem.spaceXS),
-
-                      // Price
-                      Text(
-                        '\$${price.toStringAsFixed(2)}',
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppDesignSystem.primary,
-                        ),
-                      ),
-
-                      // Recommendation reason
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            top: AppDesignSystem.spaceXS,
-                          ),
-                          child: Text(
-                            _getRecommendationReason(product),
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.tertiary,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
+                SizedBox(width: 2),
+                Text(
+                  'Recommended',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.onPrimary,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+
+        // Recommendation reason overlay at bottom
+        Positioned(
+          bottom: AppDesignSystem.spaceXS,
+          left: AppDesignSystem.spaceXS,
+          right: AppDesignSystem.spaceXS,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceXS,
+              vertical: 2,
+            ),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+            ),
+            child: Text(
+              _getRecommendationReason(product),
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.tertiary,
+                fontStyle: FontStyle.italic,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

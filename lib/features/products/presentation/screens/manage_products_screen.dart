@@ -9,6 +9,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 
 final logger = AppLogger.getModuleLogger('ManageProducts');
 
@@ -522,7 +523,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   : MediaQuery.of(context).size.width > 600
                   ? 3
                   : 2,
-          childAspectRatio: 0.75,
+          childAspectRatio:
+              0.6, // Reduced to match product grid for consistent card heights
           crossAxisSpacing: 20,
           mainAxisSpacing: 20,
         ),

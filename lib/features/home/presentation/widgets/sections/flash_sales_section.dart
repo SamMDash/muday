@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 
 /// FlashSalesSection displays limited-time deals with countdown timer
 class FlashSalesSection extends ConsumerStatefulWidget {
@@ -184,7 +185,8 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: spacing,
         mainAxisSpacing: spacing,
-        childAspectRatio: 0.75,
+        childAspectRatio:
+            0.6, // Reduced to match product grid for consistent card heights
       ),
       itemCount: products.length,
       itemBuilder: (context, index) {
@@ -198,193 +200,49 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
     dynamic product,
     bool isMobile,
   ) {
-    final discount = product.discount ?? 0;
-    final originalPrice = product.price ?? 0;
-    final discountedPrice = originalPrice * (1 - discount / 100);
-    final imageUrl =
-        product.images?.isNotEmpty == true ? product.images[0] : null;
+    return Stack(
+      children: [
+        // Use ProductCard as the base
+        ProductCard.fromProduct(
+          product: product,
+          onPress: () {
+            try {
+              context.go('/product/${product.id}');
+            } catch (e, stack) {
+              LoggerService.logError(
+                'FlashSalesSection: Error navigating to product',
+                error: e,
+                stackTrace: stack,
+              );
+            }
+          },
+          showTrustIndicators: false,
+          showSellerInfo: false,
+        ),
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          try {
-            context.go('/product/${product.id}');
-          } catch (e, stack) {
-            LoggerService.logError(
-              'FlashSalesSection: Error navigating to product',
-              error: e,
-              stackTrace: stack,
-            );
-          }
-        },
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(
-              color: AppDesignSystem.outline.withValues(alpha: 0.1),
+        // Limited stock indicator overlay
+        Positioned(
+          top: AppDesignSystem.spaceXS,
+          right: AppDesignSystem.spaceXS,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceXS,
+              vertical: 2,
             ),
-            boxShadow: AppDesignSystem.shadowXS,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Product image with discount badge
-              Expanded(
-                flex: 3,
-                child: Stack(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(AppDesignSystem.radiusMD),
-                        ),
-                        image:
-                            imageUrl != null
-                                ? DecorationImage(
-                                  image: NetworkImage(imageUrl),
-                                  fit: BoxFit.cover,
-                                )
-                                : null,
-                        color:
-                            imageUrl == null
-                                ? AppDesignSystem.surfaceVariant
-                                : null,
-                      ),
-                      child:
-                          imageUrl == null
-                              ? Icon(
-                                Icons.image_not_supported,
-                                color: AppDesignSystem.onSurfaceVariant,
-                              )
-                              : null,
-                    ),
-
-                    // Discount badge
-                    if (discount > 0)
-                      Positioned(
-                        top: AppDesignSystem.spaceXS,
-                        left: AppDesignSystem.spaceXS,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppDesignSystem.spaceXS,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.error,
-                            borderRadius: BorderRadius.circular(
-                              AppDesignSystem.radiusSM,
-                            ),
-                          ),
-                          child: Text(
-                            '-${discount.toInt()}%',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.onError,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                    // Limited stock indicator
-                    Positioned(
-                      top: AppDesignSystem.spaceXS,
-                      right: AppDesignSystem.spaceXS,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDesignSystem.spaceXS,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppDesignSystem.warning.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.radiusSM,
-                          ),
-                        ),
-                        child: Text(
-                          'Limited',
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.onWarning,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.warning.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+            ),
+            child: Text(
+              'Limited',
+              style: AppDesignSystem.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppDesignSystem.onWarning,
               ),
-
-              // Product details
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Product name
-                      Text(
-                        product.name ?? '',
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: AppDesignSystem.onSurface,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      SizedBox(height: AppDesignSystem.spaceXS),
-
-                      // Price
-                      Row(
-                        children: [
-                          Text(
-                            '\$${discountedPrice.toStringAsFixed(2)}',
-                            style: AppDesignSystem.bodyMedium.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.primary,
-                            ),
-                          ),
-                          SizedBox(width: AppDesignSystem.spaceXS),
-                          if (discount > 0)
-                            Text(
-                              '\$${originalPrice.toStringAsFixed(2)}',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                decoration: TextDecoration.lineThrough,
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ),
-
-                      // Rating
-                      if (product.rating != null && product.rating > 0)
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.star,
-                              size: 12,
-                              color: AppDesignSystem.warning,
-                            ),
-                            SizedBox(width: 2),
-                            Text(
-                              '${product.rating.toStringAsFixed(1)}',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

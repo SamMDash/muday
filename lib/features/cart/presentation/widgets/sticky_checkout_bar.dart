@@ -37,7 +37,7 @@ class StickyCheckoutBar extends StatelessWidget {
               // Enhanced checkout button with gradient
               Container(
                 width: double.infinity,
-                height: 54,
+                height: 44, // Reduced from 54 to make checkout bar more compact
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Colors.black, Colors.grey],
@@ -84,8 +84,9 @@ class StickyCheckoutBar extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 16),
-
+              const SizedBox(
+                height: 12,
+              ), // Reduced from 16 to 12 for more compact design
               // Enhanced price breakdown with better design
               GestureDetector(
                 onTap: () => _showPriceBreakdown(context),

@@ -102,25 +102,6 @@ class CartItemWidget extends ConsumerWidget {
               ),
           ],
         ),
-
-        // Nova Deals badge (for discounted items)
-        if (item.price < 10)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.red[800],
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: const Text(
-              'Nova Deals Starting at 3 Birr',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -204,7 +185,7 @@ class CartItemWidget extends ConsumerWidget {
             const SizedBox(width: 16),
             _buildQuantityButton(
               icon: Icons.add,
-              onTap: () => cartNotifier.increaseQuantity(item.id),
+              onTap: () => cartNotifier.increaseQuantity(item.productId),
             ),
           ],
         ),
@@ -252,12 +233,12 @@ class CartItemWidget extends ConsumerWidget {
     if (item.quantity <= 1) {
       _showRemoveConfirmation(cartNotifier, context);
     } else {
-      cartNotifier.decreaseQuantity(item.id);
+      cartNotifier.decreaseQuantity(item.productId);
     }
   }
 
   void _moveToWishlist(CartNotifier cartNotifier, BuildContext context) {
-    cartNotifier.removeFromCart(item.id);
+    cartNotifier.removeFromCart(item.productId);
     // Add to wishlist logic here
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -326,7 +307,7 @@ class CartItemWidget extends ConsumerWidget {
                 height: 48,
                 child: ElevatedButton(
                   onPressed: () {
-                    cartNotifier.removeFromCart(item.id);
+                    cartNotifier.removeFromCart(item.productId);
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(

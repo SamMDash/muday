@@ -88,6 +88,8 @@ class AttributeService {
     String category,
   ) async {
     try {
+      _logger.i('DEBUG: Loading attributes for category: "$category"');
+
       // Get user token for authentication (to include user-specific custom colors)
       final token = await TokenStorage.getAccessToken();
 
@@ -98,22 +100,32 @@ class AttributeService {
         headers['Authorization'] = 'Bearer $token';
       }
 
-      final response = await http.get(
-        Uri.parse('$_baseUrl/categories/$category/attributes'),
-        headers: headers,
-      );
+      final url = '$_baseUrl/categories/$category/attributes';
+      _logger.i('DEBUG: Making API call to: $url');
+
+      final response = await http.get(Uri.parse(url), headers: headers);
+
+      _logger.i('DEBUG: API response status: ${response.statusCode}');
+      _logger.i('DEBUG: API response body length: ${response.body.length}');
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
+        _logger.i('DEBUG: Response data keys: ${data.keys.toList()}');
 
         if (data['success'] == true && data['attributes'] != null) {
           final Map<String, dynamic> attributesJson = data['attributes'];
+          _logger.i('DEBUG: Found ${attributesJson.length} attribute types');
+
           Map<String, AttributeDefinition> attributes = {};
 
           attributesJson.forEach((key, value) {
+            _logger.i('DEBUG: Processing attribute type: $key');
             // The API response has 'definition' and 'values' fields
             // We need to merge them for the AttributeDefinition model
             final definition = value['definition'];
             final values = value['values'] as List<dynamic>;
+
+            _logger.i('DEBUG: Attribute $key has ${values.length} values');
 
             // Create a merged JSON object for AttributeDefinition
             final mergedJson = Map<String, dynamic>.from(definition);
@@ -122,9 +134,13 @@ class AttributeService {
             attributes[key] = AttributeDefinition.fromJson(mergedJson);
           });
 
+          _logger.i(
+            'DEBUG: Successfully loaded ${attributes.length} attribute definitions',
+          );
           return attributes;
         } else {
           _logger.e('DEBUG: Invalid response structure: ${data.keys.toList()}');
+          _logger.e('DEBUG: Response data: $data');
         }
       }
       throw Exception(

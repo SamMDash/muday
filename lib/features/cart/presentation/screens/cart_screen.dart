@@ -73,6 +73,43 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     },
                     icon: const Icon(Icons.share_outlined, color: Colors.black),
                   ),
+                  // Temporary clear cart button to fix corrupted data
+                  IconButton(
+                    onPressed: () async {
+                      final shouldClear = await showDialog<bool>(
+                        context: context,
+                        builder:
+                            (context) => AlertDialog(
+                              title: const Text('Clear Cart'),
+                              content: const Text(
+                                'This will remove all items from your cart. Continue?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed:
+                                      () => Navigator.of(context).pop(false),
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed:
+                                      () => Navigator.of(context).pop(true),
+                                  child: const Text('Clear'),
+                                ),
+                              ],
+                            ),
+                      );
+                      if (shouldClear == true) {
+                        await cartNotifier.clearCart();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Cart cleared')),
+                          );
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.clear_all, color: Colors.red),
+                    tooltip: 'Clear Cart',
+                  ),
                 ],
               ),
               // Cart content
@@ -117,7 +154,10 @@ class _CartScreenState extends ConsumerState<CartScreen>
               // Bottom padding for checkout bar (only when cart has items)
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: cartState.items.isNotEmpty ? 120 : 20,
+                  height:
+                      cartState.items.isNotEmpty
+                          ? 100
+                          : 20, // Reduced from 120 to 100 since checkout bar is now shorter
                 ), // Space for sticky checkout bar or just padding
               ),
             ],
@@ -359,7 +399,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                       style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                     ),
                     Text(
-                      '${cartState.total.toStringAsFixed(2)} Birr',
+                      '${cartState.subtotal.toStringAsFixed(2)} Birr',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

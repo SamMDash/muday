@@ -289,7 +289,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          childAspectRatio: 0.7,
+          childAspectRatio:
+              0.6, // Further reduced to allow even more height for content
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
         ),

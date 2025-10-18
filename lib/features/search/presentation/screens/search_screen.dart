@@ -343,7 +343,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         crossAxisCount: 2,
         crossAxisSpacing: AppDesignSystem.spaceMD,
         mainAxisSpacing: AppDesignSystem.spaceMD,
-        childAspectRatio: 0.75,
+        childAspectRatio:
+            0.6, // Reduced to match product grid for consistent card heights
       ),
       itemCount: _currentResult!.products.length + (_isLoadingMore ? 2 : 0),
       itemBuilder: (context, index) {

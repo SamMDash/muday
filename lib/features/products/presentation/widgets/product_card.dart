@@ -7,9 +7,10 @@ import '../../../../core/utils/image_fallback_service.dart';
 import '../../../../shared/services/logger_service.dart';
 import '../../data/models/product.dart';
 import '../../data/models/attribute_models.dart';
+import '../../presentation/providers/attribute_provider.dart';
 import '../../../sellers/presentation/widgets/trust_indicators.dart';
 
-class ProductCard extends StatefulWidget {
+class ProductCard extends ConsumerStatefulWidget {
   final String id;
   final String name;
   final String description;
@@ -40,6 +41,9 @@ class ProductCard extends StatefulWidget {
   final bool isNew;
   final VoidCallback? onAddToCart;
 
+  // Attribute definitions for accurate color display
+  final List<AttributeDefinition>? attributeDefinitions;
+
   const ProductCard({
     required this.id,
     required this.name,
@@ -68,6 +72,8 @@ class ProductCard extends StatefulWidget {
     // Fashion card parameters
     this.isNew = false,
     this.onAddToCart,
+    // Attribute definitions
+    this.attributeDefinitions,
     super.key,
   });
 
@@ -83,6 +89,7 @@ class ProductCard extends StatefulWidget {
     String? heroTag,
     bool isNew = false,
     VoidCallback? onAddToCart,
+    List<AttributeDefinition>? attributeDefinitions,
     Key? key,
   }) : this(
          key: key,
@@ -111,13 +118,14 @@ class ProductCard extends StatefulWidget {
          isFavorite: isFavorite,
          isNew: isNew,
          onAddToCart: onAddToCart,
+         attributeDefinitions: attributeDefinitions,
        );
 
   @override
   ProductCardState createState() => ProductCardState();
 }
 
-class ProductCardState extends State<ProductCard>
+class ProductCardState extends ConsumerState<ProductCard>
     with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
   String? _selectedColorId;
@@ -127,6 +135,8 @@ class ProductCardState extends State<ProductCard>
   List<String> _currentVariantImages = []; // All images for current variant
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
+  List<AttributeValue> _categoryColors =
+      []; // Store category colors for color mapping
 
   @override
   void initState() {
@@ -141,6 +151,43 @@ class ProductCardState extends State<ProductCard>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     _initializeImageAndVariant();
+    _loadCategoryAttributes();
+  }
+
+  void _loadCategoryAttributes() {
+    // Load category attributes asynchronously to avoid modifying provider during build
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        try {
+          // Use context.read instead of ref.watch to avoid build-time modifications
+          final container = ProviderScope.containerOf(context);
+          await container
+              .read(categoryAttributesProvider.notifier)
+              .loadCategoryAttributes(widget.category);
+
+          // If no category colors were loaded, try to load general colors as fallback
+          final categoryColors = container.read(categoryColorsProvider);
+          if (categoryColors.isEmpty) {
+            debugPrint(
+              'ProductCard: No category colors found, loading general colors as fallback',
+            );
+            // Load general colors and store them for mapping
+            final attributeService = container.read(attributeServiceProvider);
+            final generalColors = await attributeService.getColors();
+            if (generalColors.isNotEmpty) {
+              setState(() {
+                _categoryColors = generalColors;
+              });
+              debugPrint(
+                'ProductCard: Loaded ${generalColors.length} general colors as fallback',
+              );
+            }
+          }
+        } catch (e) {
+          debugPrint('ProductCard: Error loading category attributes: $e');
+        }
+      }
+    });
   }
 
   void _initializeImageAndVariant() {
@@ -232,32 +279,147 @@ class ProductCardState extends State<ProductCard>
     super.dispose();
   }
 
-  Color _mapColorNameToColor(String colorName) {
+  Color _mapColorNameToColor(
+    String colorName,
+    List<AttributeValue> categoryColors,
+  ) {
+    // Debug: print what we're trying to map
+    debugPrint(
+      'ProductCard: Mapping color "$colorName" with ${categoryColors.length} category colors',
+    );
+
+    // First, try to find the color in category colors from provider
+    for (final colorAttr in categoryColors) {
+      // Debug: print category color info
+      debugPrint(
+        'ProductCard: Checking category color: ${colorAttr.displayName} (${colorAttr.value}) id:${colorAttr.id} - hex: ${colorAttr.hexCode}',
+      );
+
+      // Match by id (for when product.colors contains IDs), display name, or value
+      if (colorAttr.id == colorName ||
+          colorAttr.displayName.toLowerCase() == colorName.toLowerCase() ||
+          colorAttr.value.toLowerCase() == colorName.toLowerCase() ||
+          colorAttr.value == colorName) {
+        if (colorAttr.hexCode != null && colorAttr.hexCode!.isNotEmpty) {
+          try {
+            final hexCode =
+                colorAttr.hexCode!.startsWith('#')
+                    ? colorAttr.hexCode!.substring(1)
+                    : colorAttr.hexCode!;
+            final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+            debugPrint(
+              'ProductCard: Found hex color for "$colorName": ${colorAttr.hexCode} -> $color',
+            );
+            return color;
+          } catch (e) {
+            debugPrint(
+              'ProductCard: Error parsing hex code ${colorAttr.hexCode}: $e',
+            );
+            // If parsing fails, continue to fallback
+          }
+        }
+      }
+    }
+
+    // Then check attribute definitions passed as widget parameter
+    if (widget.attributeDefinitions != null) {
+      for (final definition in widget.attributeDefinitions!) {
+        if (definition.type == AttributeType.color) {
+          for (final value in definition.values) {
+            // Match by display name or value
+            if (value.displayName.toLowerCase() == colorName.toLowerCase() ||
+                value.value.toLowerCase() == colorName.toLowerCase()) {
+              if (value.hexCode != null && value.hexCode!.isNotEmpty) {
+                try {
+                  final hexCode =
+                      value.hexCode!.startsWith('#')
+                          ? value.hexCode!.substring(1)
+                          : value.hexCode!;
+                  return Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+                } catch (e) {
+                  // If parsing fails, continue to fallback
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Check if it's a direct hex color code
+    if (colorName.startsWith('#') && colorName.length == 7) {
+      try {
+        return Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
+      } catch (e) {
+        // If parsing fails, fall back to name mapping
+      }
+    }
+
+    // Handle common hex code formats without #
+    if (colorName.length == 6 && !colorName.contains(' ')) {
+      try {
+        return Color(int.parse(colorName, radix: 16) + 0xFF000000);
+      } catch (e) {
+        // If parsing fails, fall back to name mapping
+      }
+    }
+
+    // Fall back to name-based color mapping
     switch (colorName.toLowerCase()) {
       case 'black':
+      case 'jet black':
+      case 'charcoal':
         return Colors.black;
       case 'white':
+      case 'off white':
+      case 'cream':
         return Colors.white;
       case 'blue':
+      case 'navy':
+      case 'royal blue':
+      case 'sky blue':
+      case 'ocean blue':
         return Colors.blue;
       case 'brown':
+      case 'chocolate':
+      case 'tan':
         return Colors.brown;
       case 'red':
+      case 'crimson':
+      case 'maroon':
+      case 'burgundy':
         return Colors.red;
       case 'grey':
+      case 'gray':
+      case 'silver':
+      case 'light grey':
         return Colors.grey;
       case 'green':
+      case 'emerald':
+      case 'forest green':
+      case 'olive':
         return Colors.green;
       case 'purple':
+      case 'lavender':
+      case 'violet':
         return Colors.purple;
-      case 'pink':
-        return Colors.pink;
       case 'yellow':
+      case 'gold':
+      case 'mustard':
         return Colors.yellow;
       case 'orange':
+      case 'peach':
+      case 'coral':
         return Colors.orange;
+      case 'pink':
+      case 'hot pink':
+      case 'rose':
+        return Colors.pink;
       default:
-        return Colors.transparent;
+        // For unknown color IDs or names, generate a consistent color based on hash
+        final hash = colorName.hashCode;
+        final hue = (hash % 360).toDouble();
+        return HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
     }
   }
 
@@ -273,6 +435,12 @@ class ProductCardState extends State<ProductCard>
 
     return Consumer(
       builder: (context, ref, child) {
+        // Get category colors from provider (loaded asynchronously in initState)
+        _categoryColors = ref.watch(categoryColorsProvider);
+        debugPrint(
+          'ProductCard: Watching ${_categoryColors.length} category colors for "${widget.category}"',
+        );
+
         return MouseRegion(
           onEnter: (_) => _controller.forward(),
           onExit: (_) => _controller.reverse(),
@@ -286,96 +454,113 @@ class ProductCardState extends State<ProductCard>
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                 child: ClipRRect(
                   borderRadius: BorderRadius.zero,
-                  child: SizedBox(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Image Section with Stacked Elements
-                        _buildImageSection(imageHeight, hasDiscount),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Image Section with Stacked Elements
+                      _buildImageSection(imageHeight, hasDiscount),
 
-                        // Product Info
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
+                      // Product Info
+                      Padding(
+                        padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Brand with Favorite Icon
+                            Row(
                               children: [
-                                // Brand
-                                Text(
-                                  widget.brand.toUpperCase(),
-                                  style: AppDesignSystem.labelSmall.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.5,
-                                    color: AppDesignSystem.primary,
+                                Expanded(
+                                  child: Text(
+                                    widget.brand.toUpperCase(),
+                                    style: AppDesignSystem.labelSmall.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.5,
+                                      color: AppDesignSystem.primary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
-
-                                SizedBox(height: AppDesignSystem.spaceXS),
-
-                                // Title
-                                Text(
-                                  widget.name,
-                                  style: AppDesignSystem.bodyMedium.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                if (widget.onFavorite != null)
+                                  IconButton(
+                                    onPressed: widget.onFavorite,
+                                    icon: Icon(
+                                      widget.isFavorite
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
+                                      color:
+                                          widget.isFavorite
+                                              ? AppDesignSystem.error
+                                              : AppDesignSystem
+                                                  .onSurfaceVariant,
+                                    ),
+                                    iconSize: AppDesignSystem.iconSizeMD,
+                                    padding: EdgeInsets.all(
+                                      AppDesignSystem.spaceXS,
+                                    ),
+                                    constraints: BoxConstraints(
+                                      minWidth: 32,
+                                      minHeight: 32,
+                                    ),
                                   ),
-                                  maxLines: isSmallScreen ? 1 : 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-
-                                SizedBox(height: AppDesignSystem.spaceXS),
-
-                                // Seller info (if enabled)
-                                if (widget.showSellerInfo &&
-                                    widget.product != null) ...[
-                                  _buildSellerInfo(),
-                                  SizedBox(height: AppDesignSystem.spaceXS),
-                                ],
-
-                                // Rating
-                                _buildRating(),
-
-                                SizedBox(height: AppDesignSystem.spaceXS),
-
-                                // Price Section
-                                _buildPriceSection(hasDiscount),
-
-                                // Trust indicators (if enabled)
-                                if (widget.showTrustIndicators &&
-                                    widget.product != null) ...[
-                                  SizedBox(height: AppDesignSystem.spaceXS),
-                                  ProductTrustIndicators(
-                                    rating: widget.product!.rating,
-                                    reviewCount: widget.product!.reviewCount,
-                                    isAuthentic: true,
-                                    hasWarranty: widget.product!.hasWarranty,
-                                    isFreeShipping:
-                                        widget.product!.isFreeShipping,
-                                    isFastDelivery:
-                                        widget.product!.isFastDelivery,
-                                    isNewArrival: widget.product!.isNewArrival,
-                                    isBestseller: widget.product!.isBestseller,
-                                  ),
-                                ],
-
-                                // Color and Size Options - Interactive selectors like preview
-                                if (widget.variants != null &&
-                                    widget.variants!.isNotEmpty) ...[
-                                  SizedBox(height: AppDesignSystem.spaceXS),
-                                  _buildInteractiveColorSizeSelectors(),
-                                ] else if (widget.color.isNotEmpty) ...[
-                                  // Fallback to legacy color options
-                                  SizedBox(height: AppDesignSystem.spaceXS),
-                                  _buildColorOptions(theme, isSmallScreen),
-                                ],
                               ],
                             ),
-                          ),
+
+                            SizedBox(height: AppDesignSystem.spaceXS),
+
+                            // Title
+                            Text(
+                              widget.name,
+                              style: AppDesignSystem.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: isSmallScreen ? 1 : 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+
+                            SizedBox(height: AppDesignSystem.spaceXS),
+
+                            // Seller info (if enabled)
+                            if (widget.showSellerInfo &&
+                                widget.product != null) ...[
+                              _buildSellerInfo(),
+                              SizedBox(height: AppDesignSystem.spaceXS),
+                            ],
+
+                            // Price Section
+                            _buildPriceSection(hasDiscount),
+
+                            // Trust indicators (if enabled)
+                            if (widget.showTrustIndicators &&
+                                widget.product != null) ...[
+                              SizedBox(height: AppDesignSystem.spaceXS),
+                              ProductTrustIndicators(
+                                rating: widget.product!.rating,
+                                reviewCount: widget.product!.reviewCount,
+                                isAuthentic: true,
+                                hasWarranty: widget.product!.hasWarranty,
+                                isFreeShipping: widget.product!.isFreeShipping,
+                                isFastDelivery: widget.product!.isFastDelivery,
+                                isNewArrival: widget.product!.isNewArrival,
+                                isBestseller: widget.product!.isBestseller,
+                              ),
+                            ],
+
+                            // Color and Size Options - Interactive selectors like preview
+                            if (widget.variants != null &&
+                                widget.variants!.isNotEmpty) ...[
+                              SizedBox(height: AppDesignSystem.spaceXS),
+                              _buildInteractiveColorSizeSelectors(),
+                            ] else if (widget.color.isNotEmpty) ...[
+                              // Fallback to legacy color options
+                              SizedBox(height: AppDesignSystem.spaceXS),
+                              _buildColorOptions(theme, isSmallScreen),
+                            ],
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -456,35 +641,18 @@ class ProductCardState extends State<ProductCard>
             children: [
               // NEW Badge
               if (widget.isNew) _buildBadge('NEW', AppDesignSystem.primary),
-              // Discount Badge
-              if (hasDiscount) ...[
-                if (widget.isNew) SizedBox(height: AppDesignSystem.spaceXS),
-                _buildBadge(
-                  '-${widget.discount!.toStringAsFixed(0)}%',
-                  AppDesignSystem.error,
-                ),
-              ],
             ],
           ),
         ),
 
-        // Favorite button (top right) - Enhanced version
-        if (widget.onFavorite != null)
+        // Discount Badge (top right)
+        if (hasDiscount)
           Positioned(
             top: AppDesignSystem.spaceXS,
             right: AppDesignSystem.spaceXS,
-            child: IconButton(
-              onPressed: widget.onFavorite,
-              icon: Icon(
-                widget.isFavorite ? Icons.favorite : Icons.favorite_border,
-                color:
-                    widget.isFavorite
-                        ? AppDesignSystem.error
-                        : AppDesignSystem.onSurfaceVariant,
-              ),
-              iconSize: AppDesignSystem.iconSizeMD,
-              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+            child: _buildBadge(
+              '-${widget.discount!.toStringAsFixed(0)}%',
+              AppDesignSystem.error,
             ),
           ),
 
@@ -509,6 +677,29 @@ class ProductCardState extends State<ProductCard>
                 style: AppDesignSystem.labelSmall.copyWith(
                   color: AppDesignSystem.onWarning,
                   fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+
+        // Add to Cart button (bottom right)
+        if (widget.onAddToCart != null)
+          Positioned(
+            bottom: AppDesignSystem.spaceXS,
+            right: AppDesignSystem.spaceXS,
+            child: IconButton(
+              onPressed: widget.onAddToCart,
+              icon: Icon(
+                Icons.shopping_bag_outlined,
+                color: AppDesignSystem.primary,
+              ),
+              iconSize: AppDesignSystem.iconSizeMD,
+              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
+              style: IconButton.styleFrom(
+                backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.9),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDesignSystem.space1),
                 ),
               ),
             ),
@@ -577,21 +768,6 @@ class ProductCardState extends State<ProductCard>
             color: AppDesignSystem.success,
           ),
         ],
-      ],
-    );
-  }
-
-  Widget _buildRating() {
-    return Row(
-      children: [
-        _buildRatingStars(widget.rating),
-        SizedBox(width: AppDesignSystem.spaceXS),
-        Text(
-          '(${widget.numReviews})',
-          style: AppDesignSystem.bodySmall.copyWith(
-            color: AppDesignSystem.onSurfaceVariant,
-          ),
-        ),
       ],
     );
   }
@@ -686,7 +862,11 @@ class ProductCardState extends State<ProductCard>
   }
 
   Widget _buildColorOptions(ThemeData theme, bool isSmallScreen) {
+    debugPrint(
+      'ProductCard: Building color options for colors: ${widget.color}',
+    );
     if (widget.color.isEmpty) {
+      debugPrint('ProductCard: No colors to display');
       return const SizedBox.shrink();
     }
 
@@ -728,7 +908,7 @@ class ProductCardState extends State<ProductCard>
           final colorData = colorOptions[index];
           final colorName = colorData['name'] as String;
           final colorId = colorData['id'] as String?;
-          final color = _mapColorNameToColor(colorName);
+          final color = _mapColorNameToColor(colorName, _categoryColors);
           final isSelected = index == selectedColorIndex;
 
           return GestureDetector(
@@ -807,7 +987,10 @@ class ProductCardState extends State<ProductCard>
                         child: Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _mapColorNameToColor(colorLabel),
+                            color: _mapColorNameToColor(
+                              colorLabel,
+                              _categoryColors,
+                            ),
                           ),
                           child:
                               isSelected
@@ -816,7 +999,10 @@ class ProductCardState extends State<ProductCard>
                                     size: 12,
                                     color:
                                         _isLightColor(
-                                              _mapColorNameToColor(colorLabel),
+                                              _mapColorNameToColor(
+                                                colorLabel,
+                                                _categoryColors,
+                                              ),
                                             )
                                             ? Colors.black
                                             : Colors.white,
@@ -929,28 +1115,6 @@ class ProductCardState extends State<ProductCard>
   bool _isLightColor(Color color) {
     final luminance = color.computeLuminance();
     return luminance > 0.5;
-  }
-
-  Widget _buildRatingStars(double rating) {
-    return Row(
-      children: List.generate(5, (index) {
-        double diff = rating - index;
-        if (diff >= 1) {
-          // Full star
-          return const Icon(Icons.star, color: Colors.amber, size: 14);
-        } else if (diff > 0 && diff < 1) {
-          // Partial star
-          return const Icon(Icons.star_half, color: Colors.amber, size: 14);
-        } else {
-          // Empty star
-          return Icon(
-            Icons.star_border,
-            color: Colors.amber.withAlpha(179),
-            size: 14,
-          ); // 0.7 * 255 ~= 179
-        }
-      }),
-    );
   }
 
   // Helper method to build product image with or without Hero animation
