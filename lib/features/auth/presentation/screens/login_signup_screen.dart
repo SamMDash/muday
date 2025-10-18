@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/shared/widgets/app_logo.dart';
 
 /// A screen that shows both login and signup buttons along with promotional content.
 /// This screen is displayed when a user tries to access features that require authentication.
 class LoginSignupScreen extends ConsumerWidget {
   final String message;
-  
+
   const LoginSignupScreen({
     super.key,
     this.message = 'Please log in or sign up to continue',
@@ -14,11 +15,9 @@ class LoginSignupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Zemen'),
-      ),
+      appBar: AppBar(title: const AppLogo(height: 36)),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -48,9 +47,9 @@ class LoginSignupScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Login and signup buttons
               Row(
                 children: [
@@ -62,7 +61,10 @@ class LoginSignupScreen extends ConsumerWidget {
                         backgroundColor: theme.colorScheme.primary,
                         foregroundColor: Colors.white,
                       ),
-                      child: const Text('Login', style: TextStyle(fontSize: 16)),
+                      child: const Text(
+                        'Login',
+                        style: TextStyle(fontSize: 16),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -75,14 +77,19 @@ class LoginSignupScreen extends ConsumerWidget {
                       ),
                       child: Text(
                         'Sign Up',
-                        style: TextStyle(fontSize: 16, color: theme.colorScheme.primary),
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ),
-                ],              ),
+                ],
+              ),
             ],
           ),
         ),
-      ),    );
+      ),
+    );
   }
 }

@@ -8,6 +8,7 @@ import 'package:zemen/features/profile/presentation/screens/profile_screen.dart'
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Added import for TabsScreen navigation
+import 'package:zemen/shared/widgets/app_logo.dart';
 
 class HeaderWidget extends ConsumerWidget {
   final Function(bool) onSearchFocus;
@@ -226,19 +227,10 @@ class HeaderWidget extends ConsumerWidget {
       },
       child: Row(
         children: [
-          Icon(
-            Icons.shopping_bag_outlined,
-            color: theme.colorScheme.primary,
-            size: 20,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'Zemens',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5,
-              color: theme.colorScheme.primary,
-            ),
+          // Use the vector logo asset in the header
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: AppLogo(height: 32),
           ),
         ],
       ),

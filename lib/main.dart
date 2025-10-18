@@ -33,6 +33,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'firebase_options.dart';
 import 'package:path_provider/path_provider.dart' as path_provider;
 import 'features/notifications/presentation/screens/notifications_screen.dart';
+import 'core/constants/app_constants.dart';
 import 'features/notifications/presentation/screens/push_notifications_screen.dart'; // Added import for PushNotificationsScreen
 import 'features/notifications/presentation/screens/notify_me_list_screen.dart'; // Added import for NotifyMeListScreen
 import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
@@ -436,7 +437,7 @@ class MyApp extends ConsumerWidget {
       final router = ref.watch(routerProvider);
 
       return MaterialApp.router(
-        title: 'Zemen',
+        title: AppConstants.appName,
         theme: AppDesignSystem.lightTheme,
         darkTheme: AppDesignSystem.darkTheme,
         themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
@@ -481,7 +482,7 @@ class MyApp extends ConsumerWidget {
 
       // Return a minimal fallback app
       return MaterialApp(
-        title: 'Zemen',
+        title: AppConstants.appName,
         home: Scaffold(
           body: Center(
             child: Column(

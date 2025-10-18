@@ -56,7 +56,7 @@ class BannerBase extends StatelessWidget {
               );
             }
           },
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          borderRadius: BorderRadius.zero,
           child: _BannerContent(
             title: title,
             subtitle: subtitle,
@@ -190,7 +190,7 @@ class _BannerContentState extends State<_BannerContent> {
               (widget.isDark
                   ? AppDesignSystem.primary
                   : AppDesignSystem.surface),
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          borderRadius: BorderRadius.zero,
           boxShadow: AppDesignSystem.shadowMD,
           image:
               widget.imageUrl != null
@@ -209,7 +209,7 @@ class _BannerContentState extends State<_BannerContent> {
           onTapUp: (_) => _setPressed(false),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+              borderRadius: BorderRadius.zero,
               gradient:
                   widget.imageUrl != null
                       ? LinearGradient(
@@ -569,9 +569,7 @@ class BannerOverlay extends StatelessWidget {
                   isDark
                       ? AppDesignSystem.onPrimary
                       : AppDesignSystem.onSurface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(

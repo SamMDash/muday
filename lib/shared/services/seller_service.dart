@@ -55,7 +55,14 @@ class SellerService {
     // try network
     try {
       // Use full API URL to ensure versioned path (/api/v1)
-      final url = ApiConfig.getUrl('/sellers/category/$categoryUpper');
+      // Ensure category is URL encoded to avoid spaces or invalid characters
+      final encodedCategory = Uri.encodeComponent(categoryUpper);
+      final url = ApiConfig.getUrl('/sellers/category/$encodedCategory');
+
+      // Debug logging for network URL
+      if (kDebugMode) {
+        debugPrint('SellerService.getSellersByCategory: Fetching $url');
+      }
 
       final response = await _apiService.get(url);
 

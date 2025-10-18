@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
 import '../../services/auth_service.dart';
+import 'package:zemen/shared/widgets/app_logo.dart';
 
 final logger = Logger();
 
@@ -124,18 +125,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 const SizedBox(height: 80),
 
-                // Simple brand text
-                Center(
-                  child: Text(
-                    'Zemen',
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w300,
-                      color: Colors.black,
-                      fontSize: 32,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ),
+                // Brand logo
+                Center(child: AppLogo(height: 64)),
                 const SizedBox(height: 80),
 
                 // Email Field

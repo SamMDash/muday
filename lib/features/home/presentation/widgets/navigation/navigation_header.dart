@@ -5,6 +5,7 @@ import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
 import '../../../../../core/design/app_design_system.dart';
+import '../../../../../shared/widgets/app_logo.dart';
 
 /// A minimalist search bar component with modern black and white design
 class CustomSearchBar extends StatefulWidget {
@@ -56,6 +57,18 @@ class _CustomSearchBarState extends State<CustomSearchBar>
     super.dispose();
   }
 
+  /// Updates the hover state with setState only when needed
+  void _updateHoverState(bool isHovering) {
+    if (_isHovering != isHovering) {
+      setState(() => _isHovering = isHovering);
+      if (isHovering) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -79,18 +92,6 @@ class _CustomSearchBarState extends State<CustomSearchBar>
         ),
       ),
     );
-  }
-
-  /// Updates the hover state with setState only when needed
-  void _updateHoverState(bool isHovering) {
-    if (_isHovering != isHovering) {
-      setState(() => _isHovering = isHovering);
-      if (isHovering) {
-        _animationController.forward();
-      } else {
-        _animationController.reverse();
-      }
-    }
   }
 
   /// Builds the main search bar container with modern styling
@@ -184,35 +185,7 @@ class CustomSliverAppBar extends StatelessWidget {
   Widget _buildAppTitle() {
     return Align(
       alignment: Alignment.centerLeft,
-      child: RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: 'ZEMEN',
-              style: AppDesignSystem.displaySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.5,
-                color: AppDesignSystem.onSurface,
-              ),
-            ),
-            TextSpan(
-              text: 'NOVA',
-              style: AppDesignSystem.displaySmall.copyWith(
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.0,
-                color: AppDesignSystem.onSurface,
-                shadows: [
-                  Shadow(
-                    offset: Offset(0.5, 0.5),
-                    blurRadius: 0.5,
-                    color: AppDesignSystem.onSurface.withValues(alpha: 0.3),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: SizedBox(height: 40, child: AppLogo(height: 40)),
     );
   }
 
@@ -662,39 +635,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                 width: 1,
               ),
             ),
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'ZEMEN',
-                    style: TextStyle(
-                      fontSize: 24, // Much larger font size
-                      fontWeight: FontWeight.w600, // Changed to w600
-                      color: AppDesignSystem.onSurface,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  TextSpan(
-                    text: 'NOVA',
-                    style: TextStyle(
-                      fontSize: 24, // Much larger font size
-                      fontWeight: FontWeight.w900, // Very bold
-                      color: AppDesignSystem.onSurface,
-                      letterSpacing: 1.0,
-                      shadows: [
-                        Shadow(
-                          offset: Offset(0.5, 0.5),
-                          blurRadius: 0.5,
-                          color: AppDesignSystem.onSurface.withValues(
-                            alpha: 0.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: SizedBox(height: 28, child: AppLogo(height: 28)),
           ),
 
           SizedBox(

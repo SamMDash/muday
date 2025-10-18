@@ -345,15 +345,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
   ) {
-    // Update TabController length if needed
+    // If there are no brands yet, return a safe placeholder to avoid
+    // constructing TabController/TabBarView with a zero-length list which
+    // can cause runtime errors in the Tab widgets.
+    if (brands.isEmpty) {
+      return Scaffold(
+        backgroundColor: AppDesignSystem.background,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 12),
+                  Text('Loading categories...'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    // Update TabController length if needed. Create the new controller
+    // first and then dispose the old one to avoid passing a disposed
+    // controller to children during the rebuild (which caused
+    // 'Unexpected null value' in TabBar internals).
     if (_tabController.length != brands.length) {
       final oldIndex = _tabController.index;
-      _tabController.dispose();
-      _tabController = TabController(
+      final oldController = _tabController;
+      final newController = TabController(
         length: brands.length,
         vsync: this,
         initialIndex: oldIndex < brands.length ? oldIndex : 0,
       );
+      _tabController = newController;
+      // Dispose old controller after swapping to ensure any widgets
+      // still referencing it during this frame won't hit a disposed
+      // controller.
+      try {
+        oldController.dispose();
+      } catch (_) {
+        // Ignore any dispose-time errors; the swap prevents the main issue.
+      }
     }
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
