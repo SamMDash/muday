@@ -1,24 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Zemen Nova — refined logo following best-practice: simple monogram, strong negative space, limited palette, scalable wordmark -->
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="120" viewBox="0 0 640 120" role="img" aria-label="Zemen Nova logo">
-  <!-- Removed <defs>/<style> because flutter_svg on web chokes on <style/> blocks; font-family inlined on <text> -->
-
-  <!-- clear background -->
-  <rect width="100%" height="100%" fill="transparent" />
-
-  <!-- Wordmark: horizontal layout — 'Zemen' then 'Nova' on the same baseline -->
-  <!-- Wordmark: polished typographic treatment -->
-  <g transform="translate(8,80)">
-    <!-- Combined wordmark: font-family inlined to avoid <style/> usage which flutter_svg rejects on web -->
-    <text x="0" y="0" font-weight="700" fill="#0b1220" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial">
-      <tspan font-size="26" font-weight="700" letter-spacing="1">ZEMEN</tspan>
-      <tspan font-size="40" font-weight="900" fill="#06b6d4" stroke="#041226" stroke-width="0.6">Nova</tspan>
-    </text>
-  </g>
-
-  <!-- Minimal accent underline beneath the full wordmark for balance -->
-  <g transform="translate(8,94)">
-    <rect x="0" y="0" width="220" height="3" rx="2" fill="#06b6d4" opacity="0.10" />
-  </g>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="50" viewBox="0 0 200 50">
+  <text x="10" y="30" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#0b1220">Zemen Nova</text>
 </svg>

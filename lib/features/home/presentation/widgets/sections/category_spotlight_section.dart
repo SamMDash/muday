@@ -21,14 +21,21 @@ class CategorySpotlightSection extends ConsumerWidget {
     final isMobile = AppDesignSystem.isMobile(context);
 
     return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsiveValue(
+      margin: EdgeInsets.only(
+        left: AppDesignSystem.getResponsiveValue(
           context,
           mobile: AppDesignSystem.spaceLG,
           tablet: AppDesignSystem.spaceXL,
           desktop: AppDesignSystem.space2XL,
         ),
-        vertical: AppDesignSystem.spaceMD,
+        right: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: AppDesignSystem.spaceLG,
+          tablet: AppDesignSystem.spaceXL,
+          desktop: AppDesignSystem.space2XL,
+        ),
+        top: 0, // Remove top margin
+        bottom: 0, // Remove bottom margin
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

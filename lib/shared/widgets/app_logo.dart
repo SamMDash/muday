@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint, kIsWeb;
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AppLogo extends StatelessWidget {
@@ -33,6 +33,25 @@ class AppLogo extends StatelessWidget {
     const double defaultHeight = 28.0;
     final displayHeight = height ?? defaultHeight;
 
+    // On web, use a simple text-based logo for reliability
+    if (kIsWeb) {
+      return SizedBox(
+        height: displayHeight,
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: Text(
+            'ZEMEN NOVA',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0b1220),
+              letterSpacing: 1.2,
+            ),
+          ),
+        ),
+      );
+    }
+
     // Recursive helper that attempts to load the PNG candidate at [index]
     // and on failure tries the next candidate. When all PNGs fail we fall
     // back to the SVG asset.
@@ -56,7 +75,32 @@ class AppLogo extends StatelessWidget {
             height: displayHeight,
             semanticsLabel: 'Zemen Nova',
             fit: BoxFit.contain,
-            placeholderBuilder: (context) => SizedBox(height: height),
+            placeholderBuilder:
+                (context) => SizedBox(
+                  height: displayHeight,
+                  child: Center(
+                    child: Text('Logo', style: TextStyle(fontSize: 12)),
+                  ),
+                ),
+            errorBuilder: (context, error, stackTrace) {
+              if (kDebugMode) {
+                debugPrint(
+                  'AppLogo: SVG fallback failed to render ($assetPath): $error',
+                );
+              }
+              return SizedBox(
+                height: displayHeight,
+                child: Center(
+                  child: Text(
+                    'Logo',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: const Color(0xFF666666),
+                    ),
+                  ),
+                ),
+              );
+            },
           );
         },
       );

@@ -107,6 +107,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/exports/
     - assets/images/habesha_kemis/
     - assets/images/habesha_kemis/queens_closet/
     - assets/images/habesha_kemis/weg_design/

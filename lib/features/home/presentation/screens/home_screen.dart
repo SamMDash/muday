@@ -92,7 +92,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     super.build(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
-    final shopLatestFilters = ref.watch(shopLatestFilterProvider);
     // trendProvider removed / not available; we'll build trends from categories below
     final trends = <TrendModel>[];
     final brandsAsync = ref.watch(primaryCategoryProvider);
@@ -108,15 +107,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               },
             )
             .toList();
-    final shopLatestFilterMaps =
-        shopLatestFilters
-            .map(
-              (category) => {
-                'name': category.name,
-                'isSelected': category.isSelected,
-              },
-            )
-            .toList();
 
     // Refresh positions on every build to ensure we've captured the shop latest position
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -128,7 +118,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             context,
             [], // Pass empty list to show content immediately
             trendMaps,
-            shopLatestFilterMaps,
             isMobile,
           ),
       error: (error, stack) {
@@ -177,13 +166,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         );
       },
       data: (brands) {
-        return _buildScaffoldContent(
-          context,
-          brands,
-          trendMaps,
-          shopLatestFilterMaps,
-          isMobile,
-        );
+        return _buildScaffoldContent(context, brands, trendMaps, isMobile);
       },
     );
   }
@@ -192,7 +175,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     BuildContext context,
     List<CatalogItem> brands,
     List<Map<String, String>> trendMaps,
-    List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
   ) {
     // If there are no brands yet, return a safe placeholder to avoid
@@ -362,7 +344,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             brand,
                             brandCategories,
                             trendMaps,
-                            shopLatestFilterMaps,
                             isMobile,
                           ),
                     );
@@ -379,7 +360,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     CatalogItem brand,
     List<CatalogItem> categories,
     List<Map<String, String>> trendMaps,
-    List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
   ) {
     // Use trend data or generate basic trends for the category
@@ -409,10 +389,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           slivers: [
             // Add category navigation at the top of the content
             SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(top: AppDesignSystem.spaceSM),
-                child: CatalogNavigation(categories: categories),
-              ),
+              child: CatalogNavigation(categories: categories),
             ),
 
             // Main Content Sections
@@ -420,34 +397,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Personalized Header Section - Moved to very top
-                  PersonalizedHeader(),
-
-                  SizedBox(height: HomeScreenConstants.sectionSpacing),
-
                   FeaturedProductBanner(),
-
-                  SizedBox(height: HomeScreenConstants.sectionSpacing),
-
-                  // Flash Sales Section - Moved up for urgency/FOMO
-                  FlashSalesSection(),
-
-                  SizedBox(height: HomeScreenConstants.sectionSpacing),
 
                   // Ethiopian-themed Trend Report (use local assets)
                   TrendReport(trends: filteredTrends),
 
-                  SizedBox(height: HomeScreenConstants.sectionSpacing),
-
                   // Category Spotlight Section
                   CategorySpotlightSection(),
 
-                  SizedBox(height: HomeScreenConstants.sectionSpacing),
-
                   // Social Proof Section
                   SocialProofSection(),
-
-                  SizedBox(height: HomeScreenConstants.sectionSpacing),
 
                   HeroDealBanner(),
 
@@ -476,12 +435,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: ShopTheLatestSection(
                 // Use ValueKey with tabIdentifier to ensure uniqueness
                 key: ValueKey('shop-latest-$tabIdentifier'),
-                quickFilters: shopLatestFilterMaps,
-                onFilterSelected: (index) {
-                  ref
-                      .read(shopLatestFilterProvider.notifier)
-                      .selectCategory(index);
-                },
                 onLoadMore: _loadMoreProducts,
                 isLoadingMore: _isLoadingMore,
                 sectionKey: shopLatestKey,
@@ -498,38 +451,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ),
           ],
-        ), // Fixed sticky filter at the top when scrolled
-        Positioned(
-          top: 0, // Position at the top of the stack
-          left: 0,
-          right: 0,
-          child: AnimatedSlide(
-            offset: _isScrolled ? Offset.zero : const Offset(0, -1),
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            child: AnimatedOpacity(
-              opacity: _isScrolled ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),
-              child: Container(
-                height: 36.0,
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.background,
-                  boxShadow: _isScrolled ? AppDesignSystem.shadowSM : null,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(top: AppDesignSystem.spaceXS),
-                  child: QuickFilters(
-                    filters: shopLatestFilterMaps,
-                    onFilterSelected: (index) {
-                      ref
-                          .read(shopLatestFilterProvider.notifier)
-                          .selectCategory(index);
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
         ),
       ],
     );

@@ -168,8 +168,8 @@ class _BannerContentState extends State<_BannerContent> {
     // Calculate height based on width with different ratios for different screen sizes
     double height;
     if (isMobile) {
-      // Small screens: height = 1.3 × width
-      height = screenWidth * 1.3;
+      // Small screens: increased height for better visual impact
+      height = screenWidth * 1.6;
     } else if (isTablet) {
       // Medium screens: height = 0.8 × width (between mobile and desktop)
       height = screenWidth * 0.8;

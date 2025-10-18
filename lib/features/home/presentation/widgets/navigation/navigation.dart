@@ -36,13 +36,15 @@ class CatalogNavigation extends ConsumerWidget {
 
   Widget _buildSecondaryCategories(BuildContext context, WidgetRef ref) {
     return Container(
-      height: 48, // Increased height for better touch targets
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      height: 32, // Further reduced height for tighter spacing
+      margin: const EdgeInsets.symmetric(
+        vertical: 4,
+      ), // Reduced vertical margin
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-        ), // Increased padding
+          horizontal: 16,
+        ), // Reduced horizontal padding
         physics: const BouncingScrollPhysics(), // Smoother scrolling
         child: Row(
           children:
@@ -57,8 +59,8 @@ class CatalogNavigation extends ConsumerWidget {
 
                 return Padding(
                   padding: const EdgeInsets.only(
-                    right: 12,
-                  ), // Reduced gap for better density
+                    right: 8,
+                  ), // Reduced gap between items
                   child: _buildModernCategoryChip(
                     context,
                     category,
@@ -111,9 +113,9 @@ class CatalogNavigation extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(24), // More rounded
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ), // Better padding
+                    horizontal: 12,
+                    vertical: 6,
+                  ), // Reduced padding for tighter spacing
                   decoration: BoxDecoration(
                     color:
                         isSelected
@@ -167,8 +169,11 @@ class CatalogNavigation extends ConsumerWidget {
           data: (tertiaryCategories) {
             if (tertiaryCategories.isEmpty) return const SizedBox.shrink();
             return Container(
-              height: 44, // Increased height for better touch targets
-              margin: const EdgeInsets.only(top: 12, bottom: 4),
+              height: 36, // Reduced height for tighter spacing
+              margin: const EdgeInsets.only(
+                top: 8,
+                bottom: 2,
+              ), // Reduced margins
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(), // Smoother scrolling
@@ -184,8 +189,8 @@ class CatalogNavigation extends ConsumerWidget {
 
                   return Padding(
                     padding: EdgeInsets.only(
-                      left: index == 0 ? 20 : 8, // Consistent with secondary
-                      right: index == tertiaryCategories.length - 1 ? 20 : 8,
+                      left: index == 0 ? 16 : 6, // Reduced horizontal spacing
+                      right: index == tertiaryCategories.length - 1 ? 16 : 6,
                     ),
                     child: _buildModernTertiaryChip(
                       context,
@@ -212,8 +217,11 @@ class CatalogNavigation extends ConsumerWidget {
           },
           loading:
               () => Container(
-                height: 44,
-                margin: const EdgeInsets.only(top: 12, bottom: 4),
+                height: 36, // Match the reduced tertiary container height
+                margin: const EdgeInsets.only(
+                  top: 8,
+                  bottom: 2,
+                ), // Match margins
                 child: const Center(
                   child: SizedBox(
                     width: 24,
@@ -255,9 +263,9 @@ class CatalogNavigation extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                    horizontal: 8,
+                    vertical: 4,
+                  ), // Reduced padding for tighter spacing
                   decoration: BoxDecoration(
                     color:
                         isSelected

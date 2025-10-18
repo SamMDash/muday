@@ -14,14 +14,21 @@ class PersonalizedHeader extends ConsumerWidget {
     final isMobile = AppDesignSystem.isMobile(context);
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsiveValue(
+      padding: EdgeInsets.only(
+        left: AppDesignSystem.getResponsiveValue(
           context,
           mobile: AppDesignSystem.spaceLG,
           tablet: AppDesignSystem.spaceXL,
           desktop: AppDesignSystem.space2XL,
         ),
-        vertical: AppDesignSystem.spaceLG,
+        right: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: AppDesignSystem.spaceLG,
+          tablet: AppDesignSystem.spaceXL,
+          desktop: AppDesignSystem.space2XL,
+        ),
+        top: 0, // Remove top padding to eliminate space above
+        bottom: 0, // Remove bottom padding to eliminate space below
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
