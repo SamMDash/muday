@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../services/auth_service.dart';
+import '../../../../shared/providers/navigation_providers.dart';
 
 /// Comprehensive Seller Registration Screen
 /// Collects all information needed for seller profile as defined in User model
@@ -179,6 +180,9 @@ class _SellerRegistrationScreenState
       );
 
       if (success && mounted) {
+        // Invalidate the top sellers provider to refresh the shop by brand section
+        ref.invalidate(topSellersProvider);
+
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
