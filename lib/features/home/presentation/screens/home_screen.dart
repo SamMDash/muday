@@ -9,8 +9,6 @@ import 'package:zemen/features/home/presentation/constants/home_screen_constants
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/features/home/domain/models/trend_model.dart';
-import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
-import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
@@ -74,80 +72,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     setState(() {
       _isLoadingMore = true;
     });
-
-    Future.delayed(const Duration(milliseconds: 500), () {
-      setState(() {
-        _isLoadingMore = false;
-      });
+    // Simulate loading - in real app this would load more data
+    setState(() {
+      _isLoadingMore = false;
     });
-  }
-
-  // Helper method to convert CatalogItem to Map<String, dynamic>
-  List<Map<String, dynamic>> _convertCategoriesToMaps(
-    List<CatalogItem> categories,
-  ) {
-    return categories
-        .map(
-          (category) => {
-            'name': category.name,
-            'isSelected': category.isSelected,
-          },
-        )
-        .toList();
-  }
-
-  // Helper method to convert TrendModel to Map<String, String>
-  List<Map<String, String>> _convertTrendsToMaps(List<TrendModel> trends) {
-    return trends
-        .map(
-          (trend) => {
-            'title': trend.title,
-            'imagePath': trend.imagePath,
-            'category': trend.category,
-          },
-        )
-        .toList();
-  }
-
-  // Helper method to create a CartItem
-  /// Creates a CartItem from a product object.
-  CartItem _createCartItem(dynamic product) {
-    try {
-      return CartItem(
-        id: product.id,
-        productId: product.id,
-        name: product.name,
-        price: product.price,
-        quantity: 1,
-        imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-        description: product.description ?? '',
-        category: product.category ?? '',
-        color: product.colors ?? [],
-        images: product.images ?? [],
-        brand: product.brand ?? '',
-        countInStock: product.countInStock ?? 0,
-        numReviews: product.numReviews ?? 0,
-        rating: product.rating ?? 0,
-        material: product.material ?? '',
-      );
-    } catch (e, stack) {
-      LoggerService.logError(
-        'HomeScreen: Failed to create CartItem',
-        error: e,
-        stackTrace: stack,
-      );
-      rethrow;
-    }
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     _scrollManager.dispose();
-
-    // Clear maps to release any references
-    _tabKeys.clear();
-
     super.dispose();
   }
 
@@ -164,8 +98,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final brandsAsync = ref.watch(primaryCategoryProvider);
 
     // Convert model objects to maps for compatibility with existing components
-    final trendMaps = _convertTrendsToMaps(trends);
-    final shopLatestFilterMaps = _convertCategoriesToMaps(shopLatestFilters);
+    final trendMaps =
+        trends
+            .map(
+              (trend) => {
+                'title': trend.title,
+                'imagePath': trend.imagePath,
+                'category': trend.category,
+              },
+            )
+            .toList();
+    final shopLatestFilterMaps =
+        shopLatestFilters
+            .map(
+              (category) => {
+                'name': category.name,
+                'isSelected': category.isSelected,
+              },
+            )
+            .toList();
 
     // Refresh positions on every build to ensure we've captured the shop latest position
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -188,139 +139,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         );
         return Scaffold(
           backgroundColor: AppDesignSystem.background,
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppDesignSystem.background,
-                  AppDesignSystem.errorContainer.withValues(alpha: 0.05),
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: AppDesignSystem.error,
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'Unable to load brands',
+                    style: AppDesignSystem.titleMedium.copyWith(
+                      color: AppDesignSystem.error,
+                    ),
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceSM),
+                  Text(
+                    'Please check your connection and try again',
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceLG),
+                  FilledButton(
+                    onPressed: () => ref.refresh(primaryCategoryProvider),
+                    child: const Text('Retry'),
+                  ),
                 ],
-              ),
-            ),
-            child: Center(
-              child: Container(
-                margin: EdgeInsets.all(AppDesignSystem.spaceLG),
-                child: Card(
-                  elevation: 12,
-                  shadowColor: AppDesignSystem.error.withValues(alpha: 0.15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.space4),
-                    side: BorderSide(
-                      color: AppDesignSystem.error.withValues(alpha: 0.1),
-                      width: 1,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(AppDesignSystem.spaceLG * 1.5),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.errorContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.wifi_off_rounded,
-                            size: AppDesignSystem.iconSizeLG * 1.5,
-                            color: AppDesignSystem.error,
-                          ),
-                        ),
-                        SizedBox(height: AppDesignSystem.spaceLG),
-                        Text(
-                          'Connection Error',
-                          style: AppDesignSystem.headlineSmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.error,
-                          ),
-                        ),
-                        SizedBox(height: AppDesignSystem.spaceSM),
-                        Text(
-                          'Unable to load content. Please check your internet connection.',
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: AppDesignSystem.spaceXS),
-                        Text(
-                          error.toString().length > 100
-                              ? '${error.toString().substring(0, 100)}...'
-                              : error.toString(),
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant.withValues(
-                              alpha: 0.7,
-                            ),
-                            fontStyle: FontStyle.italic,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: AppDesignSystem.spaceLG * 1.5),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: AppDesignSystem.outline,
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppDesignSystem.spaceLG,
-                                  vertical: AppDesignSystem.spaceMD,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDesignSystem.space3,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'Go Back',
-                                style: TextStyle(
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: AppDesignSystem.spaceMD),
-                            FilledButton(
-                              onPressed:
-                                  () => ref.refresh(primaryCategoryProvider),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppDesignSystem.primary,
-                                foregroundColor: AppDesignSystem.onPrimary,
-                                elevation: 4,
-                                shadowColor: AppDesignSystem.primary.withValues(
-                                  alpha: 0.3,
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppDesignSystem.spaceLG * 1.5,
-                                  vertical: AppDesignSystem.spaceMD,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDesignSystem.space3,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.refresh, size: 18),
-                                  SizedBox(width: AppDesignSystem.spaceXS),
-                                  const Text('Try Again'),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ),
             ),
           ),
@@ -360,7 +210,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 children: const [
                   CircularProgressIndicator(),
                   SizedBox(height: 12),
-                  Text('Loading categories...'),
+                  Text('Loading brands...'),
                 ],
               ),
             ),
@@ -393,18 +243,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppDesignSystem.background,
-              AppDesignSystem.surfaceVariant.withValues(alpha: 0.2),
-              AppDesignSystem.background,
-            ],
-            stops: const [0.0, 0.3, 1.0],
-          ),
-        ),
+        color: AppDesignSystem.background,
         child: SafeArea(
           child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -476,124 +315,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
                     return categoriesAsync.when(
                       loading:
-                          () => Center(
-                            child: Container(
+                          () =>
+                              const Center(child: CircularProgressIndicator()),
+                      error:
+                          (error, stack) => Center(
+                            child: Padding(
                               padding: EdgeInsets.all(AppDesignSystem.spaceLG),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    padding: EdgeInsets.all(
-                                      AppDesignSystem.spaceMD,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppDesignSystem.primary.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: CircularProgressIndicator(
-                                      color: AppDesignSystem.primary,
-                                      strokeWidth: 3,
-                                      strokeCap: StrokeCap.round,
-                                    ),
+                                  Icon(
+                                    Icons.category_outlined,
+                                    size: 48,
+                                    color: AppDesignSystem.error,
                                   ),
                                   SizedBox(height: AppDesignSystem.spaceMD),
                                   Text(
-                                    'Loading categories...',
+                                    'Categories for ${brand.name} unavailable',
+                                    style: AppDesignSystem.titleMedium.copyWith(
+                                      color: AppDesignSystem.error,
+                                    ),
+                                  ),
+                                  SizedBox(height: AppDesignSystem.spaceSM),
+                                  Text(
+                                    'Please try again',
                                     style: AppDesignSystem.bodyMedium.copyWith(
                                       color: AppDesignSystem.onSurfaceVariant,
                                     ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: AppDesignSystem.spaceLG),
+                                  FilledButton(
+                                    onPressed:
+                                        () => ref.refresh(
+                                          secondaryCategoryProvider,
+                                        ),
+                                    child: const Text('Retry'),
                                   ),
                                 ],
-                              ),
-                            ),
-                          ),
-                      error:
-                          (error, stack) => Center(
-                            child: Container(
-                              margin: EdgeInsets.all(AppDesignSystem.spaceLG),
-                              child: Card(
-                                elevation: 8,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDesignSystem.space4,
-                                  ),
-                                  side: BorderSide(
-                                    color: AppDesignSystem.error.withValues(
-                                      alpha: 0.2,
-                                    ),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.all(
-                                    AppDesignSystem.spaceLG,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.all(
-                                          AppDesignSystem.spaceMD,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppDesignSystem.errorContainer,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          Icons.category_outlined,
-                                          size: AppDesignSystem.iconSizeLG,
-                                          color: AppDesignSystem.error,
-                                        ),
-                                      ),
-                                      SizedBox(height: AppDesignSystem.spaceMD),
-                                      Text(
-                                        'Categories Unavailable',
-                                        style: AppDesignSystem.titleMedium
-                                            .copyWith(
-                                              fontWeight: FontWeight.w600,
-                                              color: AppDesignSystem.error,
-                                            ),
-                                      ),
-                                      SizedBox(height: AppDesignSystem.spaceSM),
-                                      Text(
-                                        'Unable to load product categories',
-                                        style: AppDesignSystem.bodyMedium
-                                            .copyWith(
-                                              color:
-                                                  AppDesignSystem
-                                                      .onSurfaceVariant,
-                                            ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      SizedBox(height: AppDesignSystem.spaceLG),
-                                      FilledButton.icon(
-                                        onPressed:
-                                            () => ref.refresh(
-                                              secondaryCategoryProvider,
-                                            ),
-                                        icon: Icon(Icons.refresh, size: 18),
-                                        label: const Text('Retry'),
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor:
-                                              AppDesignSystem.primary,
-                                          foregroundColor:
-                                              AppDesignSystem.onPrimary,
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: AppDesignSystem.spaceLG,
-                                            vertical: AppDesignSystem.spaceMD,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              AppDesignSystem.space3,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
                               ),
                             ),
                           ),
@@ -623,32 +382,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<Map<String, dynamic>> shopLatestFilterMaps,
     bool isMobile,
   ) {
-    // If there's no external trend provider data, build a basic trend list
-    // from the available categories so the TrendReport can display something
-    // relevant to the current tab.
-
-    // Curated local trend items per primary tab (Ethiopian-focused)
-    // Now handled by TrendReport.generateTrendsForCategory
-
-    final List<Map<String, String>> baseTrends =
+    // Use trend data or generate basic trends for the category
+    final List<Map<String, String>> filteredTrends =
         trendMaps.isNotEmpty
-            ? List<Map<String, String>>.from(trendMaps)
-            : TrendReport.generateTrendsForCategory(
-              brand.name,
-              categories,
-              baseTrends: trendMaps,
-            );
-
-    // Use TrendReport utility for filtering trends
-    final List<Map<String, String>> filteredTrends = baseTrends;
+            ? trendMaps
+            : TrendReport.generateTrendsForCategory(brand.name, categories);
 
     // Banners fetch their own product data now; HomeScreen just instantiates them.
 
-    // Generate a truly unique identifier for this tab content
+    // Generate a simple identifier for this tab content
     final String tabIdentifier =
-        categories.isNotEmpty
-            ? '${categories[0].name}-${categories.length}-${categories.hashCode}'
-            : 'default-${DateTime.now().millisecondsSinceEpoch}';
+        categories.isNotEmpty ? categories[0].name : 'default';
     // Create or reuse keys for this specific tab
     if (!_tabKeys.containsKey(tabIdentifier)) {
       _tabKeys[tabIdentifier] = GlobalKey();
@@ -676,79 +420,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FeaturedProductBanner(
-                    onTap: () {
-                      final productState = ref.read(productProvider);
-                      SectionNavigator.navigateToSection(
-                        context,
-                        title: "NEW STYLES ADDED",
-                        subtitle: "60-90% OFF SALE",
-                        products: productState.products,
-                        createCartItemCallback: _createCartItem,
-                        backgroundColor: AppDesignSystem.surfaceVariant,
-                      );
-                    },
-                  ),
+                  // Personalized Header Section - Moved to very top
+                  PersonalizedHeader(),
+
+                  SizedBox(height: HomeScreenConstants.sectionSpacing),
+
+                  FeaturedProductBanner(),
+
+                  SizedBox(height: HomeScreenConstants.sectionSpacing),
+
+                  // Flash Sales Section - Moved up for urgency/FOMO
+                  FlashSalesSection(),
 
                   SizedBox(height: HomeScreenConstants.sectionSpacing),
 
                   // Ethiopian-themed Trend Report (use local assets)
-                  TrendReport(
-                    trends: filteredTrends,
-                    onTrendTap: (title, category, imageUrl) {
-                      final productState = ref.read(productProvider);
-                      // Filter products based on the trend category
-                      final trendProducts =
-                          productState.products
-                              .where(
-                                (product) =>
-                                    (product.category.toLowerCase()).contains(
-                                      category.toLowerCase(),
-                                    ) ||
-                                    (product.description.toLowerCase())
-                                        .contains(category.toLowerCase()) ||
-                                    (product.name.toLowerCase()).contains(
-                                      category.toLowerCase(),
-                                    ),
-                              )
-                              .toList();
+                  TrendReport(trends: filteredTrends),
 
-                      // Use all products if no matching products are found
-                      final productsToShow =
-                          trendProducts.isNotEmpty
-                              ? trendProducts
-                              : productState.products;
+                  SizedBox(height: HomeScreenConstants.sectionSpacing),
 
-                      SectionNavigator.navigateToSection(
-                        context,
-                        title: title,
-                        subtitle: "TREND REPORT",
-                        products: productsToShow,
-                        createCartItemCallback: _createCartItem,
-                        backgroundImageUrl: imageUrl,
-                      );
-                    },
-                  ),
+                  // Category Spotlight Section
+                  CategorySpotlightSection(),
 
-                  HeroDealBanner(
-                    onTap: () {
-                      final productState = ref.read(productProvider);
-                      // Filter products to show exclusive offers (could be based on discount)
-                      final exclusiveProducts =
-                          productState.products
-                              .where((product) => (product.discount ?? 0) >= 50)
-                              .toList();
+                  SizedBox(height: HomeScreenConstants.sectionSpacing),
 
-                      SectionNavigator.navigateToSection(
-                        context,
-                        title: "Exclusive Offer",
-                        subtitle: "Get 50% off on your first purchase!",
-                        products: exclusiveProducts,
-                        createCartItemCallback: _createCartItem,
-                        backgroundColor: AppDesignSystem.surface,
-                      );
-                    },
-                  ),
+                  // Social Proof Section
+                  SocialProofSection(),
+
+                  SizedBox(height: HomeScreenConstants.sectionSpacing),
+
+                  HeroDealBanner(),
 
                   // Vacation banner removed
                 ],
@@ -761,67 +462,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Vacation banner moved below Shop by Brand
             SliverToBoxAdapter(
               child: SeasonalCollectionBanner(
-                title:
-                    categories.isNotEmpty
-                        ? categories[0].name.toUpperCase()
-                        : brand.name.toUpperCase(),
-                subtitle:
-                    categories.isNotEmpty
-                        ? 'Shop the ${categories[0].name} collection'
-                        : 'Seasonal picks',
-                buttonText: 'Explore',
-                onTap: () {
-                  Navigator.of(context).pushNamed('/products/seasonal');
-                },
+                title: '${brand.name} Collection',
+                subtitle: 'Discover the latest ${brand.name} trends',
+                buttonText: 'Explore ${brand.name}',
+                onTap: () {},
               ),
             ),
 
             // Island Escape banner removed
 
-            // Shop by Category Section (temporarily disabled)
-            /*
-            SliverToBoxAdapter(
-              child: ShopByCatalogSection(
-                categories: ShopByCatalogSection.generateCategoriesForBrand(
-                  brand.name,
-                  categories,
-                ),
-                onCategoryTap: (categoryName, imageUrl) {
-                  final productState = ref.read(productProvider);
-
-                  // Filter products based on the selected category
-                  final categoryProducts =
-                      productState.products
-                          .where(
-                            (product) =>
-                                (product.category.toLowerCase()).contains(
-                                  categoryName.toLowerCase(),
-                                ) ||
-                                (product.name.toLowerCase()).contains(
-                                  categoryName.toLowerCase(),
-                                ) ||
-                                (product.description.toLowerCase()).contains(
-                                  categoryName.toLowerCase(),
-                                ),
-                          )
-                          .toList();
-
-                  // Navigate to section detail screen
-                  SectionNavigator.navigateToSection(
-                    context,
-                    title: categoryName,
-                    subtitle: "Shop by Category",
-                    products:
-                        categoryProducts.isNotEmpty
-                            ? categoryProducts
-                            : productState.products,
-                    createCartItemCallback: _createCartItem,
-                    backgroundImageUrl: imageUrl,
-                  );
-                },
-              ),
-            ),
-            */
             // Shop The Latest Section with a unique key for each tab
             SliverToBoxAdapter(
               child: ShopTheLatestSection(
@@ -876,17 +525,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           .read(shopLatestFilterProvider.notifier)
                           .selectCategory(index);
                     },
-                    usePills: true,
-                    backgroundColor: AppDesignSystem.background,
-                    useElevation: false,
-                    activeColor: AppDesignSystem.primary,
-                    inactiveColor: AppDesignSystem.onSurfaceVariant,
-                    fontSize: 10.0,
-                    pillPadding: EdgeInsets.symmetric(
-                      horizontal: AppDesignSystem.spaceSM,
-                      vertical: AppDesignSystem.spaceXS,
-                    ),
-                    alignment: Alignment.centerLeft,
                   ),
                 ),
               ),

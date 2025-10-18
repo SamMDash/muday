@@ -1,0 +1,366 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/features/products/presentation/providers/product_provider.dart';
+
+/// CategorySpotlightSection displays featured categories with hero products
+class CategorySpotlightSection extends ConsumerWidget {
+  const CategorySpotlightSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final productState = ref.watch(productProvider);
+    final categories = _getFeaturedCategories(productState.products);
+
+    if (categories.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isMobile = AppDesignSystem.isMobile(context);
+
+    return Container(
+      margin: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: AppDesignSystem.spaceLG,
+          tablet: AppDesignSystem.spaceXL,
+          desktop: AppDesignSystem.space2XL,
+        ),
+        vertical: AppDesignSystem.spaceMD,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          _buildHeader(context, isMobile),
+
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Categories grid
+          _buildCategoriesGrid(context, categories, isMobile),
+        ],
+      ),
+    );
+  }
+
+  List<Map<String, dynamic>> _getFeaturedCategories(List<dynamic> products) {
+    final categoryGroups = <String, List<dynamic>>{};
+
+    // Group products by category
+    for (final product in products) {
+      final category = product.category ?? 'Other';
+      categoryGroups.putIfAbsent(category, () => []).add(product);
+    }
+
+    // Create spotlight categories with hero products
+    final spotlights = <Map<String, dynamic>>[];
+    final featuredCategories = [
+      {
+        'name': 'Habesha Kemis',
+        'icon': Icons.checkroom,
+        'color': AppDesignSystem.primary,
+      },
+      {
+        'name': 'Chiffon',
+        'icon': Icons.style,
+        'color': AppDesignSystem.secondary,
+      },
+      {
+        'name': 'Leather',
+        'icon': Icons.business_center,
+        'color': AppDesignSystem.tertiary,
+      },
+      {
+        'name': 'Jewelry',
+        'icon': Icons.diamond,
+        'color': AppDesignSystem.warning,
+      },
+    ];
+
+    for (final category in featuredCategories) {
+      final categoryProducts = categoryGroups[category['name']] ?? [];
+      if (categoryProducts.isNotEmpty) {
+        // Get highest rated product as hero
+        categoryProducts.sort(
+          (a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0),
+        );
+        final heroProduct = categoryProducts.first;
+
+        spotlights.add({
+          'name': category['name'],
+          'icon': category['icon'],
+          'color': category['color'],
+          'heroProduct': heroProduct,
+          'productCount': categoryProducts.length,
+        });
+      }
+    }
+
+    return spotlights.take(4).toList();
+  }
+
+  Widget _buildHeader(BuildContext context, bool isMobile) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.secondary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusSM,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.category,
+                      size: 16,
+                      color: AppDesignSystem.secondary,
+                    ),
+                  ),
+                  SizedBox(width: AppDesignSystem.spaceXS),
+                  Text(
+                    'SHOP BY CATEGORY',
+                    style: AppDesignSystem.labelLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppDesignSystem.secondary,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: AppDesignSystem.spaceXS),
+              Text(
+                'Explore our curated collections',
+                style: AppDesignSystem.bodySmall.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // View all button
+        TextButton(
+          onPressed: () => context.go('/categories'),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceMD,
+              vertical: AppDesignSystem.spaceSM,
+            ),
+          ),
+          child: Text(
+            'View All',
+            style: AppDesignSystem.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppDesignSystem.secondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCategoriesGrid(
+    BuildContext context,
+    List<Map<String, dynamic>> categories,
+    bool isMobile,
+  ) {
+    final crossAxisCount = isMobile ? 2 : 4;
+    final spacing = AppDesignSystem.spaceMD;
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
+        childAspectRatio: 0.8,
+      ),
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        return _buildCategoryCard(context, categories[index], isMobile);
+      },
+    );
+  }
+
+  Widget _buildCategoryCard(
+    BuildContext context,
+    Map<String, dynamic> category,
+    bool isMobile,
+  ) {
+    final name = category['name'] as String;
+    final icon = category['icon'] as IconData;
+    final color = category['color'] as Color;
+    final heroProduct = category['heroProduct'];
+    final productCount = category['productCount'] as int;
+    final imageUrl =
+        heroProduct?.images?.isNotEmpty == true ? heroProduct.images[0] : null;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          try {
+            context.go('/products/category/$name');
+          } catch (e, stack) {
+            LoggerService.logError(
+              'CategorySpotlightSection: Error navigating to category',
+              error: e,
+              stackTrace: stack,
+            );
+          }
+        },
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppDesignSystem.surface,
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            border: Border.all(
+              color: AppDesignSystem.outline.withValues(alpha: 0.1),
+            ),
+            boxShadow: AppDesignSystem.shadowXS,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Category image with overlay
+              Expanded(
+                flex: 3,
+                child: Stack(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(AppDesignSystem.radiusMD),
+                        ),
+                        image:
+                            imageUrl != null
+                                ? DecorationImage(
+                                  image: NetworkImage(imageUrl),
+                                  fit: BoxFit.cover,
+                                )
+                                : null,
+                        color:
+                            imageUrl == null
+                                ? AppDesignSystem.surfaceVariant
+                                : null,
+                      ),
+                      child:
+                          imageUrl == null
+                              ? Icon(
+                                icon,
+                                size: 48,
+                                color: AppDesignSystem.onSurfaceVariant,
+                              )
+                              : null,
+                    ),
+
+                    // Gradient overlay
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(AppDesignSystem.radiusMD),
+                        ),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.3),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Category icon and name overlay
+                    Positioned(
+                      bottom: AppDesignSystem.spaceSM,
+                      left: AppDesignSystem.spaceSM,
+                      right: AppDesignSystem.spaceSM,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.9),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              icon,
+                              size: 20,
+                              color: AppDesignSystem.onPrimary,
+                            ),
+                          ),
+                          SizedBox(height: AppDesignSystem.spaceXS),
+                          Text(
+                            name,
+                            style: AppDesignSystem.titleMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppDesignSystem.onPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Category details
+              Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$productCount products',
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+
+                      SizedBox(height: AppDesignSystem.spaceXS),
+
+                      // Featured product info
+                      if (heroProduct != null)
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.star,
+                              size: 12,
+                              color: AppDesignSystem.warning,
+                            ),
+                            SizedBox(width: 2),
+                            Text(
+                              '${(heroProduct.rating ?? 0).toStringAsFixed(1)}',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: AppDesignSystem.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

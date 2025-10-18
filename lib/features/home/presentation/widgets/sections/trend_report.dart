@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
+import '../../../../../features/products/presentation/providers/product_provider.dart';
 
-class TrendReport extends StatelessWidget {
+class TrendReport extends ConsumerWidget {
   /// Image configuration utility for trend categories
   static String _getImageForCategory(String name) {
     final n = name.toLowerCase();
@@ -29,19 +31,22 @@ class TrendReport extends StatelessWidget {
       },
       {
         'title': 'Ceremonial Colors',
-        'imagePath': 'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
+        'imagePath':
+            'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
         'category': 'Traditional',
       },
       {
         'title': 'Cultural Accessories',
-        'imagePath': 'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
+        'imagePath':
+            'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
         'category': 'Jewellery',
       },
     ],
     'Chiffon': [
       {
         'title': 'Chiffon Elegance',
-        'imagePath': 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
+        'imagePath':
+            'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
         'category': 'Chiffon',
       },
       {
@@ -53,7 +58,8 @@ class TrendReport extends StatelessWidget {
     'Leather': [
       {
         'title': 'Crafted Leather',
-        'imagePath': 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
+        'imagePath':
+            'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
         'category': 'Leather',
       },
     ],
@@ -210,8 +216,41 @@ class TrendReport extends StatelessWidget {
   final Function(String title, String category, String imageUrl)? onTrendTap;
 
   const TrendReport({super.key, required this.trends, this.onTrendTap});
+
+  Map<String, dynamic> _getTrendStats(List<dynamic> products, String category) {
+    final categoryProducts =
+        products.where((product) {
+          final productCategory = product.category?.toLowerCase() ?? '';
+          final productName = product.name?.toLowerCase() ?? '';
+          final trendCategory = category.toLowerCase();
+
+          return productCategory.contains(trendCategory) ||
+              productName.contains(trendCategory) ||
+              trendCategory.contains(productCategory);
+        }).toList();
+
+    if (categoryProducts.isEmpty) {
+      return {'rating': 0.0, 'reviewCount': 0, 'productCount': 0};
+    }
+
+    double totalRating = 0.0;
+    int totalReviews = 0;
+
+    for (final product in categoryProducts) {
+      totalRating += product.rating?.toDouble() ?? 0.0;
+      totalReviews += (product.numReviews?.toInt() ?? 0) as int;
+    }
+
+    return {
+      'rating': totalRating / categoryProducts.length,
+      'reviewCount': totalReviews,
+      'productCount': categoryProducts.length,
+    };
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final productState = ref.watch(productProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = AppDesignSystem.isDesktop(context);
     final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
@@ -223,15 +262,57 @@ class TrendReport extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header with trending indicator
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-            child: Text(
-              'THE TREND REPORT',
-              style: AppDesignSystem.labelSmall.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warning.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusSM,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.trending_up,
+                    size: 16,
+                    color: AppDesignSystem.warning,
+                  ),
+                ),
+                SizedBox(width: AppDesignSystem.spaceXS),
+                Text(
+                  'TRENDING NOW',
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppDesignSystem.warning,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const Spacer(),
+                // Social proof stats
+                Row(
+                  children: [
+                    Icon(Icons.star, size: 14, color: AppDesignSystem.warning),
+                    SizedBox(width: 2),
+                    Text(
+                      '4.8',
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppDesignSystem.onSurface,
+                      ),
+                    ),
+                    SizedBox(width: AppDesignSystem.spaceSM),
+                    Text(
+                      '2.1K reviews',
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
@@ -248,9 +329,24 @@ class TrendReport extends StatelessWidget {
               ),
               itemCount: trends.length,
               itemBuilder: (context, index) {
-                final title = trends[index]['title'] ?? '';
-                final imagePath = trends[index]['imagePath'] ?? '';
-                return _buildTrendItem(context, title, imagePath);
+                final trend = trends[index];
+                final title = trend['title'] ?? '';
+                final imagePath = trend['imagePath'] ?? '';
+                final category = trend['category'] ?? '';
+
+                // Get social proof data for this trend
+                final trendStats = _getTrendStats(
+                  productState.products,
+                  category,
+                );
+
+                return _buildTrendItem(
+                  context,
+                  title,
+                  imagePath,
+                  category,
+                  trendStats,
+                );
               },
             ),
           ),
@@ -259,15 +355,13 @@ class TrendReport extends StatelessWidget {
     );
   }
 
-  Widget _buildTrendItem(BuildContext context, String title, String imagePath) {
-    // Recompute category safely
-    final category =
-        trends.firstWhere(
-          (t) => t['title'] == title,
-          orElse: () => {'category': ''},
-        )['category'] ??
-        '';
-
+  Widget _buildTrendItem(
+    BuildContext context,
+    String title,
+    String imagePath,
+    String category,
+    Map<String, dynamic> trendStats,
+  ) {
     return GestureDetector(
       onTap: () {
         try {
