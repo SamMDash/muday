@@ -123,18 +123,6 @@ class RecommendationsService {
     }
   }
 
-  /// Helper method to get items by name
-  Future<List<Product>> _getItemsByName(String name) async {
-    try {
-      return await _apiService.getProducts(
-        keyword: name,
-        limit: 4,
-        useCache: true,
-      );
-    } catch (e) {
-      return [];
-    }
-  }
 
   /// Get popular/trending items for empty cart
   Future<List<Product>> _getPopularItems() async {

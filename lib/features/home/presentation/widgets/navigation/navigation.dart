@@ -35,11 +35,15 @@ class CatalogNavigation extends ConsumerWidget {
   }
 
   Widget _buildSecondaryCategories(BuildContext context, WidgetRef ref) {
-    return SizedBox(
-      height: 40,
+    return Container(
+      height: 48, // Increased height for better touch targets
+      margin: const EdgeInsets.symmetric(vertical: 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 20,
+        ), // Increased padding
+        physics: const BouncingScrollPhysics(), // Smoother scrolling
         child: Row(
           children:
               categories.asMap().entries.map((entry) {
@@ -50,89 +54,108 @@ class CatalogNavigation extends ConsumerWidget {
                 final isSelected =
                     selectedSecondaryCategory?.toLowerCase() ==
                     category.name.toLowerCase();
+
                 return Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: FocusableActionDetector(
-                    mouseCursor: SystemMouseCursors.click,
-                    autofocus: false,
-                    child: Builder(
-                      builder: (context) {
-                        final hasFocus = Focus.of(context).hasPrimaryFocus;
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () {
-                            try {
-                              ref
-                                  .read(
-                                    selectedSecondaryCategoryProvider.notifier,
-                                  )
-                                  .selectSecondaryCategory(category.name);
-                              // Clear tertiary selection when secondary changes
-                              ref
-                                  .read(
-                                    selectedTertiaryCategoryProvider.notifier,
-                                  )
-                                  .clearSelection();
-                            } catch (e, stack) {
-                              LoggerService.logError(
-                                'CatalogNavigation: Error selecting secondary category',
-                                error: e,
-                                stackTrace: stack,
-                              );
-                            }
-                          },
-                          onFocusChange: (focused) {
-                            // rebuild to show focus state via Ink decoration
-                            (context as Element).markNeedsBuild();
-                          },
-                          child: Ink(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  color:
-                                      isSelected
-                                          ? Colors.black
-                                          : Colors.transparent,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 8,
-                                horizontal: 2,
-                              ),
-                              child: Semantics(
-                                button: true,
-                                selected: isSelected,
-                                label: 'Secondary category ${category.name}',
-                                child: Text(
-                                  category.name,
-                                  style: TextStyle(
-                                    color:
-                                        isSelected
-                                            ? Colors.black
-                                            : (hasFocus
-                                                ? Colors.black
-                                                : Colors.grey.shade600),
-                                    fontWeight:
-                                        isSelected
-                                            ? FontWeight.w600
-                                            : FontWeight.w400,
-                                    fontSize: 13,
-                                    letterSpacing: 0.8,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                  padding: const EdgeInsets.only(
+                    right: 12,
+                  ), // Reduced gap for better density
+                  child: _buildModernCategoryChip(
+                    context,
+                    category,
+                    isSelected,
+                    () {
+                      try {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .selectSecondaryCategory(category.name);
+                        // Clear tertiary selection when secondary changes
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      } catch (e, stack) {
+                        LoggerService.logError(
+                          'CatalogNavigation: Error selecting secondary category',
+                          error: e,
+                          stackTrace: stack,
                         );
-                      },
-                    ),
+                      }
+                    },
                   ),
                 );
               }).toList(),
         ),
+      ),
+    );
+  }
+
+  /// Builds a modern category chip with improved styling
+  Widget _buildModernCategoryChip(
+    BuildContext context,
+    CatalogItem category,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      autofocus: false,
+      child: Builder(
+        builder: (context) {
+          final hasFocus = Focus.of(context).hasPrimaryFocus;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(24), // More rounded
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ), // Better padding
+                  decoration: BoxDecoration(
+                    color:
+                        isSelected
+                            ? Colors.black.withValues(alpha: 0.05)
+                            : Colors.transparent,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color:
+                          isSelected
+                              ? Colors.black.withValues(alpha: 0.2)
+                              : (hasFocus
+                                  ? Colors.black.withValues(alpha: 0.1)
+                                  : Colors.transparent),
+                      width: 1,
+                    ),
+                  ),
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    style: TextStyle(
+                      color:
+                          isSelected
+                              ? Colors.black
+                              : (hasFocus
+                                  ? Colors.black.withValues(alpha: 0.8)
+                                  : Colors.black.withValues(alpha: 0.6)),
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: 14, // Slightly larger
+                      letterSpacing: 0.25, // Better letter spacing
+                      height: 1.2, // Better line height
+                    ),
+                    child: Text(
+                      category.name,
+                      semanticsLabel: 'Secondary category ${category.name}',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -144,10 +167,11 @@ class CatalogNavigation extends ConsumerWidget {
           data: (tertiaryCategories) {
             if (tertiaryCategories.isEmpty) return const SizedBox.shrink();
             return Container(
-              height: 35,
-              margin: const EdgeInsets.only(top: 8),
+              height: 44, // Increased height for better touch targets
+              margin: const EdgeInsets.only(top: 12, bottom: 4),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(), // Smoother scrolling
                 itemCount: tertiaryCategories.length,
                 itemBuilder: (context, index) {
                   final category = tertiaryCategories[index];
@@ -157,72 +181,29 @@ class CatalogNavigation extends ConsumerWidget {
                   final isSelected =
                       selectedTertiaryCategory?.toLowerCase() ==
                       category.name.toLowerCase();
+
                   return Padding(
                     padding: EdgeInsets.only(
-                      left: index == 0 ? 16 : 6,
-                      right: index == tertiaryCategories.length - 1 ? 16 : 6,
+                      left: index == 0 ? 20 : 8, // Consistent with secondary
+                      right: index == tertiaryCategories.length - 1 ? 20 : 8,
                     ),
-                    child: FocusableActionDetector(
-                      mouseCursor: SystemMouseCursors.click,
-                      child: Builder(
-                        builder: (context) {
-                          final hasFocus = Focus.of(context).hasPrimaryFocus;
-                          return GestureDetector(
-                            onTap: () {
-                              try {
-                                ref
-                                    .read(
-                                      selectedTertiaryCategoryProvider.notifier,
-                                    )
-                                    .selectTertiaryCategory(category.name);
-                              } catch (e, stack) {
-                                LoggerService.logError(
-                                  'CatalogNavigation: Error selecting tertiary category',
-                                  error: e,
-                                  stackTrace: stack,
-                                );
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    isSelected
-                                        ? Colors.grey.shade200
-                                        : Colors.transparent,
-                                borderRadius: BorderRadius.circular(15),
-                                border:
-                                    hasFocus && !isSelected
-                                        ? Border.all(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.06,
-                                          ),
-                                        )
-                                        : null,
-                              ),
-                              child: Semantics(
-                                button: true,
-                                selected: isSelected,
-                                label: 'Tertiary category ${category.name}',
-                                child: Text(
-                                  category.name,
-                                  style: TextStyle(
-                                    color:
-                                        isSelected
-                                            ? Colors.black
-                                            : Colors.grey.shade500,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ),
-                            ),
+                    child: _buildModernTertiaryChip(
+                      context,
+                      category,
+                      isSelected,
+                      () {
+                        try {
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .selectTertiaryCategory(category.name);
+                        } catch (e, stack) {
+                          LoggerService.logError(
+                            'CatalogNavigation: Error selecting tertiary category',
+                            error: e,
+                            stackTrace: stack,
                           );
-                        },
-                      ),
+                        }
+                      },
                     ),
                   );
                 },
@@ -230,12 +211,13 @@ class CatalogNavigation extends ConsumerWidget {
             );
           },
           loading:
-              () => const SizedBox(
-                height: 35,
-                child: Center(
+              () => Container(
+                height: 44,
+                margin: const EdgeInsets.only(top: 12, bottom: 4),
+                child: const Center(
                   child: SizedBox(
-                    width: 20,
-                    height: 20,
+                    width: 24,
+                    height: 24,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 ),
@@ -249,5 +231,74 @@ class CatalogNavigation extends ConsumerWidget {
             return const SizedBox.shrink();
           },
         );
+  }
+
+  /// Builds a modern tertiary category chip
+  Widget _buildModernTertiaryChip(
+    BuildContext context,
+    CatalogItem category,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      child: Builder(
+        builder: (context) {
+          final hasFocus = Focus.of(context).hasPrimaryFocus;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color:
+                        isSelected
+                            ? Colors.black.withValues(alpha: 0.08)
+                            : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color:
+                          isSelected
+                              ? Colors.black.withValues(alpha: 0.15)
+                              : (hasFocus
+                                  ? Colors.black.withValues(alpha: 0.08)
+                                  : Colors.transparent),
+                      width: 1,
+                    ),
+                  ),
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    style: TextStyle(
+                      color:
+                          isSelected
+                              ? Colors.black
+                              : Colors.black.withValues(alpha: 0.7),
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: 12,
+                      letterSpacing: 0.2,
+                      height: 1.3,
+                    ),
+                    child: Text(
+                      category.name,
+                      semanticsLabel: 'Tertiary category ${category.name}',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }

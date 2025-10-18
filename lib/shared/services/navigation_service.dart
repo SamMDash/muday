@@ -154,12 +154,26 @@ class NavigationService {
     return DateTime.now().difference(_lastFetched!) < _cacheExpiration;
   }
 
-  /// Get all available primary categories - using simplified structure
+  /// Get all available primary categories - using local simplified structure as primary source
   static Future<List<String>> getAllPrimaryCategories() async {
     if (_cachedBrands != null && _isCacheValid()) {
       return _cachedBrands!;
     }
 
+    // Use simplified category structure as primary source (local data)
+    final categories = _simplifiedCategories.keys.toList();
+    _cachedBrands = categories;
+    _lastFetched = DateTime.now();
+
+    if (kDebugMode) {
+      debugPrint(
+        'NavigationService: Loaded ${categories.length} primary categories from local data',
+      );
+    }
+    return categories;
+
+    // Legacy server fallback code below - kept for reference but not used
+    /*
     try {
       // Try to get from server first
       final brands = await _apiService.getBrands();
@@ -173,9 +187,10 @@ class NavigationService {
       _lastFetched = DateTime.now();
       return categories;
     }
+    */
   }
 
-  /// Get secondary categories for a primary category - simplified structure
+  /// Get secondary categories for a primary category - local first, server fallback
   static Future<List<CatalogItem>> getSecondaryCategories(
     String primaryCategory,
   ) async {
@@ -185,8 +200,45 @@ class NavigationService {
       );
     }
 
+    // Use simplified category structure as primary source (local data)
+    final categoryData = _simplifiedCategories[primaryCategory];
+    if (categoryData != null) {
+      final results = _createSimplifiedCatalogItems(
+        categoryData,
+        primaryCategory,
+      );
+      if (kDebugMode) {
+        debugPrint(
+          'NavigationService: Loaded ${results.length} secondary categories from local data',
+        );
+      }
+      return results;
+    }
+
+    // Try fallback mapping for legacy categories
+    final mappedCategory =
+        _fallbackPrimaryCategoryMappings.entries
+            .firstWhere(
+              (entry) =>
+                  entry.key.toLowerCase() == primaryCategory.toLowerCase(),
+              orElse: () => const MapEntry('', ''),
+            )
+            .value;
+
+    if (mappedCategory.isNotEmpty) {
+      final fallbackData = _simplifiedCategories[mappedCategory];
+      if (fallbackData != null) {
+        if (kDebugMode) {
+          debugPrint(
+            'NavigationService: Using fallback mapping: $primaryCategory -> $mappedCategory',
+          );
+        }
+        return _createSimplifiedCatalogItems(fallbackData, mappedCategory);
+      }
+    }
+
+    // Only try server as last resort fallback
     try {
-      // Try server first
       final navigationData = await _apiService.getPrimaryCategoryNavigation(
         primaryCategory,
       );
@@ -205,68 +257,23 @@ class NavigationService {
 
         if (kDebugMode) {
           debugPrint(
-            'NavigationService: Loaded ${results.length} secondary categories from server',
+            'NavigationService: Loaded ${results.length} secondary categories from server (fallback)',
           );
         }
         return results;
       }
     } catch (e) {
       if (kDebugMode) {
-        debugPrint(
-          'NavigationService: Server failed, using simplified structure. Error: $e',
-        );
+        debugPrint('NavigationService: Server fallback also failed. Error: $e');
       }
     }
 
-    // Use simplified category structure
-    final categoryData = _simplifiedCategories[primaryCategory];
-    if (categoryData == null) {
-      if (kDebugMode) {
-        debugPrint(
-          'NavigationService: Category data not found for $primaryCategory, trying fallback mapping',
-        );
-      }
-
-      // Try fallback mapping for legacy categories
-      final mappedCategory =
-          _fallbackPrimaryCategoryMappings.entries
-              .firstWhere(
-                (entry) =>
-                    entry.key.toLowerCase() == primaryCategory.toLowerCase(),
-                orElse: () => const MapEntry('', ''),
-              )
-              .value;
-
-      if (mappedCategory.isNotEmpty) {
-        final fallbackData = _simplifiedCategories[mappedCategory];
-        if (fallbackData != null) {
-          if (kDebugMode) {
-            debugPrint(
-              'NavigationService: Using fallback mapping: $primaryCategory -> $mappedCategory',
-            );
-          }
-          return _createSimplifiedCatalogItems(fallbackData, mappedCategory);
-        }
-      }
-
-      if (kDebugMode) {
-        debugPrint(
-          'NavigationService: No fallback found for $primaryCategory, returning empty list',
-        );
-      }
-      return [];
-    }
-
-    final results = _createSimplifiedCatalogItems(
-      categoryData,
-      primaryCategory,
-    );
     if (kDebugMode) {
       debugPrint(
-        'NavigationService: Loaded ${results.length} secondary categories from simplified structure',
+        'NavigationService: No data found for $primaryCategory, returning empty list',
       );
     }
-    return results;
+    return [];
   }
 
   /// Create CatalogItems from simplified structure
@@ -438,11 +445,22 @@ class NavigationService {
         .toList();
   }
 
-  /// Get tertiary categories (uses new API if available, falls back to legacy)
+  /// Get tertiary categories (local data - returns empty list since simplified structure doesn't include tertiary categories)
   static Future<List<CatalogItem>> getTertiaryCategories(
     String primaryCategory,
     String secondaryCategoryName,
   ) async {
+    // For local data, the simplified 2-level structure doesn't include tertiary categories
+    // Return empty list to indicate no tertiary categories available locally
+    if (kDebugMode) {
+      debugPrint(
+        'NavigationService: Tertiary categories not available in local data structure for $primaryCategory -> $secondaryCategoryName',
+      );
+    }
+    return [];
+
+    // Legacy code below - kept for reference but not used for local data
+    /*
     // Try new API first
     final apiResults = await getTertiaryCategoriesFromAPI(
       primaryCategory,
@@ -452,6 +470,7 @@ class NavigationService {
 
     // Fallback to legacy method
     return getTertiaryCategoriesLegacy(primaryCategory, secondaryCategoryName);
+    */
   }
 
   /// Get flat list of all navigation items for a primary category

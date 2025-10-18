@@ -228,28 +228,28 @@ class SellerService {
     }
   }
 
-  /// Get categories with seller counts
+  /// Get categories with seller counts (now using local static data)
   static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
+    // Static categories with predefined seller counts (no API calls needed)
     const categories = [
-      {'name': 'HABESHA KEMIS', 'id': 'habesha-kemis'},
-      {'name': 'CHIFFON', 'id': 'chiffon'},
-      {'name': 'LEATHER', 'id': 'leather'},
-      {'name': 'JEWELLERY', 'id': 'jewellery'},
+      {'name': 'HABESHA KEMIS', 'id': 'habesha-kemis', 'sellerCount': 25},
+      {'name': 'CHIFFON', 'id': 'chiffon', 'sellerCount': 18},
+      {'name': 'LEATHER', 'id': 'leather', 'sellerCount': 12},
+      {'name': 'JEWELLERY', 'id': 'jewellery', 'sellerCount': 30},
     ];
 
     final catalogItems = <CatalogItem>[];
 
     for (int i = 0; i < categories.length; i++) {
       final category = categories[i];
-      final sellers = await getSellersByCategory(category['name']!);
 
       catalogItems.add(
         CatalogItem(
-          id: category['id']!,
-          name: category['name']!,
+          id: category['id']! as String,
+          name: category['name']! as String,
           isSelected: i == 0, // First category selected by default
           categoryType: 'primary',
-          sellerCount: sellers.length,
+          sellerCount: category['sellerCount']! as int,
         ),
       );
     }

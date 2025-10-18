@@ -98,14 +98,30 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   Widget _buildSearchBarContainer() {
     return AnimatedContainer(
       duration: AppDesignSystem.durationMedium,
-      height: widget.height ?? AppDesignSystem.inputHeight,
+      height: widget.height ?? 48, // Slightly taller for better touch
       decoration: BoxDecoration(
         color:
             _isHovering
-                ? AppDesignSystem.surfaceVariant
-                : AppDesignSystem.surfaceVariant.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        // Removed border completely to match Fashion Nova style
+                ? AppDesignSystem.surfaceVariant.withValues(alpha: 0.8)
+                : AppDesignSystem.surfaceVariant.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(28), // More rounded for modern look
+        border: Border.all(
+          color:
+              _isHovering
+                  ? Colors.black.withValues(alpha: 0.08)
+                  : Colors.transparent,
+          width: 1,
+        ),
+        boxShadow:
+            _isHovering
+                ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+                : null,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD),
@@ -118,29 +134,46 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   Widget _buildSearchBarContent() {
     return Row(
       children: [
-        Icon(
-          Icons.search_rounded,
-          color: AppDesignSystem.onSurfaceVariant,
-          size:
-              AppDesignSystem.iconSize, // Increased from iconSizeSM to iconSize
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          child: Icon(
+            Icons.search_rounded,
+            color:
+                _isHovering
+                    ? Colors.black.withValues(alpha: 0.7)
+                    : AppDesignSystem.onSurfaceVariant,
+            size: 20, // Slightly smaller for better proportion
+          ),
         ),
         SizedBox(width: AppDesignSystem.spaceSM),
         Expanded(
-          child: Text(
-            'Search for products, brands and more',
-            overflow: TextOverflow.ellipsis,
-            style: AppDesignSystem.bodyMedium.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 200),
+            style: TextStyle(
+              color:
+                  _isHovering
+                      ? Colors.black.withValues(alpha: 0.8)
+                      : AppDesignSystem.onSurfaceVariant,
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 0.2,
+            ),
+            child: const Text(
+              'Search for products, brands and more',
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
-        Icon(
-          Icons.qr_code_scanner_rounded,
-          color:
-              _isHovering
-                  ? AppDesignSystem.primary
-                  : AppDesignSystem.onSurfaceVariant,
-          size: AppDesignSystem.iconSizeSM,
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          child: Icon(
+            Icons.qr_code_scanner_rounded,
+            color:
+                _isHovering
+                    ? Colors.black.withValues(alpha: 0.6)
+                    : AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7),
+            size: 18,
+          ),
         ),
       ],
     );
@@ -201,16 +234,22 @@ class CustomSliverAppBar extends StatelessWidget {
           scale: isScrolled ? 0.8 : 1.0,
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeInOutCubic,
-          child: IconButton(
-            icon: const Icon(
-              Icons.history,
-              color: AppDesignSystem.onSurface,
-              size: 20,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                // History functionality
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Icon(
+                  Icons.history,
+                  color: AppDesignSystem.onSurface,
+                  size: 20,
+                ),
+              ),
             ),
-            onPressed: () {
-              // History functionality
-            },
-            tooltip: 'Search History',
           ),
         ),
       ),
@@ -353,34 +392,25 @@ class _AnimatedSearchBarWithHistoryState
       scale: widget.isScrolled ? 1.0 : 0.7,
       duration: const Duration(milliseconds: 300),
       curve: Curves.elasticOut,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: AppDesignSystem.overlay.withValues(alpha: 0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          icon: const Icon(
-            Icons.history,
-            size: 18,
-            color: AppDesignSystem.onSurfaceVariant,
-          ),
-          onPressed:
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap:
               widget.onHistoryTap ??
               () {
                 // Default history action if no callback provided
               },
-          tooltip: 'Search History',
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.history,
+              size: 18,
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
+          ),
         ),
       ),
     );
@@ -919,36 +949,54 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
     }
   }
 
-  /// Build the tab bar UI
+  /// Build the tab bar UI with modern styling
   Widget _buildTabBar(List<CatalogItem> brands) {
-    return TabBar(
-      controller: _tabController,
-      tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-      labelColor: Colors.black,
-      unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
-      indicatorColor: Colors.black,
-      indicatorSize: TabBarIndicatorSize.label,
-      indicatorWeight: 2.5,
-      isScrollable: true,
-      padding: const EdgeInsets.only(left: 0),
-      tabAlignment: TabAlignment.start,
-      labelStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.8,
+    return SizedBox(
+      height: 52, // Increased height for better touch targets
+      child: TabBar(
+        controller: _tabController,
+        tabs: brands.map((brand) => _buildModernTab(brand)).toList(),
+        indicatorColor: Colors.black,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicatorWeight: 2.0,
+        indicatorPadding: const EdgeInsets.symmetric(horizontal: 16),
+        isScrollable: true,
+        padding: const EdgeInsets.only(left: 20, right: 20),
+        tabAlignment: TabAlignment.start,
+        dividerColor: Colors.transparent, // Remove divider
+        onTap: (index) {
+          if (_brands.isNotEmpty && index < _brands.length) {
+            ref
+                .read(selectedPrimaryCategoryProvider.notifier)
+                .selectPrimaryCategory(_brands[index].name);
+          }
+        },
       ),
-      unselectedLabelStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 0.6,
+    );
+  }
+
+  /// Builds a modern tab with improved styling
+  Widget _buildModernTab(CatalogItem brand) {
+    final isSelected = _tabController.index == _brands.indexOf(brand);
+
+    return Tab(
+      height: 44, // Explicit tab height
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          style: TextStyle(
+            color:
+                isSelected ? Colors.black : Colors.black.withValues(alpha: 0.6),
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontSize: 13,
+            letterSpacing: 0.3,
+            height: 1.2,
+          ),
+          child: Text(brand.name, textAlign: TextAlign.center),
+        ),
       ),
-      onTap: (index) {
-        if (_brands.isNotEmpty && index < _brands.length) {
-          ref
-              .read(selectedPrimaryCategoryProvider.notifier)
-              .selectPrimaryCategory(_brands[index].name);
-        }
-      },
     );
   }
 }
