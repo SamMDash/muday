@@ -642,6 +642,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // Use TrendReport utility for filtering trends
     final List<Map<String, String>> filteredTrends = baseTrends;
 
+    // Banners fetch their own product data now; HomeScreen just instantiates them.
+
     // Generate a truly unique identifier for this tab content
     final String tabIdentifier =
         categories.isNotEmpty
@@ -674,13 +676,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PromotionBanner(
-                    title: "NEW STYLES ADDED",
-                    subtitle: "60-90% OFF SALE",
-                    buttonText: "SHOP NOW",
-                    routePath: "/products/flash-sales",
+                  FeaturedProductBanner(
                     onTap: () {
-                      // Use SectionNavigator to navigate to section detail screen
                       final productState = ref.read(productProvider);
                       SectionNavigator.navigateToSection(
                         context,
@@ -733,10 +730,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     },
                   ),
 
-                  TopPromotionBanner(
-                    title: "Exclusive Offer",
-                    subtitle: "Get 50% off on your first purchase!",
-                    buttonText: "Shop Now",
+                  HeroDealBanner(
                     onTap: () {
                       final productState = ref.read(productProvider);
                       // Filter products to show exclusive offers (could be based on discount)
@@ -756,40 +750,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     },
                   ),
 
-                  VacationBanner(
-                    title: "VACATION",
-                    subtitle: "Effortless pieces for wherever you land.",
-                    buttonText: "SHOP NOW",
-                    onTap: () {
-                      final productState = ref.read(productProvider);
-                      // Filter products for vacation collection (could be based on category)
-                      final vacationProducts =
-                          productState.products
-                              .where(
-                                (product) =>
-                                    product.category.toLowerCase().contains(
-                                      'vacation',
-                                    ) ||
-                                    product.category.toLowerCase().contains(
-                                      'summer',
-                                    ),
-                              )
-                              .toList();
-
-                      SectionNavigator.navigateToSection(
-                        context,
-                        title: "VACATION COLLECTION",
-                        subtitle: "Effortless pieces for wherever you land.",
-                        products:
-                            vacationProducts.isEmpty
-                                ? productState.products
-                                : vacationProducts,
-                        createCartItemCallback: _createCartItem,
-                        backgroundImageUrl:
-                            "https://images.pexels.com/photos/3935702/pexels-photo-3935702.jpeg",
-                      );
-                    },
-                  ),
+                  // Vacation banner removed
                 ],
               ),
             ),
@@ -797,51 +758,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Shop by Brand Section - now loads real sellers from API
             SliverToBoxAdapter(child: ShopByBrandSection()),
 
-            // Island Escape Banner
+            // Vacation banner moved below Shop by Brand
             SliverToBoxAdapter(
-              child: IslandEscapeBanner(
-                title: "ISLAND ESCAPE",
+              child: SeasonalCollectionBanner(
+                title:
+                    categories.isNotEmpty
+                        ? categories[0].name.toUpperCase()
+                        : brand.name.toUpperCase(),
                 subtitle:
-                    "Swim, linens, florals—basically a vacation in your closet.",
-                buttonText: "SHOP NOW",
+                    categories.isNotEmpty
+                        ? 'Shop the ${categories[0].name} collection'
+                        : 'Seasonal picks',
+                buttonText: 'Explore',
                 onTap: () {
-                  final productState = ref.read(productProvider);
-                  // Filter products for island escape collection
-                  final islandProducts =
-                      productState.products
-                          .where(
-                            (product) =>
-                                product.category.toLowerCase().contains(
-                                  'swim',
-                                ) ||
-                                product.category.toLowerCase().contains(
-                                  'beach',
-                                ) ||
-                                product.material.toLowerCase().contains(
-                                  'linen',
-                                ),
-                          )
-                          .toList();
-
-                  SectionNavigator.navigateToSection(
-                    context,
-                    title: "ISLAND ESCAPE",
-                    subtitle:
-                        "Swim, linens, florals—basically a vacation in your closet.",
-                    products:
-                        islandProducts.isEmpty
-                            ? productState.products
-                            : islandProducts,
-                    createCartItemCallback: _createCartItem,
-                    backgroundImageUrl:
-                        "https://images.pexels.com/photos/1450372/pexels-photo-1450372.jpeg",
-                    backgroundColor: AppDesignSystem.surface,
-                  );
+                  Navigator.of(context).pushNamed('/products/seasonal');
                 },
               ),
             ),
 
-            // Shop by Category Section
+            // Island Escape banner removed
+
+            // Shop by Category Section (temporarily disabled)
+            /*
             SliverToBoxAdapter(
               child: ShopByCatalogSection(
                 categories: ShopByCatalogSection.generateCategoriesForBrand(
@@ -882,7 +820,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   );
                 },
               ),
-            ), // Shop The Latest Section with a unique key for each tab
+            ),
+            */
+            // Shop The Latest Section with a unique key for each tab
             SliverToBoxAdapter(
               child: ShopTheLatestSection(
                 // Use ValueKey with tabIdentifier to ensure uniqueness

@@ -3,29 +3,28 @@ import '../../../../../core/design/app_design_system.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
 
-class TopPromotionBanner extends StatefulWidget {
+/// SeasonalCollectionBanner replaces the old VacationBanner.
+/// It displays a seasonal collection background image selected from on-sale products.
+class SeasonalCollectionBanner extends StatefulWidget {
   final String title;
   final String subtitle;
   final String buttonText;
   final VoidCallback onTap;
-  final String? imageUrl;
-  final bool isDark;
 
-  const TopPromotionBanner({
+  const SeasonalCollectionBanner({
     super.key,
     required this.title,
     required this.subtitle,
     required this.buttonText,
     required this.onTap,
-    this.imageUrl,
-    this.isDark = false,
   });
 
   @override
-  State<TopPromotionBanner> createState() => _TopPromotionBannerState();
+  State<SeasonalCollectionBanner> createState() =>
+      _SeasonalCollectionBannerState();
 }
 
-class _TopPromotionBannerState extends State<TopPromotionBanner> {
+class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
   final ProductService _productService = ProductService();
   bool _isLoading = true;
   String? _backgroundImage;
@@ -33,12 +32,7 @@ class _TopPromotionBannerState extends State<TopPromotionBanner> {
   @override
   void initState() {
     super.initState();
-    if (widget.imageUrl != null) {
-      _backgroundImage = widget.imageUrl;
-      _isLoading = false;
-    } else {
-      _loadBackgroundImage();
-    }
+    _loadBackgroundImage();
   }
 
   Future<void> _loadBackgroundImage() async {
@@ -46,7 +40,7 @@ class _TopPromotionBannerState extends State<TopPromotionBanner> {
     try {
       final selection = await fetchDailySelection(
         _productService,
-        'top_promotion_banner_selected',
+        'seasonal_collection_banner_selected',
       );
       final pool = selection.pool;
       final product = selection.product;
@@ -76,8 +70,6 @@ class _TopPromotionBannerState extends State<TopPromotionBanner> {
     }
   }
 
-  // selection logic factored into banner_base.fetchDailySelection
-
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -85,7 +77,6 @@ class _TopPromotionBannerState extends State<TopPromotionBanner> {
       final isMobile = screenWidth <= 768;
       final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
-      // Calculate height based on width with different ratios for different screen sizes
       double height;
       if (isMobile) {
         height = screenWidth * 1.3;
@@ -107,7 +98,6 @@ class _TopPromotionBannerState extends State<TopPromotionBanner> {
       buttonText: widget.buttonText,
       onTap: widget.onTap,
       imageUrl: _backgroundImage,
-      isDark: widget.isDark,
       backgroundColor: AppDesignSystem.surface,
     );
   }

@@ -2,16 +2,17 @@
 // Using our custom QuickFilters instead of the filter_navigation.dart one
 // export 'filter_navigation.dart';
 export 'filters/quick_filters.dart';
-export 'banners/promotion_banner.dart';
+export 'banners/featured_product_banner.dart';
+export 'banners/seasonal_collection_banner.dart';
 export 'navigation/navigation_header.dart';
 export 'buttons/load_more_button.dart';
 export 'sections/trend_report.dart';
-export 'banners/top_promotion_banner.dart';
-export 'banners/vacation_banner.dart';
+export 'banners/hero_deal_banner.dart';
 export 'sections/shop_by_brand_section.dart';
 export 'sections/shop_by_catalog_section.dart';
-export 'banners/island_escape_banner.dart';
 export 'sections/shop_the_latest_section.dart';
+
+// Note: island_escape_banner removed
 
 // New component exports
 export 'navigation/sticky_header_component.dart';
