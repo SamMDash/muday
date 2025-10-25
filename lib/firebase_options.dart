@@ -66,7 +66,7 @@ class DefaultFirebaseOptions {
     storageBucket: 'zemen-pro.firebasestorage.app',
     androidClientId: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
     iosClientId: '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
-    iosBundleId: 'com.zemen.zemen',
+    iosBundleId: 'com.hibir.zemen',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -77,7 +77,7 @@ class DefaultFirebaseOptions {
     storageBucket: 'zemen-pro.firebasestorage.app',
     androidClientId: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
     iosClientId: '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
-    iosBundleId: 'com.zemen.zemen',
+    iosBundleId: 'com.hibir.zemen',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

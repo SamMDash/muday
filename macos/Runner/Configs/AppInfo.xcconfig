@@ -8,7 +8,7 @@
 PRODUCT_NAME = zemen
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.zemen.zemen
+PRODUCT_BUNDLE_IDENTIFIER = com.hibir.zemen
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2025 com.zemen. All rights reserved.
