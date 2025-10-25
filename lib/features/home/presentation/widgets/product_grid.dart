@@ -89,7 +89,7 @@ class ProductGrid extends ConsumerWidget {
             : isTablet
             ? 3
             : 4;
-    final cardHeight = isMobile ? 370.0 : (isTablet ? 400.0 : 430.0);
+    final cardHeight = isMobile ? 500.0 : (isTablet ? 550.0 : 600.0);
     final availableHeight =
         screenHeight - 300; // Subtracting space for other UI elements
 
@@ -114,10 +114,9 @@ class ProductGrid extends ConsumerWidget {
       child: GridView.builder(
         shrinkWrap: true,
         physics: physics ?? const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          childAspectRatio:
-              0.6, // Further reduced to allow even more height for content
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: isMobile ? 200.0 : (isTablet ? 220.0 : 250.0),
+          childAspectRatio: 1.0, // Even more generous ratio for dynamic content
           crossAxisSpacing: 3.0,
           mainAxisSpacing: 3.0,
         ),

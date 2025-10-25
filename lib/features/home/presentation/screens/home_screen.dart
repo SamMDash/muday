@@ -8,8 +8,10 @@ import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
-import 'package:zemen/features/home/domain/models/trend_model.dart';
 import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/core/services/data_preloader.dart';
+import 'package:zemen/core/services/image_preloader.dart';
+import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -55,16 +57,85 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   /// Initializes product data on screen load.
   void _initializeData() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
+        // First try to load cached data
+        await _loadCachedData();
+
+        // Then fetch fresh data in background
         ref.read(productProvider.notifier).fetchProducts();
+
+        // Note: Image preloading is now done in build method with context
       } catch (e, stack) {
         LoggerService.logError(
-          'HomeScreen: Failed to fetch products',
+          'HomeScreen: Failed to initialize data',
           error: e,
           stackTrace: stack,
         );
       }
+    });
+  }
+
+  /// Load cached data to show immediately
+  Future<void> _loadCachedData() async {
+    try {
+      // Load cached categories
+      final cachedCategories = await DataPreloader.getPreloadedCategories();
+      if (cachedCategories != null && cachedCategories.isNotEmpty) {
+        LoggerService.logInfo(
+          'HomeScreen: Loaded ${cachedCategories.length} cached categories',
+        );
+      }
+
+      // Load cached products
+      final cachedProducts = await DataPreloader.getPreloadedTopProducts();
+      if (cachedProducts != null && cachedProducts.isNotEmpty) {
+        LoggerService.logInfo(
+          'HomeScreen: Loaded ${cachedProducts.length} cached products',
+        );
+      }
+    } catch (e) {
+      LoggerService.logError(
+        'HomeScreen: Failed to load cached data',
+        error: e,
+      );
+    }
+  }
+
+  /// Preload images for cached data
+  void _preloadImagesForCachedData(BuildContext context) {
+    // Schedule image preloading for next frame to avoid async gap
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      DataPreloader.getPreloadedTopProducts()
+          .then((cachedProducts) {
+            if (cachedProducts != null && cachedProducts.isNotEmpty) {
+              final imageUrls =
+                  cachedProducts
+                      .where((product) => product.images.isNotEmpty)
+                      .map((product) => product.images.first)
+                      .toList();
+
+              // Preload first few images for immediate viewport
+              // ignore: use_build_context_synchronously
+              ImagePreloader.preloadViewportImages(
+                context,
+                imageUrls.take(6).toList(),
+              );
+
+              // Mark remaining images for predictive loading
+              if (imageUrls.length > 6) {
+                ImagePreloader.preloadPredictiveImages(
+                  imageUrls.skip(6).toList(),
+                );
+              }
+            }
+          })
+          .catchError((e) {
+            LoggerService.logError(
+              'HomeScreen: Failed to preload images',
+              error: e,
+            );
+          });
     });
   }
 
@@ -87,86 +158,99 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   bool get wantKeepAlive => true;
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
-    // trendProvider removed / not available; we'll build trends from categories below
-    final trends = <TrendModel>[];
     final brandsAsync = ref.watch(primaryCategoryProvider);
 
-    // Convert model objects to maps for compatibility with existing components
-    final trendMaps =
-        trends
-            .map(
-              (trend) => {
-                'title': trend.title,
-                'imagePath': trend.imagePath,
-                'category': trend.category,
-              },
-            )
-            .toList();
+    // Preload images for cached products
+    _preloadImagesForCachedData(context);
 
     // Refresh positions on every build to ensure we've captured the shop latest position
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
-    return brandsAsync.when(
-      loading:
-          () => _buildScaffoldContent(
-            context,
-            [], // Pass empty list to show content immediately
-            trendMaps,
-            isMobile,
-          ),
-      error: (error, stack) {
-        LoggerService.logError(
-          'HomeScreen: Error loading brands',
-          error: error,
-          stackTrace: stack,
-        );
-        return Scaffold(
-          backgroundColor: AppDesignSystem.background,
-          body: Center(
-            child: Padding(
-              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 48,
-                    color: AppDesignSystem.error,
+
+    return FutureBuilder<List<CatalogItem>?>(
+      future: DataPreloader.getPreloadedCategories(),
+      builder: (context, cachedSnapshot) {
+        final cachedBrands = cachedSnapshot.data;
+
+        return brandsAsync.when(
+          loading: () {
+            // Show cached data immediately if available, otherwise show skeleton
+            if (cachedBrands != null && cachedBrands.isNotEmpty) {
+              return _buildScaffoldContent(
+                context,
+                cachedBrands,
+                [], // Empty trend maps for cached content
+                isMobile,
+              );
+            } else {
+              return _buildSkeletonContent(context, isMobile);
+            }
+          },
+          error: (error, stack) {
+            LoggerService.logError(
+              'HomeScreen: Error loading brands',
+              error: error,
+              stackTrace: stack,
+            );
+            // Show cached data if available, otherwise show error
+            if (cachedBrands != null && cachedBrands.isNotEmpty) {
+              return _buildScaffoldContent(
+                context,
+                cachedBrands,
+                [], // Empty trend maps for cached content
+                isMobile,
+              );
+            }
+            return Scaffold(
+              backgroundColor: AppDesignSystem.background,
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: AppDesignSystem.error,
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceMD),
+                      Text(
+                        'Unable to load brands',
+                        style: AppDesignSystem.titleMedium.copyWith(
+                          color: AppDesignSystem.error,
+                        ),
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceSM),
+                      Text(
+                        'Please check your connection and try again',
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceLG),
+                      FilledButton(
+                        onPressed: () => ref.refresh(primaryCategoryProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: AppDesignSystem.spaceMD),
-                  Text(
-                    'Unable to load brands',
-                    style: AppDesignSystem.titleMedium.copyWith(
-                      color: AppDesignSystem.error,
-                    ),
-                  ),
-                  SizedBox(height: AppDesignSystem.spaceSM),
-                  Text(
-                    'Please check your connection and try again',
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: AppDesignSystem.spaceLG),
-                  FilledButton(
-                    onPressed: () => ref.refresh(primaryCategoryProvider),
-                    child: const Text('Retry'),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
+          data: (brands) {
+            return _buildScaffoldContent(context, brands, [], isMobile);
+          },
         );
-      },
-      data: (brands) {
-        return _buildScaffoldContent(context, brands, trendMaps, isMobile);
       },
     );
   }
@@ -352,6 +436,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSkeletonContent(BuildContext context, bool isMobile) {
+    return Scaffold(
+      backgroundColor: AppDesignSystem.background,
+      body: SafeArea(child: SkeletonLoading.homeScreen()),
     );
   }
 

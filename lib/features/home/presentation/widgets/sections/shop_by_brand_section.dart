@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
+import '../../../../../core/services/data_preloader.dart';
 
 /// ShopByBrandSection displays a grid of top sellers/brands for navigation.
 /// Now uses real seller data from the API instead of static images.
@@ -13,32 +14,49 @@ class ShopByBrandSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sellersAsync = ref.watch(topSellersProvider);
+    return FutureBuilder<List<dynamic>?>(
+      future: DataPreloader.getPreloadedTopSellers(),
+      builder: (context, cachedSnapshot) {
+        final cachedSellers = cachedSnapshot.data ?? [];
 
-    return sellersAsync.when(
-      loading: () {
-        LoggerService.logInfo('ShopByBrandSection: Loading sellers...');
-        return _buildLoadingState(context);
-      },
-      error: (error, stack) {
-        LoggerService.logError(
-          'ShopByBrandSection: Error loading sellers',
-          error: error,
-          stackTrace: stack,
-        );
-        return _buildErrorState(context, error);
-      },
-      data: (sellers) {
-        LoggerService.logInfo(
-          'ShopByBrandSection: Loaded ${sellers.length} sellers',
-        );
-        // Debug: Log seller details
-        for (var seller in sellers) {
-          LoggerService.logInfo(
-            'Seller: ${seller.businessName}, Images: ${seller.businessImages.length}, First image: ${seller.businessImages.isNotEmpty ? seller.businessImages.first : 'none'}',
-          );
-        }
-        return _buildSellerGrid(context, sellers);
+        return ref
+            .watch(topSellersProvider)
+            .when(
+              loading: () {
+                LoggerService.logInfo('ShopByBrandSection: Loading sellers...');
+                // Show cached data immediately if available, otherwise show loading
+                if (cachedSellers.isNotEmpty) {
+                  return _buildSellerGrid(context, cachedSellers);
+                } else {
+                  return _buildLoadingState(context);
+                }
+              },
+              error: (error, stack) {
+                LoggerService.logError(
+                  'ShopByBrandSection: Error loading sellers',
+                  error: error,
+                  stackTrace: stack,
+                );
+                // Show cached data if available, otherwise show error
+                if (cachedSellers.isNotEmpty) {
+                  return _buildSellerGrid(context, cachedSellers);
+                } else {
+                  return _buildErrorState(context, error);
+                }
+              },
+              data: (sellers) {
+                LoggerService.logInfo(
+                  'ShopByBrandSection: Loaded ${sellers.length} sellers',
+                );
+                // Debug: Log seller details
+                for (var seller in sellers) {
+                  LoggerService.logInfo(
+                    'Seller: ${seller.businessName}, Images: ${seller.businessImages.length}, First image: ${seller.businessImages.isNotEmpty ? seller.businessImages.first : 'none'}',
+                  );
+                }
+                return _buildSellerGrid(context, sellers);
+              },
+            );
       },
     );
   }

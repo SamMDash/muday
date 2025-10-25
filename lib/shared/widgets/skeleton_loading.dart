@@ -9,7 +9,8 @@ class SkeletonLoading {
     double? width,
     double? height,
     double borderRadius = 8.0,
-  }) {    return Shimmer.fromColors(
+  }) {
+    return Shimmer.fromColors(
       baseColor: AppDesignSystem.outline,
       highlightColor: AppDesignSystem.surfaceVariant,
       child: Container(
@@ -24,7 +25,8 @@ class SkeletonLoading {
           children: [
             // Image placeholder
             Expanded(
-              flex: 3,              child: Container(
+              flex: 3,
+              child: Container(
                 decoration: BoxDecoration(
                   color: AppDesignSystem.surface,
                   borderRadius: BorderRadius.only(
@@ -109,7 +111,7 @@ class SkeletonLoading {
       ),
     );
   }
-  
+
   /// Horizontal list skeleton
   static Widget horizontalList({
     int itemCount = 6,
@@ -130,7 +132,7 @@ class SkeletonLoading {
       ),
     );
   }
-  
+
   /// Product detail skeleton
   static Widget productDetail(BuildContext context) {
     return SingleChildScrollView(
@@ -283,6 +285,199 @@ class SkeletonLoading {
       ),
     );
   }
+
+  /// Home screen banner skeleton
+  static Widget homeBanner({double height = 200, double borderRadius = 12.0}) {
+    return Shimmer.fromColors(
+      baseColor: AppDesignSystem.outline,
+      highlightColor: AppDesignSystem.surfaceVariant,
+      child: Container(
+        height: height,
+        margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(borderRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              // Image placeholder
+              Expanded(
+                flex: 2,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.surfaceVariant,
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              // Content placeholder
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Title placeholder
+                    Container(
+                      width: double.infinity,
+                      height: 20,
+                      color: AppDesignSystem.surfaceVariant,
+                    ),
+                    const SizedBox(height: 8),
+                    // Subtitle placeholder
+                    Container(
+                      width: double.infinity * 0.8,
+                      height: 16,
+                      color: AppDesignSystem.surfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    // Button placeholder
+                    Container(
+                      width: 100,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surfaceVariant,
+                        borderRadius: BorderRadius.circular(18.0),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Home screen section skeleton (with title and grid)
+  static Widget homeSection({
+    int itemCount = 4,
+    String? title,
+    double height = 280,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section title placeholder
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
+            child: Shimmer.fromColors(
+              baseColor: AppDesignSystem.outline,
+              highlightColor: AppDesignSystem.surfaceVariant,
+              child: Container(
+                width: 150,
+                height: 24,
+                color: AppDesignSystem.surface,
+              ),
+            ),
+          ),
+        // Products grid
+        SizedBox(
+          height: height,
+          child: horizontalList(itemCount: itemCount, height: height - 20),
+        ),
+      ],
+    );
+  }
+
+  /// Category navigation skeleton
+  static Widget categoryNavigation({int itemCount = 6}) {
+    return Shimmer.fromColors(
+      baseColor: AppDesignSystem.outline,
+      highlightColor: AppDesignSystem.surfaceVariant,
+      child: SizedBox(
+        height: 50,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          itemCount: itemCount,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(right: 12.0),
+              child: Container(
+                width: 80,
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.surface,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 60,
+                    height: 16,
+                    color: AppDesignSystem.surfaceVariant,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Complete home screen skeleton
+  static Widget homeScreen() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          // App bar placeholder
+          Shimmer.fromColors(
+            baseColor: AppDesignSystem.outline,
+            highlightColor: AppDesignSystem.surfaceVariant,
+            child: Container(
+              height: 56,
+              margin: const EdgeInsets.symmetric(horizontal: 16.0),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.surface,
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Search bar placeholder
+          Shimmer.fromColors(
+            baseColor: AppDesignSystem.outline,
+            highlightColor: AppDesignSystem.surfaceVariant,
+            child: Container(
+              height: 48,
+              margin: const EdgeInsets.symmetric(horizontal: 16.0),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.surface,
+                borderRadius: BorderRadius.circular(24.0),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Category navigation
+          categoryNavigation(),
+          const SizedBox(height: 16),
+          // Featured banner
+          homeBanner(),
+          const SizedBox(height: 24),
+          // Shop the latest section
+          homeSection(title: 'Shop the Latest', itemCount: 4),
+          const SizedBox(height: 24),
+          // Trend report section
+          homeSection(title: 'Trending Now', itemCount: 3),
+          const SizedBox(height: 24),
+          // Category spotlight
+          homeSection(title: 'Category Spotlight', itemCount: 4),
+          const SizedBox(height: 24),
+          // Shop by brand section
+          homeSection(title: 'Shop by Brand', itemCount: 6),
+          const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
 }
-
-

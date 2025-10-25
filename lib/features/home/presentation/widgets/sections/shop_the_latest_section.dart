@@ -5,6 +5,8 @@ import 'package:zemen/features/products/presentation/providers/product_provider.
 import '../../../../../core/design/app_design_system.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
+import 'package:zemen/core/services/data_preloader.dart';
+import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
 /// Displays the "Shop the Latest" section on the home screen with products
 ///
@@ -56,9 +58,11 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
   }
 
   // Section title widget extracted for clarity and reusability
-  Widget _buildSectionTitle(BuildContext context, bool isMobile) {
-    final productState = ref.read(productProvider);
-
+  Widget _buildSectionTitle(
+    BuildContext context,
+    bool isMobile,
+    List<dynamic> products,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 0.0 : AppDesignSystem.spaceXL,
@@ -79,7 +83,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
               SectionNavigator.navigateToSection(
                 context,
                 title: "Shop the Latest",
-                products: productState.products,
+                products: products,
                 createCartItemCallback: ProductGrid.createDefaultCartItem,
               );
             },
@@ -112,35 +116,53 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Title section with "Shop the Latest" and "See All" button
-        _buildSectionTitle(context, isMobile),
+    return FutureBuilder<List<dynamic>?>(
+      future: DataPreloader.getPreloadedTopProducts(),
+      builder: (context, cachedSnapshot) {
+        final cachedProducts = cachedSnapshot.data ?? [];
 
-        SizedBox(height: AppDesignSystem.spaceSM),
-        // Product grid - using RepaintBoundary for better performance
-        RepaintBoundary(
-          child: ProductGrid(
-            products: productState.products,
-            isLoading: productState.isLoading,
-            createCartItemCallback: ProductGrid.createDefaultCartItem,
-            heroTagPrefix: 'shop_latest',
-          ),
-        ),
+        // Use cached products if available, otherwise use fresh products
+        final displayProducts =
+            cachedProducts.isNotEmpty ? cachedProducts : productState.products;
+        final isLoading = cachedProducts.isEmpty && productState.isLoading;
 
-        SizedBox(height: AppDesignSystem.spaceLG),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Title section with "Shop the Latest" and "See All" button
+            _buildSectionTitle(context, isMobile, displayProducts),
 
-        // Load more button
-        Center(
-          child: LoadMoreButton(
-            isLoading: widget.isLoadingMore,
-            onPressed: widget.onLoadMore,
-          ),
-        ),
+            SizedBox(height: AppDesignSystem.spaceSM),
 
-        SizedBox(height: AppDesignSystem.space2XL),
-      ],
+            // Show skeleton loading if no cached data and still loading
+            if (isLoading)
+              SkeletonLoading.productGrid()
+            else
+              // Product grid - using RepaintBoundary for better performance
+              RepaintBoundary(
+                child: ProductGrid(
+                  products: displayProducts,
+                  isLoading:
+                      false, // Don't show loading state since we have cached data
+                  createCartItemCallback: ProductGrid.createDefaultCartItem,
+                  heroTagPrefix: 'shop_latest',
+                ),
+              ),
+
+            SizedBox(height: AppDesignSystem.spaceLG),
+
+            // Load more button
+            Center(
+              child: LoadMoreButton(
+                isLoading: widget.isLoadingMore,
+                onPressed: widget.onLoadMore,
+              ),
+            ),
+
+            SizedBox(height: AppDesignSystem.space2XL),
+          ],
+        );
+      },
     );
   }
 }

@@ -40,6 +40,7 @@ import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added 
 import 'features/help/presentation/screens/help_center_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
+import 'core/services/data_preloader.dart'; // Added for background data preloading
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
@@ -114,6 +115,7 @@ Future<void> _initializeApp() async {
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
   await _initializeAuth();
+  await _initializeDataPreloading();
 }
 
 /// Initialize path provider for persistent storage
@@ -160,6 +162,19 @@ Future<void> _initializeAuth() async {
     await _preloadAuthState();
   } catch (e) {
     log('Auth preload failed - will initialize on demand: $e');
+  }
+}
+
+/// Initialize background data preloading
+Future<void> _initializeDataPreloading() async {
+  try {
+    // Start background preloading - don't await to avoid blocking app launch
+    DataPreloader.startBackgroundPreloading();
+    log('Background data preloading initiated');
+  } catch (e) {
+    log(
+      'Data preloading initialization failed - continuing without preloading: $e',
+    );
   }
 }
 

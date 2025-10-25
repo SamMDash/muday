@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
+import 'package:zemen/core/services/data_preloader.dart';
 
 /// CategorySpotlightSection displays featured categories with hero products
 class CategorySpotlightSection extends ConsumerWidget {
@@ -11,44 +12,54 @@ class CategorySpotlightSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productState = ref.watch(productProvider);
-    final categories = _getFeaturedCategories(productState.products);
+    return FutureBuilder<List<dynamic>?>(
+      future: DataPreloader.getPreloadedTopProducts(),
+      builder: (context, cachedSnapshot) {
+        final cachedProducts = cachedSnapshot.data ?? [];
+        final productState = ref.watch(productProvider);
 
-    if (categories.isEmpty) {
-      return const SizedBox.shrink();
-    }
+        // Use cached products if available, otherwise use fresh products
+        final displayProducts =
+            cachedProducts.isNotEmpty ? cachedProducts : productState.products;
+        final categories = _getFeaturedCategories(displayProducts);
 
-    final isMobile = AppDesignSystem.isMobile(context);
+        if (categories.isEmpty) {
+          return const SizedBox.shrink();
+        }
 
-    return Container(
-      margin: EdgeInsets.only(
-        left: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
-        ),
-        right: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
-        ),
-        top: 0, // Remove top margin
-        bottom: 0, // Remove bottom margin
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          _buildHeader(context, isMobile),
+        final isMobile = AppDesignSystem.isMobile(context);
 
-          SizedBox(height: AppDesignSystem.spaceMD),
+        return Container(
+          margin: EdgeInsets.only(
+            left: AppDesignSystem.getResponsiveValue(
+              context,
+              mobile: AppDesignSystem.spaceLG,
+              tablet: AppDesignSystem.spaceXL,
+              desktop: AppDesignSystem.space2XL,
+            ),
+            right: AppDesignSystem.getResponsiveValue(
+              context,
+              mobile: AppDesignSystem.spaceLG,
+              tablet: AppDesignSystem.spaceXL,
+              desktop: AppDesignSystem.space2XL,
+            ),
+            top: 0, // Remove top margin
+            bottom: 0, // Remove bottom margin
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              _buildHeader(context, isMobile),
 
-          // Categories grid
-          _buildCategoriesGrid(context, categories, isMobile),
-        ],
-      ),
+              SizedBox(height: AppDesignSystem.spaceMD),
+
+              // Categories grid
+              _buildCategoriesGrid(context, categories, isMobile),
+            ],
+          ),
+        );
+      },
     );
   }
 
