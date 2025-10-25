@@ -430,10 +430,16 @@ class ProductCardState extends ConsumerState<ProductCard>
     final isSmallScreen = screenSize.width < 768;
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
 
-    // Calculate image height dynamically based on available width and aspect ratio
-    // Use 75% of the calculated card height for the image, leaving 25% for content
-    final cardHeight = screenSize.height * 0.6; // Based on GridView aspect ratio
-    final imageHeight = cardHeight * 0.75; // 75% for image, 25% for content
+    // Calculate image height dynamically based on available width
+    // Use aspect ratio of 0.55 (width:height) from grid, so height = width / 0.55
+    // Use 65% of calculated height for image, leaving 35% for content
+    final availableWidth =
+        screenSize.width /
+        (isSmallScreen ? 2 : 3); // Approximate grid cell width
+    final calculatedCardHeight =
+        availableWidth / 0.55; // Based on grid aspect ratio
+    final imageHeight =
+        calculatedCardHeight * 0.65; // 65% for image, 35% for content
 
     return Consumer(
       builder: (context, ref, child) {
@@ -465,7 +471,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                       // Product Info - Wrapped in Flexible to prevent overflow
                       Flexible(
                         child: Padding(
-                          padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                          padding: EdgeInsets.all(
+                            AppDesignSystem.spaceXS,
+                          ), // Reduced padding
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
@@ -499,46 +507,39 @@ class ProductCardState extends ConsumerState<ProductCard>
                                                 : AppDesignSystem
                                                     .onSurfaceVariant,
                                       ),
-                                      iconSize: AppDesignSystem.iconSizeMD,
-                                      padding: EdgeInsets.all(
-                                        AppDesignSystem.spaceXS,
-                                      ),
+                                      iconSize:
+                                          AppDesignSystem
+                                              .iconSizeSM, // Smaller icon
+                                      padding: EdgeInsets.zero, // No padding
                                       constraints: BoxConstraints(
-                                        minWidth: 32,
-                                        minHeight: 32,
+                                        minWidth: 24, // Smaller constraints
+                                        minHeight: 24,
                                       ),
                                     ),
                                 ],
                               ),
 
-                              SizedBox(height: AppDesignSystem.spaceXS),
-
+                              SizedBox(height: 2), // Fixed small spacing
                               // Title
                               Text(
                                 widget.name,
-                                style: AppDesignSystem.bodyMedium.copyWith(
+                                style: AppDesignSystem.bodySmall.copyWith(
+                                  // Smaller text
                                   fontWeight: FontWeight.w600,
                                 ),
-                                maxLines: isSmallScreen ? 1 : 2,
+                                maxLines: 1, // Always 1 line to save space
                                 overflow: TextOverflow.ellipsis,
                               ),
 
-                              SizedBox(height: AppDesignSystem.spaceXS),
-
-                              // Seller info (if enabled)
-                              if (widget.showSellerInfo &&
-                                  widget.product != null) ...[
-                                _buildSellerInfo(),
-                                SizedBox(height: AppDesignSystem.spaceXS),
-                              ],
-
+                              SizedBox(height: 2), // Fixed small spacing
                               // Price Section
                               _buildPriceSection(hasDiscount),
 
-                              // Trust indicators (if enabled)
-                              if (widget.showTrustIndicators &&
+                              // Trust indicators only on larger screens or when there's space
+                              if (!isSmallScreen &&
+                                  widget.showTrustIndicators &&
                                   widget.product != null) ...[
-                                SizedBox(height: AppDesignSystem.spaceXS),
+                                SizedBox(height: 2),
                                 ProductTrustIndicators(
                                   rating: widget.product!.rating,
                                   reviewCount: widget.product!.reviewCount,
@@ -556,11 +557,11 @@ class ProductCardState extends ConsumerState<ProductCard>
                               // Color and Size Options - Interactive selectors like preview
                               if (widget.variants != null &&
                                   widget.variants!.isNotEmpty) ...[
-                                SizedBox(height: AppDesignSystem.spaceXS),
+                                SizedBox(height: 2), // Reduced spacing
                                 _buildInteractiveColorSizeSelectors(),
                               ] else if (widget.color.isNotEmpty) ...[
                                 // Fallback to legacy color options
-                                SizedBox(height: AppDesignSystem.spaceXS),
+                                SizedBox(height: 2), // Reduced spacing
                                 _buildColorOptions(theme, isSmallScreen),
                               ],
                             ],
@@ -744,37 +745,6 @@ class ProductCardState extends ConsumerState<ProductCard>
               ),
             ),
           ),
-      ],
-    );
-  }
-
-  Widget _buildSellerInfo() {
-    return Row(
-      children: [
-        Icon(
-          Icons.store,
-          size: AppDesignSystem.iconSizeSM,
-          color: AppDesignSystem.onSurfaceVariant,
-        ),
-        SizedBox(width: AppDesignSystem.spaceXS),
-        Expanded(
-          child: Text(
-            widget.product?.sellerName ?? 'Unknown Seller',
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (widget.product?.isVerifiedSeller == true) ...[
-          SizedBox(width: AppDesignSystem.spaceXS),
-          Icon(
-            Icons.verified,
-            size: AppDesignSystem.iconSizeSM,
-            color: AppDesignSystem.success,
-          ),
-        ],
       ],
     );
   }

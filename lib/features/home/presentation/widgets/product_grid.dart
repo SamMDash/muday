@@ -82,19 +82,17 @@ class ProductGrid extends ConsumerWidget {
     final isMobile = screenWidth <= 768;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
-    // Calculate dimensions for the grid and cards
-    final crossAxisCount =
-        isMobile
-            ? 2
-            : isTablet
-            ? 3
-            : 4;
-    final cardHeight = isMobile ? 500.0 : (isTablet ? 550.0 : 600.0);
+    // Calculate available space accounting for padding
     final availableHeight =
-        screenHeight - 300; // Subtracting space for other UI elements
+        screenHeight - 300; // Subtract space for other UI elements
 
-    // Determine max items based on screen dimensions if not specified
-    final maxRows = (availableHeight / cardHeight).floor();
+    // Determine cross axis count based on screen size
+    final crossAxisCount = isMobile ? 2 : (isTablet ? 3 : 4);
+
+    // Determine max items based on available height
+    final maxRows =
+        (availableHeight / 400.0)
+            .floor(); // Use reasonable default height estimate
     final calculatedMaxItems =
         maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
 
@@ -106,17 +104,20 @@ class ProductGrid extends ConsumerWidget {
 
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
-    } // Set padding based on provided values or default to responsive padding
+    }
+
+    // Set padding based on provided values or default to responsive padding
     final effectivePadding =
         padding ?? const EdgeInsets.symmetric(horizontal: 4.0);
+
     return Container(
       padding: effectivePadding,
       child: GridView.builder(
         shrinkWrap: true,
         physics: physics ?? const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: isMobile ? 200.0 : (isTablet ? 220.0 : 250.0),
-          childAspectRatio: 0.5, // Taller cards for better image display
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          childAspectRatio: 0.55, // Increased height for content accommodation
           crossAxisSpacing: 3.0,
           mainAxisSpacing: 3.0,
         ),
