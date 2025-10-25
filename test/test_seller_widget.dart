@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'lib/shared/providers/navigation_providers.dart';
-import 'lib/shared/services/seller_service.dart';
-import 'lib/shared/services/logger_service.dart';
+import '../lib/shared/providers/navigation_providers.dart';
+import '../lib/shared/services/seller_service.dart';
+import '../lib/shared/services/logger_service.dart';
 
 void main() {
   runApp(ProviderScope(child: MyApp()));

@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'lib/app/config/config.dart';
+import '../lib/app/config/config.dart';
 
 Future<void> main() async {
   stdout.writeln('Testing Seller API directly...');
