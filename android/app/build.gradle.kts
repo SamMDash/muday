@@ -38,8 +38,8 @@ android {
     
     buildTypes {
         debug {
-            // Remove debug suffix to match Firebase config
-            // applicationIdSuffix = ".debug"
+            // Add debug suffix to differentiate from release builds
+            applicationIdSuffix = ".debug"
             isDebuggable = true
         }
         release {
