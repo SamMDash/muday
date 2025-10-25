@@ -116,7 +116,7 @@ class ProductGrid extends ConsumerWidget {
         physics: physics ?? const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: isMobile ? 200.0 : (isTablet ? 220.0 : 250.0),
-          childAspectRatio: 1.0, // Even more generous ratio for dynamic content
+          childAspectRatio: 0.5, // Taller cards for better image display
           crossAxisSpacing: 3.0,
           mainAxisSpacing: 3.0,
         ),

@@ -431,9 +431,9 @@ class ProductCardState extends ConsumerState<ProductCard>
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
 
     // Calculate image height dynamically based on available width and aspect ratio
-    // Use 65% of the calculated card height for the image, leaving 35% for content
-    final cardHeight = screenSize.width * 1.0; // Based on GridView aspect ratio
-    final imageHeight = cardHeight * 0.65; // 65% for image, 35% for content
+    // Use 75% of the calculated card height for the image, leaving 25% for content
+    final cardHeight = screenSize.height * 0.6; // Based on GridView aspect ratio
+    final imageHeight = cardHeight * 0.75; // 75% for image, 25% for content
 
     return Consumer(
       builder: (context, ref, child) {
