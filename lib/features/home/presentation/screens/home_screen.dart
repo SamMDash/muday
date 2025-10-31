@@ -82,17 +82,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       // Load cached categories
       final cachedCategories = await DataPreloader.getPreloadedCategories();
       if (cachedCategories != null && cachedCategories.isNotEmpty) {
-        LoggerService.logInfo(
-          'HomeScreen: Loaded ${cachedCategories.length} cached categories',
-        );
+        // Categories loaded successfully
       }
 
       // Load cached products
       final cachedProducts = await DataPreloader.getPreloadedTopProducts();
       if (cachedProducts != null && cachedProducts.isNotEmpty) {
-        LoggerService.logInfo(
-          'HomeScreen: Loaded ${cachedProducts.length} cached products',
-        );
+        // Products loaded successfully
       }
     } catch (e) {
       LoggerService.logError(

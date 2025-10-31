@@ -168,9 +168,6 @@ class ProductCardState extends ConsumerState<ProductCard>
           // If no category colors were loaded, try to load general colors as fallback
           final categoryColors = container.read(categoryColorsProvider);
           if (categoryColors.isEmpty) {
-            debugPrint(
-              'ProductCard: No category colors found, loading general colors as fallback',
-            );
             // Load general colors and store them for mapping
             final attributeService = container.read(attributeServiceProvider);
             final generalColors = await attributeService.getColors();
@@ -178,9 +175,6 @@ class ProductCardState extends ConsumerState<ProductCard>
               setState(() {
                 _categoryColors = generalColors;
               });
-              debugPrint(
-                'ProductCard: Loaded ${generalColors.length} general colors as fallback',
-              );
             }
           }
         } catch (e) {
@@ -283,18 +277,8 @@ class ProductCardState extends ConsumerState<ProductCard>
     String colorName,
     List<AttributeValue> categoryColors,
   ) {
-    // Debug: print what we're trying to map
-    debugPrint(
-      'ProductCard: Mapping color "$colorName" with ${categoryColors.length} category colors',
-    );
-
     // First, try to find the color in category colors from provider
     for (final colorAttr in categoryColors) {
-      // Debug: print category color info
-      debugPrint(
-        'ProductCard: Checking category color: ${colorAttr.displayName} (${colorAttr.value}) id:${colorAttr.id} - hex: ${colorAttr.hexCode}',
-      );
-
       // Match by id (for when product.colors contains IDs), display name, or value
       if (colorAttr.id == colorName ||
           colorAttr.displayName.toLowerCase() == colorName.toLowerCase() ||
@@ -307,14 +291,8 @@ class ProductCardState extends ConsumerState<ProductCard>
                     ? colorAttr.hexCode!.substring(1)
                     : colorAttr.hexCode!;
             final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
-            debugPrint(
-              'ProductCard: Found hex color for "$colorName": ${colorAttr.hexCode} -> $color',
-            );
             return color;
           } catch (e) {
-            debugPrint(
-              'ProductCard: Error parsing hex code ${colorAttr.hexCode}: $e',
-            );
             // If parsing fails, continue to fallback
           }
         }
@@ -445,9 +423,6 @@ class ProductCardState extends ConsumerState<ProductCard>
       builder: (context, ref, child) {
         // Get category colors from provider (loaded asynchronously in initState)
         _categoryColors = ref.watch(categoryColorsProvider);
-        debugPrint(
-          'ProductCard: Watching ${_categoryColors.length} category colors for "${widget.category}"',
-        );
 
         return MouseRegion(
           onEnter: (_) => _controller.forward(),
@@ -839,11 +814,7 @@ class ProductCardState extends ConsumerState<ProductCard>
   }
 
   Widget _buildColorOptions(ThemeData theme, bool isSmallScreen) {
-    debugPrint(
-      'ProductCard: Building color options for colors: ${widget.color}',
-    );
     if (widget.color.isEmpty) {
-      debugPrint('ProductCard: No colors to display');
       return const SizedBox.shrink();
     }
 

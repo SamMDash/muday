@@ -59,11 +59,6 @@ class SellerService {
       final encodedCategory = Uri.encodeComponent(categoryUpper);
       final url = ApiConfig.getUrl('/sellers/category/$encodedCategory');
 
-      // Debug logging for network URL
-      if (kDebugMode) {
-        debugPrint('SellerService.getSellersByCategory: Fetching $url');
-      }
-
       final response = await _apiService.get(url);
 
       final data = response.data;
