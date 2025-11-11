@@ -137,6 +137,9 @@ class ProductCardState extends ConsumerState<ProductCard>
   late Animation<double> _scaleAnimation;
   List<AttributeValue> _categoryColors =
       []; // Store category colors for color mapping
+  
+  // Cache for color mapping to avoid repeated expensive computations
+  final Map<String, Color> _colorCache = {};
 
   @override
   void initState() {
@@ -277,6 +280,11 @@ class ProductCardState extends ConsumerState<ProductCard>
     String colorName,
     List<AttributeValue> categoryColors,
   ) {
+    // Check cache first to avoid expensive computation
+    if (_colorCache.containsKey(colorName)) {
+      return _colorCache[colorName]!;
+    }
+    
     // First, try to find the color in category colors from provider
     for (final colorAttr in categoryColors) {
       // Match by id (for when product.colors contains IDs), display name, or value
@@ -291,6 +299,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                     ? colorAttr.hexCode!.substring(1)
                     : colorAttr.hexCode!;
             final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+            _colorCache[colorName] = color;  // Cache the result
             return color;
           } catch (e) {
             // If parsing fails, continue to fallback
@@ -313,7 +322,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                       value.hexCode!.startsWith('#')
                           ? value.hexCode!.substring(1)
                           : value.hexCode!;
-                  return Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+                  final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+                  _colorCache[colorName] = color;  // Cache the result
+                  return color;
                 } catch (e) {
                   // If parsing fails, continue to fallback
                 }
@@ -327,7 +338,9 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Check if it's a direct hex color code
     if (colorName.startsWith('#') && colorName.length == 7) {
       try {
-        return Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
+        final color = Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
+        _colorCache[colorName] = color;  // Cache the result
+        return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
       }
@@ -336,7 +349,9 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Handle common hex code formats without #
     if (colorName.length == 6 && !colorName.contains(' ')) {
       try {
-        return Color(int.parse(colorName, radix: 16) + 0xFF000000);
+        final color = Color(int.parse(colorName, radix: 16) + 0xFF000000);
+        _colorCache[colorName] = color;  // Cache the result
+        return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
       }
@@ -397,7 +412,9 @@ class ProductCardState extends ConsumerState<ProductCard>
         // For unknown color IDs or names, generate a consistent color based on hash
         final hash = colorName.hashCode;
         final hue = (hash % 360).toDouble();
-        return HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
+        final color = HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
+        _colorCache[colorName] = color;  // Cache the result
+        return color;
     }
   }
 
