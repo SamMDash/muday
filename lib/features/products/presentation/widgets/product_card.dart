@@ -419,12 +419,14 @@ class ProductCardState extends ConsumerState<ProductCard>
     final imageHeight =
         calculatedCardHeight * 0.65; // 65% for image, 35% for content
 
-    return Consumer(
-      builder: (context, ref, child) {
-        // Get category colors from provider (loaded asynchronously in initState)
-        _categoryColors = ref.watch(categoryColorsProvider);
+    // Wrap entire card in RepaintBoundary to prevent unnecessary repaints
+    return RepaintBoundary(
+      child: Consumer(
+        builder: (context, ref, child) {
+          // Get category colors from provider (loaded asynchronously in initState)
+          _categoryColors = ref.watch(categoryColorsProvider);
 
-        return MouseRegion(
+          return MouseRegion(
           onEnter: (_) => _controller.forward(),
           onExit: (_) => _controller.reverse(),
           child: GestureDetector(
@@ -550,7 +552,8 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
           ),
         );
-      },
+        },
+      ),
     );
   }
 
@@ -1106,6 +1109,11 @@ class ProductCardState extends ConsumerState<ProductCard>
                   : CachedNetworkImage(
                     imageUrl: imageUrl,
                     fit: BoxFit.cover,
+                    // Add memory cache constraints to reduce memory usage
+                    memCacheHeight: (imageHeight * 2).toInt(),
+                    memCacheWidth: 600,
+                    maxHeightDiskCache: 1000,
+                    maxWidthDiskCache: 800,
                     placeholder:
                         (context, url) => Shimmer.fromColors(
                           baseColor: AppDesignSystem.surfaceVariant,

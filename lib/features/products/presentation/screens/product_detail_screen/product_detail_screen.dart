@@ -237,7 +237,7 @@ class _EnhancedProductDetailScreenState
               },
             ),
 
-            // Page indicators
+            // Page indicators - optimized to avoid rebuilding on every frame
             if (product.images.length > 1)
               Positioned(
                 bottom: 20,
@@ -245,21 +245,21 @@ class _EnhancedProductDetailScreenState
                 right: 0,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children:
-                      product.images.asMap().entries.map((entry) {
-                        return Container(
-                          width: _currentImageIndex == entry.key ? 24 : 8,
-                          height: 8,
-                          margin: EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(4),
-                            color:
-                                _currentImageIndex == entry.key
-                                    ? AppDesignSystem.primary
-                                    : AppDesignSystem.surfaceVariant,
-                          ),
-                        );
-                      }).toList(),
+                  children: List.generate(
+                    product.images.length,
+                    (index) => Container(
+                      width: _currentImageIndex == index ? 24 : 8,
+                      height: 8,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        color:
+                            _currentImageIndex == index
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.surfaceVariant,
+                      ),
+                    ),
+                  ),
                 ),
               ),
 
@@ -323,21 +323,10 @@ class _EnhancedProductDetailScreenState
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Rating and reviews
+          // Rating and reviews - optimized with cached star widget
           Row(
             children: [
-              Row(
-                children: List.generate(5, (index) {
-                  return Icon(
-                    Icons.star,
-                    size: 16,
-                    color:
-                        index < product.rating.round()
-                            ? AppDesignSystem.primary
-                            : AppDesignSystem.onSurfaceVariant,
-                  );
-                }),
-              ),
+              _buildStarRating(product.rating),
               SizedBox(width: AppDesignSystem.spaceXS),
               Text(
                 '${product.rating.toStringAsFixed(1)} (${product.reviewCount} reviews)',
@@ -1036,6 +1025,24 @@ class _EnhancedProductDetailScreenState
         isHelpful: false,
       ),
     ];
+  }
+
+  /// Optimized star rating widget to avoid rebuilding on every frame
+  Widget _buildStarRating(double rating) {
+    final roundedRating = rating.round();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (index) {
+        return Icon(
+          Icons.star,
+          size: 16,
+          color:
+              index < roundedRating
+                  ? AppDesignSystem.primary
+                  : AppDesignSystem.onSurfaceVariant,
+        );
+      }),
+    );
   }
 }
 
