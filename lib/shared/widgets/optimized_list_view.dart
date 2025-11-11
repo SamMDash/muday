@@ -6,6 +6,7 @@ import '../../core/utilities/performance_utility.dart';
 /// - RepaintBoundary for items
 /// - Semantic indexing
 /// - Keep alives for better scrolling performance
+/// - ValueKey for items to improve widget reuse
 class OptimizedListView<T> extends StatelessWidget {
   final List<T> items;
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
