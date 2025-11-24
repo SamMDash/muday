@@ -68,7 +68,7 @@ class ImagePreloader {
     await _updatePreloadedImagesCache();
   }
 
-  /// Preload a single image
+  /// Preload a single image with size constraints
   static Future<void> _preloadSingleImage(
     BuildContext? context,
     String imageUrl, {
@@ -83,8 +83,13 @@ class ImagePreloader {
 
     try {
       if (context != null && context.mounted) {
-        // Use precacheImage for immediate viewport images
-        await precacheImage(NetworkImage(imageUrl), context);
+        // Use precacheImage with ResizeImage for memory efficiency
+        final imageProvider = ResizeImage(
+          NetworkImage(imageUrl),
+          width: 800,  // Limit width to reduce memory usage
+          height: 1000, // Limit height to reduce memory usage
+        );
+        await precacheImage(imageProvider, context);
       }
       // For predictive loading, we don't actually load the image here
       // It will be loaded when it becomes visible
