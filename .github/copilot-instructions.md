@@ -1,3 +1,50 @@
+## AI Agent Instructions — Zemen (concise)
+
+Purpose: get an AI coding agent productive fast. Keep edits small, precise, and repository-aware.
+
+**Project snapshot**
+- Flutter app with feature-first, clean architecture: `lib/features/*`, `lib/core/*`, `lib/shared/*`.
+- Key stacks: Riverpod, GoRouter, Firebase, Stripe. Docker used for full dev stack.
+
+**Critical editing rules (must follow)**
+- Make only small, atomic edits (<= 100 lines). Prefer updating existing files over creating new ones.
+- Run `flutter analyze lib/shared/ --fatal-infos` before/after changes.
+- Preserve `AppDesignSystem` usage (see `lib/core/design/app_design_system.dart`).
+- Replace `DesignSystem` if encountered; use `AppDesignSystem` APIs.
+
+**Where to look first (examples)**
+- Auth: `lib/features/auth/services/auth_service.dart` (auth provider patterns).
+- Routing: `main.dart` + GoRouter route definitions.
+- Shared navigation helper: `lib/shared/services/navigation_service.dart`.
+- Tests: `test/` and `integration_test/user_flow_test.dart` (tests often need `TestWidgetsFlutterBinding.ensureInitialized()`).
+
+**Build / test / run commands**
+- Static analysis: `flutter analyze lib/shared/ --fatal-infos` (VS Code task provided).
+- Unit tests: `flutter test` (ensure test bindings are initialized).
+- Local run (dev container): use `scripts/run.sh` / `scripts/build.sh` or Docker compose (`docker-compose.yml`).
+
+**Repository conventions**
+- Feature module layout: `data/`, `presentation/`, `services/`, `utils/` under each feature.
+- State via Riverpod: prefer `Provider`/`StateNotifierProvider` and `ref.watch()` in `ConsumerWidget`.
+- No `print()` in production code — use the project's `Logger`/`LoggerConfig`.
+- Step edits: list intended files & rationale in a short PR body.
+
+**Integration & infra notes**
+- Firebase initialized in `main.dart` — be careful changing boot sequence.
+- Payment flow uses Stripe; routes live under `features/checkout` and `/checkout/*` paths.
+- Docker and `scripts/` orchestrate the full stack; use `--profile with-database` or `with-redis` for DB/Redis in compose.
+
+**When you must change tests or CI**
+- If tests fail due to missing bindings, add `TestWidgetsFlutterBinding.ensureInitialized()` at test top.
+- Do not modify CI workflows unless explicitly asked; document changes in PR.
+
+**Safety & scope**
+- Do not attempt large refactors across many files in one patch. Break into sequenced PRs.
+- If a fix requires updating many packages or major refactors, create an RFC issue and request human approval.
+
+If anything above is unclear or you want the more verbose original doc re-included, say which sections to expand.
+
+Last updated: Nov 2025
 # AI Agent Instructions for Zemen Flutter E-commerce App
 
 ## 🎯 Project Identity & Context

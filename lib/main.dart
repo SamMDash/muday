@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'core/design/app_design_system.dart';
+import 'features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
@@ -115,6 +117,16 @@ Future<void> _initializeApp() async {
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
   await _initializeAuth();
+  // Decide whether to show onboarding on first launch
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final seenOnboarding = prefs.getBool('seenOnboarding') ?? false;
+    appInitialLocation = seenOnboarding ? '/' : '/onboarding';
+    log('Onboarding seen: $seenOnboarding; initialLocation=$appInitialLocation');
+  } catch (e) {
+    log('Could not read onboarding flag: $e');
+    appInitialLocation = '/';
+  }
   await _initializeDataPreloading();
 }
 
@@ -213,15 +225,23 @@ Future<void> _preloadAuthState() async {
   }
 }
 
+// App initial route - can be changed during initialization (onboarding)
+String appInitialLocation = '/';
+
 // Create a router provider to make the router accessible throughout the app
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: appInitialLocation,
     routes: [
       GoRoute(
         path: '/',
         name: 'home',
         builder: (context, state) => TabsScreen(),
+        ),
+        GoRoute(
+          path: '/onboarding',
+          name: 'onboarding',
+          builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/login',

@@ -126,7 +126,7 @@ flutter:
     - assets/images/leather/infinite_lether/
     - assets/images/leather/sabawian_lether/
     - assets/images/leather/tibeb_lether/
-    - assets/images/jewellery/
+    # removed missing directory entry: assets/images/jewellery/
   
   # Don't individually specify flutter_signin_button assets
   # The package should handle its own assets
