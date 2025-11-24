@@ -1,24 +1,32 @@
 {
-  "name": "Flutter Development Container",
+  "name": "Zemen Flutter Dev Container",
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "runArgs": [
-    "--init"
-  ],
-  "mounts": [
-    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
-  ],
+  "features": {
+    "ghcr.io/devcontainers/features/flutter:1": {},
+    "ghcr.io/devcontainers/features/android-sdk:1": {
+      "components": "platform-tools,build-tools;33.0.0,platforms;android-33"
+    },
+    "ghcr.io/devcontainers/features/java:1": {
+      "installOpenJdk": "11"
+    }
+  },
   "customizations": {
     "vscode": {
       "extensions": [
         "Dart-Code.flutter",
         "Dart-Code.dart-code",
-        "ms-vscode-remote.remote-containers"
+        "ms-azuretools.vscode-docker"
       ]
     }
   },
-  "remoteUser": "flutter",
-  "workspaceFolder": "/workspaces/zemen-flutter",
-  "postCreateCommand": "flutter pub get && flutter run -d web-server"
+  "postCreateCommand": "flutter doctor -v && flutter pub get",
+  "containerEnv": {
+    "ANDROID_HOME": "/opt/android/sdk",
+    "ANDROID_SDK_ROOT": "/opt/android/sdk"
+  },
+  "workspaceFolder": "/workspaces/zemen_flutter",
+  "remoteUser": "vscode",
+  "forwardPorts": [8080, 5037]
 }

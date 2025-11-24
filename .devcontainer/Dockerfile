@@ -1,54 +1,33 @@
-# Use official Ubuntu 22.04 image
-FROM ubuntu:22.04
+FROM mcr.microsoft.com/devcontainers/universal:2
 
-# Install dependencies for Flutter
-RUN apt-get update && apt-get install -y \
-    curl \
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
     git \
+    curl \
     unzip \
     xz-utils \
     zip \
+    build-essential \
     libglu1-mesa \
-    wget \
-    lib32stdc++6 \
-    lib32z1 \
-    openjdk-21-jdk \
+    libgtk-3-0 \
+    libnotify4 \
+    libnss3 \
+    libxss1 \
+    libasound2 \
+    libatk1.0-0 \
+    libcups2 \
     ca-certificates \
-    sudo \
-    procps \
-    apt-transport-https \
-    software-properties-common \
-    gnupg-agent \
-    iputils-ping \
-    && rm -rf /var/lib/apt/lists/*
+    openjdk-11-jdk \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
 
-# Install Docker CLI
-RUN curl -fsSL https://get.docker.com -o get-docker.sh \
-    && sh get-docker.sh \
-    && rm get-docker.sh \
-    && apt-get clean
+# Create Android SDK directory (features may populate it)
+RUN mkdir -p /opt/android/sdk && chown -R vscode:vscode /opt/android
 
-# Add flutter user to avoid running as root
-RUN useradd -m flutter && echo "flutter ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+ENV ANDROID_HOME=/opt/android/sdk
+ENV ANDROID_SDK_ROOT=/opt/android/sdk
+ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
 
-# Add flutter user to the docker group so it can interact with the host's Docker daemon
-RUN groupadd docker || true && usermod -aG docker flutter
-
-USER flutter
-WORKDIR /home/flutter
-
-# Set Flutter paths
-ENV FLUTTER_HOME=/home/flutter/flutter
-ENV PATH="${FLUTTER_HOME}/bin:${FLUTTER_HOME}/bin/cache/dart-sdk/bin:${PATH}"
-
-# Clone Flutter SDK (stable branch)
-RUN git clone https://github.com/flutter/flutter.git -b stable --depth 1 $FLUTTER_HOME
-
-# Upgrade to latest stable Flutter version
-RUN flutter upgrade
-
-# Run flutter doctor to pre-download Dart SDK and dependencies
-RUN flutter doctor
-
-# Set the entrypoint for the container to a simple shell
-CMD ["/bin/bash"]
+USER vscode
