@@ -23,7 +23,6 @@ class ShopByBrandSection extends ConsumerWidget {
             .watch(topSellersProvider)
             .when(
               loading: () {
-                LoggerService.logInfo('ShopByBrandSection: Loading sellers...');
                 // Show cached data immediately if available, otherwise show loading
                 if (cachedSellers.isNotEmpty) {
                   return _buildSellerGrid(context, cachedSellers);
@@ -45,15 +44,6 @@ class ShopByBrandSection extends ConsumerWidget {
                 }
               },
               data: (sellers) {
-                LoggerService.logInfo(
-                  'ShopByBrandSection: Loaded ${sellers.length} sellers',
-                );
-                // Debug: Log seller details
-                for (var seller in sellers) {
-                  LoggerService.logInfo(
-                    'Seller: ${seller.businessName}, Images: ${seller.businessImages.length}, First image: ${seller.businessImages.isNotEmpty ? seller.businessImages.first : 'none'}',
-                  );
-                }
                 return _buildSellerGrid(context, sellers);
               },
             );
@@ -298,11 +288,6 @@ class ShopByBrandSection extends ConsumerWidget {
                   seller.businessImages.isNotEmpty
                       ? seller.businessImages.first
                       : null;
-
-              // Debug: Log image URL
-              LoggerService.logInfo(
-                'Seller ${seller.businessName}: image URL = $sellerImage',
-              );
 
               return Material(
                 color: Colors.transparent,

@@ -137,7 +137,9 @@ class ProductGrid extends ConsumerWidget {
           final bool isNewItem =
               isCartItem ? product.isNew : product.isNewArrival;
 
+          // Add key for better list performance
           return ProductCard(
+            key: ValueKey('product_${product.id}_$index'),
             id: product.id,
             name: product.name,
             description: product.description ?? '',

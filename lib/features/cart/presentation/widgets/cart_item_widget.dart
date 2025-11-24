@@ -42,33 +42,39 @@ class CartItemWidget extends ConsumerWidget {
   }
 
   Widget _buildProductImage() {
-    return Container(
-      width: 100,
-      height: 120,
-      decoration: BoxDecoration(
-        color: Colors.grey[200],
-        borderRadius: BorderRadius.circular(8),
+    // Wrap in RepaintBoundary to prevent unnecessary repaints
+    return RepaintBoundary(
+      child: Container(
+        width: 100,
+        height: 120,
+        decoration: BoxDecoration(
+          color: Colors.grey[200],
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child:
+            item.imageUrl.isNotEmpty
+                ? ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                    // Add cacheWidth/cacheHeight for better memory performance
+                    cacheWidth: 200,
+                    cacheHeight: 240,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: Colors.grey[200],
+                        child: const Icon(
+                          Icons.image,
+                          color: Colors.grey,
+                          size: 40,
+                        ),
+                      );
+                    },
+                  ),
+                )
+                : const Icon(Icons.image, color: Colors.grey, size: 40),
       ),
-      child:
-          item.imageUrl.isNotEmpty
-              ? ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  item.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[200],
-                      child: const Icon(
-                        Icons.image,
-                        color: Colors.grey,
-                        size: 40,
-                      ),
-                    );
-                  },
-                ),
-              )
-              : const Icon(Icons.image, color: Colors.grey, size: 40),
     );
   }
 

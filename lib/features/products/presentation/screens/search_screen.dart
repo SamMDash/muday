@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -25,6 +26,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   final ProductService _productService = ProductService();
   List<String> _searchSuggestions = [];
   bool _isLoadingSuggestions = false;
+  Timer? _debounceTimer;
 
   // Tab controller for category tabs - will be initialized dynamically
   TabController? _tabController;
@@ -66,12 +68,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     _initializeTabController();
 
     // Add listener to search field to update query in provider
-    _searchController.addListener(() {
-      _onSearchChanged();
-      setState(() {
-        // Trigger rebuild to update clear button visibility
-      });
-    });
+    // Remove unnecessary setState - use ValueListenableBuilder in UI instead
+    _searchController.addListener(_onSearchChanged);
 
     // Load initial products
     _loadProducts(); // Set up focus listener for additional suggestions when focused
@@ -105,6 +103,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
@@ -135,13 +134,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   void _onSearchChanged() {
     final query = _searchController.text;
 
-    if (query.isNotEmpty) {
-      ref.read(searchProvider.notifier).updateQuery(query);
+    // Cancel previous debounce timer
+    _debounceTimer?.cancel();
 
-      // Fetch suggestions when user is typing
-      _fetchSearchSuggestions(query);
+    if (query.isNotEmpty) {
+      // Debounce search query updates - wait 300ms before processing
+      _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+        ref.read(searchProvider.notifier).updateQuery(query);
+        _fetchSearchSuggestions(query);
+      });
     } else {
-      // Clear search query if field is empty
+      // Clear search query immediately if field is empty
       ref.read(searchProvider.notifier).updateQuery('');
       setState(() {
         _searchSuggestions = [];

@@ -194,12 +194,6 @@ class NavigationService {
   static Future<List<CatalogItem>> getSecondaryCategories(
     String primaryCategory,
   ) async {
-    if (kDebugMode) {
-      debugPrint(
-        'NavigationService: Loading secondary categories for: $primaryCategory',
-      );
-    }
-
     // Use simplified category structure as primary source (local data)
     final categoryData = _simplifiedCategories[primaryCategory];
     if (categoryData != null) {
@@ -207,11 +201,6 @@ class NavigationService {
         categoryData,
         primaryCategory,
       );
-      if (kDebugMode) {
-        debugPrint(
-          'NavigationService: Loaded ${results.length} secondary categories from local data',
-        );
-      }
       return results;
     }
 
@@ -228,11 +217,6 @@ class NavigationService {
     if (mappedCategory.isNotEmpty) {
       final fallbackData = _simplifiedCategories[mappedCategory];
       if (fallbackData != null) {
-        if (kDebugMode) {
-          debugPrint(
-            'NavigationService: Using fallback mapping: $primaryCategory -> $mappedCategory',
-          );
-        }
         return _createSimplifiedCatalogItems(fallbackData, mappedCategory);
       }
     }
@@ -282,11 +266,6 @@ class NavigationService {
     String primaryCategory,
   ) {
     final subcategories = categoryData['subcategories'] as List<dynamic>? ?? [];
-    if (kDebugMode) {
-      debugPrint(
-        'NavigationService: Creating ${subcategories.length} catalog items for $primaryCategory',
-      );
-    }
 
     final results =
         subcategories.map((subcat) {
@@ -300,11 +279,6 @@ class NavigationService {
             metaItems: [], // Simplified - no meta items in new structure
             sections: {}, // Simplified - no sections in new structure
           );
-          if (kDebugMode) {
-            debugPrint(
-              'NavigationService: Created item: ${item.id} - ${item.name}',
-            );
-          }
           return item;
         }).toList();
 
@@ -613,11 +587,6 @@ class NavigationService {
             description: categoryData?['description'] ?? '',
           );
 
-          if (kDebugMode) {
-            debugPrint(
-              'NavigationService: Primary category: ${item.id} - ${item.name}',
-            );
-          }
           return item;
         }).toList();
 

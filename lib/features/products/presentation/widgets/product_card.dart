@@ -137,6 +137,9 @@ class ProductCardState extends ConsumerState<ProductCard>
   late Animation<double> _scaleAnimation;
   List<AttributeValue> _categoryColors =
       []; // Store category colors for color mapping
+  
+  // Cache for color mapping to avoid repeated expensive computations
+  final Map<String, Color> _colorCache = {};
 
   @override
   void initState() {
@@ -168,9 +171,6 @@ class ProductCardState extends ConsumerState<ProductCard>
           // If no category colors were loaded, try to load general colors as fallback
           final categoryColors = container.read(categoryColorsProvider);
           if (categoryColors.isEmpty) {
-            debugPrint(
-              'ProductCard: No category colors found, loading general colors as fallback',
-            );
             // Load general colors and store them for mapping
             final attributeService = container.read(attributeServiceProvider);
             final generalColors = await attributeService.getColors();
@@ -178,9 +178,6 @@ class ProductCardState extends ConsumerState<ProductCard>
               setState(() {
                 _categoryColors = generalColors;
               });
-              debugPrint(
-                'ProductCard: Loaded ${generalColors.length} general colors as fallback',
-              );
             }
           }
         } catch (e) {
@@ -283,18 +280,13 @@ class ProductCardState extends ConsumerState<ProductCard>
     String colorName,
     List<AttributeValue> categoryColors,
   ) {
-    // Debug: print what we're trying to map
-    debugPrint(
-      'ProductCard: Mapping color "$colorName" with ${categoryColors.length} category colors',
-    );
-
+    // Check cache first to avoid expensive computation
+    if (_colorCache.containsKey(colorName)) {
+      return _colorCache[colorName]!;
+    }
+    
     // First, try to find the color in category colors from provider
     for (final colorAttr in categoryColors) {
-      // Debug: print category color info
-      debugPrint(
-        'ProductCard: Checking category color: ${colorAttr.displayName} (${colorAttr.value}) id:${colorAttr.id} - hex: ${colorAttr.hexCode}',
-      );
-
       // Match by id (for when product.colors contains IDs), display name, or value
       if (colorAttr.id == colorName ||
           colorAttr.displayName.toLowerCase() == colorName.toLowerCase() ||
@@ -307,14 +299,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                     ? colorAttr.hexCode!.substring(1)
                     : colorAttr.hexCode!;
             final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
-            debugPrint(
-              'ProductCard: Found hex color for "$colorName": ${colorAttr.hexCode} -> $color',
-            );
+            _colorCache[colorName] = color;  // Cache the result
             return color;
           } catch (e) {
-            debugPrint(
-              'ProductCard: Error parsing hex code ${colorAttr.hexCode}: $e',
-            );
             // If parsing fails, continue to fallback
           }
         }
@@ -335,7 +322,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                       value.hexCode!.startsWith('#')
                           ? value.hexCode!.substring(1)
                           : value.hexCode!;
-                  return Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+                  final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
+                  _colorCache[colorName] = color;  // Cache the result
+                  return color;
                 } catch (e) {
                   // If parsing fails, continue to fallback
                 }
@@ -349,7 +338,9 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Check if it's a direct hex color code
     if (colorName.startsWith('#') && colorName.length == 7) {
       try {
-        return Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
+        final color = Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
+        _colorCache[colorName] = color;  // Cache the result
+        return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
       }
@@ -358,7 +349,9 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Handle common hex code formats without #
     if (colorName.length == 6 && !colorName.contains(' ')) {
       try {
-        return Color(int.parse(colorName, radix: 16) + 0xFF000000);
+        final color = Color(int.parse(colorName, radix: 16) + 0xFF000000);
+        _colorCache[colorName] = color;  // Cache the result
+        return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
       }
@@ -419,7 +412,9 @@ class ProductCardState extends ConsumerState<ProductCard>
         // For unknown color IDs or names, generate a consistent color based on hash
         final hash = colorName.hashCode;
         final hue = (hash % 360).toDouble();
-        return HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
+        final color = HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
+        _colorCache[colorName] = color;  // Cache the result
+        return color;
     }
   }
 
@@ -441,15 +436,14 @@ class ProductCardState extends ConsumerState<ProductCard>
     final imageHeight =
         calculatedCardHeight * 0.65; // 65% for image, 35% for content
 
-    return Consumer(
-      builder: (context, ref, child) {
-        // Get category colors from provider (loaded asynchronously in initState)
-        _categoryColors = ref.watch(categoryColorsProvider);
-        debugPrint(
-          'ProductCard: Watching ${_categoryColors.length} category colors for "${widget.category}"',
-        );
+    // Wrap entire card in RepaintBoundary to prevent unnecessary repaints
+    return RepaintBoundary(
+      child: Consumer(
+        builder: (context, ref, child) {
+          // Get category colors from provider (loaded asynchronously in initState)
+          _categoryColors = ref.watch(categoryColorsProvider);
 
-        return MouseRegion(
+          return MouseRegion(
           onEnter: (_) => _controller.forward(),
           onExit: (_) => _controller.reverse(),
           child: GestureDetector(
@@ -575,7 +569,8 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
           ),
         );
-      },
+        },
+      ),
     );
   }
 
@@ -839,11 +834,7 @@ class ProductCardState extends ConsumerState<ProductCard>
   }
 
   Widget _buildColorOptions(ThemeData theme, bool isSmallScreen) {
-    debugPrint(
-      'ProductCard: Building color options for colors: ${widget.color}',
-    );
     if (widget.color.isEmpty) {
-      debugPrint('ProductCard: No colors to display');
       return const SizedBox.shrink();
     }
 
@@ -1135,6 +1126,11 @@ class ProductCardState extends ConsumerState<ProductCard>
                   : CachedNetworkImage(
                     imageUrl: imageUrl,
                     fit: BoxFit.cover,
+                    // Add memory cache constraints to reduce memory usage
+                    memCacheHeight: (imageHeight * 2).toInt(),
+                    memCacheWidth: 600,
+                    maxHeightDiskCache: 1000,
+                    maxWidthDiskCache: 800,
                     placeholder:
                         (context, url) => Shimmer.fromColors(
                           baseColor: AppDesignSystem.surfaceVariant,
