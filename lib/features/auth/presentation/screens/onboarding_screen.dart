@@ -184,56 +184,68 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               ),
 
-                              // Page indicators vertically centered on the left
+                              // Bottom controls: horizontal page indicators on the left
+                              // and CTA button on the right (same horizontal line)
                               Positioned(
-                                left: 16,
-                                top: bottomHeight * 0.5 - (pages.length * 20) / 2,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: List.generate(pages.length, (i) {
-                                    final selected = _page == i;
-                                    return AnimatedContainer(
-                                      duration: AppDesignSystem.durationFast,
-                                      margin: const EdgeInsets.symmetric(
-                                          vertical: 6),
-                                      width: selected ? 14 : 8,
-                                      height: selected ? 28 : 8,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(
-                                            selected ? 0.95 : 0.35),
-                                        borderRadius: BorderRadius.circular(
-                                            AppDesignSystem.radiusFull),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              ),
-
-                              // CTA button on the right (elevated, with icon)
-                              Positioned(
+                                left: 20,
                                 right: 20,
                                 bottom: 20,
-                                child: ElevatedButton.icon(
-                                  onPressed: _next,
-                                  icon: Icon(
-                                    _page == pages.length - 1
-                                        ? Icons.check
-                                        : Icons.arrow_forward,
-                                    color: Colors.white,
-                                  ),
-                                  label: Text(p.buttonLabel),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        Colors.white.withOpacity(0.08),
-                                    foregroundColor: Colors.white,
-                                    elevation: 8,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 18, vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                          AppDesignSystem.radiusFull),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    // Horizontal indicators
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children:
+                                          List.generate(pages.length, (i) {
+                                        final selected = _page == i;
+                                        return AnimatedContainer(
+                                          duration:
+                                              AppDesignSystem.durationFast,
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          width: selected ? 28 : 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(
+                                                selected ? 0.95 : 0.35),
+                                            borderRadius:
+                                                BorderRadius.circular(
+                                                    AppDesignSystem
+                                                        .radiusFull),
+                                          ),
+                                        );
+                                      }),
                                     ),
-                                  ),
+
+                                    // CTA button (right)
+                                    ElevatedButton.icon(
+                                      onPressed: _next,
+                                      icon: Icon(
+                                        _page == pages.length - 1
+                                            ? Icons.check
+                                            : Icons.arrow_forward,
+                                        color: Colors.white,
+                                      ),
+                                      label: Text(p.buttonLabel),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            Colors.white.withOpacity(0.08),
+                                        foregroundColor: Colors.white,
+                                        elevation: 8,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 18, vertical: 14),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(
+                                                  AppDesignSystem
+                                                      .radiusFull),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],

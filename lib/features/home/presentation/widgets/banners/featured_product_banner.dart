@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/features/products/services/product_service.dart';
-// AppDesignSystem not required by this banner now; overlays handled by HomeScreen
+import 'package:intl/intl.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'banner_base.dart';
 
 /// FeaturedProductBanner highlights a selected featured product with image, name, price and discount.
@@ -66,7 +67,16 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
     if (_isLoading) {
       return SizedBox(
         height: height,
-        child: const Center(child: CircularProgressIndicator()),
+        child: Center(
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              valueColor: AlwaysStoppedAnimation(AppDesignSystem.primary),
+            ),
+          ),
+        ),
       );
     }
 
@@ -75,25 +85,102 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
     // Derive display values from the fetched product and render overlay here.
     final title = _product?.name ?? '';
     final subtitle = _product?.category ?? _product?.brand ?? '';
-    final buttonText =
-        (_product != null && (_product.discount ?? 0) > 0)
-            ? 'Save ${_product.discount}%'
-            : 'Shop';
+    final discount = (_product != null && (_product.discount ?? 0) > 0)
+      ? (_product.discount as num)
+      : 0;
+    final price = _product != null && _product.price != null
+        ? _product.price
+        : null;
+    // Format price in Ethiopian Birr (ETB)
+    String? priceLabel;
+    if (price != null) {
+      try {
+        // Format number and put the ETB symbol after the value: "1,234.00 Br"
+        final nf = NumberFormat.currency(locale: 'en_ET', symbol: '', decimalDigits: 2);
+        priceLabel = '${nf.format(num.parse(price.toString()))} Br';
+      } catch (_) {
+        priceLabel = '${price.toString()} Br';
+      }
+    }
+    final buttonText = discount > 0 ? 'Save ${discount}%' : 'Shop';
 
     // Banner handles image and CTA; overlays are managed by HomeScreen now.
-    return BannerBase(
-      title: title,
-      subtitle: subtitle,
-      buttonText: buttonText,
-      onTap: () {
-        if (_product != null && _product.id != null) {
-          Navigator.of(context).pushNamed('/product/${_product.id}');
-        } else {
-          widget.onTap?.call();
-        }
-      },
-      imageUrl: backgroundImage,
-      isDark: true,
+    // Stack the base banner and add small affordances: discount badge and price chip
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        BannerBase(
+          title: title,
+          subtitle: subtitle,
+          buttonText: buttonText,
+          onTap: () {
+            if (_product != null && _product.id != null) {
+              Navigator.of(context).pushNamed('/product/${_product.id}');
+            } else {
+              widget.onTap?.call();
+            }
+          },
+          imageUrl: backgroundImage,
+          isDark: true,
+        ),
+
+        // Discount badge (top-left)
+        if (discount > 0)
+          Positioned(
+            top: 12,
+            left: 12,
+            child: Semantics(
+              label: 'Discount $discount percent',
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.error,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.12),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  '-${discount.toString()}%',
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    color: AppDesignSystem.onError,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        // Price chip (bottom-left)
+        if (price != null)
+          Positioned(
+            bottom: 24,
+            left: 24,
+            child: Semantics(
+              label: priceLabel ?? 'Price ${price.toString()}',
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.65),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  priceLabel ?? 'Br ${price.toString()}',
+                  style: AppDesignSystem.titleSmall.copyWith(
+                    color: AppDesignSystem.onPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
