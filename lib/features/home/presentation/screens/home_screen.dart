@@ -136,12 +136,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   void _loadMoreProducts() {
-    setState(() {
-      _isLoadingMore = true;
-    });
-    // Simulate loading - in real app this would load more data
-    setState(() {
-      _isLoadingMore = false;
+    // Trigger product fetch and show loading state while running
+    setState(() => _isLoadingMore = true);
+    // Fetch more products from the product provider. This will refresh the
+    // product list; the provider may implement pagination in the future.
+    ref.read(productProvider.notifier).fetchProducts().whenComplete(() {
+      if (mounted) setState(() => _isLoadingMore = false);
     });
   }
 
