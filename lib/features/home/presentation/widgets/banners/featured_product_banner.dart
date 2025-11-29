@@ -121,7 +121,8 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
             }
           },
           imageUrl: backgroundImage,
-          isDark: true,
+          backgroundColor: AppDesignSystem.surface,
+          isDark: false,
         ),
 
         // Discount badge (top-left)
@@ -163,17 +164,17 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
             left: 24,
             child: Semantics(
               label: priceLabel ?? 'Price ${price.toString()}',
-              child: Container(
+                child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.65),
+                  color: AppDesignSystem.surfaceContainer.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   priceLabel ?? 'Br ${price.toString()}',
                   style: AppDesignSystem.titleSmall.copyWith(
-                    color: AppDesignSystem.onPrimary,
+                    color: AppDesignSystem.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

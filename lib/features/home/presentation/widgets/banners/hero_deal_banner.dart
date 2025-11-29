@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// HeroDealBanner surfaces the top deal of the day with a prominent discount chip and CTA.
 class HeroDealBanner extends StatefulWidget {
   final VoidCallback? onTap;
   final bool isDark;
 
-  const HeroDealBanner({super.key, this.onTap, this.isDark = true});
+  const HeroDealBanner({super.key, this.onTap, this.isDark = false});
 
   @override
   State<HeroDealBanner> createState() => _HeroDealBannerState();
@@ -97,6 +98,7 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
         }
       },
       imageUrl: image,
+      backgroundColor: AppDesignSystem.surface,
       isDark: widget.isDark,
     );
   }
