@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
+import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
+import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
@@ -140,7 +144,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     setState(() => _isLoadingMore = true);
     // Fetch more products from the product provider. This will refresh the
     // product list; the provider may implement pagination in the future.
-    ref.read(productProvider.notifier).fetchProducts().whenComplete(() {
+    ref.read(productProvider.notifier).fetchProducts(append: true).whenComplete(() {
       if (mounted) setState(() => _isLoadingMore = false);
     });
   }
@@ -467,6 +471,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // Get the persistent references for this tab
     final shopLatestKey = _tabKeys[tabIdentifier]!;
 
+    // Precompute Shop The Latest section state (used by subsequent slivers)
+    final _shopProductState = ref.watch(productProvider);
+    final _shopDisplayProducts = _shopProductState.products;
+    final _shopIsLoading = _shopProductState.isLoading;
+    final _screenWidth = MediaQuery.of(context).size.width;
+    final _isMobileShop = _screenWidth <= 768;
+    final _isTabletShop = _screenWidth > 768 && _screenWidth <= 1024;
+
     return Stack(
       children: [
         // Use CustomScrollView that works with NestedScrollView
@@ -517,14 +529,117 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
             // Island Escape banner removed
 
-            // Shop The Latest Section with a unique key for each tab
+            // Shop The Latest Section rendered as slivers to avoid shrink-wrapped GridView
+            // (sliver widgets follow; state variables are declared above)
+
             SliverToBoxAdapter(
-              child: ShopTheLatestSection(
-                // Use ValueKey with tabIdentifier to ensure uniqueness
-                key: ValueKey('shop-latest-$tabIdentifier'),
-                onLoadMore: _loadMoreProducts,
-                isLoadingMore: _isLoadingMore,
-                sectionKey: shopLatestKey,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: _isMobileShop ? 0.0 : AppDesignSystem.spaceXL,
+                  vertical: _isMobileShop ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Shop the Latest',
+                      style: (_isMobileShop ? AppDesignSystem.headlineMedium : AppDesignSystem.headlineSmall)
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        // Navigate to full section view
+                        SectionNavigator.navigateToSection(
+                          context,
+                          title: "Shop the Latest",
+                          products: _shopDisplayProducts,
+                          createCartItemCallback: ProductGrid.createDefaultCartItem,
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            'See All',
+                            style: AppDesignSystem.labelLarge.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppDesignSystem.primary,
+                            ),
+                          ),
+                          SizedBox(width: AppDesignSystem.spaceXS),
+                          Icon(
+                            Icons.arrow_forward,
+                            size: AppDesignSystem.iconSizeSM,
+                            color: AppDesignSystem.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Grid (as a Sliver)
+            if (_shopIsLoading)
+              SliverToBoxAdapter(child: SkeletonLoading.productGrid())
+            else
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceSM),
+                sliver: SliverGrid(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final product = _shopDisplayProducts[index];
+                      return ProductCard(
+                        key: ValueKey('shop_product_\$index'),
+                        id: product.id,
+                        name: product.name,
+                        description: product.description ?? '',
+                        price: (product.price ?? 0.0).toDouble(),
+                        imageUrl: (product.images != null && product.images.isNotEmpty)
+                            ? product.images.first
+                            : '',
+                        category: product.category ?? '',
+                        color: product.colors?.cast<String>() ?? [],
+                        images: product.images ?? [],
+                        brand: product.brand ?? '',
+                        countInStock: product.countInStock ?? 0,
+                        rating: (product.rating ?? 0.0).toDouble(),
+                        numReviews: product.numReviews ?? 0,
+                        material: product.material ?? '',
+                        discount: (product.discount ?? 0.0).toDouble(),
+                        isNew: product.isNew ?? false,
+                        isFavorite: false,
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailScreen(productId: product.id),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    childCount: _shopDisplayProducts.length,
+                  ),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: _isMobileShop ? 2 : (_isTabletShop ? 3 : 4),
+                    childAspectRatio: 0.55,
+                    crossAxisSpacing: AppDesignSystem.spaceSM,
+                    mainAxisSpacing: AppDesignSystem.spaceMD,
+                  ),
+                ),
+              ),
+
+            // Load more button
+            SliverToBoxAdapter(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
+                  child: LoadMoreButton(
+                    isLoading: _isLoadingMore,
+                    onPressed: _loadMoreProducts,
+                  ),
+                ),
               ),
             ),
 
