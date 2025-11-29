@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/services/product_service.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import '../../../../../features/products/presentation/providers/product_provider.dart';
 
-class TrendReport extends ConsumerWidget {
+class TrendReport extends ConsumerStatefulWidget {
   /// Image configuration utility for trend categories
   static String _getImageForCategory(String name) {
     final n = name.toLowerCase();
@@ -24,11 +25,11 @@ class TrendReport extends ConsumerWidget {
   /// Curated trend data configurations (Ethiopian-focused)
   static Map<String, List<Map<String, String>>> get curatedTrends => {
     'Habesha Kemis': [
-      {
-        'title': 'Habesha Chic',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
-        'category': 'Habesha Kemis',
-      },
+        {
+          'title': 'Abyssinian Weave',
+          'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+          'category': 'Habesha Kemis',
+        },
       {
         'title': 'Ceremonial Colors',
         'imagePath':
@@ -217,6 +218,69 @@ class TrendReport extends ConsumerWidget {
 
   const TrendReport({super.key, required this.trends, this.onTrendTap});
 
+  @override
+  ConsumerState<TrendReport> createState() => _TrendReportState();
+
+}
+
+class _TrendReportState extends ConsumerState<TrendReport> {
+  final ProductService _productService = ProductService();
+  final Map<String, Map<String, dynamic>> _remoteStats = {};
+  bool _loadingRemoteStats = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRemoteStats();
+  }
+
+  @override
+  void didUpdateWidget(covariant TrendReport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trends != widget.trends) {
+      _loadRemoteStats();
+    }
+  }
+
+  Future<void> _loadRemoteStats() async {
+    if (widget.trends.isEmpty) return;
+    setState(() => _loadingRemoteStats = true);
+
+    final futures = <Future<void>>[];
+    for (final t in widget.trends) {
+      final category = (t['category'] ?? '').toString();
+      if (category.isEmpty) continue;
+
+      futures.add(_productService
+          .fetchProductsByCategory(category, limit: 30)
+          .then((products) {
+        final productCount = products.length;
+        double totalRating = 0.0;
+        int totalReviews = 0;
+        for (final p in products) {
+          totalRating += p.rating ?? 0.0;
+          totalReviews += p.numReviews ?? 0;
+        }
+        final avgRating = productCount > 0 ? totalRating / productCount : 0.0;
+        _remoteStats[category.toLowerCase()] = {
+          'rating': avgRating,
+          'reviewCount': totalReviews,
+          'productCount': productCount,
+        };
+      }).catchError((e) {
+        // ignore and leave no remote stats for that category
+      }));
+    }
+
+    await Future.wait(futures);
+    if (mounted) setState(() => _loadingRemoteStats = false);
+  }
+
+  Map<String, dynamic>? _statsFor(String category) {
+    if (category.isEmpty) return null;
+    return _remoteStats[category.toLowerCase()];
+  }
+
   Map<String, dynamic> _getTrendStats(List<dynamic> products, String category) {
     final categoryProducts =
         products.where((product) {
@@ -249,7 +313,7 @@ class TrendReport extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final productState = ref.watch(productProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = AppDesignSystem.isDesktop(context);
@@ -327,15 +391,16 @@ class TrendReport extends ConsumerWidget {
                 crossAxisSpacing: spacing,
                 childAspectRatio: 0.9,
               ),
-              itemCount: trends.length,
+              itemCount: widget.trends.length,
               itemBuilder: (context, index) {
-                final trend = trends[index];
+                final trend = widget.trends[index];
                 final title = trend['title'] ?? '';
                 final imagePath = trend['imagePath'] ?? '';
                 final category = trend['category'] ?? '';
 
-                // Get social proof data for this trend
-                final trendStats = _getTrendStats(
+                // Prefer remote stats fetched from server; fall back to local productState
+                final remote = _statsFor(category);
+                final trendStats = remote ?? _getTrendStats(
                   productState.products,
                   category,
                 );
@@ -365,7 +430,7 @@ class TrendReport extends ConsumerWidget {
     return GestureDetector(
       onTap: () {
         try {
-          if (onTrendTap != null) onTrendTap!(title, category, imagePath);
+          if (widget.onTrendTap != null) widget.onTrendTap!(title, category, imagePath);
         } catch (e, stack) {
           LoggerService.logError(
             'TrendReport: Error on trend tap',
@@ -441,18 +506,62 @@ class TrendReport extends ConsumerWidget {
                 ),
               ),
               Container(
+                color: AppDesignSystem.surface,
                 padding: EdgeInsets.symmetric(
                   vertical: AppDesignSystem.spaceSM,
                 ),
-                color: AppDesignSystem.surface,
-                child: Text(
-                  title.toUpperCase(),
-                  style: AppDesignSystem.labelMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title.toUpperCase(),
+                      style: AppDesignSystem.labelMedium.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceXS),
+                    // Small stats row: rating and product count
+                    Builder(builder: (context) {
+                      final rating = (trendStats['rating'] ?? 0.0) as double;
+                      final productCount = (trendStats['productCount'] ?? 0) as int;
+
+                      if (rating <= 0.0 && productCount <= 0) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (rating > 0.0) ...[
+                            Icon(Icons.star, size: 14, color: AppDesignSystem.warning),
+                            SizedBox(width: 4),
+                            Text(
+                              rating.toStringAsFixed(1),
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppDesignSystem.onSurface,
+                              ),
+                            ),
+                          ],
+                          if (rating > 0.0 && productCount > 0)
+                            SizedBox(width: AppDesignSystem.spaceSM),
+                          if (productCount > 0) ...[
+                            Icon(Icons.inventory_2, size: 14, color: AppDesignSystem.onSurfaceVariant),
+                            SizedBox(width: 4),
+                            Text(
+                              '$productCount',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    }),
+                  ],
                 ),
               ),
             ],
