@@ -472,12 +472,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final shopLatestKey = _tabKeys[tabIdentifier]!;
 
     // Precompute Shop The Latest section state (used by subsequent slivers)
-    final _shopProductState = ref.watch(productProvider);
-    final _shopDisplayProducts = _shopProductState.products;
-    final _shopIsLoading = _shopProductState.isLoading;
-    final _screenWidth = MediaQuery.of(context).size.width;
-    final _isMobileShop = _screenWidth <= 768;
-    final _isTabletShop = _screenWidth > 768 && _screenWidth <= 1024;
+    final shopProductState = ref.watch(productProvider);
+    final shopDisplayProducts = shopProductState.products;
+    final shopIsLoading = shopProductState.isLoading;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobileShop = screenWidth <= 768;
+    final isTabletShop = screenWidth > 768 && screenWidth <= 1024;
 
     return Stack(
       children: [
@@ -535,15 +535,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: _isMobileShop ? 0.0 : AppDesignSystem.spaceXL,
-                  vertical: _isMobileShop ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
+                  horizontal: isMobileShop ? 0.0 : AppDesignSystem.spaceXL,
+                  vertical: isMobileShop ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'Shop the Latest',
-                      style: (_isMobileShop ? AppDesignSystem.headlineMedium : AppDesignSystem.headlineSmall)
+                      style: (isMobileShop ? AppDesignSystem.headlineMedium : AppDesignSystem.headlineSmall)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
                     TextButton(
@@ -552,7 +552,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         SectionNavigator.navigateToSection(
                           context,
                           title: "Shop the Latest",
-                          products: _shopDisplayProducts,
+                          products: shopDisplayProducts,
                           createCartItemCallback: ProductGrid.createDefaultCartItem,
                         );
                       },
@@ -580,7 +580,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
 
             // Grid (as a Sliver)
-            if (_shopIsLoading)
+            if (shopIsLoading)
               SliverToBoxAdapter(child: SkeletonLoading.productGrid())
             else
               SliverPadding(
@@ -588,18 +588,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 sliver: SliverGrid(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final product = _shopDisplayProducts[index];
+                      final product = shopDisplayProducts[index];
                       return ProductCard(
                         key: ValueKey('shop_product_\$index'),
                         id: product.id,
                         name: product.name,
                         description: product.description ?? '',
                         price: (product.price ?? 0.0).toDouble(),
-                        imageUrl: (product.images != null && product.images.isNotEmpty)
+                        imageUrl: (product.images.isNotEmpty)
                             ? product.images.first
                             : '',
                         category: product.category ?? '',
-                        color: product.colors?.cast<String>() ?? [],
+                        color: product.colors.cast<String>() ?? [],
                         images: product.images ?? [],
                         brand: product.brand ?? '',
                         countInStock: product.countInStock ?? 0,
@@ -619,10 +619,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         },
                       );
                     },
-                    childCount: _shopDisplayProducts.length,
+                    childCount: shopDisplayProducts.length,
                   ),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: _isMobileShop ? 2 : (_isTabletShop ? 3 : 4),
+                    crossAxisCount: isMobileShop ? 2 : (isTabletShop ? 3 : 4),
                     childAspectRatio: 0.55,
                     crossAxisSpacing: AppDesignSystem.spaceSM,
                     mainAxisSpacing: AppDesignSystem.spaceMD,

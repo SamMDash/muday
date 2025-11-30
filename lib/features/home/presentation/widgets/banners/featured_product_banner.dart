@@ -102,7 +102,7 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
         priceLabel = '${price.toString()} Br';
       }
     }
-    final buttonText = discount > 0 ? 'Save ${discount}%' : 'Shop';
+    final buttonText = discount > 0 ? 'Save $discount%' : 'Shop';
 
     // Banner handles image and CTA; overlays are managed by HomeScreen now.
     // Stack the base banner and add small affordances: discount badge and price chip
