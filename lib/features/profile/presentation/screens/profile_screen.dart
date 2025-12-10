@@ -465,6 +465,40 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   ),
                                 ),
                               ),
+                              Tooltip(
+                                message: 'Add Seller',
+                                child: ElevatedButton(
+                                  onPressed:
+                                      () => context.pushNamed(
+                                        'sellerRegistration',
+                                      ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.teal,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 18,
+                                      horizontal: 24,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    elevation: 4,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Icon(Icons.store, size: 28),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        'Add Seller',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ] else ...[
                               Tooltip(
                                 message: 'Manage Products',

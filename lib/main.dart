@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
@@ -122,7 +123,9 @@ Future<void> _initializeApp() async {
     final prefs = await SharedPreferences.getInstance();
     final seenOnboarding = prefs.getBool('seenOnboarding') ?? false;
     appInitialLocation = seenOnboarding ? '/' : '/onboarding';
-    log('Onboarding seen: $seenOnboarding; initialLocation=$appInitialLocation');
+    log(
+      'Onboarding seen: $seenOnboarding; initialLocation=$appInitialLocation',
+    );
   } catch (e) {
     log('Could not read onboarding flag: $e');
     appInitialLocation = '/';
@@ -237,11 +240,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         name: 'home',
         builder: (context, state) => TabsScreen(),
-        ),
-        GoRoute(
-          path: '/onboarding',
-          name: 'onboarding',
-          builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/login',
@@ -257,6 +260,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final email = state.extra as String?;
           return RegisterScreen(initialEmail: email);
+        },
+      ),
+      GoRoute(
+        path: '/registration-fee',
+        name: 'registrationFee',
+        builder: (context, state) {
+          final feeAmount = state.extra as double? ?? 9.99;
+          return RegistrationFeeScreen(feeAmount: feeAmount);
         },
       ),
       GoRoute(

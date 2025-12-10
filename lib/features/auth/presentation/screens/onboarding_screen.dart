@@ -46,7 +46,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _next() {
     if (_page < pages.length - 1) {
       _controller.nextPage(
-          duration: AppDesignSystem.durationMedium, curve: Curves.easeInOut);
+        duration: AppDesignSystem.durationMedium,
+        curve: Curves.easeInOut,
+      );
     } else {
       _setSeenAndNavigate();
     }
@@ -58,7 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       await prefs.setBool('seenOnboarding', true);
     } catch (_) {}
     if (!mounted) return;
-    context.go('/');
+    context.go('/login');
   }
 
   @override
@@ -76,185 +78,200 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               itemBuilder: (context, index) {
                 final p = pages[index];
                 // New layout: text occupies top area, image in bottom half with rounded container
-                return LayoutBuilder(builder: (context, constraints) {
-                  final height = constraints.maxHeight;
-                  final topHeight = height * 0.45; // top area for texts
-                  final bottomHeight = height - topHeight; // image area
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final height = constraints.maxHeight;
+                    final topHeight = height * 0.45; // top area for texts
+                    final bottomHeight = height - topHeight; // image area
 
-                  // compute page offset for simple parallax
-                  final page = (_controller.hasClients && _controller.page != null)
-                      ? _controller.page!
-                      : _page.toDouble();
-                  final delta = index - page;
+                    // compute page offset for simple parallax
+                    final page =
+                        (_controller.hasClients && _controller.page != null)
+                            ? _controller.page!
+                            : _page.toDouble();
+                    final delta = index - page;
 
-                  return Column(
-                    children: [
-                      // Top: text content
-                      SizedBox(
-                        height: topHeight,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
+                    return Column(
+                      children: [
+                        // Top: text content
+                        SizedBox(
+                          height: topHeight,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
                               AppDesignSystem.spaceXL,
                               AppDesignSystem.spaceLG,
                               AppDesignSystem.spaceXL,
-                              AppDesignSystem.spaceSM),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // small branded title
-                              Text('ZEMANAY',
-                                  style: AppDesignSystem.titleLarge
-                                      .copyWith(
-                                          color: textColor.withOpacity(0.9),
-                                          letterSpacing: 2)),
-                              const SizedBox(height: 12),
-                              // Page title with subtle animation (fade/translate)
-                              Transform.translate(
-                                offset: Offset(delta * 24, 0),
-                                child: Opacity(
-                                  opacity: (1 - delta.abs()).clamp(0.0, 1.0),
-                                  child: Text(
-                                    p.title,
-                                    style: AppDesignSystem.displaySmall
-                                        .copyWith(
+                              AppDesignSystem.spaceSM,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                // small branded title
+                                Text(
+                                  'ZEMANAY',
+                                  style: AppDesignSystem.titleLarge.copyWith(
+                                    color: textColor.withOpacity(0.9),
+                                    letterSpacing: 2,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                // Page title with subtle animation (fade/translate)
+                                Transform.translate(
+                                  offset: Offset(delta * 24, 0),
+                                  child: Opacity(
+                                    opacity: (1 - delta.abs()).clamp(0.0, 1.0),
+                                    child: Text(
+                                      p.title,
+                                      style: AppDesignSystem.displaySmall
+                                          .copyWith(
                                             color: textColor,
-                                            fontWeight: FontWeight.w700),
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Transform.translate(
-                                offset: Offset(delta * 18, 0),
-                                child: Opacity(
-                                  opacity: (1 - delta.abs()).clamp(0.0, 1.0),
-                                  child: Text(
-                                    p.subtitle,
-                                    style: AppDesignSystem.bodyLarge.copyWith(
-                                        color: textColor.withOpacity(0.9)),
+                                const SizedBox(height: 8),
+                                Transform.translate(
+                                  offset: Offset(delta * 18, 0),
+                                  child: Opacity(
+                                    opacity: (1 - delta.abs()).clamp(0.0, 1.0),
+                                    child: Text(
+                                      p.subtitle,
+                                      style: AppDesignSystem.bodyLarge.copyWith(
+                                        color: textColor.withOpacity(0.9),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
 
-                      // Bottom: image area in rounded container with parallax
-                      SizedBox(
-                        height: bottomHeight,
-                        child: ClipPath(
-                          clipper: _TopCurveClipper(),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              // Parallax + subtle scale transform for image (full-width)
-                              Transform.translate(
-                                offset: Offset(delta * 60, 0),
-                                child: Transform.scale(
-                                  scale: (1 - delta.abs() * 0.05)
-                                      .clamp(0.95, 1.0),
-                                  child: Image.asset(
-                                    p.image,
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                    height: double.infinity,
-                                  ),
-                                ),
-                              ),
-
-                              // Soft bottom gradient to improve contrast for CTAs
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                height: bottomHeight * 0.5,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.transparent,
-                                        Colors.black.withOpacity(0.55)
-                                      ],
-                                      stops: const [0.0, 1.0],
+                        // Bottom: image area in rounded container with parallax
+                        SizedBox(
+                          height: bottomHeight,
+                          child: ClipPath(
+                            clipper: _TopCurveClipper(),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                // Parallax + subtle scale transform for image (full-width)
+                                Transform.translate(
+                                  offset: Offset(delta * 60, 0),
+                                  child: Transform.scale(
+                                    scale: (1 - delta.abs() * 0.05).clamp(
+                                      0.95,
+                                      1.0,
+                                    ),
+                                    child: Image.asset(
+                                      p.image,
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: double.infinity,
                                     ),
                                   ),
                                 ),
-                              ),
 
-                              // Bottom controls: horizontal page indicators on the left
-                              // and CTA button on the right (same horizontal line)
-                              Positioned(
-                                left: 20,
-                                right: 20,
-                                bottom: 20,
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    // Horizontal indicators
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children:
-                                          List.generate(pages.length, (i) {
-                                        final selected = _page == i;
-                                        return AnimatedContainer(
-                                          duration:
-                                              AppDesignSystem.durationFast,
-                                          margin: const EdgeInsets.symmetric(
-                                              horizontal: 6),
-                                          width: selected ? 28 : 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(
-                                                selected ? 0.95 : 0.35),
-                                            borderRadius:
-                                                BorderRadius.circular(
-                                                    AppDesignSystem
-                                                        .radiusFull),
-                                          ),
-                                        );
-                                      }),
-                                    ),
-
-                                    // CTA button (right)
-                                    ElevatedButton.icon(
-                                      onPressed: _next,
-                                      icon: Icon(
-                                        _page == pages.length - 1
-                                            ? Icons.check
-                                            : Icons.arrow_forward,
-                                        color: Colors.white,
+                                // Soft bottom gradient to improve contrast for CTAs
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  height: bottomHeight * 0.5,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.transparent,
+                                          Colors.black.withOpacity(0.55),
+                                        ],
+                                        stops: const [0.0, 1.0],
                                       ),
-                                      label: Text(p.buttonLabel),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Colors.white.withOpacity(0.08),
-                                        foregroundColor: Colors.white,
-                                        elevation: 8,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 18, vertical: 14),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(
-                                                  AppDesignSystem
-                                                      .radiusFull),
+                                    ),
+                                  ),
+                                ),
+
+                                // Bottom controls: horizontal page indicators on the left
+                                // and CTA button on the right (same horizontal line)
+                                Positioned(
+                                  left: 20,
+                                  right: 20,
+                                  bottom: 20,
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      // Horizontal indicators
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: List.generate(pages.length, (
+                                          i,
+                                        ) {
+                                          final selected = _page == i;
+                                          return AnimatedContainer(
+                                            duration:
+                                                AppDesignSystem.durationFast,
+                                            margin: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                            ),
+                                            width: selected ? 28 : 8,
+                                            height: 8,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withOpacity(
+                                                selected ? 0.95 : 0.35,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    AppDesignSystem.radiusFull,
+                                                  ),
+                                            ),
+                                          );
+                                        }),
+                                      ),
+
+                                      // CTA button (right)
+                                      ElevatedButton.icon(
+                                        onPressed: _next,
+                                        icon: Icon(
+                                          _page == pages.length - 1
+                                              ? Icons.check
+                                              : Icons.arrow_forward,
+                                          color: Colors.white,
+                                        ),
+                                        label: Text(p.buttonLabel),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.white
+                                              .withOpacity(0.08),
+                                          foregroundColor: Colors.white,
+                                          elevation: 8,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 18,
+                                            vertical: 14,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              AppDesignSystem.radiusFull,
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                });
+                      ],
+                    );
+                  },
+                );
               },
             ),
             // Skip button top-right
@@ -262,10 +279,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               right: AppDesignSystem.spaceMD,
               top: AppDesignSystem.spaceMD,
               child: TextButton(
-                  onPressed: _setSeenAndNavigate,
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.white70,
-                ),
+                onPressed: _setSeenAndNavigate,
+                style: TextButton.styleFrom(foregroundColor: Colors.white70),
                 child: const Text('Skip'),
               ),
             ),

@@ -163,6 +163,15 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 () => setState(() => _selectedIndex = 2),
               ),
               _buildActionCard(
+                'Add Seller',
+                'Register a new seller account',
+                Icons.store,
+                Colors.teal,
+                () {
+                  Navigator.of(context).pushNamed('sellerRegistration');
+                },
+              ),
+              _buildActionCard(
                 'Analytics',
                 'View product and sales analytics',
                 Icons.analytics,

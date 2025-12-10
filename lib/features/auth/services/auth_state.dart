@@ -10,6 +10,7 @@ class AuthStateUpdate {
   final String? errorMessage;
   final DateTime? tokenExpiry;
   final String? token;
+  final bool? pendingRegistrationFee;
 
   const AuthStateUpdate({
     this.isLoading,
@@ -18,6 +19,7 @@ class AuthStateUpdate {
     this.errorMessage,
     this.tokenExpiry,
     this.token,
+    this.pendingRegistrationFee,
   });
 }
 
@@ -32,6 +34,8 @@ class AuthState {
   final String? errorMessage;
   final DateTime? tokenExpiry;
   final String? token; // Adding token field
+  final bool
+  pendingRegistrationFee; // User logged in but hasn't paid registration fee
 
   const AuthState({
     this.isLoading = false,
@@ -40,6 +44,7 @@ class AuthState {
     this.errorMessage,
     this.tokenExpiry,
     this.token,
+    this.pendingRegistrationFee = false,
   });
   @override
   bool operator ==(Object other) {
@@ -51,7 +56,8 @@ class AuthState {
         user == other.user &&
         errorMessage == other.errorMessage &&
         tokenExpiry == other.tokenExpiry &&
-        token == other.token;
+        token == other.token &&
+        pendingRegistrationFee == other.pendingRegistrationFee;
   }
 
   @override
@@ -62,6 +68,7 @@ class AuthState {
     errorMessage,
     tokenExpiry,
     token,
+    pendingRegistrationFee,
   );
 
   /// Creates a copy of this state using an update object
@@ -73,6 +80,8 @@ class AuthState {
       errorMessage: updates.errorMessage ?? errorMessage,
       tokenExpiry: updates.tokenExpiry ?? tokenExpiry,
       token: updates.token ?? token,
+      pendingRegistrationFee:
+          updates.pendingRegistrationFee ?? pendingRegistrationFee,
     );
   }
 
@@ -114,6 +123,7 @@ class AuthState {
         token: null,
         tokenExpiry: null,
         errorMessage: null,
+        pendingRegistrationFee: false,
       ),
     );
   }

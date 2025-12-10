@@ -407,6 +407,7 @@ class AuthService extends StateNotifier<AuthState> {
           'method': 'email',
           'success': 'true', // Changed from boolean true to string 'true'
         });
+        // Return true regardless of fee status - fee payment will be handled separately
         return true;
       } else {
         // Handle specific status codes with better error messages
@@ -512,13 +513,14 @@ class AuthService extends StateNotifier<AuthState> {
       await TokenStorage.saveRefreshToken(refreshToken);
     }
 
-    // Create user object
+    // Create user object with registration fee status
     final user = User(
       id: data['_id'] ?? data['id'],
       name: data['name'],
       email: data['email'],
       displayName: data['name'],
       role: data['role'] ?? 'buyer',
+      registrationFeePaid: data['registrationFeePaid'] as bool? ?? false,
     );
 
     // Save user data to SharedPreferences
@@ -530,11 +532,15 @@ class AuthService extends StateNotifier<AuthState> {
         TokenStorage.getTokenExpiry(accessToken) ??
         DateTime.now().add(const Duration(minutes: 15));
 
-    // Update state
+    // Check if registration fee is pending
+    final pendingFee = !user.registrationFeePaid;
+
+    // Update state - if fee is pending, don't set isAuthenticated to true yet
     state = AuthState(
-      isAuthenticated: true,
+      isAuthenticated: !pendingFee,
       user: user,
       tokenExpiry: tokenExpiry,
+      pendingRegistrationFee: pendingFee,
     );
 
     // Setup token refresh
@@ -705,6 +711,54 @@ class AuthService extends StateNotifier<AuthState> {
     // Log analytics event
     _logAnalyticsEvent('logout', {'reason': 'user_initiated'});
   }
+
+  /// Mark registration fee as paid and update user state
+  Future<bool> markRegistrationFeePaid() async {
+    try {
+      final currentUser = state.user;
+      if (currentUser == null) {
+        state = AuthState.error('No user logged in');
+        return false;
+      }
+
+      // Update the user object with paid status
+      final updatedUser = User(
+        id: currentUser.id,
+        name: currentUser.name,
+        email: currentUser.email,
+        displayName: currentUser.displayName,
+        role: currentUser.role,
+        photoUrl: currentUser.photoUrl,
+        sellerProfile: currentUser.sellerProfile,
+        registrationFeePaid: true,
+      );
+
+      // Save updated user data to SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_userDataKey, json.encode(updatedUser.toJson()));
+
+      // Update state - now fully authenticated
+      state = AuthState(
+        isAuthenticated: true,
+        user: updatedUser,
+        tokenExpiry: state.tokenExpiry,
+        token: state.token,
+        pendingRegistrationFee: false,
+      );
+
+      return true;
+    } catch (e) {
+      _logger.e('Error marking registration fee as paid: $e');
+      state = AuthState.error('Failed to update payment status');
+      return false;
+    }
+  }
+
+  /// Check if user has pending registration fee
+  bool get hasPendingRegistrationFee => state.pendingRegistrationFee;
+
+  /// Check if user has paid registration fee
+  bool get hasRegistrationFeePaid => state.user?.registrationFeePaid ?? false;
 
   /// Check if user has admin privileges
   bool get isAdmin {

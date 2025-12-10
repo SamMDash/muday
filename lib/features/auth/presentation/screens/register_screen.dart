@@ -70,7 +70,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
       if (success) {
         if (mounted) {
-          GoRouter.of(context).goNamed('home');
+          // Navigate to registration fee screen instead of home
+          GoRouter.of(context).go('/registration-fee');
         }
       } else {
         if (mounted) {
@@ -338,6 +339,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 24),
 
                 // Seller Registration Link
+                // Temporarily commented out - Only admins can register sellers via admin dashboard
+                /*
                 Center(
                   child: Column(
                     children: [
@@ -363,6 +366,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ],
                   ),
                 ),
+                */
                 const SizedBox(height: 8),
 
                 // Login Link

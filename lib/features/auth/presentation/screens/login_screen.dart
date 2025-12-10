@@ -59,7 +59,15 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           );
 
       if (success && mounted) {
-        GoRouter.of(context).goNamed('home');
+        // Check if user has pending registration fee
+        final authState = ref.read(authServiceProvider);
+        if (authState.pendingRegistrationFee) {
+          // Navigate to registration fee screen instead of home
+          GoRouter.of(context).go('/registration-fee');
+        } else {
+          // Navigate to home if fee is already paid
+          GoRouter.of(context).goNamed('home');
+        }
       } else if (!success && mounted) {
         final error = ref.read(authServiceProvider).errorMessage;
         if (error != null) {
@@ -231,47 +239,95 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 48),
 
-                // Register Link
-                Center(
-                  child: TextButton(
+                // Divider
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(height: 1, color: Colors.grey[300]),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        "Don't have an account?",
+                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                      ),
+                    ),
+                    Expanded(
+                      child: Container(height: 1, color: Colors.grey[300]),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+
+                // Register as Buyer Button
+                SizedBox(
+                  height: 54,
+                  child: ElevatedButton(
                     onPressed: () {
                       GoRouter.of(context).goNamed('register');
                     },
-                    child: const Text(
-                      "Create account",
-                      style: TextStyle(color: Colors.black, fontSize: 16),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.shopping_bag_outlined, size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Register as Buyer',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
 
-                // Seller Registration Link
-                Center(
-                  child: Column(
-                    children: [
-                      Text(
-                        'Want to sell on Zemen?',
-                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                // Register as Seller Button
+                // Temporarily commented out - Only admins can register sellers via admin dashboard
+                /*
+                SizedBox(
+                  height: 54,
+                  child: ElevatedButton(
+                    onPressed:
+                        () =>
+                            GoRouter.of(context).goNamed('sellerRegistration'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      TextButton(
-                        onPressed:
-                            () => GoRouter.of(
-                              context,
-                            ).goNamed('sellerRegistration'),
-                        child: const Text(
-                          'Become a Seller',
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.storefront_outlined, size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Register as Seller',
                           style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 14,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+                */
               ],
             ),
           ),

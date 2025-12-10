@@ -6,6 +6,7 @@ class User {
   final String role;
   final String? photoUrl; // Adding optional photo URL field
   final Map<String, dynamic>? sellerProfile; // Seller-specific profile data
+  final bool registrationFeePaid; // Registration fee payment status
 
   User({
     required this.id,
@@ -15,6 +16,7 @@ class User {
     required this.role,
     this.photoUrl, // Optional parameter for profile photo
     this.sellerProfile, // Optional seller profile data
+    this.registrationFeePaid = false, // Default to not paid
   });
   factory User.fromJson(Map<String, dynamic> json) {
     // Use proper logger instead of print statements
@@ -28,6 +30,7 @@ class User {
       role: json['role']?.toString() ?? 'buyer',
       photoUrl: json['photoUrl']?.toString(),
       sellerProfile: json['sellerProfile'] as Map<String, dynamic>?,
+      registrationFeePaid: json['registrationFeePaid'] as bool? ?? false,
     );
   }
 
@@ -40,6 +43,7 @@ class User {
       'role': role,
       'photoUrl': photoUrl, // Added photoUrl field
       'sellerProfile': sellerProfile,
+      'registrationFeePaid': registrationFeePaid,
     };
   }
 
