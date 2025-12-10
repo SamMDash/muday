@@ -133,6 +133,37 @@ class NavigationService {
         },
       ],
     },
+    'others': {
+      'name': 'Others',
+      'description': 'Miscellaneous products and items',
+      'subcategories': [
+        {
+          'id': 'home-decor',
+          'name': 'Home Decor',
+          'description': 'Home accessories and decorative items',
+        },
+        {
+          'id': 'beauty-wellness',
+          'name': 'Beauty & Wellness',
+          'description': 'Skincare, cosmetics, and wellness products',
+        },
+        {
+          'id': 'electronics',
+          'name': 'Electronics',
+          'description': 'Gadgets and electronic items',
+        },
+        {
+          'id': 'gifts-special',
+          'name': 'Gifts & Special Items',
+          'description': 'Gift items and unique products',
+        },
+        {
+          'id': 'miscellaneous',
+          'name': 'Miscellaneous',
+          'description': 'Other products and items',
+        },
+      ],
+    },
   };
 
   // Legacy fallback mappings for backward compatibility
@@ -141,6 +172,7 @@ class NavigationService {
     'CHIFFON': 'contemporary-fashion',
     'LEATHER': 'luxury-collection',
     'JEWELLERY': 'accessories',
+    'OTHERS': 'others',
   };
 
   // Cache for navigation data

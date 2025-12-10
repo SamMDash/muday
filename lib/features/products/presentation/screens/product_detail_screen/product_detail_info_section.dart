@@ -5,6 +5,7 @@ import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
@@ -236,8 +237,9 @@ class _ProductDetailRightSectionState
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // Current Price
-            Text(
-              '${widget.product.finalPrice.toStringAsFixed(2)} Birr',
+            PriceDisplay(
+              widget.product.finalPrice,
+              sourceCurrency: 'USD',
               style: AppDesignSystem.headlineLarge.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppDesignSystem.primary,
@@ -248,8 +250,9 @@ class _ProductDetailRightSectionState
             // Original Price (if discounted)
             if (widget.product.discount != null &&
                 widget.product.discount! > 0) ...[
-              Text(
-                '${widget.product.price.toStringAsFixed(2)} Birr',
+              PriceDisplay(
+                widget.product.price,
+                sourceCurrency: 'USD',
                 style: AppDesignSystem.bodyMedium.copyWith(
                   decoration: TextDecoration.lineThrough,
                   color: AppDesignSystem.onSurfaceVariant,

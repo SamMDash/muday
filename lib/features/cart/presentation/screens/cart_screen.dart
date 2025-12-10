@@ -13,6 +13,7 @@ import '../../services/recommendations_service.dart';
 import '../widgets/coupon_input_widget.dart';
 import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -398,8 +399,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
                       'Subtotal (${cartState.items.length} ${cartState.items.length == 1 ? 'item' : 'items'})',
                       style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                     ),
-                    Text(
-                      '${cartState.subtotal.toStringAsFixed(2)} Birr',
+                    PriceDisplay(
+                      cartState.subtotal,
+                      sourceCurrency: 'USD',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zemen/features/shell/presentation/screens/shell_screen.dart';
+import 'package:zemen/shared/providers/currency_provider.dart';
 import 'dart:ui';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -14,258 +14,32 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  final TextEditingController _emailController = TextEditingController();
-  bool _isLoading = false;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
+    final currency = ref.watch(currencyProvider);
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar:
-          authState.isAuthenticated
-              ? AppBar(
-                backgroundColor: Colors.white,
-                elevation: 0,
-                title: const Text(
-                  'Account',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                actions: [
-                  IconButton(
-                    onPressed: () => context.go('/cart'),
-                    icon: Stack(
-                      children: [
-                        const Icon(
-                          Icons.shopping_bag_outlined,
-                          color: Colors.black,
-                        ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            child: const Text(
-                              '1',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => context.push('/notifications'),
-                    icon: const Icon(
-                      Icons.notifications_none,
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
-              )
-              : null,
-      body:
-          authState.isAuthenticated
-              ? _buildAuthenticatedProfile(context, ref, authState)
-              : _buildUnauthenticatedProfile(context, ref),
-    );
-  }
-
-  Widget _buildUnauthenticatedProfile(BuildContext context, WidgetRef ref) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 40),
-
-          // Sign in header
-          const Text(
-            'SIGN IN OR\nCREATE ACCOUNT',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-              height: 1.2,
-            ),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Account',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
           ),
-
-          const SizedBox(height: 40),
-
-          // Email input
-          TextField(
-            controller: _emailController,
-            decoration: InputDecoration(
-              hintText: 'Email address',
-              hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 16),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.black),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
-            ),
-            keyboardType: TextInputType.emailAddress,
-            onSubmitted: (value) => _handleEmailContinue(context, ref),
-          ),
-
-          const SizedBox(height: 24),
-          // Continue button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed:
-                  _isLoading ? null : () => _handleEmailContinue(context, ref),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                elevation: 0,
-              ),
-              child:
-                  _isLoading
-                      ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                      : const Text(
-                        'Continue',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Privacy policy text
-          Text(
-            'By selecting Create Account you agree to our Privacy Policy and Terms & Conditions',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade600,
-              height: 1.4,
-            ),
-          ),
-
-          const SizedBox(height: 40),
-
-          // Menu items for unauthenticated users
-          _buildMenuItem(
-            icon: Icons.inventory_2_outlined,
-            title: 'Track Orders',
-            onTap: () => context.push('/orders'),
-          ),
-          _buildMenuItem(
-            icon: Icons.settings_outlined,
-            title: 'Settings',
-            onTap: () => context.push('/settings'),
-          ),
-          _buildMenuItem(
-            icon: Icons.notifications_outlined,
-            title: 'Notifications',
-            onTap: () => context.push('/notifications'),
-          ),
-          _buildMenuItem(
-            icon: Icons.card_giftcard_outlined,
-            title: 'Gift Cards',
-            onTap: () => context.push('/gift-cards'),
-          ),
-          _buildMenuItem(
-            icon: Icons.help_outline,
-            title: 'Help Center',
-            onTap: () => context.push('/help-center'),
-          ),
-          const SizedBox(height: 24),
-
-          // European Union section
-          InkWell(
-            onTap: () => context.push('/country-region'),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade700,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'EU',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Text(
-                      'European Union',
-                      style: TextStyle(fontSize: 16, color: Colors.black),
-                    ),
-                  ),
-                  const Text(
-                    '(EUR €)',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right, color: Colors.grey),
-                ],
-              ),
-            ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/notifications'),
+            icon: const Icon(Icons.notifications_none, color: Colors.black),
           ),
         ],
       ),
+      body: _buildAuthenticatedProfile(context, ref, authState, currency),
     );
   }
 
@@ -273,6 +47,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     BuildContext context,
     WidgetRef ref,
     AuthState authState,
+    Currency currency,
   ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -576,41 +351,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 32),
 
-          // European Union section
+          // Currency & Region section
           InkWell(
             onTap: () => context.push('/country-region'),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Row(
                 children: [
-                  Container(
-                    width: 24,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade700,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'EU',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
+                  Text(currency.flag, style: const TextStyle(fontSize: 24)),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'European Union',
-                      style: TextStyle(fontSize: 16, color: Colors.black),
+                      currency.countryName,
+                      style: const TextStyle(fontSize: 16, color: Colors.black),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Text(
-                    '(EUR €)',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                  Text(
+                    '(${currency.symbol})',
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    maxLines: 1,
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.chevron_right, color: Colors.grey),
@@ -675,61 +436,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _signOut(WidgetRef ref) async {
     await ref.read(authServiceProvider.notifier).logout();
     if (mounted) {
-      ShellScreen.navigateToTab(context, 3); // Navigate to the Profile tab
-    }
-  }
-
-  Future<void> _handleEmailContinue(BuildContext context, WidgetRef ref) async {
-    final email = _emailController.text.trim();
-
-    if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your email address')),
-      );
-      return;
-    }
-
-    // Basic email validation
-    final emailRegExp = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-    if (!emailRegExp.hasMatch(email)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid email address')),
-      );
-      return;
-    }
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      // Check if email exists
-      final emailExists = await ref
-          .read(authServiceProvider.notifier)
-          .checkEmailExists(email);
-
-      if (!context.mounted) return;
-
-      if (emailExists) {
-        // Email exists, navigate to login screen
-        context.push('/login', extra: email);
-      } else {
-        // Email doesn't exist, navigate to register screen
-        context.push('/register', extra: email);
-      }
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error checking email. Please try again.'),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      context.go('/login'); // Route guard will enforce this, redirect to login
     }
   }
 }

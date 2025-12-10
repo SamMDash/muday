@@ -5,6 +5,8 @@ import 'package:zemen/features/checkout/presentation/providers/checkout_provider
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/checkout/presentation/screens/order_success_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/providers/currency_provider.dart';
 
 class OrderReviewScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-review';
@@ -219,18 +221,30 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             const SizedBox(height: 4),
-                                            Text(
-                                              '${item.quantity} × ${item.price.toStringAsFixed(2)} Birr',
-                                              style: TextStyle(
-                                                color: Colors.grey[600],
-                                              ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  '${item.quantity} × ',
+                                                  style: TextStyle(
+                                                    color: Colors.grey[600],
+                                                  ),
+                                                ),
+                                                PriceDisplay(
+                                                  item.price,
+                                                  sourceCurrency: 'USD',
+                                                  style: TextStyle(
+                                                    color: Colors.grey[600],
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
                                       ),
                                       // Item total
-                                      Text(
-                                        '${(item.quantity * item.price).toStringAsFixed(2)} Birr',
+                                      PriceDisplay(
+                                        item.quantity * item.price,
+                                        sourceCurrency: 'USD',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -352,8 +366,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           color: Colors.grey[600],
                                         ),
                                       ),
-                                      Text(
-                                        '${subtotal.toStringAsFixed(2)} Birr',
+                                      PriceDisplay(
+                                        subtotal,
+                                        sourceCurrency: 'USD',
                                       ),
                                     ],
                                   ),
@@ -368,7 +383,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           color: Colors.grey[600],
                                         ),
                                       ),
-                                      Text('${tax.toStringAsFixed(2)} Birr'),
+                                      PriceDisplay(tax, sourceCurrency: 'USD'),
                                     ],
                                   ),
                                   const SizedBox(height: 8),
@@ -389,8 +404,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                               color: Colors.green,
                                             ),
                                           )
-                                          : Text(
-                                            '${shipping.toStringAsFixed(2)} Birr',
+                                          : PriceDisplay(
+                                            shipping,
+                                            sourceCurrency: 'USD',
                                           ),
                                     ],
                                   ),
@@ -405,8 +421,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      Text(
-                                        '${total.toStringAsFixed(2)} Birr',
+                                      PriceDisplay(
+                                        total,
+                                        sourceCurrency: 'USD',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: Theme.of(context)
@@ -453,12 +470,25 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                 ? const CircularProgressIndicator(
                                   color: Colors.white,
                                 )
-                                : Text(
-                                  'Place Order - ${total.toStringAsFixed(2)} Birr',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                  ),
+                                : Consumer(
+                                  builder: (context, ref, child) {
+                                    final converter = ref.watch(
+                                      currencyConverterProvider,
+                                    );
+                                    final convertedTotal = converter.convert(
+                                      total,
+                                      'USD',
+                                    );
+                                    final formattedPrice = converter
+                                        .formatPrice(convertedTotal);
+                                    return Text(
+                                      'Place Order - $formattedPrice',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.white,
+                                      ),
+                                    );
+                                  },
                                 ),
                       ),
                     ),

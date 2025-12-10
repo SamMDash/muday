@@ -142,6 +142,8 @@ class SectionBar extends StatelessWidget {
         return Icons.child_care;
       case 'Jewellery':
         return Icons.watch;
+      case 'Others':
+        return Icons.more_horiz;
       default:
         return Icons.all_inclusive;
     }

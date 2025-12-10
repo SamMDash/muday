@@ -231,10 +231,58 @@ Future<void> _preloadAuthState() async {
 // App initial route - can be changed during initialization (onboarding)
 String appInitialLocation = '/';
 
+/// Routes that don't require authentication
+const Set<String> publicRoutes = {
+  '/onboarding',
+  '/login',
+  '/register',
+  '/registration-fee',
+};
+
+/// Routes that can be accessed with pending registration fee (logged in but fee not paid)
+const Set<String> routesForPendingFee = {'/registration-fee'};
+
+/// Check if a route is protected (requires full authentication)
+bool _isProtectedRoute(String path) {
+  // Check if the path is in the public routes list
+  if (publicRoutes.contains(path)) {
+    return false;
+  }
+
+  // Routes with path parameters - check the base path
+  final basePath = path.split('/').take(2).join('/');
+  if (publicRoutes.contains(basePath)) {
+    return false;
+  }
+
+  return true;
+}
+
 // Create a router provider to make the router accessible throughout the app
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: appInitialLocation,
+    redirect: (context, state) {
+      final authState = ref.read(authServiceProvider);
+      final path = state.uri.path;
+
+      // Public routes - always accessible
+      if (!_isProtectedRoute(path)) {
+        return null;
+      }
+
+      // Protected routes - require full authentication and paid fee
+      if (!authState.isAuthenticated || authState.pendingRegistrationFee) {
+        // If user has pending fee, show the registration fee screen
+        if (authState.user != null && authState.pendingRegistrationFee) {
+          return '/registration-fee';
+        }
+        // Otherwise redirect to login
+        return '/login';
+      }
+
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',

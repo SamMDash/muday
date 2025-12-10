@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 /// Enhanced sticky checkout bar with improved design and functionality
-class StickyCheckoutBar extends StatelessWidget {
+class StickyCheckoutBar extends ConsumerWidget {
   final double total;
   final double subtotal;
   final double discountAmount;
@@ -16,7 +18,7 @@ class StickyCheckoutBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -113,8 +115,9 @@ class StickyCheckoutBar extends StatelessWidget {
                               color: Colors.grey[800],
                             ),
                           ),
-                          Text(
-                            '${total.toStringAsFixed(2)} Birr',
+                          PriceDisplay(
+                            total,
+                            sourceCurrency: 'USD',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -278,8 +281,9 @@ class _PriceBreakdownSheet extends StatelessWidget {
                         color: Colors.black,
                       ),
                     ),
-                    Text(
-                      '${finalTotal.toStringAsFixed(2)} Birr',
+                    PriceDisplay(
+                      finalTotal,
+                      sourceCurrency: 'USD',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -412,24 +416,25 @@ class _PriceBreakdownSheet extends StatelessWidget {
                 fontWeight: isFree ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
-            Text(
-              isFree
-                  ? 'FREE'
-                  : isDiscount && amount < 0
-                  ? '-${(-amount).toStringAsFixed(2)} Birr'
-                  : '${amount.toStringAsFixed(2)} Birr',
-              style: TextStyle(
-                fontSize: 16,
-                color:
-                    isFree
-                        ? Colors.green[700]
-                        : isDiscount
-                        ? Colors.green[600]
-                        : Colors.grey[800],
-                fontWeight:
-                    isFree || isDiscount ? FontWeight.w600 : FontWeight.w500,
+            if (isFree)
+              Text(
+                'FREE',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.green[700],
+                  fontWeight: FontWeight.w600,
+                ),
+              )
+            else
+              PriceDisplay(
+                isDiscount && amount < 0 ? -amount : amount,
+                sourceCurrency: 'USD',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: isDiscount ? Colors.green[600] : Colors.grey[800],
+                  fontWeight: isDiscount ? FontWeight.w600 : FontWeight.w500,
+                ),
               ),
-            ),
           ],
         ),
         if (subtitle != null) ...[

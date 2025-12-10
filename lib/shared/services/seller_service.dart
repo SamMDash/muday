@@ -88,7 +88,7 @@ class SellerService {
       return _cachedSellers!;
     }
 
-    final categories = ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY'];
+    final categories = ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
     final Map<String, List<SellerItem>> allSellers = {};
 
     for (final category in categories) {
@@ -231,6 +231,7 @@ class SellerService {
       {'name': 'CHIFFON', 'id': 'chiffon', 'sellerCount': 18},
       {'name': 'LEATHER', 'id': 'leather', 'sellerCount': 12},
       {'name': 'JEWELLERY', 'id': 'jewellery', 'sellerCount': 30},
+      {'name': 'OTHERS', 'id': 'others', 'sellerCount': 15},
     ];
 
     final catalogItems = <CatalogItem>[];

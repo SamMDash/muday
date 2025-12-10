@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../core/utils/image_fallback_service.dart';
 import '../../../../shared/services/logger_service.dart';
@@ -137,7 +138,7 @@ class ProductCardState extends ConsumerState<ProductCard>
   late Animation<double> _scaleAnimation;
   List<AttributeValue> _categoryColors =
       []; // Store category colors for color mapping
-  
+
   // Cache for color mapping to avoid repeated expensive computations
   final Map<String, Color> _colorCache = {};
 
@@ -284,7 +285,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (_colorCache.containsKey(colorName)) {
       return _colorCache[colorName]!;
     }
-    
+
     // First, try to find the color in category colors from provider
     for (final colorAttr in categoryColors) {
       // Match by id (for when product.colors contains IDs), display name, or value
@@ -299,7 +300,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                     ? colorAttr.hexCode!.substring(1)
                     : colorAttr.hexCode!;
             final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
-            _colorCache[colorName] = color;  // Cache the result
+            _colorCache[colorName] = color; // Cache the result
             return color;
           } catch (e) {
             // If parsing fails, continue to fallback
@@ -322,8 +323,10 @@ class ProductCardState extends ConsumerState<ProductCard>
                       value.hexCode!.startsWith('#')
                           ? value.hexCode!.substring(1)
                           : value.hexCode!;
-                  final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
-                  _colorCache[colorName] = color;  // Cache the result
+                  final color = Color(
+                    int.parse(hexCode, radix: 16) + 0xFF000000,
+                  );
+                  _colorCache[colorName] = color; // Cache the result
                   return color;
                 } catch (e) {
                   // If parsing fails, continue to fallback
@@ -338,8 +341,10 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Check if it's a direct hex color code
     if (colorName.startsWith('#') && colorName.length == 7) {
       try {
-        final color = Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
-        _colorCache[colorName] = color;  // Cache the result
+        final color = Color(
+          int.parse(colorName.substring(1), radix: 16) + 0xFF000000,
+        );
+        _colorCache[colorName] = color; // Cache the result
         return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
@@ -350,7 +355,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (colorName.length == 6 && !colorName.contains(' ')) {
       try {
         final color = Color(int.parse(colorName, radix: 16) + 0xFF000000);
-        _colorCache[colorName] = color;  // Cache the result
+        _colorCache[colorName] = color; // Cache the result
         return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
@@ -413,7 +418,7 @@ class ProductCardState extends ConsumerState<ProductCard>
         final hash = colorName.hashCode;
         final hue = (hash % 360).toDouble();
         final color = HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
-        _colorCache[colorName] = color;  // Cache the result
+        _colorCache[colorName] = color; // Cache the result
         return color;
     }
   }
@@ -444,131 +449,133 @@ class ProductCardState extends ConsumerState<ProductCard>
           _categoryColors = ref.watch(categoryColorsProvider);
 
           return MouseRegion(
-          onEnter: (_) => _controller.forward(),
-          onExit: (_) => _controller.reverse(),
-          child: GestureDetector(
-            onTap: widget.onPress,
-            child: ScaleTransition(
-              scale: _scaleAnimation,
-              child: Card(
-                elevation: 2,
-                shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Image Section with Stacked Elements
-                      _buildImageSection(imageHeight, hasDiscount),
+            onEnter: (_) => _controller.forward(),
+            onExit: (_) => _controller.reverse(),
+            child: GestureDetector(
+              onTap: widget.onPress,
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: Card(
+                  elevation: 2,
+                  shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Image Section with Stacked Elements
+                        _buildImageSection(imageHeight, hasDiscount),
 
-                      // Product Info - Wrapped in Flexible to prevent overflow
-                      Flexible(
-                        child: Padding(
-                          padding: EdgeInsets.all(
-                            AppDesignSystem.spaceXS,
-                          ), // Reduced padding
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Brand with Favorite Icon
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      widget.brand.toUpperCase(),
-                                      style: AppDesignSystem.labelSmall
-                                          .copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: 0.5,
-                                            color: AppDesignSystem.primary,
-                                          ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                        // Product Info - Wrapped in Flexible to prevent overflow
+                        Flexible(
+                          child: Padding(
+                            padding: EdgeInsets.all(
+                              AppDesignSystem.spaceXS,
+                            ), // Reduced padding
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Brand with Favorite Icon
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        widget.brand.toUpperCase(),
+                                        style: AppDesignSystem.labelSmall
+                                            .copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.5,
+                                              color: AppDesignSystem.primary,
+                                            ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
+                                    if (widget.onFavorite != null)
+                                      IconButton(
+                                        onPressed: widget.onFavorite,
+                                        icon: Icon(
+                                          widget.isFavorite
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color:
+                                              widget.isFavorite
+                                                  ? AppDesignSystem.error
+                                                  : AppDesignSystem
+                                                      .onSurfaceVariant,
+                                        ),
+                                        iconSize:
+                                            AppDesignSystem
+                                                .iconSizeSM, // Smaller icon
+                                        padding: EdgeInsets.zero, // No padding
+                                        constraints: BoxConstraints(
+                                          minWidth: 24, // Smaller constraints
+                                          minHeight: 24,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+
+                                SizedBox(height: 2), // Fixed small spacing
+                                // Title
+                                Text(
+                                  widget.name,
+                                  style: AppDesignSystem.bodySmall.copyWith(
+                                    // Smaller text
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  if (widget.onFavorite != null)
-                                    IconButton(
-                                      onPressed: widget.onFavorite,
-                                      icon: Icon(
-                                        widget.isFavorite
-                                            ? Icons.favorite
-                                            : Icons.favorite_border,
-                                        color:
-                                            widget.isFavorite
-                                                ? AppDesignSystem.error
-                                                : AppDesignSystem
-                                                    .onSurfaceVariant,
-                                      ),
-                                      iconSize:
-                                          AppDesignSystem
-                                              .iconSizeSM, // Smaller icon
-                                      padding: EdgeInsets.zero, // No padding
-                                      constraints: BoxConstraints(
-                                        minWidth: 24, // Smaller constraints
-                                        minHeight: 24,
-                                      ),
-                                    ),
+                                  maxLines: 1, // Always 1 line to save space
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+
+                                SizedBox(height: 2), // Fixed small spacing
+                                // Price Section
+                                _buildPriceSection(hasDiscount),
+
+                                // Trust indicators only on larger screens or when there's space
+                                if (!isSmallScreen &&
+                                    widget.showTrustIndicators &&
+                                    widget.product != null) ...[
+                                  SizedBox(height: 2),
+                                  ProductTrustIndicators(
+                                    rating: widget.product!.rating,
+                                    reviewCount: widget.product!.reviewCount,
+                                    isAuthentic: true,
+                                    hasWarranty: widget.product!.hasWarranty,
+                                    isFreeShipping:
+                                        widget.product!.isFreeShipping,
+                                    isFastDelivery:
+                                        widget.product!.isFastDelivery,
+                                    isNewArrival: widget.product!.isNewArrival,
+                                    isBestseller: widget.product!.isBestseller,
+                                  ),
                                 ],
-                              ),
 
-                              SizedBox(height: 2), // Fixed small spacing
-                              // Title
-                              Text(
-                                widget.name,
-                                style: AppDesignSystem.bodySmall.copyWith(
-                                  // Smaller text
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 1, // Always 1 line to save space
-                                overflow: TextOverflow.ellipsis,
-                              ),
-
-                              SizedBox(height: 2), // Fixed small spacing
-                              // Price Section
-                              _buildPriceSection(hasDiscount),
-
-                              // Trust indicators only on larger screens or when there's space
-                              if (!isSmallScreen &&
-                                  widget.showTrustIndicators &&
-                                  widget.product != null) ...[
-                                SizedBox(height: 2),
-                                ProductTrustIndicators(
-                                  rating: widget.product!.rating,
-                                  reviewCount: widget.product!.reviewCount,
-                                  isAuthentic: true,
-                                  hasWarranty: widget.product!.hasWarranty,
-                                  isFreeShipping:
-                                      widget.product!.isFreeShipping,
-                                  isFastDelivery:
-                                      widget.product!.isFastDelivery,
-                                  isNewArrival: widget.product!.isNewArrival,
-                                  isBestseller: widget.product!.isBestseller,
-                                ),
+                                // Color and Size Options - Interactive selectors like preview
+                                if (widget.variants != null &&
+                                    widget.variants!.isNotEmpty) ...[
+                                  SizedBox(height: 2), // Reduced spacing
+                                  _buildInteractiveColorSizeSelectors(),
+                                ] else if (widget.color.isNotEmpty) ...[
+                                  // Fallback to legacy color options
+                                  SizedBox(height: 2), // Reduced spacing
+                                  _buildColorOptions(theme, isSmallScreen),
+                                ],
                               ],
-
-                              // Color and Size Options - Interactive selectors like preview
-                              if (widget.variants != null &&
-                                  widget.variants!.isNotEmpty) ...[
-                                SizedBox(height: 2), // Reduced spacing
-                                _buildInteractiveColorSizeSelectors(),
-                              ] else if (widget.color.isNotEmpty) ...[
-                                // Fallback to legacy color options
-                                SizedBox(height: 2), // Reduced spacing
-                                _buildColorOptions(theme, isSmallScreen),
-                              ],
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
         },
       ),
     );
@@ -757,8 +764,9 @@ class ProductCardState extends ConsumerState<ProductCard>
       return Row(
         children: [
           // Current price
-          Text(
-            '${discountedPrice.toStringAsFixed(2)} Birr',
+          PriceDisplay(
+            discountedPrice,
+            sourceCurrency: 'USD',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color:
@@ -771,8 +779,9 @@ class ProductCardState extends ConsumerState<ProductCard>
           // Original price (if discounted)
           if (hasDiscount) ...[
             SizedBox(width: AppDesignSystem.spaceXS),
-            Text(
-              '${originalPrice.toStringAsFixed(2)} Birr',
+            PriceDisplay(
+              originalPrice,
+              sourceCurrency: 'USD',
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -812,8 +821,9 @@ class ProductCardState extends ConsumerState<ProductCard>
       return Row(
         children: [
           if (hasDiscount) ...[
-            Text(
-              '${_calculateOriginalPrice().toStringAsFixed(2)} Birr',
+            PriceDisplay(
+              _calculateOriginalPrice(),
+              sourceCurrency: 'USD',
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -821,8 +831,9 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
             SizedBox(width: AppDesignSystem.spaceXS),
           ],
-          Text(
-            '${widget.price.toStringAsFixed(2)} Birr',
+          PriceDisplay(
+            widget.price,
+            sourceCurrency: 'USD',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color: AppDesignSystem.primary,

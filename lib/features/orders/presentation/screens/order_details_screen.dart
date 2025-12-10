@@ -4,6 +4,7 @@ import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:share_plus/share_plus.dart';
@@ -279,8 +280,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                         style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        '\$${_order!.totalPrice.toStringAsFixed(2)}',
+                      PriceDisplay(
+                        _order!.totalPrice,
+                        sourceCurrency: 'USD',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).primaryColor,
@@ -502,17 +504,31 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          '\$${item.price.toStringAsFixed(2)}',
+                        PriceDisplay(
+                          item.price,
+                          sourceCurrency: 'USD',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          'Total: \$${(item.price * item.qty).toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 13,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'Total: ',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 13,
+                              ),
+                            ),
+                            PriceDisplay(
+                              item.price * item.qty,
+                              sourceCurrency: 'USD',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -651,25 +667,87 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            _buildSummaryRow(
-              'Items Total',
-              '\$${_calculateItemsTotal().toStringAsFixed(2)}',
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Items Total',
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                ),
+                PriceDisplay(
+                  _calculateItemsTotal(),
+                  sourceCurrency: 'USD',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
-            _buildSummaryRow('Tax', '\$${_order!.taxPrice.toStringAsFixed(2)}'),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Tax',
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                ),
+                PriceDisplay(
+                  _order!.taxPrice,
+                  sourceCurrency: 'USD',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
-            _buildSummaryRow(
-              'Shipping',
-              _order!.shippingPrice > 0
-                  ? '\$${_order!.shippingPrice.toStringAsFixed(2)}'
-                  : 'Free',
-              valueColor: _order!.shippingPrice > 0 ? null : Colors.green,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Shipping',
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                ),
+                if (_order!.shippingPrice > 0)
+                  PriceDisplay(
+                    _order!.shippingPrice,
+                    sourceCurrency: 'USD',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  )
+                else
+                  const Text(
+                    'Free',
+                    style: TextStyle(color: Colors.green, fontSize: 14),
+                  ),
+              ],
             ),
             const Divider(height: 24),
-            _buildSummaryRow(
-              'Total',
-              '\$${_order!.totalPrice.toStringAsFixed(2)}',
-              isBold: true,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Total',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                PriceDisplay(
+                  _order!.totalPrice,
+                  sourceCurrency: 'USD',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

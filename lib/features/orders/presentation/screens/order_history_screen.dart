@@ -6,6 +6,7 @@ import 'package:zemen/features/orders/presentation/providers/order_history_provi
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 class OrderHistoryScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-history';
@@ -36,7 +37,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   void _navigateToOrderDetails(Order order) {
     // Use the original MongoDB ObjectId for navigation
     final String orderIdString = order.originalId;
-    
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -67,22 +68,28 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: isLoading 
-                ? null 
-                : () {
-                    ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
-                  },
+            onPressed:
+                isLoading
+                    ? null
+                    : () {
+                      ref
+                          .read(orderHistoryProvider.notifier)
+                          .fetchOrderHistory();
+                    },
             tooltip: 'Refresh orders',
           ),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          return await ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+          return await ref
+              .read(orderHistoryProvider.notifier)
+              .fetchOrderHistory();
         },
-        child: isLoading
-            ? _buildLoadingShimmer()
-            : _buildOrdersList(orderHistoryState),
+        child:
+            isLoading
+                ? _buildLoadingShimmer()
+                : _buildOrdersList(orderHistoryState),
       ),
     );
   }
@@ -91,18 +98,19 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: 5, // Show 5 shimmer placeholders
-      itemBuilder: (ctx, i) => Shimmer.fromColors(
-        baseColor: Colors.grey[300]!,
-        highlightColor: Colors.grey[100]!,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          height: 200,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
+      itemBuilder:
+          (ctx, i) => Shimmer.fromColors(
+            baseColor: Colors.grey[300]!,
+            highlightColor: Colors.grey[100]!,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -112,11 +120,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 60,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 60),
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -133,7 +137,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               icon: const Icon(Icons.refresh),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
           ],
@@ -200,10 +207,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     // Format date
     DateTime orderDate = DateTime.parse(order.date);
     String formattedDate = DateFormat('MMM d, yyyy').format(orderDate);
-    
+
     // Get item count
     final itemCount = order.items.length;
-    
+
     // Determine the order status
     final statusName = _getOrderStatusName(order);
     final statusColor = _getStatusColor(statusName);
@@ -211,9 +218,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: () => _navigateToOrderDetails(order),
         borderRadius: BorderRadius.circular(12),
@@ -237,7 +242,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 ],
               ),
               const Divider(height: 24),
-              
+
               // Order info
               Row(
                 children: [
@@ -255,14 +260,21 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                   const SizedBox(width: 24),
                   _buildInfoColumn(
                     'Total',
-                    '\$${order.total.toStringAsFixed(2)}',
+                    PriceDisplay(
+                      order.total,
+                      sourceCurrency: 'USD',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
                     isHighlighted: true,
                     icon: Icons.receipt,
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              
+
               // First item preview if available
               if (order.items.isNotEmpty)
                 Container(
@@ -283,10 +295,11 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: Image.network(
-                            order.items[0]['image'] ?? 'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                            order.items[0]['image'] ??
+                                'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.image, size: 24),
+                            errorBuilder:
+                                (_, _, _) => const Icon(Icons.image, size: 24),
                           ),
                         ),
                       ),
@@ -297,14 +310,19 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                           children: [
                             Text(
                               order.items[0]['name'] ?? 'Product',
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             if (order.items.length > 1)
                               Text(
                                 '+ ${order.items.length - 1} more ${order.items.length == 2 ? 'item' : 'items'}',
-                                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                ),
                               ),
                           ],
                         ),
@@ -312,9 +330,9 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     ],
                   ),
                 ),
-              
+
               const SizedBox(height: 16),
-              
+
               // View details button
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -325,8 +343,15 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     label: const Text('View Details'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).primaryColor,
-                      side: BorderSide(color: Theme.of(context).primaryColor.withAlpha((0.5 * 255).toInt())),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      side: BorderSide(
+                        color: Theme.of(
+                          context,
+                        ).primaryColor.withAlpha((0.5 * 255).toInt()),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ],
@@ -338,7 +363,12 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     );
   }
 
-  Widget _buildInfoColumn(String title, String value, {bool isHighlighted = false, IconData? icon}) {
+  Widget _buildInfoColumn(
+    String title,
+    dynamic value, {
+    bool isHighlighted = false,
+    IconData? icon,
+  }) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,13 +386,16 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: isHighlighted ? FontWeight.bold : FontWeight.normal,
-              color: isHighlighted ? Theme.of(context).primaryColor : null,
+          if (value is Widget)
+            value
+          else
+            Text(
+              value as String,
+              style: TextStyle(
+                fontWeight: isHighlighted ? FontWeight.bold : FontWeight.normal,
+                color: isHighlighted ? Theme.of(context).primaryColor : null,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -386,21 +419,21 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       ),
     );
   }
-  
+
   String _getOrderStatusName(Order order) {
     // Here you would determine the status based on order properties
     // For now, we'll return a placeholder
     if (order.items.isEmpty) return 'Empty';
-    
+
     // Try to extract status from data
     if (order.items[0].containsKey('status')) {
       return order.items[0]['status'] ?? 'Processing';
     }
-    
+
     // Default value
     return 'Processing';
   }
-  
+
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'delivered':

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 /// Reusable "Added To Bag" bottom sheet that appears when items are added to cart
 /// Shows confirmation with product details and "View Bag" button
@@ -162,8 +163,9 @@ class AddedToBagSheet extends ConsumerWidget {
                     // Price
                     Row(
                       children: [
-                        Text(
-                          '${price.toStringAsFixed(2)} Birr',
+                        PriceDisplay(
+                          price,
+                          sourceCurrency: 'USD',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -172,8 +174,9 @@ class AddedToBagSheet extends ConsumerWidget {
                         ),
                         if (hasDiscount) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            '${originalPrice!.toStringAsFixed(2)} Birr',
+                          PriceDisplay(
+                            originalPrice!,
+                            sourceCurrency: 'USD',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[600],

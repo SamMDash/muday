@@ -9,6 +9,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 final logger = AppLogger.getModuleLogger('ManageProducts');
 
@@ -752,8 +753,9 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '₵${product.price.toStringAsFixed(2)}',
+                      PriceDisplay(
+                        product.price,
+                        sourceCurrency: 'USD',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       if (canEdit) _buildProductActionsModern(product),

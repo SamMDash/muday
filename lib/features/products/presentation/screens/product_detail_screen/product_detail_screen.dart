@@ -7,6 +7,7 @@ import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:logger/logger.dart';
@@ -342,14 +343,16 @@ class _EnhancedProductDetailScreenState
           // Price
           Row(
             children: [
-              Text(
-                '${product.finalPrice.toStringAsFixed(2)} Birr',
+              PriceDisplay(
+                product.finalPrice,
+                sourceCurrency: 'USD',
                 style: AppDesignSystem.headlineMedium.copyWith(),
               ),
               if (product.discountPercentage > 0) ...[
                 SizedBox(width: AppDesignSystem.spaceSM),
-                Text(
-                  '${product.originalPrice.toStringAsFixed(2)} Birr',
+                PriceDisplay(
+                  product.originalPrice,
+                  sourceCurrency: 'USD',
                   style: AppDesignSystem.bodyMedium.copyWith(
                     decoration: TextDecoration.lineThrough,
                     color: AppDesignSystem.onSurfaceVariant,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 import '../../../../core/utilities/performance_utility.dart';
 
 class ProductGridScreen extends ConsumerStatefulWidget {
@@ -383,8 +384,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(
-                        '${product.price.toStringAsFixed(2)} Birr',
+                      PriceDisplay(
+                        product.price,
+                        sourceCurrency: 'USD',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -392,8 +394,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                       ),
                       if (product.isOnSale) ...[
                         const SizedBox(width: 8),
-                        Text(
-                          '${product.originalPrice.toStringAsFixed(2)} Birr',
+                        PriceDisplay(
+                          product.originalPrice,
+                          sourceCurrency: 'USD',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -482,8 +485,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Text(
-                          '${product.price.toStringAsFixed(2)} Birr',
+                        PriceDisplay(
+                          product.price,
+                          sourceCurrency: 'USD',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -491,8 +495,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                         ),
                         if (product.isOnSale) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            '${product.originalPrice.toStringAsFixed(2)} Birr',
+                          PriceDisplay(
+                            product.originalPrice,
+                            sourceCurrency: 'USD',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey.shade600,

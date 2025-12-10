@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 /// Individual cart item widget that displays product information,
 /// quantity controls, and actions like "Move to Wishlist"
@@ -92,14 +93,16 @@ class CartItemWidget extends ConsumerWidget {
         // Price info
         Row(
           children: [
-            Text(
-              '${item.price.toStringAsFixed(2)} Birr',
+            PriceDisplay(
+              item.price,
+              sourceCurrency: 'USD',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 8),
             if (item.price < 20) // Mock original price for discount
-              Text(
-                '${(item.price * 1.4).toStringAsFixed(2)} Birr',
+              PriceDisplay(
+                item.price * 1.4,
+                sourceCurrency: 'USD',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -531,8 +534,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
 
           Row(
             children: [
-              Text(
-                '${widget.item.price.toStringAsFixed(2)} Birr',
+              PriceDisplay(
+                widget.item.price,
+                sourceCurrency: 'USD',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -541,8 +545,9 @@ class _EditItemSheetState extends State<_EditItemSheet> {
               ),
               const SizedBox(width: 8),
               if (widget.item.price < 20)
-                Text(
-                  '${(widget.item.price * 1.4).toStringAsFixed(2)} Birr',
+                PriceDisplay(
+                  widget.item.price * 1.4,
+                  sourceCurrency: 'USD',
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[600],
