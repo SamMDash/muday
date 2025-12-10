@@ -17,7 +17,7 @@ class SectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    
+
     return Container(
       height: 60,
       margin: const EdgeInsets.symmetric(vertical: 16),
@@ -37,17 +37,25 @@ class SectionBar extends StatelessWidget {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
                 decoration: BoxDecoration(
-                  color: isSelected 
-                      ? theme.colorScheme.primary 
-                      : isDark ? Colors.grey[800] : Colors.grey[200],
+                  color:
+                      isSelected
+                          ? theme.colorScheme.primary
+                          : isDark
+                          ? Colors.grey[800]
+                          : Colors.grey[200],
                   borderRadius: BorderRadius.circular(30),
-                  boxShadow: isSelected ? [
-                    BoxShadow(
-                      color: theme.colorScheme.primary.withAlpha((0.4 * 255).toInt()),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ] : null,
+                  boxShadow:
+                      isSelected
+                          ? [
+                            BoxShadow(
+                              color: theme.colorScheme.primary.withAlpha(
+                                (0.4 * 255).toInt(),
+                              ),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                          : null,
                 ),
                 child: Material(
                   color: Colors.transparent,
@@ -55,26 +63,34 @@ class SectionBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30),
                     onTap: () => onCategorySelected(category),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: [
                           Icon(
                             _getCategoryIcon(category),
-                            color: isSelected 
-                                ? Colors.white 
-                                : theme.colorScheme.primary,
+                            color:
+                                isSelected
+                                    ? Colors.white
+                                    : theme.colorScheme.primary,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             category,
                             style: TextStyle(
-                              color: isSelected 
-                                  ? Colors.white 
-                                  : isDark ? Colors.white : Colors.grey[800],
-                              fontWeight: isSelected 
-                                  ? FontWeight.bold 
-                                  : FontWeight.w500,
+                              color:
+                                  isSelected
+                                      ? Colors.white
+                                      : isDark
+                                      ? Colors.white
+                                      : Colors.grey[800],
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.w500,
                               fontSize: 15,
                             ),
                           ),
@@ -86,7 +102,7 @@ class SectionBar extends StatelessWidget {
               );
             },
           ),
-          
+
           // Gradient shadows for scrolling indication
           if (categories.length > 3) ...[
             // Left shadow
@@ -96,18 +112,23 @@ class SectionBar extends StatelessWidget {
               bottom: 0,
               width: 40,
               child: Container(
-                decoration: BoxDecoration(                  gradient: LinearGradient(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      isDark ? AppDesignSystem.background.withValues(alpha: 0.0) : AppDesignSystem.surface.withValues(alpha: 0.0),
-                      isDark ? AppDesignSystem.background : AppDesignSystem.surface,
+                      isDark
+                          ? AppDesignSystem.background.withValues(alpha: 0.0)
+                          : AppDesignSystem.surface.withValues(alpha: 0.0),
+                      isDark
+                          ? AppDesignSystem.background
+                          : AppDesignSystem.surface,
                     ],
                   ),
                 ),
               ),
             ),
-            
+
             // Right shadow
             Positioned(
               right: 0,
@@ -115,12 +136,17 @@ class SectionBar extends StatelessWidget {
               bottom: 0,
               width: 40,
               child: Container(
-                decoration: BoxDecoration(                  gradient: LinearGradient(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      isDark ? AppDesignSystem.background.withValues(alpha: 0.0) : AppDesignSystem.surface.withValues(alpha: 0.0),
-                      isDark ? AppDesignSystem.background : AppDesignSystem.surface,
+                      isDark
+                          ? AppDesignSystem.background.withValues(alpha: 0.0)
+                          : AppDesignSystem.surface.withValues(alpha: 0.0),
+                      isDark
+                          ? AppDesignSystem.background
+                          : AppDesignSystem.surface,
                     ],
                   ),
                 ),
@@ -149,4 +175,3 @@ class SectionBar extends StatelessWidget {
     }
   }
 }
-

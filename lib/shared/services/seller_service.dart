@@ -88,7 +88,13 @@ class SellerService {
       return _cachedSellers!;
     }
 
-    final categories = ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
+    final categories = [
+      'HABESHA KEMIS',
+      'CHIFFON',
+      'LEATHER',
+      'JEWELLERY',
+      'OTHERS',
+    ];
     final Map<String, List<SellerItem>> allSellers = {};
 
     for (final category in categories) {
