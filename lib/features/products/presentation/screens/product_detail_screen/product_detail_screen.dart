@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
@@ -11,7 +10,6 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:logger/logger.dart';
-import 'package:zemen/features/checkout/presentation/screens/payment_method_screen.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
@@ -1215,6 +1213,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                         product,
                       ).copyWith(quantity: quantity),
                   shareProductCallback: _shareProduct,
+                  onCallSeller: () => _callSeller(context, product.sellerPhone),
+                  onChatSeller: () => _openChat(context, product),
                 ),
               ),
             ],
@@ -1249,6 +1249,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                     product,
                   ).copyWith(quantity: quantity),
               shareProductCallback: _shareProduct,
+              onCallSeller: () => _callSeller(context, product.sellerPhone),
+              onChatSeller: () => _openChat(context, product),
             ),
             const SizedBox(height: 24),
             _buildRelatedProductsSection(Theme.of(context)),
@@ -2231,8 +2233,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       return const SizedBox.shrink();
     }
 
-    final hasPhone = product.sellerPhone?.trim().isNotEmpty == true;
-    final hasSeller = product.sellerId?.trim().isNotEmpty == true;
 
     return SafeArea(
       child: Container(
@@ -2254,10 +2254,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed:
-                        hasPhone
-                            ? () => _callSeller(context, product.sellerPhone)
-                            : null,
+                    onPressed: () => _callSeller(context, product.sellerPhone),
                     icon: const Icon(Icons.call),
                     label: const Text('Call'),
                   ),
@@ -2265,72 +2262,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: hasSeller ? () => _openChat(context, product) : null,
+                    onPressed: () => _openChat(context, product),
                     icon: const Icon(Icons.chat_bubble_outline),
                     label: const Text('Chat'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    icon: const Icon(Icons.shopping_cart),
-                    label: const Text('Add to Cart'),
-                    onPressed:
-                        product.countInStock > 0
-                            ? () {
-                              final cartItem =
-                                  ProductGrid.createDefaultCartItem(
-                                    product,
-                                  ).copyWith(quantity: quantity);
-                              ref
-                                  .read(cartProviderNotifier.notifier)
-                                  .addToCart(cartItem);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Added to cart')),
-                              );
-                            }
-                            : null,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colorScheme.secondary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    icon: const Icon(Icons.flash_on),
-                    label: const Text('Buy Now'),
-                    onPressed:
-                        product.countInStock > 0
-                            ? () {
-                              final item =
-                                  ProductGrid.createDefaultCartItem(
-                                    product,
-                                  ).copyWith(quantity: quantity);
-                              ref
-                                  .read(cartProviderNotifier.notifier)
-                                  .addToCart(item);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => PaymentMethodScreen(
-                                        amount: product.price * quantity,
-                                        directCheckout: true,
-                                      ),
-                                ),
-                              );
-                            }
-                            : null,
                   ),
                 ),
               ],

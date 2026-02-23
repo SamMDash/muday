@@ -28,12 +28,16 @@ class ProductDetailRightSection extends ConsumerStatefulWidget {
   final Product product;
   final Function(Product, int) createCartItemCallback;
   final Function(Product) shareProductCallback;
+  final VoidCallback? onCallSeller;
+  final VoidCallback? onChatSeller;
 
   const ProductDetailRightSection({
     super.key,
     required this.product,
     required this.createCartItemCallback,
     required this.shareProductCallback,
+    this.onCallSeller,
+    this.onChatSeller,
   });
 
   @override
@@ -153,6 +157,11 @@ class _ProductDetailRightSectionState
           // Quantity Selector
           _buildQuantitySelector(theme),
           SizedBox(height: AppDesignSystem.spaceLG),
+
+          if (isDesktop) ...[
+            _buildContactButtons(),
+            SizedBox(height: AppDesignSystem.spaceLG),
+          ],
 
           // Action Buttons (Add to Cart, Buy Now, Wishlist)
           _buildActionButtons(theme),
@@ -292,6 +301,28 @@ class _ProductDetailRightSectionState
               ),
             ),
           ),
+      ],
+    );
+  }
+
+  Widget _buildContactButtons() {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: widget.onCallSeller,
+            icon: const Icon(Icons.call),
+            label: const Text('Call'),
+          ),
+        ),
+        SizedBox(width: AppDesignSystem.spaceSM),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: widget.onChatSeller,
+            icon: const Icon(Icons.chat_bubble_outline),
+            label: const Text('Chat'),
+          ),
+        ),
       ],
     );
   }
