@@ -234,10 +234,15 @@ String appInitialLocation = '/';
 
 /// Routes that don't require authentication
 const Set<String> publicRoutes = {
+  '/',
   '/onboarding',
   '/login',
   '/register',
   '/registration-fee',
+  '/product',
+  '/seller',
+  '/sellers',
+  '/search',
 };
 
 /// Routes that can be accessed with pending registration fee (logged in but fee not paid)

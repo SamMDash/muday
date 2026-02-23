@@ -10,7 +10,14 @@ import '../../../../../core/services/data_preloader.dart';
 /// ShopByBrandSection displays a grid of top sellers/brands for navigation.
 /// Now uses real seller data from the API instead of static images.
 class ShopByBrandSection extends ConsumerWidget {
-  const ShopByBrandSection({super.key});
+  final int? maxItems;
+  final bool showSeeAll;
+
+  const ShopByBrandSection({
+    super.key,
+    this.maxItems,
+    this.showSeeAll = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -221,6 +228,8 @@ class ShopByBrandSection extends ConsumerWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final crossAxisCount = screenWidth > 1200 ? 5 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
+    final displaySellers =
+      maxItems != null ? sellers.take(maxItems!).toList() : sellers;
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -244,31 +253,32 @@ class ShopByBrandSection extends ConsumerWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  try {
-                    context.push('/sellers');
-                  } catch (e, stack) {
-                    LoggerService.logError(
-                      'ShopByBrandSection: Error navigating to all sellers',
-                      error: e,
-                      stackTrace: stack,
-                    );
-                  }
-                },
-                child: Row(
-                  children: [
-                    Text(
-                      'SEE ALL',
-                      style: AppDesignSystem.labelMedium.copyWith(
-                        fontWeight: FontWeight.w600,
+              if (showSeeAll)
+                TextButton(
+                  onPressed: () {
+                    try {
+                      context.push('/sellers');
+                    } catch (e, stack) {
+                      LoggerService.logError(
+                        'ShopByBrandSection: Error navigating to all sellers',
+                        error: e,
+                        stackTrace: stack,
+                      );
+                    }
+                  },
+                  child: Row(
+                    children: [
+                      Text(
+                        'SEE ALL',
+                        style: AppDesignSystem.labelMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_ios, size: 14),
-                  ],
+                      SizedBox(width: 4),
+                      Icon(Icons.arrow_forward_ios, size: 14),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
@@ -281,9 +291,9 @@ class ShopByBrandSection extends ConsumerWidget {
               mainAxisSpacing: spacing,
               childAspectRatio: 1.0,
             ),
-            itemCount: sellers.length,
+            itemCount: displaySellers.length,
             itemBuilder: (context, index) {
-              final seller = sellers[index];
+              final seller = displaySellers[index];
               final sellerImage =
                   seller.businessImages.isNotEmpty
                       ? seller.businessImages.first

@@ -16,6 +16,8 @@ import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/core/services/data_preloader.dart';
 import 'package:zemen/core/services/image_preloader.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:go_router/go_router.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -165,6 +167,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
     final brandsAsync = ref.watch(primaryCategoryProvider);
+    final authState = ref.watch(authServiceProvider);
+    final isPreview =
+      !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     // Preload images for cached products
     _preloadImagesForCachedData(context);
@@ -188,6 +193,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 cachedBrands,
                 [], // Empty trend maps for cached content
                 isMobile,
+                isPreview,
               );
             } else {
               return _buildSkeletonContent(context, isMobile);
@@ -206,6 +212,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 cachedBrands,
                 [], // Empty trend maps for cached content
                 isMobile,
+                isPreview,
               );
             }
             return Scaffold(
@@ -248,7 +255,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             );
           },
           data: (brands) {
-            return _buildScaffoldContent(context, brands, [], isMobile);
+            return _buildScaffoldContent(context, brands, [], isMobile, isPreview);
           },
         );
       },
@@ -260,6 +267,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<CatalogItem> brands,
     List<Map<String, String>> trendMaps,
     bool isMobile,
+    bool isPreview,
   ) {
     // If there are no brands yet, return a safe placeholder to avoid
     // constructing TabController/TabBarView with a zero-length list which
@@ -429,6 +437,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             brandCategories,
                             trendMaps,
                             isMobile,
+                            isPreview,
                           ),
                     );
                   }).toList(),
@@ -436,6 +445,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
         ),
       ),
+      bottomNavigationBar:
+          isPreview
+              ? SafeArea(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.surface,
+                    border: Border(
+                      top: BorderSide(color: AppDesignSystem.outline),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Preview mode • Subscribe to unlock full access',
+                          style: AppDesignSystem.bodyMedium,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => context.push('/login'),
+                        child: const Text('Login'),
+                      ),
+                      SizedBox(width: AppDesignSystem.spaceXS),
+                      FilledButton(
+                        onPressed: () => context.push('/register'),
+                        child: const Text('Subscribe'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+              : null,
     );
   }
 
@@ -452,6 +497,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<CatalogItem> categories,
     List<Map<String, String>> trendMaps,
     bool isMobile,
+    bool isPreview,
   ) {
     // Use trend data or generate basic trends for the category
     final List<Map<String, String>> filteredTrends =
@@ -473,7 +519,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     // Precompute Shop The Latest section state (used by subsequent slivers)
     final shopProductState = ref.watch(productProvider);
-    final shopDisplayProducts = shopProductState.products;
+    final shopDisplayProducts =
+      isPreview
+        ? shopProductState.products.take(6).toList()
+        : shopProductState.products;
     final shopIsLoading = shopProductState.isLoading;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobileShop = screenWidth <= 768;
@@ -515,7 +564,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
 
             // Shop by Brand Section - now loads real sellers from API
-            SliverToBoxAdapter(child: ShopByBrandSection()),
+            SliverToBoxAdapter(
+              child: ShopByBrandSection(
+                maxItems: isPreview ? 4 : null,
+                showSeeAll: !isPreview,
+              ),
+            ),
 
             // Vacation banner moved below Shop by Brand
             SliverToBoxAdapter(
@@ -547,19 +601,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
                     TextButton(
-                      onPressed: () {
-                        // Navigate to full section view
-                        SectionNavigator.navigateToSection(
-                          context,
-                          title: "Shop the Latest",
-                          products: shopDisplayProducts,
-                          createCartItemCallback: ProductGrid.createDefaultCartItem,
-                        );
-                      },
+                      onPressed:
+                          isPreview
+                              ? () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Subscribe to see more'),
+                                  ),
+                                );
+                              }
+                              : () {
+                                SectionNavigator.navigateToSection(
+                                  context,
+                                  title: "Shop the Latest",
+                                  products: shopDisplayProducts,
+                                  createCartItemCallback:
+                                      ProductGrid.createDefaultCartItem,
+                                );
+                              },
                       child: Row(
                         children: [
                           Text(
-                            'See All',
+                            isPreview ? 'Preview' : 'See All',
                             style: AppDesignSystem.labelLarge.copyWith(
                               fontWeight: FontWeight.w600,
                               color: AppDesignSystem.primary,
@@ -631,17 +694,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
 
             // Load more button
-            SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
-                  child: LoadMoreButton(
-                    isLoading: _isLoadingMore,
-                    onPressed: _loadMoreProducts,
+            if (!isPreview)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: AppDesignSystem.spaceLG,
+                    ),
+                    child: LoadMoreButton(
+                      isLoading: _isLoadingMore,
+                      onPressed: _loadMoreProducts,
+                    ),
                   ),
                 ),
               ),
-            ),
 
             // Bottom padding
             SliverToBoxAdapter(
