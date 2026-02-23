@@ -1,0 +1,29 @@
+{
+  "devcontainers": [
+    {
+      "name": "Zemen Flutter",
+      "remoteUser": "codespace",
+      "postCreateCommand": "chmod +x ./scripts/*.sh && echo '✅ Setup complete! Run ./scripts/run.sh to start the app'",
+      "postStartCommand": "./scripts/run.sh",
+      "forwardPorts": [3000, 8080, 5432, 6379],
+      "portsAttributes": {
+        "3000": {
+          "label": "Flutter App",
+          "onAutoForward": "notify"
+        },
+        "8080": {
+          "label": "Traefik Dashboard",
+          "onAutoForward": "notify"
+        },
+        "5432": {
+          "label": "PostgreSQL",
+          "onAutoForward": "ignore"
+        },
+        "6379": {
+          "label": "Redis",
+          "onAutoForward": "ignore"
+        }
+      }
+    }
+  ]
+}

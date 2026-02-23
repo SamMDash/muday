@@ -8,17 +8,7 @@ A modern Flutter web application with complete Docker development and production
 
 ## 🚀 Quick Start
 
-### Development Environment (VS Code Dev Container)
-
-The easiest way to get started is using the VS Code Dev Container:
-
-1. Open the project in VS Code
-2. When prompted, click "Reopen in Container"
-3. Wait for the container to build and start
-4. Run `flutter pub get` to install dependencies
-5. Start development with `flutter run -d web-server`
-
-### Production Docker Deployment
+### Docker Deployment (Recommended)
 
 #### Using Scripts (Recommended)
 
@@ -57,13 +47,7 @@ docker-compose -f docker-compose.prod.yml up -d
 
 ## 🏗️ Architecture
 
-### Development Environment
-- **VS Code Dev Container**: Complete Flutter development environment
-- **Ubuntu 22.04**: Base operating system
-- **Flutter 3.35.2**: Latest stable Flutter SDK
-- **Docker-in-Docker**: Ability to build and run containers from within the dev container
-
-### Production Environment
+### Docker Environment
 - **Multi-stage Docker build**: Optimized production images
 - **Nginx**: High-performance web server for serving Flutter web app
 - **Traefik**: Reverse proxy and load balancer (optional)
@@ -73,12 +57,11 @@ docker-compose -f docker-compose.prod.yml up -d
 ## 📁 Project Structure
 
 ```
-├── .devcontainer/          # VS Code dev container configuration
 ├── docker/                 # Docker configuration files
 ├── scripts/                # Build and deployment scripts
 ├── lib/                    # Flutter source code
 ├── web/                    # Web-specific Flutter files
-├── Dockerfile              # Production Docker image
+├── Dockerfile              # Docker image for Flutter web app
 ├── docker-compose.yml      # Multi-service orchestration
 ├── docker-compose.prod.yml # Production deployment
 └── .dockerignore          # Docker ignore patterns
@@ -116,29 +99,36 @@ Use different profiles for different setups:
 - **with-redis**: Include Redis caching
 - **with-proxy**: Include Traefik reverse proxy
 
-## 🛠️ Development
+## 🛠️ Development & Deployment
 
-### Local Development
+### Quickest Setup
+
+After cloning or opening in a codespace:
 
 ```bash
-# Install dependencies
-flutter pub get
+# That's it! Run the app with one command
+./scripts/run.sh
 
-# Run in development mode
-flutter run -d web-server
-
-# Build for production
-flutter build web --release
+# App will be available at http://localhost:3000
 ```
 
-### Docker Development
+### Detailed Docker Commands
 
 ```bash
-# Build development image
-docker build -f .devcontainer/Dockerfile -t zemen-dev .
+# Start the app
+./scripts/run.sh
 
-# Run development container
-docker run -it -v $(pwd):/workspace zemen-dev
+# View logs
+./scripts/logs.sh
+
+# Stop the app
+./scripts/stop.sh
+
+# Restart the app
+./scripts/restart.sh
+
+# Start with additional services
+docker-compose --profile with-database --profile with-redis up -d
 ```
 
 ## 📋 Available Services
