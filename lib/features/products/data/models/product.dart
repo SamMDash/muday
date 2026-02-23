@@ -34,6 +34,7 @@ class Product {
   final String? selectedSize; // For tracking selected size
   final String status; // Product approval status
   final String? sellerId; // Seller who created the product
+  final String? sellerPhone; // Seller phone number for direct contact
   final String? rejectionReason; // Reason for rejection if rejected
   final String? sku; // NEW: Product SKU
   final String? metaDescription; // NEW: SEO meta description
@@ -217,6 +218,7 @@ class Product {
     this.selectedSize,
     required this.status,
     this.sellerId,
+    this.sellerPhone,
     this.rejectionReason,
     this.sku,
     this.metaDescription,
@@ -280,6 +282,7 @@ class Product {
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
         sellerId: json['sellerId']?.toString(),
+        sellerPhone: json['sellerPhone']?.toString(),
         rejectionReason: json['rejectionReason']?.toString(),
         sku: json['sku']?.toString(),
         metaDescription: json['metaDescription']?.toString(),
@@ -338,6 +341,7 @@ class Product {
       'selectedSize': selectedSize,
       'status': status,
       'sellerId': sellerId,
+      'sellerPhone': sellerPhone,
       'rejectionReason': rejectionReason,
       'sku': sku,
       'metaDescription': metaDescription,
@@ -376,6 +380,7 @@ class Product {
     String? selectedSize,
     String? status,
     String? sellerId,
+    String? sellerPhone,
     String? rejectionReason,
     String? sku,
     String? metaDescription,
@@ -411,6 +416,7 @@ class Product {
       selectedSize: selectedSize ?? this.selectedSize,
       status: status ?? this.status,
       sellerId: sellerId ?? this.sellerId,
+      sellerPhone: sellerPhone ?? this.sellerPhone,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       sku: sku ?? this.sku,
       metaDescription: metaDescription ?? this.metaDescription,

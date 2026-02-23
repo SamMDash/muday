@@ -15,6 +15,7 @@ import 'package:zemen/features/checkout/presentation/screens/payment_method_scre
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
@@ -971,6 +972,7 @@ class _EnhancedProductDetailScreenState
       isFreeShipping: true,
       isFastDelivery: true,
       sellerName: 'Premium Electronics Store',
+      sellerPhone: '+1-555-0100',
       isVerifiedSeller: true,
       sellerRating: 4.8,
       sellerReviewCount: 2847,
@@ -2177,6 +2179,48 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
+  Future<void> _callSeller(BuildContext context, String? phone) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final trimmed = phone?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Seller phone not available')),
+      );
+      return;
+    }
+    final uri = Uri.parse('tel:$trimmed');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+      return;
+    }
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Could not open phone dialer')),
+    );
+  }
+
+  void _openChat(BuildContext context, Product product) {
+    final authState = ref.read(authServiceProvider);
+    if (!authState.isAuthenticated) {
+      LoginPromotionalSheet.show(context);
+      return;
+    }
+    final sellerId = product.sellerId?.trim() ?? '';
+    if (sellerId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seller info not available')),
+      );
+      return;
+    }
+    final extra = <String, String>{
+      'sellerId': sellerId,
+      'productName': product.name,
+    };
+    if (product.sellerName?.isNotEmpty == true) {
+      extra['sellerName'] = product.sellerName!;
+    }
+    context.push('/product/${product.id}/chat', extra: extra);
+  }
+
   Widget _buildBottomActionBar(
     BuildContext context,
     ColorScheme colorScheme,
@@ -2186,6 +2230,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     if (MediaQuery.of(context).size.width > 1024) {
       return const SizedBox.shrink();
     }
+
+    final hasPhone = product.sellerPhone?.trim().isNotEmpty == true;
+    final hasSeller = product.sellerId?.trim().isNotEmpty == true;
 
     return SafeArea(
       child: Container(
@@ -2200,68 +2247,93 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        hasPhone
+                            ? () => _callSeller(context, product.sellerPhone)
+                            : null,
+                    icon: const Icon(Icons.call),
+                    label: const Text('Call'),
+                  ),
                 ),
-                icon: const Icon(Icons.shopping_cart),
-                label: const Text('Add to Cart'),
-                onPressed:
-                    product.countInStock > 0
-                        ? () {
-                          final cartItem = ProductGrid.createDefaultCartItem(
-                            product,
-                          ).copyWith(quantity: quantity);
-                          ref
-                              .read(cartProviderNotifier.notifier)
-                              .addToCart(cartItem);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Added to cart')),
-                          );
-                        }
-                        : null,
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: hasSeller ? () => _openChat(context, product) : null,
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: const Text('Chat'),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.secondary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: const Icon(Icons.shopping_cart),
+                    label: const Text('Add to Cart'),
+                    onPressed:
+                        product.countInStock > 0
+                            ? () {
+                              final cartItem =
+                                  ProductGrid.createDefaultCartItem(
+                                    product,
+                                  ).copyWith(quantity: quantity);
+                              ref
+                                  .read(cartProviderNotifier.notifier)
+                                  .addToCart(cartItem);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Added to cart')),
+                              );
+                            }
+                            : null,
+                  ),
                 ),
-                icon: const Icon(Icons.flash_on),
-                label: const Text('Buy Now'),
-                onPressed:
-                    product.countInStock > 0
-                        ? () {
-                          // Create the cart item
-                          final item = ProductGrid.createDefaultCartItem(
-                            product,
-                          ).copyWith(quantity: quantity);
-
-                          // Add to cart
-                          ref
-                              .read(cartProviderNotifier.notifier)
-                              .addToCart(item);
-
-                          // Navigate directly to payment screen
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => PaymentMethodScreen(
-                                    amount: product.price * quantity,
-                                    directCheckout: true,
-                                  ),
-                            ),
-                          );
-                        }
-                        : null,
-              ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.secondary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: const Icon(Icons.flash_on),
+                    label: const Text('Buy Now'),
+                    onPressed:
+                        product.countInStock > 0
+                            ? () {
+                              final item =
+                                  ProductGrid.createDefaultCartItem(
+                                    product,
+                                  ).copyWith(quantity: quantity);
+                              ref
+                                  .read(cartProviderNotifier.notifier)
+                                  .addToCart(item);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => PaymentMethodScreen(
+                                        amount: product.price * quantity,
+                                        directCheckout: true,
+                                      ),
+                                ),
+                              );
+                            }
+                            : null,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

@@ -22,6 +22,7 @@ import 'features/orders/presentation/screens/order_details_screen.dart'; // Upda
 import 'features/orders/presentation/screens/order_history_screen.dart'; // Updated import path
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
+import 'features/chat/presentation/screens/product_chat_screen.dart';
 import 'features/products/presentation/screens/manage_products_screen.dart'; // Added import for ManageProductsScreen
 import 'features/products/presentation/screens/add_product_screen.dart'; // Main add product screen with enhanced attributes
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
@@ -379,6 +380,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final productId = state.pathParameters['id']!;
           return ProductDetailScreen(productId: productId);
+        },
+      ),
+      GoRoute(
+        path: '/product/:id/chat',
+        name: 'productChat',
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          final extra = state.extra as Map<String, String>? ?? const {};
+          return ProductChatScreen(
+            productId: productId,
+            sellerId: extra['sellerId'] ?? '',
+            productName: extra['productName'] ?? 'this product',
+            sellerName: extra['sellerName'],
+          );
         },
       ),
       // All Sellers Route
