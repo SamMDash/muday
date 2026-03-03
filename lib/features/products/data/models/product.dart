@@ -247,6 +247,25 @@ class Product {
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
+      final sellerJson = json['seller'];
+        final sellerIdFromField =
+          sellerJson is String || sellerJson is num
+            ? sellerJson.toString()
+            : null;
+      final sellerMap = sellerJson is Map<String, dynamic>
+        ? sellerJson
+        : (sellerJson is Map ? Map<String, dynamic>.from(sellerJson) : null);
+      final sellerProfile = sellerMap?['sellerProfile'];
+      final sellerProfileMap = sellerProfile is Map<String, dynamic>
+        ? sellerProfile
+        : (sellerProfile is Map ? Map<String, dynamic>.from(sellerProfile) : null);
+      final businessAddress = sellerProfileMap?['businessAddress'];
+      final businessAddressMap = businessAddress is Map<String, dynamic>
+        ? businessAddress
+        : (businessAddress is Map
+          ? Map<String, dynamic>.from(businessAddress)
+          : null);
+
       return Product(
         id: json['_id']?.toString() ?? '',
         name: json['name']?.toString() ?? '',
@@ -281,8 +300,14 @@ class Product {
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
-        sellerId: json['sellerId']?.toString(),
-        sellerPhone: json['sellerPhone']?.toString(),
+        sellerId:
+          json['sellerId']?.toString() ??
+          sellerIdFromField ??
+          sellerMap?['_id']?.toString() ??
+          sellerMap?['id']?.toString(),
+        sellerPhone:
+          json['sellerPhone']?.toString() ??
+          businessAddressMap?['phone']?.toString(),
         rejectionReason: json['rejectionReason']?.toString(),
         sku: json['sku']?.toString(),
         metaDescription: json['metaDescription']?.toString(),
@@ -301,6 +326,10 @@ class Product {
                 ?.map((v) => Map<String, dynamic>.from(v as Map))
                 .toList() ??
             [],
+        sellerName:
+          json['sellerName']?.toString() ??
+          sellerMap?['name']?.toString() ??
+          sellerMap?['shopName']?.toString(),
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
