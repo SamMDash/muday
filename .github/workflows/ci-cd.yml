@@ -19,7 +19,7 @@ on:
         - production
 
 env:
-  FLUTTER_VERSION: '3.29.3'
+  FLUTTER_VERSION: '3.41.3'
   NODE_VERSION: '18'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -280,7 +280,8 @@ jobs:
         
     - name: Notify deployment
       uses: 8398a7/action-slack@v3
-      if: always()
+      if: always() && vars.SLACK_WEBHOOK != ''
+      continue-on-error: true
       with:
         status: ${{ job.status }}
         text: "Staging deployment ${{ job.status }} for commit ${{ github.sha }}"
@@ -330,7 +331,8 @@ jobs:
         
     - name: Notify production deployment
       uses: 8398a7/action-slack@v3
-      if: always()
+      if: always() && vars.SLACK_WEBHOOK != ''
+      continue-on-error: true
       with:
         status: ${{ job.status }}
         text: "Production deployment ${{ job.status }} for version ${{ github.ref_name }}"

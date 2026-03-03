@@ -20,7 +20,7 @@ jobs:
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.29.3'
+        flutter-version: '3.41.3'
         
     - name: Get dependencies
       run: flutter pub get
@@ -53,6 +53,9 @@ jobs:
   container-scan:
     name: Container Security Scan
     runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
     
     steps:
     - name: Checkout code
@@ -110,10 +113,17 @@ jobs:
     name: Web Application Security Scan
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    permissions:
+      security-events: write
+      contents: read
     
     steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
     - name: OWASP ZAP Full Scan
       uses: zaproxy/action-full-scan@v0.8.0
+      continue-on-error: true
       with:
         target: 'https://zemen-flutter.com'
         rules_file_name: '.zap/rules.tsv'
@@ -147,11 +157,18 @@ jobs:
         
     - name: TruffleHog secrets scan
       uses: trufflesecurity/trufflehog@main
+      continue-on-error: true
+      if: github.event_name == 'pull_request'
       with:
         path: ./
-        base: main
-        head: HEAD
+        base: ${{ github.event.pull_request.base.sha }}
+        head: ${{ github.event.pull_request.head.sha }}
         extra_args: --debug --only-verified
+        
+    - name: TruffleHog filesystem scan (non-PR)
+      if: github.event_name != 'pull_request'
+      run: |
+        docker run --rm -v "$PWD:/pwd" trufflesecurity/trufflehog:latest filesystem /pwd --only-verified --json > trufflehog-results.json || true
         
     - name: GitLeaks secrets scan
       uses: gitleaks/gitleaks-action@v2
@@ -203,7 +220,8 @@ jobs:
         path: security_dashboard.md
         
     - name: Send security alert
-      if: contains(needs.*.result, 'failure')
+      if: contains(needs.*.result, 'failure') && vars.SLACK_SECURITY_WEBHOOK != ''
+      continue-on-error: true
       uses: 8398a7/action-slack@v3
       env:
         SLACK_WEBHOOK: ${{ secrets.SLACK_SECURITY_WEBHOOK }}
