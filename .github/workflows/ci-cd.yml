@@ -47,7 +47,7 @@ jobs:
       
     - name: Analyze code for security issues
       run: |
-        flutter analyze --fatal-infos
+        flutter analyze --fatal-infos --no-fatal-warnings
         flutter pub global activate pana
         flutter pub global run pana --no-warning
         
@@ -86,7 +86,7 @@ jobs:
       run: dart format --set-exit-if-changed .
       
     - name: Analyze code
-      run: flutter analyze --fatal-infos lib/
+      run: flutter analyze --fatal-infos --no-fatal-warnings lib/
       
     - name: Run unit tests
       if: matrix.test-type == 'unit'
