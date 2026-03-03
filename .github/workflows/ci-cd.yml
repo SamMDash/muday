@@ -19,7 +19,7 @@ on:
         - production
 
 env:
-  FLUTTER_VERSION: '3.24.3'
+  FLUTTER_VERSION: '3.29.3'
   NODE_VERSION: '18'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -397,8 +397,11 @@ jobs:
   cleanup:
     name: Cleanup Resources
     runs-on: ubuntu-latest
-    if: always()
+    if: always() && github.event_name != 'pull_request'
     needs: [deploy-staging, deploy-production, performance-test, security-monitoring]
+    permissions:
+      actions: write
+      contents: read
     
     steps:
     - name: Clean up old Docker images
@@ -411,19 +414,23 @@ jobs:
       uses: actions/github-script@v7
       with:
         script: |
-          const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            run_id: context.runId,
-          });
-          
-          // Keep only last 10 artifacts
-          const oldArtifacts = artifacts.data.artifacts.slice(10);
-          
-          for (const artifact of oldArtifacts) {
-            await github.rest.actions.deleteArtifact({
+          try {
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              artifact_id: artifact.id,
+              run_id: context.runId,
             });
+
+            // Keep only the most recent 10 artifacts from this run.
+            const oldArtifacts = artifacts.data.artifacts.slice(10);
+
+            for (const artifact of oldArtifacts) {
+              await github.rest.actions.deleteArtifact({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                artifact_id: artifact.id,
+              });
+            }
+          } catch (error) {
+            core.warning(`Artifact cleanup skipped: ${error.message}`);
           }
