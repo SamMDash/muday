@@ -38,7 +38,7 @@ jobs:
       env:
         SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
       with:
-        args: --severity-threshold=high --json > snyk_report.json
+        args: --severity-threshold=high --json-file-output=snyk_report.json
         
     - name: Upload security reports
       uses: actions/upload-artifact@v4
@@ -57,12 +57,23 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+
+    - name: Check for container build assets
+      id: container_assets
+      run: |
+        if [ -f Dockerfile ]; then
+          echo "has_dockerfile=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "has_dockerfile=false" >> "$GITHUB_OUTPUT"
+        fi
       
     - name: Build Docker image for scanning
+      if: steps.container_assets.outputs.has_dockerfile == 'true'
       run: |
         docker build -t zemen-flutter:scan .
         
     - name: Run Trivy vulnerability scanner
+      if: steps.container_assets.outputs.has_dockerfile == 'true'
       uses: aquasecurity/trivy-action@master
       with:
         image-ref: 'zemen-flutter:scan'
@@ -71,13 +82,13 @@ jobs:
         severity: 'HIGH,CRITICAL'
         
     - name: Upload Trivy scan results
+      if: always() && steps.container_assets.outputs.has_dockerfile == 'true'
       uses: github/codeql-action/upload-sarif@v3
-      if: always()
       with:
         sarif_file: 'trivy-results.sarif'
         
     - name: Docker Scout vulnerability scan
-      if: github.event_name != 'pull_request'
+      if: github.event_name != 'pull_request' && steps.container_assets.outputs.has_dockerfile == 'true'
       uses: docker/scout-action@v1
       with:
         command: cves
@@ -86,10 +97,14 @@ jobs:
         sarif-file: scout-report.sarif
         
     - name: Upload Docker Scout results
+      if: github.event_name != 'pull_request' && steps.container_assets.outputs.has_dockerfile == 'true'
       uses: github/codeql-action/upload-sarif@v3
-      if: github.event_name != 'pull_request'
       with:
         sarif_file: 'scout-report.sarif'
+
+    - name: Skip note when Dockerfile is absent
+      if: steps.container_assets.outputs.has_dockerfile == 'false'
+      run: echo "Skipping container scan because Dockerfile is not present in this repository."
 
   web-security-scan:
     name: Web Application Security Scan

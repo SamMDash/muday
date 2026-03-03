@@ -92,7 +92,6 @@ jobs:
       if: matrix.test-type == 'unit'
       run: |
         flutter test test/ --coverage --reporter expanded
-        genhtml coverage/lcov.info -o coverage/html
         
     - name: Run widget tests
       if: matrix.test-type == 'widget'
@@ -171,7 +170,7 @@ jobs:
   # Build Mobile Applications
   build-mobile:
     name: Build Mobile Apps
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
     needs: test
     if: github.ref == 'refs/heads/main' || github.event_name == 'release'
     
@@ -215,24 +214,33 @@ jobs:
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }}
           
     - name: Setup Xcode (for iOS)
-      if: matrix.platform == 'ios' && runner.os == 'macOS'
+      if: matrix.platform == 'ios'
       uses: maxim-lobanov/setup-xcode@v1
       with:
         xcode-version: latest-stable
         
     - name: Build iOS
-      if: matrix.platform == 'ios' && runner.os == 'macOS'
+      if: matrix.platform == 'ios'
       run: |
         flutter build ios --release --no-codesign \
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }}
           
-    - name: Upload mobile artifacts
+    - name: Upload Android artifacts
+      if: matrix.platform == 'android'
       uses: actions/upload-artifact@v4
       with:
         name: mobile-${{ matrix.platform }}-${{ github.sha }}
         path: |
           build/app/outputs/flutter-apk/app-release.apk
           build/app/outputs/bundle/release/app-release.aab
+        retention-days: 30
+
+    - name: Upload iOS artifacts
+      if: matrix.platform == 'ios'
+      uses: actions/upload-artifact@v4
+      with:
+        name: mobile-${{ matrix.platform }}-${{ github.sha }}
+        path: |
           build/ios/iphoneos/Runner.app
         retention-days: 30
 
@@ -333,8 +341,8 @@ jobs:
   performance-test:
     name: Performance Testing
     runs-on: ubuntu-latest
-    needs: deploy-staging
-    if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
+    needs: [deploy-staging, deploy-production]
+    if: always() && ((github.ref == 'refs/heads/develop' && needs.deploy-staging.result == 'success') || (github.ref == 'refs/heads/main' && needs.deploy-production.result == 'success'))
     
     steps:
     - name: Checkout code
