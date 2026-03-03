@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  FLUTTER_VERSION: '3.41.3'
-  JAVA_VERSION: '17'
+  FLUTTER_VERSION: '3.24.3'
+  JAVA_VERSION: '11'
 
 jobs:
   build-apk:
@@ -42,6 +42,12 @@ jobs:
     - name: Get dependencies
       run: flutter pub get
 
+    - name: Pre-build optimization
+      run: |
+        flutter doctor -v
+        flutter config --no-analytics
+        flutter precache --android
+
     - name: Configure signing
       run: |
         echo '${{ secrets.ANDROID_KEYSTORE }}' | base64 -d > android/app/keystore.jks
@@ -57,7 +63,8 @@ jobs:
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }} \
           --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }} \
           --obfuscate \
-          --split-debug-info=build/android-debug-info
+          --split-debug-info=build/android-debug-info \
+          --no-tree-shake-icons
 
     - name: Sign APK
       uses: r0adkll/sign-android-release@v1
