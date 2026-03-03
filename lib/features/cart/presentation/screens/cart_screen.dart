@@ -14,6 +14,7 @@ import '../widgets/coupon_input_widget.dart';
 import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -42,6 +43,10 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProviderNotifier);
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
+    
+    // Check preview mode
+    final authState = ref.watch(authServiceProvider);
+    final isPreview = !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -151,6 +156,18 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   ),
                 ),
               ),
+
+              // Subscription Banner for Preview Mode
+              if (isPreview)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: const SubscriptionBanner(
+                      title: 'Subscribe to Checkout',
+                      message: 'Create an account and subscribe to complete your purchase and enjoy exclusive benefits.',
+                    ),
+                  ),
+                ),
 
               // Bottom padding for checkout bar (only when cart has items)
               SliverToBoxAdapter(

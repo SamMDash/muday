@@ -5,6 +5,8 @@ import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -271,6 +273,15 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
 
   Widget _buildWishlistContent(WishlistState wishlistState) {
+    // Check preview mode
+    final authState = ref.watch(authServiceProvider);
+    final isPreview = !authState.isAuthenticated || authState.pendingRegistrationFee;
+    
+    // Limit items in preview mode
+    final displayItems = isPreview
+        ? wishlistState.items.take(6).toList()
+        : wishlistState.items;
+    
     return RefreshIndicator(
       onRefresh: () async {
         await ref.read(wishlistProvider.notifier).fetchWishlist();
@@ -283,7 +294,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
             padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
             sliver: SliverToBoxAdapter(
               child: ProductGrid(
-                products: wishlistState.items,
+                products: displayItems,
                 isLoading: false,
                 createCartItemCallback: (item) => item as CartItem,
                 physics: const NeverScrollableScrollPhysics(),
@@ -292,6 +303,18 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               ),
             ),
           ),
+
+          // Subscription Banner for Preview Mode
+          if (isPreview && wishlistState.items.length > 6)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+                child: const SubscriptionBanner(
+                  title: 'View All Wishlist Items',
+                  message: 'Subscribe to view all your saved items and never miss out on your favorites.',
+                ),
+              ),
+            ),
 
           // Bottom spacing
           const SliverToBoxAdapter(

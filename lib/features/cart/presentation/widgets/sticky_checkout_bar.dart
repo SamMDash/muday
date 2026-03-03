@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:go_router/go_router.dart';
 
 /// Enhanced sticky checkout bar with improved design and functionality
 class StickyCheckoutBar extends ConsumerWidget {
@@ -19,6 +21,12 @@ class StickyCheckoutBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Check preview mode
+    final authState = ref.watch(authServiceProvider);
+    final isPreview = !authState.isAuthenticated || authState.pendingRegistrationFee;
+    final isLoggedInPendingPayment =
+        authState.user != null && authState.pendingRegistrationFee;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -56,7 +64,47 @@ class StickyCheckoutBar extends ConsumerWidget {
                   ],
                 ),
                 child: ElevatedButton(
-                  onPressed: onCheckout,
+                  onPressed: isPreview
+                    ? () {
+                      // Show dialog prompting to subscribe
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(
+                            isLoggedInPendingPayment
+                                ? 'Subscription Required'
+                                : 'Login Required',
+                          ),
+                          content: Text(
+                            isLoggedInPendingPayment
+                                ? 'Please complete your subscription payment to continue checkout.'
+                                : 'Please login or register to continue checkout.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                context.push(
+                                  isLoggedInPendingPayment
+                                      ? '/registration-fee'
+                                      : '/register',
+                                );
+                              },
+                              child: Text(
+                                isLoggedInPendingPayment
+                                    ? 'Subscribe'
+                                    : 'Register',
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    : onCheckout,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,

@@ -17,7 +17,7 @@ import 'package:zemen/core/services/data_preloader.dart';
 import 'package:zemen/core/services/image_preloader.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:go_router/go_router.dart';
+import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -447,38 +447,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
       bottomNavigationBar:
           isPreview
-              ? SafeArea(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surface,
-                    border: Border(
-                      top: BorderSide(color: AppDesignSystem.outline),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Preview mode • Subscribe to unlock full access',
-                          style: AppDesignSystem.bodyMedium,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => context.push('/login'),
-                        child: const Text('Login'),
-                      ),
-                      SizedBox(width: AppDesignSystem.spaceXS),
-                      FilledButton(
-                        onPressed: () => context.push('/register'),
-                        child: const Text('Subscribe'),
-                      ),
-                    ],
-                  ),
-                ),
+              ? const SafeArea(
+                child: SubscriptionPromptBar(),
               )
               : null,
     );
@@ -689,6 +659,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     childAspectRatio: 0.55,
                     crossAxisSpacing: AppDesignSystem.spaceSM,
                     mainAxisSpacing: AppDesignSystem.spaceMD,
+                  ),
+                ),
+              ),
+
+            // Subscription Banner for Preview Mode
+            if (isPreview)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                  child: const SubscriptionBanner(
+                    title: 'Unlock Full Shopping Experience',
+                    message:
+                        'Subscribe now to access all products, exclusive discounts, and personalized recommendations.',
                   ),
                 ),
               ),

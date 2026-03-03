@@ -346,7 +346,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         childAspectRatio:
             0.6, // Reduced to match product grid for consistent card heights
       ),
-      itemCount: _currentResult!.products.length + (_isLoadingMore ? 2 : 0),
+      itemCount: _currentResult!.products.length + (_isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= _currentResult!.products.length) {
           // Loading indicator for pagination
@@ -357,7 +357,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           );
         }
-
+        
         final product = _currentResult!.products[index];
         return ProductCard(
           id: product.id,

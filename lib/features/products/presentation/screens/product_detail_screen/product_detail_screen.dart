@@ -26,6 +26,7 @@ import 'package:zemen/features/reviews/presentation/review_card.dart';
 import 'package:zemen/shared/models/review.dart' as shared_review;
 import 'package:zemen/features/products/data/models/review.dart'
     as product_review;
+import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -1135,6 +1136,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 1024;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    
+    // Check preview mode
+    final authState = ref.watch(authServiceProvider);
+    final isPreview = !authState.isAuthenticated || (authState.pendingRegistrationFee ?? false);
 
     return Scaffold(
       body: Padding(
@@ -1156,7 +1161,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             final product = snapshot.data!;
 
             return isDesktop
-                ? _buildDesktopLayout(context, product)
+                ? _buildDesktopLayout(context, product, isPreview)
                 : _buildMobileTabletLayout(context, product, isTablet);
           },
         ),
@@ -1176,7 +1181,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Widget _buildDesktopLayout(BuildContext context, Product product) {
+  Widget _buildDesktopLayout(BuildContext context, Product product, bool isPreview) {
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -1222,6 +1227,18 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           const SizedBox(height: 24),
           // "You May Also Like" section
           _buildRelatedProductsSection(Theme.of(context)),
+          
+          // Subscription Banner for Preview Mode
+          if (isPreview) ...[
+            const SizedBox(height: 24),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: SubscriptionBanner(
+                title: 'Unlock Full Access',
+                message: 'Subscribe to unlock all features including checkout, wishlist, and personalized recommendations.',
+              ),
+            ),
+          ],
         ],
       ),
     );
