@@ -246,8 +246,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         ),
                                         label: Text(p.buttonLabel),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.white
-                                              .withOpacity(0.08),
+                                          backgroundColor: AppDesignSystem.warmBrown,
                                           foregroundColor: Colors.white,
                                           elevation: 8,
                                           padding: const EdgeInsets.symmetric(

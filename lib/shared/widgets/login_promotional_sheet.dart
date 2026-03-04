@@ -1,94 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class LoginPromotionalSheet extends StatelessWidget {
   const LoginPromotionalSheet({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24.0),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(
+      decoration: BoxDecoration(
+        color: AppDesignSystem.warmCream,
+        borderRadius: const BorderRadius.vertical(
           top: Radius.circular(20.0),
         ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header with handle bar and close button
-          Row(
-            children: [
-              const Spacer(),
-              // Handle bar (centered)
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const Spacer(),
-              // Close button
-              GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.close,
-                    size: 20,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ),
-            ],
+          // Handle bar
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
-          
           const SizedBox(height: 24),
-          
+
+          // Premium Icon
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.workspace_premium,
+              size: 40,
+              color: AppDesignSystem.warmGold,
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Title
-          const Text(
+          Text(
             "We're glad you like it!",
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: AppDesignSystem.warmBrown,
             ),
             textAlign: TextAlign.center,
           ),
-          
           const SizedBox(height: 16),
-          
+
           // Subtitle
           Text(
-            'You have a limit of 40 items that you can access by clicking on the heart icon at the bottom of the page.',
+            'Join our community of authentic Ethiopian product lovers and unlock exclusive member benefits.',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey[600],
-              height: 1.4,
+              color: AppDesignSystem.onSurfaceVariant,
+              height: 1.5,
             ),
             textAlign: TextAlign.center,
           ),
-          
-          const SizedBox(height: 24),
-          
+          const SizedBox(height: 28),
+
+          // Primary action button
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                context.push('/register');
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: AppDesignSystem.warmBrown,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                ),
+              ),
+              child: const Text(
+                'Become a Member - \$10/Year',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Sign in text with clickable buttons
           RichText(
             textAlign: TextAlign.center,
             text: TextSpan(
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey[600],
-                height: 1.4,
+                color: AppDesignSystem.onSurfaceVariant,
+                height: 1.5,
               ),
               children: [
+                const TextSpan(text: 'Already a member? '),
                 TextSpan(
                   text: 'Log in',
                   style: TextStyle(
-                    color: Colors.grey[800],
-                    fontWeight: FontWeight.w600,
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w700,
                     decoration: TextDecoration.underline,
                   ),
                   recognizer: TapGestureRecognizer()
@@ -99,29 +122,74 @@ class LoginPromotionalSheet extends StatelessWidget {
                 ),
                 const TextSpan(text: ' or '),
                 TextSpan(
-                  text: 'Sign up',
+                  text: 'sign up',
                   style: TextStyle(
-                    color: Colors.grey[800],
-                    fontWeight: FontWeight.w600,
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w700,
                     decoration: TextDecoration.underline,
                   ),
                   recognizer: TapGestureRecognizer()
                     ..onTap = () {
                       Navigator.of(context).pop();
-                      context.push('/signup');
+                      context.push('/register');
                     },
                 ),
-                const TextSpan(text: ' to get unlimited favorites that you can access from anywhere!'),
+                const TextSpan(text: ' to become a member for just \$10/year!'),
               ],
             ),
           ),
-          
+          const SizedBox(height: 16),
+
+          // Decorative Ethiopian Pattern
+          _buildPattern(),
+
           // Extra padding for safe area
-          SizedBox(height: MediaQuery.of(context).padding.bottom + 32),
+          SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
         ],
       ),
-    );}
-  
+    );
+  }
+
+  /// Builds decorative Ethiopian-inspired geometric pattern
+  Widget _buildPattern() {
+    return Column(
+      children: [
+        Container(
+          height: 2,
+          color: AppDesignSystem.warmGold,
+        ),
+        Container(
+          height: 12,
+          color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.4),
+          child: Row(
+            children: List.generate(
+              10,
+              (index) => Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: index % 2 == 0
+                        ? AppDesignSystem.warmGold
+                        : AppDesignSystem.warmOcher,
+                    border: Border.symmetric(
+                      vertical: BorderSide(
+                        color: Colors.white,
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          height: 2,
+          color: AppDesignSystem.warmGold,
+        ),
+      ],
+    );
+  }
+
   /// Shows the login promotional bottom sheet
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet<void>(

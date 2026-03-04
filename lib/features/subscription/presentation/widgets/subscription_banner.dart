@@ -33,7 +33,7 @@ class SubscriptionBanner extends ConsumerWidget {
         authState.user != null && authState.pendingRegistrationFee;
     final shouldShowLoginOption = !isLoggedInPendingPayment && showLoginOption;
     final resolvedActionText =
-        actionText ?? (isLoggedInPendingPayment ? 'Subscribe' : 'Register');
+        actionText ?? (isLoggedInPendingPayment ? 'Subscribe - $10/Year' : 'Become a Member - $10/Year');
     final resolvedAction =
         onActionPressed ??
         () => context.push(
@@ -45,24 +45,24 @@ class SubscriptionBanner extends ConsumerWidget {
       padding: padding ??
           EdgeInsets.all(AppDesignSystem.spaceLG),
       decoration: BoxDecoration(
-        color: backgroundColor ?? AppDesignSystem.surface,
-        border: Border.all(color: AppDesignSystem.outline),
+        color: backgroundColor ?? AppDesignSystem.warmCream,
+        border: Border.all(color: AppDesignSystem.warmBeigeLight),
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Icon
+          // Premium Icon
           Container(
             padding: EdgeInsets.all(AppDesignSystem.spaceMD),
             decoration: BoxDecoration(
-              color: AppDesignSystem.primary.withValues(alpha: 0.1),
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.workspace_premium,
               size: 48,
-              color: AppDesignSystem.primary,
+              color: AppDesignSystem.warmGold,
             ),
           ),
           
@@ -70,9 +70,10 @@ class SubscriptionBanner extends ConsumerWidget {
 
           // Title
           Text(
-            title ?? 'Unlock Full Experience',
+            title ?? 'Unlock Full Access to Connect with Sellers',
             style: AppDesignSystem.headlineSmall.copyWith(
               fontWeight: FontWeight.bold,
+              color: AppDesignSystem.warmBrown,
             ),
             textAlign: TextAlign.center,
           ),
@@ -82,9 +83,10 @@ class SubscriptionBanner extends ConsumerWidget {
           // Message
           Text(
             message ?? 
-                'Subscribe now to get unlimited access to all products, features, and exclusive deals.',
+                'Connect directly with verified Ethiopian sellers, access exclusive products, and get member-only benefits.',
             style: AppDesignSystem.bodyMedium.copyWith(
               color: AppDesignSystem.onSurfaceVariant,
+              height: 1.5,
             ),
             textAlign: TextAlign.center,
           ),
@@ -92,47 +94,103 @@ class SubscriptionBanner extends ConsumerWidget {
           SizedBox(height: AppDesignSystem.spaceLG),
 
           // Actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               if (shouldShowLoginOption) ...[
                 OutlinedButton(
                   onPressed: () => context.push('/login'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppDesignSystem.primary,
-                    side: BorderSide(color: AppDesignSystem.primary),
+                    foregroundColor: AppDesignSystem.warmBrown,
+                    side: BorderSide(color: AppDesignSystem.warmBrown, width: 2),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
                     ),
                     padding: EdgeInsets.symmetric(
-                      horizontal: AppDesignSystem.spaceLG,
+                      horizontal: AppDesignSystem.spaceXL,
                       vertical: AppDesignSystem.spaceMD,
                     ),
                   ),
-                  child: const Text('Login'),
+                  child: const Text(
+                    'Login',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
-                SizedBox(width: AppDesignSystem.spaceMD),
+                SizedBox(height: AppDesignSystem.spaceMD),
               ],
               
               FilledButton(
                 onPressed: resolvedAction,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppDesignSystem.primary,
-                  foregroundColor: AppDesignSystem.onPrimary,
+                  backgroundColor: AppDesignSystem.warmBrown,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
                   ),
                   padding: EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceLG,
+                    horizontal: AppDesignSystem.spaceXL,
                     vertical: AppDesignSystem.spaceMD,
                   ),
                 ),
-                child: Text(resolvedActionText),
+                child: Text(
+                  resolvedActionText,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
               ),
             ],
           ),
+
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          // Decorative Ethiopian Pattern Border
+          _buildPattern(),
         ],
       ),
+    );
+  }
+
+  /// Builds decorative Ethiopian-inspired geometric pattern
+  Widget _buildPattern() {
+    return Column(
+      children: [
+        Container(
+          height: 2,
+          color: AppDesignSystem.warmGold,
+          margin: EdgeInsets.only(bottom: AppDesignSystem.spaceSM),
+        ),
+        Container(
+          height: 16,
+          color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.3),
+          child: Row(
+            children: List.generate(
+              12,
+              (index) => Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: index % 2 == 0
+                        ? AppDesignSystem.warmGold
+                        : AppDesignSystem.warmOcher,
+                    border: Border.symmetric(
+                      vertical: BorderSide(
+                        color: Colors.white,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          height: 2,
+          color: AppDesignSystem.warmGold,
+          margin: EdgeInsets.only(top: AppDesignSystem.spaceSM),
+        ),
+      ],
     );
   }
 }
@@ -160,24 +218,25 @@ class SubscriptionPromptBar extends ConsumerWidget {
         vertical: AppDesignSystem.spaceSM,
       ),
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: AppDesignSystem.warmCream,
         border: Border(
-          top: BorderSide(color: AppDesignSystem.outline),
+          top: BorderSide(color: AppDesignSystem.warmGold, width: 3),
         ),
       ),
       child: Row(
         children: [
           Icon(
-            Icons.info_outline,
+            Icons.lock_outline,
             size: 20,
-            color: AppDesignSystem.onSurfaceVariant,
+            color: AppDesignSystem.warmBrown,
           ),
           SizedBox(width: AppDesignSystem.spaceSM),
           Expanded(
             child: Text(
-              message ?? 'Preview mode • Subscribe to unlock full access',
+              message ?? 'Preview mode • Become a Member to unlock full access',
               style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -190,7 +249,13 @@ class SubscriptionPromptBar extends ConsumerWidget {
                     horizontal: AppDesignSystem.spaceSM,
                   ),
                 ),
-                child: const Text('Login'),
+                child: Text(
+                  'Login',
+                  style: AppDesignSystem.labelMedium.copyWith(
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
               SizedBox(width: AppDesignSystem.spaceXS),
             ],
@@ -199,11 +264,16 @@ class SubscriptionPromptBar extends ConsumerWidget {
                 isLoggedInPendingPayment ? '/registration-fee' : '/register',
               ),
               style: FilledButton.styleFrom(
+                backgroundColor: AppDesignSystem.warmBrown,
+                foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(
                   horizontal: AppDesignSystem.spaceMD,
                 ),
               ),
-              child: Text(isLoggedInPendingPayment ? 'Subscribe' : 'Register'),
+              child: Text(
+                isLoggedInPendingPayment ? 'Subscribe' : 'Join - $10/Year',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ],
