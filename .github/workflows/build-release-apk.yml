@@ -39,7 +39,6 @@ jobs:
       uses: android-actions/setup-android@v3
       env:
         JAVA_HOME: ${{ steps.setup-java.outputs.path }}
-        PATH: ${{ steps.setup-java.outputs.path }}/bin:${{ env.PATH }}
 
     - name: Cache Flutter dependencies
       uses: actions/cache@v4
