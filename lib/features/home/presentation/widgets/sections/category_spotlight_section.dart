@@ -131,7 +131,7 @@ class CategorySpotlightSection extends ConsumerWidget {
                   Container(
                     padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.secondary.withValues(alpha: 0.1),
+                      color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(
                         AppDesignSystem.radiusSM,
                       ),
@@ -139,7 +139,7 @@ class CategorySpotlightSection extends ConsumerWidget {
                     child: Icon(
                       Icons.category,
                       size: 16,
-                      color: AppDesignSystem.secondary,
+                      color: AppDesignSystem.warmBrown,
                     ),
                   ),
                   SizedBox(width: AppDesignSystem.spaceXS),
@@ -147,7 +147,7 @@ class CategorySpotlightSection extends ConsumerWidget {
                     'SHOP BY CATEGORY',
                     style: AppDesignSystem.labelLarge.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppDesignSystem.secondary,
+                      color: AppDesignSystem.warmBrown,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -177,7 +177,7 @@ class CategorySpotlightSection extends ConsumerWidget {
             'View All',
             style: AppDesignSystem.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppDesignSystem.secondary,
+              color: AppDesignSystem.warmBrown,
             ),
           ),
         ),
@@ -242,9 +242,20 @@ class CategorySpotlightSection extends ConsumerWidget {
             color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
             border: Border.all(
-              color: AppDesignSystem.outline.withValues(alpha: 0.1),
+              color: AppDesignSystem.warmBeigeLight.withValues(alpha: 0.2),
             ),
-            boxShadow: AppDesignSystem.shadowXS,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 2),
+              ),
+              BoxShadow(
+                color: AppDesignSystem.warmGold.withOpacity(0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 1),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,13 +320,20 @@ class CategorySpotlightSection extends ConsumerWidget {
                           Container(
                             padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                             decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.9),
+                              color: AppDesignSystem.warmGold.withValues(alpha: 0.85),
                               shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Icon(
                               icon,
                               size: 20,
-                              color: AppDesignSystem.onPrimary,
+                              color: AppDesignSystem.onSurface,
                             ),
                           ),
                           SizedBox(height: AppDesignSystem.spaceXS),

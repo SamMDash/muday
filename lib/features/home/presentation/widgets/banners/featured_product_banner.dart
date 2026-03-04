@@ -140,9 +140,9 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.12),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
@@ -157,7 +157,7 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
             ),
           ),
 
-        // Price chip (bottom-left)
+        // Price chip (bottom-left) - with warm gold background
         if (price != null)
           Positioned(
             bottom: 24,
@@ -166,10 +166,17 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
               label: priceLabel ?? 'Price ${price.toString()}',
                 child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.surfaceContainer.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.95),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Text(
                   priceLabel ?? 'Br ${price.toString()}',

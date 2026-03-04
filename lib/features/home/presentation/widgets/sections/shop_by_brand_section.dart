@@ -84,6 +84,7 @@ class ShopByBrandSection extends ConsumerWidget {
                 'SHOP BY BRAND',
                 style: AppDesignSystem.labelLarge.copyWith(
                   fontWeight: FontWeight.w800,
+                  color: AppDesignSystem.warmBrown,
                 ),
               ),
             ],
@@ -132,6 +133,7 @@ class ShopByBrandSection extends ConsumerWidget {
             'SHOP BY BRAND',
             style: AppDesignSystem.labelLarge.copyWith(
               fontWeight: FontWeight.w800,
+              color: AppDesignSystem.warmBrown,
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
@@ -251,6 +253,7 @@ class ShopByBrandSection extends ConsumerWidget {
                 'SHOP BY BRAND',
                 style: AppDesignSystem.labelLarge.copyWith(
                   fontWeight: FontWeight.w800,
+                  color: AppDesignSystem.warmBrown,
                 ),
               ),
               if (showSeeAll)
@@ -272,10 +275,15 @@ class ShopByBrandSection extends ConsumerWidget {
                         'SEE ALL',
                         style: AppDesignSystem.labelMedium.copyWith(
                           fontWeight: FontWeight.w600,
+                          color: AppDesignSystem.warmBrown,
                         ),
                       ),
                       SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_ios, size: 14),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        size: 14,
+                        color: AppDesignSystem.warmBrown,
+                      ),
                     ],
                   ),
                 ),
@@ -378,12 +386,19 @@ class ShopByBrandSection extends ConsumerWidget {
                             child: Container(
                               padding: EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: AppDesignSystem.primary,
+                                color: AppDesignSystem.warmGold,
                                 shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
                               child: Icon(
                                 Icons.verified,
-                                color: AppDesignSystem.onPrimary,
+                                color: AppDesignSystem.onSurface,
                                 size: 16,
                               ),
                             ),

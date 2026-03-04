@@ -559,8 +559,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isMobileShop ? 0.0 : AppDesignSystem.spaceXL,
-                  vertical: isMobileShop ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
+                  horizontal: isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL,
+                  vertical: AppDesignSystem.spaceLG,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -568,7 +568,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     Text(
                       'Shop the Latest',
                       style: (isMobileShop ? AppDesignSystem.headlineMedium : AppDesignSystem.headlineSmall)
-                          .copyWith(fontWeight: FontWeight.w700),
+                          .copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppDesignSystem.primary,
+                          ),
                     ),
                     TextButton(
                       onPressed:
@@ -595,14 +598,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             isPreview ? 'Preview' : 'See All',
                             style: AppDesignSystem.labelLarge.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: AppDesignSystem.primary,
+                              color: AppDesignSystem.warmBrown,
                             ),
                           ),
                           SizedBox(width: AppDesignSystem.spaceXS),
                           Icon(
                             Icons.arrow_forward,
                             size: AppDesignSystem.iconSizeSM,
-                            color: AppDesignSystem.primary,
+                            color: AppDesignSystem.warmBrown,
                           ),
                         ],
                       ),
@@ -617,7 +620,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               SliverToBoxAdapter(child: SkeletonLoading.productGrid())
             else
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceSM),
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL,
+                ),
                 sliver: SliverGrid(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
@@ -657,8 +662,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: isMobileShop ? 2 : (isTabletShop ? 3 : 4),
                     childAspectRatio: 0.55,
-                    crossAxisSpacing: AppDesignSystem.spaceSM,
-                    mainAxisSpacing: AppDesignSystem.spaceMD,
+                    crossAxisSpacing: AppDesignSystem.spaceMD,
+                    mainAxisSpacing: AppDesignSystem.spaceLG,
                   ),
                 ),
               ),

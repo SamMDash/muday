@@ -79,9 +79,15 @@ class BannerBase extends StatelessWidget {
               ? AppDesignSystem.buttonHeightSM
               : AppDesignSystem.buttonHeight,
       decoration: BoxDecoration(
-        color: isDark ? AppDesignSystem.background : AppDesignSystem.primary,
+        color: AppDesignSystem.warmGold,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        boxShadow: AppDesignSystem.shadowSM,
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withOpacity(0.4),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -114,10 +120,7 @@ class BannerBase extends StatelessWidget {
                         ? AppDesignSystem.labelMedium
                         : AppDesignSystem.labelLarge)
                     .copyWith(
-                      color:
-                          isDark
-                              ? AppDesignSystem.onSurface
-                              : AppDesignSystem.onPrimary,
+                      color: AppDesignSystem.onSurface,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1.0,
                     ),

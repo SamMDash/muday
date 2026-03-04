@@ -456,8 +456,8 @@ class ProductCardState extends ConsumerState<ProductCard>
               child: ScaleTransition(
                 scale: _scaleAnimation,
                 child: Card(
-                  elevation: 2,
-                  shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                  elevation: 3,
+                  shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.zero,
                   ),
@@ -489,7 +489,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                                             .copyWith(
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: 0.5,
-                                              color: AppDesignSystem.primary,
+                                              color: AppDesignSystem.warmBrown,
                                             ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
