@@ -13,8 +13,8 @@ The GitHub Actions workflow for building release APKs was failing with:
 - **Fix**: Changed to `3.24.3` (latest stable)
 
 ### 2. **Java Version Mismatch**
-- **Issue**: Workflow used Java 17, but app configured for Java 11
-- **Fix**: Aligned workflow to use Java 11
+- **Issue**: Android SDK tools require Java 17+, but app targets Java 11
+- **Fix**: Use Java 17 for build tools (SDK manager), app still compiles to Java 11 target
 
 ### 3. **Kotlin Version Incompatibility**
 - **Issue**: Kotlin 2.1.0 caused 100+ analysis API warnings
@@ -31,8 +31,8 @@ The GitHub Actions workflow for building release APKs was failing with:
 # Changed Flutter version
 FLUTTER_VERSION: '3.24.3'  # was 3.41.3
 
-# Changed Java version to match app config
-JAVA_VERSION: '11'  # was 17
+# Keep Java 17 for Android SDK tools (app still targets Java 11)
+JAVA_VERSION: '17'  # Required by Android SDK commandline tools
 
 # Added pre-build optimization step
 - name: Pre-build optimization
