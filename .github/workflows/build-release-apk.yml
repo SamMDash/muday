@@ -4,6 +4,15 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      skip_build:
+        description: 'Skip APK build?'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 env:
   FLUTTER_VERSION: '3.41.3'
@@ -13,6 +22,7 @@ jobs:
   build-apk:
     name: Build Release APK (ARM64)
     runs-on: ubuntu-latest
+    if: github.event.inputs.skip_build != 'true'
     
     permissions:
       contents: write
@@ -33,11 +43,7 @@ jobs:
       with:
         java-version: ${{ env.JAVA_VERSION }}
         distribution: 'temurin'
-
-    - name: Verify Java Version
-      run: |
-        java -version
-        echo "JAVA_HOME=$JAVA_HOME"
+        cache: 'gradle'
 
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
@@ -51,18 +57,19 @@ jobs:
     - name: Cache Flutter dependencies
       uses: actions/cache@v4
       with:
-        path: ~/.pub-cache
-        key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
-        restore-keys: ${{ runner.os }}-pub-
+        path: |
+          ~/.pub-cache
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-flutter-gradle-${{ hashFiles('**/pubspec.lock', '**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-flutter-gradle-
+          ${{ runner.os }}-flutter-
 
     - name: Get dependencies
-      run: flutter pub get
-
-    - name: Pre-build optimization
       run: |
-        flutter doctor -v
         flutter config --no-analytics
-        flutter precache --android
+        flutter pub get
 
     - name: Configure signing
       run: |
