@@ -33,7 +33,7 @@ class SubscriptionBanner extends ConsumerWidget {
         authState.user != null && authState.pendingRegistrationFee;
     final shouldShowLoginOption = !isLoggedInPendingPayment && showLoginOption;
     final resolvedActionText =
-        actionText ?? (isLoggedInPendingPayment ? 'Subscribe - $10/Year' : 'Become a Member - $10/Year');
+        actionText ?? (isLoggedInPendingPayment ? 'Subscribe - \$10/Year' : 'Become a Member - \$10/Year');
     final resolvedAction =
         onActionPressed ??
         () => context.push(
@@ -271,7 +271,7 @@ class SubscriptionPromptBar extends ConsumerWidget {
                 ),
               ),
               child: Text(
-                isLoggedInPendingPayment ? 'Subscribe' : 'Join - $10/Year',
+                isLoggedInPendingPayment ? 'Subscribe' : 'Join - \$10/Year',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
