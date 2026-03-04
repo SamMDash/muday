@@ -13,6 +13,10 @@ jobs:
   build-apk:
     name: Build Release APK (ARM64)
     runs-on: ubuntu-latest
+    
+    permissions:
+      contents: write
+      packages: write
 
     steps:
     - name: Checkout code
