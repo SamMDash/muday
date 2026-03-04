@@ -1,16 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 
 /// ExploreEthiopianBanner is a hero promotional banner showcasing authentic Ethiopian products.
 /// Features image on the right, text on the left, and decorative Ethiopian pattern border.
-class ExploreEthiopianBanner extends StatelessWidget {
+class ExploreEthiopianBanner extends ConsumerWidget {
   final VoidCallback? onButtonPressed;
 
   const ExploreEthiopianBanner({super.key, this.onButtonPressed});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authServiceProvider);
+    final isSubscribed = authState.user != null && !authState.pendingRegistrationFee;
+    
+    // Don't show banner if user is already subscribed
+    if (isSubscribed) {
+      return const SizedBox.shrink();
+    }
+
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
 
