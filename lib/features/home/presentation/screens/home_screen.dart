@@ -515,6 +515,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Hero promotional banner showcasing Ethiopian products
+                  ExploreEthiopianBanner(),
+
                   FeaturedProductBanner(),
 
                   // Ethiopian-themed Trend Report (use local assets)

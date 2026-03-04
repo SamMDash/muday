@@ -4,6 +4,7 @@
 export 'filters/quick_filters.dart';
 export 'banners/featured_product_banner.dart';
 export 'banners/seasonal_collection_banner.dart';
+export 'banners/explore_ethiopian_banner.dart';
 export 'navigation/navigation_header.dart';
 export 'buttons/load_more_button.dart';
 export 'sections/trend_report.dart';
