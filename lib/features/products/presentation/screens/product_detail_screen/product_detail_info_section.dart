@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
@@ -134,6 +135,9 @@ class _ProductDetailRightSectionState
     final mediaQuery = MediaQuery.of(context);
     final screenWidth = mediaQuery.size.width;
     final isDesktop = screenWidth > 1024;
+    final authState = ref.watch(authServiceProvider);
+    final isPreview =
+      !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -159,7 +163,7 @@ class _ProductDetailRightSectionState
           SizedBox(height: AppDesignSystem.spaceLG),
 
           if (isDesktop) ...[
-            _buildContactButtons(),
+            _buildSellerContactSection(isPreview: isPreview),
             SizedBox(height: AppDesignSystem.spaceLG),
           ],
 
@@ -199,7 +203,6 @@ class _ProductDetailRightSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Brand
         if (widget.product.brand.isNotEmpty)
           Text(
             widget.product.brand.toUpperCase(),
@@ -210,55 +213,59 @@ class _ProductDetailRightSectionState
           ),
         SizedBox(height: AppDesignSystem.spaceXS),
 
-        // Product Name
+        // Title and price on one line for a cleaner, modern hierarchy.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                widget.product.name,
+                style: AppDesignSystem.headlineSmall.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            SizedBox(width: AppDesignSystem.spaceSM),
+            PriceDisplay(
+              widget.product.finalPrice,
+              sourceCurrency: 'USD',
+              style: AppDesignSystem.headlineMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppDesignSystem.warmBrown,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppDesignSystem.spaceXS),
+
         Text(
-          widget.product.name,
-          style: AppDesignSystem.headlineMedium.copyWith(
-            fontWeight: FontWeight.bold,
+          widget.product.isVerifiedSeller
+              ? 'By Verified Seller - Ethiopia'
+              : 'By Seller - Ethiopia',
+          style: AppDesignSystem.bodyMedium.copyWith(
+            color: AppDesignSystem.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        SizedBox(height: AppDesignSystem.spaceMD),
+        SizedBox(height: AppDesignSystem.spaceSM),
 
-        // Rating and Reviews
         Row(
           children: [
             _buildStarRating(widget.product.rating),
             SizedBox(width: AppDesignSystem.spaceXS),
             Text(
-              widget.product.rating.toStringAsFixed(1),
-              style: AppDesignSystem.labelMedium.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(width: AppDesignSystem.spaceXS),
-            Text(
-              '(${widget.product.numReviews} reviews)',
+              '${widget.product.rating.toStringAsFixed(1)} (${widget.product.numReviews} reviews)',
               style: AppDesignSystem.labelMedium.copyWith(
                 color: AppDesignSystem.onSurfaceVariant,
               ),
             ),
           ],
         ),
-        SizedBox(height: AppDesignSystem.spaceMD),
 
-        // Price Section
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            // Current Price
-            PriceDisplay(
-              widget.product.finalPrice,
-              sourceCurrency: 'USD',
-              style: AppDesignSystem.headlineLarge.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppDesignSystem.primary,
-              ),
-            ),
-            SizedBox(width: AppDesignSystem.spaceSM),
-
-            // Original Price (if discounted)
-            if (widget.product.discount != null &&
-                widget.product.discount! > 0) ...[
+        if (widget.product.discount != null && widget.product.discount! > 0) ...[
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Row(
+            children: [
               PriceDisplay(
                 widget.product.price,
                 sourceCurrency: 'USD',
@@ -286,10 +293,9 @@ class _ProductDetailRightSectionState
                 ),
               ),
             ],
-          ],
-        ),
+          ),
+        ],
 
-        // Promotional Message
         if (widget.product.isOnSale)
           Padding(
             padding: EdgeInsets.only(top: AppDesignSystem.spaceXS),
@@ -305,25 +311,117 @@ class _ProductDetailRightSectionState
     );
   }
 
-  Widget _buildContactButtons() {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: widget.onCallSeller,
-            icon: const Icon(Icons.call),
-            label: const Text('Call'),
+  Widget _buildSellerContactSection({required bool isPreview}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.warmCream,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        border: Border.all(color: AppDesignSystem.warmBeigeLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isPreview) ...[
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                  ),
+                  child: Icon(
+                    Icons.lock_outline,
+                    size: 16,
+                    color: AppDesignSystem.warmBrown,
+                  ),
+                ),
+                SizedBox(width: AppDesignSystem.spaceXS),
+                Text(
+                  'Contact This Seller - Members Only',
+                  style: AppDesignSystem.titleSmall.copyWith(
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: AppDesignSystem.spaceSM),
+            Text(
+              'Join to connect directly with verified Ethiopian sellers.',
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(height: AppDesignSystem.spaceMD),
+          ],
+          
+          // Call and Chat buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: isPreview ? null : widget.onCallSeller,
+                  icon: Icon(
+                    isPreview ? Icons.lock_outline : Icons.call,
+                  ),
+                  label: Text(isPreview ? 'Call - Members Only' : 'Call'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppDesignSystem.warmBrown,
+                    side: BorderSide(
+                      color: isPreview
+                          ? AppDesignSystem.warmBeigeLight
+                          : AppDesignSystem.warmBrown,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: AppDesignSystem.spaceSM),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: isPreview ? null : widget.onChatSeller,
+                  icon: Icon(
+                    isPreview ? Icons.lock_outline : Icons.chat_bubble_outline,
+                  ),
+                  label: Text(isPreview ? 'Chat - Members Only' : 'Chat'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppDesignSystem.warmBrown,
+                    side: BorderSide(
+                      color: isPreview
+                          ? AppDesignSystem.warmBeigeLight
+                          : AppDesignSystem.warmBrown,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        SizedBox(width: AppDesignSystem.spaceSM),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: widget.onChatSeller,
-            icon: const Icon(Icons.chat_bubble_outline),
-            label: const Text('Chat'),
-          ),
-        ),
-      ],
+          
+          if (isPreview) ...[
+            SizedBox(height: AppDesignSystem.spaceMD),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  final authState = ref.read(authServiceProvider);
+                  final isLoggedInPendingPayment =
+                      authState.user != null && authState.pendingRegistrationFee;
+                  context.push(
+                    isLoggedInPendingPayment ? '/registration-fee' : '/register',
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppDesignSystem.warmBrown,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Become a Member - \$10/Year'),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 
-class LoginPromotionalSheet extends StatelessWidget {
+class LoginPromotionalSheet extends ConsumerWidget {
   const LoginPromotionalSheet({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authServiceProvider);
+    final isLoggedInPendingPayment =
+        authState.user != null && authState.pendingRegistrationFee;
+
     return Container(
       padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
@@ -75,7 +81,9 @@ class LoginPromotionalSheet extends StatelessWidget {
             child: FilledButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                context.push('/register');
+                context.push(
+                  isLoggedInPendingPayment ? '/registration-fee' : '/register',
+                );
               },
               style: FilledButton.styleFrom(
                 backgroundColor: AppDesignSystem.warmBrown,
