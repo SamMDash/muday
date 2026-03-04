@@ -40,6 +40,10 @@ jobs:
       env:
         JAVA_HOME: ${{ steps.setup-java.outputs.path }}
 
+    - name: Install Android Build Tools
+      run: |
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;29.0.3"
+
     - name: Cache Flutter dependencies
       uses: actions/cache@v4
       with:
