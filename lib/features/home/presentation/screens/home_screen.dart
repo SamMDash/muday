@@ -514,10 +514,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Hero promotional banner showcasing Ethiopian products
-                  ExploreEthiopianBanner(),
-
-                  FeaturedProductBanner(),
+                  // Unified subscription/featured product banner with server data
+                  // Shows product details when subscribed, subscription prompt when not
+                  SubscriptionBanner(),
 
                   // Ethiopian-themed Trend Report (use local assets)
                   TrendReport(trends: filteredTrends),
@@ -670,20 +669,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ),
 
-            // Subscription Banner for Preview Mode
-            if (isPreview)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                  child: const SubscriptionBanner(
-                    title: 'Unlock Full Shopping Experience',
-                    message:
-                        'Subscribe now to access all products, exclusive discounts, and personalized recommendations.',
-                  ),
-                ),
-              ),
-
-            // Load more button
+            // Unified banner already shown above in main content
+            // Only show "Load more" button for subscribed users with more products
             if (!isPreview)
               SliverToBoxAdapter(
                 child: Center(

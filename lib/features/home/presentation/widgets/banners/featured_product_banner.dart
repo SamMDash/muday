@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import 'banner_base.dart';
 
-/// FeaturedProductBanner highlights a selected featured product with image, name, price and discount.
-class FeaturedProductBanner extends StatefulWidget {
+/// FeaturedProductBanner intelligently displays either:
+/// - Subscription prompt with Ethiopian styling (if user is not subscribed)
+/// - Featured product with server-rendered data (if user is subscribed)
+class FeaturedProductBanner extends ConsumerStatefulWidget {
   final VoidCallback? onTap;
 
   const FeaturedProductBanner({super.key, this.onTap});
 
   @override
-  State<FeaturedProductBanner> createState() => _FeaturedProductBannerState();
+  ConsumerState<FeaturedProductBanner> createState() => _FeaturedProductBannerState();
 }
 
-class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
+class _FeaturedProductBannerState extends ConsumerState<FeaturedProductBanner> {
   final ProductService _productService = ProductService();
   bool _isLoading = true;
   dynamic _product;
@@ -51,6 +56,231 @@ class _FeaturedProductBannerState extends State<FeaturedProductBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authServiceProvider);
+    final isSubscribed = authState.user != null && !authState.pendingRegistrationFee;
+    
+    // If NOT subscribed, show subscription prompt banner
+    if (!isSubscribed) {
+      return _buildSubscriptionPrompt(context);
+    }
+    
+    // If subscribed, show featured product banner (existing behavior)
+    return _buildFeaturedProduct(context);
+  }
+
+  /// Builds subscription prompt banner with Ethiopian styling
+  Widget _buildSubscriptionPrompt(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= 600;
+
+    return Container(
+      margin: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.warmCream,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Main content area with image and text
+          Padding(
+            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+            child: isMobile
+                ? _buildMobileSubscriptionLayout(context)
+                : _buildDesktopSubscriptionLayout(context),
+          ),
+
+          // Decorative Ethiopian pattern border
+          _buildDecorativeBorder(),
+        ],
+      ),
+    );
+  }
+
+  /// Mobile layout: stacked vertically
+  Widget _buildMobileSubscriptionLayout(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildSubscriptionText(),
+        SizedBox(height: AppDesignSystem.spaceMD),
+        _buildSubscriptionImage(context, 120),
+        SizedBox(height: AppDesignSystem.spaceMD),
+        _buildSubscriptionButton(context),
+      ],
+    );
+  }
+
+  /// Desktop layout: text left, image right
+  Widget _buildDesktopSubscriptionLayout(BuildContext context) {
+    return Row(
+      children: [
+        // Left side: text
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: EdgeInsets.only(right: AppDesignSystem.spaceMD),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildSubscriptionText(),
+                SizedBox(height: AppDesignSystem.spaceLG),
+                _buildSubscriptionButton(context),
+              ],
+            ),
+          ),
+        ),
+
+        // Right side: image
+        Expanded(
+          flex: 2,
+          child: _buildSubscriptionImage(context, 180),
+        ),
+      ],
+    );
+  }
+
+  /// Subscription text content
+  Widget _buildSubscriptionText() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Explore Authentic\nEthiopian Products',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: AppDesignSystem.warmBrown,
+            height: 1.3,
+          ),
+        ),
+        SizedBox(height: AppDesignSystem.spaceSM),
+        Text(
+          'Discover the culture of Ethiopia, buy authentic goods',
+          style: TextStyle(
+            fontSize: 14,
+            color: AppDesignSystem.onSurfaceVariant,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Subscription button
+  Widget _buildSubscriptionButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton(
+        onPressed: () {
+          context.push('/register');
+        },
+        style: FilledButton.styleFrom(
+          backgroundColor: AppDesignSystem.warmBrown,
+          foregroundColor: Colors.white,
+          padding: EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          ),
+        ),
+        child: Text(
+          'Become a Member - \$10/Year',
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Circular image using local asset
+  Widget _buildSubscriptionImage(BuildContext context, double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: AppDesignSystem.warmGold,
+          width: 3,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
+            blurRadius: 12,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: AppDesignSystem.warmGoldLight,
+              child: Icon(
+                Icons.shopping_bag,
+                size: size * 0.5,
+                color: AppDesignSystem.warmBrown,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Decorative Ethiopian pattern border
+  Widget _buildDecorativeBorder() {
+    return Column(
+      children: [
+        Container(
+          height: 2,
+          color: AppDesignSystem.warmGold,
+        ),
+        Container(
+          height: 16,
+          color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.3),
+          child: Row(
+            children: List.generate(
+              20,
+              (index) => Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: index % 2 == 0
+                        ? AppDesignSystem.warmGold
+                        : AppDesignSystem.warmOcher,
+                    border: Border.symmetric(
+                      vertical: BorderSide(
+                        color: Colors.white,
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          height: 2,
+          color: AppDesignSystem.warmGold,
+        ),
+      ],
+    );
+  }
+
+  /// Builds featured product banner (existing behavior for subscribed users)
+  Widget _buildFeaturedProduct(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
