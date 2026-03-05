@@ -175,7 +175,7 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.12),
+                              color: Colors.black.withValues(alpha: 0.12),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -183,9 +183,9 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                         : null,
                     border: Border.all(
                       color: isSelected
-                          ? Colors.black.withOpacity(0.12)
+                          ? Colors.black.withValues(alpha: 0.12)
                           : (hasFocus
-                              ? Colors.black.withOpacity(0.06)
+                              ? Colors.black.withValues(alpha: 0.06)
                               : Colors.transparent),
                       width: 1,
                     ),
@@ -195,8 +195,8 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                     curve: Curves.easeOut,
                     style: TextStyle(
                       color: isSelected ? Colors.white : (hasFocus
-                          ? Colors.black.withOpacity(0.85)
-                          : Colors.black.withOpacity(0.7)),
+                          ? Colors.black.withValues(alpha: 0.85)
+                          : Colors.black.withValues(alpha: 0.7)),
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 14,
                       letterSpacing: 0.25,

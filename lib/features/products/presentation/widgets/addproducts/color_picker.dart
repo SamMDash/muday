@@ -1,3 +1,4 @@
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart'
@@ -578,12 +579,14 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
 
         if (mounted) {
           setState(() {});
-          // Close manage dialog
-          Navigator.pop(dialogContext);
+          // Close manage dialog - dialogContext is captured from dialog parameter
+          if (dialogContext.mounted) {
+            Navigator.pop(dialogContext);
+          }
           _showSnackBar('$deletedCount custom color(s) deleted successfully');
         }
       } catch (e) {
-        debugPrint('Error deleting all custom colors: $e');
+        AppLogger.debug('Error deleting all custom colors: $e');
         _showSnackBar('Error deleting colors: ${e.toString()}', isError: true);
       }
     }
@@ -678,7 +681,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
         _showSnackBar('Failed to delete color', isError: true);
       }
     } catch (e) {
-      debugPrint('Error deleting color: $e');
+      AppLogger.debug('Error deleting color: $e');
       _showSnackBar('Error deleting color: ${e.toString()}', isError: true);
     }
   }
@@ -716,7 +719,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
 
   Future<void> _addColor(String name, String hexCode) async {
     try {
-      debugPrint('ColorPicker: Adding color - Name: $name, Hex: $hexCode');
+      AppLogger.debug('ColorPicker: Adding color - Name: $name, Hex: $hexCode');
 
       // Check if color already exists in the available colors
       final availableColors = ref.read(categoryColorsProvider);
@@ -734,7 +737,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
           'ColorPicker: Found existing color: ${existingColor.displayName}',
         );
       } catch (e) {
-        debugPrint('ColorPicker: Color does not exist yet, will create new');
+        AppLogger.debug('ColorPicker: Color does not exist yet, will create new');
       }
 
       // If color exists, just select it instead of creating duplicate
@@ -750,7 +753,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
       }
 
       // Color doesn't exist, try to add as custom color
-      debugPrint('ColorPicker: Calling attributeService.addCustomColor');
+      AppLogger.debug('ColorPicker: Calling attributeService.addCustomColor');
       final attributeService = ref.read(attributeServiceProvider);
       final customColor = await attributeService.addCustomColor(name, hexCode);
 
@@ -760,7 +763,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
         );
 
         // Reload colors from server with force reload to get the new custom color
-        debugPrint('ColorPicker: Force reloading category attributes');
+        AppLogger.debug('ColorPicker: Force reloading category attributes');
         await ref
             .read(categoryAttributesProvider.notifier)
             .loadCategoryAttributes(widget.category, forceReload: true);
@@ -788,8 +791,8 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
         _showSnackBar('Failed to add color', isError: true);
       }
     } catch (e, stackTrace) {
-      debugPrint('ColorPicker Error adding color: $e');
-      debugPrint('Stack trace: $stackTrace');
+      AppLogger.debug('ColorPicker Error adding color: $e');
+      AppLogger.debug('Stack trace: $stackTrace');
       _showSnackBar('Unable to add color: ${e.toString()}', isError: true);
     }
   }

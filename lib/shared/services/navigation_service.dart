@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
 
@@ -198,7 +199,7 @@ class NavigationService {
     _lastFetched = DateTime.now();
 
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: Loaded ${categories.length} primary categories from local data',
       );
     }
@@ -272,20 +273,24 @@ class NavigationService {
             }).toList();
 
         if (kDebugMode) {
-          debugPrint(
+          AppLogger.debug(
             'NavigationService: Loaded ${results.length} secondary categories from server (fallback)',
           );
         }
         return results;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (kDebugMode) {
-        debugPrint('NavigationService: Server fallback also failed. Error: $e');
+        AppLogger.error(
+          'NavigationService: Server fallback also failed',
+          e,
+          stackTrace,
+        );
       }
     }
 
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: No data found for $primaryCategory, returning empty list',
       );
     }
@@ -459,7 +464,7 @@ class NavigationService {
     // For local data, the simplified 2-level structure doesn't include tertiary categories
     // Return empty list to indicate no tertiary categories available locally
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: Tertiary categories not available in local data structure for $primaryCategory -> $secondaryCategoryName',
       );
     }
@@ -594,7 +599,7 @@ class NavigationService {
   static Future<List<CatalogItem>> getPrimaryCategoryNavigationItems() async {
     final primaryCategories = await getAllPrimaryCategories();
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: Loading ${primaryCategories.length} primary categories',
       );
     }

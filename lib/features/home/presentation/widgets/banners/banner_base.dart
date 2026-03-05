@@ -83,7 +83,7 @@ class BannerBase extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
         boxShadow: [
           BoxShadow(
-            color: AppDesignSystem.warmGold.withOpacity(0.4),
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.4),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),

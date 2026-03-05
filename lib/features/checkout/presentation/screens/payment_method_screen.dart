@@ -8,6 +8,7 @@ import 'package:zemen/features/orders/presentation/screens/order_details_screen.
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/core/constants/app_constants.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
@@ -165,8 +166,8 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             shipping: shippingPrice,
             tax: taxPrice,
           );
-        } catch (e) {
-          debugPrint('Analytics error: $e');
+        } catch (e, stackTrace) {
+          AppLogger.error('Analytics error', e, stackTrace);
         }
       }
       

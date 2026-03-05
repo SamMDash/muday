@@ -28,10 +28,13 @@ class ColorHelper {
 
   /// Convert Flutter Color to hex string
   static String colorToHex(Color color, {bool includeAlpha = false}) {
+    final argb = color.toARGB32();
+    final hex = argb.toRadixString(16).padLeft(8, '0').toUpperCase();
+
     if (includeAlpha) {
-      return '#${color.value.toRadixString(16).padLeft(8, '0').toUpperCase()}';
+      return '#$hex';
     }
-    return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+    return '#${hex.substring(2)}';
   }
 
   /// Validate if a string is a valid hex color code

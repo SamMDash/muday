@@ -118,11 +118,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       .toList();
 
               // Preload first few images for immediate viewport
-              // ignore: use_build_context_synchronously
-              ImagePreloader.preloadViewportImages(
-                context,
-                imageUrls.take(6).toList(),
-              );
+              if (context.mounted) {
+                ImagePreloader.preloadViewportImages(
+                  context,
+                  imageUrls.take(6).toList(),
+                );
+              }
 
               // Mark remaining images for predictive loading
               if (imageUrls.length > 6) {
@@ -484,8 +485,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (!_tabKeys.containsKey(tabIdentifier)) {
       _tabKeys[tabIdentifier] = GlobalKey();
     }
-    // Get the persistent references for this tab
-    final shopLatestKey = _tabKeys[tabIdentifier]!;
 
     // Precompute Shop The Latest section state (used by subsequent slivers)
     final shopProductState = ref.watch(productProvider);
@@ -634,21 +633,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         key: ValueKey('shop_product_\$index'),
                         id: product.id,
                         name: product.name,
-                        description: product.description ?? '',
-                        price: (product.price ?? 0.0).toDouble(),
+                        description: product.description,
+                        price: product.price.toDouble(),
                         imageUrl: (product.images.isNotEmpty)
                             ? product.images.first
                             : '',
-                        category: product.category ?? '',
-                        color: product.colors.cast<String>() ?? [],
-                        images: product.images ?? [],
-                        brand: product.brand ?? '',
-                        countInStock: product.countInStock ?? 0,
-                        rating: (product.rating ?? 0.0).toDouble(),
-                        numReviews: product.numReviews ?? 0,
-                        material: product.material ?? '',
+                        category: product.category,
+                        color: product.colors.cast<String>(),
+                        images: product.images,
+                        brand: product.brand,
+                        countInStock: product.countInStock,
+                        rating: product.rating.toDouble(),
+                        numReviews: product.numReviews,
+                        material: product.material,
                         discount: (product.discount ?? 0.0).toDouble(),
-                        isNew: product.isNew ?? false,
+                        isNew: product.isNew,
                         isFavorite: false,
                         onPress: () {
                           Navigator.push(

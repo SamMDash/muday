@@ -111,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 Text(
                                   'ZEMANAY',
                                   style: AppDesignSystem.titleLarge.copyWith(
-                                    color: textColor.withOpacity(0.9),
+                                    color: textColor.withValues(alpha: 0.9),
                                     letterSpacing: 2,
                                   ),
                                 ),
@@ -139,7 +139,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     child: Text(
                                       p.subtitle,
                                       style: AppDesignSystem.bodyLarge.copyWith(
-                                        color: textColor.withOpacity(0.9),
+                                        color: textColor.withValues(alpha: 0.9),
                                       ),
                                     ),
                                   ),
@@ -187,7 +187,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         end: Alignment.bottomCenter,
                                         colors: [
                                           Colors.transparent,
-                                          Colors.black.withOpacity(0.55),
+                                          Colors.black.withValues(alpha: 0.55),
                                         ],
                                         stops: const [0.0, 1.0],
                                       ),
@@ -223,8 +223,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                             width: selected ? 28 : 8,
                                             height: 8,
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(
-                                                selected ? 0.95 : 0.35,
+                                              color: Colors.white.withValues(
+                                                alpha: selected ? 0.95 : 0.35,
                                               ),
                                               borderRadius:
                                                   BorderRadius.circular(

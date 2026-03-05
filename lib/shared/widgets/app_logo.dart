@@ -1,3 +1,4 @@
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint, kIsWeb;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -63,7 +64,7 @@ class AppLogo extends StatelessWidget {
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) {
           if (kDebugMode) {
-            debugPrint('AppLogo: PNG asset failed to render ($path): $error');
+            AppLogger.debug('AppLogo: PNG asset failed to render ($path): $error');
           }
           final next = index + 1;
           if (next < pngFallbackCandidates.length) {

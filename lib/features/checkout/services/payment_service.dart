@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:zemen/core/services/api/api_service.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
 class PaymentService {
   final ApiService _apiService;
@@ -18,8 +19,8 @@ class PaymentService {
       } else {
         throw Exception('Failed to load payment methods');
       }
-    } catch (e) {
-      debugPrint('Error fetching payment methods: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error fetching payment methods', e, stackTrace);
       // Return default methods if server is unavailable
       return [
         {'id': 'card', 'name': 'Credit Card', 'icon': 'credit_card'},
@@ -50,8 +51,8 @@ class PaymentService {
       } else {
         throw Exception('Failed to create payment intent');
       }
-    } catch (e) {
-      debugPrint('Error creating payment intent: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error creating payment intent', e, stackTrace);
       throw Exception('Payment service unavailable. Please try again later.');
     }
   }
@@ -95,12 +96,12 @@ class PaymentService {
         'paymentId': paymentIntentData['paymentIntentId'],
         'status': 'succeeded'
       };
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (e is StripeException) {
-        debugPrint('Stripe error: ${e.error.localizedMessage}');
+        AppLogger.error('Stripe error', e.error.localizedMessage, stackTrace);
         throw Exception(e.error.localizedMessage);
       } else {
-        debugPrint('Payment error: $e');
+        AppLogger.error('Payment error', e, stackTrace);
         throw Exception('An unexpected error occurred. Please try again later.');
       }
     }
@@ -119,8 +120,8 @@ class PaymentService {
       } else {
         throw Exception('Failed to confirm payment');
       }
-    } catch (e) {
-      debugPrint('Error confirming payment: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error confirming payment', e, stackTrace);
       throw Exception('Failed to confirm payment status');
     }
   }

@@ -804,35 +804,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     );
   }
 
-  Widget _buildSummaryRow(
-    String title,
-    String value, {
-    bool isBold = false,
-    Color? valueColor,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: TextStyle(
-            color: isBold ? Colors.black : Colors.grey[600],
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            fontSize: isBold ? 16 : 14,
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
-            fontSize: isBold ? 16 : 14,
-            color: isBold ? Theme.of(context).primaryColor : valueColor,
-          ),
-        ),
-      ],
-    );
-  }
-
   IconData _getPaymentIcon(String method) {
     final methodLower = method.toLowerCase();
     if (methodLower.contains('card') || methodLower.contains('credit')) {

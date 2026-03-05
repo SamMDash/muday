@@ -226,7 +226,6 @@ class TrendReport extends ConsumerStatefulWidget {
 class _TrendReportState extends ConsumerState<TrendReport> {
   final ProductService _productService = ProductService();
   final Map<String, Map<String, dynamic>> _remoteStats = {};
-  bool _loadingRemoteStats = false;
 
   @override
   void initState() {
@@ -244,7 +243,6 @@ class _TrendReportState extends ConsumerState<TrendReport> {
 
   Future<void> _loadRemoteStats() async {
     if (widget.trends.isEmpty) return;
-    setState(() => _loadingRemoteStats = true);
 
     final futures = <Future<void>>[];
     for (final t in widget.trends) {
@@ -258,8 +256,8 @@ class _TrendReportState extends ConsumerState<TrendReport> {
         double totalRating = 0.0;
         int totalReviews = 0;
         for (final p in products) {
-          totalRating += p.rating ?? 0.0;
-          totalReviews += p.numReviews ?? 0;
+          totalRating += p.rating;
+          totalReviews += p.numReviews;
         }
         final avgRating = productCount > 0 ? totalRating / productCount : 0.0;
         _remoteStats[category.toLowerCase()] = {
@@ -273,7 +271,6 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     }
 
     await Future.wait(futures);
-    if (mounted) setState(() => _loadingRemoteStats = false);
   }
 
   Map<String, dynamic>? _statsFor(String category) {

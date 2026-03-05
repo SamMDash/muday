@@ -3,6 +3,7 @@ import '../../core/services/api/api_service.dart';
 import 'package:zemen/app/config/config.dart';
 import '../../features/products/data/models/product.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
 /// Helper to construct full image URLs from relative paths
 String _getFullImageUrl(String imageUrl) {
@@ -344,10 +345,10 @@ class SellerItem {
 
     // Debug: Log raw image data
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'SellerItem.fromJson: businessImages raw = ${json['businessImages']}',
       );
-      debugPrint('SellerItem.fromJson: processedImages = $processedImages');
+      AppLogger.debug('SellerItem.fromJson: processedImages = $processedImages');
     }
 
     // Extract business address info

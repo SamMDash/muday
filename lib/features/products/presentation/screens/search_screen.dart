@@ -833,8 +833,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
         return brandMatch || categoryMatch;
       }).toList();
-    } catch (e) {
-      debugPrint('Error filtering products for tab $tabName: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error filtering products for tab $tabName', e, stackTrace);
       // Return all products on error to avoid empty results
       return products;
     }

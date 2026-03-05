@@ -1,3 +1,4 @@
+import 'package:zemen/core/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -201,7 +202,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       _hasUnsavedChanges = false;
     } catch (e) {
-      debugPrint('Auto-save failed: $e');
+      AppLogger.debug('Auto-save failed: $e');
     } finally {
       setState(() {
         _isAutoSaving = false;
@@ -3257,12 +3258,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   Future<void> _submitProduct() async {
     if (kDebugMode) {
-      debugPrint('🚀 _submitProduct called');
+      AppLogger.debug('🚀 _submitProduct called');
     }
 
     if (!_formKey.currentState!.validate()) {
       if (kDebugMode) {
-        debugPrint('❌ Form validation failed');
+        AppLogger.debug('❌ Form validation failed');
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -3276,7 +3277,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Validate that at least one variant has been created
     if (_createdVariants.isEmpty) {
       if (kDebugMode) {
-        debugPrint('❌ No variants created');
+        AppLogger.debug('❌ No variants created');
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -4061,7 +4062,7 @@ class _PreviewFashionCardState extends State<_PreviewFashionCard> {
   // Helper to determine if color is light (for check icon color)
   bool _isLightColor(Color color) {
     final luminance =
-        (0.299 * color.red + 0.587 * color.green + 0.114 * color.blue) / 255;
+        (0.299 * (color.r * 255).round() + 0.587 * (color.g * 255).round() + 0.114 * (color.b * 255).round()) / 255;
     return luminance > 0.5;
   }
 }

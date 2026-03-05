@@ -1,3 +1,4 @@
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -364,7 +365,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                             );
                           } catch (e) {
                             // Log error and return empty widget to prevent crash
-                            debugPrint('Error building review card: $e');
+                            AppLogger.debug('Error building review card: $e');
                             return Card(
                               color: AppDesignSystem.error.withValues(
                                 alpha: 0.1,

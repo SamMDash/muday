@@ -42,8 +42,8 @@ class AuthService extends StateNotifier<AuthState> {
     if (kIsWeb) return false;
     try {
       return !kIsWeb && Platform.isIOS;
-    } catch (e) {
-      debugPrint('Platform check (iOS) failed: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Platform check (iOS) failed', e, stackTrace);
       return false;
     }
   }
@@ -53,8 +53,8 @@ class AuthService extends StateNotifier<AuthState> {
     if (kIsWeb) return false;
     try {
       return !kIsWeb && Platform.isAndroid;
-    } catch (e) {
-      debugPrint('Platform check (Android) failed: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Platform check (Android) failed', e, stackTrace);
       return false;
     }
   }
@@ -1266,8 +1266,8 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString('auth_token');
-    } catch (e) {
-      debugPrint('Error retrieving auth token: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error retrieving auth token', e, stackTrace);
       return null;
     }
   }

@@ -181,8 +181,12 @@ class ProductCardState extends ConsumerState<ProductCard>
               });
             }
           }
-        } catch (e) {
-          debugPrint('ProductCard: Error loading category attributes: $e');
+        } catch (e, stackTrace) {
+          LoggerService.logError(
+            'ProductCard: Error loading category attributes',
+            error: e,
+            stackTrace: stackTrace,
+          );
         }
       }
     });
