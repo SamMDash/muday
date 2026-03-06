@@ -30,9 +30,9 @@ class ShellNavigation extends ConsumerWidget {
                 isSelected: selectedIndex == 0,
                 onTap: () => _selectTab(ref, 0),
               ),              _NavItem(
-                activeIcon: Icons.search,
-                inactiveIcon: Icons.search_outlined,
-                label: 'Search',
+                    activeIcon: Icons.storefront,
+                    inactiveIcon: Icons.storefront_outlined,
+                    label: 'Shop',
                 isSelected: selectedIndex == 1,
                 onTap: () => _selectTab(ref, 1),
               ),

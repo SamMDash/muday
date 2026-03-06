@@ -5,6 +5,7 @@ import '../../services/search_service.dart';
 import '../../models/search_filters.dart';
 import '../../../products/presentation/widgets/product_card.dart';
 import '../../../products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import '../../../shell/presentation/screens/tabs_screen.dart';
 import '../widgets/search_bar_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../widgets/sort_bottom_sheet.dart';
@@ -321,9 +322,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     if (_currentResult == null && _query.isEmpty) {
       return _buildEmptyState(
-        icon: Icons.search,
-        title: 'Search Products',
-        message: 'Enter a search term to find products',
+        icon: Icons.menu_book_outlined,
+        title: 'Browse Catalog Or Search',
+        message:
+            'Use the Shop tab to browse the full category tree, or enter a search term here.',
+        showBrowseCatalogAction: true,
       );
     }
 
@@ -394,6 +397,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     required String title,
     required String message,
     bool showClearFilters = false,
+    bool showBrowseCatalogAction = false,
   }) {
     return Center(
       child: Padding(
@@ -430,6 +434,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   _performSearch();
                 },
                 child: const Text('Clear Filters'),
+              ),
+            ],
+            if (showBrowseCatalogAction) ...[
+              SizedBox(height: AppDesignSystem.spaceMD),
+              OutlinedButton.icon(
+                onPressed: () {
+                  TabsScreen.navigateToTab(context, 1);
+                  Navigator.of(context).maybePop();
+                },
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('Browse Shop Catalog'),
               ),
             ],
           ],

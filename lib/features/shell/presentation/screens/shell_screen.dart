@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/home/presentation/screens/home_screen.dart';
-import 'package:zemen/features/search/presentation/screens/search_screen.dart';
+import 'package:zemen/features/shop/presentation/screens/shop_screen.dart';
 import 'package:zemen/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
 import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
@@ -31,7 +31,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   bool _hasSignedIn = false; // Track if user has recently signed in
   final List<Widget> _screens = [
     const HomeScreen(),
-    const SearchScreen(),
+    const ShopScreen(),
     const CartScreen(),
     const WishlistScreen(),
     const ProfileScreen(),
