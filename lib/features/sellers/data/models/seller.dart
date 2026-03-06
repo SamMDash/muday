@@ -1,14 +1,4 @@
-import 'package:zemen/app/config/config.dart';
-
-/// Helper to construct full image URLs from relative paths
-String _getFullImageUrl(String imageUrl) {
-  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-    return imageUrl; // Already a full URL
-  }
-  // Remove leading slash if present to avoid double slashes
-  final path = imageUrl.startsWith('/') ? imageUrl.substring(1) : imageUrl;
-  return '${ApiConfig.baseUrl}/$path';
-}
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// Seller model representing a seller/brand profile
 /// Maps to User model with role='seller' from the server
@@ -122,10 +112,9 @@ class Seller {
       phone: businessAddress?['phone']?.toString(),
       businessImages:
           sellerProfile?['businessImages'] != null
-              ? (sellerProfile!['businessImages'] as List).map((img) {
-                final imageUrl = img.toString();
-                return _getFullImageUrl(imageUrl);
-              }).toList()
+              ? (sellerProfile!['businessImages'] as List)
+                  .map((img) => normalizeImageUrlForDisplay(img.toString()))
+                  .toList()
               : [],
       instagram: socialMedia?['instagram']?.toString(),
       facebook: socialMedia?['facebook']?.toString(),

@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'attribute_models.dart';
-import 'package:zemen/app/config/config.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// A model class representing a product in the e-commerce application.
 ///
@@ -493,36 +493,7 @@ class Product {
   }
 
   static String _normalizeImageUrl(String url) {
-    final trimmed = url.trim();
-    if (trimmed.isEmpty) return trimmed;
-
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      return trimmed;
-    }
-
-    // Handle malformed URLs missing scheme, e.g. "zemen.s3.us-west-1.idrivee2.com/products/x.jpg"
-    if (trimmed.contains('.') && trimmed.contains('/')) {
-      return 'https://$trimmed';
-    }
-
-    final serverBase = ApiConfig.baseUrl.replaceAll(RegExp(r'/+$'), '');
-    final imageBase = ApiConfig.imageBaseUrl.replaceAll(RegExp(r'/+$'), '');
-
-    // Support legacy local uploads (e.g., uploads/file.jpg or /uploads/file.jpg)
-    if (trimmed.startsWith('/uploads/') || trimmed.startsWith('uploads/')) {
-      final normalizedPath = trimmed.startsWith('/') ? trimmed : '/$trimmed';
-      return '$serverBase$normalizedPath';
-    }
-
-    // Support raw object keys from object storage (e.g., products/uuid.jpg)
-    if (!trimmed.startsWith('/')) {
-      if (imageBase.isNotEmpty) {
-        return '$imageBase/$trimmed';
-      }
-      return '$serverBase/$trimmed';
-    }
-
-    return '$serverBase$trimmed';
+    return normalizeImageUrlForDisplay(url);
   }
 
   static List<String> _resolveProductImages(

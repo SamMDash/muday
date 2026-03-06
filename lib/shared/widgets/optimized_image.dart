@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 final logger = AppLogger.getModuleLogger('OptimizedImage');
 
@@ -42,19 +43,20 @@ class OptimizedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isS3Url =
-        imageUrl.contains('zemenbucket') ||
-        imageUrl.contains('s3.amazonaws.com');
-
     if (imageUrl.isEmpty) {
       logger.w('Empty image URL provided');
       return _buildErrorWidget('Empty image URL');
     }
 
-    logger.i('Loading image: $imageUrl (S3: $isS3Url)');
+    final resolvedImageUrl = normalizeImageUrlForDisplay(imageUrl);
+    final isS3Url =
+        resolvedImageUrl.contains('amazonaws.com') ||
+        resolvedImageUrl.contains('idrivee2.com');
+
+    logger.i('Loading image: $resolvedImageUrl (object-storage: $isS3Url)');
 
     Widget imageWidget = CachedNetworkImage(
-      imageUrl: imageUrl,
+      imageUrl: resolvedImageUrl,
       width: width,
       height: height,
       fit: fit,
