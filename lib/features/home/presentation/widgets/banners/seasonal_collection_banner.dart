@@ -10,6 +10,7 @@ class SeasonalCollectionBanner extends StatefulWidget {
   final String subtitle;
   final String buttonText;
   final VoidCallback onTap;
+  final String? activePrimaryCategory;
 
   const SeasonalCollectionBanner({
     super.key,
@@ -17,6 +18,7 @@ class SeasonalCollectionBanner extends StatefulWidget {
     required this.subtitle,
     required this.buttonText,
     required this.onTap,
+    this.activePrimaryCategory,
   });
 
   @override
@@ -41,6 +43,7 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       final selection = await fetchDailySelection(
         _productService,
         'seasonal_collection_banner_selected',
+        activePrimaryCategory: widget.activePrimaryCategory,
       );
       final pool = selection.pool;
       final product = selection.product;

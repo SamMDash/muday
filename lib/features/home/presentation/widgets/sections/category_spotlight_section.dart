@@ -11,7 +11,14 @@ import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
 /// CategorySpotlightSection displays featured categories with hero products
 class CategorySpotlightSection extends ConsumerWidget {
-  const CategorySpotlightSection({super.key});
+  final List<dynamic>? products;
+  final String? activePrimaryCategory;
+
+  const CategorySpotlightSection({
+    super.key,
+    this.products,
+    this.activePrimaryCategory,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,8 +29,10 @@ class CategorySpotlightSection extends ConsumerWidget {
         final productState = ref.watch(productProvider);
 
         // Use cached products if available, otherwise use fresh products
-        final displayProducts =
-            cachedProducts.isNotEmpty ? cachedProducts : productState.products;
+        final sourceProducts =
+            products ??
+            (cachedProducts.isNotEmpty ? cachedProducts : productState.products);
+        final displayProducts = sourceProducts;
         final categories = _getFeaturedCategories(displayProducts);
 
         // Show skeleton loaders while loading
@@ -75,7 +84,7 @@ class CategorySpotlightSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              _buildHeader(context, isMobile),
+              _buildHeader(context, isMobile, activePrimaryCategory),
 
               SizedBox(height: AppDesignSystem.spaceMD),
 
@@ -93,58 +102,57 @@ class CategorySpotlightSection extends ConsumerWidget {
 
     // Group products by category
     for (final product in products) {
-      final category = product.category ?? 'Other';
+      final category = (product.category ?? 'Other').toString();
       categoryGroups.putIfAbsent(category, () => []).add(product);
     }
 
-    // Create spotlight categories with hero products
+    // Create spotlight categories with hero products using real categories in the dataset
     final spotlights = <Map<String, dynamic>>[];
-    final featuredCategories = [
-      {
-        'name': 'Habesha Kemis',
-        'icon': Icons.checkroom,
-        'color': AppDesignSystem.primary,
-      },
-      {
-        'name': 'Chiffon',
-        'icon': Icons.style,
-        'color': AppDesignSystem.secondary,
-      },
-      {
-        'name': 'Leather',
-        'icon': Icons.business_center,
-        'color': AppDesignSystem.tertiary,
-      },
-      {
-        'name': 'Jewelry',
-        'icon': Icons.diamond,
-        'color': AppDesignSystem.warning,
-      },
-    ];
+    final sortedCategories = categoryGroups.entries.toList()
+      ..sort((a, b) => b.value.length.compareTo(a.value.length));
 
-    for (final category in featuredCategories) {
-      final categoryProducts = categoryGroups[category['name']] ?? [];
-      if (categoryProducts.isNotEmpty) {
-        // Get highest rated product as hero
-        categoryProducts.sort(
-          (a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0),
-        );
-        final heroProduct = categoryProducts.first;
+    for (final entry in sortedCategories) {
+      final categoryName = entry.key;
+      final categoryProducts = entry.value;
+      if (categoryProducts.isEmpty) continue;
 
-        spotlights.add({
-          'name': category['name'],
-          'icon': category['icon'],
-          'color': category['color'],
-          'heroProduct': heroProduct,
-          'productCount': categoryProducts.length,
-        });
+      categoryProducts.sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
+      final heroProduct = categoryProducts.first;
+
+      final categoryKey = categoryName.toLowerCase();
+      IconData icon = Icons.category;
+      Color color = AppDesignSystem.primary;
+      if (categoryKey.contains('habesha') || categoryKey.contains('kemis')) {
+        icon = Icons.checkroom;
+        color = AppDesignSystem.primary;
+      } else if (categoryKey.contains('chiffon')) {
+        icon = Icons.style;
+        color = AppDesignSystem.secondary;
+      } else if (categoryKey.contains('leather')) {
+        icon = Icons.business_center;
+        color = AppDesignSystem.tertiary;
+      } else if (categoryKey.contains('jewell') || categoryKey.contains('jewel') || categoryKey.contains('jewelry')) {
+        icon = Icons.diamond;
+        color = AppDesignSystem.warning;
       }
+
+      spotlights.add({
+        'name': categoryName,
+        'icon': icon,
+        'color': color,
+        'heroProduct': heroProduct,
+        'productCount': categoryProducts.length,
+      });
     }
 
     return spotlights.take(4).toList();
   }
 
-  Widget _buildHeader(BuildContext context, bool isMobile) {
+  Widget _buildHeader(
+    BuildContext context,
+    bool isMobile,
+    String? activePrimaryCategory,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -180,7 +188,9 @@ class CategorySpotlightSection extends ConsumerWidget {
               ),
               SizedBox(height: AppDesignSystem.spaceXS),
               Text(
-                'Explore our curated collections',
+                activePrimaryCategory != null
+                    ? 'Top picks for $activePrimaryCategory'
+                    : 'Explore our curated collections',
                 style: AppDesignSystem.bodySmall.copyWith(
                   color: AppDesignSystem.onSurfaceVariant,
                 ),

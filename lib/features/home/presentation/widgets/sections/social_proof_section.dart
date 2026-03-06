@@ -5,12 +5,15 @@ import 'package:zemen/features/products/presentation/providers/product_provider.
 
 /// SocialProofSection displays customer testimonials and top reviews
 class SocialProofSection extends ConsumerWidget {
-  const SocialProofSection({super.key});
+  final List<dynamic>? products;
+
+  const SocialProofSection({super.key, this.products});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final productState = ref.watch(productProvider);
-    final testimonials = _generateTestimonials(productState.products);
+    final sourceProducts = products ?? productState.products;
+    final testimonials = _generateTestimonials(sourceProducts);
 
     if (testimonials.isEmpty) {
       return const SizedBox.shrink();

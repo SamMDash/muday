@@ -158,6 +158,47 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
   }
 
+  String _normalizePrimaryCategory(String raw) {
+    final value = raw.toLowerCase();
+    if (value.contains('habesha') || value.contains('kemis')) {
+      return 'HABESHA KEMIS';
+    }
+    if (value.contains('chiffon')) {
+      return 'CHIFFON';
+    }
+    if (value.contains('leather')) {
+      return 'LEATHER';
+    }
+    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
+      return 'JEWELLERY';
+    }
+    if (value.contains('other') || value.contains('misc')) {
+      return 'OTHERS';
+    }
+    return 'OTHERS';
+  }
+
+  bool _matchesPrimaryCategory(dynamic product, String primaryCategory) {
+    final selected = _normalizePrimaryCategory(primaryCategory);
+
+    final fromCategory = _normalizePrimaryCategory((product.category ?? '').toString());
+    if (fromCategory == selected) {
+      return true;
+    }
+
+    final fromBrand = _normalizePrimaryCategory((product.brand ?? '').toString());
+    return fromBrand == selected;
+  }
+
+  List<dynamic> _filterProductsForPrimaryCategory(
+    List<dynamic> products,
+    String primaryCategory,
+  ) {
+    return products
+        .where((product) => _matchesPrimaryCategory(product, primaryCategory))
+        .toList();
+  }
+
   @override
   void dispose() {
     _tabController.dispose();
@@ -494,10 +535,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     // Precompute Shop The Latest section state (used by subsequent slivers)
     final shopProductState = ref.watch(productProvider);
+    final categoryProducts = _filterProductsForPrimaryCategory(
+      shopProductState.products,
+      brand.name,
+    );
     final shopDisplayProducts =
-      isPreview
-        ? shopProductState.products.take(6).toList()
-        : shopProductState.products;
+        isPreview ? categoryProducts.take(6).toList() : categoryProducts;
     final shopIsLoading = shopProductState.isLoading;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobileShop = screenWidth <= 768;
@@ -528,12 +571,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   TrendReport(trends: filteredTrends),
 
                   // Category Spotlight Section
-                  CategorySpotlightSection(),
+                  CategorySpotlightSection(
+                    products: categoryProducts,
+                    activePrimaryCategory: brand.name,
+                  ),
 
                   // Social Proof Section
-                  SocialProofSection(),
+                  SocialProofSection(products: categoryProducts),
 
-                  HeroDealBanner(),
+                  HeroDealBanner(activePrimaryCategory: brand.name),
 
                   // Vacation banner removed
                 ],
@@ -545,6 +591,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: ShopByBrandSection(
                 maxItems: isPreview ? 4 : null,
                 showSeeAll: !isPreview,
+                activePrimaryCategory: brand.name,
               ),
             ),
 
@@ -555,6 +602,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 subtitle: 'Discover the latest ${brand.name} trends',
                 buttonText: 'Explore ${brand.name}',
                 onTap: () {},
+                activePrimaryCategory: brand.name,
               ),
             ),
 

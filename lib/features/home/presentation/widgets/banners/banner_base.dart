@@ -337,9 +337,39 @@ Future<BannerSelection> fetchDailySelection(
   ProductService productService,
   String cacheKeyPrefix, {
   int limit = 20,
+  String? activePrimaryCategory,
 }) async {
   try {
-    final pool = await productService.fetchOnSaleProducts(limit: limit);
+    final sourcePool = await productService.fetchOnSaleProducts(limit: limit);
+    final pool =
+        activePrimaryCategory == null
+            ? sourcePool
+            : sourcePool.where((product) {
+              final value = '${product.category} ${product.brand}'.toLowerCase();
+              final category = activePrimaryCategory.toLowerCase();
+
+              if (category.contains('habesha') || category.contains('kemis')) {
+                return value.contains('habesha') || value.contains('kemis');
+              }
+              if (category.contains('chiffon')) {
+                return value.contains('chiffon');
+              }
+              if (category.contains('leather')) {
+                return value.contains('leather');
+              }
+              if (category.contains('jewell') || category.contains('jewel') || category.contains('jewelry')) {
+                return value.contains('jewell') || value.contains('jewel') || value.contains('jewelry');
+              }
+
+              return !value.contains('habesha') &&
+                  !value.contains('kemis') &&
+                  !value.contains('chiffon') &&
+                  !value.contains('leather') &&
+                  !value.contains('jewell') &&
+                  !value.contains('jewel') &&
+                  !value.contains('jewelry');
+            }).toList();
+
     if (pool.isEmpty) return BannerSelection(pool: pool, product: null);
 
     final sel = _selectDailySlice(pool, 1);

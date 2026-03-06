@@ -13,12 +13,31 @@ import '../../../../../shared/utils/image_url_resolver.dart';
 class ShopByBrandSection extends ConsumerWidget {
   final int? maxItems;
   final bool showSeeAll;
+  final String? activePrimaryCategory;
 
   const ShopByBrandSection({
     super.key,
     this.maxItems,
     this.showSeeAll = true,
+    this.activePrimaryCategory,
   });
+
+  String _normalizePrimaryCategory(String raw) {
+    final value = raw.toLowerCase();
+    if (value.contains('habesha') || value.contains('kemis')) {
+      return 'HABESHA KEMIS';
+    }
+    if (value.contains('chiffon')) {
+      return 'CHIFFON';
+    }
+    if (value.contains('leather')) {
+      return 'LEATHER';
+    }
+    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
+      return 'JEWELLERY';
+    }
+    return 'OTHERS';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -181,7 +200,20 @@ class ShopByBrandSection extends ConsumerWidget {
   }
 
   Widget _buildSellerGrid(BuildContext context, List sellers) {
-    if (sellers.isEmpty) {
+    final filteredSellers =
+        activePrimaryCategory == null
+            ? sellers
+            : sellers
+                .where(
+                  (seller) =>
+                      _normalizePrimaryCategory(
+                        (seller.businessCategory ?? '').toString(),
+                      ) ==
+                      _normalizePrimaryCategory(activePrimaryCategory!),
+                )
+                .toList();
+
+    if (filteredSellers.isEmpty) {
       // Show message instead of hiding the section
       return Padding(
         padding: EdgeInsets.symmetric(
@@ -214,7 +246,9 @@ class ShopByBrandSection extends ConsumerWidget {
                     ),
                     SizedBox(height: AppDesignSystem.spaceSM),
                     Text(
-                      'No sellers available yet',
+                      activePrimaryCategory == null
+                          ? 'No sellers available yet'
+                          : 'No sellers for $activePrimaryCategory yet',
                       style: AppDesignSystem.bodyMedium.copyWith(
                         color: AppDesignSystem.onSurfaceVariant,
                       ),
@@ -232,7 +266,9 @@ class ShopByBrandSection extends ConsumerWidget {
     final crossAxisCount = screenWidth > 1200 ? 5 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
     final displaySellers =
-      maxItems != null ? sellers.take(maxItems!).toList() : sellers;
+      maxItems != null
+        ? filteredSellers.take(maxItems!).toList()
+        : filteredSellers;
 
     return Padding(
       padding: EdgeInsets.symmetric(
