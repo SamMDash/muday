@@ -15,6 +15,12 @@ class ApiConfig {
   
   // Full API URL to use for requests
   static String get apiUrl => '$baseUrl$apiVersion';
+
+  // Optional public image CDN/storage base URL used when backend returns object keys
+  static const String imageBaseUrl = String.fromEnvironment(
+    'IMAGE_PUBLIC_BASE_URL',
+    defaultValue: '',
+  );
     // Specific endpoint URLs
   static String get productsUrl => '$apiUrl/products';
   static String get authUrl => '$apiUrl/auth';

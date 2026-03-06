@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_dropdown_data.dart';
+import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_management_service.dart';
+import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/debug/widgets/s3_image_debug_widget.dart';
+
+final ValueNotifier<int> _productsRefreshTick = ValueNotifier<int>(0);
+
+void _triggerProductsRefresh() {
+  _productsRefreshTick.value++;
+}
 
 class AdminDashboard extends ConsumerStatefulWidget {
   const AdminDashboard({super.key});
@@ -201,10 +209,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 ),
               ),
               ElevatedButton.icon(
-                onPressed:
-                    () => setState(
-                      () => _selectedIndex = 1,
-                    ), // Refresh products list
+                onPressed: _triggerProductsRefresh,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Refresh'),
                 style: ElevatedButton.styleFrom(
@@ -510,50 +515,34 @@ Widget _buildActionCard(
 }
 
 Widget _buildProductsTable() {
-  // Sample data - would come from your backend
-  final sampleProducts = [
-    _SampleProduct(
-      'Bodycon Dress',
-      'HABESHA KEMIS',
-      'Dresses',
-      'Bodycon Dresses',
-      45.99,
-      12,
-      true,
-      'approved',
-      DateTime(2025, 8, 20),
-      null,
-    ),
-    _SampleProduct(
-      'Graphic Tee',
-      'CHIFFON',
-      'T-Shirts & Tanks',
-      'Graphic Tees',
-      19.99,
-      25,
-      true,
-      'pending',
-      null,
-      null,
-    ),
-    _SampleProduct(
-      'Lipstick Set',
-      'JEWELLERY',
-      'Makeup',
-      'Lips',
-      29.99,
-      8,
-      false,
-      'rejected',
-      null,
-      'Not enough product details',
-    ),
-  ];
+  return ValueListenableBuilder<int>(
+    valueListenable: _productsRefreshTick,
+    builder: (context, tick, _) {
+      return FutureBuilder<List<_SampleProduct>>(
+        future: _fetchDashboardProducts(tick),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-  return Card(
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text('Failed to load products: ${snapshot.error}'),
+              ),
+            );
+          }
+
+          final products = snapshot.data ?? const <_SampleProduct>[];
+          if (products.isEmpty) {
+            return const Center(child: Text('No products found'));
+          }
+
+          return Card(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
         columns: const [
           DataColumn(label: Text('Product')),
           DataColumn(label: Text('Brand')),
@@ -564,7 +553,7 @@ Widget _buildProductsTable() {
           DataColumn(label: Text('Actions')),
         ],
         rows:
-            sampleProducts.map((product) {
+            products.map((product) {
               return DataRow(
                 cells: [
                   DataCell(Text(product.name)),
@@ -713,9 +702,24 @@ Widget _buildProductsTable() {
                 ],
               );
             }).toList(),
-      ),
-    ),
+              ),
+            ),
+          );
+        },
+      );
+    },
   );
+}
+
+Future<List<_SampleProduct>> _fetchDashboardProducts([int _ = 0]) async {
+  final productService = ProductService();
+  final result = await productService.fetchProducts(limit: 100, useCache: false);
+  final rawProducts = (result['products'] as List<dynamic>? ?? []);
+
+  return rawProducts
+      .map((item) => Product.fromJson(Map<String, dynamic>.from(item)))
+      .map(_SampleProduct.fromProduct)
+      .toList();
 }
 
 Widget _buildBrandSection(String brand) {
@@ -1103,7 +1107,7 @@ void _processInventoryAdjustment(
 
   // Update inventory via API call
   try {
-    await productService.updateProduct('${product.name}_id', {
+    await productService.updateProduct(product.id, {
       'countInStock': newStock,
       'adjustmentReason': reason,
       'adjustmentType': adjustmentType,
@@ -1124,6 +1128,7 @@ void _processInventoryAdjustment(
 
   if (context.mounted) {
     Navigator.of(context).pop();
+    _triggerProductsRefresh();
   }
 
   // Show success message
@@ -1609,12 +1614,12 @@ void _processProductApproval(
   // Update product status via API call
   try {
     await productService.updateProductStatus(
-      '${product.name}_id', // In real implementation, product would have actual ID
+      product.id,
       'approved',
     );
     // Also update any additional notes
     if (notes.isNotEmpty) {
-      await productService.updateProduct('${product.name}_id', {
+      await productService.updateProduct(product.id, {
         'approvalNotes': notes,
         'approvedAt': DateTime.now().toIso8601String(),
       });
@@ -1635,6 +1640,7 @@ void _processProductApproval(
 
   if (context.mounted) {
     Navigator.of(context).pop();
+    _triggerProductsRefresh();
   }
 
   // Show success message
@@ -1673,9 +1679,10 @@ void _processProductApproval(
             try {
               final productService = ProductManagementService();
               await productService.updateProductStatus(
-                '${product.name}_id',
+                product.id,
                 'pending',
               );
+              _triggerProductsRefresh();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -1721,13 +1728,13 @@ void _processProductRejection(
             : reasonCategory;
 
     await productService.updateProductStatus(
-      '${product.name}_id', // In real implementation, product would have actual ID
+      product.id,
       'rejected',
       rejectionReason,
     );
 
     // Also update additional rejection details
-    await productService.updateProduct('${product.name}_id', {
+    await productService.updateProduct(product.id, {
       'rejectionCategory': reasonCategory,
       'rejectionDetails': detailedReason,
       'rejectedAt': DateTime.now().toIso8601String(),
@@ -1748,6 +1755,7 @@ void _processProductRejection(
 
   if (context.mounted) {
     Navigator.of(context).pop();
+    _triggerProductsRefresh();
   }
 
   // Show success message
@@ -1860,6 +1868,7 @@ void _showRejectionDetails(
 
 // Sample product class for demonstration
 class _SampleProduct {
+  final String id;
   final String name;
   final String brand;
   final String category;
@@ -1872,6 +1881,7 @@ class _SampleProduct {
   final String? rejectionReason;
 
   _SampleProduct(
+    this.id,
     this.name,
     this.brand,
     this.category,
@@ -1883,4 +1893,23 @@ class _SampleProduct {
     this.approvedAt,
     this.rejectionReason,
   ]);
+
+  factory _SampleProduct.fromProduct(Product product) {
+    final normalizedStatus = product.status.toLowerCase();
+    final isActive = normalizedStatus != 'inactive';
+
+    return _SampleProduct(
+      product.id,
+      product.name,
+      product.brand,
+      product.category,
+      product.section,
+      product.price,
+      product.countInStock,
+      isActive,
+      normalizedStatus,
+      product.updatedAt,
+      product.rejectionReason,
+    );
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'attribute_models.dart';
+import 'package:zemen/app/config/config.dart';
 
 /// A model class representing a product in the e-commerce application.
 ///
@@ -247,6 +248,14 @@ class Product {
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
+      final rawVariants =
+        (json['variants'] as List<dynamic>?)
+          ?.map((v) => Map<String, dynamic>.from(v as Map))
+          .toList() ??
+        [];
+      final parsedImages = _resolveProductImages(json, rawVariants);
+      final parsedThumbnail = _resolveThumbnail(json, parsedImages);
+
       final sellerJson = json['seller'];
         final sellerIdFromField =
           sellerJson is String || sellerJson is num
@@ -275,8 +284,8 @@ class Product {
         brand: json['brand']?.toString() ?? '',
         section: json['section']?.toString() ?? '',
         colors: _toStringList(json['color'] ?? json['colors']),
-        sizes: _toStringList(json['size']),
-        images: _toStringList(json['images']),
+        sizes: _toStringList(json['size'] ?? json['sizes']),
+        images: parsedImages,
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
         numReviews: _toInt(json['numReviews']),
@@ -290,7 +299,7 @@ class Product {
                 ?.map((reviewJson) => Review.fromJson(reviewJson))
                 .toList() ??
             [],
-        thumbnailUrl: json['thumbnailUrl']?.toString(),
+        thumbnailUrl: parsedThumbnail,
         // map server `isNewArrival` directly
         occasion: _toStringList(json['occasion']),
         originalPrice: _toDouble(json['originalPrice']),
@@ -321,11 +330,7 @@ class Product {
             json['updatedAt'] != null
                 ? DateTime.tryParse(json['updatedAt'].toString())
                 : null,
-        variants:
-            (json['variants'] as List<dynamic>?)
-                ?.map((v) => Map<String, dynamic>.from(v as Map))
-                .toList() ??
-            [],
+        variants: rawVariants,
         sellerName:
           json['sellerName']?.toString() ??
           sellerMap?['name']?.toString() ??
@@ -480,6 +485,82 @@ class Product {
     }
     if (value is String) return [value];
     return [];
+  }
+
+  static String? _normalizeNullableImageUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    return _normalizeImageUrl(url);
+  }
+
+  static String _normalizeImageUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return trimmed;
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+
+    // Handle malformed URLs missing scheme, e.g. "zemen.s3.us-west-1.idrivee2.com/products/x.jpg"
+    if (trimmed.contains('.') && trimmed.contains('/')) {
+      return 'https://$trimmed';
+    }
+
+    final serverBase = ApiConfig.baseUrl.replaceAll(RegExp(r'/+$'), '');
+    final imageBase = ApiConfig.imageBaseUrl.replaceAll(RegExp(r'/+$'), '');
+
+    // Support legacy local uploads (e.g., uploads/file.jpg or /uploads/file.jpg)
+    if (trimmed.startsWith('/uploads/') || trimmed.startsWith('uploads/')) {
+      final normalizedPath = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+      return '$serverBase$normalizedPath';
+    }
+
+    // Support raw object keys from object storage (e.g., products/uuid.jpg)
+    if (!trimmed.startsWith('/')) {
+      if (imageBase.isNotEmpty) {
+        return '$imageBase/$trimmed';
+      }
+      return '$serverBase/$trimmed';
+    }
+
+    return '$serverBase$trimmed';
+  }
+
+  static List<String> _resolveProductImages(
+    Map<String, dynamic> json,
+    List<Map<String, dynamic>> variants,
+  ) {
+    final directImages = _toStringList(json['images']).map(_normalizeImageUrl).toList();
+    if (directImages.isNotEmpty) return directImages;
+
+    final singleImage = json['image']?.toString();
+    if (singleImage != null && singleImage.trim().isNotEmpty) {
+      return [_normalizeImageUrl(singleImage)];
+    }
+
+    final thumb = json['thumbnailUrl']?.toString();
+    if (thumb != null && thumb.trim().isNotEmpty) {
+      return [_normalizeImageUrl(thumb)];
+    }
+
+    for (final variant in variants) {
+      final variantImages =
+          _toStringList(variant['images']).map(_normalizeImageUrl).toList();
+      if (variantImages.isNotEmpty) {
+        return [variantImages.first];
+      }
+    }
+
+    return const [];
+  }
+
+  static String? _resolveThumbnail(
+    Map<String, dynamic> json,
+    List<String> parsedImages,
+  ) {
+    final thumb = _normalizeNullableImageUrl(json['thumbnailUrl']?.toString());
+    if (thumb != null && thumb.isNotEmpty) return thumb;
+    if (parsedImages.isNotEmpty) return parsedImages.first;
+    return null;
   }
 }
 

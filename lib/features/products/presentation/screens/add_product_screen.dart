@@ -3358,6 +3358,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         }
       }
 
+      // If thumbnail upload fails, fall back to first uploaded variant image URL.
+      if (thumbnailUrls.isEmpty && variantsData.isNotEmpty) {
+        final firstVariantUrls =
+            (variantsData.first['images'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            const <String>[];
+        if (firstVariantUrls.isNotEmpty) {
+          thumbnailUrls = [firstVariantUrls.first];
+        }
+      }
+
       // Map frontend/ad-hoc form fields to canonical server product fields.
       // Notes/assumptions:
       // - server expects plural fields: 'colors', 'sizes'

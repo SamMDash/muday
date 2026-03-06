@@ -93,6 +93,12 @@ class ProductService {
   ) async {
     final queryParams = params.toQueryParameters();
 
+    // Add a cache-busting query value when cache is disabled.
+    // This avoids stale server-side cached list responses.
+    if (!params.useCache) {
+      queryParams['_ts'] = DateTime.now().millisecondsSinceEpoch.toString();
+    }
+
     return await _httpHelper.performGetRequest(
       endpoint: '/products',
       queryParameters: queryParams,
