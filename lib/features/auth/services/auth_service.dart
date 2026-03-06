@@ -578,7 +578,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       try {
         final response = await _httpClient.post(
-          '$_baseUrl/auth/refresh-token', // Updated endpoint path to include '/auth' prefix
+          '$_baseUrl/refresh-token', // _baseUrl already includes '/auth'
           data: {'refreshToken': refreshToken},
         );
 

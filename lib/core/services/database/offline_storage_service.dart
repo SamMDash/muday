@@ -48,15 +48,10 @@ class OfflineStorageService {
     if (_database != null) return;
 
     try {
-      // Check if we're on web platform - use in-memory database
+      // Check if we're on web platform - skip database entirely (sqflite doesn't work on web)
       if (kIsWeb) {
-        _database = await openDatabase(
-          inMemoryDatabasePath,
-          version: dbVersion,
-          onCreate: _createTables,
-        );
         if (kDebugMode) {
-          AppLogger.error('Initialized in-memory database for web platform');
+          debugPrint('Skipping database initialization on web platform');
         }
         return;
       }

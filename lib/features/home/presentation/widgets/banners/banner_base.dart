@@ -4,6 +4,7 @@ import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// BannerBase is a reusable base widget for promotional banners.
 /// Uses AppDesignSystem for design and LoggerService for error handling.
@@ -201,7 +202,7 @@ class _BannerContentState extends State<_BannerContent> {
                     image:
                         widget.imageUrl!.startsWith('assets/')
                             ? AssetImage(widget.imageUrl!)
-                            : NetworkImage(widget.imageUrl!),
+                            : NetworkImage(normalizeImageUrlForDisplay(widget.imageUrl!)),
                     fit: BoxFit.cover,
                   )
                   : null,
@@ -443,7 +444,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
               itemBuilder: (context, index) {
                 final url = widget.images[index];
                 return Image.network(
-                  url,
+                  normalizeImageUrlForDisplay(url),
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,

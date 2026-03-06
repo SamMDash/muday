@@ -7,6 +7,7 @@ import 'package:zemen/features/checkout/presentation/screens/order_success_scree
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class OrderReviewScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-review';
@@ -190,7 +191,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         child:
                                             item.imageUrl.isNotEmpty
                                                 ? Image.network(
-                                                  item.imageUrl,
+                                                  normalizeImageUrlForDisplay(item.imageUrl),
                                                   width: 60,
                                                   height: 60,
                                                   fit: BoxFit.cover,

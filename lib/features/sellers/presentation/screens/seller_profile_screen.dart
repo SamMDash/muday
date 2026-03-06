@@ -393,7 +393,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                             AppDesignSystem.space2,
                           ),
                           child: CachedNetworkImage(
-                            imageUrl: seller.businessImages[1],
+                            imageUrl: normalizeImageUrlForDisplay(seller.businessImages[1]),
                             fit: BoxFit.cover,
                             placeholder:
                                 (context, url) => Icon(

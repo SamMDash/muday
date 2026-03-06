@@ -8,6 +8,7 @@ import 'package:zemen/features/products/presentation/providers/recently_viewed_p
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
@@ -226,7 +227,7 @@ class _EnhancedProductDetailScreenState
               },
               itemBuilder: (context, index) {
                 return CachedNetworkImage(
-                  imageUrl: product.images[index],
+                  imageUrl: normalizeImageUrlForDisplay(product.images[index]),
                   fit: BoxFit.cover,
                   placeholder:
                       (context, url) =>
@@ -1503,7 +1504,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                           AppDesignSystem.radiusLG,
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: product.images[index],
+                          imageUrl: normalizeImageUrlForDisplay(product.images[index]),
                           fit: BoxFit.cover,
                           width: double.infinity,
                           placeholder:
@@ -2436,7 +2437,7 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               }
 
               return PhotoViewGalleryPageOptions(
-                imageProvider: NetworkImage(widget.images[index]),
+                imageProvider: NetworkImage(normalizeImageUrlForDisplay(widget.images[index])),
                 initialScale: PhotoViewComputedScale.contained,
                 minScale: PhotoViewComputedScale.contained * 0.8,
                 maxScale: PhotoViewComputedScale.covered * 2,

@@ -8,6 +8,7 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'dart:math' as math;
 
 class OrderDetailsScreen extends ConsumerStatefulWidget {
@@ -460,7 +461,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       child:
                           item.image.isNotEmpty
                               ? Image.network(
-                                item.image,
+                                normalizeImageUrlForDisplay(item.image),
                                 width: 60,
                                 height: 60,
                                 fit: BoxFit.cover,

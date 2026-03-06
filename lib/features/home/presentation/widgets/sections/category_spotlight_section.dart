@@ -5,6 +5,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/core/services/data_preloader.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// CategorySpotlightSection displays featured categories with hero products
 class CategorySpotlightSection extends ConsumerWidget {
@@ -273,7 +274,7 @@ class CategorySpotlightSection extends ConsumerWidget {
                         image:
                             imageUrl != null
                                 ? DecorationImage(
-                                  image: NetworkImage(imageUrl),
+                                  image: NetworkImage(normalizeImageUrlForDisplay(imageUrl)),
                                   fit: BoxFit.cover,
                                 )
                                 : null,

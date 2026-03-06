@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/checkout/presentation/screens/shipping_address_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
@@ -51,7 +52,7 @@ class CheckoutScreen extends ConsumerWidget {
                                       borderRadius: BorderRadius.circular(4),
                                       child: item.imageUrl.isNotEmpty
                                           ? Image.network(
-                                              item.imageUrl,
+                                              normalizeImageUrlForDisplay(item.imageUrl),
                                               width: 70,
                                               height: 70,
                                               fit: BoxFit.cover,

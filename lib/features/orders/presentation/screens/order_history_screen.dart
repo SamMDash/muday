@@ -7,6 +7,7 @@ import 'package:zemen/features/orders/presentation/screens/order_details_screen.
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class OrderHistoryScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-history';
@@ -295,8 +296,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: Image.network(
-                            order.items[0]['image'] ??
-                                'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                            normalizeImageUrlForDisplay(
+                              order.items[0]['image'] ??
+                                  'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+                            ),
                             fit: BoxFit.cover,
                             errorBuilder:
                                 (_, _, _) => const Icon(Icons.image, size: 24),

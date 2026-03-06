@@ -45,9 +45,13 @@ import 'features/help/presentation/screens/help_center_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 import 'core/services/data_preloader.dart'; // Added for background data preloading
+import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
+
+// Global SharedPreferences instance (initialized in _initializeApp)
+late SharedPreferences _globalSharedPreferences;
 
 // Helper functions to reduce complexity in logging filter
 bool _isLoggerBoxOutput(String message) {
@@ -115,6 +119,9 @@ Future<void> _initializeApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   _configureSilentLogging();
 
+  // Initialize SharedPreferences first (needed by other services)
+  await _initializeSharedPreferences();
+
   await _initializePathProvider();
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
@@ -132,6 +139,17 @@ Future<void> _initializeApp() async {
     appInitialLocation = '/';
   }
   await _initializeDataPreloading();
+}
+
+/// Initialize SharedPreferences globally for use by providers
+Future<void> _initializeSharedPreferences() async {
+  try {
+    _globalSharedPreferences = await SharedPreferences.getInstance();
+    log('SharedPreferences initialized successfully');
+  } catch (e) {
+    log('SharedPreferences initialization failed: $e');
+    rethrow;
+  }
 }
 
 /// Initialize path provider for persistent storage
@@ -196,7 +214,15 @@ Future<void> _initializeDataPreloading() async {
 
 /// Launch the main application
 void _launchApp() {
-  runApp(ProviderScope(child: MyApp()));
+  runApp(
+    ProviderScope(
+      overrides: [
+        // Override the SharedPreferences provider with the initialized instance
+        sharedPreferencesProvider.overrideWithValue(_globalSharedPreferences),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
 
 /// Launch minimal app as fallback

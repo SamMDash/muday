@@ -170,28 +170,19 @@ class CurrencyNotifier extends StateNotifier<Currency> {
   }
 }
 
-/// Provider for SharedPreferences (needed for CurrencyNotifier)
-final sharedPreferencesProvider = FutureProvider<SharedPreferences>((
-  ref,
-) async {
-  return SharedPreferences.getInstance();
+/// Provider for SharedPreferences (initialized in main.dart)
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError(
+    'sharedPreferencesProvider must be initialized before use. '
+    'Call setupSharedPreferences() in main.dart',
+  );
 });
 
 /// Provider for currency state
 final currencyProvider = StateNotifierProvider<CurrencyNotifier, Currency>((
   ref,
 ) {
-  final prefs = ref
-      .watch(sharedPreferencesProvider)
-      .maybeWhen(data: (prefs) => prefs, orElse: () => null);
-
-  if (prefs == null) {
-    // Return default currency while SharedPreferences is loading
-    return CurrencyNotifier(
-      SharedPreferences.getInstance() as SharedPreferences,
-    );
-  }
-
+  final prefs = ref.watch(sharedPreferencesProvider);
   return CurrencyNotifier(prefs);
 });
 
