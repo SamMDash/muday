@@ -14,6 +14,7 @@ class DataPreloader {
   static const String _featuredProductsCacheKey = 'preloaded_featured_products';
   static const String _topProductsCacheKey = 'preloaded_top_products';
   static const String _topSellersCacheKey = 'preloaded_top_sellers';
+  static const String _allSellersCacheKey = 'preloaded_all_sellers';
 
   static bool _isPreloading = false;
   static final Set<String> _preloadedKeys = {};
@@ -217,7 +218,20 @@ class DataPreloader {
       CacheService.remove(_featuredProductsCacheKey),
       CacheService.remove(_topProductsCacheKey),
       CacheService.remove(_topSellersCacheKey),
+      CacheService.remove(_allSellersCacheKey),
     ]);
+  }
+
+  /// Clear only the top sellers cache (used when sellers are added/removed)
+  static Future<void> clearTopSellersCache() async {
+    _preloadedKeys.remove(_topSellersCacheKey);
+    await CacheService.remove(_topSellersCacheKey);
+  }
+
+  /// Clear all sellers cache (used when any seller is added/removed)
+  static Future<void> clearAllSellersCache() async {
+    _preloadedKeys.remove(_allSellersCacheKey);
+    await CacheService.remove(_allSellersCacheKey);
   }
 
   /// Get preloading status for debugging

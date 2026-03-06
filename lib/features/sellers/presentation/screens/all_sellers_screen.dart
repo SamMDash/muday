@@ -7,6 +7,7 @@ import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/logger_service.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../../../../shared/utils/image_url_resolver.dart';
+import '../../../../shared/providers/navigation_providers.dart';
 
 /// All Sellers Screen - displays all sellers with search and filtering
 class AllSellersScreen extends ConsumerStatefulWidget {
@@ -23,8 +24,6 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   List<SellerItem> _allSellers = [];
   List<SellerItem> _filteredSellers = [];
   String? _selectedCategory;
-  bool _isLoading = true;
-  String? _error;
 
   // Filter options
   bool _verifiedOnly = false;
@@ -33,7 +32,19 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   @override
   void initState() {
     super.initState();
-    _loadAllSellers();
+    // Provider will be watched in build(), sellers will load automatically
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reload sellers when provider updates (e.g., when admin changes user to seller)
+    _loadFromProvider();
+  }
+
+  Future<void> _loadFromProvider() async {
+    // This will be called when the provider data changes
+    // Watching happens in build() to trigger rebuilds automatically
   }
 
   @override
@@ -41,46 +52,6 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadAllSellers() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final sellersMap = await SellerService.getAllSellers();
-
-      // Flatten all sellers into a single list
-      final allSellers = <SellerItem>[];
-      sellersMap.forEach((category, sellers) {
-        allSellers.addAll(sellers);
-      });
-
-      // Remove duplicates
-      final uniqueSellers = <String, SellerItem>{};
-      for (var seller in allSellers) {
-        uniqueSellers[seller.id] = seller;
-      }
-
-      setState(() {
-        _allSellers = uniqueSellers.values.toList();
-        _filteredSellers = _allSellers;
-        _isLoading = false;
-        _applySortAndFilter();
-      });
-    } catch (e, stack) {
-      LoggerService.logError(
-        'AllSellersScreen: Error loading sellers',
-        error: e,
-        stackTrace: stack,
-      );
-      setState(() {
-        _error = e.toString();
-        _isLoading = false;
-      });
-    }
   }
 
   void _applySearch(String query) {
@@ -146,15 +117,45 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      body: SafeArea(
-        child: CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            // App Bar
-            SliverAppBar(
-              pinned: true,
+    // Watch allSellersProvider for real-time updates
+    final allSellersAsync = ref.watch(allSellersProvider);
+
+    return allSellersAsync.when(
+      loading: () => Scaffold(
+        backgroundColor: AppDesignSystem.background,
+        body: SafeArea(
+          child: _buildLoadingState(),
+        ),
+      ),
+      error: (error, stackTrace) {
+        LoggerService.logError(
+          'AllSellersScreen: Error loading sellers',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return Scaffold(
+          backgroundColor: AppDesignSystem.background,
+          body: SafeArea(
+            child: _buildErrorState(
+              error: error.toString(),
+              onRetry: () => ref.refresh(allSellersProvider),
+            ),
+          ),
+        );
+      },
+      data: (sellersMap) {
+        // Process provider data
+        _processAllSellers(sellersMap);
+
+        return Scaffold(
+          backgroundColor: AppDesignSystem.background,
+          body: SafeArea(
+            child: CustomScrollView(
+              controller: _scrollController,
+              slivers: [
+                // App Bar
+                SliverAppBar(
+                  pinned: true,
               backgroundColor: AppDesignSystem.surface,
               elevation: 0,
               shadowColor: AppDesignSystem.outline.withValues(alpha: 0.1),
@@ -304,19 +305,50 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
               ),
             ),
 
-            // Content
-            if (_isLoading)
-              SliverFillRemaining(child: _buildLoadingState())
-            else if (_error != null)
-              SliverFillRemaining(child: _buildErrorState())
-            else if (_filteredSellers.isEmpty)
+            // Content - sellers grid
+            if (_filteredSellers.isEmpty)
               SliverFillRemaining(child: _buildEmptyState())
             else
               _buildSellersGrid(),
-          ],
-        ),
-      ),
+              ],
+            ),
+          ),
+        );
+      },
     );
+  }
+
+  /// Process sellers from provider data and populate local state
+  void _processAllSellers(Map<String, List<SellerItem>> sellersMap) {
+    final allSellers = <SellerItem>[];
+    sellersMap.forEach((category, sellers) {
+      allSellers.addAll(sellers);
+    });
+
+    // Remove duplicates
+    final uniqueSellers = <String, SellerItem>{};
+    for (var seller in allSellers) {
+      uniqueSellers[seller.id] = seller;
+    }
+
+    // Only update if data changed to avoid unnecessary rebuilds
+    if (_allSellers.length != uniqueSellers.length ||
+        !_areSellerListsEqual(_allSellers, uniqueSellers.values.toList())) {
+      setState(() {
+        _allSellers = uniqueSellers.values.toList();
+        _filteredSellers = _allSellers;
+        _applySortAndFilter();
+      });
+    }
+  }
+
+  /// Check if two seller lists are equal (for optimization)
+  bool _areSellerListsEqual(List<SellerItem> list1, List<SellerItem> list2) {
+    if (list1.length != list2.length) return false;
+    for (int i = 0; i < list1.length; i++) {
+      if (list1[i].id != list2[i].id) return false;
+    }
+    return true;
   }
 
   Widget _buildCategoryFilterChip() {
@@ -435,7 +467,10 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState({
+    String? error,
+    VoidCallback? onRetry,
+  }) {
     return Center(
       child: Padding(
         padding: EdgeInsets.all(AppDesignSystem.spaceLG),
@@ -452,7 +487,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
             ),
             SizedBox(height: AppDesignSystem.spaceSM),
             Text(
-              _error ?? 'An unknown error occurred',
+              error ?? 'An unknown error occurred',
               style: AppDesignSystem.bodyMedium.copyWith(
                 color: AppDesignSystem.onSurfaceVariant,
               ),
@@ -460,7 +495,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
             ),
             SizedBox(height: AppDesignSystem.spaceLG),
             FilledButton.icon(
-              onPressed: _loadAllSellers,
+              onPressed: onRetry,
               icon: Icon(Icons.refresh),
               label: Text('Try Again'),
             ),
