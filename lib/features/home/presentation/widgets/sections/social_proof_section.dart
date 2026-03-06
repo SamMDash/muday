@@ -214,7 +214,7 @@ class SocialProofSection extends ConsumerWidget {
         itemBuilder: (context, index) {
           return Container(
             margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
-            child: _buildTestimonialCard(
+            child: _buildTestmonialCard(
               context,
               testimonials[index],
               isMobile,
@@ -225,148 +225,254 @@ class SocialProofSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildTestimonialCard(
+  Widget _buildTestmonialCard(
     BuildContext context,
     Map<String, dynamic> testimonial,
     bool isMobile,
   ) {
-    final customerName = testimonial['customerName'] as String;
-    final customerAvatar = testimonial['customerAvatar'] as String;
-    final rating = testimonial['rating'] as double;
-    final review = testimonial['review'] as String;
-    final productName = testimonial['productName'] as String;
-    final verified = testimonial['verified'] as bool;
-    final date = testimonial['date'] as String;
+    return _TestimonialCardWidget(
+      testimonial: testimonial,
+      isMobile: isMobile,
+    );
+  }
+}
 
-    return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        border: Border.all(
-          color: AppDesignSystem.outline.withValues(alpha: 0.1),
+/// Animated testimonial card widget with hover effects
+class _TestimonialCardWidget extends StatefulWidget {
+  final Map<String, dynamic> testimonial;
+  final bool isMobile;
+
+  const _TestimonialCardWidget({
+    required this.testimonial,
+    required this.isMobile,
+  });
+
+  @override
+  State<_TestimonialCardWidget> createState() => _TestimonialCardWidgetState();
+}
+
+class _TestimonialCardWidgetState extends State<_TestimonialCardWidget> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final customerName = widget.testimonial['customerName'] as String;
+    final customerAvatar = widget.testimonial['customerAvatar'] as String;
+    final rating = widget.testimonial['rating'] as double;
+    final review = widget.testimonial['review'] as String;
+    final productName = widget.testimonial['productName'] as String;
+    final verified = widget.testimonial['verified'] as bool;
+    final date = widget.testimonial['date'] as String;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: AppDesignSystem.animationFast,
+        curve: Curves.easeOutCubic,
+        transform: Matrix4.identity()
+          ..setTranslationRaw(0.0, _isHovered ? -4.0 : 0.0, 0.0),
+        padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppDesignSystem.surface,
+              _isHovered 
+                  ? AppDesignSystem.success.withValues(alpha: 0.02)
+                  : AppDesignSystem.surface,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          border: Border.all(
+            color: _isHovered
+                ? AppDesignSystem.success.withValues(alpha: 0.3)
+                : AppDesignSystem.outline.withValues(alpha: 0.1),
+            width: _isHovered ? 2 : 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: _isHovered
+                  ? AppDesignSystem.success.withValues(alpha: 0.1)
+                  : Colors.black.withValues(alpha: 0.05),
+              blurRadius: _isHovered ? 16 : 8,
+              offset: Offset(0, _isHovered ? 6 : 2),
+            ),
+          ],
         ),
-        boxShadow: AppDesignSystem.shadowSM,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Customer info and rating
-          Row(
-            children: [
-              // Avatar
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    customerAvatar,
-                    style: const TextStyle(fontSize: 20),
-                  ),
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Decorative quote icon
+            Container(
+              padding: EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.success.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
               ),
+              child: Icon(
+                Icons.format_quote,
+                size: 16,
+                color: AppDesignSystem.success,
+              ),
+            ),
 
-              SizedBox(width: AppDesignSystem.spaceSM),
+            SizedBox(height: AppDesignSystem.spaceMD),
 
-              // Name and verification
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          customerName,
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.onSurface,
-                          ),
-                        ),
-                        if (verified) ...[
-                          SizedBox(width: AppDesignSystem.spaceXS),
-                          Icon(
-                            Icons.verified,
-                            size: 14,
-                            color: AppDesignSystem.success,
-                          ),
-                        ],
+            // Customer info and rating
+            Row(
+              children: [
+                // Avatar
+                AnimatedContainer(
+                  duration: AppDesignSystem.animationFast,
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppDesignSystem.success.withValues(alpha: 0.2),
+                        AppDesignSystem.primary.withValues(alpha: 0.1),
                       ],
                     ),
+                    shape: BoxShape.circle,
+                    boxShadow: _isHovered
+                        ? [
+                            BoxShadow(
+                              color: AppDesignSystem.success.withValues(alpha: 0.2),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : [],
+                  ),
+                  child: Center(
+                    child: Text(
+                      customerAvatar,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                  ),
+                ),
+
+                SizedBox(width: AppDesignSystem.spaceSM),
+
+                // Name and verification
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            customerName,
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppDesignSystem.onSurface,
+                            ),
+                          ),
+                          if (verified) ...[
+                            SizedBox(width: AppDesignSystem.spaceXS),
+                            Icon(
+                              Icons.verified,
+                              size: 14,
+                              color: AppDesignSystem.success,
+                            ),
+                          ],
+                        ],
+                      ),
+                      Text(
+                        date,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Rating
+                Row(
+                  children: [
+                    ...List.generate(5, (index) {
+                      return Icon(
+                        index < rating.floor() ? Icons.star : Icons.star_border,
+                        size: 14,
+                        color: AppDesignSystem.warning,
+                      );
+                    }),
+                    SizedBox(width: AppDesignSystem.spaceXS),
                     Text(
-                      date,
+                      rating.toStringAsFixed(1),
                       style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        color: AppDesignSystem.onSurface,
                       ),
                     ),
                   ],
                 ),
-              ),
+              ],
+            ),
 
-              // Rating
-              Row(
+            SizedBox(height: AppDesignSystem.spaceMD),
+
+            // Review text
+            Expanded(
+              child: Text(
+                review,
+                style: AppDesignSystem.bodyMedium.copyWith(
+                  color: AppDesignSystem.onSurface,
+                  height: 1.5,
+                  fontStyle: FontStyle.italic,
+                ),
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+
+            SizedBox(height: AppDesignSystem.spaceSM),
+
+            // Product reference with icon
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceSM,
+                vertical: AppDesignSystem.spaceXS,
+              ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppDesignSystem.success.withValues(alpha: 0.08),
+                    AppDesignSystem.surfaceVariant.withValues(alpha: 0.5),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  ...List.generate(5, (index) {
-                    return Icon(
-                      index < rating.floor() ? Icons.star : Icons.star_border,
-                      size: 14,
-                      color: AppDesignSystem.warning,
-                    );
-                  }),
+                  Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 12,
+                    color: AppDesignSystem.success,
+                  ),
                   SizedBox(width: AppDesignSystem.spaceXS),
-                  Text(
-                    rating.toStringAsFixed(1),
-                    style: AppDesignSystem.bodySmall.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppDesignSystem.onSurface,
+                  Expanded(
+                    child: Text(
+                      'About: $productName',
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurface,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
-
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          // Review text
-          Expanded(
-            child: Text(
-              review,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurface,
-                height: 1.4,
-              ),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-
-          SizedBox(height: AppDesignSystem.spaceSM),
-
-          // Product reference
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceSM,
-              vertical: AppDesignSystem.spaceXS,
-            ),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-            ),
-            child: Text(
-              'About: $productName',
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-                fontStyle: FontStyle.italic,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

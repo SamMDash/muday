@@ -33,40 +33,70 @@ class BannerBase extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+
+    // Calculate responsive height to ensure visibility
+    double bannerHeight;
+    if (isMobile) {
+      bannerHeight = screenWidth * 1.1; // Mobile: taller aspect ratio
+    } else if (isTablet) {
+      bannerHeight = screenWidth * 0.6; // Tablet: medium aspect ratio
+    } else {
+      bannerHeight = screenWidth * 0.4; // Desktop: wider aspect ratio
+    }
 
     // isMobile handled inside _BannerContent where needed
     return Container(
       margin:
           isMobile
-              ? EdgeInsets
-                  .zero // No edges on mobile
+              ? EdgeInsets.symmetric(
+                  horizontal: 0,
+                  vertical: AppDesignSystem.spaceMD,
+                )
               : AppDesignSystem.getResponsivePadding(context).copyWith(
                 top: AppDesignSystem.spaceMD,
                 bottom: AppDesignSystem.spaceMD,
               ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            try {
-              onTap();
-            } catch (e, stack) {
-              LoggerService.logError(
-                'BannerBase: Error on banner tap',
-                error: e,
-                stackTrace: stack,
-              );
-            }
-          },
-          borderRadius: BorderRadius.zero,
-          child: _BannerContent(
-            title: title,
-            subtitle: subtitle,
-            buttonBuilder: _buildButton,
-            onTap: onTap,
-            imageUrl: imageUrl,
-            backgroundColor: backgroundColor,
-            isDark: isDark,
+      height: bannerHeight, // Fixed height for proper rendering
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          isMobile ? 0 : AppDesignSystem.radiusLG,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          isMobile ? 0 : AppDesignSystem.radiusLG,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              try {
+                onTap();
+              } catch (e, stack) {
+                LoggerService.logError(
+                  'BannerBase: Error on banner tap',
+                  error: e,
+                  stackTrace: stack,
+                );
+              }
+            },
+            child: _BannerContent(
+              title: title,
+              subtitle: subtitle,
+              buttonBuilder: _buildButton,
+              onTap: onTap,
+              imageUrl: imageUrl,
+              backgroundColor: backgroundColor,
+              isDark: isDark,
+            ),
           ),
         ),
       ),
