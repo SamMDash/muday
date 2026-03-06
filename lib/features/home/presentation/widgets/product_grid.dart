@@ -83,20 +83,170 @@ class ProductGrid extends ConsumerWidget {
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
     // Calculate available space accounting for padding
-    final availableHeight =
-        screenHeight - 300; // Subtract space for other UI elements
+   final isLargeDesktop = screenWidth > 1400; // Large desktop/PC
 
-    // Determine cross axis count based on screen size
-    final crossAxisCount = isMobile ? 2 : (isTablet ? 3 : 4);
+   // For large desktop screens, use a different carousel-style layout
+   if (isLargeDesktop) {
+     return _buildDesktopCarouselLayout(
+       context,
+       ref,
+       wishlistState,
+       screenWidth,
+       screenHeight,
+     );
+   }
 
-    // Determine max items based on available height
-    final maxRows =
-        (availableHeight / 400.0)
-            .floor(); // Use reasonable default height estimate
-    final calculatedMaxItems =
-        maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
+   // Standard grid layout for mobile/tablet/regular desktop
+   return _buildStandardGridLayout(
+     context,
+     ref,
+     wishlistState,
+     screenWidth,
+     screenHeight,
+     isMobile,
+     isTablet,
+   );
+ }
 
-    // Determine final item count
+ /// Build a carousel-style layout optimized for large desktop screens
+ Widget _buildDesktopCarouselLayout(
+   BuildContext context,
+   WidgetRef ref,
+   dynamic wishlistState,
+   double screenWidth,
+   double screenHeight,
+ ) {
+   const cardsPerRow = 4; // Show 4 products across
+   const cardAspectRatio = 0.65; // Taller cards for better readability
+
+   if (isLoading) {
+     return const Center(child: CircularProgressIndicator());
+   }
+
+   final itemCount = products.length;
+
+   return Container(
+     padding: padding ?? const EdgeInsets.symmetric(horizontal: 16.0),
+     child: GridView.builder(
+       shrinkWrap: true,
+       physics: physics ?? const NeverScrollableScrollPhysics(),
+       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+         crossAxisCount: cardsPerRow,
+         childAspectRatio: cardAspectRatio, // More vertical space for content
+         crossAxisSpacing: 12.0, // Better spacing between cards
+         mainAxisSpacing: 12.0, // Better spacing between rows
+       ),
+       itemCount: itemCount,
+       itemBuilder: (context, index) {
+         final product = products[index];
+         final isInWishlist = wishlistState.isInWishlist(product.id);
+         final heroTag =
+             '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
+
+         final bool isCartItem = product is CartItem;
+         final List<String> colors =
+             isCartItem ? product.color : product.colors;
+         final bool isNewItem =
+             isCartItem ? product.isNew : product.isNewArrival;
+
+         return ProductCard(
+           key: ValueKey('product_${product.id}_$index'),
+           id: product.id,
+           name: product.name,
+           description: product.description ?? '',
+           price: product.price,
+           imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+           category: product.category ?? '',
+           color: colors,
+           images: product.images ?? [],
+           brand: product.brand ?? '',
+           countInStock: product.countInStock ?? 0,
+           rating: product.rating ?? 0.0,
+           numReviews: product.numReviews ?? 0,
+           material: product.material ?? '',
+           discount: product.discount ?? 0.0,
+           isNew: isNewItem,
+           isFavorite: isInWishlist,
+           variants: null,
+           heroTag: heroTag,
+           onPress: () {
+             Navigator.push(
+               context,
+               MaterialPageRoute(
+                 builder:
+                     (context) => ProductDetailScreen(productId: product.id),
+               ),
+             );
+           },
+           onFavorite: () async {
+             final wishlistNotifier = ref.read(wishlistProvider.notifier);
+             final authState = ref.read(authServiceProvider);
+
+             if (isInWishlist) {
+               wishlistNotifier.removeFromWishlist(product.id);
+               ScaffoldMessenger.of(context).showSnackBar(
+                 const SnackBar(content: Text('Removed from wishlist')),
+               );
+             } else {
+               final cartItem =
+                   createCartItemCallback != null
+                       ? createCartItemCallback!(product)
+                       : ProductGrid.createDefaultCartItem(product);
+               wishlistNotifier.addToWishlist(cartItem);
+
+               if (!authState.isAuthenticated) {
+                 final navigator = Navigator.of(context);
+                 Future.delayed(const Duration(milliseconds: 100), () {
+                   if (navigator.mounted) {
+                     LoginPromotionalSheet.show(navigator.context);
+                   }
+                 });
+               }
+             }
+           },
+           onAddToCart: () {
+             final cartNotifier = ref.read(cartProviderNotifier.notifier);
+             final cartItem =
+                 createCartItemCallback != null
+                     ? createCartItemCallback!(product)
+                     : ProductGrid.createDefaultCartItem(product);
+             cartNotifier.addToCart(cartItem);
+
+             ScaffoldMessenger.of(context).showSnackBar(
+               const SnackBar(content: Text('Added to cart')),
+             );
+           },
+         );
+       },
+     ),
+   );
+ }
+
+ /// Build the standard grid layout for mobile/tablet/regular desktop
+ Widget _buildStandardGridLayout(
+   BuildContext context,
+   WidgetRef ref,
+   dynamic wishlistState,
+   double screenWidth,
+   double screenHeight,
+   bool isMobile,
+   bool isTablet,
+ ) {
+   // Calculate available space accounting for padding
+   final availableHeight =
+       screenHeight - 300; // Subtract space for other UI elements
+
+   // Determine cross axis count based on screen size
+   final crossAxisCount = isMobile ? 2 : (isTablet ? 3 : 4);
+
+   // Determine max items based on available height
+   final maxRows =
+       (availableHeight / 400.0)
+           .floor(); // Use reasonable default height estimate
+   final calculatedMaxItems =
+       maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
+
+   // Determine final item count
     final itemCount =
         products.length > calculatedMaxItems
             ? calculatedMaxItems
@@ -108,7 +258,7 @@ class ProductGrid extends ConsumerWidget {
 
     // Set padding based on provided values or default to responsive padding
     final effectivePadding =
-        padding ?? const EdgeInsets.symmetric(horizontal: 4.0);
+        padding ?? const EdgeInsets.symmetric(horizontal: 2.0);
 
     return Container(
       padding: effectivePadding,
@@ -117,27 +267,23 @@ class ProductGrid extends ConsumerWidget {
         physics: physics ?? const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossAxisCount,
-          childAspectRatio: 0.55, // Increased height for content accommodation
-          crossAxisSpacing: 3.0,
-          mainAxisSpacing: 3.0,
+          childAspectRatio: 0.48,
+          crossAxisSpacing: 1.0,
+          mainAxisSpacing: 1.0,
         ),
         itemCount: itemCount,
         itemBuilder: (context, index) {
           final product = products[index];
-          final isInWishlist = wishlistState.isInWishlist(
-            product.id,
-          ); // Create unique hero tag for each product in grid
+          final isInWishlist = wishlistState.isInWishlist(product.id);
           final heroTag =
               '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
 
-          // Handle both Product and CartItem objects
           final bool isCartItem = product is CartItem;
           final List<String> colors =
               isCartItem ? product.color : product.colors;
           final bool isNewItem =
               isCartItem ? product.isNew : product.isNewArrival;
 
-          // Add key for better list performance
           return ProductCard(
             key: ValueKey('product_${product.id}_$index'),
             id: product.id,

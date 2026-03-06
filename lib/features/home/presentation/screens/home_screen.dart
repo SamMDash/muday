@@ -9,6 +9,8 @@ import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
+import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -534,6 +536,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final shopDisplayProducts =
         isPreview ? categoryProducts.take(6).toList() : categoryProducts;
     final shopIsLoading = shopProductState.isLoading;
+    final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobileShop = screenWidth <= 768;
     final isTabletShop = screenWidth > 768 && screenWidth <= 1024;
@@ -696,13 +699,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         material: product.material,
                         discount: (product.discount ?? 0.0).toDouble(),
                         isNew: product.isNew,
-                        isFavorite: false,
+                        isFavorite: wishlistState.isInWishlist(product.id),
                         onPress: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => ProductDetailScreen(productId: product.id),
                             ),
+                          );
+                        },
+                        onFavorite: () {
+                          final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                          final isInWishlist = wishlistState.isInWishlist(product.id);
+
+                          if (isInWishlist) {
+                            wishlistNotifier.removeFromWishlist(product.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Removed from wishlist')),
+                            );
+                          } else {
+                            wishlistNotifier.addToWishlist(
+                              ProductGrid.createDefaultCartItem(product),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Added to wishlist')),
+                            );
+                          }
+                        },
+                        onAddToCart: () {
+                          final cartNotifier = ref.read(cartProviderNotifier.notifier);
+                          cartNotifier.addToCart(
+                            ProductGrid.createDefaultCartItem(product),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Added to cart')),
                           );
                         },
                       );

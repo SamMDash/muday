@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -130,6 +131,7 @@ class ProductCard extends ConsumerStatefulWidget {
 class ProductCardState extends ConsumerState<ProductCard>
     with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
+  bool _isHovered = false;
   String? _selectedColorId;
   String? _selectedSizeId;
   String _currentImageUrl = '';
@@ -433,29 +435,32 @@ class ProductCardState extends ConsumerState<ProductCard>
     final theme = Theme.of(context);
     final screenSize = MediaQuery.of(context).size;
     final isSmallScreen = screenSize.width < 768;
+    final hasMouse = RendererBinding.instance.mouseTracker.mouseIsConnected;
+    final showQuickActions = !hasMouse || _isHovered;
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
 
-    // Calculate image height dynamically based on available width
-    // Use aspect ratio of 0.55 (width:height) from grid, so height = width / 0.55
-    // Use 65% of calculated height for image, leaving 35% for content
-    final availableWidth =
-        screenSize.width /
-        (isSmallScreen ? 2 : 3); // Approximate grid cell width
-    final calculatedCardHeight =
-        availableWidth / 0.55; // Based on grid aspect ratio
-    final imageHeight =
-        calculatedCardHeight * 0.65; // 65% for image, 35% for content
+    final availableWidth = screenSize.width / (isSmallScreen ? 2 : 3);
+    final calculatedCardHeight = availableWidth / 0.55;
+    final imageHeight = calculatedCardHeight * 0.65;
 
-    // Wrap entire card in RepaintBoundary to prevent unnecessary repaints
     return RepaintBoundary(
       child: Consumer(
         builder: (context, ref, child) {
-          // Get category colors from provider (loaded asynchronously in initState)
           _categoryColors = ref.watch(categoryColorsProvider);
 
           return MouseRegion(
-            onEnter: (_) => _controller.forward(),
-            onExit: (_) => _controller.reverse(),
+            onEnter: (_) {
+              _controller.forward();
+              if (!_isHovered) {
+                setState(() => _isHovered = true);
+              }
+            },
+            onExit: (_) {
+              _controller.reverse();
+              if (_isHovered) {
+                setState(() => _isHovered = false);
+              }
+            },
             child: GestureDetector(
               onTap: widget.onPress,
               child: ScaleTransition(
@@ -463,85 +468,51 @@ class ProductCardState extends ConsumerState<ProductCard>
                 child: Card(
                   elevation: 3,
                   shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                   child: ClipRRect(
                     borderRadius: BorderRadius.zero,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Image Section with Stacked Elements
-                        _buildImageSection(imageHeight, hasDiscount),
-
-                        // Product Info - Wrapped in Flexible to prevent overflow
+                        _buildImageSection(
+                          imageHeight,
+                          hasDiscount,
+                          showQuickActions,
+                        ),
                         Flexible(
                           child: Padding(
-                            padding: EdgeInsets.all(
-                              AppDesignSystem.spaceXS,
-                            ), // Reduced padding
+                            padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                // Brand with Favorite Icon
                                 Row(
                                   children: [
                                     Expanded(
                                       child: Text(
                                         widget.brand.toUpperCase(),
-                                        style: AppDesignSystem.labelSmall
-                                            .copyWith(
-                                              fontWeight: FontWeight.w600,
-                                              letterSpacing: 0.5,
-                                              color: AppDesignSystem.warmBrown,
-                                            ),
+                                        style: AppDesignSystem.labelSmall.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.5,
+                                          color: AppDesignSystem.warmBrown,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    if (widget.onFavorite != null)
-                                      IconButton(
-                                        onPressed: widget.onFavorite,
-                                        icon: Icon(
-                                          widget.isFavorite
-                                              ? Icons.favorite
-                                              : Icons.favorite_border,
-                                          color:
-                                              widget.isFavorite
-                                                  ? AppDesignSystem.error
-                                                  : AppDesignSystem
-                                                      .onSurfaceVariant,
-                                        ),
-                                        iconSize:
-                                            AppDesignSystem
-                                                .iconSizeSM, // Smaller icon
-                                        padding: EdgeInsets.zero, // No padding
-                                        constraints: BoxConstraints(
-                                          minWidth: 24, // Smaller constraints
-                                          minHeight: 24,
-                                        ),
-                                      ),
                                   ],
                                 ),
-
-                                SizedBox(height: 2), // Fixed small spacing
-                                // Title
+                                SizedBox(height: 2),
                                 Text(
                                   widget.name,
                                   style: AppDesignSystem.bodySmall.copyWith(
-                                    // Smaller text
                                     fontWeight: FontWeight.w600,
                                   ),
-                                  maxLines: 1, // Always 1 line to save space
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-
-                                SizedBox(height: 2), // Fixed small spacing
-                                // Price Section
+                                SizedBox(height: 2),
                                 _buildPriceSection(hasDiscount),
-
-                                // Trust indicators only on larger screens or when there's space
                                 if (!isSmallScreen &&
                                     widget.showTrustIndicators &&
                                     widget.product != null) ...[
@@ -551,23 +522,18 @@ class ProductCardState extends ConsumerState<ProductCard>
                                     reviewCount: widget.product!.reviewCount,
                                     isAuthentic: true,
                                     hasWarranty: widget.product!.hasWarranty,
-                                    isFreeShipping:
-                                        widget.product!.isFreeShipping,
-                                    isFastDelivery:
-                                        widget.product!.isFastDelivery,
+                                    isFreeShipping: widget.product!.isFreeShipping,
+                                    isFastDelivery: widget.product!.isFastDelivery,
                                     isNewArrival: widget.product!.isNewArrival,
                                     isBestseller: widget.product!.isBestseller,
                                   ),
                                 ],
-
-                                // Color and Size Options - Interactive selectors like preview
                                 if (widget.variants != null &&
                                     widget.variants!.isNotEmpty) ...[
-                                  SizedBox(height: 2), // Reduced spacing
+                                  SizedBox(height: 2),
                                   _buildInteractiveColorSizeSelectors(),
                                 ] else if (widget.color.isNotEmpty) ...[
-                                  // Fallback to legacy color options
-                                  SizedBox(height: 2), // Reduced spacing
+                                  SizedBox(height: 2),
                                   _buildColorOptions(theme, isSmallScreen),
                                 ],
                               ],
@@ -586,7 +552,11 @@ class ProductCardState extends ConsumerState<ProductCard>
     );
   }
 
-  Widget _buildImageSection(double imageHeight, bool hasDiscount) {
+  Widget _buildImageSection(
+    double imageHeight,
+    bool hasDiscount,
+    bool showQuickActions,
+  ) {
     return Stack(
       children: [
         // Product Image
@@ -624,7 +594,7 @@ class ProductCardState extends ConsumerState<ProductCard>
         // Image indicators
         if (_currentVariantImages.length > 1)
           Positioned(
-            bottom: AppDesignSystem.spaceXS,
+            bottom: showQuickActions ? 36 : AppDesignSystem.spaceXS,
             left: 0,
             right: 0,
             child: Row(
@@ -676,7 +646,7 @@ class ProductCardState extends ConsumerState<ProductCard>
             widget.product!.stock <= 5 &&
             widget.product!.stock > 0)
           Positioned(
-            bottom: AppDesignSystem.spaceXS,
+            bottom: showQuickActions ? 34 : AppDesignSystem.spaceXS,
             left: AppDesignSystem.spaceXS,
             child: Container(
               padding: EdgeInsets.symmetric(
@@ -697,27 +667,13 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
           ),
 
-        // Add to Cart button (bottom right)
-        if (widget.onAddToCart != null)
+        // Bottom quick actions: add to cart (left) and wishlist (right)
+        if (widget.onAddToCart != null || widget.onFavorite != null)
           Positioned(
-            bottom: AppDesignSystem.spaceXS,
+            left: AppDesignSystem.spaceXS,
             right: AppDesignSystem.spaceXS,
-            child: IconButton(
-              onPressed: widget.onAddToCart,
-              icon: Icon(
-                Icons.shopping_bag_outlined,
-                color: AppDesignSystem.primary,
-              ),
-              iconSize: AppDesignSystem.iconSizeMD,
-              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
-              style: IconButton.styleFrom(
-                backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.9),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.space1),
-                ),
-              ),
-            ),
+            bottom: AppDesignSystem.spaceXS,
+            child: _buildQuickActionsRow(showQuickActions),
           ),
 
         // Out of stock overlay
@@ -753,6 +709,73 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildQuickActionsRow(bool visible) {
+    return AnimatedSlide(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      offset: visible ? Offset.zero : const Offset(0, 0.15),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        opacity: visible ? 1.0 : 0.0,
+        child: IgnorePointer(
+          ignoring: !visible,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (widget.onAddToCart != null)
+                _buildActionButton(
+                  icon: Icons.shopping_bag_outlined,
+                  onPressed: widget.onAddToCart,
+                  color: AppDesignSystem.primary,
+                )
+              else
+                const SizedBox(width: 28),
+              if (widget.onFavorite != null)
+                _buildActionButton(
+                  icon:
+                      widget.isFavorite ? Icons.favorite : Icons.favorite_border,
+                  onPressed: widget.onFavorite,
+                  color:
+                      widget.isFavorite
+                          ? AppDesignSystem.error
+                          : AppDesignSystem.onSurfaceVariant,
+                )
+              else
+                const SizedBox(width: 28),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required Color color,
+  }) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(icon, color: color, size: 16),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+        style: IconButton.styleFrom(
+          backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.95),
+          side: BorderSide(
+            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDesignSystem.space1),
+          ),
+        ),
+      ),
     );
   }
 

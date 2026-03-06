@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/core/services/data_preloader.dart';
+import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/widgets/error_boundary_image.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
@@ -84,12 +84,22 @@ class CategorySpotlightSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              _buildHeader(context, isMobile, activePrimaryCategory),
+              _buildHeader(
+                context,
+                isMobile,
+                activePrimaryCategory,
+                displayProducts,
+              ),
 
               SizedBox(height: AppDesignSystem.spaceMD),
 
               // Categories grid
-              _buildCategoriesGrid(context, categories, isMobile),
+              _buildCategoriesGrid(
+                context,
+                categories,
+                isMobile,
+                displayProducts,
+              ),
             ],
           ),
         );
@@ -152,6 +162,7 @@ class CategorySpotlightSection extends ConsumerWidget {
     BuildContext context,
     bool isMobile,
     String? activePrimaryCategory,
+    List<dynamic> allProducts,
   ) {
     return Row(
       children: [
@@ -201,7 +212,17 @@ class CategorySpotlightSection extends ConsumerWidget {
 
         // View all button
         TextButton(
-          onPressed: () => context.go('/categories'),
+          onPressed: () {
+            SectionNavigator.navigateToSection(
+              context,
+              title:
+                  activePrimaryCategory != null
+                      ? '$activePrimaryCategory Categories'
+                      : 'Shop by Category',
+              subtitle: 'All available products by category',
+              products: allProducts,
+            );
+          },
           style: TextButton.styleFrom(
             padding: EdgeInsets.symmetric(
               horizontal: AppDesignSystem.spaceMD,
@@ -224,6 +245,7 @@ class CategorySpotlightSection extends ConsumerWidget {
     BuildContext context,
     List<Map<String, dynamic>> categories,
     bool isMobile,
+    List<dynamic> allProducts,
   ) {
     final crossAxisCount = isMobile ? 2 : 4;
     final spacing = AppDesignSystem.spaceMD;
@@ -239,7 +261,12 @@ class CategorySpotlightSection extends ConsumerWidget {
       ),
       itemCount: categories.length,
       itemBuilder: (context, index) {
-        return _buildCategoryCard(context, categories[index], isMobile);
+        return _buildCategoryCard(
+          context,
+          categories[index],
+          isMobile,
+          allProducts,
+        );
       },
     );
   }
@@ -248,6 +275,7 @@ class CategorySpotlightSection extends ConsumerWidget {
     BuildContext context,
     Map<String, dynamic> category,
     bool isMobile,
+    List<dynamic> allProducts,
   ) {
     final name = category['name'] as String;
     final icon = category['icon'] as IconData;
@@ -266,7 +294,20 @@ class CategorySpotlightSection extends ConsumerWidget {
       isMobile: isMobile,
       onTap: () {
         try {
-          context.go('/products/category/$name');
+          final categoryProducts = _filterProductsByCategory(allProducts, name);
+          if (categoryProducts.isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('No products found for this category')),
+            );
+            return;
+          }
+
+          SectionNavigator.navigateToSection(
+            context,
+            title: name,
+            subtitle: '$productCount products in $name',
+            products: categoryProducts,
+          );
         } catch (e, stack) {
           LoggerService.logError(
             'CategorySpotlightSection: Error navigating to category',
@@ -276,6 +317,17 @@ class CategorySpotlightSection extends ConsumerWidget {
         }
       },
     );
+  }
+
+  List<dynamic> _filterProductsByCategory(
+    List<dynamic> allProducts,
+    String categoryName,
+  ) {
+    final target = categoryName.toLowerCase().trim();
+    return allProducts.where((product) {
+      final category = (product.category ?? '').toString().toLowerCase().trim();
+      return category == target;
+    }).toList();
   }
 }
 
