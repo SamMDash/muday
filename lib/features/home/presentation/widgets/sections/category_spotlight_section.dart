@@ -6,6 +6,8 @@ import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/core/services/data_preloader.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/widgets/error_boundary_image.dart';
+import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
 /// CategorySpotlightSection displays featured categories with hero products
 class CategorySpotlightSection extends ConsumerWidget {
@@ -23,6 +25,28 @@ class CategorySpotlightSection extends ConsumerWidget {
         final displayProducts =
             cachedProducts.isNotEmpty ? cachedProducts : productState.products;
         final categories = _getFeaturedCategories(displayProducts);
+
+        // Show skeleton loaders while loading
+        if (categories.isEmpty && displayProducts.isEmpty) {
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceLG,
+              vertical: AppDesignSystem.spaceMD,
+            ),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.85,
+              ),
+              itemCount: 4,
+              itemBuilder: (context, index) => SkeletonLoading.productCard(),
+            ),
+          );
+        }
 
         if (categories.isEmpty) {
           return const SizedBox.shrink();
@@ -221,7 +245,7 @@ class CategorySpotlightSection extends ConsumerWidget {
     final heroProduct = category['heroProduct'];
     final productCount = category['productCount'] as int;
     final imageUrl =
-        heroProduct?.images?.isNotEmpty == true ? heroProduct.images[0] : null;
+        heroProduct?.images?.isNotEmpty == true ? (heroProduct.images[0] as String) : null;
 
     return Material(
       color: Colors.transparent,
@@ -266,33 +290,32 @@ class CategorySpotlightSection extends ConsumerWidget {
                 flex: 3,
                 child: Stack(
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
+                    // Use error boundary image for graceful fallback
+                    if (imageUrl != null && imageUrl.isNotEmpty)
+                      ErrorBoundaryImage(
+                        imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                        fit: BoxFit.cover,
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(AppDesignSystem.radiusMD),
                         ),
-                        image:
-                            imageUrl != null
-                                ? DecorationImage(
-                                  image: NetworkImage(normalizeImageUrlForDisplay(imageUrl)),
-                                  fit: BoxFit.cover,
-                                )
-                                : null,
-                        color:
-                            imageUrl == null
-                                ? AppDesignSystem.surfaceVariant
-                                : null,
+                      )
+                    else
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(AppDesignSystem.radiusMD),
+                          ),
+                          color: AppDesignSystem.surfaceVariant,
+                        ),
+                        child: Center(
+                          child: Icon(
+                            icon,
+                            size: 48,
+                            color: AppDesignSystem.onSurfaceVariant
+                                .withValues(alpha: 0.5),
+                          ),
+                        ),
                       ),
-                      child:
-                          imageUrl == null
-                              ? Icon(
-                                icon,
-                                size: 48,
-                                color: AppDesignSystem.onSurfaceVariant,
-                              )
-                              : null,
-                    ),
-
                     // Gradient overlay
                     Container(
                       decoration: BoxDecoration(
