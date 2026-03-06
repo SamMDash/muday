@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/logger_service.dart';
 import '../../../../shared/services/seller_service.dart';
+import '../../../../shared/utils/image_url_resolver.dart';
 
 /// All Sellers Screen - displays all sellers with search and filtering
 class AllSellersScreen extends ConsumerStatefulWidget {
@@ -581,7 +582,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                     children: [
                       if (sellerImage != null)
                         CachedNetworkImage(
-                          imageUrl: sellerImage,
+                          imageUrl: normalizeImageUrlForDisplay(sellerImage),
                           fit: BoxFit.cover,
                           placeholder:
                               (context, url) => Shimmer.fromColors(

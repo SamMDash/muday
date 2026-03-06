@@ -6,6 +6,7 @@ import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../core/services/data_preloader.dart';
+import '../../../../../shared/utils/image_url_resolver.dart';
 
 /// ShopByBrandSection displays a grid of top sellers/brands for navigation.
 /// Now uses real seller data from the API instead of static images.
@@ -335,7 +336,7 @@ class ShopByBrandSection extends ConsumerWidget {
                             width: double.infinity,
                             height: double.infinity,
                             child: Image.network(
-                              sellerImage,
+                              normalizeImageUrlForDisplay(sellerImage),
                               fit: BoxFit.cover,
                               loadingBuilder: (
                                 context,

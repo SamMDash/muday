@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
+import '../../../../shared/utils/image_url_resolver.dart';
 
 /// Seller List Screen - displays all sellers in a specific category
 class SellerListScreen extends ConsumerWidget {
@@ -215,7 +216,7 @@ class SellerListScreen extends ConsumerWidget {
                 ),
                 child: seller.businessImages.isNotEmpty
                     ? CachedNetworkImage(
-                        imageUrl: seller.businessImages.first,
+                        imageUrl: normalizeImageUrlForDisplay(seller.businessImages.first),
                         fit: BoxFit.cover,
                         placeholder: (context, url) => Container(
                           color: AppDesignSystem.surfaceVariant,
