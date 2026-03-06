@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
@@ -234,7 +235,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             // Background image
             seller.businessImages.isNotEmpty
                 ? CachedNetworkImage(
-                  imageUrl: seller.businessImages.first,
+                  imageUrl: normalizeImageUrlForDisplay(seller.businessImages.first),
                   fit: BoxFit.cover,
                   placeholder:
                       (context, url) => Container(

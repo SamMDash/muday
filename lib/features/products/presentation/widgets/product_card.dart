@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../core/utils/image_fallback_service.dart';
 import '../../../../shared/services/logger_service.dart';
@@ -1107,9 +1108,11 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Use original URL if valid, only fallback if it's unreliable
     final imageUrl =
         hasImage
-            ? ImageFallbackService.getReliableImageUrl(
-              _currentImageUrl,
-              productId: widget.id,
+            ? normalizeImageUrlForDisplay(
+              ImageFallbackService.getReliableImageUrl(
+                _currentImageUrl,
+                productId: widget.id,
+              ),
             )
             : '';
 

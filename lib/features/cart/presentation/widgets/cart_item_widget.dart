@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// Individual cart item widget that displays product information,
 /// quantity controls, and actions like "Move to Wishlist"
@@ -57,7 +58,7 @@ class CartItemWidget extends ConsumerWidget {
                 ? ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
-                    item.imageUrl,
+                    normalizeImageUrlForDisplay(item.imageUrl),
                     fit: BoxFit.cover,
                     // Add cacheWidth/cacheHeight for better memory performance
                     cacheWidth: 200,

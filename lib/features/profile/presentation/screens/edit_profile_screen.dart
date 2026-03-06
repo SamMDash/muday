@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/profile/data/models/user.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'dart:io';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
@@ -314,7 +315,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   _selectedImage != null
                       ? FileImage(_selectedImage!)
                       : (user?.photoUrl != null
-                          ? NetworkImage(user!.photoUrl!)
+                          ? NetworkImage(normalizeImageUrlForDisplay(user!.photoUrl!))
                           : null),
               child:
                   _selectedImage == null && user?.photoUrl == null
