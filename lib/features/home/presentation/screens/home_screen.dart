@@ -517,14 +517,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     bool isMobile,
     bool isPreview,
   ) {
-    // Use trend data or generate basic trends for the category
-    final List<Map<String, String>> filteredTrends =
-        trendMaps.isNotEmpty
-            ? trendMaps
-            : TrendReport.generateTrendsForCategory(brand.name, categories);
-
-    // Banners fetch their own product data now; HomeScreen just instantiates them.
-
     // Generate a simple identifier for this tab content
     final String tabIdentifier =
         categories.isNotEmpty ? categories[0].name : 'default';
@@ -567,8 +559,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   // Shows product details when subscribed, subscription prompt when not
                   SubscriptionBanner(),
 
-                  // Ethiopian-themed Trend Report (use local assets)
-                  TrendReport(trends: filteredTrends),
+                  // Trending Report with real trending products for the active category
+                  TrendReport(
+                    trendingProducts: categoryProducts,
+                    activePrimaryCategory: brand.name,
+                  ),
 
                   // Category Spotlight Section
                   CategorySpotlightSection(

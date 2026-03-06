@@ -92,14 +92,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
       ),
       child: Column(
         children: [
-          // Main content area with text and image
+          // Main content area with text left, image right (always)
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-              child: isMobile
-                  ? _buildMobileLayout(context, isSubscribed)
-                  : _buildDesktopLayout(context, isSubscribed),
-            ),
+            child: _buildLayout(context, isSubscribed),
           ),
 
           // Decorative Ethiopian pattern border
@@ -109,29 +104,15 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     );
   }
 
-  /// Mobile layout: stacked vertically
-  Widget _buildMobileLayout(BuildContext context, bool isSubscribed) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _buildTextContent(isSubscribed),
-        SizedBox(height: AppDesignSystem.spaceMD),
-        _buildImage(isSubscribed, 120),
-        SizedBox(height: AppDesignSystem.spaceMD),
-        if (!isSubscribed) _buildButton(context),
-      ],
-    );
-  }
-
-  /// Desktop layout: text left, image right
-  Widget _buildDesktopLayout(BuildContext context, bool isSubscribed) {
+  /// Unified layout: text left, image right (all screen sizes)
+  Widget _buildLayout(BuildContext context, bool isSubscribed) {
     return Row(
       children: [
-        // Left side: text
+        // Left side: text (with padding)
         Expanded(
           flex: 3,
           child: Padding(
-            padding: EdgeInsets.only(right: AppDesignSystem.spaceMD),
+            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -139,17 +120,17 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
                 _buildTextContent(isSubscribed),
                 if (!isSubscribed) ...[
                   SizedBox(height: AppDesignSystem.spaceLG),
-                  _buildButton(context),
+                  const AuthActionButtons(),
                 ],
               ],
             ),
           ),
         ),
 
-        // Right side: image
+        // Right side: image (full height, no padding, extends to right corner)
         Expanded(
           flex: 2,
-          child: _buildImage(isSubscribed, 180),
+          child: _buildImageSection(isSubscribed),
         ),
       ],
     );
@@ -221,64 +202,58 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     }
   }
 
-  /// Become Member button (only shown when not subscribed)
-  Widget _buildButton(BuildContext context) {
-    return const AuthActionButtons();
-  }
-
-  /// Image: rectangular with rounded corners and shine effect
-  Widget _buildImage(bool isSubscribed, double maxWidth) {
+  /// Image section spanning full height with gradient overlay (dim left -> bright right)
+  Widget _buildImageSection(bool isSubscribed) {
     String? imageUrl;
     if (isSubscribed && _images.isNotEmpty) {
       imageUrl = _images.first;
     }
 
-    return SizedBox(
-      width: maxWidth,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Product image
-            if (imageUrl != null)
-              imageUrl.startsWith('assets/')
-                  ? Image.asset(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                    )
-                  : ErrorBoundaryImage(
-                      imageUrl: normalizeImageUrlForDisplay(imageUrl),
-                      fit: BoxFit.cover,
-                    )
-            else
-              Image.asset(
-                'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return _buildFallbackImage();
-                },
-              ),
+    return ClipRRect(
+      // Only round the top-right and bottom-right corners
+      borderRadius: BorderRadius.only(
+        topRight: Radius.circular(AppDesignSystem.radiusLG),
+        bottomRight: Radius.circular(AppDesignSystem.radiusLG),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Product image (full height and width)
+          if (imageUrl != null)
+            imageUrl.startsWith('assets/')
+                ? Image.asset(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                  )
+                : ErrorBoundaryImage(
+                    imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                    fit: BoxFit.cover,
+                  )
+          else
+            Image.asset(
+              'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return _buildFallbackImage();
+              },
+            ),
 
-            // Animated shine effect
-            _buildShineEffect(),
-
-            // Subtle vignette for depth
-            Container(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment.center,
-                  radius: 1.0,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.15),
-                  ],
-                  stops: const [0.6, 1.0],
-                ),
+          // Gradient overlay: dim/transparent left -> bright right
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.black.withValues(alpha: 0.6), // Dim left
+                  Colors.black.withValues(alpha: 0.3), // Medium
+                  Colors.transparent, // Bright right (no overlay)
+                ],
+                stops: const [0.0, 0.4, 1.0],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -293,11 +268,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
         color: AppDesignSystem.warmBrown,
       ),
     );
-  }
-
-  /// Animated shine effect that sweeps across the image
-  Widget _buildShineEffect() {
-    return _ShineEffectWidget();
   }
 
   /// Decorative Ethiopian pattern border
@@ -337,66 +307,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           color: AppDesignSystem.warmGold,
         ),
       ],
-    );
-  }
-}
-
-/// Animated shine effect that sweeps across the image
-class _ShineEffectWidget extends StatefulWidget {
-  const _ShineEffectWidget();
-
-  @override
-  State<_ShineEffectWidget> createState() => _ShineEffectWidgetState();
-}
-
-class _ShineEffectWidgetState extends State<_ShineEffectWidget>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(seconds: 3),
-      vsync: this,
-    )..repeat(period: const Duration(seconds: 4));
-
-    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: [
-                (_animation.value - 0.3).clamp(0.0, 1.0),
-                _animation.value.clamp(0.0, 1.0),
-                (_animation.value + 0.3).clamp(0.0, 1.0),
-              ],
-              colors: [
-                Colors.transparent,
-                Colors.white.withValues(alpha: 0.25),
-                Colors.transparent,
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }
