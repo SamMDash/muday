@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
@@ -59,6 +60,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         _isScrolled = isScrolled;
       });
     }
+  }
+
+  void _handleHistoryTap() {
+    if (!mounted) return;
+    context.push('/orders');
   }
 
   /// Initializes product data on screen load.
@@ -337,6 +343,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       onTabChanged: (index) {
                         // Handle tab change if needed
                       },
+                      onHistoryTap: _handleHistoryTap,
                       showHistoryButton: false,
                       isScrolled: innerBoxIsScrolled, // Pass scroll state
                     ),
@@ -349,15 +356,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 // Custom App Bar that stays at the top (mobile only)
                 CustomSliverAppBar(
                   onScroll: _handleScrollChange,
+                  onHistoryTap: _handleHistoryTap,
                   isScrolled: innerBoxIsScrolled, // Pass scroll state
                 ),
                 // Search bar that will stick below the app bar (mobile only)
                 SliverPersistentHeader(
                   delegate: StickySearchBarDelegate(
                     isScrolled: innerBoxIsScrolled, // Pass scroll state
-                    onHistoryTap: () {
-                      // Handle history action (e.g., navigation to history screen)
-                    },
+                    onHistoryTap: _handleHistoryTap,
                     child:
                         SizedBox(), // Empty as we build it in the delegate now
                   ),

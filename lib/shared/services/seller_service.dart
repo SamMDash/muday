@@ -20,6 +20,13 @@ String _getFullImageUrl(String imageUrl) {
 /// Handles API calls to fetch sellers by category for the marketplace navigation
 class SellerService {
   static final ApiService _apiService = ApiService();
+  static const List<String> _preferredCategories = [
+    'HABESHA KEMIS',
+    'CHIFFON',
+    'LEATHER',
+    'JEWELLERY',
+    'OTHERS',
+  ];
 
   // Cache for seller data
   static Map<String, List<SellerItem>>? _cachedSellers;
@@ -232,32 +239,89 @@ class SellerService {
 
   /// Get categories with seller counts (now using local static data)
   static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
-    // Static categories with predefined seller counts (no API calls needed)
-    const categories = [
-      {'name': 'HABESHA KEMIS', 'id': 'habesha-kemis', 'sellerCount': 25},
-      {'name': 'CHIFFON', 'id': 'chiffon', 'sellerCount': 18},
-      {'name': 'LEATHER', 'id': 'leather', 'sellerCount': 12},
-      {'name': 'JEWELLERY', 'id': 'jewellery', 'sellerCount': 30},
-      {'name': 'OTHERS', 'id': 'others', 'sellerCount': 15},
-    ];
+    try {
+      final response = await _apiService.get(ApiConfig.getUrl('/products/categories'));
+      final dynamic responseData = response.data;
 
-    final catalogItems = <CatalogItem>[];
+      List<String> rawCategories = [];
+      if (responseData is List) {
+        rawCategories = responseData.map((e) => e.toString()).toList();
+      } else if (responseData is Map<String, dynamic>) {
+        final data = responseData['data'];
+        if (data is List) {
+          rawCategories = data.map((e) => e.toString()).toList();
+        }
+      }
 
-    for (int i = 0; i < categories.length; i++) {
-      final category = categories[i];
-
-      catalogItems.add(
-        CatalogItem(
-          id: category['id']! as String,
-          name: category['name']! as String,
-          isSelected: i == 0, // First category selected by default
-          categoryType: 'primary',
-          sellerCount: category['sellerCount']! as int,
-        ),
-      );
+      final categories = _normalizeAndOrderCategories(rawCategories);
+      if (categories.isNotEmpty) {
+        return _buildCatalogItems(categories);
+      }
+    } catch (e, stackTrace) {
+      if (kDebugMode) {
+        AppLogger.error(
+          'SellerService: failed to fetch categories from server, using fallback',
+          e,
+          stackTrace,
+        );
+      }
     }
 
-    return catalogItems;
+    return _buildCatalogItems(_preferredCategories);
+  }
+
+  static List<CatalogItem> _buildCatalogItems(List<String> categories) {
+    return categories.asMap().entries.map((entry) {
+      final index = entry.key;
+      final category = entry.value;
+
+      return CatalogItem(
+        id: category.toLowerCase().replaceAll(' ', '-'),
+        name: category,
+        isSelected: index == 0,
+        categoryType: 'primary',
+      );
+    }).toList();
+  }
+
+  static List<String> _normalizeAndOrderCategories(List<String> rawCategories) {
+    final normalized = <String>{};
+
+    for (final category in rawCategories) {
+      final mapped = _normalizeCategory(category);
+      if (mapped != null) {
+        normalized.add(mapped);
+      }
+    }
+
+    final ordered = _preferredCategories.where(normalized.contains).toList();
+    if (ordered.isEmpty) {
+      return [..._preferredCategories];
+    }
+    return ordered;
+  }
+
+  static String? _normalizeCategory(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final value = raw.toLowerCase();
+
+    if (value.contains('habesha') || value.contains('kemis')) {
+      return 'HABESHA KEMIS';
+    }
+    if (value.contains('chiffon')) {
+      return 'CHIFFON';
+    }
+    if (value.contains('leather')) {
+      return 'LEATHER';
+    }
+    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
+      return 'JEWELLERY';
+    }
+    if (value.contains('other') || value.contains('misc')) {
+      return 'OTHERS';
+    }
+
+    return 'OTHERS';
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../home/presentation/widgets/navigation/navigation_header.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/navigation_service.dart';
@@ -41,6 +42,12 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
       });
     }
   }
+
+  void _handleHistoryTap() {
+    if (!mounted) return;
+    context.push('/orders');
+  }
+
   @override
   Widget build(BuildContext context) {
     final brandsAsyncValue = ref.watch(primaryCategoryProvider);
@@ -70,6 +77,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                         onTabChanged: (index) {
                           // Handle tab change if needed
                         },
+                        onHistoryTap: _handleHistoryTap,
                         showHistoryButton: false,
                         isScrolled: innerBoxIsScrolled,
                       ),
@@ -82,15 +90,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> with TickerProviderStat
                   // Custom App Bar that stays at the top (mobile only)
                   CustomSliverAppBar(
                     onScroll: _handleScrollChange,
+                    onHistoryTap: _handleHistoryTap,
                     isScrolled: innerBoxIsScrolled,
                   ),
                   // Search bar that will stick below the app bar (mobile only)
                   SliverPersistentHeader(
                     delegate: StickySearchBarDelegate(
                       isScrolled: innerBoxIsScrolled,
-                      onHistoryTap: () {
-                        // Handle history action
-                      },
+                      onHistoryTap: _handleHistoryTap,
                       child: SizedBox(),
                     ),
                     pinned: true,
