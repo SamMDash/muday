@@ -479,13 +479,12 @@ class ProductCardState extends ConsumerState<ProductCard>
                           hasDiscount,
                           showQuickActions,
                         ),
-                        Flexible(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
+                        Padding(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                                 Row(
                                   children: [
                                     Expanded(
@@ -539,7 +538,6 @@ class ProductCardState extends ConsumerState<ProductCard>
                               ],
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),

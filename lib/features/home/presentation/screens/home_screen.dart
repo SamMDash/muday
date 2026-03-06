@@ -676,74 +676,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 padding: EdgeInsets.symmetric(
                   horizontal: isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL,
                 ),
-                sliver: SliverGrid(
+                sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final product = shopDisplayProducts[index];
-                      return ProductCard(
-                        key: ValueKey('shop_product_\$index'),
-                        id: product.id,
-                        name: product.name,
-                        description: product.description,
-                        price: product.price.toDouble(),
-                        imageUrl: (product.images.isNotEmpty)
-                            ? product.images.first
-                            : '',
-                        category: product.category,
-                        color: product.colors.cast<String>(),
-                        images: product.images,
-                        brand: product.brand,
-                        countInStock: product.countInStock,
-                        rating: product.rating.toDouble(),
-                        numReviews: product.numReviews,
-                        material: product.material,
-                        discount: (product.discount ?? 0.0).toDouble(),
-                        isNew: product.isNew,
-                        isFavorite: wishlistState.isInWishlist(product.id),
-                        onPress: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProductDetailScreen(productId: product.id),
-                            ),
-                          );
-                        },
-                        onFavorite: () {
-                          final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                          final isInWishlist = wishlistState.isInWishlist(product.id);
+                    (context, rowIndex) {
+                      final crossAxisCount = isMobileShop ? 2 : (isTabletShop ? 3 : 4);
+                      final startIndex = rowIndex * crossAxisCount;
+                      final endIndex = (startIndex + crossAxisCount) > shopDisplayProducts.length
+                          ? shopDisplayProducts.length
+                          : (startIndex + crossAxisCount);
+                      final rowProducts = shopDisplayProducts.sublist(startIndex, endIndex);
 
-                          if (isInWishlist) {
-                            wishlistNotifier.removeFromWishlist(product.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Removed from wishlist')),
-                            );
-                          } else {
-                            wishlistNotifier.addToWishlist(
-                              ProductGrid.createDefaultCartItem(product),
-                            );
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Added to wishlist')),
-                            );
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: List.generate(crossAxisCount, (colIndex) {
+                          if (colIndex >= rowProducts.length) {
+                            return Expanded(child: SizedBox());
                           }
-                        },
-                        onAddToCart: () {
-                          final cartNotifier = ref.read(cartProviderNotifier.notifier);
-                          cartNotifier.addToCart(
-                            ProductGrid.createDefaultCartItem(product),
+
+                          final product = rowProducts[colIndex];
+
+                          return Expanded(
+                            child: ProductCard(
+                                  key: ValueKey('shop_product_${rowIndex}_$colIndex'),
+                                  id: product.id,
+                                  name: product.name,
+                                  description: product.description,
+                                  price: product.price.toDouble(),
+                                  imageUrl: (product.images.isNotEmpty)
+                                      ? product.images.first
+                                      : '',
+                                  category: product.category,
+                                  color: product.colors.cast<String>(),
+                                  images: product.images,
+                                  brand: product.brand,
+                                  countInStock: product.countInStock,
+                                  rating: product.rating.toDouble(),
+                                  numReviews: product.numReviews,
+                                  material: product.material,
+                                  discount: (product.discount ?? 0.0).toDouble(),
+                                  isNew: product.isNew,
+                                  isFavorite: wishlistState.isInWishlist(product.id),
+                                  onPress: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ProductDetailScreen(productId: product.id),
+                                      ),
+                                    );
+                                  },
+                                  onFavorite: () {
+                                    final wishlistNotifier = ref.read(wishlistProvider.notifier);
+                                    final isInWishlist = wishlistState.isInWishlist(product.id);
+
+                                    if (isInWishlist) {
+                                      wishlistNotifier.removeFromWishlist(product.id);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Removed from wishlist')),
+                                      );
+                                    } else {
+                                      wishlistNotifier.addToWishlist(
+                                        ProductGrid.createDefaultCartItem(product),
+                                      );
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Added to wishlist')),
+                                      );
+                                    }
+                                  },
+                                  onAddToCart: () {
+                                    final cartNotifier = ref.read(cartProviderNotifier.notifier);
+                                    cartNotifier.addToCart(
+                                      ProductGrid.createDefaultCartItem(product),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Added to cart')),
+                                    );
+                                  },
+                                ),
+                              );
+                            }),
                           );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Added to cart')),
-                          );
                         },
-                      );
-                    },
-                    childCount: shopDisplayProducts.length,
-                  ),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: isMobileShop ? 2 : (isTabletShop ? 3 : 4),
-                    childAspectRatio: 0.55,
-                    crossAxisSpacing: AppDesignSystem.spaceMD,
-                    mainAxisSpacing: AppDesignSystem.spaceLG,
+                    childCount: (shopDisplayProducts.length / (isMobileShop ? 2 : (isTabletShop ? 3 : 4))).ceil(),
                   ),
                 ),
               ),
