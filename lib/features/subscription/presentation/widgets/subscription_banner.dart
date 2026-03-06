@@ -6,6 +6,9 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/home/presentation/widgets/banners/banner_base.dart'
     show fetchDailySelection;
+import 'package:zemen/shared/widgets/auth_action_buttons.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/widgets/error_boundary_image.dart';
 
 /// A unified banner that displays:
 /// - Server-fetched product data when user is subscribed
@@ -61,9 +64,21 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     final isSubscribed = authState.user != null && !authState.pendingRegistrationFee;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
+    final isTablet = screenWidth > 600 && screenWidth <= 1024;
+    
+    // Fixed heights for better visual hierarchy
+    double height;
+    if (isMobile) {
+      height = 320;
+    } else if (isTablet) {
+      height = 340;
+    } else {
+      height = 380;
+    }
 
     return Container(
       margin: EdgeInsets.all(AppDesignSystem.spaceMD),
+      height: height,
       decoration: BoxDecoration(
         color: AppDesignSystem.warmCream,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
@@ -78,11 +93,13 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
       child: Column(
         children: [
           // Main content area with text and image
-          Padding(
-            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-            child: isMobile
-                ? _buildMobileLayout(context, isSubscribed)
-                : _buildDesktopLayout(context, isSubscribed),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+              child: isMobile
+                  ? _buildMobileLayout(context, isSubscribed)
+                  : _buildDesktopLayout(context, isSubscribed),
+            ),
           ),
 
           // Decorative Ethiopian pattern border
@@ -206,71 +223,62 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
 
   /// Become Member button (only shown when not subscribed)
   Widget _buildButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: () {
-          context.push('/register');
-        },
-        style: FilledButton.styleFrom(
-          backgroundColor: AppDesignSystem.warmBrown,
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          ),
-        ),
-        child: Text(
-          'Become a Member - \$10/Year',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-          ),
-        ),
-      ),
-    );
+    return const AuthActionButtons();
   }
 
-  /// Image: local asset or product image
-  Widget _buildImage(bool isSubscribed, double size) {
+  /// Image: rectangular with rounded corners and shine effect
+  Widget _buildImage(bool isSubscribed, double maxWidth) {
     String? imageUrl;
     if (isSubscribed && _images.isNotEmpty) {
       imageUrl = _images.first;
     }
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: AppDesignSystem.warmGold,
-          width: 3,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
-            blurRadius: 12,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: ClipOval(
-        child: imageUrl != null
-            ? Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return _buildFallbackImage();
-                },
-              )
-            : Image.asset(
+    return SizedBox(
+      width: maxWidth,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Product image
+            if (imageUrl != null)
+              imageUrl.startsWith('assets/')
+                  ? Image.asset(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                    )
+                  : ErrorBoundaryImage(
+                      imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                      fit: BoxFit.cover,
+                    )
+            else
+              Image.asset(
                 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return _buildFallbackImage();
                 },
               ),
+
+            // Animated shine effect
+            _buildShineEffect(),
+
+            // Subtle vignette for depth
+            Container(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 1.0,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.15),
+                  ],
+                  stops: const [0.6, 1.0],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -285,6 +293,11 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
         color: AppDesignSystem.warmBrown,
       ),
     );
+  }
+
+  /// Animated shine effect that sweeps across the image
+  Widget _buildShineEffect() {
+    return _ShineEffectWidget();
   }
 
   /// Decorative Ethiopian pattern border
@@ -324,6 +337,66 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           color: AppDesignSystem.warmGold,
         ),
       ],
+    );
+  }
+}
+
+/// Animated shine effect that sweeps across the image
+class _ShineEffectWidget extends StatefulWidget {
+  const _ShineEffectWidget();
+
+  @override
+  State<_ShineEffectWidget> createState() => _ShineEffectWidgetState();
+}
+
+class _ShineEffectWidgetState extends State<_ShineEffectWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 3),
+      vsync: this,
+    )..repeat(period: const Duration(seconds: 4));
+
+    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: [
+                (_animation.value - 0.3).clamp(0.0, 1.0),
+                _animation.value.clamp(0.0, 1.0),
+                (_animation.value + 0.3).clamp(0.0, 1.0),
+              ],
+              colors: [
+                Colors.transparent,
+                Colors.white.withValues(alpha: 0.25),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

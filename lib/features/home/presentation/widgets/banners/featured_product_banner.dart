@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/auth_action_buttons.dart';
 import 'banner_base.dart';
 
 /// FeaturedProductBanner intelligently displays either:
@@ -176,29 +176,7 @@ class _FeaturedProductBannerState extends ConsumerState<FeaturedProductBanner> {
 
   /// Subscription button
   Widget _buildSubscriptionButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: () {
-          context.push('/register');
-        },
-        style: FilledButton.styleFrom(
-          backgroundColor: AppDesignSystem.warmBrown,
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          ),
-        ),
-        child: Text(
-          'Become a Member - \$10/Year',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-          ),
-        ),
-      ),
-    );
+    return const AuthActionButtons();
   }
 
   /// Circular image using local asset

@@ -638,3 +638,65 @@ class BannerOverlay extends StatelessWidget {
     );
   }
 }
+
+/// Animated shine effect that sweeps across the image
+class _ShineEffect extends StatefulWidget {
+  final bool isDark;
+
+  const _ShineEffect({required this.isDark});
+
+  @override
+  State<_ShineEffect> createState() => _ShineEffectState();
+}
+
+class _ShineEffectState extends State<_ShineEffect>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 3),
+      vsync: this,
+    )..repeat(period: const Duration(seconds: 4));
+
+    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: [
+                (_animation.value - 0.3).clamp(0.0, 1.0),
+                _animation.value.clamp(0.0, 1.0),
+                (_animation.value + 0.3).clamp(0.0, 1.0),
+              ],
+              colors: [
+                Colors.transparent,
+                Colors.white.withValues(alpha: widget.isDark ? 0.15 : 0.25),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

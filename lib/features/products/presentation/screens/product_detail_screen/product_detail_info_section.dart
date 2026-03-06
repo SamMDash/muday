@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
@@ -13,6 +12,7 @@ import 'package:zemen/features/products/presentation/screens/product_detail_scre
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/shared/widgets/auth_action_buttons.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
 /// Modern, fully-featured product detail information section
@@ -400,25 +400,7 @@ class _ProductDetailRightSectionState
           ),
           
           if (isPreview) ...[
-            SizedBox(height: AppDesignSystem.spaceMD),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  final authState = ref.read(authServiceProvider);
-                  final isLoggedInPendingPayment =
-                      authState.user != null && authState.pendingRegistrationFee;
-                  context.push(
-                    isLoggedInPendingPayment ? '/registration-fee' : '/register',
-                  );
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppDesignSystem.warmBrown,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('Become a Member - \$10/Year'),
-              ),
-            ),
+            const AuthActionButtons(),
           ],
         ],
       ),

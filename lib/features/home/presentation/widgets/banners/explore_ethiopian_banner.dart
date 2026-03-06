@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/auth_action_buttons.dart';
 
 /// ExploreEthiopianBanner is a hero promotional banner showcasing authentic Ethiopian products.
 /// Features image on the right, text on the left, and decorative Ethiopian pattern border.
@@ -127,31 +127,8 @@ class ExploreEthiopianBanner extends ConsumerWidget {
 
   /// Membership button
   Widget _buildButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed:
-            onButtonPressed ??
-            () {
-              Navigator.of(context).pop();
-              context.push('/register');
-            },
-        style: FilledButton.styleFrom(
-          backgroundColor: AppDesignSystem.warmBrown,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          ),
-        ),
-        child: const Text(
-          'Become a Member - \$10/Year',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-          ),
-        ),
-      ),
+    return AuthActionButtons(
+      onComplete: onButtonPressed,
     );
   }
 

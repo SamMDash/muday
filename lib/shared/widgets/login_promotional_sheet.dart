@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/auth_action_buttons.dart';
 
 class LoginPromotionalSheet extends ConsumerWidget {
   const LoginPromotionalSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authServiceProvider);
-    final isLoggedInPendingPayment =
-        authState.user != null && authState.pendingRegistrationFee;
-
     return Container(
       padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
@@ -75,76 +69,9 @@ class LoginPromotionalSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 28),
 
-          // Primary action button
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                context.push(
-                  isLoggedInPendingPayment ? '/registration-fee' : '/register',
-                );
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppDesignSystem.warmBrown,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-                ),
-              ),
-              child: const Text(
-                'Become a Member - \$10/Year',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Sign in text with clickable buttons
-          RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-              style: TextStyle(
-                fontSize: 14,
-                color: AppDesignSystem.onSurfaceVariant,
-                height: 1.5,
-              ),
-              children: [
-                const TextSpan(text: 'Already a member? '),
-                TextSpan(
-                  text: 'Log in',
-                  style: TextStyle(
-                    color: AppDesignSystem.warmBrown,
-                    fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.underline,
-                  ),
-                  recognizer: TapGestureRecognizer()
-                    ..onTap = () {
-                      Navigator.of(context).pop();
-                      context.push('/login');
-                    },
-                ),
-                const TextSpan(text: ' or '),
-                TextSpan(
-                  text: 'sign up',
-                  style: TextStyle(
-                    color: AppDesignSystem.warmBrown,
-                    fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.underline,
-                  ),
-                  recognizer: TapGestureRecognizer()
-                    ..onTap = () {
-                      Navigator.of(context).pop();
-                      context.push('/register');
-                    },
-                ),
-                const TextSpan(text: ' to become a member for just \$10/year!'),
-              ],
-            ),
+          // Primary action button(s)
+          AuthActionButtons(
+            onComplete: () => Navigator.of(context).pop(),
           ),
           const SizedBox(height: 16),
 
