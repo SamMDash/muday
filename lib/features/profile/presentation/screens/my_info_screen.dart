@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'dart:io';
 import '../../../auth/services/auth_service.dart';
 
 class MyInfoScreen extends ConsumerStatefulWidget {
@@ -11,59 +15,406 @@ class MyInfoScreen extends ConsumerStatefulWidget {
 }
 
 class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+
+  final _businessNameController = TextEditingController();
+  final _businessDescriptionController = TextEditingController();
+  final _streetController = TextEditingController();
+  final _cityController = TextEditingController();
+  final _regionController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _instagramController = TextEditingController();
+  final _facebookController = TextEditingController();
+  final _telegramController = TextEditingController();
+  final _specialtyController = TextEditingController();
+
+  final List<String> _categories = const [
+    'HABESHA KEMIS',
+    'CHIFFON',
+    'LEATHER',
+    'JEWELLERY',
+  ];
+
+  String? _selectedCategory;
+  final List<String> _specialties = [];
+  File? _selectedImage;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFromUser();
+  }
+
+  void _loadFromUser() {
+    final user = ref.read(authServiceProvider).user;
+    if (user == null) return;
+
+    _nameController.text = user.name;
+    _emailController.text = user.email;
+
+    if (user.isSeller) {
+      final sellerProfile = user.sellerProfile ?? {};
+      _businessNameController.text = '${sellerProfile['businessName'] ?? ''}';
+      _businessDescriptionController.text =
+          '${sellerProfile['businessDescription'] ?? ''}';
+      _selectedCategory = sellerProfile['businessCategory'] as String?;
+
+      final address = sellerProfile['businessAddress'] as Map<String, dynamic>?;
+      _streetController.text = '${address?['street'] ?? ''}';
+      _cityController.text = '${address?['city'] ?? ''}';
+      _regionController.text = '${address?['region'] ?? ''}';
+      _phoneController.text = '${address?['phone'] ?? ''}';
+
+      final social = sellerProfile['socialMedia'] as Map<String, dynamic>?;
+      _instagramController.text = '${social?['instagram'] ?? ''}';
+      _facebookController.text = '${social?['facebook'] ?? ''}';
+      _telegramController.text = '${social?['telegram'] ?? ''}';
+
+      final specialties = sellerProfile['specialties'];
+      if (specialties is List) {
+        _specialties
+          ..clear()
+          ..addAll(specialties.map((e) => '$e').where((e) => e.isNotEmpty));
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _businessNameController.dispose();
+    _businessDescriptionController.dispose();
+    _streetController.dispose();
+    _cityController.dispose();
+    _regionController.dispose();
+    _phoneController.dispose();
+    _instagramController.dispose();
+    _facebookController.dispose();
+    _telegramController.dispose();
+    _specialtyController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+    setState(() => _selectedImage = File(picked.path));
+  }
+
+  Future<void> _removeProfilePhoto() async {
+    setState(() => _isSaving = true);
+    try {
+      await ref.read(authServiceProvider.notifier).updateProfile(photoUrl: '');
+      if (!mounted) return;
+      setState(() => _selectedImage = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile photo removed')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to remove photo: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  void _addSpecialty() {
+    final text = _specialtyController.text.trim();
+    if (text.isEmpty || _specialties.contains(text)) return;
+    setState(() {
+      _specialties.add(text);
+      _specialtyController.clear();
+    });
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    final user = ref.read(authServiceProvider).user;
+    if (user == null) return;
+
+    setState(() => _isSaving = true);
+    try {
+      final auth = ref.read(authServiceProvider.notifier);
+
+      if (_selectedImage != null) {
+        await auth.uploadProfilePicture(XFile(_selectedImage!.path));
+      }
+
+      final success = await auth.updateProfile(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        businessName: user.isSeller ? _businessNameController.text.trim() : null,
+        businessCategory: user.isSeller ? _selectedCategory : null,
+        businessDescription:
+            user.isSeller ? _businessDescriptionController.text.trim() : null,
+        businessAddress:
+            user.isSeller
+                ? {
+                  'street': _streetController.text.trim(),
+                  'city': _cityController.text.trim(),
+                  'region': _regionController.text.trim(),
+                  'phone': _phoneController.text.trim(),
+                }
+                : null,
+        socialMedia:
+            user.isSeller
+                ? {
+                  'instagram': _instagramController.text.trim(),
+                  'facebook': _facebookController.text.trim(),
+                  'telegram': _telegramController.text.trim(),
+                }
+                : null,
+        specialties: user.isSeller ? List<String>.from(_specialties) : null,
+      );
+
+      if (!mounted) return;
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile updated successfully')),
+        );
+        context.pop();
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update profile: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
-    // On tap, go directly to edit profile or edit seller profile
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (user?.isSeller == true) {
-          context.push('/edit-seller-profile');
-        } else {
-          context.push('/edit-profile');
-        }
-      },
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            onPressed: () => context.pop(),
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
+    if (user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return Scaffold(
+      backgroundColor: AppDesignSystem.surface,
+      appBar: AppBar(
+        backgroundColor: AppDesignSystem.surface,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => context.pop(),
+          icon: const Icon(Icons.arrow_back, color: AppDesignSystem.primary),
+        ),
+        title: const Text(
+          'My Info',
+          style: TextStyle(
+            color: AppDesignSystem.onSurface,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
           ),
-          title: const Text(
-            'My Info',
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
+        ),
+        actions: [
+          TextButton(
+            onPressed: _isSaving ? null : _save,
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _buildProfilePhotoSection(user),
+            const SizedBox(height: 20),
+            _sectionTitle('Basic Information'),
+            _textField(
+              controller: _nameController,
+              label: 'Full Name',
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Name is required';
+                }
+                return null;
+              },
             ),
-          ),
-          actions: [
-            IconButton(
-              onPressed: () => context.go('/cart'),
-              icon: const Icon(
-                Icons.shopping_bag_outlined,
-                color: Colors.black,
+            const SizedBox(height: 12),
+            _textField(
+              controller: _emailController,
+              label: 'Email',
+              keyboardType: TextInputType.emailAddress,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Email is required';
+                }
+                if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
+                  return 'Please enter a valid email';
+                }
+                return null;
+              },
+            ),
+
+            if (user.isSeller) ...[
+              const SizedBox(height: 24),
+              _sectionTitle('Seller Profile'),
+              _textField(
+                controller: _businessNameController,
+                label: 'Business Name',
               ),
-            ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedCategory,
+                decoration: _inputDecoration('Business Category'),
+                items:
+                    _categories
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
+                onChanged: (value) => setState(() => _selectedCategory = value),
+              ),
+              const SizedBox(height: 12),
+              _textField(
+                controller: _businessDescriptionController,
+                label: 'Business Description',
+                maxLines: 3,
+              ),
+
+              const SizedBox(height: 20),
+              _sectionTitle('Business Address'),
+              _textField(controller: _streetController, label: 'Street'),
+              const SizedBox(height: 12),
+              _textField(controller: _cityController, label: 'City'),
+              const SizedBox(height: 12),
+              _textField(controller: _regionController, label: 'Region'),
+              const SizedBox(height: 12),
+              _textField(
+                controller: _phoneController,
+                label: 'Phone',
+                keyboardType: TextInputType.phone,
+              ),
+
+              const SizedBox(height: 20),
+              _sectionTitle('Social Media'),
+              _textField(controller: _instagramController, label: 'Instagram'),
+              const SizedBox(height: 12),
+              _textField(controller: _facebookController, label: 'Facebook'),
+              const SizedBox(height: 12),
+              _textField(controller: _telegramController, label: 'Telegram'),
+
+              const SizedBox(height: 20),
+              _sectionTitle('Specialties'),
+              Row(
+                children: [
+                  Expanded(
+                    child: _textField(
+                      controller: _specialtyController,
+                      label: 'Add a specialty',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(onPressed: _addSpecialty, child: const Text('Add')),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children:
+                    _specialties
+                        .map(
+                          (s) => Chip(
+                            label: Text(s),
+                            deleteIcon: const Icon(Icons.close, size: 16),
+                            onDeleted: () => setState(() => _specialties.remove(s)),
+                          ),
+                        )
+                        .toList(),
+              ),
+            ],
           ],
         ),
-        body: const Center(
-          child: Text(
-            'Tap anywhere to edit your profile.',
-            style: TextStyle(fontSize: 18, color: Colors.black54),
-          ),
+      ),
+    );
+  }
+
+  Widget _buildProfilePhotoSection(user) {
+    final hasRemotePhoto = (user.photoUrl ?? '').isNotEmpty;
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 48,
+          backgroundImage:
+              _selectedImage != null
+                  ? FileImage(_selectedImage!)
+                  : (hasRemotePhoto
+                      ? NetworkImage(normalizeImageUrlForDisplay(user.photoUrl!))
+                      : null),
+          child:
+              _selectedImage == null && !hasRemotePhoto
+                  ? const Icon(Icons.person, size: 48)
+                  : null,
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _isSaving ? null : _pickImage,
+              icon: const Icon(Icons.image_outlined),
+              label: const Text('Change Photo'),
+            ),
+            if (hasRemotePhoto || _selectedImage != null)
+              OutlinedButton.icon(
+                onPressed: _isSaving ? null : _removeProfilePhoto,
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Remove'),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppDesignSystem.onSurface,
         ),
       ),
+    );
+  }
+
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      filled: true,
+      fillColor: AppDesignSystem.surfaceVariant,
+    );
+  }
+
+  Widget _textField({
+    required TextEditingController controller,
+    required String label,
+    int maxLines = 1,
+    TextInputType? keyboardType,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      validator: validator,
+      decoration: _inputDecoration(label),
     );
   }
 }
