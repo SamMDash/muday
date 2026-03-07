@@ -12,20 +12,85 @@ class ChatService {
 
   ChatService(this._apiService);
 
-  Future<List<ChatMessage>> getMessages({
-    required String productId,
-    required String sellerId,
-    int limit = 50,
+  Future<List<ChatConversationSummary>> getConversations({
+    int limit = 20,
     int page = 1,
   }) async {
     final response = await _apiService.get(
-      ApiConfig.getUrl('/chats/messages'),
+      ApiConfig.getUrl('/chats/conversations'),
       queryParameters: {
-        'productId': productId,
-        'sellerId': sellerId,
         'limit': limit,
         'page': page,
       },
+    );
+
+    final payload = response.data;
+    if (payload is! Map || payload['success'] != true) {
+      throw Exception('Failed to fetch chat conversations');
+    }
+
+    final data = payload['data'];
+    if (data is! List) return const [];
+
+    return data
+        .map(
+          (item) => ChatConversationSummary.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        )
+        .toList();
+  }
+
+  Future<ChatConversationSummary> getConversationSummary({
+    required String productId,
+    String? sellerId,
+    String? buyerId,
+  }) async {
+    final queryParameters = <String, dynamic>{};
+    if (sellerId != null && sellerId.trim().isNotEmpty) {
+      queryParameters['sellerId'] = sellerId.trim();
+    }
+    if (buyerId != null && buyerId.trim().isNotEmpty) {
+      queryParameters['buyerId'] = buyerId.trim();
+    }
+
+    final response = await _apiService.get(
+      ApiConfig.getUrl('/chats/conversations/$productId'),
+      queryParameters: queryParameters,
+    );
+
+    final payload = response.data;
+    if (payload is! Map || payload['success'] != true) {
+      throw Exception('Failed to fetch chat details');
+    }
+
+    return ChatConversationSummary.fromJson(
+      Map<String, dynamic>.from(payload['data'] as Map),
+    );
+  }
+
+  Future<List<ChatMessage>> getMessages({
+    required String productId,
+    String? sellerId,
+    String? buyerId,
+    int limit = 50,
+    int page = 1,
+  }) async {
+    final queryParameters = <String, dynamic>{
+      'productId': productId,
+      'limit': limit,
+      'page': page,
+    };
+    if (sellerId != null && sellerId.trim().isNotEmpty) {
+      queryParameters['sellerId'] = sellerId.trim();
+    }
+    if (buyerId != null && buyerId.trim().isNotEmpty) {
+      queryParameters['buyerId'] = buyerId.trim();
+    }
+
+    final response = await _apiService.get(
+      ApiConfig.getUrl('/chats/messages'),
+      queryParameters: queryParameters,
     );
 
     final payload = response.data;
@@ -45,16 +110,24 @@ class ChatService {
 
   Future<ChatMessage> sendMessage({
     required String productId,
-    required String sellerId,
+    String? sellerId,
+    String? buyerId,
     required String text,
   }) async {
+    final data = <String, dynamic>{
+      'productId': productId,
+      'text': text,
+    };
+    if (sellerId != null && sellerId.trim().isNotEmpty) {
+      data['sellerId'] = sellerId.trim();
+    }
+    if (buyerId != null && buyerId.trim().isNotEmpty) {
+      data['buyerId'] = buyerId.trim();
+    }
+
     final response = await _apiService.post(
       ApiConfig.getUrl('/chats/messages'),
-      data: {
-        'productId': productId,
-        'sellerId': sellerId,
-        'text': text,
-      },
+      data: data,
     );
 
     final payload = response.data;
@@ -67,14 +140,22 @@ class ChatService {
 
   Future<void> markMessagesRead({
     required String productId,
-    required String sellerId,
+    String? sellerId,
+    String? buyerId,
   }) async {
+    final data = <String, dynamic>{
+      'productId': productId,
+    };
+    if (sellerId != null && sellerId.trim().isNotEmpty) {
+      data['sellerId'] = sellerId.trim();
+    }
+    if (buyerId != null && buyerId.trim().isNotEmpty) {
+      data['buyerId'] = buyerId.trim();
+    }
+
     await _apiService.patch(
       ApiConfig.getUrl('/chats/messages/read'),
-      data: {
-        'productId': productId,
-        'sellerId': sellerId,
-      },
+      data: data,
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
@@ -10,6 +12,7 @@ import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 class ProductChatScreen extends ConsumerStatefulWidget {
   final String productId;
   final String sellerId;
+  final String? buyerId;
   final String productName;
   final String? sellerName;
 
@@ -17,6 +20,7 @@ class ProductChatScreen extends ConsumerStatefulWidget {
     super.key,
     required this.productId,
     required this.sellerId,
+    this.buyerId,
     required this.productName,
     this.sellerName,
   });
@@ -27,20 +31,25 @@ class ProductChatScreen extends ConsumerStatefulWidget {
 
 class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   final _controller = TextEditingController();
+  final _listController = ScrollController();
   Timer? _pollTimer;
   List<ChatMessage> _messages = const [];
+  ChatConversationSummary? _conversation;
   bool _isLoading = true;
+  bool _isRefreshing = false;
   bool _isSending = false;
   String? _error;
+  String? _resolvedSellerId;
+  String? _resolvedBuyerId;
 
   ChatService get _chatService => ref.read(chatServiceProvider);
 
   @override
   void initState() {
     super.initState();
-    _loadMessages(initial: true);
+    _bootstrapConversation();
     _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      _loadMessages();
+      _loadMessages(silent: true);
     });
   }
 
@@ -48,43 +57,98 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   void dispose() {
     _pollTimer?.cancel();
     _controller.dispose();
+    _listController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadMessages({bool initial = false}) async {
-    if (widget.sellerId.trim().isEmpty) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _error = 'Seller info is missing for this product';
-        });
+  Future<void> _bootstrapConversation() async {
+    try {
+      final summary = await _chatService.getConversationSummary(
+        productId: widget.productId,
+        sellerId: widget.sellerId,
+        buyerId: widget.buyerId,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _conversation = summary;
+        _resolvedSellerId = summary.sellerId;
+        _resolvedBuyerId = summary.buyerId;
+      });
+    } catch (_) {
+      // Keep chat usable even if summary endpoint fails.
+      if (widget.sellerId.trim().isNotEmpty) {
+        _resolvedSellerId = widget.sellerId.trim();
       }
-      return;
+      if (widget.buyerId != null && widget.buyerId!.trim().isNotEmpty) {
+        _resolvedBuyerId = widget.buyerId!.trim();
+      }
+    }
+
+    await _loadMessages(initial: true);
+  }
+
+  List<ChatMessage> _mergeMessages(List<ChatMessage> current, List<ChatMessage> incoming) {
+    final byId = <String, ChatMessage>{};
+    for (final message in current) {
+      byId[message.id] = message;
+    }
+    for (final message in incoming) {
+      byId[message.id] = message;
+    }
+    final merged = byId.values.toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return merged;
+  }
+
+  Future<void> _loadMessages({bool initial = false, bool silent = false}) async {
+    final wasNearBottom = _isNearBottom();
+
+    if (!silent && mounted) {
+      setState(() {
+        _isRefreshing = !initial;
+      });
     }
 
     try {
       final messages = await _chatService.getMessages(
         productId: widget.productId,
-        sellerId: widget.sellerId,
+        sellerId: _resolvedSellerId,
+        buyerId: _resolvedBuyerId,
       );
 
       if (!mounted) return;
+
+      final merged = _mergeMessages(_messages, messages);
+
       setState(() {
-        _messages = messages;
+        _messages = merged;
         _isLoading = false;
+        _isRefreshing = false;
         _error = null;
       });
 
-      if (messages.isNotEmpty) {
+      if (merged.isNotEmpty) {
         await _chatService.markMessagesRead(
           productId: widget.productId,
-          sellerId: widget.sellerId,
+          sellerId: _resolvedSellerId,
+          buyerId: _resolvedBuyerId,
         );
+      }
+
+      if (mounted && (initial || wasNearBottom)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_listController.hasClients) {
+            _listController.jumpTo(_listController.position.maxScrollExtent);
+          }
+        });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
+        _isRefreshing = false;
         if (initial || _messages.isEmpty) {
           _error = 'Failed to load chat messages';
         }
@@ -113,15 +177,26 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     try {
       final sent = await _chatService.sendMessage(
         productId: widget.productId,
-        sellerId: widget.sellerId,
+        sellerId: _resolvedSellerId,
+        buyerId: _resolvedBuyerId,
         text: text,
       );
       if (!mounted) return;
       setState(() {
-        _messages = [sent, ..._messages];
+        _messages = _mergeMessages(_messages, [sent]);
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_listController.hasClients) {
+          _listController.animateTo(
+            _listController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+          );
+        }
       });
     } catch (_) {
       if (!mounted) return;
+      _controller.text = text;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to send message')),
       );
@@ -134,76 +209,194 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     }
   }
 
+  String _formatTime(DateTime dateTime) => DateFormat('h:mm a').format(dateTime);
+
+  String _formatDateLabel(DateTime dateTime) {
+    final now = DateTime.now();
+    final date = DateTime(dateTime.year, dateTime.month, dateTime.day);
+    final today = DateTime(now.year, now.month, now.day);
+    if (date == today) return 'Today';
+    if (date == today.subtract(const Duration(days: 1))) return 'Yesterday';
+    return DateFormat('MMM d, yyyy').format(dateTime);
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  bool _isNearBottom() {
+    if (!_listController.hasClients) return true;
+    final position = _listController.position;
+    return (position.maxScrollExtent - position.pixels) < 80;
+  }
+
+  Widget _buildMessageList(String? currentUserId) {
+    if (_messages.isEmpty) {
+      return Center(
+        child: Text(
+          'Start the conversation about ${widget.productName}',
+          style: AppDesignSystem.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => _loadMessages(),
+      child: ListView.builder(
+        controller: _listController,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        itemCount: _messages.length,
+        itemBuilder: (context, index) {
+          final message = _messages[index];
+          final previous = index > 0 ? _messages[index - 1] : null;
+          final showDayChip = previous == null || !_isSameDay(previous.createdAt, message.createdAt);
+          final isMe = message.senderId == currentUserId;
+
+          return Column(
+            children: [
+              if (showDayChip)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.surfaceVariant,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _formatDateLabel(message.createdAt),
+                      style: AppDesignSystem.bodySmall,
+                    ),
+                  ),
+                ),
+              Align(
+                alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isMe ? AppDesignSystem.primary : AppDesignSystem.surfaceVariant,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          message.text,
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            color: isMe ? AppDesignSystem.onPrimary : AppDesignSystem.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _formatTime(message.createdAt),
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: isMe
+                                    ? AppDesignSystem.onPrimary.withValues(alpha: 0.82)
+                                    : AppDesignSystem.onSurfaceVariant,
+                              ),
+                            ),
+                            if (isMe) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                message.isRead || message.readAt != null ? 'Seen' : 'Delivered',
+                                style: AppDesignSystem.bodySmall.copyWith(
+                                  color: AppDesignSystem.onPrimary.withValues(alpha: 0.82),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    final title = widget.sellerName?.isNotEmpty == true
-        ? 'Chat with ${widget.sellerName}'
-        : 'Chat with seller';
+    final titleName = _conversation?.sellerName ?? widget.sellerName;
+    final title = titleName?.isNotEmpty == true
+        ? 'Chat with $titleName'
+        : 'Product Chat';
     final currentUserId = authState.user?.id;
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title),
+            Text(
+              _conversation?.productName ?? widget.productName,
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/chats'),
+            icon: const Icon(Icons.forum_outlined),
+            tooltip: 'All chats',
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
-            child:
-                _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                    ? Center(
-                      child: Text(
-                        _error!,
-                        style: AppDesignSystem.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                    : _messages.isEmpty
-                    ? Center(
-                      child: Text(
-                        'Start the conversation about ${widget.productName}',
-                        style: AppDesignSystem.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                    : ListView.builder(
-                      reverse: true,
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, index) {
-                        final message = _messages[index];
-                        final isMe = message.senderId == currentUserId;
-                        return Align(
-                          alignment:
-                              isMe
-                                  ? Alignment.centerRight
-                                  : Alignment.centerLeft,
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isMe
-                                      ? AppDesignSystem.primary
-                                      : AppDesignSystem.surfaceVariant,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              message.text,
-                              style: AppDesignSystem.bodyMedium.copyWith(
-                                color:
-                                    isMe
-                                        ? AppDesignSystem.onPrimary
-                                        : AppDesignSystem.onSurface,
-                              ),
-                            ),
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _error!,
+                            style: AppDesignSystem.bodyMedium,
+                            textAlign: TextAlign.center,
                           ),
-                        );
-                      },
+                          const SizedBox(height: 10),
+                          OutlinedButton(
+                            onPressed: () => _loadMessages(initial: true),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
                     ),
+                  )
+                : Stack(
+                    children: [
+                      _buildMessageList(currentUserId),
+                      if (_isRefreshing)
+                        const Positioned(
+                          right: 12,
+                          top: 8,
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                    ],
+                  ),
           ),
           SafeArea(
             top: false,
@@ -214,8 +407,12 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
+                      minLines: 1,
+                      maxLines: 4,
+                      maxLength: 2000,
                       decoration: const InputDecoration(
                         hintText: 'Write a message...',
+                        counterText: '',
                       ),
                       enabled: authState.user != null && !_isSending,
                       onSubmitted: (_) => _sendMessage(),
@@ -223,9 +420,11 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    onPressed: authState.user != null && !_isSending
+                    onPressed: _isSending
+                      ? null
+                      : authState.user != null
                         ? _sendMessage
-                        : null,
+                        : () => LoginPromotionalSheet.show(context),
                     icon: _isSending
                         ? const SizedBox(
                             width: 20,

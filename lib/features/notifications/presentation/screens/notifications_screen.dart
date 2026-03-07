@@ -180,15 +180,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return;
     }
 
-    final sellerId = item.data['sellerId']?.toString();
-    if (sellerId != null && sellerId.isNotEmpty) {
-      context.push('/seller/$sellerId');
+    final chatProductId = item.data['chatProductId']?.toString();
+    if (chatProductId != null && chatProductId.isNotEmpty) {
+      final extra = <String, String>{
+        if ((item.data['sellerId']?.toString() ?? '').isNotEmpty)
+          'sellerId': item.data['sellerId'].toString(),
+        if ((item.data['buyerId']?.toString() ?? '').isNotEmpty)
+          'buyerId': item.data['buyerId'].toString(),
+        if ((item.data['sellerName']?.toString() ?? '').isNotEmpty)
+          'sellerName': item.data['sellerName'].toString(),
+        if ((item.data['productName']?.toString() ?? '').isNotEmpty)
+          'productName': item.data['productName'].toString(),
+      };
+
+      context.push('/product/$chatProductId/chat', extra: extra);
       return;
     }
 
-    final chatProductId = item.data['chatProductId']?.toString();
-    if (chatProductId != null && chatProductId.isNotEmpty) {
-      context.push('/product/$chatProductId/chat');
+    final sellerId = item.data['sellerId']?.toString();
+    if (sellerId != null && sellerId.isNotEmpty) {
+      context.push('/seller/$sellerId');
       return;
     }
   }

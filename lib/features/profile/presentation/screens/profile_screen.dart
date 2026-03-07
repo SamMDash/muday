@@ -42,6 +42,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       actions: [
         if (authState.isAuthenticated)
           IconButton(
+            onPressed: () => context.push('/chats'),
+            icon: const Icon(
+              Icons.chat_bubble_outline,
+              color: AppDesignSystem.onSurface,
+            ),
+          ),
+        if (authState.isAuthenticated)
+          IconButton(
             onPressed: () => context.push('/notifications'),
             icon: const Icon(Icons.notifications_none,
                 color: AppDesignSystem.onSurface),
@@ -393,6 +401,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   icon: Icons.help_outline,
                   title: 'Help Center',
                   onTap: () => context.push('/help-center'),
+                ),
+                _buildMenuItem(
+                  context,
+                  icon: Icons.chat_bubble_outline,
+                  title: 'Messages',
+                  onTap: () => context.push('/chats'),
                 ),
                 _buildMenuItem(
                   context,
