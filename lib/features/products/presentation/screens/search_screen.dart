@@ -5,7 +5,6 @@ import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/providers/search_provider.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/core/utils/logger.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 // ...existing code...
@@ -622,27 +621,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
     return Column(
       children: [
-        // Search categories section (like in the image)
-        Container(
-          padding: const EdgeInsets.all(16),
-          color: Colors.grey[50],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Categories',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _buildCategoryChips(filteredProducts, tabName),
-            ],
-          ),
-        ),
-
         // Popular searches section
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -712,37 +690,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           child: _buildProductGrid(filteredProducts),
         ),
       ],
-    );
-  }
-
-  Widget _buildCategoryChips(List<Product> products, String tabName) {
-    // Get unique categories from filtered products
-    Set<String> categories = products.map((p) => p.category).toSet();
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children:
-          categories.map((category) {
-            return GestureDetector(
-              onTap: () => _performSearch(category),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey[300]!),
-                ),
-                child: Text(
-                  category,
-                  style: const TextStyle(fontSize: 14, color: Colors.black87),
-                ),
-              ),
-            );
-          }).toList(),
     );
   }
 
@@ -870,45 +817,155 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildProductGrid(List<Product> products) {
-    final isSmallScreen = MediaQuery.of(context).size.width < 768;
-    final crossAxisCount = isSmallScreen ? 2 : 3;
-
-    return GridView.builder(
-      padding: const EdgeInsets.all(8),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        childAspectRatio: 0.65,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-      ),
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       itemCount: products.length,
       itemBuilder: (context, index) {
         final product = products[index];
-        return ProductCard(
-          id: product.id,
-          name: product.name,
-          description: product.description,
-          price: product.price,
-          category: product.category,
-          color: product.colors,
-          images: product.images,
-          brand: product.brand,
-          countInStock: product.countInStock,
-          rating: product.rating,
-          numReviews: product.numReviews,
-          material: product.material,
-          discount: product.discount,
-          imageUrl: product.imageUrl,
-          onPress: () {
-            // Navigate to product details using MaterialPageRoute like in the home screen
+        final imageUrl = product.images.isNotEmpty
+            ? product.images.first
+            : null;
+        final hasDiscount = (product.discount ?? 0) > 0;
+
+        return GestureDetector(
+          onTap: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder:
-                    (context) => ProductDetailScreen(productId: product.id),
+                builder: (context) => ProductDetailScreen(productId: product.id),
               ),
             );
           },
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey[200]!, width: 1),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product image on the left
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    color: Colors.grey[100],
+                    child: imageUrl != null && imageUrl.isNotEmpty
+                        ? imageUrl.startsWith('assets/')
+                            ? Image.asset(
+                                imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  Icons.shopping_bag_outlined,
+                                  color: Colors.grey[400],
+                                ),
+                              )
+                            : Image.network(
+                                imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  Icons.shopping_bag_outlined,
+                                  color: Colors.grey[400],
+                                ),
+                              )
+                        : Icon(
+                            Icons.shopping_bag_outlined,
+                            color: Colors.grey[400],
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Product data on the right
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Product name
+                      Text(
+                        product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      // Brand
+                      if (product.brand.isNotEmpty)
+                        Text(
+                          product.brand,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                      // Price and discount
+                      Row(
+                        children: [
+                          Text(
+                            '\$${product.price.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          if (hasDiscount) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              '${product.discount}% OFF',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      // Rating
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: Colors.amber[700],
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            product.rating.toStringAsFixed(1),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '(${product.numReviews})',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );

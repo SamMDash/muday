@@ -566,6 +566,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   TrendReport(
                     trendingProducts: categoryProducts,
                     activePrimaryCategory: brand.name,
+                    onProductTap: (product) {
+                      final productId = product.id ?? product.sId ?? '';
+                      if (productId.isNotEmpty) {
+                        context.push('/product/$productId');
+                      }
+                    },
                   ),
 
                   // Category Spotlight Section
