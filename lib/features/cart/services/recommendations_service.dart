@@ -22,6 +22,7 @@ class RecommendationsService {
       final categories = cartItems.map((item) => item.category).toSet();
       final brands = cartItems.map((item) => item.brand).toSet();
       final priceRange = _calculatePriceRange(cartItems);
+      final cartProductIds = cartItems.map((item) => item.productId).toSet();
 
       // Generate recommendations based on cart analysis
       final recommendations = <Product>[];
@@ -35,12 +36,14 @@ class RecommendationsService {
       // 3. Trending/popular items (30% of recommendations)
       recommendations.addAll(await _getTrendingItems());
 
-      // Remove duplicates and limit to 6 items
+      // Remove duplicates, items already in cart, and limit to 6 items
       final uniqueRecommendations = <Product>[];
       final seenIds = <String>{};
 
       for (final item in recommendations) {
-        if (!seenIds.contains(item.id) && uniqueRecommendations.length < 6) {
+        if (!seenIds.contains(item.id) && 
+            !cartProductIds.contains(item.id) && 
+            uniqueRecommendations.length < 6) {
           uniqueRecommendations.add(item);
           seenIds.add(item.id);
         }
@@ -61,6 +64,8 @@ class RecommendationsService {
           (products) => products.take(4).toList(),
         );
       }
+
+      final cartProductIds = cartItems.map((item) => item.productId).toSet();
 
       final hasClothing = _hasCategory(cartItems, [
         'habesha-kemis',
@@ -92,11 +97,24 @@ class RecommendationsService {
         addOns.addAll(await _getItemsByCategory('Belts'));
       }
 
-      return addOns.isEmpty
+      // Filter out items already in cart and remove duplicates
+      final uniqueAddOns = <Product>[];
+      final seenIds = <String>{};
+      
+      for (final item in addOns) {
+        if (!seenIds.contains(item.id) && 
+            !cartProductIds.contains(item.id) && 
+            uniqueAddOns.length < 6) {
+          uniqueAddOns.add(item);
+          seenIds.add(item.id);
+        }
+      }
+
+      return uniqueAddOns.isEmpty
           ? await _getPopularItems().then(
-            (products) => products.take(4).toList(),
+            (products) => products.where((p) => !cartProductIds.contains(p.id)).take(6).toList(),
           )
-          : addOns.take(6).toList();
+          : uniqueAddOns;
     } catch (e) {
       return [];
     }
@@ -122,7 +140,6 @@ class RecommendationsService {
       return [];
     }
   }
-
 
   /// Get popular/trending items for empty cart
   Future<List<Product>> _getPopularItems() async {

@@ -192,7 +192,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 subtotal: cartState.subtotal,
                 discountAmount: cartState.discountAmount,
                 onCheckout: () {
-                  // Navigate to checkout
+                  // Navigate to checkout shipping screen
+                  GoRouter.of(context).push('/checkout/shipping');
                 },
               ),
             ),

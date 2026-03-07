@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 
 /// A reusable grid component for displaying product cards across the app
@@ -205,16 +205,7 @@ class ProductGrid extends ConsumerWidget {
              }
            },
            onAddToCart: () {
-             final cartNotifier = ref.read(cartProviderNotifier.notifier);
-             final cartItem =
-                 createCartItemCallback != null
-                     ? createCartItemCallback!(product)
-                     : ProductGrid.createDefaultCartItem(product);
-             cartNotifier.addToCart(cartItem);
-
-             ScaffoldMessenger.of(context).showSnackBar(
-               const SnackBar(content: Text('Added to cart')),
-             );
+             AddToCartBottomSheet.show(context, product);
            },
          );
        },
@@ -345,17 +336,8 @@ class ProductGrid extends ConsumerWidget {
               }
             },
             onAddToCart: () {
-              // Add to cart - use provided callback or default
-              final cartNotifier = ref.read(cartProviderNotifier.notifier);
-              final cartItem =
-                  createCartItemCallback != null
-                      ? createCartItemCallback!(product)
-                      : ProductGrid.createDefaultCartItem(product);
-              cartNotifier.addToCart(cartItem);
-
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Added to cart')));
+              // Show selection sheet before adding to cart
+              AddToCartBottomSheet.show(context, product);
             },
           );
         },

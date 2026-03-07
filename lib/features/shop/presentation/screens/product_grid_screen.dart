@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/products/services/product_service.dart';
@@ -11,6 +10,7 @@ import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 
 class ProductGridScreen extends ConsumerStatefulWidget {
   final String brand;
@@ -242,10 +242,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   void _addToCart(Product product) {
-    ref.read(cartProviderNotifier.notifier).addToCart(_toCartItem(product));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Added to cart')));
+    AddToCartBottomSheet.show(context, product);
   }
 
   @override

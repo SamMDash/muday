@@ -5,8 +5,6 @@ import 'package:zemen/features/products/services/product_service.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import '../../../../../features/products/presentation/providers/product_provider.dart';
-import 'package:zemen/shared/utils/image_url_resolver.dart';
-import 'package:zemen/shared/widgets/error_boundary_image.dart';
 
 class TrendReport extends ConsumerStatefulWidget {
   /// Real trending products to display

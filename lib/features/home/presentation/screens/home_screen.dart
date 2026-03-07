@@ -9,7 +9,6 @@ import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
@@ -19,6 +18,7 @@ import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/core/services/data_preloader.dart';
 import 'package:zemen/core/services/image_preloader.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
+import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
@@ -743,13 +743,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     }
                                   },
                                   onAddToCart: () {
-                                    final cartNotifier = ref.read(cartProviderNotifier.notifier);
-                                    cartNotifier.addToCart(
-                                      ProductGrid.createDefaultCartItem(product),
-                                    );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Added to cart')),
-                                    );
+                                    AddToCartBottomSheet.show(context, product);
                                   },
                                 ),
                               );
