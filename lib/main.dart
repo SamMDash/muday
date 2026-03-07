@@ -31,6 +31,9 @@ import 'features/profile/presentation/screens/reset_password_screen.dart'; // Ad
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/profile/presentation/screens/edit_profile_screen.dart'; // Added import for EditProfileScreen
 import 'features/profile/presentation/screens/edit_seller_profile_screen.dart'; // Added import for EditSellerProfileScreen
+import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
+import 'features/profile/presentation/screens/saved_addresses_screen.dart'; // Added import for SavedAddressesScreen
+import 'features/profile/presentation/screens/payment_methods_screen.dart'; // Added import for PaymentMethodsScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
@@ -532,6 +535,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/edit-seller-profile',
         name: 'editSellerProfile',
         builder: (context, state) => const EditSellerProfileScreen(),
+      ),
+      GoRoute(
+        path: '/admin-tools',
+        name: 'adminTools',
+        builder: (context, state) => const AdminToolsScreen(),
+      ),
+      // Saved Addresses Route
+      GoRoute(
+        path: '/addresses',
+        name: 'addresses',
+        builder: (context, state) => const SavedAddressesScreen(),
+      ),
+      // Payment Methods Route
+      GoRoute(
+        path: '/payment-methods',
+        name: 'paymentMethods',
+        builder: (context, state) => const PaymentMethodsScreen(),
       ),
       // Notifications Route
       GoRoute(
