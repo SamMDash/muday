@@ -36,6 +36,7 @@ class EnhancedSizeSelector extends ConsumerStatefulWidget {
   final String Function(dynamic size)? sizeDisplayBuilder;
 
   const EnhancedSizeSelector({
+    super.key,
     required this.availableSizes,
     required this.onSizeChanged,
     this.selectedSizeId,
@@ -275,7 +276,7 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
                               ),
                               borderRadius: BorderRadius.circular(10),
                               color: isSelected
-                                  ? AppDesignSystem.primaryContainer
+                                  ? AppDesignSystem.surfaceContainer
                                   : Colors.white,
                               boxShadow: isSelected
                                   ? [

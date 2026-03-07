@@ -45,6 +45,7 @@ class ProductPreviewWidget extends ConsumerWidget {
   final bool isFullScreen;
 
   const ProductPreviewWidget({
+    super.key,
     required this.productName,
     required this.productDescription,
     required this.basePrice,
@@ -371,7 +372,7 @@ class ProductPreviewWidget extends ConsumerWidget {
                   ),
                   borderRadius: BorderRadius.circular(8),
                   color: isSelected
-                      ? AppDesignSystem.primaryContainer
+                      ? AppDesignSystem.surfaceContainer
                       : Colors.white,
                 ),
                 child: Column(

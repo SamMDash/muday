@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/design/app_design_system.dart';
+import '../../../../../core/design/app_design_system.dart';
 
 /// Product form field validators
 class ProductFormValidators {
@@ -257,7 +257,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
           children: [
             Text(
               widget.label,
-              style: AppDesignSystem.typography.bodyMedium?.copyWith(
+              style: AppDesignSystem.bodyMedium.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -277,7 +277,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
             controller: widget.controller,
             decoration: InputDecoration(
               hintText: widget.hint ?? widget.helperText,
-              hintStyle: AppDesignSystem.typography.bodyMedium?.copyWith(
+              hintStyle: AppDesignSystem.bodyMedium.copyWith(
                 color: Colors.grey[500],
               ),
               prefixIcon: widget.prefixIcon,
@@ -345,7 +345,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
               Expanded(
                 child: Text(
                   _errorText ?? '',
-                  style: AppDesignSystem.typography.bodySmall?.copyWith(
+                  style: AppDesignSystem.bodySmall.copyWith(
                     color: Colors.red,
                     fontWeight: FontWeight.w500,
                   ),
@@ -358,7 +358,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
         else if (widget.helperText != null)
           Text(
             widget.helperText ?? '',
-            style: AppDesignSystem.typography.bodySmall?.copyWith(
+            style: AppDesignSystem.bodySmall.copyWith(
               color: Colors.grey[600],
             ),
             maxLines: 2,
@@ -371,7 +371,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               '${widget.controller.text.length}/${widget.maxLength}',
-              style: AppDesignSystem.typography.bodySmall?.copyWith(
+              style: AppDesignSystem.bodySmall.copyWith(
                 color: Colors.grey[500],
               ),
             ),
@@ -383,7 +383,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
   Widget? _buildSuffixIcon(bool hasValue, bool hasError) {
     if (hasError) {
       return const Icon(
-        Icons.close_circle,
+        Icons.cancel,
         color: Colors.red,
         size: 20,
       );
@@ -468,7 +468,7 @@ class _EnhancedDropdownFormFieldState<T>
           children: [
             Text(
               widget.label,
-              style: AppDesignSystem.typography.bodyMedium?.copyWith(
+              style: AppDesignSystem.bodyMedium.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -483,7 +483,7 @@ class _EnhancedDropdownFormFieldState<T>
 
         // Dropdown with error styling
         DropdownButtonFormField<T>(
-          value: _value,
+          initialValue: _value,
           items: widget.items,
           onChanged: _handleChanged,
           decoration: InputDecoration(
@@ -542,7 +542,7 @@ class _EnhancedDropdownFormFieldState<T>
               Expanded(
                 child: Text(
                   _errorText ?? '',
-                  style: AppDesignSystem.typography.bodySmall?.copyWith(
+                  style: AppDesignSystem.bodySmall.copyWith(
                     color: Colors.red,
                     fontWeight: FontWeight.w500,
                   ),

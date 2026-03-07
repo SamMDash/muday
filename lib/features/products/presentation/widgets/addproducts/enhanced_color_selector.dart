@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/features/products/presentation/widgets/color_picker.dart';
+import 'package:zemen/features/products/presentation/widgets/addproducts/color_picker.dart';
 
 /// Enhanced color selector widget for variant creation with improved UX
 /// 
@@ -30,6 +30,7 @@ class EnhancedColorSelector extends ConsumerStatefulWidget {
   final String category;
 
   const EnhancedColorSelector({
+    super.key,
     required this.onColorChanged,
     this.selectedColorId,
     this.title = 'Select Color',
@@ -48,8 +49,6 @@ class _EnhancedColorSelectorState extends ConsumerState<EnhancedColorSelector> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 600;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

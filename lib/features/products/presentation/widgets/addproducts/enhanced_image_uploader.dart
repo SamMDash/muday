@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/design/app_design_system.dart';
+import '../../../../../core/design/app_design_system.dart';
 
 /// Enhanced image upload widget with drag-drop, reordering, and better preview
 class EnhancedImageUploader extends ConsumerStatefulWidget {
@@ -30,7 +30,6 @@ class EnhancedImageUploader extends ConsumerStatefulWidget {
 
 class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
   late List<XFile> _images;
-  int? _draggedIndex;
 
   @override
   void initState() {
@@ -121,7 +120,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
               children: [
                 Text(
                   widget.title,
-                  style: AppDesignSystem.typography.bodyLarge?.copyWith(
+                  style: AppDesignSystem.bodyLarge.copyWith(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
@@ -139,7 +138,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                     ),
                     child: Text(
                       '${_images.length}/${widget.maxImages}',
-                      style: AppDesignSystem.typography.bodySmall?.copyWith(
+                      style: AppDesignSystem.bodySmall.copyWith(
                         color: Colors.blue,
                         fontWeight: FontWeight.w600,
                       ),
@@ -193,7 +192,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
             padding: const EdgeInsets.only(top: 12),
             child: Text(
               'Drag images to reorder • Tap X to remove',
-              style: AppDesignSystem.typography.bodySmall?.copyWith(
+              style: AppDesignSystem.bodySmall.copyWith(
                 color: Colors.grey[600],
               ),
             ),
@@ -225,7 +224,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           const SizedBox(height: 12),
           Text(
             'No images added',
-            style: AppDesignSystem.typography.bodyLarge?.copyWith(
+            style: AppDesignSystem.bodyLarge.copyWith(
               color: Colors.grey[600],
               fontWeight: FontWeight.w600,
             ),
@@ -233,7 +232,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           const SizedBox(height: 8),
           Text(
             'Add at least one product image to continue',
-            style: AppDesignSystem.typography.bodySmall?.copyWith(
+            style: AppDesignSystem.bodySmall.copyWith(
               color: Colors.grey[500],
             ),
             textAlign: TextAlign.center,
@@ -260,8 +259,8 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
         child: _buildImageTile(index),
       ),
       child: DragTarget<int>(
-        onAccept: (draggedIndex) {
-          _reorderImages(draggedIndex, index);
+        onAcceptWithDetails: (details) {
+          _reorderImages(details.data, index);
         },
         builder: (context, acceptedFiles, rejectedFiles) {
           return _buildImageTile(index);
