@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../presentation/providers/attribute_provider.dart';
+import '../../data/models/attribute_models.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_draft_service.dart';
 import 'package:uuid/uuid.dart';
@@ -27,6 +28,19 @@ class AddProductScreen extends ConsumerStatefulWidget {
 }
 
 class _AddProductScreenState extends ConsumerState<AddProductScreen> {
+  static const List<Map<String, String>> _fallbackSizeOptions = [
+    {'id': 'XS', 'displayName': 'XS'},
+    {'id': 'S', 'displayName': 'S'},
+    {'id': 'M', 'displayName': 'M'},
+    {'id': 'L', 'displayName': 'L'},
+    {'id': 'XL', 'displayName': 'XL'},
+    {'id': 'XXL', 'displayName': 'XXL'},
+    {'id': '38', 'displayName': 'EU 38'},
+    {'id': '40', 'displayName': 'EU 40'},
+    {'id': '42', 'displayName': 'EU 42'},
+    {'id': '44', 'displayName': 'EU 44'},
+  ];
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -2391,9 +2405,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Single Size Selection for current variant
   Widget _buildSingleSizeSelector() {
     final availableSizes = ref.watch(categorySizesProvider);
+    final sizeOptions = _normalizeSizeOptions(availableSizes);
 
     return EnhancedSizeSelector(
-      availableSizes: availableSizes,
+      availableSizes: sizeOptions,
       selectedSizeId: _currentVariantSizeId,
       onSizeChanged: (sizeId) {
         setState(() {
@@ -2403,7 +2418,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       title: 'Select Size',
       required: true,
       helperText: 'Choose the size for this variant',
-      isLoading: availableSizes.isEmpty,
+      isLoading: false,
       sizeDisplayBuilder: (size) {
         if (size is Map && size.containsKey('displayName')) {
           return size['displayName'] as String;
@@ -2414,6 +2429,49 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return size.toString();
       },
     );
+  }
+
+  List<Map<String, String>> _normalizeSizeOptions(List<dynamic> rawSizes) {
+    final normalized = <Map<String, String>>[];
+
+    for (final size in rawSizes) {
+      if (size is AttributeValue) {
+        normalized.add({
+          'id': size.id,
+          'displayName':
+              size.displayName.isNotEmpty ? size.displayName : size.value,
+        });
+        continue;
+      }
+
+      if (size is Map) {
+        final id =
+            (size['id'] ?? size['_id'] ?? size['value'] ?? size['name'])
+                ?.toString();
+        final label =
+            (size['displayName'] ?? size['value'] ?? size['name'] ?? size['id'])
+                ?.toString();
+
+        if (id != null && id.isNotEmpty && label != null && label.isNotEmpty) {
+          normalized.add({'id': id, 'displayName': label});
+        }
+      }
+    }
+
+    return normalized.isNotEmpty ? normalized : _fallbackSizeOptions;
+  }
+
+  String _resolveSizeLabel(String? sizeId, List<dynamic> rawSizes) {
+    if (sizeId == null || sizeId.isEmpty) return 'Unknown Size';
+
+    final options = _normalizeSizeOptions(rawSizes);
+    for (final option in options) {
+      if (option['id'] == sizeId) {
+        return option['displayName'] ?? sizeId;
+      }
+    }
+
+    return sizeId;
   }
 
   /// Variant-specific image section
@@ -2459,8 +2517,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     final colorLabel =
         colors.firstWhere((c) => c.id == _currentVariantColorId).displayName;
-    final sizeLabel =
-        sizes.firstWhere((s) => s.id == _currentVariantSizeId).displayName;
+    final sizeLabel = _resolveSizeLabel(_currentVariantSizeId, sizes);
 
     final variant = {
       'id': '${_currentVariantColorId}_$_currentVariantSizeId',

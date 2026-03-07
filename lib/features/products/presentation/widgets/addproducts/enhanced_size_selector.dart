@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/products/data/models/attribute_models.dart';
 
 /// Enhanced size selector widget for variant creation with improved UX
 /// 
@@ -77,6 +78,10 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
       return widget.sizeDisplayBuilder!(size);
     }
 
+    if (size is AttributeValue) {
+      return size.displayName.isNotEmpty ? size.displayName : size.value;
+    }
+
     // Default behavior: try to access displayName or name properties
     if (size is Map && size.containsKey('displayName')) {
       return size['displayName'] as String;
@@ -90,6 +95,10 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
   }
 
   String _getSizeId(dynamic size) {
+    if (size is AttributeValue) {
+      return size.id;
+    }
+
     if (size is Map && size.containsKey('id')) {
       return size['id'] as String;
     }
