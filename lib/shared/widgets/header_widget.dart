@@ -7,6 +7,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Added import for TabsScreen navigation
 import 'package:zemen/shared/widgets/app_logo.dart';
 
@@ -108,6 +109,20 @@ class HeaderWidget extends ConsumerWidget {
             const SizedBox(width: 4),
             Consumer(
               builder: (context, ref, _) {
+                final notificationState = ref.watch(notificationProvider);
+                final unreadCount = notificationState.unreadCount;
+
+                return _buildActionButton(
+                  icon: Icons.notifications_outlined,
+                  badgeCount: unreadCount,
+                  theme: theme,
+                  onPressed: () => context.push('/notifications'),
+                );
+              },
+            ),
+            const SizedBox(width: 4),
+            Consumer(
+              builder: (context, ref, _) {
                 final cartState = ref.watch(cartProviderNotifier);
                 final totalCartItems = cartState.items.length;
 
@@ -175,13 +190,20 @@ class HeaderWidget extends ConsumerWidget {
             const SizedBox(width: 8),
 
             // Notifications
-            _buildActionButton(
-              icon: Icons.notifications_outlined,
-              theme: theme,
-              onPressed: () => context.push('/notifications'),
-              badgeCount: 0, // Replace with actual count when available
-              showLabel: false,
-              label: 'Notifications',
+            Consumer(
+              builder: (context, ref, _) {
+                final notificationState = ref.watch(notificationProvider);
+                final unreadCount = notificationState.unreadCount;
+
+                return _buildActionButton(
+                  icon: Icons.notifications_outlined,
+                  theme: theme,
+                  badgeCount: unreadCount,
+                  onPressed: () => context.push('/notifications'),
+                  showLabel: false,
+                  label: 'Notifications',
+                );
+              },
             ),
             const SizedBox(width: 8),
 

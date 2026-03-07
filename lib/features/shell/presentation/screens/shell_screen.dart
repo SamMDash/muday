@@ -10,6 +10,7 @@ import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
 import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 
@@ -40,10 +41,18 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   @override
   void initState() {
     super.initState();
-    // Fetch cart and wishlist data when shell initializes
+    // Fetch cart, wishlist, and notifications data when shell initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(cartProviderNotifier.notifier).fetchCart();
       ref.read(wishlistProvider.notifier).fetchWishlist();
+      ref.read(notificationProvider.notifier).initialize();
+
+      final authState = ref.read(authServiceProvider);
+      if (authState.isAuthenticated) {
+        ref
+            .read(notificationProvider.notifier)
+            .syncPushTokenForAuthenticatedUser();
+      }
     });
   }
 
@@ -58,17 +67,22 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           !previous.isAuthenticated &&
           current.isAuthenticated &&
           !_hasSignedIn) {
-        // User just signed in, sync local data to server
+        // User just signed in, sync local data to server and fetch notifications
         _hasSignedIn = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           ref.read(wishlistProvider.notifier).syncLocalWishlistToServer();
           ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
+          ref.read(notificationProvider.notifier).initialize();
+          ref
+              .read(notificationProvider.notifier)
+              .syncPushTokenForAuthenticatedUser();
         });
       } else if (previous != null &&
           previous.isAuthenticated &&
           !current.isAuthenticated) {
         // User signed out, reset the flag
         _hasSignedIn = false;
+        ref.read(notificationProvider.notifier).unregisterCurrentDeviceToken();
       }
     });
 
