@@ -41,6 +41,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   final List<String> _specialties = [];
   File? _selectedImage;
   bool _isSaving = false;
+  String? _loadedUserId;
 
   @override
   void initState() {
@@ -51,6 +52,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   void _loadFromUser() {
     final user = ref.read(authServiceProvider).user;
     if (user == null) return;
+
+    _loadedUserId = user.id;
 
     _nameController.text = user.name;
     _emailController.text = user.email;
@@ -79,6 +82,16 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           ..clear()
           ..addAll(specialties.map((e) => '$e').where((e) => e.isNotEmpty));
       }
+    }
+  }
+
+  void _syncFormFromUserIfNeeded() {
+    final user = ref.read(authServiceProvider).user;
+    if (user == null || _loadedUserId == user.id) return;
+
+    _loadFromUser();
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -201,6 +214,10 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncFormFromUserIfNeeded();
+    });
 
     return Scaffold(
       backgroundColor: AppDesignSystem.surface,

@@ -138,13 +138,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       if (response.statusCode == 200) {
         final userData = response.data;
-        final user = User(
-          id: userData['_id'] ?? userData['id'],
-          name: userData['name'],
-          email: userData['email'],
-          displayName: userData['name'],
-          role: userData['role'] ?? 'buyer',
-        );
+        final user = User.fromJson(Map<String, dynamic>.from(userData));
 
         // Save user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
@@ -177,6 +171,11 @@ class AuthService extends StateNotifier<AuthState> {
       _logAnalyticsEvent('profile_fetch_error', {'error': e.toString()});
       // Don't log out automatically on network errors
     }
+  }
+
+  Future<void> _persistUser(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userDataKey, json.encode(user.toJson()));
   }
 
   /// Setup automatic token refresh before it expires
@@ -939,7 +938,11 @@ class AuthService extends StateNotifier<AuthState> {
 
       if (response.statusCode == 200) {
         final userData = response.data['user'];
-        final updatedUser = User.fromJson(userData);
+        final updatedUser = User.fromJson(
+          Map<String, dynamic>.from(userData as Map),
+        );
+
+        await _persistUser(updatedUser);
 
         // Update local state
         state = state.withAuth(
@@ -1002,7 +1005,11 @@ class AuthService extends StateNotifier<AuthState> {
         final userData = response.data['user'];
 
         if (userData != null) {
-          final updatedUser = User.fromJson(userData);
+          final updatedUser = User.fromJson(
+            Map<String, dynamic>.from(userData as Map),
+          );
+
+          await _persistUser(updatedUser);
 
           // Update local state
           state = state.withAuth(
