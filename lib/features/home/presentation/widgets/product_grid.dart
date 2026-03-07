@@ -26,6 +26,7 @@ class ProductGrid extends ConsumerWidget {
   final EdgeInsetsGeometry? padding;
   final ScrollPhysics? physics;
   final String? heroTagPrefix;
+  final Function(dynamic)? onRemoveFavorite; // Custom remove callback for wishlist
 
   /// Creates a responsive product grid that can be reused across the app
   ///
@@ -37,6 +38,7 @@ class ProductGrid extends ConsumerWidget {
   /// [padding] - Optional custom padding that overrides horizontalPadding if provided
   /// [physics] - ScrollPhysics to use (defaults to NeverScrollableScrollPhysics)
   /// [heroTagPrefix] - Optional prefix for Hero tags to ensure uniqueness across different contexts
+  /// [onRemoveFavorite] - Optional custom callback for removing from wishlist (e.g., with undo support)
   const ProductGrid({
     super.key,
     required this.products,
@@ -47,6 +49,7 @@ class ProductGrid extends ConsumerWidget {
     this.padding,
     this.physics,
     this.heroTagPrefix,
+    this.onRemoveFavorite,
   });
 
   /// Helper method to create a CartItem from a product
@@ -183,10 +186,14 @@ class ProductGrid extends ConsumerWidget {
              final authState = ref.read(authServiceProvider);
 
              if (isInWishlist) {
-               wishlistNotifier.removeFromWishlist(product.id);
-               ScaffoldMessenger.of(context).showSnackBar(
-                 const SnackBar(content: Text('Removed from wishlist')),
-               );
+               if (onRemoveFavorite != null) {
+                 onRemoveFavorite!(product);
+               } else {
+                 wishlistNotifier.removeFromWishlist(product.id);
+                 ScaffoldMessenger.of(context).showSnackBar(
+                   const SnackBar(content: Text('Removed from wishlist')),
+                 );
+               }
              } else {
                final cartItem =
                    createCartItemCallback != null
@@ -310,11 +317,15 @@ class ProductGrid extends ConsumerWidget {
               final authState = ref.read(authServiceProvider);
 
               if (isInWishlist) {
-                // Remove from wishlist
-                wishlistNotifier.removeFromWishlist(product.id);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Removed from wishlist')),
-                );
+                if (onRemoveFavorite != null) {
+                  onRemoveFavorite!(product);
+                } else {
+                  // Remove from wishlist
+                  wishlistNotifier.removeFromWishlist(product.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Removed from wishlist')),
+                  );
+                }
               } else {
                 // Add to wishlist - use provided callback or default
                 final cartItem =

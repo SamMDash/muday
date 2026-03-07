@@ -34,6 +34,10 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     _loadInitialWishlist();
   }
 
+  void clearError() {
+    state = WishlistState(items: state.items);
+  }
+
   /// Load wishlist on initialization - starts with local storage
   Future<void> _loadInitialWishlist() async {
     final localItems = await WishlistStorage.getLocalWishlist();
@@ -268,6 +272,34 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       state = WishlistState(
         error: e.toString(),
         items: state.items
+      );
+    }
+  }
+
+  Future<void> clearWishlist() async {
+    final existingItems = List<CartItem>.from(state.items);
+    state = WishlistState(items: const [], isLoading: false);
+
+    try {
+      await WishlistStorage.clearLocalWishlist();
+
+      final token = await TokenStorage.getToken();
+      if (token != null && existingItems.isNotEmpty) {
+        for (final item in existingItems) {
+          final productId = item.productId;
+          if (productId.isEmpty) continue;
+
+          await http.delete(
+            Uri.parse('${ApiConfig.wishlistUrl}/$productId'),
+            headers: {'Authorization': 'Bearer $token'},
+          );
+        }
+      }
+    } catch (e) {
+      // Restore items when clear fails so user does not lose local state.
+      state = WishlistState(
+        items: existingItems,
+        error: 'Failed to clear wishlist',
       );
     }
   }
