@@ -219,6 +219,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     setState(() {
       selectedColorIndex = index;
       _selectedColorId = colorId;
+      _selectedSizeId = null;
       _updateImageForVariant();
     });
   }
@@ -227,35 +228,43 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (widget.variants == null || widget.variants!.isEmpty) {
       // Fallback to legacy images array
       if (widget.images.isNotEmpty) {
-        setState(() {
-          _currentVariantImages = widget.images;
-          _currentImageIndex =
-              selectedColorIndex < widget.images.length
-                  ? selectedColorIndex
-                  : 0;
-          _currentImageUrl = widget.images[_currentImageIndex];
-        });
+        _currentVariantImages = widget.images;
+        _currentImageIndex =
+            selectedColorIndex < widget.images.length ? selectedColorIndex : 0;
+        _currentImageUrl = widget.images[_currentImageIndex];
       }
       return;
     }
 
-    // Find variant matching the selected color (and size if selected)
-    final matchingVariant = widget.variants!.firstWhere((variant) {
+    // Try exact color + size ID match first.
+    final exactMatch = widget.variants!.where((variant) {
       final colorMatches =
           _selectedColorId == null ||
           variant.attributes['color'] == _selectedColorId;
       final sizeMatches =
           _selectedSizeId == null ||
-          variant.attributes['size'] == _selectedSizeId;
+          variant.attributes['size'] == _selectedSizeId ||
+          variant.attributeLabels['size'] == _selectedSizeId;
       return colorMatches && sizeMatches;
-    }, orElse: () => widget.variants!.first);
+    }).toList();
+
+    ProductVariant matchingVariant;
+    if (exactMatch.isNotEmpty) {
+      matchingVariant = exactMatch.first;
+    } else {
+      // If size did not match, still switch to a variant that matches selected color.
+      final colorOnly = widget.variants!.where((variant) {
+        return _selectedColorId == null ||
+            variant.attributes['color'] == _selectedColorId;
+      }).toList();
+      matchingVariant = colorOnly.isNotEmpty ? colorOnly.first : widget.variants!.first;
+    }
 
     if (matchingVariant.images.isNotEmpty) {
-      setState(() {
-        _currentVariantImages = matchingVariant.images;
-        _currentImageIndex = 0; // Reset to first image of new variant
-        _currentImageUrl = matchingVariant.images.first;
-      });
+      _currentVariantImages = matchingVariant.images;
+      _currentImageIndex = 0; // Reset to first image of new variant
+      _currentImageUrl = matchingVariant.images.first;
+      _selectedSizeId = matchingVariant.attributes['size'] ?? _selectedSizeId;
     }
   }
 
@@ -557,8 +566,19 @@ class ProductCardState extends ConsumerState<ProductCard>
   ) {
     return Stack(
       children: [
-        // Product Image
-        _buildProductImage(imageHeight),
+        // Product Image with swipe navigation
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity < -120) {
+              _nextImage();
+            } else if (velocity > 120) {
+              _previousImage();
+            }
+          },
+          child: _buildProductImage(imageHeight),
+        ),
 
         // Image navigation arrows (show when multiple images)
         if (_currentVariantImages.length > 1)
@@ -1111,10 +1131,29 @@ class ProductCardState extends ConsumerState<ProductCard>
   }
 
   void _onSizeSelected(String sizeLabel) {
+    final resolvedSizeId = _resolveSizeIdFromLabel(sizeLabel);
+
     setState(() {
-      _selectedSizeId = sizeLabel;
+      _selectedSizeId = resolvedSizeId ?? sizeLabel;
       _updateImageForVariant();
     });
+  }
+
+  String? _resolveSizeIdFromLabel(String sizeLabel) {
+    if (widget.variants == null || widget.variants!.isEmpty) return null;
+
+    for (final variant in widget.variants!) {
+      final colorMatches =
+          _selectedColorId == null ||
+          variant.attributes['color'] == _selectedColorId;
+      if (!colorMatches) continue;
+
+      if (variant.attributeLabels['size'] == sizeLabel) {
+        return variant.attributes['size'];
+      }
+    }
+
+    return null;
   }
 
   bool _isLightColor(Color color) {

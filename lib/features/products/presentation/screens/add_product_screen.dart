@@ -133,6 +133,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // UI state
   int _currentStep = 0; // Track current step (0-3)
+  bool _isPublishing = false;
+  String _publishingStatusText = 'Preparing your product for publishing...';
 
   // Progress tracking and auto-save
   bool _isAutoSaving = false;
@@ -764,9 +766,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     final completedSteps = _getCompletedSteps();
     final totalSteps = 4;
 
-    return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      appBar: AppBar(
+    return Stack(
+      children: [
+        Scaffold(
+          backgroundColor: AppDesignSystem.background,
+          appBar: AppBar(
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: AppDesignSystem.background,
@@ -816,8 +820,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(
+          body: Container(
+            decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
               AppDesignSystem.surfaceContainerHigh.withValues(alpha: 0.65),
@@ -827,9 +831,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             end: Alignment.bottomCenter,
           ),
         ),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -904,6 +908,71 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 // Draft and Publish buttons (only on Preview section - step 3)
                 if (_currentStep == 3) _buildActionButtons(),
                 if (_currentStep == 3) const SizedBox(height: 24),
+              ],
+            ),
+              ),
+            ),
+          ),
+        ),
+        if (_isPublishing) _buildPublishingOverlay(),
+      ],
+    );
+  }
+
+  Widget _buildPublishingOverlay() {
+    return Positioned.fill(
+      child: ColoredBox(
+        color: Colors.black.withValues(alpha: 0.45),
+        child: Center(
+          child: Container(
+            width: 360,
+            margin: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.2),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.primary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(strokeWidth: 3),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Publishing Product',
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _publishingStatusText,
+                  textAlign: TextAlign.center,
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1048,11 +1117,24 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               Expanded(
                 flex: 2,
                 child: ElevatedButton.icon(
-                  onPressed: _isProductValid() ? _submitProduct : null,
-                  icon: const Icon(Icons.publish, size: 18),
-                  label: const Text(
-                    'Publish Product',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  onPressed:
+                      (_isProductValid() && !_isPublishing)
+                          ? _submitProduct
+                          : null,
+                  icon:
+                      _isPublishing
+                          ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppDesignSystem.onPrimary,
+                            ),
+                          )
+                          : const Icon(Icons.publish, size: 18),
+                  label: Text(
+                    _isPublishing ? 'Publishing...' : 'Publish Product',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppDesignSystem.primary,
@@ -3233,6 +3315,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       );
     }
 
+    if (mounted) {
+      setState(() {
+        _isPublishing = true;
+        _publishingStatusText = 'Uploading variant images and preparing data...';
+      });
+    }
+
     // Submit product logic
     try {
       // Generate unique SKU if not provided
@@ -3250,6 +3339,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       final basePrice = double.tryParse(_priceController.text.trim()) ?? 0;
 
       for (final variant in _createdVariants) {
+        if (mounted) {
+          setState(() {
+            _publishingStatusText =
+                'Uploading images for ${variant['colorLabel']} / ${variant['sizeLabel']}...';
+          });
+        }
+
         final variantImages = variant['images'] as List<XFile>;
         final orderedImages = List<XFile>.from(variantImages);
         final requestedCoverIndex = (variant['coverIndex'] as int?) ?? 0;
@@ -3402,18 +3498,46 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           .addProduct(productData);
 
       if (product != null && mounted) {
+        setState(() {
+          _publishingStatusText =
+              'Product published successfully. Redirecting...';
+        });
+
+        await Future.delayed(const Duration(milliseconds: 900));
+        if (!mounted) return;
+
+        // Close publishing overlay before showing confirmation dialog.
+        setState(() {
+          _isPublishing = false;
+        });
+
         // Clear form after successful submission
         _clearForm();
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Product added successfully! It will be reviewed by our team.',
-            ),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
-          ),
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (dialogContext) => AlertDialog(
+                title: const Row(
+                  children: [
+                    Icon(Icons.info_outline, color: AppDesignSystem.primary),
+                    SizedBox(width: 8),
+                    Text('Product Submitted'),
+                  ],
+                ),
+                content: const Text(
+                  'Your product has been submitted for admin review. Once the admin approves your product, you will receive a notification.',
+                ),
+                actions: [
+                  FilledButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: const Text('Go to Manage Products'),
+                  ),
+                ],
+              ),
         );
+        if (!mounted) return;
 
         // Navigate to manage products screen after successful addition
         try {
@@ -3441,6 +3565,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             duration: const Duration(seconds: 4),
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPublishing = false;
+        });
       }
     }
   }
