@@ -141,36 +141,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   List<String> _buildTabsFromServerCategories(List<String> rawCategories) {
-    final normalized = <String>{};
-
-    for (final category in rawCategories) {
-      final mapped = _normalizeToPrimaryTab(category);
-      if (mapped != null) {
-        normalized.add(mapped);
-      }
-    }
-
-    final ordered = _preferredTabsOrder.where(normalized.contains).toList();
-    if (ordered.isEmpty) {
-      return [..._preferredTabsOrder];
-    }
-    return ordered;
+    // Always show all preferred tabs like home screen does
+    return [..._preferredTabsOrder];
   }
 
   List<String> _buildTabsFromProducts(List<Product> products) {
-    final normalized = <String>{};
-    for (final product in products) {
-      final mapped = _normalizeToPrimaryTab(product.category);
-      if (mapped != null) {
-        normalized.add(mapped);
-      }
-    }
-
-    final ordered = _preferredTabsOrder.where(normalized.contains).toList();
-    if (ordered.isEmpty) {
-      return [..._preferredTabsOrder];
-    }
-    return ordered;
+    // Always show all preferred tabs like home screen does
+    return [..._preferredTabsOrder];
   }
 
   String? _normalizeToPrimaryTab(String? raw) {
@@ -452,15 +429,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                 _searchController.text.isNotEmpty &&
                         _searchSuggestions.isNotEmpty
                     ? _buildSuggestionsList()
-                    : _searchController.text.isNotEmpty
-                    ? _buildSearchResultsWithTabs(searchState)
                     : _tabController == null
                     ? const Center(child: CircularProgressIndicator())
                     : TabBarView(
                       controller: _tabController!,
                       children:
                           _brandNames
-                              .map((brand) => _buildBrandTab(brand))
+                              .map((brand) => _buildBrandTab(brand, searchState))
                               .toList(),
                     ),
           ),
@@ -527,91 +502,31 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         );
   }
 
-  Widget _buildSearchResultsWithTabs(SearchState searchState) {
-    if (searchState.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
 
-    if (searchState.hasError) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(
-              searchState.errorMessage ?? 'An error occurred',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadProducts,
-              child: const Text('Try Again'),
-            ),
-          ],
-        ),
-      );
-    }
 
-    // When no query is entered, show search prompt instead of all products
-    if (searchState.query.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.search, size: 72, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              'Search for products',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Type in the search bar to find products',
-              style: TextStyle(color: Colors.grey.shade600),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-    // Show search results organized by tabs with brand/category filtering
-    if (_tabController == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    return TabBarView(
-      controller: _tabController!,
-      children:
-          _brandNames
-              .map(
-                (brand) =>
-                    _buildSearchResultsForTab(searchState, brand.toUpperCase()),
-              )
-              .toList(),
-    );
-  }
-
-  Widget _buildSearchResultsForTab(SearchState searchState, String tabName) {
-    final filteredProducts = _filterProductsForTab(searchState.searchResults, tabName);
-    return _buildTabContent(filteredProducts, tabName);
-  }
-
-  Widget _buildTabContent(List<Product> filteredProducts, String tabName) {
+  Widget _buildTabContent(List<Product> filteredProducts, String tabName, {bool isSearching = false}) {
     if (filteredProducts.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.search_off, size: 48, color: Colors.grey),
+            Icon(
+              isSearching ? Icons.search_off : Icons.shopping_bag_outlined,
+              size: 48,
+              color: Colors.grey,
+            ),
             const SizedBox(height: 16),
             Text(
-              'No ${tabName.toLowerCase()} products found',
+              isSearching
+                  ? 'No ${tabName.toLowerCase()} products found'
+                  : 'No ${tabName.toLowerCase()} products available',
               style: const TextStyle(fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
-              'Try different search terms',
+              isSearching
+                  ? 'Try different search terms'
+                  : 'Check back later for new arrivals',
               style: TextStyle(color: Colors.grey.shade600),
             ),
           ],
@@ -619,6 +534,41 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       );
     }
 
+    // When searching, show only products without popular/pages sections
+    if (isSearching) {
+      return Column(
+        children: [
+          // Products section header
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Colors.white,
+            child: Row(
+              children: [
+                Text(
+                  'Products',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '${filteredProducts.length} items',
+                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ),
+          // Product list
+          Expanded(
+            child: _buildProductGrid(filteredProducts),
+          ),
+        ],
+      );
+    }
+
+    // When not searching, show full layout with popular/pages/products
     return Column(
       children: [
         // Popular searches section
@@ -642,7 +592,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
         ),
 
-        // Pages section (like in the screenshot)
+        // Pages section
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           color: Colors.white,
@@ -685,7 +635,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
         ),
 
-        // Product list (like in the image)
+        // Product list
         Expanded(
           child: _buildProductGrid(filteredProducts),
         ),
@@ -763,16 +713,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   List<Product> _filterProductsForTab(List<Product> products, String tabName) {
     if (products.isEmpty) return const [];
 
-    if (tabName == 'OTHERS') {
-      return products.where((product) {
-        final normalized = _normalizeToPrimaryTab(product.category);
-        return normalized == 'OTHERS';
-      }).toList();
-    }
-
     return products.where((product) {
-      final normalized = _normalizeToPrimaryTab(product.category);
-      return normalized == tabName;
+      // Check both category and brand like home screen does
+      final categoryMatch = _normalizeToPrimaryTab(product.category);
+      if (categoryMatch == tabName) {
+        return true;
+      }
+
+      final brandMatch = _normalizeToPrimaryTab(product.brand);
+      return brandMatch == tabName;
     }).toList();
   }
 
@@ -971,10 +920,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     );
   }
 
-  Widget _buildBrandTab(String brandName) {
-    final searchState = ref.read(searchProvider);
-    final filteredProducts = _filterProductsForTab(searchState.allProducts, brandName);
-    return _buildTabContent(filteredProducts, brandName);
+  Widget _buildBrandTab(String brandName, SearchState searchState) {
+    // Determine if user is actively searching
+    final isSearching = searchState.query.isNotEmpty;
+    
+    // Use search results if searching, otherwise use all products
+    final productsToFilter = isSearching ? searchState.searchResults : searchState.allProducts;
+    
+    // Filter products for this brand/tab
+    final filteredProducts = _filterProductsForTab(productsToFilter, brandName);
+    
+    // Pass isSearching flag to control layout
+    return _buildTabContent(filteredProducts, brandName, isSearching: isSearching);
   }
 
   void _performSearch(String query) {
