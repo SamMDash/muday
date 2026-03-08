@@ -110,25 +110,6 @@ flutter:
   assets:
     - assets/images/
     - assets/images/exports/
-    - assets/images/habesha_kemis/
-    - assets/images/habesha_kemis/queens_closet/
-    - assets/images/habesha_kemis/weg_design/
-    - assets/images/habesha_kemis/selam_design/
-    - assets/images/habesha_kemis/hindeke_habesha_dress/
-    - assets/images/habesha_kemis/habesha_dress(store)/
-    - assets/images/chiffon/
-    - assets/images/chiffon/chiffon_by_messi/
-    - assets/images/chiffon/lewam_chiffon/
-    - assets/images/chiffon/lidiya_chiffon/
-    - assets/images/chiffon/mercy_chiffon/
-    - assets/images/chiffon/aniye_chiffon/
-    - assets/images/leather/
-    - assets/images/leather/abyssinia_lether/
-    - assets/images/leather/dalga_leather/
-    - assets/images/leather/infinite_lether/
-    - assets/images/leather/sabawian_lether/
-    - assets/images/leather/tibeb_lether/
-    # removed missing directory entry: assets/images/jewellery/
   
   # Don't individually specify flutter_signin_button assets
   # The package should handle its own assets

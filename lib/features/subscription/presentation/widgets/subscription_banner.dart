@@ -231,7 +231,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
                   )
           else
             Image.asset(
-              'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
+              'assets/images/onboarding_1.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return _buildFallbackImage();
