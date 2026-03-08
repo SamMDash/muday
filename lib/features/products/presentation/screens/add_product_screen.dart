@@ -3526,6 +3526,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
+        'currency': _selectedCurrency, // Add currency to product data
         'brand': selectedBrand,
         'category': selectedCategory,
         // Attributes (server expects arrays) - extracted from variants

@@ -234,7 +234,7 @@ class _ProductDetailRightSectionState
           children: [
             PriceDisplay(
               widget.product.finalPrice,
-              sourceCurrency: 'USD',
+              sourceCurrency: widget.product.currency,
               style: AppDesignSystem.displaySmall.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppDesignSystem.primary,
@@ -244,7 +244,7 @@ class _ProductDetailRightSectionState
               SizedBox(width: AppDesignSystem.spaceMD),
               PriceDisplay(
                 widget.product.price,
-                sourceCurrency: 'USD',
+                sourceCurrency: widget.product.currency,
                 style: AppDesignSystem.titleLarge.copyWith(
                   decoration: TextDecoration.lineThrough,
                   color: AppDesignSystem.onSurfaceVariant,

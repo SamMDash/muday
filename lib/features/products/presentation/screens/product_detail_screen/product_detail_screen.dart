@@ -346,14 +346,14 @@ class _EnhancedProductDetailScreenState
             children: [
               PriceDisplay(
                 product.finalPrice,
-                sourceCurrency: 'USD',
+                sourceCurrency: product.currency,
                 style: AppDesignSystem.headlineMedium.copyWith(),
               ),
               if (product.discountPercentage > 0) ...[
                 SizedBox(width: AppDesignSystem.spaceSM),
                 PriceDisplay(
                   product.originalPrice,
-                  sourceCurrency: 'USD',
+                  sourceCurrency: product.currency,
                   style: AppDesignSystem.bodyMedium.copyWith(
                     decoration: TextDecoration.lineThrough,
                     color: AppDesignSystem.onSurfaceVariant,

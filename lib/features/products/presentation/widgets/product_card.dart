@@ -812,7 +812,7 @@ class ProductCardState extends ConsumerState<ProductCard>
           // Current price
           PriceDisplay(
             discountedPrice,
-            sourceCurrency: 'USD',
+            sourceCurrency: widget.product!.currency,
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color:
@@ -827,7 +827,7 @@ class ProductCardState extends ConsumerState<ProductCard>
             SizedBox(width: AppDesignSystem.spaceXS),
             PriceDisplay(
               originalPrice,
-              sourceCurrency: 'USD',
+              sourceCurrency: widget.product!.currency,
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,

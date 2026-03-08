@@ -92,14 +92,14 @@ class CartItemWidget extends ConsumerWidget {
           children: [
             PriceDisplay(
               item.price,
-              sourceCurrency: 'USD',
+              sourceCurrency: item.currency,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 8),
             if (item.discount > 0)
               PriceDisplay(
                 item.price / (1 - (item.discount / 100)),
-                sourceCurrency: 'USD',
+                sourceCurrency: item.currency,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -611,7 +611,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
             children: [
               PriceDisplay(
                 widget.item.price,
-                sourceCurrency: 'USD',
+                sourceCurrency: widget.item.currency,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -622,7 +622,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
               if (widget.item.discount > 0)
                 PriceDisplay(
                   widget.item.price / (1 - (widget.item.discount / 100)),
-                  sourceCurrency: 'USD',
+                  sourceCurrency: widget.item.currency,
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[600],

@@ -150,6 +150,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     final tax = checkoutState.taxPrice;
     final shipping = checkoutState.shippingPrice;
     final total = subtotal + tax + shipping;
+    
+    // Determine source currency from first cart item, or use USD
+    final sourceCurrency = 
+        cartItems.isNotEmpty ? cartItems.first.currency : 'USD';
 
     return Scaffold(
       appBar: const CustomAppBar(title: 'Review Your Order'),
@@ -232,7 +236,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                                 ),
                                                 PriceDisplay(
                                                   item.price,
-                                                  sourceCurrency: 'USD',
+                                                  sourceCurrency: item.currency,
                                                   style: TextStyle(
                                                     color: Colors.grey[600],
                                                   ),
@@ -245,7 +249,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       // Item total
                                       PriceDisplay(
                                         item.quantity * item.price,
-                                        sourceCurrency: 'USD',
+                                        sourceCurrency: item.currency,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -369,7 +373,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       ),
                                       PriceDisplay(
                                         subtotal,
-                                        sourceCurrency: 'USD',
+                                        sourceCurrency: sourceCurrency,
                                       ),
                                     ],
                                   ),
@@ -384,7 +388,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           color: Colors.grey[600],
                                         ),
                                       ),
-                                      PriceDisplay(tax, sourceCurrency: 'USD'),
+                                      PriceDisplay(tax, sourceCurrency: sourceCurrency),
                                     ],
                                   ),
                                   const SizedBox(height: 8),
@@ -407,7 +411,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           )
                                           : PriceDisplay(
                                             shipping,
-                                            sourceCurrency: 'USD',
+                                            sourceCurrency: sourceCurrency,
                                           ),
                                     ],
                                   ),
@@ -424,7 +428,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       ),
                                       PriceDisplay(
                                         total,
-                                        sourceCurrency: 'USD',
+                                        sourceCurrency: sourceCurrency,
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: Theme.of(context)

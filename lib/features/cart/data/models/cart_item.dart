@@ -19,6 +19,7 @@ class CartItem {
     productId,
     name,
     price,
+    currency,
     quantity,
     imageUrl,
     description,
@@ -37,6 +38,7 @@ class CartItem {
   final String productId;
   final String name;
   final double price;
+  final String currency; // Currency code for the product (e.g., 'USD', 'ETB')
   final int quantity;
   final String imageUrl;
   final String description; // Added field
@@ -55,6 +57,7 @@ class CartItem {
     required this.productId,
     required this.name,
     required this.price,
+    this.currency = 'USD', // Default to USD for backwards compatibility
     required this.quantity,
     required this.imageUrl,
     required this.description,
@@ -75,6 +78,7 @@ class CartItem {
     String? productId,
     String? name,
     double? price,
+    String? currency,
     int? quantity,
     String? imageUrl,
     String? description,
@@ -94,6 +98,7 @@ class CartItem {
       productId: productId ?? this.productId,
       name: name ?? this.name,
       price: price ?? this.price,
+      currency: currency ?? this.currency,
       quantity: quantity ?? this.quantity,
       imageUrl: imageUrl ?? this.imageUrl,
       description: description ?? this.description,
@@ -116,6 +121,7 @@ class CartItem {
     String productId;
     String name = '';
     double price = 0.0;
+    String currency = 'USD'; // Default currency
     String description = '';
     String category = '';
     List<String> color = [];
@@ -134,6 +140,7 @@ class CartItem {
       productId = productData['_id'] ?? '';
       name = productData['name'] ?? '';
       price = _toDouble(productData['price']);
+      currency = productData['currency'] ?? 'USD'; // Extract currency
       description = productData['description'] ?? '';
       category = productData['category'] ?? '';
 
@@ -170,6 +177,7 @@ class CartItem {
       // Use other fields directly from the json if available
       name = json['name'] ?? '';
       price = _toDouble(json['price']);
+      currency = json['currency'] ?? 'USD'; // Extract currency from json
       description = json['description'] ?? '';
       category = json['category'] ?? '';
 
@@ -200,6 +208,7 @@ class CartItem {
       productId: productId,
       name: name,
       price: price,
+      currency: currency, // Include currency
       quantity: _toInt(json['qty']),
       imageUrl: imageUrl,
       description: description,
@@ -240,6 +249,7 @@ class CartItem {
       'product': productId,
       'name': name,
       'price': price,
+      'currency': currency, // Include currency
       'qty': quantity,
       'image': imageUrl,
       'description': description,
@@ -262,6 +272,7 @@ class CartItem {
         productId == other.productId &&
         name == other.name &&
         price == other.price &&
+        currency == other.currency &&
         quantity == other.quantity &&
         imageUrl == other.imageUrl;
   }

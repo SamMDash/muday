@@ -11,6 +11,7 @@ class Product {
   final String name;
   final String description;
   final double price;
+  final String currency; // Currency code (e.g., 'USD', 'ETB', 'EUR')
   final String category; // Unified category name from the catalog structure
   final String brand;
   final String section; // Section within the category
@@ -199,6 +200,7 @@ class Product {
     required this.name,
     required this.description,
     required this.price,
+    this.currency = 'USD', // Default to USD for backwards compatibility
     required this.category,
     required this.brand,
     this.section = '',
@@ -287,6 +289,7 @@ class Product {
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
+        currency: json['currency']?.toString() ?? 'USD', // Default to USD if not provided
         category: json['category']?.toString() ?? '',
         brand: json['brand']?.toString() ?? '',
         section: json['section']?.toString() ?? '',
@@ -357,6 +360,7 @@ class Product {
       'name': name,
       'description': description,
       'price': price,
+      'currency': currency,
       'originalPrice': originalPrice,
       'category': category,
       'brand': brand,
@@ -400,6 +404,7 @@ class Product {
     String? name,
     String? description,
     double? price,
+    String? currency,
     String? category,
     String? brand,
     String? section,
@@ -435,6 +440,7 @@ class Product {
       name: name ?? this.name,
       description: description ?? this.description,
       price: price ?? this.price,
+      currency: currency ?? this.currency,
       category: category ?? this.category,
       brand: brand ?? this.brand,
       section: section ?? this.section,
