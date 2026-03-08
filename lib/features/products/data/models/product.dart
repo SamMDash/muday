@@ -174,7 +174,7 @@ class Product {
           attributeLabels: attributeLabels,
           images:
               (v['images'] as List<dynamic>?)
-                  ?.map((e) => e.toString())
+                  ?.map((e) => _normalizeImageUrl(e.toString()))
                   .toList() ??
               [],
           stock: v['stock'] ?? 0,
@@ -249,31 +249,38 @@ class Product {
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
       final rawVariants =
-        (json['variants'] as List<dynamic>?)
-          ?.map((v) => Map<String, dynamic>.from(v as Map))
-          .toList() ??
-        [];
+          (json['variants'] as List<dynamic>?)
+              ?.map((v) => Map<String, dynamic>.from(v as Map))
+              .toList() ??
+          [];
       final parsedImages = _resolveProductImages(json, rawVariants);
       final parsedThumbnail = _resolveThumbnail(json, parsedImages);
 
       final sellerJson = json['seller'];
-        final sellerIdFromField =
+      final sellerIdFromField =
           sellerJson is String || sellerJson is num
-            ? sellerJson.toString()
-            : null;
-      final sellerMap = sellerJson is Map<String, dynamic>
-        ? sellerJson
-        : (sellerJson is Map ? Map<String, dynamic>.from(sellerJson) : null);
+              ? sellerJson.toString()
+              : null;
+      final sellerMap =
+          sellerJson is Map<String, dynamic>
+              ? sellerJson
+              : (sellerJson is Map
+                  ? Map<String, dynamic>.from(sellerJson)
+                  : null);
       final sellerProfile = sellerMap?['sellerProfile'];
-      final sellerProfileMap = sellerProfile is Map<String, dynamic>
-        ? sellerProfile
-        : (sellerProfile is Map ? Map<String, dynamic>.from(sellerProfile) : null);
+      final sellerProfileMap =
+          sellerProfile is Map<String, dynamic>
+              ? sellerProfile
+              : (sellerProfile is Map
+                  ? Map<String, dynamic>.from(sellerProfile)
+                  : null);
       final businessAddress = sellerProfileMap?['businessAddress'];
-      final businessAddressMap = businessAddress is Map<String, dynamic>
-        ? businessAddress
-        : (businessAddress is Map
-          ? Map<String, dynamic>.from(businessAddress)
-          : null);
+      final businessAddressMap =
+          businessAddress is Map<String, dynamic>
+              ? businessAddress
+              : (businessAddress is Map
+                  ? Map<String, dynamic>.from(businessAddress)
+                  : null);
 
       return Product(
         id: json['_id']?.toString() ?? '',
@@ -310,13 +317,13 @@ class Product {
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
         sellerId:
-          json['sellerId']?.toString() ??
-          sellerIdFromField ??
-          sellerMap?['_id']?.toString() ??
-          sellerMap?['id']?.toString(),
+            json['sellerId']?.toString() ??
+            sellerIdFromField ??
+            sellerMap?['_id']?.toString() ??
+            sellerMap?['id']?.toString(),
         sellerPhone:
-          json['sellerPhone']?.toString() ??
-          businessAddressMap?['phone']?.toString(),
+            json['sellerPhone']?.toString() ??
+            businessAddressMap?['phone']?.toString(),
         rejectionReason: json['rejectionReason']?.toString(),
         sku: json['sku']?.toString(),
         metaDescription: json['metaDescription']?.toString(),
@@ -332,9 +339,9 @@ class Product {
                 : null,
         variants: rawVariants,
         sellerName:
-          json['sellerName']?.toString() ??
-          sellerMap?['name']?.toString() ??
-          sellerMap?['shopName']?.toString(),
+            json['sellerName']?.toString() ??
+            sellerMap?['name']?.toString() ??
+            sellerMap?['shopName']?.toString(),
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -500,28 +507,31 @@ class Product {
     Map<String, dynamic> json,
     List<Map<String, dynamic>> variants,
   ) {
-    final directImages = _toStringList(json['images']).map(_normalizeImageUrl).toList();
-    if (directImages.isNotEmpty) return directImages;
-
-    final singleImage = json['image']?.toString();
-    if (singleImage != null && singleImage.trim().isNotEmpty) {
-      return [_normalizeImageUrl(singleImage)];
-    }
-
-    final thumb = json['thumbnailUrl']?.toString();
-    if (thumb != null && thumb.trim().isNotEmpty) {
-      return [_normalizeImageUrl(thumb)];
-    }
-
-    for (final variant in variants) {
-      final variantImages =
-          _toStringList(variant['images']).map(_normalizeImageUrl).toList();
-      if (variantImages.isNotEmpty) {
-        return [variantImages.first];
+    final orderedUnique = <String>[];
+    final seen = <String>{};
+    void addUrl(String? candidate) {
+      if (candidate == null || candidate.trim().isEmpty) return;
+      final normalized = _normalizeImageUrl(candidate);
+      if (seen.add(normalized)) {
+        orderedUnique.add(normalized);
       }
     }
 
-    return const [];
+    for (final image in _toStringList(json['images'])) {
+      addUrl(image);
+    }
+
+    addUrl(json['image']?.toString());
+    addUrl(json['thumbnailUrl']?.toString());
+
+    for (final variant in variants) {
+      addUrl(variant['primaryImage']?.toString());
+      for (final variantImage in _toStringList(variant['images'])) {
+        addUrl(variantImage);
+      }
+    }
+
+    return orderedUnique;
   }
 
   static String? _resolveThumbnail(
