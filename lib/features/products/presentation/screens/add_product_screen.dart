@@ -2651,65 +2651,302 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   /// Variant-specific image section
   Widget _buildVariantImageSection() {
+    final hasImages = _currentVariantImages.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EnhancedImageUploader(
-          images: _currentVariantImages,
-          onImagesChanged: (images) {
-            setState(() {
-              _currentVariantImages
-                ..clear()
-                ..addAll(images);
-              if (_currentVariantImages.isEmpty) {
-                _currentVariantCoverIndex = 0;
-              } else if (_currentVariantCoverIndex >=
-                  _currentVariantImages.length) {
-                _currentVariantCoverIndex = _currentVariantImages.length - 1;
-              }
-            });
-          },
-          title: 'Variant Images',
-          maxImages: 10,
-          allowMultiple: true,
-          onImagesPicked: (images) {
-            // Optional: Handle newly picked images separately if needed
-          },
-        ),
-        if (_currentVariantImages.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: List.generate(_currentVariantImages.length, (index) {
-              final isCover = index == _currentVariantCoverIndex;
-              return ChoiceChip(
-                label: Text(
-                  isCover ? 'Cover ${index + 1}' : 'Image ${index + 1}',
-                ),
-                avatar: Icon(
-                  isCover ? Icons.star : Icons.image_outlined,
-                  size: 16,
-                ),
-                selected: isCover,
-                onSelected: (_) {
+        Container(
+          decoration: BoxDecoration(
+            color: AppDesignSystem.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.outline),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.photo_library_outlined,
+                      size: 18,
+                      color: AppDesignSystem.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Variant Image Studio',
+                          style: AppDesignSystem.titleSmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Upload, reorder, then choose the cover image.',
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.surfaceContainer,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppDesignSystem.outline),
+                    ),
+                    child: Text(
+                      '${_currentVariantImages.length}/10',
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              EnhancedImageUploader(
+                images: _currentVariantImages,
+                onImagesChanged: (images) {
                   setState(() {
-                    _currentVariantCoverIndex = index;
+                    _currentVariantImages
+                      ..clear()
+                      ..addAll(images);
+                    if (_currentVariantImages.isEmpty) {
+                      _currentVariantCoverIndex = 0;
+                    } else if (_currentVariantCoverIndex >=
+                        _currentVariantImages.length) {
+                      _currentVariantCoverIndex =
+                          _currentVariantImages.length - 1;
+                    }
                   });
                 },
-              );
-            }),
+                title: 'Variant Images',
+                maxImages: 10,
+                allowMultiple: true,
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Tip: drag to reorder images and pick a cover image.',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppDesignSystem.onSurfaceVariant,
+        ),
+        if (hasImages) ...[
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surfaceContainer,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppDesignSystem.outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.auto_awesome,
+                      size: 16,
+                      color: AppDesignSystem.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Choose Cover Image',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      'Image ${_currentVariantCoverIndex + 1} selected',
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 88,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _currentVariantImages.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      return _buildVariantCoverSelectorTile(index);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'The cover image appears first in customer listings.',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildVariantCoverSelectorTile(int index) {
+    final isCover = index == _currentVariantCoverIndex;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _currentVariantCoverIndex = index;
+        });
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 88,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isCover ? AppDesignSystem.primary : AppDesignSystem.outline,
+            width: isCover ? 2 : 1,
+          ),
+          boxShadow:
+              isCover
+                  ? [
+                    BoxShadow(
+                      color: AppDesignSystem.primary.withValues(alpha: 0.22),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                  : null,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(11),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              FutureBuilder<Uint8List>(
+                future: _currentVariantImages[index].readAsBytes(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasData) {
+                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                  }
+                  if (snapshot.hasError) {
+                    return Container(
+                      color: AppDesignSystem.surfaceContainer,
+                      child: const Icon(Icons.broken_image_outlined),
+                    );
+                  }
+                  return Container(
+                    color: AppDesignSystem.surfaceContainer,
+                    child: const Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.12),
+                      Colors.black.withValues(alpha: 0.35),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 6,
+                left: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '#${index + 1}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              if (isCover)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Icon(
+                      Icons.check,
+                      color: AppDesignSystem.onPrimary,
+                      size: 12,
+                    ),
+                  ),
+                ),
+              Positioned(
+                left: 6,
+                right: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color:
+                        isCover
+                            ? AppDesignSystem.primary
+                            : Colors.black.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    isCover ? 'COVER' : 'Set Cover',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

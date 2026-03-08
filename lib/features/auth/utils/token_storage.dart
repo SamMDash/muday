@@ -47,26 +47,58 @@ class TokenStorage {
     };
   }
   
-  /// Get access token from secure storage
+  /// Get access token from storage (secure storage first, then SharedPreferences fallback).
   static Future<String?> getAccessToken() async {
     try {
-      // Try secure storage first
-      String? token = await _secureStorage.read(key: secureAccessTokenKey);
-      
-      return token;
+      // Try secure storage first.
+      final secureToken = await _secureStorage.read(key: secureAccessTokenKey);
+      if (secureToken != null && secureToken.isNotEmpty) {
+        return secureToken;
+      }
+
+      // Fallback for web/legacy sessions where secure storage is unavailable.
+      final prefs = await SharedPreferences.getInstance();
+      final prefsToken =
+          prefs.getString(accessTokenKey) ?? prefs.getString(tokenKey);
+
+      if (prefsToken != null && prefsToken.isNotEmpty) {
+        // Best-effort migration back into secure storage for future reads.
+        try {
+          await _secureStorage.write(key: secureAccessTokenKey, value: prefsToken);
+        } catch (_) {
+          // Ignore migration failures; fallback token is still usable.
+        }
+        return prefsToken;
+      }
+
+      return null;
     } catch (e) {
       _logger.e('Error getting access token: $e');
       return null;
     }
   }
-  
-  /// Get refresh token from secure storage
+
+  /// Get refresh token from storage (secure storage first, then SharedPreferences fallback).
   static Future<String?> getRefreshToken() async {
     try {
-      // Try secure storage first
-      String? token = await _secureStorage.read(key: secureRefreshTokenKey);
-      
-      return token;
+      final secureToken = await _secureStorage.read(key: secureRefreshTokenKey);
+      if (secureToken != null && secureToken.isNotEmpty) {
+        return secureToken;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      final prefsToken = prefs.getString(refreshTokenKey);
+
+      if (prefsToken != null && prefsToken.isNotEmpty) {
+        try {
+          await _secureStorage.write(key: secureRefreshTokenKey, value: prefsToken);
+        } catch (_) {
+          // Ignore migration failures; fallback token is still usable.
+        }
+        return prefsToken;
+      }
+
+      return null;
     } catch (e) {
       _logger.e('Error getting refresh token: $e');
       return null;

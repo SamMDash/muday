@@ -24,17 +24,23 @@ class CategoryAttributesState {
   CategoryAttributesState copyWith({
     Map<String, AttributeDefinition>? attributes,
     bool? isLoading,
-    String? error,
-    String? currentCategory,
+    Object? error = _copyWithNoChange,
+    Object? currentCategory = _copyWithNoChange,
   }) {
     return CategoryAttributesState(
       attributes: attributes ?? this.attributes,
       isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
-      currentCategory: currentCategory ?? this.currentCategory,
+      error:
+          identical(error, _copyWithNoChange) ? this.error : error as String?,
+      currentCategory:
+          identical(currentCategory, _copyWithNoChange)
+              ? this.currentCategory
+              : currentCategory as String?,
     );
   }
 }
+
+const Object _copyWithNoChange = Object();
 
 /// Notifier for managing category attributes
 class CategoryAttributesNotifier
@@ -65,14 +71,37 @@ class CategoryAttributesNotifier
     );
 
     try {
-      final attributes = await _attributeService.getCategoryAttributes(
-        category,
-      );
+      var attributes = await _attributeService.getCategoryAttributes(category);
+
+      // Keep color selection usable even when category attributes endpoint
+      // returns empty by loading global colors as fallback.
+      if (attributes['color']?.values.isEmpty ?? true) {
+        final fallbackColors = await _attributeService.getColors();
+        if (fallbackColors.isNotEmpty) {
+          attributes = {
+            ...attributes,
+            'color': AttributeDefinition(
+              id: 'fallback-colors-$category',
+              name: 'Color',
+              type: AttributeType.color,
+              category: category,
+              values: fallbackColors,
+            ),
+          };
+        }
+      }
+
       state = state.copyWith(
         attributes: attributes,
         isLoading: false,
         error: null,
       );
+
+      if (attributes.isEmpty) {
+        state = state.copyWith(
+          error: 'No attributes available for "$category" right now.',
+        );
+      }
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -84,6 +113,61 @@ class CategoryAttributesNotifier
   /// Clear current attributes (useful when category changes)
   void clearAttributes() {
     state = const CategoryAttributesState();
+  }
+
+  /// Add a custom color to the current state (optimistic update)
+  void addColorToState(AttributeValue color) {
+    final currentColorAttr = state.attributes['color'];
+    if (currentColorAttr == null) return;
+
+    final updatedValues = [...currentColorAttr.values, color];
+    final updatedColorAttr = AttributeDefinition(
+      id: currentColorAttr.id,
+      name: currentColorAttr.name,
+      type: currentColorAttr.type,
+      category: currentColorAttr.category,
+      values: updatedValues,
+      isRequired: currentColorAttr.isRequired,
+      allowMultiSelect: currentColorAttr.allowMultiSelect,
+      isActive: currentColorAttr.isActive,
+      createdAt: currentColorAttr.createdAt,
+      updatedAt: currentColorAttr.updatedAt,
+    );
+
+    final updatedAttributes = Map<String, AttributeDefinition>.from(
+      state.attributes,
+    );
+    updatedAttributes['color'] = updatedColorAttr;
+
+    state = state.copyWith(attributes: updatedAttributes);
+  }
+
+  /// Remove a color from the current state (optimistic update)
+  void removeColorFromState(String colorId) {
+    final currentColorAttr = state.attributes['color'];
+    if (currentColorAttr == null) return;
+
+    final updatedValues =
+        currentColorAttr.values.where((c) => c.id != colorId).toList();
+    final updatedColorAttr = AttributeDefinition(
+      id: currentColorAttr.id,
+      name: currentColorAttr.name,
+      type: currentColorAttr.type,
+      category: currentColorAttr.category,
+      values: updatedValues,
+      isRequired: currentColorAttr.isRequired,
+      allowMultiSelect: currentColorAttr.allowMultiSelect,
+      isActive: currentColorAttr.isActive,
+      createdAt: currentColorAttr.createdAt,
+      updatedAt: currentColorAttr.updatedAt,
+    );
+
+    final updatedAttributes = Map<String, AttributeDefinition>.from(
+      state.attributes,
+    );
+    updatedAttributes['color'] = updatedColorAttr;
+
+    state = state.copyWith(attributes: updatedAttributes);
   }
 
   /// Get specific attribute values by type

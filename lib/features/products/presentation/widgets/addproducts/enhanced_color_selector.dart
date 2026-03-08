@@ -131,30 +131,26 @@ class _EnhancedColorSelectorState extends ConsumerState<EnhancedColorSelector> {
         ),
         const SizedBox(height: 16),
 
-        // Color picker component (wrapped ColorPicker from existing widget)
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: _hasInteracted && widget.selectedColorId == null
-                  ? AppDesignSystem.error
-                  : Colors.grey[200]!,
-              width: _hasInteracted && widget.selectedColorId == null ? 1.5 : 1,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Tap one swatch to choose the variant color.',
+            style: AppDesignSystem.bodySmall.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
             ),
-            borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.all(12),
-          child: ColorPicker(
-            category: widget.category,
-            selectedColorIds: widget.selectedColorId != null
-                ? [widget.selectedColorId!]
-                : [],
-            onSelectionChanged: (selectedIds) {
-              _hasInteracted = true;
-              widget.onColorChanged(
-                selectedIds.isNotEmpty ? selectedIds.last : null,
-              );
-            },
-          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Color picker component (wrapped ColorPicker from existing widget)
+        ColorPicker(
+          category: widget.category,
+          selectedColorIds:
+              widget.selectedColorId != null ? [widget.selectedColorId!] : [],
+          onSelectionChanged: (selectedIds) {
+            _hasInteracted = true;
+            widget.onColorChanged(selectedIds.isNotEmpty ? selectedIds.last : null);
+          },
         ),
 
         // Error message if required and not selected
