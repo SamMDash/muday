@@ -5,11 +5,15 @@ import '../../models/search_filters.dart';
 /// Bottom sheet for configuring search filters
 class FilterBottomSheet extends StatefulWidget {
   final SearchFilters currentFilters;
+  final List<String> availableCategories;
+  final List<String> availableBrands;
   final Function(SearchFilters) onFiltersApplied;
 
   const FilterBottomSheet({
     super.key,
     required this.currentFilters,
+    this.availableCategories = const [],
+    this.availableBrands = const [],
     required this.onFiltersApplied,
   });
 
@@ -19,24 +23,6 @@ class FilterBottomSheet extends StatefulWidget {
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
   late SearchFilters _filters;
-  
-  // Sample filter options - in real app, these would come from the API
-  final List<String> _availableCategories = [
-    'Traditional Clothing',
-    'Modern Wear',
-    'Accessories',
-    'Jewelry',
-    'Home Decor',
-    'Handcrafts',
-  ];
-  
-  final List<String> _availableBrands = [
-    'Ethiopian Traditions',
-    'Addis Craft',
-    'Highland Weavers',
-    'Sheba Collections',
-    'Heritage Designs',
-  ];
   
   final List<String> _availableColors = [
     'Red', 'Blue', 'Green', 'Yellow', 'Black', 'White', 'Brown', 'Orange'
@@ -107,7 +93,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   // Categories
                   _buildFilterSection(
                     'Categories',
-                    _availableCategories,
+                    widget.availableCategories,
                     _filters.categories,
                     (selected) => setState(() {
                       _filters = _filters.copyWith(categories: selected);
@@ -119,7 +105,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   // Brands
                   _buildFilterSection(
                     'Brands',
-                    _availableBrands,
+                    widget.availableBrands,
                     _filters.brands,
                     (selected) => setState(() {
                       _filters = _filters.copyWith(brands: selected);

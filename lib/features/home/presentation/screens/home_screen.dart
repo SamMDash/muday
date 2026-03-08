@@ -161,7 +161,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   String _normalizePrimaryCategory(String raw) {
-    final value = raw.toLowerCase();
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return 'OTHERS';
+    }
+
+    final value = trimmed.toLowerCase();
     if (value.contains('habesha') || value.contains('kemis')) {
       return 'HABESHA KEMIS';
     }
@@ -177,7 +182,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (value.contains('other') || value.contains('misc')) {
       return 'OTHERS';
     }
-    return 'OTHERS';
+
+    // Preserve custom or unknown brands as-is instead of collapsing to OTHERS.
+    return trimmed.replaceAll('_', ' ').toUpperCase();
   }
 
   bool _matchesPrimaryCategory(dynamic product, String primaryCategory) {
@@ -434,7 +441,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   brands.map<Widget>((brand) {
                     // Use the categoryProvider to get categories for the selected brand
                     final categoriesAsync = ref.watch(
-                      secondaryCategoryProvider,
+                      secondaryCategoriesByPrimaryProvider(brand.name),
                     );
 
                     return categoriesAsync.when(
@@ -472,7 +479,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   FilledButton(
                                     onPressed:
                                         () => ref.refresh(
-                                          secondaryCategoryProvider,
+                                          secondaryCategoriesByPrimaryProvider(
+                                            brand.name,
+                                          ),
                                         ),
                                     child: const Text('Retry'),
                                   ),

@@ -78,19 +78,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _bulkQuantity3Controller = TextEditingController();
   // _taxRateController removed
 
-  // Enhanced brand selection
-  String? _selectedBrand; // Selected brand from dropdown
+  // Enhanced brand selection (brand serves as primary category)
+  String? _selectedBrand; // Selected brand/category from dropdown
   bool _isCustomBrand = false; // Whether user selected custom brand option
   String? _selectedCategory;
-  bool _isLoadingCategories = false;
-  List<String> _availableCategories = const [
-    'NEW IN',
-    'CLOTHING',
-    'SHOES',
-    'ACCESSORIES',
-    'BAGS',
-    'JEWELRY',
-  ];
+  bool _isCustomCategory = false;
+  final _customCategoryController = TextEditingController();
+  bool _isLoadingBrandCategory = false;
+  List<String> _availableBrands = const [];
+  List<String> _availableCategories = const [];
 
   // Enhanced product properties
   String _selectedCondition = 'new';
@@ -161,41 +157,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       // Check for recent draft and offer recovery
       _checkForRecentDraft();
-
-      // Load latest category options used by backend product schema.
-      _loadCategoryOptions();
+      _loadBrandCategoryOptions();
     });
 
     // Initialize auto-save functionality
     _initializeAutoSave();
-  }
-
-  Future<void> _loadCategoryOptions() async {
-    setState(() {
-      _isLoadingCategories = true;
-    });
-
-    try {
-      final categories = await ProductService().getMainCategories();
-      if (!mounted || categories.isEmpty) return;
-
-      setState(() {
-        _availableCategories =
-            categories
-                .map((e) => e.trim())
-                .where((e) => e.isNotEmpty)
-                .toSet()
-                .toList()
-              ..sort();
-      });
-    } catch (e) {
-      AppLogger.debug('Failed to load category options: $e');
-    } finally {
-      if (!mounted) return;
-      setState(() {
-        _isLoadingCategories = false;
-      });
-    }
   }
 
   void _initializeAutoSave() {
@@ -234,12 +200,91 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _bulkQuantity3Controller,
       _currentVariantStockController,
       _currentVariantPriceController,
+      _customCategoryController,
     ];
 
     for (final controller in controllers) {
       controller.addListener(() {
         _hasUnsavedChanges = true;
         _updateFormProgress();
+      });
+    }
+  }
+
+  Future<void> _loadBrandCategoryOptions() async {
+    setState(() {
+      _isLoadingBrandCategory = true;
+    });
+
+    try {
+      final service = ProductService();
+      final brands = await service.getMainCategories(useCache: false);
+
+      if (!mounted) return;
+
+      setState(() {
+        _availableBrands = brands;
+      });
+
+      if (_selectedBrand != null && _selectedBrand!.isNotEmpty) {
+        await _loadCategoriesForBrand(_selectedBrand!);
+      }
+    } catch (e) {
+      AppLogger.debug('Failed to load brand/category options: $e');
+      if (!mounted) return;
+      setState(() {
+        _availableBrands = const [
+          'HABESHA KEMIS',
+          'LEATHER',
+          'CHIFFON',
+          'JEWELLERY',
+          'OTHERS',
+        ];
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingBrandCategory = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadCategoriesForBrand(String brand) async {
+    if (brand == 'CUSTOM') return;
+
+    try {
+      final service = ProductService();
+      final categories = await service.getSubCategories(
+        brand: brand,
+        useCache: false,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _availableCategories = categories;
+        if (_selectedCategory != null && !_availableCategories.contains(_selectedCategory)) {
+          _selectedCategory = null;
+        }
+      });
+    } catch (e) {
+      AppLogger.debug('Failed to load categories for brand $brand: $e');
+      if (!mounted) return;
+      final fallback = <String, List<String>>{
+        'HABESHA KEMIS': const [
+          'TRADITIONAL DRESS',
+          'CULTURAL ACCESSORIES',
+          'WEDDING KEMIS',
+          'CASUAL KEMIS',
+        ],
+        'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
+        'CHIFFON': const ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
+        'JEWELLERY': const ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
+      };
+
+      setState(() {
+        _availableCategories = fallback[brand] ?? const ['GENERAL'];
       });
     }
   }
@@ -371,11 +416,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   /// Load a draft into the form
   void _loadDraft(ProductDraft draft) {
-    const presetBrands = {'HABESHA_KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY'};
     final normalizedDraftBrand = (draft.brand ?? '')
-        .trim()
-        .toUpperCase()
-        .replaceAll(' ', '_');
+      .trim()
+      .toUpperCase()
+      .replaceAll('_', ' ');
 
     setState(() {
       _draftId = draft.id;
@@ -383,7 +427,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _descriptionController.text = draft.description;
       _priceController.text = draft.price ?? '';
       if (normalizedDraftBrand.isNotEmpty &&
-          presetBrands.contains(normalizedDraftBrand)) {
+          _availableBrands.contains(normalizedDraftBrand)) {
         _selectedBrand = normalizedDraftBrand;
         _isCustomBrand = false;
         _brandController.text = normalizedDraftBrand;
@@ -412,6 +456,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // for image persistence if needed.
     });
 
+    if (_selectedBrand != null && _selectedBrand != 'CUSTOM') {
+      _loadCategoriesForBrand(_selectedBrand!);
+    }
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -432,10 +480,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (_nameController.text.isNotEmpty) completedFields++;
     if (_descriptionController.text.isNotEmpty) completedFields++;
     if (_priceController.text.isNotEmpty) completedFields++;
-    if (_selectedBrand != null || _brandController.text.isNotEmpty) {
+    if (_effectiveBrand() != null) {
       completedFields++;
     }
-    if (_selectedCategory != null) completedFields++;
+    if (_effectiveCategory() != null) completedFields++;
     if (_selectedCondition.isNotEmpty) completedFields++;
     if (_createdVariants.isNotEmpty) completedFields++;
 
@@ -507,14 +555,30 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 
+  String? _effectiveBrand() {
+    if (_isCustomBrand) {
+      final custom = _brandController.text.trim();
+      return custom.isEmpty ? null : custom.toUpperCase();
+    }
+    return _selectedBrand;
+  }
+
+  String? _effectiveCategory() {
+    if (_isCustomCategory) {
+      final custom = _customCategoryController.text.trim();
+      return custom.isEmpty ? null : custom.toUpperCase();
+    }
+    return _selectedCategory;
+  }
+
   int _getCompletedSteps() {
     int completed = 0;
 
     // Step 0: Basic Information
     if (_nameController.text.isNotEmpty &&
         _descriptionController.text.isNotEmpty &&
-        (_selectedBrand != null || _brandController.text.isNotEmpty) &&
-        _selectedCategory != null) {
+        _effectiveBrand() != null &&
+        _effectiveCategory() != null) {
       completed++;
     }
 
@@ -544,8 +608,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       case 0: // Basic Information
         return _nameController.text.isNotEmpty &&
             _descriptionController.text.isNotEmpty &&
-            (_selectedBrand != null || _brandController.text.isNotEmpty) &&
-            _selectedCategory != null;
+            _effectiveBrand() != null &&
+            _effectiveCategory() != null;
       case 1: // Pricing
         return _priceController.text.isNotEmpty &&
             double.tryParse(_priceController.text) != null;
@@ -753,6 +817,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _bulkQuantity3Controller.dispose();
     _currentVariantStockController.dispose();
     _currentVariantPriceController.dispose();
+    _customCategoryController.dispose();
     // tax controller removed
 
     // Dispose auto-save timer
@@ -1556,80 +1621,58 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       children: [
                         DropdownButtonFormField<String>(
                           initialValue: _selectedBrand,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Brand *',
-                            hintText: 'Select or enter brand',
-                            prefixIcon: Icon(Icons.business_outlined),
+                            hintText: 'Select product brand',
+                            helperText: 'Home/Search tabs are built from brands',
+                            prefixIcon: const Icon(Icons.category_outlined),
+                            suffixIcon:
+                                _isLoadingBrandCategory
+                                    ? const Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                    )
+                                    : null,
                             filled: true,
-                            border: OutlineInputBorder(
+                            border: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(
                                 Radius.circular(12),
                               ),
                             ),
                           ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'HABESHA_KEMIS',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.local_florist,
-                                    color: Colors.orange,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text('Habesha Kemis'),
-                                ],
+                          items: [
+                            ..._availableBrands.map(
+                              (brand) => DropdownMenuItem<String>(
+                                value: brand,
+                                child: Text(brand),
                               ),
                             ),
-                            DropdownMenuItem(
-                              value: 'CHIFFON',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.texture, color: Colors.pink),
-                                  SizedBox(width: 8),
-                                  Text('Chiffon'),
-                                ],
-                              ),
-                            ),
-                            DropdownMenuItem(
-                              value: 'LEATHER',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.work, color: Colors.brown),
-                                  SizedBox(width: 8),
-                                  Text('Leather'),
-                                ],
-                              ),
-                            ),
-                            DropdownMenuItem(
-                              value: 'JEWELLERY',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.diamond, color: Colors.amber),
-                                  SizedBox(width: 8),
-                                  Text('Jewellery'),
-                                ],
-                              ),
-                            ),
-                            DropdownMenuItem(
+                            const DropdownMenuItem<String>(
                               value: 'CUSTOM',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.add, color: Colors.blue),
-                                  SizedBox(width: 8),
-                                  Text('Custom Brand'),
-                                ],
-                              ),
+                              child: Text('Custom Brand'),
                             ),
                           ],
-                          onChanged: (value) {
+                          onChanged: (value) async {
                             setState(() {
                               _selectedBrand = value;
                               _isCustomBrand = value == 'CUSTOM';
+                              _isCustomCategory = false;
+                              _selectedCategory = null;
+                              _availableCategories = const [];
                               if (!_isCustomBrand) {
                                 _brandController.text = value ?? '';
                               }
                             });
+
+                            if (value != null && value.isNotEmpty && value != 'CUSTOM') {
+                              await _loadCategoriesForBrand(value);
+                            }
                           },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
@@ -1643,10 +1686,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           EnhancedTextFormField(
                             controller: _brandController,
                             label: 'Custom Brand Name',
-                            hint: 'Enter your brand name',
-                            helperText: ProductFormValidators.getValidationHint(
-                              'brand',
-                            ),
+                            hint: 'Enter custom brand name',
+                            helperText:
+                                'Custom brands are saved after product publish',
                             prefixIcon: const Icon(Icons.edit),
                             validator: (value) {
                               if (_isCustomBrand) {
@@ -1657,6 +1699,70 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               return null;
                             },
                             required: _isCustomBrand,
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          initialValue: _selectedCategory,
+                          decoration: const InputDecoration(
+                            labelText: 'Category *',
+                            hintText: 'Select category under selected brand',
+                            prefixIcon: Icon(Icons.list_alt_outlined),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                          ),
+                          items: [
+                            ..._availableCategories.map(
+                              (category) => DropdownMenuItem<String>(
+                                value: category,
+                                child: Text(category),
+                              ),
+                            ),
+                            const DropdownMenuItem<String>(
+                              value: 'CUSTOM',
+                              child: Text('Custom Category'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            setState(() {
+                              _isCustomCategory = value == 'CUSTOM';
+                              _selectedCategory = _isCustomCategory ? null : value;
+                              if (!_isCustomCategory) {
+                                _customCategoryController.clear();
+                              }
+                            });
+                          },
+                          validator: (value) {
+                            if (_isCustomCategory) {
+                              return null;
+                            }
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Category is required';
+                            }
+                            return null;
+                          },
+                        ),
+                        if (_isCustomCategory) ...[
+                          const SizedBox(height: 8),
+                          EnhancedTextFormField(
+                            controller: _customCategoryController,
+                            label: 'Custom Category Name',
+                            hint: 'Enter category under selected brand',
+                            helperText:
+                                'Custom categories are stored under this brand',
+                            prefixIcon: const Icon(Icons.edit_note_outlined),
+                            validator: (value) {
+                              if (_isCustomCategory &&
+                                  (value == null || value.trim().isEmpty)) {
+                                return 'Custom category is required';
+                              }
+                              return null;
+                            },
+                            required: _isCustomCategory,
                           ),
                         ],
                       ],
@@ -1673,48 +1779,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedCategory,
-                    decoration: InputDecoration(
-                      labelText: 'Category *',
-                      hintText: 'Choose product category',
-                      prefixIcon: const Icon(Icons.category_outlined),
-                      suffixIcon:
-                          _isLoadingCategories
-                              ? const Padding(
-                                padding: EdgeInsets.all(12.0),
-                                child: SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              )
-                              : null,
-                      filled: true,
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
-                    items:
-                        _availableCategories
-                            .map(
-                              (category) => DropdownMenuItem<String>(
-                                value: category,
-                                child: Text(category),
-                              ),
-                            )
-                            .toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedCategory = value;
-                      });
-                    },
-                    validator: ProductFormValidators.validateCategory,
                   ),
                   const SizedBox(height: 16),
 
@@ -2514,8 +2578,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     final hasValidPrice =
         _priceController.text.isNotEmpty &&
         double.tryParse(_priceController.text) != null;
-    final hasBrand = _selectedBrand != null || _brandController.text.isNotEmpty;
-    final hasCategory = _selectedCategory != null;
+    final hasBrand = _effectiveBrand() != null;
+    final hasCategory = _effectiveCategory() != null;
     final hasVariants = _createdVariants.isNotEmpty;
     final allVariantsHaveImages = _createdVariants.every(
       (v) => (v['images'] as List<XFile>).isNotEmpty,
@@ -2525,7 +2589,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         hasBasicInfo &&
         hasValidPrice &&
         hasBrand &&
-        hasCategory &&
+      hasCategory &&
         hasVariants &&
         allVariantsHaveImages;
 
@@ -2581,7 +2645,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _buildValidationItem(
             'Brand Selected',
             hasBrand,
-            'Select or enter a brand name',
+            'Select a product brand',
+          ),
+          _buildValidationItem(
+            'Category Selected',
+            hasCategory,
+            'Select a category under the selected brand',
           ),
           _buildValidationItem(
             'Variants Created',
@@ -3437,7 +3506,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return raw.replaceAll('_', ' ').toUpperCase();
       }
 
-      String fallbackCategory() => _selectedCategory ?? 'UNSPECIFIED';
+      final selectedBrand = normalizeBrand(_effectiveBrand() ?? 'OTHERS');
+      final selectedCategory = normalizeBrand(_effectiveCategory() ?? 'GENERAL');
 
       // originalPrice removed; pricing handled via 'price' and 'discount'
 
@@ -3456,15 +3526,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
-        // Normalize brand for server enum/consistency
-        'brand':
-            _isCustomBrand
-                ? _brandController.text.trim().toUpperCase()
-                : normalizeBrand(
-                  _selectedBrand ?? _brandController.text.trim(),
-                ),
-        // Provide a fallback category (server requires it)
-        'category': fallbackCategory(),
+        'brand': selectedBrand,
+        'category': selectedCategory,
         // Attributes (server expects arrays) - extracted from variants
         'colors': colorIds,
         'sizes': sizeIds,
@@ -3543,8 +3606,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         try {
           context.pushReplacementNamed('manageProducts');
         } catch (e) {
-          // Fallback navigation if named route fails
-          context.pop();
+          // Fallback navigation to home if named route fails
+          if (mounted) {
+            context.go('/');
+          }
         }
       }
     } catch (e) {
@@ -3590,8 +3655,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     setState(() {
       _selectedBrand = null;
-      _selectedCategory = null;
       _isCustomBrand = false;
+      _selectedCategory = null;
+      _isCustomCategory = false;
+      _availableCategories = const [];
+      _customCategoryController.clear();
       _selectedKeywords.clear();
       _specifications.clear();
       _features.clear();
@@ -3609,6 +3677,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Clear attribute selections
     ref.read(productAttributesProvider.notifier).clearSelections();
+    _loadBrandCategoryOptions();
   }
 
   bool _isProductValid() {
@@ -3623,8 +3692,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         double.tryParse(_priceController.text) != null;
 
     // Brand validation
-    final hasBrand = _selectedBrand != null || _brandController.text.isNotEmpty;
-    final hasCategory = _selectedCategory != null;
+    final hasBrand = _effectiveBrand() != null;
+    final hasCategory = _effectiveCategory() != null;
 
     // Variant validation
     final hasVariants = _createdVariants.isNotEmpty;
@@ -3635,7 +3704,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return hasBasicInfo &&
         hasValidPrice &&
         hasBrand &&
-        hasCategory &&
+      hasCategory &&
         hasVariants &&
         allVariantsHaveImages;
   }

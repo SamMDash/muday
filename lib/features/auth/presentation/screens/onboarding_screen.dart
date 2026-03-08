@@ -30,6 +30,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
     _OnboardPage(
       image: 'assets/images/onboarding_3.jpg',
+      title: 'Handmade with Tradition',
+      subtitle: 'Every item is crafted by skilled artisans with love',
+      buttonLabel: 'Next',
+    ),
+    _OnboardPage(
+      image: 'assets/images/onboarding_4.jpg',
       title: 'Join Zemanay Members',
       subtitle:
           'Exclusive access to new collections, member-only pricing, and unique pieces',

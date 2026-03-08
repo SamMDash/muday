@@ -48,6 +48,12 @@ final secondaryCategoryProvider = FutureProvider<List<CatalogItem>>((
   );
 });
 
+/// Secondary categories for a specific primary category.
+final secondaryCategoriesByPrimaryProvider =
+    FutureProvider.family<List<CatalogItem>, String>((ref, primaryCategory) async {
+      return await NavigationService.getSecondaryCategories(primaryCategory);
+    });
+
 /// Current Selected Secondary Category Provider - manages secondary category selection state
 final selectedSecondaryCategoryProvider =
     StateNotifierProvider<SelectedSecondaryCategoryNotifier, String?>((ref) {

@@ -240,22 +240,26 @@ class SellerService {
   /// Get categories with seller counts (now using local static data)
   static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
     try {
-      final response = await _apiService.get(ApiConfig.getUrl('/products/categories'));
+      final response = await _apiService.get(ApiConfig.getUrl('/products/brands'));
       final dynamic responseData = response.data;
 
-      List<String> rawCategories = [];
+      List<String> rawBrands = [];
       if (responseData is List) {
-        rawCategories = responseData.map((e) => e.toString()).toList();
+        rawBrands = responseData.map((e) => e.toString()).toList();
       } else if (responseData is Map<String, dynamic>) {
         final data = responseData['data'];
         if (data is List) {
-          rawCategories = data.map((e) => e.toString()).toList();
+          rawBrands = data.map((e) => e.toString()).toList();
         }
       }
 
-      final categories = _normalizeAndOrderCategories(rawCategories);
-      if (categories.isNotEmpty) {
-        return _buildCatalogItems(categories);
+      final brands = rawBrands
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+
+      if (brands.isNotEmpty) {
+        return _buildCatalogItems(brands);
       }
     } catch (e, stackTrace) {
       if (kDebugMode) {
@@ -284,45 +288,6 @@ class SellerService {
     }).toList();
   }
 
-  static List<String> _normalizeAndOrderCategories(List<String> rawCategories) {
-    final normalized = <String>{};
-
-    for (final category in rawCategories) {
-      final mapped = _normalizeCategory(category);
-      if (mapped != null) {
-        normalized.add(mapped);
-      }
-    }
-
-    final ordered = _preferredCategories.where(normalized.contains).toList();
-    if (ordered.isEmpty) {
-      return [..._preferredCategories];
-    }
-    return ordered;
-  }
-
-  static String? _normalizeCategory(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return null;
-    final value = raw.toLowerCase();
-
-    if (value.contains('habesha') || value.contains('kemis')) {
-      return 'HABESHA KEMIS';
-    }
-    if (value.contains('chiffon')) {
-      return 'CHIFFON';
-    }
-    if (value.contains('leather')) {
-      return 'LEATHER';
-    }
-    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
-      return 'JEWELLERY';
-    }
-    if (value.contains('other') || value.contains('misc')) {
-      return 'OTHERS';
-    }
-
-    return 'OTHERS';
-  }
 }
 
 /// Seller profile model with products and additional data
