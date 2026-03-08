@@ -141,13 +141,13 @@ class CurrencyNotifier extends StateNotifier<Currency> {
 
   final SharedPreferences _prefs;
 
-  /// Load initial currency from SharedPreferences or use default (USD)
+  /// Load initial currency from SharedPreferences or use default (ETB)
   static Currency _loadInitialCurrency(SharedPreferences prefs) {
-    final savedCode = prefs.getString(_currencyKey) ?? 'USD';
+    final savedCode = prefs.getString(_currencyKey) ?? 'ETB';
     try {
       return supportedCurrencies.firstWhere(
         (c) => c.code == savedCode,
-        orElse: () => supportedCurrencies.first,
+        orElse: () => supportedCurrencies[10], // ETB is at index 10
       );
     } catch (e) {
       return supportedCurrencies.first; // USD as default

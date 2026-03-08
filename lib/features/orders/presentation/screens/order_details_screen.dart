@@ -283,7 +283,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       const SizedBox(height: 4),
                       PriceDisplay(
                         _order!.totalPrice,
-                        sourceCurrency: 'USD',
+                        sourceCurrency: 'ETB',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).primaryColor,
@@ -507,7 +507,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       children: [
                         PriceDisplay(
                           item.price,
-                          sourceCurrency: 'USD',
+                          sourceCurrency: 'ETB',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
@@ -523,7 +523,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                             ),
                             PriceDisplay(
                               item.price * item.qty,
-                              sourceCurrency: 'USD',
+                              sourceCurrency: 'ETB',
                               style: TextStyle(
                                 color: Colors.grey[600],
                                 fontSize: 13,
@@ -677,7 +677,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 ),
                 PriceDisplay(
                   _calculateItemsTotal(),
-                  sourceCurrency: 'USD',
+                  sourceCurrency: 'ETB',
                   style: const TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 14,
@@ -695,7 +695,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 ),
                 PriceDisplay(
                   _order!.taxPrice,
-                  sourceCurrency: 'USD',
+                  sourceCurrency: 'ETB',
                   style: const TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 14,
@@ -714,7 +714,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 if (_order!.shippingPrice > 0)
                   PriceDisplay(
                     _order!.shippingPrice,
-                    sourceCurrency: 'USD',
+                    sourceCurrency: 'ETB',
                     style: const TextStyle(
                       fontWeight: FontWeight.w500,
                       fontSize: 14,
@@ -741,7 +741,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 ),
                 PriceDisplay(
                   _order!.totalPrice,
-                  sourceCurrency: 'USD',
+                  sourceCurrency: 'ETB',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,

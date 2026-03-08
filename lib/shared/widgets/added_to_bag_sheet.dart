@@ -14,6 +14,7 @@ class AddedToBagSheet extends ConsumerWidget {
   final String? color;
   final int cartItemCount;
   final VoidCallback? onViewBag;
+  final String currency; // Currency code for the product price
 
   const AddedToBagSheet({
     super.key,
@@ -25,6 +26,7 @@ class AddedToBagSheet extends ConsumerWidget {
     this.color,
     required this.cartItemCount,
     this.onViewBag,
+    this.currency = 'ETB', // Default to ETB
   });
 
   /// Static method to show the bottom sheet
@@ -38,6 +40,7 @@ class AddedToBagSheet extends ConsumerWidget {
     String? color,
     required int cartItemCount,
     VoidCallback? onViewBag,
+    String currency = 'ETB', // Default to ETB
   }) {
     showModalBottomSheet(
       context: context,
@@ -55,6 +58,7 @@ class AddedToBagSheet extends ConsumerWidget {
           color: color,
           cartItemCount: cartItemCount,
           onViewBag: onViewBag,
+          currency: currency,
         );
       },
     );
@@ -165,7 +169,7 @@ class AddedToBagSheet extends ConsumerWidget {
                       children: [
                         PriceDisplay(
                           price,
-                          sourceCurrency: 'USD',
+                          sourceCurrency: currency,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -176,7 +180,7 @@ class AddedToBagSheet extends ConsumerWidget {
                           const SizedBox(width: 8),
                           PriceDisplay(
                             originalPrice!,
-                            sourceCurrency: 'USD',
+                            sourceCurrency: currency,
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[600],

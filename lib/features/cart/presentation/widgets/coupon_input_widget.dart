@@ -131,7 +131,7 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
                     ),
                     PriceDisplay(
                       appliedDiscount.discountAmount,
-                      sourceCurrency: 'USD',
+                      sourceCurrency: 'ETB',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,

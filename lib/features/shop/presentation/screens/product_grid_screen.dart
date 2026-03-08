@@ -242,7 +242,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   void _addToCart(Product product) {
-    AddToCartBottomSheet.show(context, product);
+    AddToCartBottomSheet.show(context, product, currency: product.currency);
   }
 
   @override

@@ -165,7 +165,7 @@ class StickyCheckoutBar extends ConsumerWidget {
                           ),
                           PriceDisplay(
                             total,
-                            sourceCurrency: 'USD',
+                            sourceCurrency: 'ETB',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -331,7 +331,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
                     ),
                     PriceDisplay(
                       finalTotal,
-                      sourceCurrency: 'USD',
+                      sourceCurrency: 'ETB',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -476,7 +476,7 @@ class _PriceBreakdownSheet extends StatelessWidget {
             else
               PriceDisplay(
                 isDiscount && amount < 0 ? -amount : amount,
-                sourceCurrency: 'USD',
+                sourceCurrency: 'ETB',
                 style: TextStyle(
                   fontSize: 16,
                   color: isDiscount ? Colors.green[600] : Colors.grey[800],

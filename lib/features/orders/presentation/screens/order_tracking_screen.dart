@@ -804,7 +804,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                         const SizedBox(height: 4),
                         PriceDisplay(
                           _order!.totalPrice,
-                          sourceCurrency: 'USD',
+                          sourceCurrency: 'ETB',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).primaryColor,

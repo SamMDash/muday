@@ -212,7 +212,7 @@ class ProductGrid extends ConsumerWidget {
              }
            },
            onAddToCart: () {
-             AddToCartBottomSheet.show(context, product);
+             AddToCartBottomSheet.show(context, product, currency: product.currency);
            },
          );
        },
@@ -348,7 +348,7 @@ class ProductGrid extends ConsumerWidget {
             },
             onAddToCart: () {
               // Show selection sheet before adding to cart
-              AddToCartBottomSheet.show(context, product);
+              AddToCartBottomSheet.show(context, product, currency: product.currency);
             },
           );
         },

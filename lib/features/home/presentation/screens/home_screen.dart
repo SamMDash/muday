@@ -768,7 +768,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     }
                                   },
                                   onAddToCart: () {
-                                    AddToCartBottomSheet.show(context, product);
+                                    AddToCartBottomSheet.show(context, product, currency: product.currency);
                                   },
                                 ),
                               );

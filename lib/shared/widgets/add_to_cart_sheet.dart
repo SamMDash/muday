@@ -11,14 +11,16 @@ import 'package:zemen/shared/utils/image_url_resolver.dart';
 /// Shows size, color, and quantity selectors with product images
 class AddToCartBottomSheet extends ConsumerStatefulWidget {
   final dynamic product;
+  final String currency; // Currency code for the product price
 
   const AddToCartBottomSheet({
     required this.product,
+      this.currency = 'ETB',
     super.key,
   });
 
   /// Show the bottom sheet
-  static Future<void> show(BuildContext context, dynamic product) {
+  static Future<void> show(BuildContext context, dynamic product, {String currency = 'ETB'}) {
     return showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -27,7 +29,7 @@ class AddToCartBottomSheet extends ConsumerStatefulWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
-        return AddToCartBottomSheet(product: product);
+        return AddToCartBottomSheet(product: product, currency: currency);
       },
     );
   }
@@ -241,7 +243,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
             children: [
               PriceDisplay(
                 fullProduct?.price ?? widget.product.price ?? 0.0,
-                sourceCurrency: 'USD',
+                sourceCurrency: widget.currency,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -253,7 +255,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 PriceDisplay(
                   (fullProduct?.price ?? widget.product.price ?? 0.0) /
                       (1 - ((fullProduct?.discount ?? widget.product.discount ?? 0.0) / 100)),
-                  sourceCurrency: 'USD',
+                  sourceCurrency: widget.currency,
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[600],

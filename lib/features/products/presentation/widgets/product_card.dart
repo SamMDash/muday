@@ -863,13 +863,13 @@ class ProductCardState extends ConsumerState<ProductCard>
         ],
       );
     } else {
-      // Legacy pricing
+      // Legacy pricing (defaults to ETB as most products are in ETB)
       return Row(
         children: [
           if (hasDiscount) ...[
             PriceDisplay(
               _calculateOriginalPrice(),
-              sourceCurrency: 'USD',
+              sourceCurrency: 'ETB',
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -879,7 +879,7 @@ class ProductCardState extends ConsumerState<ProductCard>
           ],
           PriceDisplay(
             widget.price,
-            sourceCurrency: 'USD',
+            sourceCurrency: 'ETB',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color: AppDesignSystem.primary,

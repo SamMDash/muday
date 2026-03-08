@@ -424,7 +424,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                     PriceDisplay(
                       cartState.subtotal,
-                      sourceCurrency: 'USD',
+                      sourceCurrency: 'ETB',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

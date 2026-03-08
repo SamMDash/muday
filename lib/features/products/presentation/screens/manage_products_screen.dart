@@ -755,7 +755,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                     children: [
                       PriceDisplay(
                         product.price,
-                        sourceCurrency: 'USD',
+                        sourceCurrency: product.currency,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       if (canEdit) _buildProductActionsModern(product),
