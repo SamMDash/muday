@@ -506,40 +506,133 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   Widget _buildTabContent(List<Product> filteredProducts, String tabName, {bool isSearching = false}) {
     if (filteredProducts.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isSearching ? Icons.search_off : Icons.shopping_bag_outlined,
-              size: 48,
-              color: Colors.grey,
+      // Wrap in ListView to make it scrollable for RefreshIndicator
+      return ListView(
+        children: [
+          SizedBox(height: 200),
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  isSearching ? Icons.search_off : Icons.shopping_bag_outlined,
+                  size: 48,
+                  color: Colors.grey,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  isSearching
+                      ? 'No ${tabName.toLowerCase()} products found'
+                      : 'No ${tabName.toLowerCase()} products available',
+                  style: const TextStyle(fontSize: 18),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  isSearching
+                      ? 'Try different search terms'
+                      : 'Check back later for new arrivals',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              isSearching
-                  ? 'No ${tabName.toLowerCase()} products found'
-                  : 'No ${tabName.toLowerCase()} products available',
-              style: const TextStyle(fontSize: 18),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isSearching
-                  ? 'Try different search terms'
-                  : 'Check back later for new arrivals',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
     // When searching, show only products without popular/pages sections
     if (isSearching) {
-      return Column(
-        children: [
+      return CustomScrollView(
+        slivers: [
           // Products section header
-          Container(
+          SliverToBoxAdapter(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              color: Colors.white,
+              child: Row(
+                children: [
+                  Text(
+                    'Products',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${filteredProducts.length} items',
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Product list
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final product = filteredProducts[index];
+                return _buildProductCard(product);
+              },
+              childCount: filteredProducts.length,
+            ),
+          ),
+        ],
+      );
+    }
+
+    // When not searching, show full layout with popular/pages/products
+    return CustomScrollView(
+      slivers: [
+        // Popular searches section
+        SliverToBoxAdapter(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Popular',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _buildPopularSearches(tabName),
+              ],
+            ),
+          ),
+        ),
+
+        // Pages section
+        SliverToBoxAdapter(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pages',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _buildPagesSection(tabName),
+              ],
+            ),
+          ),
+        ),
+        // Products section header
+        SliverToBoxAdapter(
+          child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: Colors.white,
             child: Row(
@@ -560,86 +653,166 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               ],
             ),
           ),
-          // Product list
-          Expanded(
-            child: _buildProductGrid(filteredProducts),
-          ),
-        ],
-      );
-    }
-
-    // When not searching, show full layout with popular/pages/products
-    return Column(
-      children: [
-        // Popular searches section
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          color: Colors.white,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Popular',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _buildPopularSearches(tabName),
-            ],
-          ),
-        ),
-
-        // Pages section
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          color: Colors.white,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Pages',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _buildPagesSection(tabName),
-            ],
-          ),
-        ),
-        // Products section header
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          color: Colors.white,
-          child: Row(
-            children: [
-              Text(
-                'Products',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${filteredProducts.length} items',
-                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-              ),
-            ],
-          ),
         ),
 
         // Product list
-        Expanded(
-          child: _buildProductGrid(filteredProducts),
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final product = filteredProducts[index];
+              return _buildProductCard(product);
+            },
+            childCount: filteredProducts.length,
+          ),
         ),
       ],
+    );
+  }
+
+  // Extract product card building to reuse
+  Widget _buildProductCard(Product product) {
+    final imageUrl = product.images.isNotEmpty ? product.images.first : null;
+    final hasDiscount = (product.discount ?? 0) > 0;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ProductDetailScreen(productId: product.id),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.grey[200]!, width: 1),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Product image on the left
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Container(
+                width: 100,
+                height: 100,
+                color: Colors.grey[100],
+                child: imageUrl != null && imageUrl.isNotEmpty
+                    ? imageUrl.startsWith('assets/')
+                        ? Image.asset(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Icon(
+                              Icons.shopping_bag_outlined,
+                              color: Colors.grey[400],
+                            ),
+                          )
+                        : Image.network(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Icon(
+                              Icons.shopping_bag_outlined,
+                              color: Colors.grey[400],
+                            ),
+                          )
+                    : Icon(
+                        Icons.shopping_bag_outlined,
+                        color: Colors.grey[400],
+                      ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Product data on the right
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Product name
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  // Brand
+                  if (product.brand.isNotEmpty)
+                    Text(
+                      product.brand,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  // Price and discount
+                  Row(
+                    children: [
+                      Text(
+                        '\$${product.price.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      if (hasDiscount) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '${product.discount}% OFF',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  // Rating
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.star_rounded,
+                        size: 14,
+                        color: Colors.amber[700],
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        product.rating.toStringAsFixed(1),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        '(${product.numReviews})',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -930,8 +1103,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     // Filter products for this brand/tab
     final filteredProducts = _filterProductsForTab(productsToFilter, brandName);
     
-    // Pass isSearching flag to control layout
-    return _buildTabContent(filteredProducts, brandName, isSearching: isSearching);
+    // Wrap with RefreshIndicator for pull-to-refresh functionality
+    return RefreshIndicator(
+      onRefresh: () async {
+        // Reload products from server
+        await _loadProducts();
+        // Refresh search if there's an active query
+        if (searchState.query.isNotEmpty) {
+          ref.read(searchProvider.notifier).updateQuery(searchState.query);
+        }
+      },
+      child: _buildTabContent(filteredProducts, brandName, isSearching: isSearching),
+    );
   }
 
   void _performSearch(String query) {

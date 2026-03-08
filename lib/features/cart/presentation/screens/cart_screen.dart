@@ -52,9 +52,13 @@ class _CartScreenState extends ConsumerState<CartScreen>
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Main scrollable content
-          CustomScrollView(
-            slivers: [
+          // Main scrollable content with pull-to-refresh
+          RefreshIndicator(
+            onRefresh: () async {
+              await cartNotifier.fetchCart();
+            },
+            child: CustomScrollView(
+              slivers: [
               // App Bar
               SliverAppBar(
                 backgroundColor: Colors.white,
@@ -179,6 +183,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 ), // Space for sticky checkout bar or just padding
               ),
             ],
+            ),
           ),
 
           // Sticky checkout bar at bottom

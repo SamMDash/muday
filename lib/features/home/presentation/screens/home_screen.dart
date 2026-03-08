@@ -552,15 +552,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     return Stack(
       children: [
-        // Use CustomScrollView that works with NestedScrollView
-        CustomScrollView(
-          // Remove the separate scroll controller to work with NestedScrollView
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            // Add category navigation at the top of the content
-            SliverToBoxAdapter(
-              child: CatalogNavigation(categories: categories),
-            ),
+        // Wrap with RefreshIndicator for pull-to-refresh functionality
+        RefreshIndicator(
+          onRefresh: () async {
+            // Refresh product data
+            await ref.read(productProvider.notifier).fetchProducts();
+            // Refresh categories
+            ref.invalidate(primaryCategoryProvider);
+            ref.invalidate(secondaryCategoriesByPrimaryProvider(brand.name));
+            // Refresh wishlist
+            await ref.read(wishlistProvider.notifier).fetchWishlist();
+          },
+          child: CustomScrollView(
+            // Remove the separate scroll controller to work with NestedScrollView
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // Add category navigation at the top of the content
+              SliverToBoxAdapter(
+                child: CatalogNavigation(categories: categories),
+              ),
 
             // Main Content Sections
             SliverToBoxAdapter(
@@ -797,6 +807,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ),
           ],
+          ),
         ),
       ],
     );

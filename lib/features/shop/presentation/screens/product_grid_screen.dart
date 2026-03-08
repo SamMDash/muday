@@ -274,9 +274,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   children: [
                     _buildTableOfContentsHeader(),
                     Expanded(
-                      child: _visibleProducts.isEmpty
-                          ? _buildEmptyState()
-                          : _buildTextOnlyProductList(),
+                      child: RefreshIndicator(
+                        onRefresh: _loadProducts,
+                        child: _visibleProducts.isEmpty
+                            ? _buildEmptyState()
+                            : _buildTextOnlyProductList(),
+                      ),
                     ),
                   ],
                 ),
@@ -479,38 +482,43 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.menu_book_outlined, size: 56, color: AppDesignSystem.onSurfaceVariant),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            Text('No items for this filter', style: AppDesignSystem.titleMedium),
-            SizedBox(height: AppDesignSystem.spaceXS),
-            Text(
-              'Try switching browse mode or clearing your search.',
-              textAlign: TextAlign.center,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
+    return ListView(
+      children: [
+        SizedBox(height: 150),
+        Center(
+          child: Padding(
+            padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.menu_book_outlined, size: 56, color: AppDesignSystem.onSurfaceVariant),
+                SizedBox(height: AppDesignSystem.spaceMD),
+                Text('No items for this filter', style: AppDesignSystem.titleMedium),
+                SizedBox(height: AppDesignSystem.spaceXS),
+                Text(
+                  'Try switching browse mode or clearing your search.',
+                  textAlign: TextAlign.center,
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+                SizedBox(height: AppDesignSystem.spaceMD),
+                FilledButton(
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {
+                      _browseView = _BrowseView.all;
+                      _sort = _ShopSort.newest;
+                      _applyLocalFilters();
+                    });
+                  },
+                  child: const Text('Reset View'),
+                ),
+              ],
             ),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            FilledButton(
-              onPressed: () {
-                _searchController.clear();
-                setState(() {
-                  _browseView = _BrowseView.all;
-                  _sort = _ShopSort.newest;
-                  _applyLocalFilters();
-                });
-              },
-              child: const Text('Reset View'),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 

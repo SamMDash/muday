@@ -120,154 +120,174 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
 
   Widget _buildErrorView(String error) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppDesignSystem.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
-              ),
-              child: Icon(
-                Icons.error_outline,
-                size: 40,
-                color: AppDesignSystem.error,
+    return RefreshIndicator(
+      onRefresh: () async {
+        await ref.read(wishlistProvider.notifier).fetchWishlist();
+      },
+      child: ListView(
+        children: [
+          SizedBox(height: 100),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
+                    ),
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 40,
+                      color: AppDesignSystem.error,
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'Unable to load wishlist',
+                    style: AppDesignSystem.headlineSmall.copyWith(
+                      color: AppDesignSystem.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceSM),
+                  Text(
+                    error,
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceLG),
+                  ElevatedButton.icon(
+                    onPressed:
+                        () => ref.read(wishlistProvider.notifier).fetchWishlist(),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Try Again'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceLG,
+                        vertical: AppDesignSystem.spaceMD,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            Text(
-              'Unable to load wishlist',
-              style: AppDesignSystem.headlineSmall.copyWith(
-                color: AppDesignSystem.error,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppDesignSystem.spaceSM),
-            Text(
-              error,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDesignSystem.spaceLG),
-            ElevatedButton.icon(
-              onPressed:
-                  () => ref.read(wishlistProvider.notifier).fetchWishlist(),
-              icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppDesignSystem.primary,
-                foregroundColor: AppDesignSystem.onPrimary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceLG,
-                  vertical: AppDesignSystem.spaceMD,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildEmptyWishlistView() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surface,
-                borderRadius: BorderRadius.circular(AppDesignSystem.spaceLG),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
+    return RefreshIndicator(
+      onRefresh: () async {
+        await ref.read(wishlistProvider.notifier).fetchWishlist();
+      },
+      child: ListView(
+        children: [
+          SizedBox(height: 100),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.surface,
+                      borderRadius: BorderRadius.circular(AppDesignSystem.spaceLG),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.favorite_border,
+                      size: 60,
+                      color: AppDesignSystem.primary.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceLG),
+                  Text(
+                    'Your wishlist is empty',
+                    style: AppDesignSystem.headlineMedium.copyWith(
+                      color: AppDesignSystem.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'Save items you love for later and never miss out on your favorite pieces',
+                    style: AppDesignSystem.bodyLarge.copyWith(
+                      color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceXL),
+                  Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: ElevatedButton.icon(
+                      onPressed: () => TabsScreen.navigateToTab(context, 0),
+                      icon: const Icon(Icons.shopping_bag_outlined),
+                      label: const Text('Start Shopping'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppDesignSystem.primary,
+                        foregroundColor: AppDesignSystem.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spaceLG,
+                          vertical: AppDesignSystem.spaceMD,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.spaceMD,
+                          ),
+                        ),
+                        elevation: 2,
+                        shadowColor: AppDesignSystem.primary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  TextButton.icon(
+                    onPressed:
+                        () => TabsScreen.navigateToTab(
+                          context,
+                          1,
+                        ), // Navigate to categories
+                    icon: const Icon(Icons.category_outlined),
+                    label: const Text('Browse Categories'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppDesignSystem.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceLG,
+                        vertical: AppDesignSystem.spaceMD,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.favorite_border,
-                size: 60,
-                color: AppDesignSystem.primary.withValues(alpha: 0.3),
-              ),
             ),
-            const SizedBox(height: AppDesignSystem.spaceLG),
-            Text(
-              'Your wishlist is empty',
-              style: AppDesignSystem.headlineMedium.copyWith(
-                color: AppDesignSystem.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            Text(
-              'Save items you love for later and never miss out on your favorite pieces',
-              style: AppDesignSystem.bodyLarge.copyWith(
-                color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDesignSystem.spaceXL),
-            Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(maxWidth: 280),
-              child: ElevatedButton.icon(
-                onPressed: () => TabsScreen.navigateToTab(context, 0),
-                icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('Start Shopping'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.primary,
-                  foregroundColor: AppDesignSystem.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceLG,
-                    vertical: AppDesignSystem.spaceMD,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppDesignSystem.spaceMD,
-                    ),
-                  ),
-                  elevation: 2,
-                  shadowColor: AppDesignSystem.primary.withValues(alpha: 0.3),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            TextButton.icon(
-              onPressed:
-                  () => TabsScreen.navigateToTab(
-                    context,
-                    1,
-                  ), // Navigate to categories
-              icon: const Icon(Icons.category_outlined),
-              label: const Text('Browse Categories'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppDesignSystem.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceLG,
-                  vertical: AppDesignSystem.spaceMD,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
