@@ -200,7 +200,7 @@ class Product {
     required this.name,
     required this.description,
     required this.price,
-    this.currency = 'USD', // Default to USD for backwards compatibility
+    this.currency = 'ETB', // Default to ETB (Ethiopian Birr)
     required this.category,
     required this.brand,
     this.section = '',
@@ -289,7 +289,7 @@ class Product {
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
-        currency: json['currency']?.toString() ?? 'USD', // Default to USD if not provided
+        currency: json['currency']?.toString() ?? 'ETB', // Default to ETB if not provided
         category: json['category']?.toString() ?? '',
         brand: json['brand']?.toString() ?? '',
         section: json['section']?.toString() ?? '',

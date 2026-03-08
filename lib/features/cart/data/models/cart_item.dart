@@ -57,7 +57,7 @@ class CartItem {
     required this.productId,
     required this.name,
     required this.price,
-    this.currency = 'USD', // Default to USD for backwards compatibility
+    this.currency = 'ETB', // Default to ETB (Ethiopian Birr)
     required this.quantity,
     required this.imageUrl,
     required this.description,
@@ -121,7 +121,7 @@ class CartItem {
     String productId;
     String name = '';
     double price = 0.0;
-    String currency = 'USD'; // Default currency
+    String currency = 'ETB'; // Default currency
     String description = '';
     String category = '';
     List<String> color = [];
@@ -140,7 +140,7 @@ class CartItem {
       productId = productData['_id'] ?? '';
       name = productData['name'] ?? '';
       price = _toDouble(productData['price']);
-      currency = productData['currency'] ?? 'USD'; // Extract currency
+      currency = productData['currency'] ?? 'ETB'; // Extract currency
       description = productData['description'] ?? '';
       category = productData['category'] ?? '';
 
@@ -177,7 +177,7 @@ class CartItem {
       // Use other fields directly from the json if available
       name = json['name'] ?? '';
       price = _toDouble(json['price']);
-      currency = json['currency'] ?? 'USD'; // Extract currency from json
+      currency = json['currency'] ?? 'ETB'; // Extract currency from json
       description = json['description'] ?? '';
       category = json['category'] ?? '';
 
