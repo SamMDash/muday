@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zemen/shared/providers/currency_provider.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -168,7 +167,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 32),
 
             // Currency & Region for unauth users
-            _buildCurrencySection(),
+            // COMMENTED OUT: Only default currency (ETB) is displayed to users
+            // _buildCurrencySection(),
           ],
         ),
       ),
@@ -244,55 +244,57 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildCurrencySection() {
-    final currency = ref.watch(currencyProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(color: AppDesignSystem.outline),
-        const SizedBox(height: 16),
-        Text(
-          'Shopping Preferences',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppDesignSystem.primary,
-              ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppDesignSystem.outline),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Currency: ${currency.symbol}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppDesignSystem.onSurface,
-                    ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                color: AppDesignSystem.onSurfaceVariant,
-                size: 20,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  // COMMENTED OUT: Only default currency (ETB) is displayed to users
+  // Widget _buildCurrencySection() {
+  //   final currency = ref.watch(currencyProvider);
+  //
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       const Divider(color: AppDesignSystem.outline),
+  //       const SizedBox(height: 16),
+  //       Text(
+  //         'Shopping Preferences',
+  //         style: Theme.of(context).textTheme.titleSmall?.copyWith(
+  //               fontWeight: FontWeight.w600,
+  //               color: AppDesignSystem.primary,
+  //             ),
+  //       ),
+  //       const SizedBox(height: 12),
+  //       Container(
+  //         padding: const EdgeInsets.all(12),
+  //         decoration: BoxDecoration(
+  //           border: Border.all(color: AppDesignSystem.outline),
+  //           borderRadius: BorderRadius.circular(8),
+  //         ),
+  //         child: Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             Text(
+  //               'Currency: ${currency.symbol}',
+  //               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+  //                     color: AppDesignSystem.onSurface,
+  //                   ),
+  //             ),
+  //             Icon(
+  //               Icons.chevron_right,
+  //               color: AppDesignSystem.onSurfaceVariant,
+  //               size: 20,
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildAuthenticatedProfile(
     BuildContext context,
     WidgetRef ref,
     AuthState authState,
   ) {
-    final currency = ref.watch(currencyProvider);
+    // Currency provider removed from here - only default currency (ETB) is displayed
+    // final currency = ref.watch(currencyProvider);
 
     return SingleChildScrollView(
       child: Column(
@@ -443,36 +445,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 24),
 
           // Currency & Region Section
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Divider(color: AppDesignSystem.outline),
-                const SizedBox(height: 16),
-                Text(
-                  'Preferences',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppDesignSystem.primary,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.public_outlined,
-                  title: 'Currency & Region',
-                  trailing: Text(
-                    '${currency.flag} ${currency.symbol}',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-                  ),
-                  onTap: () => context.push('/country-region'),
-                ),
-              ],
-            ),
-          ),
+          // COMMENTED OUT: Only default currency (ETB) is displayed to users
+          // Padding(
+          //   padding: const EdgeInsets.symmetric(horizontal: 16),
+          //   child: Column(
+          //     crossAxisAlignment: CrossAxisAlignment.start,
+          //     children: [
+          //       const Divider(color: AppDesignSystem.outline),
+          //       const SizedBox(height: 16),
+          //       Text(
+          //         'Preferences',
+          //         style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          //               fontWeight: FontWeight.w600,
+          //               color: AppDesignSystem.primary,
+          //             ),
+          //       ),
+          //       const SizedBox(height: 12),
+          //       _buildMenuItem(
+          //         context,
+          //         icon: Icons.public_outlined,
+          //         title: 'Currency & Region',
+          //         trailing: Text(
+          //           '${currency.flag} ${currency.symbol}',
+          //           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          //                 color: AppDesignSystem.onSurfaceVariant,
+          //               ),
+          //         ),
+          //         onTap: () => context.push('/country-region'),
+          //       ),
+          //     ],
+          //   ),
+          // ),
 
           const SizedBox(height: 32),
 
