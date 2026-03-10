@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
-import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 
 /// FlashSalesSection displays limited-time deals with countdown timer
 class FlashSalesSection extends ConsumerStatefulWidget {
@@ -76,13 +76,8 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Products grid using standard ProductGrid
-          ProductGrid(
-            products: flashSaleProducts,
-            isLoading: false,
-            createCartItemCallback: ProductGrid.createDefaultCartItem,
-            heroTagPrefix: 'flash_sales',
-          ),
+          // Products grid
+          _buildProductsGrid(context, flashSaleProducts),
         ],
       ),
     );
@@ -173,5 +168,15 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
     );
   }
 
-
+  Widget _buildProductsGrid(
+    BuildContext context,
+    List<dynamic> products,
+  ) {
+    return ProductSection(
+      products: products,
+      isLoading: false,
+      heroTagPrefix: 'flash_sales',
+      maxItems: products.length,
+    );
+  }
 }

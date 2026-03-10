@@ -4,11 +4,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
-import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -332,13 +332,12 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
           SliverPadding(
             padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
             sliver: SliverToBoxAdapter(
-              child: ProductGrid(
+              child: ProductSection(
                 products: displayItems,
                 isLoading: false,
+                maxItems: displayItems.length,
                 createCartItemCallback: (item) => item as CartItem,
-                physics: const NeverScrollableScrollPhysics(),
                 heroTagPrefix: 'wishlist',
-                padding: EdgeInsets.zero,
                 onRemoveFavorite: (product) {
                   _removeWithUndo(product as CartItem);
                 },

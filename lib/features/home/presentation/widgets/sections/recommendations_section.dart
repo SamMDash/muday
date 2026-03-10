@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/cart/services/recommendations_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
-import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
 /// RecommendationsSection displays personalized product recommendations
 class RecommendationsSection extends ConsumerStatefulWidget {
@@ -61,29 +60,6 @@ class _RecommendationsSectionState
     }
 
     final isMobile = AppDesignSystem.isMobile(context);
-
-    if (_isLoading) {
-      return Container(
-        margin: EdgeInsets.symmetric(
-          horizontal: AppDesignSystem.getResponsiveValue(
-            context,
-            mobile: AppDesignSystem.spaceLG,
-            tablet: AppDesignSystem.spaceXL,
-            desktop: AppDesignSystem.space2XL,
-          ),
-          vertical: AppDesignSystem.spaceMD,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context, isMobile),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            SkeletonLoading.productGrid(),
-          ],
-        ),
-      );
-    }
-
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: AppDesignSystem.getResponsiveValue(
@@ -102,12 +78,13 @@ class _RecommendationsSectionState
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Recommendations grid using standard ProductGrid
-          ProductGrid(
+          // Recommendations grid (centralized responsive system)
+          ProductSection(
             products: recommendedProducts,
-            isLoading: false,
-            createCartItemCallback: ProductGrid.createDefaultCartItem,
-            heroTagPrefix: 'recommendations',
+            isLoading: _isLoading,
+            heroTagPrefix: 'recommended_home',
+            maxItems: recommendedProducts.length,
+            emptyMessage: 'No recommendations available',
           ),
         ],
       ),
@@ -135,9 +112,6 @@ class _RecommendationsSectionState
 
     return recommended.take(8).toList();
   }
-
-
-
   Widget _buildHeader(BuildContext context, bool isMobile) {
     return Row(
       children: [
@@ -203,6 +177,4 @@ class _RecommendationsSectionState
       ],
     );
   }
-
-
 }

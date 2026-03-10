@@ -5,7 +5,6 @@ import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
 import '../widgets/sticky_checkout_bar.dart';
 import '../../../auth/services/auth_service.dart';
-import '../../../home/presentation/widgets/product_grid.dart';
 import '../../data/models/cart_item.dart';
 import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import '../../../shell/presentation/screens/tabs_screen.dart';
@@ -14,6 +13,7 @@ import '../widgets/coupon_input_widget.dart';
 import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -43,6 +43,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProviderNotifier);
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
+    final recommendationPanelHeight = _getRecommendationPanelHeight(context);
     
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
@@ -149,7 +150,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
               // Tab content using consistent approach like wishlist
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 500, // Adequate height for product cards
+                  height: recommendationPanelHeight,
                   child: TabBarView(
                     controller: _tabController,
                     children: [
@@ -205,6 +206,17 @@ class _CartScreenState extends ConsumerState<CartScreen>
         ],
       ),
     );
+  }
+
+  double _getRecommendationPanelHeight(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= 768;
+
+    if (isMobile) {
+      return screenHeight * 0.62;
+    }
+    return screenHeight * 0.58;
   }
 
   // Empty cart content as sliver
@@ -463,10 +475,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget _buildFavoritesTab() {
     final wishlistState = ref.watch(wishlistProvider);
 
-    if (wishlistState.isLoading) {
-      return const ProductGridShimmer(itemCount: 4);
-    }
-
     if (wishlistState.error != null) {
       return CartErrorWidget(
         error: wishlistState.error!,
@@ -486,12 +494,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: ProductGrid(
+      child: ProductSection(
         products: wishlistState.items,
-        isLoading: false,
-        createCartItemCallback: _createCartItemFromProduct,
-        physics: const NeverScrollableScrollPhysics(),
+        isLoading: wishlistState.isLoading,
         heroTagPrefix: 'cart_favorites',
+        createCartItemCallback: _createCartItemFromProduct,
       ),
     );
   }
@@ -500,35 +507,16 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget _buildAddOnsTab() {
     final cartState = ref.watch(cartProviderNotifier);
 
-    return FutureBuilder<List<Product>>(
-      future: ref
-          .read(recommendationsServiceProvider)
-          .getAddOns(cartState.items),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const ProductGridShimmer(itemCount: 4);
-        }
-
-        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
-          return const EmptyRecommendationsWidget(
-            message: 'No add-ons available for your cart',
-            icon: Icons.add_shopping_cart,
-          );
-        }
-
-        final products = snapshot.data!;
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: ProductGrid(
-            products: products,
-            isLoading: false,
-            createCartItemCallback: _createCartItemFromProduct,
-            physics: const NeverScrollableScrollPhysics(),
-            heroTagPrefix: 'cart_addons',
-          ),
-        );
-      },
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: ProductSection(
+        futureProducts: ref
+            .read(recommendationsServiceProvider)
+            .getAddOns(cartState.items),
+        heroTagPrefix: 'cart_addons',
+        createCartItemCallback: _createCartItemFromProduct,
+        emptyMessage: 'No add-ons available for your cart',
+      ),
     );
   }
 
@@ -536,35 +524,16 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget _buildRecommendedTab() {
     final cartState = ref.watch(cartProviderNotifier);
 
-    return FutureBuilder<List<Product>>(
-      future: ref
-          .read(recommendationsServiceProvider)
-          .getRecommendationsForCart(cartState.items),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const ProductGridShimmer(itemCount: 6);
-        }
-
-        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
-          return const EmptyRecommendationsWidget(
-            message: 'No recommendations available',
-            icon: Icons.lightbulb_outline,
-          );
-        }
-
-        final products = snapshot.data!;
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: ProductGrid(
-            products: products,
-            isLoading: false,
-            createCartItemCallback: _createCartItemFromProduct,
-            physics: const NeverScrollableScrollPhysics(),
-            heroTagPrefix: 'cart_recommended',
-          ),
-        );
-      },
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: ProductSection(
+        futureProducts: ref
+            .read(recommendationsServiceProvider)
+            .getRecommendationsForCart(cartState.items),
+        heroTagPrefix: 'cart_recommended',
+        createCartItemCallback: _createCartItemFromProduct,
+        emptyMessage: 'No recommendations available',
+      ),
     );
   }
 
