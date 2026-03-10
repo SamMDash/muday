@@ -230,129 +230,124 @@ class ProductGrid extends ConsumerWidget {
    bool isMobile,
    bool isTablet,
  ) {
-   // Calculate available space accounting for padding
-   final availableHeight =
-       screenHeight - 300; // Subtract space for other UI elements
-
    // Determine cross axis count based on screen size
    final crossAxisCount = isMobile ? 2 : (isTablet ? 3 : 4);
 
-   // Determine max items based on available height
-   final maxRows =
-       (availableHeight / 400.0)
-           .floor(); // Use reasonable default height estimate
-   final calculatedMaxItems =
-       maxItems ?? (maxRows > 1 ? maxRows * crossAxisCount : products.length);
-
    // Determine final item count
-    final itemCount =
-        products.length > calculatedMaxItems
-            ? calculatedMaxItems
-            : products.length;
+   final itemCount =
+       maxItems != null && products.length > maxItems!
+           ? maxItems!
+           : products.length;
 
-    if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+   if (isLoading) {
+     return const Center(child: CircularProgressIndicator());
+   }
 
-    // Set padding based on provided values or default to responsive padding
-    final effectivePadding =
-        padding ?? const EdgeInsets.symmetric(horizontal: 2.0);
+   // Use Row-based layout (same as Shop the Latest) to avoid unwanted spacing
+   return Padding(
+     padding: padding ?? EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 2.0),
+     child: Column(
+       children: List.generate(
+         (itemCount / crossAxisCount).ceil(),
+         (rowIndex) {
+           final startIndex = rowIndex * crossAxisCount;
+           final endIndex = (startIndex + crossAxisCount) > itemCount
+               ? itemCount
+               : (startIndex + crossAxisCount);
+           final rowProducts = products.sublist(startIndex, endIndex);
 
-    return Container(
-      padding: effectivePadding,
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: physics ?? const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          childAspectRatio: 0.48,
-          crossAxisSpacing: 1.0,
-          mainAxisSpacing: 1.0,
-        ),
-        itemCount: itemCount,
-        itemBuilder: (context, index) {
-          final product = products[index];
-          final isInWishlist = wishlistState.isInWishlist(product.id);
-          final heroTag =
-              '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
+           return Row(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: List.generate(crossAxisCount, (colIndex) {
+               if (colIndex >= rowProducts.length) {
+                 return Expanded(child: SizedBox());
+               }
 
-          final bool isCartItem = product is CartItem;
-          final List<String> colors =
-              isCartItem ? product.color : product.colors;
-          final bool isNewItem =
-              isCartItem ? product.isNew : product.isNewArrival;
+               final product = rowProducts[colIndex];
+               final isInWishlist = wishlistState.isInWishlist(product.id);
+               final heroTag =
+                   '${heroTagPrefix ?? "grid"}_product_${rowIndex}_$colIndex';
 
-          return ProductCard(
-            key: ValueKey('product_${product.id}_$index'),
-            id: product.id,
-            name: product.name,
-            description: product.description ?? '',
-            price: product.price,
-            imageUrl: product.images.isNotEmpty ? product.images[0] : '',
-            category: product.category ?? '',
-            color: colors,
-            images: product.images ?? [],
-            brand: product.brand ?? '',
-            countInStock: product.countInStock ?? 0,
-            rating: product.rating ?? 0.0,
-            numReviews: product.numReviews ?? 0,
-            material: product.material ?? '',
-            discount: product.discount ?? 0.0,
-            isNew: isNewItem,
-            isFavorite: isInWishlist,
-            variants: null, // Not essential for wishlist functionality
-            heroTag: heroTag,
-            onPress: () {
-              // Navigate to product detail page
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => ProductDetailScreen(productId: product.id),
-                ),
-              );
-            },
-            onFavorite: () async {
-              final wishlistNotifier = ref.read(wishlistProvider.notifier);
-              final authState = ref.read(authServiceProvider);
+               final bool isCartItem = product is CartItem;
+               final List<String> colors =
+                   isCartItem ? product.color : product.colors;
+               final bool isNewItem =
+                   isCartItem ? product.isNew : product.isNewArrival;
 
-              if (isInWishlist) {
-                if (onRemoveFavorite != null) {
-                  onRemoveFavorite!(product);
-                } else {
-                  // Remove from wishlist
-                  wishlistNotifier.removeFromWishlist(product.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Removed from wishlist')),
-                  );
-                }
-              } else {
-                // Add to wishlist - use provided callback or default
-                final cartItem =
-                    createCartItemCallback != null
-                        ? createCartItemCallback!(product)
-                        : ProductGrid.createDefaultCartItem(product);
-                wishlistNotifier.addToWishlist(cartItem);
+               return Expanded(
+                 child: ProductCard(
+                   key: ValueKey('product_${product.id}_${rowIndex}_$colIndex'),
+                   id: product.id,
+                   name: product.name,
+                   description: product.description ?? '',
+                   price: product.price,
+                   imageUrl: product.images.isNotEmpty ? product.images[0] : '',
+                   category: product.category ?? '',
+                   color: colors,
+                   images: product.images ?? [],
+                   brand: product.brand ?? '',
+                   countInStock: product.countInStock ?? 0,
+                   rating: product.rating ?? 0.0,
+                   numReviews: product.numReviews ?? 0,
+                   material: product.material ?? '',
+                   discount: product.discount ?? 0.0,
+                   isNew: isNewItem,
+                   isFavorite: isInWishlist,
+                   variants: null,
+                   heroTag: heroTag,
+                   onPress: () {
+                     Navigator.push(
+                       context,
+                       MaterialPageRoute(
+                         builder:
+                             (context) =>
+                                 ProductDetailScreen(productId: product.id),
+                       ),
+                     );
+                   },
+                   onFavorite: () async {
+                     final wishlistNotifier =
+                         ref.read(wishlistProvider.notifier);
+                     final authState = ref.read(authServiceProvider);
 
-                // Show promotional bottom sheet for guest users
-                if (!authState.isAuthenticated) {
-                  // Use a slight delay to ensure the action is processed first
-                  final navigator = Navigator.of(context);
-                  Future.delayed(const Duration(milliseconds: 100), () {
-                    if (navigator.mounted) {
-                      LoginPromotionalSheet.show(navigator.context);
-                    }
-                  });
-                }
-              }
-            },
-            onAddToCart: () {
-              // Show selection sheet before adding to cart
-              AddToCartBottomSheet.show(context, product, currency: product.currency);
-            },
-          );
-        },
-      ),
-    );
-  }
+                     if (isInWishlist) {
+                       if (onRemoveFavorite != null) {
+                         onRemoveFavorite!(product);
+                       } else {
+                         wishlistNotifier.removeFromWishlist(product.id);
+                         ScaffoldMessenger.of(context).showSnackBar(
+                           const SnackBar(
+                               content: Text('Removed from wishlist')),
+                         );
+                       }
+                     } else {
+                       final cartItem =
+                           createCartItemCallback != null
+                               ? createCartItemCallback!(product)
+                               : ProductGrid.createDefaultCartItem(product);
+                       wishlistNotifier.addToWishlist(cartItem);
+
+                       if (!authState.isAuthenticated) {
+                         final navigator = Navigator.of(context);
+                         Future.delayed(const Duration(milliseconds: 100), () {
+                           if (navigator.mounted) {
+                             LoginPromotionalSheet.show(navigator.context);
+                           }
+                         });
+                       }
+                     }
+                   },
+                   onAddToCart: () {
+                     AddToCartBottomSheet.show(context, product,
+                         currency: product.currency);
+                   },
+                 ),
+               );
+             }),
+           );
+         },
+       ),
+     ),
+   );
+ }
 }
