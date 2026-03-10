@@ -4,9 +4,9 @@ import '../../../../core/design/app_design_system.dart';
 import '../../services/search_service.dart';
 import '../../models/search_filters.dart';
 import '../../../products/services/product_service.dart';
-import '../../../products/presentation/widgets/product_card.dart';
-import '../../../products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import '../../../cart/data/models/cart_item.dart';
 import '../../../shell/presentation/screens/tabs_screen.dart';
+import '../../../home/presentation/widgets/product_grid.dart';
 import '../widgets/search_bar_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../widgets/sort_bottom_sheet.dart';
@@ -236,6 +236,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _performSearch();
   }
 
+  // Helper method to convert search result product to CartItem for standardized handling
+  CartItem _createCartItemFromProduct(dynamic product) {
+    return CartItem(
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      imageUrl: product.imageUrl,
+      description: product.description ?? '',
+      category: product.category ?? '',
+      color: product.colors ?? [],
+      images: product.images ?? [],
+      brand: product.brand ?? '',
+      countInStock: product.countInStock ?? 0,
+      numReviews: product.numReviews ?? 0,
+      rating: product.rating ?? 0.0,
+      material: product.material ?? '',
+      discount: product.discount ?? 0.0,
+      isNew: false,
+    );
+  }
+
   void _showFilters() {
     showModalBottomSheet(
       context: context,
@@ -412,56 +435,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       );
     }
 
-    return GridView.builder(
-      controller: _scrollController,
+    return Padding(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: AppDesignSystem.spaceMD,
-        mainAxisSpacing: AppDesignSystem.spaceMD,
-        childAspectRatio:
-            0.6, // Reduced to match product grid for consistent card heights
+      child: ProductGrid(
+        products: _currentResult!.products,
+        isLoading: false,
+        createCartItemCallback: _createCartItemFromProduct,
+        heroTagPrefix: 'search',
       ),
-      itemCount: _currentResult!.products.length + (_isLoadingMore ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index >= _currentResult!.products.length) {
-          // Loading indicator for pagination
-          return Center(
-            child: CircularProgressIndicator(
-              color: AppDesignSystem.primary,
-              strokeWidth: 2,
-            ),
-          );
-        }
-        
-        final product = _currentResult!.products[index];
-        return ProductCard(
-          id: product.id,
-          name: product.name,
-          description: product.description,
-          price: product.price,
-          imageUrl: product.imageUrl,
-          category: product.category,
-          color: product.colors,
-          images: product.images,
-          brand: product.brand,
-          countInStock: product.countInStock,
-          rating: product.rating,
-          numReviews: product.numReviews,
-          material: product.material,
-          discount: product.discount,
-          onPress: () {
-            // Navigate to product detail
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder:
-                    (context) => ProductDetailScreen(productId: product.id),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 

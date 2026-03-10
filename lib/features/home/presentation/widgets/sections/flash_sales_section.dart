@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 
 /// FlashSalesSection displays limited-time deals with countdown timer
 class FlashSalesSection extends ConsumerStatefulWidget {
@@ -78,8 +76,13 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Products grid
-          _buildProductsGrid(context, flashSaleProducts, isMobile),
+          // Products grid using standard ProductGrid
+          ProductGrid(
+            products: flashSaleProducts,
+            isLoading: false,
+            createCartItemCallback: ProductGrid.createDefaultCartItem,
+            heroTagPrefix: 'flash_sales',
+          ),
         ],
       ),
     );
@@ -170,79 +173,5 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
     );
   }
 
-  Widget _buildProductsGrid(
-    BuildContext context,
-    List<dynamic> products,
-    bool isMobile,
-  ) {
-    final crossAxisCount = isMobile ? 2 : 3;
-    final spacing = AppDesignSystem.spaceSM;
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
-        childAspectRatio:
-            0.6, // Reduced to match product grid for consistent card heights
-      ),
-      itemCount: products.length,
-      itemBuilder: (context, index) {
-        return _buildProductCard(context, products[index], isMobile);
-      },
-    );
-  }
-
-  Widget _buildProductCard(
-    BuildContext context,
-    dynamic product,
-    bool isMobile,
-  ) {
-    return Stack(
-      children: [
-        // Use ProductCard as the base
-        ProductCard.fromProduct(
-          product: product,
-          onPress: () {
-            try {
-              context.go('/product/${product.id}');
-            } catch (e, stack) {
-              LoggerService.logError(
-                'FlashSalesSection: Error navigating to product',
-                error: e,
-                stackTrace: stack,
-              );
-            }
-          },
-          showTrustIndicators: false,
-          showSellerInfo: false,
-        ),
-
-        // Limited stock indicator overlay
-        Positioned(
-          top: AppDesignSystem.spaceXS,
-          right: AppDesignSystem.spaceXS,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceXS,
-              vertical: 2,
-            ),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.warning.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-            ),
-            child: Text(
-              'Limited',
-              style: AppDesignSystem.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppDesignSystem.onWarning,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

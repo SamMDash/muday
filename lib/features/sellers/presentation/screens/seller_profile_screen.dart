@@ -8,7 +8,7 @@ import 'package:zemen/shared/utils/image_url_resolver.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
-import '../../../products/presentation/widgets/product_card.dart';
+import '../../../home/presentation/widgets/product_grid.dart';
 
 /// Enhanced Seller Profile Screen with comprehensive trust indicators
 class SellerProfileScreen extends ConsumerStatefulWidget {
@@ -689,26 +689,11 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               ),
             )
           else
-            GridView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: AppDesignSystem.spaceSM,
-                mainAxisSpacing: AppDesignSystem.spaceSM,
-                childAspectRatio: 0.65,
-              ),
-              itemCount: products.length,
-              itemBuilder: (context, index) {
-                final product = products[index];
-                return ProductCard.fromProduct(
-                  product: product,
-                  onPress: () {
-                    context.push('/product/${product.id}');
-                  },
-                  showTrustIndicators: false,
-                );
-              },
+            ProductGrid(
+              products: products,
+              isLoading: false,
+              createCartItemCallback: ProductGrid.createDefaultCartItem,
+              heroTagPrefix: 'seller_${seller.id}',
             ),
         ],
       ),
