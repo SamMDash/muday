@@ -360,7 +360,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'registrationFee',
         builder: (context, state) {
           final feeAmount = state.extra as double? ?? 9.99;
-          return RegistrationFeeScreen(feeAmount: feeAmount);
+          final fromRegister =
+              state.uri.queryParameters['fromRegister'] == 'true';
+          return RegistrationFeeScreen(
+            feeAmount: feeAmount,
+            showRegistrationSuccess: fromRegister,
+          );
         },
       ),
       GoRoute(

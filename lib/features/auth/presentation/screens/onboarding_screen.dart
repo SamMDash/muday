@@ -412,18 +412,21 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final parallaxOffset = pageOffset * size.width * 0.18;
-    final scale = 1.0 - (pageOffset.abs() * 0.06).clamp(0.0, 0.06);
+    final parallaxOffset = pageOffset * size.width * 0.05;
 
     return Stack(
       children: [
-        // Hero image with subtle parallax effect
+        // Show the full image on every screen size (no crop).
         Positioned.fill(
-          child: Transform.translate(
-            offset: Offset(parallaxOffset, 0),
-            child: Transform.scale(
-              scale: scale,
-              child: Image.asset(page.image, fit: BoxFit.cover),
+          child: ColoredBox(
+            color: Colors.black,
+            child: Transform.translate(
+              offset: Offset(parallaxOffset, 0),
+              child: Image.asset(
+                page.image,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+              ),
             ),
           ),
         ),

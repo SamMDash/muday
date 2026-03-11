@@ -64,6 +64,9 @@ class AuthService extends StateNotifier<AuthState> {
     _initFromStorage();
   }
 
+  bool _requiresRegistrationFee(User user) =>
+      user.role.toLowerCase() == 'buyer';
+
   /// Initialize the authentication state from local storage
   Future<void> _initFromStorage() async {
     state = AuthState.loading;
@@ -88,7 +91,9 @@ class AuthService extends StateNotifier<AuthState> {
           isAuthenticated: true,
           user: cachedUser,
           tokenExpiry: tokenExpiry,
-          pendingRegistrationFee: !cachedUser.registrationFeePaid,
+          pendingRegistrationFee:
+              _requiresRegistrationFee(cachedUser) &&
+              !cachedUser.registrationFeePaid,
         );
       }
 
@@ -174,7 +179,8 @@ class AuthService extends StateNotifier<AuthState> {
           user: user,
           tokenExpiry: tokenExpiry,
           token: token,
-          pendingRegistrationFee: !user.registrationFeePaid,
+          pendingRegistrationFee:
+              _requiresRegistrationFee(user) && !user.registrationFeePaid,
         );
 
         // Setup token refresh
@@ -556,9 +562,23 @@ class AuthService extends StateNotifier<AuthState> {
       registrationFeePaid: data['registrationFeePaid'] as bool? ?? false,
     );
 
+    final normalizedUser =
+        _requiresRegistrationFee(user)
+            ? user
+            : User(
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              displayName: user.displayName,
+              role: user.role,
+              photoUrl: user.photoUrl,
+              sellerProfile: user.sellerProfile,
+              registrationFeePaid: true,
+            );
+
     // Save user data to SharedPreferences
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userDataKey, json.encode(user.toJson()));
+    await prefs.setString(_userDataKey, json.encode(normalizedUser.toJson()));
 
     // Get token expiry
     final tokenExpiry =
@@ -566,12 +586,14 @@ class AuthService extends StateNotifier<AuthState> {
         DateTime.now().add(const Duration(minutes: 15));
 
     // Check if registration fee is pending
-    final pendingFee = !user.registrationFeePaid;
+    final pendingFee =
+        _requiresRegistrationFee(normalizedUser) &&
+        !normalizedUser.registrationFeePaid;
 
     // Update state - if fee is pending, don't set isAuthenticated to true yet
     state = AuthState(
       isAuthenticated: !pendingFee,
-      user: user,
+      user: normalizedUser,
       tokenExpiry: tokenExpiry,
       pendingRegistrationFee: pendingFee,
     );
@@ -1190,11 +1212,30 @@ class AuthService extends StateNotifier<AuthState> {
           displayName: responseData['user']?['name'] ?? name,
           role: responseData['user']?['role'] ?? 'buyer',
           photoUrl: responseData['user']?['photoUrl'] ?? photoUrl,
+          registrationFeePaid:
+              responseData['user']?['registrationFeePaid'] as bool? ?? false,
         );
+
+        final normalizedUser =
+            _requiresRegistrationFee(user)
+                ? user
+                : User(
+                  id: user.id,
+                  name: user.name,
+                  email: user.email,
+                  displayName: user.displayName,
+                  role: user.role,
+                  photoUrl: user.photoUrl,
+                  sellerProfile: user.sellerProfile,
+                  registrationFeePaid: true,
+                );
 
         // Save user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_userDataKey, json.encode(user.toJson()));
+        await prefs.setString(
+          _userDataKey,
+          json.encode(normalizedUser.toJson()),
+        );
 
         // Get token expiry
         final tokenExpiry =
@@ -1202,10 +1243,15 @@ class AuthService extends StateNotifier<AuthState> {
             DateTime.now().add(const Duration(minutes: 15));
 
         // Update state
+        final pendingFee =
+            _requiresRegistrationFee(normalizedUser) &&
+            !normalizedUser.registrationFeePaid;
+
         state = AuthState(
-          isAuthenticated: true,
-          user: user,
+          isAuthenticated: !pendingFee,
+          user: normalizedUser,
           tokenExpiry: tokenExpiry,
+          pendingRegistrationFee: pendingFee,
         );
 
         // Setup token refresh
