@@ -62,7 +62,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<void> fetchOrders() async {
     // Always reset state first to ensure we're getting fresh data for the current user
     state = state.copyWith(isLoading: true, error: null, orders: []);
-    
+
     try {
       final orders = await _orderService.getMyOrders();
       state = state.copyWith(orders: orders, isLoading: false);
@@ -78,35 +78,33 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<OrderModel?> getOrderDetails(String orderId) async {
     // Using Future.microtask to ensure state is modified after the widget tree is built
     OrderModel? result;
-    
+
     try {
       // Set loading state outside of microtask
       Future.microtask(() {
         state = state.copyWith(isLoading: true, error: null);
       });
-      
+
       // Fetch the order data
       final order = await _orderService.getOrderById(orderId);
-      
+
       // Update state after fetching
       Future.microtask(() {
-        state = state.copyWith(
-          currentOrder: order,
-          isLoading: false,
-        );
+        state = state.copyWith(currentOrder: order, isLoading: false);
       });
-      
+
       result = order;
     } catch (e) {
       // Handle error
       Future.microtask(() {
         state = state.copyWith(
           isLoading: false,
-          error: e is ApiException ? e.message : 'Failed to fetch order details',
+          error:
+              e is ApiException ? e.message : 'Failed to fetch order details',
         );
       });
     }
-    
+
     return result;
   }
 
@@ -120,7 +118,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
     required double totalPrice,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       final order = await _orderService.createOrder(
         orderItems: orderItems,
@@ -130,17 +128,17 @@ class OrderNotifier extends StateNotifier<OrderState> {
         shippingPrice: shippingPrice,
         totalPrice: totalPrice,
       );
-      
+
       // Add to orders list
       state = state.copyWith(
         orders: [order, ...state.orders],
         currentOrder: order,
         isLoading: false,
       );
-      
+
       // Save to local history
       await addToLocalOrderHistory(order);
-      
+
       return order;
     } catch (e) {
       state = state.copyWith(
@@ -172,35 +170,43 @@ class OrderNotifier extends StateNotifier<OrderState> {
   }
 
   // Update order to paid status
-  Future<bool> updateOrderToPaid(String orderId, Map<String, dynamic> paymentResult) async {
+  Future<bool> updateOrderToPaid(
+    String orderId,
+    Map<String, dynamic> paymentResult,
+  ) async {
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
-      final updatedOrder = await _orderService.updateOrderToPaid(orderId, paymentResult);
-      
+      final updatedOrder = await _orderService.updateOrderToPaid(
+        orderId,
+        paymentResult,
+      );
+
       // Update current order if it's the same one
       if (state.currentOrder != null && state.currentOrder!.id == orderId) {
         state = state.copyWith(currentOrder: updatedOrder);
       }
-      
+
       // Update order in the list
-      final updatedOrders = state.orders.map((order) {
-        if (order.id == orderId) {
-          return updatedOrder;
-        }
-        return order;
-      }).toList();
-      
+      final updatedOrders =
+          state.orders.map((order) {
+            if (order.id == orderId) {
+              return updatedOrder;
+            }
+            return order;
+          }).toList();
+
       state = state.copyWith(orders: updatedOrders, isLoading: false);
-      
+
       // Update in local history
       await updateLocalOrder(updatedOrder);
-      
+
       return true;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e is ApiException ? e.message : 'Failed to update payment status',
+        error:
+            e is ApiException ? e.message : 'Failed to update payment status',
       );
       return false;
     }
@@ -213,15 +219,16 @@ class OrderNotifier extends StateNotifier<OrderState> {
       final orderHistory = prefs.getString('orderHistory');
       if (orderHistory != null) {
         final List<dynamic> decodedOrders = jsonDecode(orderHistory);
-        _localOrders = decodedOrders.map((orderJson) {
-          return OrderModel.fromJson(orderJson);
-        }).toList();
+        _localOrders =
+            decodedOrders.map((orderJson) {
+              return OrderModel.fromJson(orderJson);
+            }).toList();
       }
     } catch (e) {
       // Handle error silently
     }
   }
-  
+
   // Add an order to local history
   Future<void> addToLocalOrderHistory(OrderModel order) async {
     // Only add if not already present
@@ -230,7 +237,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
       await _saveLocalOrders();
     }
   }
-  
+
   // Update an order in local history
   Future<void> updateLocalOrder(OrderModel updatedOrder) async {
     int index = _localOrders.indexWhere((order) => order.id == updatedOrder.id);
@@ -247,7 +254,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<void> _saveLocalOrders() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final orderHistory = jsonEncode(_localOrders.map((order) => order.toJson()).toList());
+      final orderHistory = jsonEncode(
+        _localOrders.map((order) => order.toJson()).toList(),
+      );
       await prefs.setString('orderHistory', orderHistory);
     } catch (e) {
       // Handle error silently

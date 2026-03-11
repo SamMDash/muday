@@ -9,7 +9,9 @@ final paymentServiceProvider = Provider<PaymentService>((ref) {
 });
 
 // Provider for payment methods
-final paymentMethodsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final paymentMethodsProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
   final paymentService = ref.watch(paymentServiceProvider);
   return paymentService.getPaymentMethods();
 });
@@ -41,7 +43,8 @@ class PaymentState {
       isLoading: isLoading ?? this.isLoading,
       error: error,
       isSuccess: isSuccess ?? this.isSuccess,
-      selectedPaymentMethod: selectedPaymentMethod ?? this.selectedPaymentMethod,
+      selectedPaymentMethod:
+          selectedPaymentMethod ?? this.selectedPaymentMethod,
       paymentResult: paymentResult ?? this.paymentResult,
     );
   }
@@ -74,7 +77,9 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
 
       switch (state.selectedPaymentMethod) {
         case 'Credit Card':
-          final paymentResult = await _paymentService.processCardPayment(amount);
+          final paymentResult = await _paymentService.processCardPayment(
+            amount,
+          );
           success = paymentResult['success'] ?? false;
           result = paymentResult;
           break;
@@ -114,7 +119,9 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
 }
 
 // Provider for payment state
-final paymentProvider = StateNotifierProvider<PaymentNotifier, PaymentState>((ref) {
+final paymentProvider = StateNotifierProvider<PaymentNotifier, PaymentState>((
+  ref,
+) {
   final paymentService = ref.watch(paymentServiceProvider);
   return PaymentNotifier(paymentService);
 });

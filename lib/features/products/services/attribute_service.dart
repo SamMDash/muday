@@ -19,9 +19,8 @@ class AttributeService {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> colorsJson = data['data'];
-          final colors = colorsJson
-              .map((json) => AttributeValue.fromJson(json))
-              .toList();
+          final colors =
+              colorsJson.map((json) => AttributeValue.fromJson(json)).toList();
 
           if (colors.isNotEmpty) {
             return colors;
@@ -270,7 +269,9 @@ class AttributeService {
       }
 
       if (response.statusCode == 401 || response.statusCode == 403) {
-        _logger.e('Custom color rejected as unauthorized (${response.statusCode})');
+        _logger.e(
+          'Custom color rejected as unauthorized (${response.statusCode})',
+        );
         throw Exception('AUTH_REQUIRED:${response.statusCode}');
       }
 

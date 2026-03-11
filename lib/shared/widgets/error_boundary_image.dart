@@ -101,9 +101,7 @@ class _ErrorBoundaryImageState extends State<ErrorBoundaryImage> {
           height: 40,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              AppDesignSystem.warmGold,
-            ),
+            valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.warmGold),
           ),
         ),
       ),
@@ -142,8 +140,9 @@ class _ErrorBoundaryImageState extends State<ErrorBoundaryImage> {
                   ),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                    borderRadius:
-                        BorderRadius.circular(AppDesignSystem.radiusLG),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusLG,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

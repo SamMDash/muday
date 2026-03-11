@@ -26,7 +26,8 @@ class LoadMoreButton extends StatelessWidget {
         ),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
+            horizontal:
+                isMobile ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
             vertical: AppDesignSystem.spaceXS,
           ),
           child: Semantics(
@@ -37,45 +38,54 @@ class LoadMoreButton extends StatelessWidget {
               duration: AppDesignSystem.animationFast,
               child: OutlinedButton(
                 key: ValueKey<bool>(isLoading),
-                onPressed: isLoading
-                    ? null
-                    : () {
-                        try {
-                          if (onPressed != null) onPressed!();
-                        } catch (e, stack) {
-                          LoggerService.logError(
-                            'LoadMoreButton: Error on load more',
-                            error: e,
-                            stackTrace: stack,
-                          );
-                        }
-                      },
+                onPressed:
+                    isLoading
+                        ? null
+                        : () {
+                          try {
+                            if (onPressed != null) onPressed!();
+                          } catch (e, stack) {
+                            LoggerService.logError(
+                              'LoadMoreButton: Error on load more',
+                              error: e,
+                              stackTrace: stack,
+                            );
+                          }
+                        },
                 style: OutlinedButton.styleFrom(
                   backgroundColor: AppDesignSystem.surfaceVariant,
                   foregroundColor: AppDesignSystem.primary,
-                  side: BorderSide(color: AppDesignSystem.primary.withValues(alpha: 0.12)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+                  side: BorderSide(
+                    color: AppDesignSystem.primary.withValues(alpha: 0.12),
                   ),
-                  padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceXS, horizontal: AppDesignSystem.spaceMD),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusFull,
+                    ),
+                  ),
+                  padding: EdgeInsets.symmetric(
+                    vertical: AppDesignSystem.spaceXS,
+                    horizontal: AppDesignSystem.spaceMD,
+                  ),
                   minimumSize: Size(double.infinity, isMobile ? 34 : 36),
                 ),
-                child: isLoading
-                    ? SizedBox(
-                        width: isMobile ? 14 : 16,
-                        height: isMobile ? 14 : 16,
-                        child: CircularProgressIndicator(
-                          color: AppDesignSystem.primary,
-                          strokeWidth: 2,
+                child:
+                    isLoading
+                        ? SizedBox(
+                          width: isMobile ? 14 : 16,
+                          height: isMobile ? 14 : 16,
+                          child: CircularProgressIndicator(
+                            color: AppDesignSystem.primary,
+                            strokeWidth: 2,
+                          ),
+                        )
+                        : Text(
+                          "Load more",
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.primary,
+                          ),
                         ),
-                      )
-                    : Text(
-                        "Load more",
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppDesignSystem.primary,
-                        ),
-                      ),
               ),
             ),
           ),

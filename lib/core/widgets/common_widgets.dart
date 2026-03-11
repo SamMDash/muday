@@ -34,34 +34,33 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isInteractive = !isDisabled && !isLoading && onPressed != null;
-    
+
     return SizedBox(
       width: fullWidth ? double.infinity : null,
       height: _getButtonHeight(),
       child: ElevatedButton(
         onPressed: isInteractive ? onPressed : null,
         style: _getButtonStyle(),
-        child: isLoading
-            ? SizedBox(
-                width: AppDesignSystem.iconSizeSM,
-                height: AppDesignSystem.iconSizeSM,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    _getTextColor(),
+        child:
+            isLoading
+                ? SizedBox(
+                  width: AppDesignSystem.iconSizeSM,
+                  height: AppDesignSystem.iconSizeSM,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(_getTextColor()),
                   ),
-                ),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    icon!,
-                    SizedBox(width: AppDesignSystem.spaceSM),
+                )
+                : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      icon!,
+                      SizedBox(width: AppDesignSystem.spaceSM),
+                    ],
+                    Text(text),
                   ],
-                  Text(text),
-                ],
-              ),
+                ),
       ),
     );
   }
@@ -87,9 +86,10 @@ class AppButton extends StatelessWidget {
       shadowColor: AppDesignSystem.primary.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        side: variant == AppButtonVariant.outline
-            ? const BorderSide(color: AppDesignSystem.outline)
-            : BorderSide.none,
+        side:
+            variant == AppButtonVariant.outline
+                ? const BorderSide(color: AppDesignSystem.outline)
+                : BorderSide.none,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: _getHorizontalPadding(),
@@ -135,6 +135,7 @@ class AppButton extends StatelessWidget {
 }
 
 enum AppButtonSize { small, medium, large }
+
 enum AppButtonVariant { primary, secondary, outline, ghost }
 
 // ===========================================================================
@@ -212,14 +213,15 @@ class _AppTextFieldState extends State<AppTextField> {
             TextSpan(
               text: widget.label!,
               style: AppDesignSystem.labelMedium,
-              children: widget.isRequired
-                  ? [
-                      const TextSpan(
-                        text: ' *',
-                        style: TextStyle(color: AppDesignSystem.error),
-                      ),
-                    ]
-                  : null,
+              children:
+                  widget.isRequired
+                      ? [
+                        const TextSpan(
+                          text: ' *',
+                          style: TextStyle(color: AppDesignSystem.error),
+                        ),
+                      ]
+                      : null,
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
@@ -334,8 +336,8 @@ class AppCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: backgroundColor ?? AppDesignSystem.surface,
-        borderRadius: borderRadius ?? 
-            BorderRadius.circular(AppDesignSystem.radiusLG),
+        borderRadius:
+            borderRadius ?? BorderRadius.circular(AppDesignSystem.radiusLG),
         boxShadow: boxShadow ?? AppDesignSystem.shadowSM,
         border: border,
       ),
@@ -350,8 +352,8 @@ class AppCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: borderRadius ?? 
-              BorderRadius.circular(AppDesignSystem.radiusLG),
+          borderRadius:
+              borderRadius ?? BorderRadius.circular(AppDesignSystem.radiusLG),
           child: card,
         ),
       );
@@ -371,12 +373,7 @@ class AppLoading extends StatelessWidget {
   final double? size;
   final Color? color;
 
-  const AppLoading({
-    super.key,
-    this.message,
-    this.size,
-    this.color,
-  });
+  const AppLoading({super.key, this.message, this.size, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -439,9 +436,10 @@ class _AppSkeletonState extends State<AppSkeleton>
       duration: AppDesignSystem.durationMedium,
       vsync: this,
     );
-    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
     _controller.repeat(reverse: true);
   }
 
@@ -460,9 +458,11 @@ class _AppSkeletonState extends State<AppSkeleton>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: AppDesignSystem.surfaceContainer
-                .withValues(alpha: _animation.value),
-            borderRadius: widget.borderRadius ??
+            color: AppDesignSystem.surfaceContainer.withValues(
+              alpha: _animation.value,
+            ),
+            borderRadius:
+                widget.borderRadius ??
                 BorderRadius.circular(AppDesignSystem.radiusSM),
           ),
         );
@@ -544,22 +544,22 @@ class AppSpacing {
     width: AppDesignSystem.spaceXS,
     height: AppDesignSystem.spaceXS,
   );
-  
+
   static const Widget sm = SizedBox(
     width: AppDesignSystem.spaceSM,
     height: AppDesignSystem.spaceSM,
   );
-  
+
   static const Widget md = SizedBox(
     width: AppDesignSystem.spaceMD,
     height: AppDesignSystem.spaceMD,
   );
-  
+
   static const Widget lg = SizedBox(
     width: AppDesignSystem.spaceLG,
     height: AppDesignSystem.spaceLG,
   );
-  
+
   static const Widget xl = SizedBox(
     width: AppDesignSystem.spaceXL,
     height: AppDesignSystem.spaceXL,

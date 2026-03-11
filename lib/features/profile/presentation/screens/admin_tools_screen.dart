@@ -50,10 +50,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   icon: Icons.add_circle_outline,
                   title: 'Add New Product',
                   description: 'Create and list a new product to your store',
-                  gradient: [
-                    Colors.green.shade400,
-                    Colors.green.shade600,
-                  ],
+                  gradient: [Colors.green.shade400, Colors.green.shade600],
                   onTap: () => context.pushNamed('addProduct'),
                 ),
                 const SizedBox(height: 12),
@@ -62,10 +59,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   icon: Icons.inventory_2_outlined,
                   title: 'Manage Products',
                   description: 'Edit, update, or remove existing products',
-                  gradient: [
-                    Colors.blue.shade400,
-                    Colors.blue.shade600,
-                  ],
+                  gradient: [Colors.blue.shade400, Colors.blue.shade600],
                   onTap: () {
                     if (isAdmin) {
                       context.pushNamed('adminProductManagement');
@@ -86,10 +80,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   icon: Icons.people_outline,
                   title: 'User Management',
                   description: 'Manage user accounts, roles, and permissions',
-                  gradient: [
-                    Colors.purple.shade400,
-                    Colors.purple.shade600,
-                  ],
+                  gradient: [Colors.purple.shade400, Colors.purple.shade600],
                   onTap: () => context.pushNamed('adminUserManagement'),
                 ),
                 const SizedBox(height: 12),
@@ -98,10 +89,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   icon: Icons.store_outlined,
                   title: 'Seller Registration',
                   description: 'Approve and manage seller accounts',
-                  gradient: [
-                    Colors.teal.shade400,
-                    Colors.teal.shade600,
-                  ],
+                  gradient: [Colors.teal.shade400, Colors.teal.shade600],
                   onTap: () => context.pushNamed('sellerRegistration'),
                 ),
                 const SizedBox(height: 12),
@@ -110,10 +98,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   icon: Icons.analytics_outlined,
                   title: 'Analytics & Reports',
                   description: 'View platform statistics and detailed reports',
-                  gradient: [
-                    Colors.orange.shade400,
-                    Colors.orange.shade600,
-                  ],
+                  gradient: [Colors.orange.shade400, Colors.orange.shade600],
                   onTap: () => context.pushNamed('adminReports'),
                 ),
                 const SizedBox(height: 12),
@@ -122,10 +107,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   icon: Icons.shield_outlined,
                   title: 'System Settings',
                   description: 'Configure platform-wide settings and policies',
-                  gradient: [
-                    Colors.red.shade400,
-                    Colors.red.shade600,
-                  ],
+                  gradient: [Colors.red.shade400, Colors.red.shade600],
                   onTap: () => context.pushNamed('adminSettings'),
                 ),
                 const SizedBox(height: 32),
@@ -188,9 +170,9 @@ class AdminToolsScreen extends ConsumerWidget {
                 Text(
                   isAdmin ? 'Admin Dashboard' : 'Seller Dashboard',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignSystem.primary,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.primary,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -198,8 +180,8 @@ class AdminToolsScreen extends ConsumerWidget {
                       ? 'Full platform management access'
                       : 'Manage your store and inventory',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -224,9 +206,9 @@ class AdminToolsScreen extends ConsumerWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppDesignSystem.onSurface,
-              ),
+            fontWeight: FontWeight.w700,
+            color: AppDesignSystem.onSurface,
+          ),
         ),
       ],
     );
@@ -248,10 +230,7 @@ class AdminToolsScreen extends ConsumerWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppDesignSystem.outline,
-              width: 1,
-            ),
+            border: Border.all(color: AppDesignSystem.outline, width: 1),
             color: AppDesignSystem.surface,
           ),
           child: Padding(
@@ -270,11 +249,7 @@ class AdminToolsScreen extends ConsumerWidget {
                     ),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                    size: 32,
-                  ),
+                  child: Icon(icon, color: Colors.white, size: 32),
                 ),
                 const SizedBox(width: 16),
 
@@ -287,16 +262,16 @@ class AdminToolsScreen extends ConsumerWidget {
                       Text(
                         title,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.onSurface,
-                            ),
+                          fontWeight: FontWeight.w700,
+                          color: AppDesignSystem.onSurface,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         description,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                              height: 1.4,
+                          color: AppDesignSystem.onSurfaceVariant,
+                          height: 1.4,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -361,33 +336,26 @@ class AdminToolsScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppDesignSystem.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppDesignSystem.outline,
-          width: 1,
-        ),
+        border: Border.all(color: AppDesignSystem.outline, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: AppDesignSystem.primary,
-            size: 20,
-          ),
+          Icon(icon, color: AppDesignSystem.primary, size: 20),
           const SizedBox(height: 8),
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppDesignSystem.primary,
-                ),
+              fontWeight: FontWeight.w700,
+              color: AppDesignSystem.primary,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
           ),
         ],
       ),

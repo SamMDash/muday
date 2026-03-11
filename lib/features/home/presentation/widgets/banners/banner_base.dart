@@ -50,9 +50,9 @@ class BannerBase extends StatelessWidget {
       margin:
           isMobile
               ? EdgeInsets.symmetric(
-                  horizontal: 0,
-                  vertical: AppDesignSystem.spaceMD,
-                )
+                horizontal: 0,
+                vertical: AppDesignSystem.spaceMD,
+              )
               : AppDesignSystem.getResponsivePadding(context).copyWith(
                 top: AppDesignSystem.spaceMD,
                 bottom: AppDesignSystem.spaceMD,
@@ -226,15 +226,15 @@ class _BannerContentState extends State<_BannerContent> {
             // Background image with error boundary
             if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
               Positioned.fill(
-                child: widget.imageUrl!.startsWith('assets/')
-                    ? Image.asset(
-                        widget.imageUrl!,
-                        fit: BoxFit.cover,
-                      )
-                    : ErrorBoundaryImage(
-                        imageUrl: normalizeImageUrlForDisplay(widget.imageUrl!),
-                        fit: BoxFit.cover,
-                      ),
+                child:
+                    widget.imageUrl!.startsWith('assets/')
+                        ? Image.asset(widget.imageUrl!, fit: BoxFit.cover)
+                        : ErrorBoundaryImage(
+                          imageUrl: normalizeImageUrlForDisplay(
+                            widget.imageUrl!,
+                          ),
+                          fit: BoxFit.cover,
+                        ),
               )
             else
               Positioned.fill(
@@ -375,7 +375,8 @@ Future<BannerSelection> fetchDailySelection(
         activePrimaryCategory == null
             ? sourcePool
             : sourcePool.where((product) {
-              final value = '${product.category} ${product.brand}'.toLowerCase();
+              final value =
+                  '${product.category} ${product.brand}'.toLowerCase();
               final category = activePrimaryCategory.toLowerCase();
 
               if (category.contains('habesha') || category.contains('kemis')) {
@@ -387,8 +388,12 @@ Future<BannerSelection> fetchDailySelection(
               if (category.contains('leather')) {
                 return value.contains('leather');
               }
-              if (category.contains('jewell') || category.contains('jewel') || category.contains('jewelry')) {
-                return value.contains('jewell') || value.contains('jewel') || value.contains('jewelry');
+              if (category.contains('jewell') ||
+                  category.contains('jewel') ||
+                  category.contains('jewelry')) {
+                return value.contains('jewell') ||
+                    value.contains('jewel') ||
+                    value.contains('jewelry');
               }
 
               return !value.contains('habesha') &&
@@ -692,9 +697,10 @@ class _ShineEffectState extends State<_ShineEffect>
       vsync: this,
     )..repeat(period: const Duration(seconds: 4));
 
-    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: -1.0,
+      end: 2.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override

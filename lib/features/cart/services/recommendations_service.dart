@@ -41,8 +41,8 @@ class RecommendationsService {
       final seenIds = <String>{};
 
       for (final item in recommendations) {
-        if (!seenIds.contains(item.id) && 
-            !cartProductIds.contains(item.id) && 
+        if (!seenIds.contains(item.id) &&
+            !cartProductIds.contains(item.id) &&
             uniqueRecommendations.length < 6) {
           uniqueRecommendations.add(item);
           seenIds.add(item.id);
@@ -100,10 +100,10 @@ class RecommendationsService {
       // Filter out items already in cart and remove duplicates
       final uniqueAddOns = <Product>[];
       final seenIds = <String>{};
-      
+
       for (final item in addOns) {
-        if (!seenIds.contains(item.id) && 
-            !cartProductIds.contains(item.id) && 
+        if (!seenIds.contains(item.id) &&
+            !cartProductIds.contains(item.id) &&
             uniqueAddOns.length < 6) {
           uniqueAddOns.add(item);
           seenIds.add(item.id);
@@ -112,7 +112,11 @@ class RecommendationsService {
 
       return uniqueAddOns.isEmpty
           ? await _getPopularItems().then(
-            (products) => products.where((p) => !cartProductIds.contains(p.id)).take(6).toList(),
+            (products) =>
+                products
+                    .where((p) => !cartProductIds.contains(p.id))
+                    .take(6)
+                    .toList(),
           )
           : uniqueAddOns;
     } catch (e) {

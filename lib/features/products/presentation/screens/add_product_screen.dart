@@ -264,7 +264,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       setState(() {
         _availableCategories = categories;
-        if (_selectedCategory != null && !_availableCategories.contains(_selectedCategory)) {
+        if (_selectedCategory != null &&
+            !_availableCategories.contains(_selectedCategory)) {
           _selectedCategory = null;
         }
       });
@@ -417,9 +418,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Load a draft into the form
   void _loadDraft(ProductDraft draft) {
     final normalizedDraftBrand = (draft.brand ?? '')
-      .trim()
-      .toUpperCase()
-      .replaceAll('_', ' ');
+        .trim()
+        .toUpperCase()
+        .replaceAll('_', ' ');
 
     setState(() {
       _draftId = draft.id;
@@ -836,145 +837,156 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         Scaffold(
           backgroundColor: AppDesignSystem.background,
           appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: AppDesignSystem.background,
-        foregroundColor: AppDesignSystem.onBackground,
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Create Product',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              'Modern seller listing flow',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
-            ),
-          ],
-        ),
-        actions: [
-          if (_hasUnsavedChanges)
-            Container(
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.warningContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.edit, size: 16, color: AppDesignSystem.warning),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Unsaved',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppDesignSystem.warning,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          IconButton(
-            icon: const Icon(Icons.drafts_outlined),
-            onPressed: _navigateToDrafts,
-            tooltip: 'View Drafts',
-          ),
-        ],
-      ),
-          body: Container(
-            decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppDesignSystem.surfaceContainerHigh.withValues(alpha: 0.65),
-              AppDesignSystem.surface,
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            backgroundColor: AppDesignSystem.background,
+            foregroundColor: AppDesignSystem.onBackground,
+            title: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  'Create Product',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Modern seller listing flow',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
+                ),
+              ],
+            ),
+            actions: [
+              if (_hasUnsavedChanges)
                 Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppDesignSystem.outlineVariant),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppDesignSystem.shadow.withValues(alpha: 0.06),
-                        blurRadius: 14,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warningContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _getProgressText(completedSteps, totalSteps),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'Step ${_currentStep + 1}/$totalSteps',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                      Icon(
+                        Icons.edit,
+                        size: 16,
+                        color: AppDesignSystem.warning,
                       ),
-                      const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          minHeight: 7,
-                          value: (_currentStep + 1) / totalSteps,
-                          backgroundColor: AppDesignSystem.surfaceContainer,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppDesignSystem.primary,
-                          ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Unsaved',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppDesignSystem.warning,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      _buildCompactStepIndicator(),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                // Show only current step content
-                if (_currentStep == 0) _buildBasicInfoSection(),
-                if (_currentStep == 1) _buildPricingSection(),
-                if (_currentStep == 2) _buildAttributesSection(),
-                if (_currentStep == 3) _buildVariantsSection(),
-                const SizedBox(height: 24),
-                // Navigation buttons (only for steps 0-2)
-                if (_currentStep < 3) _buildNavigationButtons(),
-                if (_currentStep < 3) const SizedBox(height: 24),
-                // Draft and Publish buttons (only on Preview section - step 3)
-                if (_currentStep == 3) _buildActionButtons(),
-                if (_currentStep == 3) const SizedBox(height: 24),
-              ],
+              IconButton(
+                icon: const Icon(Icons.drafts_outlined),
+                onPressed: _navigateToDrafts,
+                tooltip: 'View Drafts',
+              ),
+            ],
+          ),
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppDesignSystem.surfaceContainerHigh.withValues(alpha: 0.65),
+                  AppDesignSystem.surface,
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
             ),
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppDesignSystem.outlineVariant,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppDesignSystem.shadow.withValues(
+                              alpha: 0.06,
+                            ),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _getProgressText(completedSteps, totalSteps),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppDesignSystem.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Step ${_currentStep + 1}/$totalSteps',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              minHeight: 7,
+                              value: (_currentStep + 1) / totalSteps,
+                              backgroundColor: AppDesignSystem.surfaceContainer,
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppDesignSystem.primary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildCompactStepIndicator(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Show only current step content
+                    if (_currentStep == 0) _buildBasicInfoSection(),
+                    if (_currentStep == 1) _buildPricingSection(),
+                    if (_currentStep == 2) _buildAttributesSection(),
+                    if (_currentStep == 3) _buildVariantsSection(),
+                    const SizedBox(height: 24),
+                    // Navigation buttons (only for steps 0-2)
+                    if (_currentStep < 3) _buildNavigationButtons(),
+                    if (_currentStep < 3) const SizedBox(height: 24),
+                    // Draft and Publish buttons (only on Preview section - step 3)
+                    if (_currentStep == 3) _buildActionButtons(),
+                    if (_currentStep == 3) const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1624,7 +1636,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           decoration: InputDecoration(
                             labelText: 'Brand *',
                             hintText: 'Select product brand',
-                            helperText: 'Home/Search tabs are built from brands',
+                            helperText:
+                                'Home/Search tabs are built from brands',
                             prefixIcon: const Icon(Icons.category_outlined),
                             suffixIcon:
                                 _isLoadingBrandCategory
@@ -1670,7 +1683,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               }
                             });
 
-                            if (value != null && value.isNotEmpty && value != 'CUSTOM') {
+                            if (value != null &&
+                                value.isNotEmpty &&
+                                value != 'CUSTOM') {
                               await _loadCategoriesForBrand(value);
                             }
                           },
@@ -1730,7 +1745,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           onChanged: (value) {
                             setState(() {
                               _isCustomCategory = value == 'CUSTOM';
-                              _selectedCategory = _isCustomCategory ? null : value;
+                              _selectedCategory =
+                                  _isCustomCategory ? null : value;
                               if (!_isCustomCategory) {
                                 _customCategoryController.clear();
                               }
@@ -2589,7 +2605,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         hasBasicInfo &&
         hasValidPrice &&
         hasBrand &&
-      hasCategory &&
+        hasCategory &&
         hasVariants &&
         allVariantsHaveImages;
 
@@ -3387,7 +3403,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (mounted) {
       setState(() {
         _isPublishing = true;
-        _publishingStatusText = 'Uploading variant images and preparing data...';
+        _publishingStatusText =
+            'Uploading variant images and preparing data...';
       });
     }
 
@@ -3507,7 +3524,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       }
 
       final selectedBrand = normalizeBrand(_effectiveBrand() ?? 'OTHERS');
-      final selectedCategory = normalizeBrand(_effectiveCategory() ?? 'GENERAL');
+      final selectedCategory = normalizeBrand(
+        _effectiveCategory() ?? 'GENERAL',
+      );
 
       // originalPrice removed; pricing handled via 'price' and 'discount'
 
@@ -3705,7 +3724,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return hasBasicInfo &&
         hasValidPrice &&
         hasBrand &&
-      hasCategory &&
+        hasCategory &&
         hasVariants &&
         allVariantsHaveImages;
   }

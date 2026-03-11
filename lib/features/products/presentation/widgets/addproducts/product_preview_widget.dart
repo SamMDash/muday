@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
 /// Product preview widget showing how the product will appear in marketplace
-/// 
+///
 /// Displays:
 /// - Product images with carousel
 /// - Product title and description
@@ -98,7 +98,10 @@ class ProductPreviewWidget extends ConsumerWidget {
               children: [
                 // Stock Status Badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: stockStatus.color.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
@@ -145,10 +148,7 @@ class ProductPreviewWidget extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Text(
                       'No reviews yet',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   ],
                 ),
@@ -203,7 +203,8 @@ class ProductPreviewWidget extends ConsumerWidget {
                     child: Text(
                       stockCount == 0 ? 'Out of Stock' : 'Add to Cart',
                       style: TextStyle(
-                        color: stockCount == 0 ? Colors.grey[600] : Colors.white,
+                        color:
+                            stockCount == 0 ? Colors.grey[600] : Colors.white,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -246,10 +247,7 @@ class ProductPreviewWidget extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               'No images added yet',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 14,
-              ),
+              style: TextStyle(color: Colors.grey[600], fontSize: 14),
             ),
           ],
         ),
@@ -263,10 +261,7 @@ class ProductPreviewWidget extends ConsumerWidget {
       child: PageView.builder(
         itemCount: images.length,
         itemBuilder: (context, index) {
-          return Image.file(
-            File(images[index].path),
-            fit: BoxFit.cover,
-          );
+          return Image.file(File(images[index].path), fit: BoxFit.cover);
         },
       ),
     );
@@ -341,78 +336,79 @@ class ProductPreviewWidget extends ConsumerWidget {
       children: [
         Text(
           'Available Options',
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: variants.map((variant) {
-            final variantId = variant['id'] as String?;
-            final isSelected = selectedVariantId == variantId;
+          children:
+              variants.map((variant) {
+                final variantId = variant['id'] as String?;
+                final isSelected = selectedVariantId == variantId;
 
-            return GestureDetector(
-              onTap: variantId != null
-                  ? () => onVariantChanged?.call(variantId)
-                  : null,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: isSelected
-                        ? AppDesignSystem.primary
-                        : Colors.grey[300]!,
-                    width: isSelected ? 2 : 1,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                  color: isSelected
-                      ? AppDesignSystem.surfaceContainer
-                      : Colors.white,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Color swatch if available
-                    if (variant['color'] != null) ...[
-                      Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: variant['color'] as Color,
-                          border: Border.all(
-                            color: Colors.grey[400]!,
-                            width: 1,
-                          ),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
-                    // Variant details
-                    Text(
-                      _buildVariantLabel(variant),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        color: isSelected
-                            ? AppDesignSystem.primary
-                            : Colors.grey[800],
-                      ),
+                return GestureDetector(
+                  onTap:
+                      variantId != null
+                          ? () => onVariantChanged?.call(variantId)
+                          : null,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : Colors.grey[300]!,
+                        width: isSelected ? 2 : 1,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      color:
+                          isSelected
+                              ? AppDesignSystem.surfaceContainer
+                              : Colors.white,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Color swatch if available
+                        if (variant['color'] != null) ...[
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: variant['color'] as Color,
+                              border: Border.all(
+                                color: Colors.grey[400]!,
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        // Variant details
+                        Text(
+                          _buildVariantLabel(variant),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight:
+                                isSelected ? FontWeight.w600 : FontWeight.w500,
+                            color:
+                                isSelected
+                                    ? AppDesignSystem.primary
+                                    : Colors.grey[800],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
         ),
       ],
     );

@@ -289,7 +289,9 @@ class Product {
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
-        currency: json['currency']?.toString() ?? 'ETB', // Default to ETB if not provided
+        currency:
+            json['currency']?.toString() ??
+            'ETB', // Default to ETB if not provided
         category: json['category']?.toString() ?? '',
         brand: json['brand']?.toString() ?? '',
         section: json['section']?.toString() ?? '',

@@ -45,8 +45,7 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
             .toList();
     final isLoading = attributesState.isLoading;
     final hasError = attributesState.error != null;
-    final showEmptyState =
-      !isLoading && !hasError && availableColors.isEmpty;
+    final showEmptyState = !isLoading && !hasError && availableColors.isEmpty;
 
     return Container(
       decoration: BoxDecoration(
@@ -214,7 +213,12 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
-                final columns = width >= 640 ? 8 : width >= 420 ? 6 : 4;
+                final columns =
+                    width >= 640
+                        ? 8
+                        : width >= 420
+                        ? 6
+                        : 4;
 
                 return GridView.builder(
                   shrinkWrap: true,
@@ -400,12 +404,13 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
 
                   Navigator.pop(context);
 
-                    final argbHex = pickerColor
-                      .toARGB32()
-                      .toRadixString(16)
-                      .padLeft(8, '0')
-                      .toUpperCase();
-                    final hexCode = '#${argbHex.substring(2)}';
+                  final argbHex =
+                      pickerColor
+                          .toARGB32()
+                          .toRadixString(16)
+                          .padLeft(8, '0')
+                          .toUpperCase();
+                  final hexCode = '#${argbHex.substring(2)}';
 
                   // Show loading indicator
                   if (mounted) {
@@ -653,9 +658,9 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
               widget.onSelectionChanged(newSelection);
             }
             // Immediately remove from local state
-            ref.read(categoryAttributesProvider.notifier).removeColorFromState(
-                  color.id,
-                );
+            ref
+                .read(categoryAttributesProvider.notifier)
+                .removeColorFromState(color.id);
           }
         }
 
@@ -750,9 +755,9 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
         }
 
         // Immediately remove from local state for instant UI update
-        ref.read(categoryAttributesProvider.notifier).removeColorFromState(
-              colorId,
-            );
+        ref
+            .read(categoryAttributesProvider.notifier)
+            .removeColorFromState(colorId);
 
         if (mounted) {
           setState(() {});
@@ -828,7 +833,9 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
           'ColorPicker: Found existing color: ${existingColor.displayName}',
         );
       } catch (e) {
-        AppLogger.debug('ColorPicker: Color does not exist yet, will create new');
+        AppLogger.debug(
+          'ColorPicker: Color does not exist yet, will create new',
+        );
       }
 
       // If color exists, just select it instead of creating duplicate
@@ -854,9 +861,9 @@ class _ColorPickerState extends ConsumerState<ColorPicker> {
         );
 
         // Immediately add to local state for instant UI update
-        ref.read(categoryAttributesProvider.notifier).addColorToState(
-              customColor,
-            );
+        ref
+            .read(categoryAttributesProvider.notifier)
+            .addColorToState(customColor);
 
         // Force a rebuild to show the new color
         if (mounted) {

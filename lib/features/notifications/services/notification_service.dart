@@ -23,7 +23,8 @@ class NotificationPageResult {
 }
 
 class NotificationService {
-  static String get _notificationsEndpoint => ApiConfig.getUrl('/notifications');
+  static String get _notificationsEndpoint =>
+      ApiConfig.getUrl('/notifications');
   final Logger _logger = Logger();
 
   Future<Map<String, String>> _authHeaders() async {
@@ -51,14 +52,21 @@ class NotificationService {
         if (unreadOnly) 'isRead': 'false',
       };
 
-      final uri = Uri.parse(_notificationsEndpoint).replace(queryParameters: query);
+      final uri = Uri.parse(
+        _notificationsEndpoint,
+      ).replace(queryParameters: query);
       final response = await http.get(uri, headers: headers);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final list = (data['notifications'] as List<dynamic>? ?? [])
-            .map((e) => NotificationItemModel.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
+        final list =
+            (data['notifications'] as List<dynamic>? ?? [])
+                .map(
+                  (e) => NotificationItemModel.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList();
 
         final pagination = Map<String, dynamic>.from(data['pagination'] ?? {});
 

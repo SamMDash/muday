@@ -19,15 +19,17 @@ class ShopScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Shop')),
       body: primaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => _ErrorState(
-          title: 'Failed to load categories',
-          onRetry: () => ref.invalidate(primaryCategoryProvider),
-        ),
+        error:
+            (error, stack) => _ErrorState(
+              title: 'Failed to load categories',
+              onRetry: () => ref.invalidate(primaryCategoryProvider),
+            ),
         data: (primaryCategories) {
           return ListView.separated(
             padding: EdgeInsets.all(AppDesignSystem.spaceMD),
             itemCount: primaryCategories.length,
-            separatorBuilder: (_, __) => SizedBox(height: AppDesignSystem.spaceSM),
+            separatorBuilder:
+                (_, __) => SizedBox(height: AppDesignSystem.spaceSM),
             itemBuilder: (context, index) {
               final primary = primaryCategories[index];
               return Card(
@@ -57,7 +59,8 @@ class ShopScreen extends ConsumerWidget {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => _SecondaryCategoryScreen(primary: primary),
+                        builder:
+                            (_) => _SecondaryCategoryScreen(primary: primary),
                       ),
                     );
                   },
@@ -91,11 +94,13 @@ class _SecondaryCategoryScreen extends StatelessWidget {
           if (snapshot.hasError) {
             return _ErrorState(
               title: 'Failed to load subcategories',
-              onRetry: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (_) => _SecondaryCategoryScreen(primary: primary),
-                ),
-              ),
+              onRetry:
+                  () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder:
+                          (_) => _SecondaryCategoryScreen(primary: primary),
+                    ),
+                  ),
             );
           }
 
@@ -107,7 +112,8 @@ class _SecondaryCategoryScreen extends StatelessWidget {
           return ListView.separated(
             padding: EdgeInsets.all(AppDesignSystem.spaceMD),
             itemCount: secondary.length,
-            separatorBuilder: (_, __) => SizedBox(height: AppDesignSystem.spaceSM),
+            separatorBuilder:
+                (_, __) => SizedBox(height: AppDesignSystem.spaceSM),
             itemBuilder: (context, index) {
               final sub = secondary[index];
               return Card(
@@ -137,10 +143,11 @@ class _SecondaryCategoryScreen extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => _TertiaryOrProductScreen(
-                          primaryName: primary.name,
-                          secondaryName: sub.name,
-                        ),
+                        builder:
+                            (_) => _TertiaryOrProductScreen(
+                              primaryName: primary.name,
+                              secondaryName: sub.name,
+                            ),
                       ),
                     );
                   },
@@ -166,7 +173,10 @@ class _TertiaryOrProductScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<CatalogItem>>(
-      future: NavigationService.getTertiaryCategories(primaryName, secondaryName),
+      future: NavigationService.getTertiaryCategories(
+        primaryName,
+        secondaryName,
+      ),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -179,10 +189,7 @@ class _TertiaryOrProductScreen extends StatelessWidget {
         // Current navigation service returns no tertiary for simplified structure,
         // so go directly to product list when tertiary is empty.
         if (tertiary.isEmpty) {
-          return ProductGridScreen(
-            brand: primaryName,
-            category: secondaryName,
-          );
+          return ProductGridScreen(brand: primaryName, category: secondaryName);
         }
 
         return Scaffold(
@@ -191,7 +198,8 @@ class _TertiaryOrProductScreen extends StatelessWidget {
           body: ListView.separated(
             padding: EdgeInsets.all(AppDesignSystem.spaceMD),
             itemCount: tertiary.length,
-            separatorBuilder: (_, __) => SizedBox(height: AppDesignSystem.spaceSM),
+            separatorBuilder:
+                (_, __) => SizedBox(height: AppDesignSystem.spaceSM),
             itemBuilder: (context, index) {
               final item = tertiary[index];
               return Card(
@@ -210,11 +218,12 @@ class _TertiaryOrProductScreen extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => ProductGridScreen(
-                          brand: primaryName,
-                          category: secondaryName,
-                          subcategory: item.name,
-                        ),
+                        builder:
+                            (_) => ProductGridScreen(
+                              brand: primaryName,
+                              category: secondaryName,
+                              subcategory: item.name,
+                            ),
                       ),
                     );
                   },

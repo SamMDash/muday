@@ -18,11 +18,7 @@ class SubscriptionBanner extends ConsumerStatefulWidget {
   final String? title;
   final String? message;
 
-  const SubscriptionBanner({
-    super.key,
-    this.title,
-    this.message,
-  });
+  const SubscriptionBanner({super.key, this.title, this.message});
 
   @override
   ConsumerState<SubscriptionBanner> createState() => _SubscriptionBannerState();
@@ -61,11 +57,12 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    final isSubscribed = authState.user != null && !authState.pendingRegistrationFee;
+    final isSubscribed =
+        authState.user != null && !authState.pendingRegistrationFee;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
     final isTablet = screenWidth > 600 && screenWidth <= 1024;
-    
+
     // Fixed heights for better visual hierarchy
     double height;
     if (isMobile) {
@@ -93,9 +90,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
       child: Column(
         children: [
           // Main content area with text left, image right (always)
-          Expanded(
-            child: _buildLayout(context, isSubscribed),
-          ),
+          Expanded(child: _buildLayout(context, isSubscribed)),
 
           // Decorative Ethiopian pattern border
           _buildDecorativeBorder(),
@@ -128,10 +123,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
         ),
 
         // Right side: image (full height, no padding, extends to right corner)
-        Expanded(
-          flex: 2,
-          child: _buildImageSection(isSubscribed),
-        ),
+        Expanded(flex: 2, child: _buildImageSection(isSubscribed)),
       ],
     );
   }
@@ -154,7 +146,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
           Text(
-            _product.category ?? _product.brand ?? 'Authentic Ethiopian Product',
+            _product.category ??
+                _product.brand ??
+                'Authentic Ethiopian Product',
             style: TextStyle(
               fontSize: 14,
               color: AppDesignSystem.onSurfaceVariant,
@@ -190,7 +184,8 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
           Text(
-            widget.message ?? 'Discover the culture of Ethiopia, buy authentic goods',
+            widget.message ??
+                'Discover the culture of Ethiopia, buy authentic goods',
             style: TextStyle(
               fontSize: 14,
               color: AppDesignSystem.onSurfaceVariant,
@@ -221,14 +216,11 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           // Product image (full height and width)
           if (imageUrl != null)
             imageUrl.startsWith('assets/')
-                ? Image.asset(
-                    imageUrl,
-                    fit: BoxFit.cover,
-                  )
+                ? Image.asset(imageUrl, fit: BoxFit.cover)
                 : ErrorBoundaryImage(
-                    imageUrl: normalizeImageUrlForDisplay(imageUrl),
-                    fit: BoxFit.cover,
-                  )
+                  imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                  fit: BoxFit.cover,
+                )
           else
             Image.asset(
               'assets/images/onboarding_1.jpg',
@@ -274,10 +266,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   Widget _buildDecorativeBorder() {
     return Column(
       children: [
-        Container(
-          height: 2,
-          color: AppDesignSystem.warmGold,
-        ),
+        Container(height: 2, color: AppDesignSystem.warmGold),
         Container(
           height: 16,
           color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.3),
@@ -287,14 +276,12 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
               (index) => Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: index % 2 == 0
-                        ? AppDesignSystem.warmGold
-                        : AppDesignSystem.warmOcher,
+                    color:
+                        index % 2 == 0
+                            ? AppDesignSystem.warmGold
+                            : AppDesignSystem.warmOcher,
                     border: Border.symmetric(
-                      vertical: BorderSide(
-                        color: Colors.white,
-                        width: 0.5,
-                      ),
+                      vertical: BorderSide(color: Colors.white, width: 0.5),
                     ),
                   ),
                 ),
@@ -302,10 +289,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
             ),
           ),
         ),
-        Container(
-          height: 2,
-          color: AppDesignSystem.warmGold,
-        ),
+        Container(height: 2, color: AppDesignSystem.warmGold),
       ],
     );
   }
@@ -341,11 +325,7 @@ class SubscriptionPromptBar extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.lock_outline,
-            size: 20,
-            color: AppDesignSystem.warmBrown,
-          ),
+          Icon(Icons.lock_outline, size: 20, color: AppDesignSystem.warmBrown),
           SizedBox(width: AppDesignSystem.spaceSM),
           Expanded(
             child: Text(
@@ -376,9 +356,12 @@ class SubscriptionPromptBar extends ConsumerWidget {
               SizedBox(width: AppDesignSystem.spaceXS),
             ],
             FilledButton(
-              onPressed: () => context.push(
-                isLoggedInPendingPayment ? '/registration-fee' : '/register',
-              ),
+              onPressed:
+                  () => context.push(
+                    isLoggedInPendingPayment
+                        ? '/registration-fee'
+                        : '/register',
+                  ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppDesignSystem.warmBrown,
                 foregroundColor: Colors.white,

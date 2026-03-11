@@ -58,11 +58,11 @@ class NotificationPreferencesModel {
 
   static const NotificationPreferencesModel defaults =
       NotificationPreferencesModel(
-    allowPushNotifications: true,
-    pauseAll: false,
-    orderUpdates: true,
-    promotions: true,
-    restockAlerts: true,
-    securityAlerts: true,
-  );
+        allowPushNotifications: true,
+        pauseAll: false,
+        orderUpdates: true,
+        promotions: true,
+        restockAlerts: true,
+        securityAlerts: true,
+      );
 }

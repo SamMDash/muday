@@ -40,9 +40,9 @@ class SubscriptionState {
 /// Provider for subscription service
 final subscriptionServiceProvider =
     StateNotifierProvider<SubscriptionService, SubscriptionState>((ref) {
-  final authState = ref.watch(authServiceProvider);
-  return SubscriptionService(ref, authState.isAuthenticated);
-});
+      final authState = ref.watch(authServiceProvider);
+      return SubscriptionService(ref, authState.isAuthenticated);
+    });
 
 /// Service for managing user subscriptions
 class SubscriptionService extends StateNotifier<SubscriptionState> {
@@ -50,7 +50,7 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
   final bool isAuthenticated;
 
   SubscriptionService(this.ref, this.isAuthenticated)
-      : super(const SubscriptionState()) {
+    : super(const SubscriptionState()) {
     _initialize();
   }
 
@@ -101,7 +101,7 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
       // TODO: Implement API call to fetch subscription
       // For now, assume authenticated users without pending fees have basic subscription
       final authState = ref.read(authServiceProvider);
-      
+
       if (authState.user != null) {
         final subscription = SubscriptionModel(
           id: 'sub_${authState.user!.id}',
@@ -119,10 +119,7 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
           },
         );
 
-        state = SubscriptionState(
-          subscription: subscription,
-          isLoading: false,
-        );
+        state = SubscriptionState(subscription: subscription, isLoading: false);
       } else {
         state = SubscriptionState(
           subscription: SubscriptionModel.preview(),

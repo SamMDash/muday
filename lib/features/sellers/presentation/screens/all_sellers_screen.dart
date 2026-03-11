@@ -121,12 +121,11 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     final allSellersAsync = ref.watch(allSellersProvider);
 
     return allSellersAsync.when(
-      loading: () => Scaffold(
-        backgroundColor: AppDesignSystem.background,
-        body: SafeArea(
-          child: _buildLoadingState(),
-        ),
-      ),
+      loading:
+          () => Scaffold(
+            backgroundColor: AppDesignSystem.background,
+            body: SafeArea(child: _buildLoadingState()),
+          ),
       error: (error, stackTrace) {
         LoggerService.logError(
           'AllSellersScreen: Error loading sellers',
@@ -156,160 +155,160 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                 // App Bar
                 SliverAppBar(
                   pinned: true,
-              backgroundColor: AppDesignSystem.surface,
-              elevation: 0,
-              shadowColor: AppDesignSystem.outline.withValues(alpha: 0.1),
-              toolbarHeight: 60.0,
-              automaticallyImplyLeading: false,
-              title: Row(
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_ios,
-                      color: AppDesignSystem.onSurface,
-                      size: 20,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'ALL SELLERS',
-                      style: AppDesignSystem.titleLarge.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${_filteredSellers.length} sellers',
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Search Bar
-            SliverToBoxAdapter(
-              child: Container(
-                color: AppDesignSystem.surface,
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceMD,
-                  vertical: AppDesignSystem.spaceSM,
-                ),
-                child: Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: _applySearch,
-                    decoration: InputDecoration(
-                      hintText: 'Search sellers...',
-                      hintStyle: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: AppDesignSystem.onSurfaceVariant,
-                        size: 20,
-                      ),
-                      suffixIcon:
-                          _searchController.text.isNotEmpty
-                              ? IconButton(
-                                icon: Icon(
-                                  Icons.clear,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                  size: 20,
-                                ),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  _applySearch('');
-                                },
-                              )
-                              : null,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: AppDesignSystem.spaceSM,
-                        vertical: AppDesignSystem.spaceSM,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Filter Chips
-            SliverToBoxAdapter(
-              child: Container(
-                color: AppDesignSystem.surface,
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceMD,
-                  vertical: AppDesignSystem.spaceSM,
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                  backgroundColor: AppDesignSystem.surface,
+                  elevation: 0,
+                  shadowColor: AppDesignSystem.outline.withValues(alpha: 0.1),
+                  toolbarHeight: 60.0,
+                  automaticallyImplyLeading: false,
+                  title: Row(
                     children: [
-                      // Category Filter
-                      _buildCategoryFilterChip(),
-                      SizedBox(width: AppDesignSystem.spaceSM),
-
-                      // Verified Filter
-                      FilterChip(
-                        label: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_verifiedOnly)
-                              Icon(
-                                Icons.verified,
-                                size: 16,
-                                color: AppDesignSystem.onPrimary,
-                              ),
-                            if (_verifiedOnly) SizedBox(width: 4),
-                            Text('Verified'),
-                          ],
+                      IconButton(
+                        icon: Icon(
+                          Icons.arrow_back_ios,
+                          color: AppDesignSystem.onSurface,
+                          size: 20,
                         ),
-                        selected: _verifiedOnly,
-                        onSelected: (selected) {
-                          setState(() {
-                            _verifiedOnly = selected;
-                            _applySortAndFilter();
-                          });
-                        },
-                        selectedColor: AppDesignSystem.primary,
-                        labelStyle: TextStyle(
-                          color:
-                              _verifiedOnly
-                                  ? AppDesignSystem.onPrimary
-                                  : AppDesignSystem.onSurface,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      Expanded(
+                        child: Text(
+                          'ALL SELLERS',
+                          style: AppDesignSystem.titleLarge.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.0,
+                          ),
                         ),
                       ),
-                      SizedBox(width: AppDesignSystem.spaceSM),
-
-                      // Sort Button
-                      ActionChip(
-                        avatar: Icon(Icons.sort, size: 16),
-                        label: Text(_getSortLabel()),
-                        onPressed: _showSortOptions,
+                      Text(
+                        '${_filteredSellers.length} sellers',
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
 
-            // Content - sellers grid
-            if (_filteredSellers.isEmpty)
-              SliverFillRemaining(child: _buildEmptyState())
-            else
-              _buildSellersGrid(),
+                // Search Bar
+                SliverToBoxAdapter(
+                  child: Container(
+                    color: AppDesignSystem.surface,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDesignSystem.spaceMD,
+                      vertical: AppDesignSystem.spaceSM,
+                    ),
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: _applySearch,
+                        decoration: InputDecoration(
+                          hintText: 'Search sellers...',
+                          hintStyle: AppDesignSystem.bodyMedium.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: AppDesignSystem.onSurfaceVariant,
+                            size: 20,
+                          ),
+                          suffixIcon:
+                              _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                    icon: Icon(
+                                      Icons.clear,
+                                      color: AppDesignSystem.onSurfaceVariant,
+                                      size: 20,
+                                    ),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      _applySearch('');
+                                    },
+                                  )
+                                  : null,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: AppDesignSystem.spaceSM,
+                            vertical: AppDesignSystem.spaceSM,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Filter Chips
+                SliverToBoxAdapter(
+                  child: Container(
+                    color: AppDesignSystem.surface,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDesignSystem.spaceMD,
+                      vertical: AppDesignSystem.spaceSM,
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          // Category Filter
+                          _buildCategoryFilterChip(),
+                          SizedBox(width: AppDesignSystem.spaceSM),
+
+                          // Verified Filter
+                          FilterChip(
+                            label: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (_verifiedOnly)
+                                  Icon(
+                                    Icons.verified,
+                                    size: 16,
+                                    color: AppDesignSystem.onPrimary,
+                                  ),
+                                if (_verifiedOnly) SizedBox(width: 4),
+                                Text('Verified'),
+                              ],
+                            ),
+                            selected: _verifiedOnly,
+                            onSelected: (selected) {
+                              setState(() {
+                                _verifiedOnly = selected;
+                                _applySortAndFilter();
+                              });
+                            },
+                            selectedColor: AppDesignSystem.primary,
+                            labelStyle: TextStyle(
+                              color:
+                                  _verifiedOnly
+                                      ? AppDesignSystem.onPrimary
+                                      : AppDesignSystem.onSurface,
+                            ),
+                          ),
+                          SizedBox(width: AppDesignSystem.spaceSM),
+
+                          // Sort Button
+                          ActionChip(
+                            avatar: Icon(Icons.sort, size: 16),
+                            label: Text(_getSortLabel()),
+                            onPressed: _showSortOptions,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Content - sellers grid
+                if (_filteredSellers.isEmpty)
+                  SliverFillRemaining(child: _buildEmptyState())
+                else
+                  _buildSellersGrid(),
               ],
             ),
           ),
@@ -467,10 +466,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     );
   }
 
-  Widget _buildErrorState({
-    String? error,
-    VoidCallback? onRetry,
-  }) {
+  Widget _buildErrorState({String? error, VoidCallback? onRetry}) {
     return Center(
       child: Padding(
         padding: EdgeInsets.all(AppDesignSystem.spaceLG),

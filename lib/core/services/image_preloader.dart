@@ -87,7 +87,7 @@ class ImagePreloader {
         // Use precacheImage with ResizeImage for memory efficiency
         final imageProvider = ResizeImage(
           NetworkImage(normalizeImageUrlForDisplay(imageUrl)),
-          width: 800,  // Limit width to reduce memory usage
+          width: 800, // Limit width to reduce memory usage
           height: 1000, // Limit height to reduce memory usage
         );
         await precacheImage(imageProvider, context);

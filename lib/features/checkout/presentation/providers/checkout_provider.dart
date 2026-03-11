@@ -36,9 +36,10 @@ class CheckoutState {
   }
 }
 
-final checkoutProviderNotifier = StateNotifierProvider<CheckoutNotifier, CheckoutState>((ref) {
-  return CheckoutNotifier();
-});
+final checkoutProviderNotifier =
+    StateNotifierProvider<CheckoutNotifier, CheckoutState>((ref) {
+      return CheckoutNotifier();
+    });
 
 class CheckoutNotifier extends StateNotifier<CheckoutState> {
   CheckoutNotifier() : super(CheckoutState());

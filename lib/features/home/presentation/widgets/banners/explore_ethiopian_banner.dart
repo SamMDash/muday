@@ -14,8 +14,9 @@ class ExploreEthiopianBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authServiceProvider);
-    final isSubscribed = authState.user != null && !authState.pendingRegistrationFee;
-    
+    final isSubscribed =
+        authState.user != null && !authState.pendingRegistrationFee;
+
     // Don't show banner if user is already subscribed
     if (isSubscribed) {
       return const SizedBox.shrink();
@@ -42,9 +43,10 @@ class ExploreEthiopianBanner extends ConsumerWidget {
           // Main content area with image and text
           Padding(
             padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-            child: isMobile
-                ? _buildMobileLayout(context)
-                : _buildDesktopLayout(context),
+            child:
+                isMobile
+                    ? _buildMobileLayout(context)
+                    : _buildDesktopLayout(context),
           ),
 
           // Decorative Ethiopian pattern border
@@ -90,10 +92,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
         ),
 
         // Right side: image
-        Expanded(
-          flex: 1,
-          child: _buildImage(context, 180),
-        ),
+        Expanded(flex: 1, child: _buildImage(context, 180)),
       ],
     );
   }
@@ -127,9 +126,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
 
   /// Membership button
   Widget _buildButton(BuildContext context) {
-    return AuthActionButtons(
-      onComplete: onButtonPressed,
-    );
+    return AuthActionButtons(onComplete: onButtonPressed);
   }
 
   /// Circular image with border
@@ -139,10 +136,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppDesignSystem.warmGold,
-          width: 3,
-        ),
+        border: Border.all(color: AppDesignSystem.warmGold, width: 3),
         boxShadow: [
           BoxShadow(
             color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
@@ -175,10 +169,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
     return Column(
       children: [
         // Top gold line
-        Container(
-          height: 2,
-          color: AppDesignSystem.warmGold,
-        ),
+        Container(height: 2, color: AppDesignSystem.warmGold),
 
         // Striped pattern area
         Container(
@@ -190,14 +181,12 @@ class ExploreEthiopianBanner extends ConsumerWidget {
               (index) => Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: index % 2 == 0
-                        ? AppDesignSystem.warmGold
-                        : AppDesignSystem.warmOcher,
+                    color:
+                        index % 2 == 0
+                            ? AppDesignSystem.warmGold
+                            : AppDesignSystem.warmOcher,
                     border: Border.symmetric(
-                      vertical: BorderSide(
-                        color: Colors.white,
-                        width: 0.5,
-                      ),
+                      vertical: BorderSide(color: Colors.white, width: 0.5),
                     ),
                   ),
                 ),
@@ -207,10 +196,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
         ),
 
         // Bottom gold line
-        Container(
-          height: 2,
-          color: AppDesignSystem.warmGold,
-        ),
+        Container(height: 2, color: AppDesignSystem.warmGold),
       ],
     );
   }

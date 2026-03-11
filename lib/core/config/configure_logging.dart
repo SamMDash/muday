@@ -11,8 +11,10 @@ final Logger _configLogger = Logger();
 void configureLogging() {
   // Disable all verbose modules that are causing noise
   LoggerConfig.moduleSettings.updateAll((key, value) => false);
-  
+
   _configLogger.i('✅ Verbose logging disabled for all modules');
   _configLogger.i('ℹ️  Only errors and warnings will be shown');
-  _configLogger.d('🔧 To re-enable logging, modify LoggerConfig.moduleSettings');
+  _configLogger.d(
+    '🔧 To re-enable logging, modify LoggerConfig.moduleSettings',
+  );
 }

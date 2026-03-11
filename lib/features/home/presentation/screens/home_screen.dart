@@ -155,9 +155,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     setState(() => _isLoadingMore = true);
     // Fetch more products from the product provider. This will refresh the
     // product list; the provider may implement pagination in the future.
-    ref.read(productProvider.notifier).fetchProducts(append: true).whenComplete(() {
-      if (mounted) setState(() => _isLoadingMore = false);
-    });
+    ref.read(productProvider.notifier).fetchProducts(append: true).whenComplete(
+      () {
+        if (mounted) setState(() => _isLoadingMore = false);
+      },
+    );
   }
 
   String _normalizePrimaryCategory(String raw) {
@@ -176,7 +178,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (value.contains('leather')) {
       return 'LEATHER';
     }
-    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
+    if (value.contains('jewell') ||
+        value.contains('jewel') ||
+        value.contains('jewelry')) {
       return 'JEWELLERY';
     }
     if (value.contains('other') || value.contains('misc')) {
@@ -190,12 +194,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   bool _matchesPrimaryCategory(dynamic product, String primaryCategory) {
     final selected = _normalizePrimaryCategory(primaryCategory);
 
-    final fromCategory = _normalizePrimaryCategory((product.category ?? '').toString());
+    final fromCategory = _normalizePrimaryCategory(
+      (product.category ?? '').toString(),
+    );
     if (fromCategory == selected) {
       return true;
     }
 
-    final fromBrand = _normalizePrimaryCategory((product.brand ?? '').toString());
+    final fromBrand = _normalizePrimaryCategory(
+      (product.brand ?? '').toString(),
+    );
     return fromBrand == selected;
   }
 
@@ -226,7 +234,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final brandsAsync = ref.watch(primaryCategoryProvider);
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-      !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     // Preload images for cached products
     _preloadImagesForCachedData(context);
@@ -312,7 +320,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             );
           },
           data: (brands) {
-            return _buildScaffoldContent(context, brands, [], isMobile, isPreview);
+            return _buildScaffoldContent(
+              context,
+              brands,
+              [],
+              isMobile,
+              isPreview,
+            );
           },
         );
       },
@@ -505,11 +519,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       ),
       bottomNavigationBar:
-          isPreview
-              ? const SafeArea(
-                child: SubscriptionPromptBar(),
-              )
-              : null,
+          isPreview ? const SafeArea(child: SubscriptionPromptBar()) : null,
     );
   }
 
@@ -572,241 +582,280 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: CatalogNavigation(categories: categories),
               ),
 
-            // Main Content Sections
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Unified subscription/featured product banner with server data
-                  // Shows product details when subscribed, subscription prompt when not
-                  SubscriptionBanner(),
-
-                  // Trending Report with real trending products for the active category
-                  TrendReport(
-                    trendingProducts: categoryProducts,
-                    activePrimaryCategory: brand.name,
-                    onProductTap: (product) {
-                      final productId = product.id ?? product.sId ?? '';
-                      if (productId.isNotEmpty) {
-                        context.push('/product/$productId');
-                      }
-                    },
-                  ),
-
-                  // Category Spotlight Section
-                  CategorySpotlightSection(
-                    products: categoryProducts,
-                    activePrimaryCategory: brand.name,
-                  ),
-
-                  // Social Proof Section
-                  SocialProofSection(products: categoryProducts),
-
-                  HeroDealBanner(activePrimaryCategory: brand.name),
-
-                  // Vacation banner removed
-                ],
-              ),
-            ),
-
-            // Shop by Brand Section - now loads real sellers from API
-            SliverToBoxAdapter(
-              child: ShopByBrandSection(
-                maxItems: isPreview ? 4 : null,
-                showSeeAll: !isPreview,
-                activePrimaryCategory: brand.name,
-              ),
-            ),
-
-            // Vacation banner moved below Shop by Brand
-            SliverToBoxAdapter(
-              child: SeasonalCollectionBanner(
-                title: '${brand.name} Collection',
-                subtitle: 'Discover the latest ${brand.name} trends',
-                buttonText: 'Explore ${brand.name}',
-                onTap: () {},
-                activePrimaryCategory: brand.name,
-              ),
-            ),
-
-            // Island Escape banner removed
-
-            // Shop The Latest Section rendered as slivers to avoid shrink-wrapped GridView
-            // (sliver widgets follow; state variables are declared above)
-
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL,
-                  vertical: AppDesignSystem.spaceLG,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Main Content Sections
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Shop the Latest',
-                      style: (isMobileShop ? AppDesignSystem.headlineMedium : AppDesignSystem.headlineSmall)
-                          .copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.primary,
-                          ),
+                    // Unified subscription/featured product banner with server data
+                    // Shows product details when subscribed, subscription prompt when not
+                    SubscriptionBanner(),
+
+                    // Trending Report with real trending products for the active category
+                    TrendReport(
+                      trendingProducts: categoryProducts,
+                      activePrimaryCategory: brand.name,
+                      onProductTap: (product) {
+                        final productId = product.id ?? product.sId ?? '';
+                        if (productId.isNotEmpty) {
+                          context.push('/product/$productId');
+                        }
+                      },
                     ),
-                    TextButton(
-                      onPressed:
-                          isPreview
-                              ? () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Subscribe to see more'),
-                                  ),
-                                );
-                              }
-                              : () {
-                                SectionNavigator.navigateToSection(
-                                  context,
-                                  title: "Shop the Latest",
-                                  products: shopDisplayProducts,
-                                  createCartItemCallback:
-                                      ProductGrid.createDefaultCartItem,
-                                );
-                              },
-                      child: Row(
-                        children: [
-                          Text(
-                            isPreview ? 'Preview' : 'See All',
-                            style: AppDesignSystem.labelLarge.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: AppDesignSystem.warmBrown,
-                            ),
-                          ),
-                          SizedBox(width: AppDesignSystem.spaceXS),
-                          Icon(
-                            Icons.arrow_forward,
-                            size: AppDesignSystem.iconSizeSM,
-                            color: AppDesignSystem.warmBrown,
-                          ),
-                        ],
-                      ),
+
+                    // Category Spotlight Section
+                    CategorySpotlightSection(
+                      products: categoryProducts,
+                      activePrimaryCategory: brand.name,
                     ),
+
+                    // Social Proof Section
+                    SocialProofSection(products: categoryProducts),
+
+                    HeroDealBanner(activePrimaryCategory: brand.name),
+
+                    // Vacation banner removed
                   ],
                 ),
               ),
-            ),
 
-            // Grid (as a Sliver)
-            if (shopIsLoading)
-              SliverToBoxAdapter(child: SkeletonLoading.productGrid())
-            else
-              SliverPadding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL,
+              // Shop by Brand Section - now loads real sellers from API
+              SliverToBoxAdapter(
+                child: ShopByBrandSection(
+                  maxItems: isPreview ? 4 : null,
+                  showSeeAll: !isPreview,
+                  activePrimaryCategory: brand.name,
                 ),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, rowIndex) {
-                      final crossAxisCount = isMobileShop ? 2 : (isTabletShop ? 3 : 4);
-                      final startIndex = rowIndex * crossAxisCount;
-                      final endIndex = (startIndex + crossAxisCount) > shopDisplayProducts.length
-                          ? shopDisplayProducts.length
-                          : (startIndex + crossAxisCount);
-                      final rowProducts = shopDisplayProducts.sublist(startIndex, endIndex);
+              ),
 
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: List.generate(crossAxisCount, (colIndex) {
-                          if (colIndex >= rowProducts.length) {
-                            return Expanded(child: SizedBox());
-                          }
+              // Vacation banner moved below Shop by Brand
+              SliverToBoxAdapter(
+                child: SeasonalCollectionBanner(
+                  title: '${brand.name} Collection',
+                  subtitle: 'Discover the latest ${brand.name} trends',
+                  buttonText: 'Explore ${brand.name}',
+                  onTap: () {},
+                  activePrimaryCategory: brand.name,
+                ),
+              ),
 
-                          final product = rowProducts[colIndex];
+              // Island Escape banner removed
 
-                          return Expanded(
-                            child: ProductCard(
-                                  key: ValueKey('shop_product_${rowIndex}_$colIndex'),
-                                  id: product.id,
-                                  name: product.name,
-                                  description: product.description,
-                                  price: product.price.toDouble(),
-                                  imageUrl: (product.images.isNotEmpty)
-                                      ? product.images.first
-                                      : '',
-                                  category: product.category,
-                                  color: product.colors.cast<String>(),
-                                  images: product.images,
-                                  brand: product.brand,
-                                  countInStock: product.countInStock,
-                                  rating: product.rating.toDouble(),
-                                  numReviews: product.numReviews,
-                                  material: product.material,
-                                  discount: (product.discount ?? 0.0).toDouble(),
-                                  isNew: product.isNew,
-                                  isFavorite: wishlistState.isInWishlist(product.id),
-                                  onPress: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => ProductDetailScreen(productId: product.id),
+              // Shop The Latest Section rendered as slivers to avoid shrink-wrapped GridView
+              // (sliver widgets follow; state variables are declared above)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal:
+                        isMobileShop
+                            ? AppDesignSystem.spaceMD
+                            : AppDesignSystem.space2XL,
+                    vertical: AppDesignSystem.spaceLG,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Shop the Latest',
+                        style: (isMobileShop
+                                ? AppDesignSystem.headlineMedium
+                                : AppDesignSystem.headlineSmall)
+                            .copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppDesignSystem.primary,
+                            ),
+                      ),
+                      TextButton(
+                        onPressed:
+                            isPreview
+                                ? () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Subscribe to see more'),
+                                    ),
+                                  );
+                                }
+                                : () {
+                                  SectionNavigator.navigateToSection(
+                                    context,
+                                    title: "Shop the Latest",
+                                    products: shopDisplayProducts,
+                                    createCartItemCallback:
+                                        ProductGrid.createDefaultCartItem,
+                                  );
+                                },
+                        child: Row(
+                          children: [
+                            Text(
+                              isPreview ? 'Preview' : 'See All',
+                              style: AppDesignSystem.labelLarge.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppDesignSystem.warmBrown,
+                              ),
+                            ),
+                            SizedBox(width: AppDesignSystem.spaceXS),
+                            Icon(
+                              Icons.arrow_forward,
+                              size: AppDesignSystem.iconSizeSM,
+                              color: AppDesignSystem.warmBrown,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Grid (as a Sliver)
+              if (shopIsLoading)
+                SliverToBoxAdapter(child: SkeletonLoading.productGrid())
+              else
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal:
+                        isMobileShop
+                            ? AppDesignSystem.spaceMD
+                            : AppDesignSystem.space2XL,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, rowIndex) {
+                        final crossAxisCount =
+                            isMobileShop ? 2 : (isTabletShop ? 3 : 4);
+                        final startIndex = rowIndex * crossAxisCount;
+                        final endIndex =
+                            (startIndex + crossAxisCount) >
+                                    shopDisplayProducts.length
+                                ? shopDisplayProducts.length
+                                : (startIndex + crossAxisCount);
+                        final rowProducts = shopDisplayProducts.sublist(
+                          startIndex,
+                          endIndex,
+                        );
+
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: List.generate(crossAxisCount, (colIndex) {
+                            if (colIndex >= rowProducts.length) {
+                              return Expanded(child: SizedBox());
+                            }
+
+                            final product = rowProducts[colIndex];
+
+                            return Expanded(
+                              child: ProductCard(
+                                key: ValueKey(
+                                  'shop_product_${rowIndex}_$colIndex',
+                                ),
+                                id: product.id,
+                                name: product.name,
+                                description: product.description,
+                                price: product.price.toDouble(),
+                                imageUrl:
+                                    (product.images.isNotEmpty)
+                                        ? product.images.first
+                                        : '',
+                                category: product.category,
+                                color: product.colors.cast<String>(),
+                                images: product.images,
+                                brand: product.brand,
+                                countInStock: product.countInStock,
+                                rating: product.rating.toDouble(),
+                                numReviews: product.numReviews,
+                                material: product.material,
+                                discount: (product.discount ?? 0.0).toDouble(),
+                                isNew: product.isNew,
+                                isFavorite: wishlistState.isInWishlist(
+                                  product.id,
+                                ),
+                                onPress: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => ProductDetailScreen(
+                                            productId: product.id,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                onFavorite: () {
+                                  final wishlistNotifier = ref.read(
+                                    wishlistProvider.notifier,
+                                  );
+                                  final isInWishlist = wishlistState
+                                      .isInWishlist(product.id);
+
+                                  if (isInWishlist) {
+                                    wishlistNotifier.removeFromWishlist(
+                                      product.id,
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Removed from wishlist'),
                                       ),
                                     );
-                                  },
-                                  onFavorite: () {
-                                    final wishlistNotifier = ref.read(wishlistProvider.notifier);
-                                    final isInWishlist = wishlistState.isInWishlist(product.id);
-
-                                    if (isInWishlist) {
-                                      wishlistNotifier.removeFromWishlist(product.id);
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Removed from wishlist')),
-                                      );
-                                    } else {
-                                      wishlistNotifier.addToWishlist(
-                                        ProductGrid.createDefaultCartItem(product),
-                                      );
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Added to wishlist')),
-                                      );
-                                    }
-                                  },
-                                  onAddToCart: () {
-                                    AddToCartBottomSheet.show(context, product, currency: product.currency);
-                                  },
-                                ),
-                              );
-                            }),
-                          );
-                        },
-                    childCount: (shopDisplayProducts.length / (isMobileShop ? 2 : (isTabletShop ? 3 : 4))).ceil(),
+                                  } else {
+                                    wishlistNotifier.addToWishlist(
+                                      ProductGrid.createDefaultCartItem(
+                                        product,
+                                      ),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Added to wishlist'),
+                                      ),
+                                    );
+                                  }
+                                },
+                                onAddToCart: () {
+                                  AddToCartBottomSheet.show(
+                                    context,
+                                    product,
+                                    currency: product.currency,
+                                  );
+                                },
+                              ),
+                            );
+                          }),
+                        );
+                      },
+                      childCount:
+                          (shopDisplayProducts.length /
+                                  (isMobileShop ? 2 : (isTabletShop ? 3 : 4)))
+                              .ceil(),
+                    ),
                   ),
                 ),
-              ),
 
-            // Unified banner already shown above in main content
-            // Only show "Load more" button for subscribed users with more products
-            if (!isPreview)
+              // Unified banner already shown above in main content
+              // Only show "Load more" button for subscribed users with more products
+              if (!isPreview)
+                SliverToBoxAdapter(
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: AppDesignSystem.spaceLG,
+                      ),
+                      child: LoadMoreButton(
+                        isLoading: _isLoadingMore,
+                        onPressed: _loadMoreProducts,
+                      ),
+                    ),
+                  ),
+                ),
+
+              // Bottom padding
               SliverToBoxAdapter(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: AppDesignSystem.spaceLG,
-                    ),
-                    child: LoadMoreButton(
-                      isLoading: _isLoadingMore,
-                      onPressed: _loadMoreProducts,
-                    ),
-                  ),
+                child: SizedBox(
+                  height:
+                      isMobile
+                          ? HomeScreenConstants.mobileBottomPadding
+                          : HomeScreenConstants.bottomPadding,
                 ),
               ),
-
-            // Bottom padding
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height:
-                    isMobile
-                        ? HomeScreenConstants.mobileBottomPadding
-                        : HomeScreenConstants.bottomPadding,
-              ),
-            ),
-          ],
+            ],
           ),
         ),
       ],

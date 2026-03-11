@@ -11,9 +11,9 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
 
 final notificationProvider =
     StateNotifierProvider<NotificationNotifier, NotificationState>((ref) {
-  final service = ref.watch(notificationServiceProvider);
-  return NotificationNotifier(service);
-});
+      final service = ref.watch(notificationServiceProvider);
+      return NotificationNotifier(service);
+    });
 
 class NotificationState {
   final List<NotificationItemModel> notifications;
@@ -159,29 +159,34 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   Future<void> markAsRead(String notificationId) async {
     final target = state.notifications.firstWhere(
       (n) => n.id == notificationId,
-      orElse: () => NotificationItemModel(
-        id: '',
-        title: '',
-        body: '',
-        type: 'system',
-        channel: 'in_app',
-        priority: 'normal',
-        data: const {},
-        isRead: true,
-        readAt: null,
-        createdAt: DateTime.now(),
-      ),
+      orElse:
+          () => NotificationItemModel(
+            id: '',
+            title: '',
+            body: '',
+            type: 'system',
+            channel: 'in_app',
+            priority: 'normal',
+            data: const {},
+            isRead: true,
+            readAt: null,
+            createdAt: DateTime.now(),
+          ),
     );
 
     if (target.id.isEmpty || target.isRead) return;
 
     await _service.markAsRead(notificationId);
 
-    final updated = state.notifications
-        .map((n) => n.id == notificationId
-            ? n.copyWith(isRead: true, readAt: DateTime.now())
-            : n)
-        .toList();
+    final updated =
+        state.notifications
+            .map(
+              (n) =>
+                  n.id == notificationId
+                      ? n.copyWith(isRead: true, readAt: DateTime.now())
+                      : n,
+            )
+            .toList();
 
     state = state.copyWith(
       notifications: updated,
@@ -193,9 +198,10 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     await _service.markAllAsRead();
 
     final now = DateTime.now();
-    final updated = state.notifications
-        .map((n) => n.copyWith(isRead: true, readAt: now))
-        .toList();
+    final updated =
+        state.notifications
+            .map((n) => n.copyWith(isRead: true, readAt: now))
+            .toList();
 
     state = state.copyWith(notifications: updated, unreadCount: 0);
   }
@@ -203,23 +209,25 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   Future<void> deleteNotification(String notificationId) async {
     final target = state.notifications.firstWhere(
       (n) => n.id == notificationId,
-      orElse: () => NotificationItemModel(
-        id: '',
-        title: '',
-        body: '',
-        type: 'system',
-        channel: 'in_app',
-        priority: 'normal',
-        data: const {},
-        isRead: true,
-        readAt: null,
-        createdAt: DateTime.now(),
-      ),
+      orElse:
+          () => NotificationItemModel(
+            id: '',
+            title: '',
+            body: '',
+            type: 'system',
+            channel: 'in_app',
+            priority: 'normal',
+            data: const {},
+            isRead: true,
+            readAt: null,
+            createdAt: DateTime.now(),
+          ),
     );
 
     await _service.deleteNotification(notificationId);
 
-    final updated = state.notifications.where((n) => n.id != notificationId).toList();
+    final updated =
+        state.notifications.where((n) => n.id != notificationId).toList();
     final unreadDelta = (!target.isRead && target.id.isNotEmpty) ? 1 : 0;
 
     state = state.copyWith(
@@ -242,7 +250,9 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     }
   }
 
-  Future<bool> updatePreferences(NotificationPreferencesModel preferences) async {
+  Future<bool> updatePreferences(
+    NotificationPreferencesModel preferences,
+  ) async {
     state = state.copyWith(isUpdatingPreferences: true, error: null);
     try {
       final updatedPreferences = await _service.updatePreferences(preferences);
@@ -252,10 +262,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isUpdatingPreferences: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isUpdatingPreferences: false, error: e.toString());
       return false;
     }
   }
@@ -273,7 +280,10 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       if (token == null || token.isEmpty) return;
 
       _currentDeviceToken = token;
-      await _service.registerDeviceToken(token: token, platform: _platformName());
+      await _service.registerDeviceToken(
+        token: token,
+        platform: _platformName(),
+      );
 
       messaging.onTokenRefresh.listen((nextToken) async {
         _currentDeviceToken = nextToken;

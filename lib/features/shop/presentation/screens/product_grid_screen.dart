@@ -31,6 +31,7 @@ class ProductGridScreen extends ConsumerStatefulWidget {
 }
 
 enum _BrowseView { all, onSale, topRated, newArrivals, inStock }
+
 enum _ShopSort { newest, popular, rating, priceLow, priceHigh, nameAZ }
 
 class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
@@ -122,7 +123,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         pSection.contains(brand);
 
     final matchesCategory =
-        category.isEmpty || pCategory.contains(category) || pSection.contains(category);
+        category.isEmpty ||
+        pCategory.contains(category) ||
+        pSection.contains(category);
 
     final matchesSubcategory =
         subcategory.isEmpty ||
@@ -142,7 +145,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       case _BrowseView.all:
         break;
       case _BrowseView.onSale:
-        filtered = filtered.where((p) => (p.discount ?? 0) > 0 || p.isOnSale).toList();
+        filtered =
+            filtered.where((p) => (p.discount ?? 0) > 0 || p.isOnSale).toList();
         break;
       case _BrowseView.topRated:
         filtered = filtered.where((p) => p.rating >= 4.0).toList();
@@ -247,9 +251,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.subcategory?.isNotEmpty == true
-        ? widget.subcategory!
-        : widget.category;
+    final title =
+        widget.subcategory?.isNotEmpty == true
+            ? widget.subcategory!
+            : widget.category;
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -266,23 +271,25 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           ],
         ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
+      body:
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null
               ? _buildErrorState()
               : Column(
-                  children: [
-                    _buildTableOfContentsHeader(),
-                    Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: _loadProducts,
-                        child: _visibleProducts.isEmpty
-                            ? _buildEmptyState()
-                            : _buildTextOnlyProductList(),
-                      ),
+                children: [
+                  _buildTableOfContentsHeader(),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: _loadProducts,
+                      child:
+                          _visibleProducts.isEmpty
+                              ? _buildEmptyState()
+                              : _buildTextOnlyProductList(),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
     );
   }
 
@@ -317,15 +324,16 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
             decoration: InputDecoration(
               hintText: 'Find by name, brand, category, section, tag',
               prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(_applyLocalFilters);
-                      },
-                      icon: const Icon(Icons.clear),
-                    )
-                  : null,
+              suffixIcon:
+                  _searchController.text.isNotEmpty
+                      ? IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(_applyLocalFilters);
+                        },
+                        icon: const Icon(Icons.clear),
+                      )
+                      : null,
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
@@ -351,18 +359,38 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               ),
               SizedBox(width: AppDesignSystem.spaceSM),
               PopupMenuButton<_ShopSort>(
-                onSelected: (value) => setState(() {
-                  _sort = value;
-                  _applyLocalFilters();
-                }),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: _ShopSort.newest, child: Text('Newest')),
-                  PopupMenuItem(value: _ShopSort.popular, child: Text('Most Popular')),
-                  PopupMenuItem(value: _ShopSort.rating, child: Text('Highest Rated')),
-                  PopupMenuItem(value: _ShopSort.priceLow, child: Text('Price: Low to High')),
-                  PopupMenuItem(value: _ShopSort.priceHigh, child: Text('Price: High to Low')),
-                  PopupMenuItem(value: _ShopSort.nameAZ, child: Text('Name A-Z')),
-                ],
+                onSelected:
+                    (value) => setState(() {
+                      _sort = value;
+                      _applyLocalFilters();
+                    }),
+                itemBuilder:
+                    (_) => const [
+                      PopupMenuItem(
+                        value: _ShopSort.newest,
+                        child: Text('Newest'),
+                      ),
+                      PopupMenuItem(
+                        value: _ShopSort.popular,
+                        child: Text('Most Popular'),
+                      ),
+                      PopupMenuItem(
+                        value: _ShopSort.rating,
+                        child: Text('Highest Rated'),
+                      ),
+                      PopupMenuItem(
+                        value: _ShopSort.priceLow,
+                        child: Text('Price: Low to High'),
+                      ),
+                      PopupMenuItem(
+                        value: _ShopSort.priceHigh,
+                        child: Text('Price: High to Low'),
+                      ),
+                      PopupMenuItem(
+                        value: _ShopSort.nameAZ,
+                        child: Text('Name A-Z'),
+                      ),
+                    ],
                 child: Chip(
                   avatar: const Icon(Icons.sort, size: 16),
                   label: Text(_sortLabel(_sort)),
@@ -391,10 +419,11 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   Widget _buildTextOnlyProductList() {
     return ListView.separated(
       itemCount: _visibleProducts.length,
-      separatorBuilder: (_, __) => Divider(
-        height: 1,
-        color: AppDesignSystem.outline.withValues(alpha: 0.35),
-      ),
+      separatorBuilder:
+          (_, __) => Divider(
+            height: 1,
+            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+          ),
       itemBuilder: (context, index) {
         final product = _visibleProducts[index];
         final isFavorite = ref.watch(wishlistProvider).isInWishlist(product.id);
@@ -491,9 +520,16 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.menu_book_outlined, size: 56, color: AppDesignSystem.onSurfaceVariant),
+                Icon(
+                  Icons.menu_book_outlined,
+                  size: 56,
+                  color: AppDesignSystem.onSurfaceVariant,
+                ),
                 SizedBox(height: AppDesignSystem.spaceMD),
-                Text('No items for this filter', style: AppDesignSystem.titleMedium),
+                Text(
+                  'No items for this filter',
+                  style: AppDesignSystem.titleMedium,
+                ),
                 SizedBox(height: AppDesignSystem.spaceXS),
                 Text(
                   'Try switching browse mode or clearing your search.',

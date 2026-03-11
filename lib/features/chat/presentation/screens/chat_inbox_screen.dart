@@ -135,155 +135,162 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Messages'),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
+      appBar: AppBar(title: const Text('Messages')),
+      body:
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null
               ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!, style: AppDesignSystem.bodyMedium),
-                      const SizedBox(height: 10),
-                      OutlinedButton(
-                        onPressed: () => _loadConversations(initial: true),
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
-                )
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_error!, style: AppDesignSystem.bodyMedium),
+                    const SizedBox(height: 10),
+                    OutlinedButton(
+                      onPressed: () => _loadConversations(initial: true),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              )
               : _conversations.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No conversations yet',
-                        style: AppDesignSystem.bodyMedium,
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: () => _loadConversations(initial: true),
-                      child: NotificationListener<ScrollNotification>(
-                        onNotification: (notification) {
-                          if (notification.metrics.pixels >=
-                              notification.metrics.maxScrollExtent - 180) {
-                            _loadMore();
-                          }
-                          return false;
-                        },
-                        child: ListView.separated(
-                          itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
-                          separatorBuilder: (_, __) =>
-                              const Divider(height: 1, color: AppDesignSystem.outlineVariant),
-                          itemBuilder: (context, index) {
-                            if (_isLoadingMore && index == _conversations.length) {
-                              return const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(
-                                  child: SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  ),
-                                ),
-                              );
-                            }
+              ? Center(
+                child: Text(
+                  'No conversations yet',
+                  style: AppDesignSystem.bodyMedium,
+                ),
+              )
+              : RefreshIndicator(
+                onRefresh: () => _loadConversations(initial: true),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.pixels >=
+                        notification.metrics.maxScrollExtent - 180) {
+                      _loadMore();
+                    }
+                    return false;
+                  },
+                  child: ListView.separated(
+                    itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
+                    separatorBuilder:
+                        (_, __) => const Divider(
+                          height: 1,
+                          color: AppDesignSystem.outlineVariant,
+                        ),
+                    itemBuilder: (context, index) {
+                      if (_isLoadingMore && index == _conversations.length) {
+                        return const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Center(
+                            child: SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        );
+                      }
 
-                            final item = _conversations[index];
-                            final lastMessage = item.lastMessageText?.trim().isNotEmpty == true
-                                ? item.lastMessageText!.trim()
-                                : 'No messages yet';
-                            final name = item.isCurrentUserSeller
-                                ? (item.buyerName ?? 'Buyer')
-                                : (item.sellerName ?? 'Seller');
+                      final item = _conversations[index];
+                      final lastMessage =
+                          item.lastMessageText?.trim().isNotEmpty == true
+                              ? item.lastMessageText!.trim()
+                              : 'No messages yet';
+                      final name =
+                          item.isCurrentUserSeller
+                              ? (item.buyerName ?? 'Buyer')
+                              : (item.sellerName ?? 'Seller');
 
-                            return ListTile(
-                              onTap: () => _openConversation(item),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              leading: CircleAvatar(
-                                backgroundColor: AppDesignSystem.surfaceVariant,
-                                child: Text(
-                                  name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppDesignSystem.primary,
-                                  ),
+                      return ListTile(
+                        onTap: () => _openConversation(item),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        leading: CircleAvatar(
+                          backgroundColor: AppDesignSystem.surfaceVariant,
+                          child: Text(
+                            name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppDesignSystem.primary,
+                            ),
+                          ),
+                        ),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppDesignSystem.bodyLarge.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              title: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppDesignSystem.bodyLarge.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    _formatTimestamp(item.lastMessageCreatedAt),
-                                    style: AppDesignSystem.bodySmall.copyWith(
-                                      color: AppDesignSystem.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _formatTimestamp(item.lastMessageCreatedAt),
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
                               ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    item.productName,
+                            ),
+                          ],
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 4),
+                            Text(
+                              item.productName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    lastMessage,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppDesignSystem.bodySmall.copyWith(
-                                      color: AppDesignSystem.onSurfaceVariant,
+                                    style: AppDesignSystem.bodyMedium,
+                                  ),
+                                ),
+                                if (item.unreadCount > 0)
+                                  Container(
+                                    margin: const EdgeInsets.only(left: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppDesignSystem.primary,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      item.unreadCount > 99
+                                          ? '99+'
+                                          : '${item.unreadCount}',
+                                      style: AppDesignSystem.bodySmall.copyWith(
+                                        color: AppDesignSystem.onPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 3),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          lastMessage,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppDesignSystem.bodyMedium,
-                                        ),
-                                      ),
-                                      if (item.unreadCount > 0)
-                                        Container(
-                                          margin: const EdgeInsets.only(left: 8),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppDesignSystem.primary,
-                                            borderRadius: BorderRadius.circular(999),
-                                          ),
-                                          child: Text(
-                                            item.unreadCount > 99
-                                                ? '99+'
-                                                : '${item.unreadCount}',
-                                            style: AppDesignSystem.bodySmall.copyWith(
-                                              color: AppDesignSystem.onPrimary,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
+                      );
+                    },
+                  ),
+                ),
+              ),
     );
   }
 }

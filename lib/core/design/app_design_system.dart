@@ -129,15 +129,15 @@ class AppDesignSystem {
   static const Color warmBeige = Color(0xFFC9A575);
   static const Color warmBeigeLight = Color(0xFFE8D5C4);
   static const Color warmBeigeDark = Color(0xFF9F7A55);
-  
+
   static const Color warmGold = Color(0xFFD4AF37);
   static const Color warmGoldLight = Color(0xFFE5C158);
   static const Color warmGoldDark = Color(0xFFB8941F);
-  
+
   static const Color warmBrown = Color(0xFF8B6F47);
   static const Color warmBrownLight = Color(0xFFA0885F);
   static const Color warmBrownDark = Color(0xFF6B5635);
-  
+
   static const Color warmCream = Color(0xFFFAF0E6);
   static const Color warmOcher = Color(0xFFCD853F);
 

@@ -25,7 +25,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize with the provided orderId if available
     if (widget.orderId != null) {
       _orderId = widget.orderId!;
@@ -35,7 +35,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+
     // If orderId wasn't provided as a parameter, check route arguments
     if (_orderId.isEmpty) {
       final args = ModalRoute.of(context)?.settings.arguments;
@@ -43,7 +43,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
         _orderId = args;
       }
     }
-    
+
     if (_orderId.isNotEmpty) {
       _loadOrderDetails();
     } else {
@@ -57,9 +57,9 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   Future<void> _loadOrderDetails() async {
     try {
       final orderNotifier = ref.read(orderProvider.notifier);
-      
+
       final order = await orderNotifier.getOrderDetails(_orderId);
-      
+
       if (order != null) {
         setState(() {
           _orderNumber = order.id;
@@ -81,15 +81,14 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   }
 
   void _viewOrderDetails() {
-    Navigator.of(context).pushReplacementNamed(
-      OrderDetailsScreen.routeName,
-      arguments: _orderId,
-    );
+    Navigator.of(
+      context,
+    ).pushReplacementNamed(OrderDetailsScreen.routeName, arguments: _orderId);
   }
 
   void _continueShopping() {
     Navigator.of(context).popUntil((route) => route.isFirst);
-    
+
     // Navigate to the home tab (index 0)
     TabsScreen.navigateToTab(context, 0);
   }
@@ -110,9 +109,10 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
           title: 'Order Confirmation',
           showBackButton: false,
         ),
-        body: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _errorMessage != null
+        body:
+            _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage != null
                 ? _buildErrorView()
                 : _buildSuccessView(),
       ),
@@ -142,10 +142,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
             const SizedBox(height: 24),
             const Text(
               'Thank you for your order!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
@@ -171,10 +168,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                 ),
                 child: const Text(
                   'View Order Details',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.white),
                 ),
               ),
             ),
@@ -203,18 +197,11 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 80,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 80),
             const SizedBox(height: 24),
             const Text(
               'Something went wrong',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
@@ -234,10 +221,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                 ),
                 child: const Text(
                   'Return to Home',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.white),
                 ),
               ),
             ),

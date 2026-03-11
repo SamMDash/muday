@@ -44,10 +44,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
     final cartState = ref.watch(cartProviderNotifier);
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
     final recommendationPanelHeight = _getRecommendationPanelHeight(context);
-    
+
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
-    final isPreview = !authState.isAuthenticated || authState.pendingRegistrationFee;
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -60,130 +61,134 @@ class _CartScreenState extends ConsumerState<CartScreen>
             },
             child: CustomScrollView(
               slivers: [
-              // App Bar
-              SliverAppBar(
-                backgroundColor: Colors.white,
-                elevation: 0,
-                floating: true,
-                pinned: true,
-                automaticallyImplyLeading: false,
-                title: Text(
-                  cartState.items.isEmpty
-                      ? 'My Bag'
-                      : 'My Bag (${cartState.items.length})',
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                // App Bar
+                SliverAppBar(
+                  backgroundColor: Colors.white,
+                  elevation: 0,
+                  floating: true,
+                  pinned: true,
+                  automaticallyImplyLeading: false,
+                  title: Text(
+                    cartState.items.isEmpty
+                        ? 'My Bag'
+                        : 'My Bag (${cartState.items.length})',
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                actions: [
-                  IconButton(
-                    onPressed: () {
-                      // Share functionality
-                    },
-                    icon: const Icon(Icons.share_outlined, color: Colors.black),
-                  ),
-                  // Temporary clear cart button to fix corrupted data
-                  IconButton(
-                    onPressed: () async {
-                      final shouldClear = await showDialog<bool>(
-                        context: context,
-                        builder:
-                            (context) => AlertDialog(
-                              title: const Text('Clear Cart'),
-                              content: const Text(
-                                'This will remove all items from your cart. Continue?',
+                  actions: [
+                    IconButton(
+                      onPressed: () {
+                        // Share functionality
+                      },
+                      icon: const Icon(
+                        Icons.share_outlined,
+                        color: Colors.black,
+                      ),
+                    ),
+                    // Temporary clear cart button to fix corrupted data
+                    IconButton(
+                      onPressed: () async {
+                        final shouldClear = await showDialog<bool>(
+                          context: context,
+                          builder:
+                              (context) => AlertDialog(
+                                title: const Text('Clear Cart'),
+                                content: const Text(
+                                  'This will remove all items from your cart. Continue?',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed:
+                                        () => Navigator.of(context).pop(false),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  TextButton(
+                                    onPressed:
+                                        () => Navigator.of(context).pop(true),
+                                    child: const Text('Clear'),
+                                  ),
+                                ],
                               ),
-                              actions: [
-                                TextButton(
-                                  onPressed:
-                                      () => Navigator.of(context).pop(false),
-                                  child: const Text('Cancel'),
-                                ),
-                                TextButton(
-                                  onPressed:
-                                      () => Navigator.of(context).pop(true),
-                                  child: const Text('Clear'),
-                                ),
-                              ],
-                            ),
-                      );
-                      if (shouldClear == true) {
-                        await cartNotifier.clearCart();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Cart cleared')),
-                          );
+                        );
+                        if (shouldClear == true) {
+                          await cartNotifier.clearCart();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Cart cleared')),
+                            );
+                          }
                         }
-                      }
-                    },
-                    icon: const Icon(Icons.clear_all, color: Colors.red),
-                    tooltip: 'Clear Cart',
-                  ),
-                ],
-              ),
-              // Cart content
-              cartState.items.isEmpty
-                  ? _buildEmptyCartSliver()
-                  : _buildCartContentSliver(cartState, cartNotifier),
+                      },
+                      icon: const Icon(Icons.clear_all, color: Colors.red),
+                      tooltip: 'Clear Cart',
+                    ),
+                  ],
+                ),
+                // Cart content
+                cartState.items.isEmpty
+                    ? _buildEmptyCartSliver()
+                    : _buildCartContentSliver(cartState, cartNotifier),
 
-              // Show error widget if there's an error, regardless of cart state
-              if (cartState.error != null)
+                // Show error widget if there's an error, regardless of cart state
+                if (cartState.error != null)
+                  SliverToBoxAdapter(
+                    child: CartErrorWidget(
+                      error: cartState.error!,
+                      onRetry: () => cartNotifier.fetchCart(),
+                    ),
+                  ),
+
+                // Always show tabbed recommendations section
+                SliverPersistentHeader(
+                  pinned: false,
+                  delegate: _TabBarDelegate(
+                    tabController: _tabController,
+                    minHeight: 48,
+                    maxHeight: 48,
+                  ),
+                ),
+
+                // Tab content using consistent approach like wishlist
                 SliverToBoxAdapter(
-                  child: CartErrorWidget(
-                    error: cartState.error!,
-                    onRetry: () => cartNotifier.fetchCart(),
-                  ),
-                ),
-
-              // Always show tabbed recommendations section
-              SliverPersistentHeader(
-                pinned: false,
-                delegate: _TabBarDelegate(
-                  tabController: _tabController,
-                  minHeight: 48,
-                  maxHeight: 48,
-                ),
-              ),
-
-              // Tab content using consistent approach like wishlist
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: recommendationPanelHeight,
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _buildFavoritesTab(),
-                      _buildAddOnsTab(),
-                      _buildRecommendedTab(),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Subscription Banner for Preview Mode
-              if (isPreview)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: const SubscriptionBanner(
-                      title: 'Subscribe to Checkout',
-                      message: 'Create an account and subscribe to complete your purchase and enjoy exclusive benefits.',
+                  child: SizedBox(
+                    height: recommendationPanelHeight,
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildFavoritesTab(),
+                        _buildAddOnsTab(),
+                        _buildRecommendedTab(),
+                      ],
                     ),
                   ),
                 ),
 
-              // Bottom padding for checkout bar (only when cart has items)
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height:
-                      cartState.items.isNotEmpty
-                          ? 100
-                          : 20, // Reduced from 120 to 100 since checkout bar is now shorter
-                ), // Space for sticky checkout bar or just padding
-              ),
-            ],
+                // Subscription Banner for Preview Mode
+                if (isPreview)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: const SubscriptionBanner(
+                        title: 'Subscribe to Checkout',
+                        message:
+                            'Create an account and subscribe to complete your purchase and enjoy exclusive benefits.',
+                      ),
+                    ),
+                  ),
+
+                // Bottom padding for checkout bar (only when cart has items)
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height:
+                        cartState.items.isNotEmpty
+                            ? 100
+                            : 20, // Reduced from 120 to 100 since checkout bar is now shorter
+                  ), // Space for sticky checkout bar or just padding
+                ),
+              ],
             ),
           ),
 

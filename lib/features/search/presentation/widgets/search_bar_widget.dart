@@ -65,19 +65,20 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 color: AppDesignSystem.onSurfaceVariant,
                 size: AppDesignSystem.iconSizeMD,
               ),
-              suffixIcon: widget.controller.text.isNotEmpty
-                  ? IconButton(
-                      onPressed: () {
-                        widget.controller.clear();
-                        widget.onSubmitted('');
-                      },
-                      icon: Icon(
-                        Icons.clear,
-                        color: AppDesignSystem.onSurfaceVariant,
-                        size: AppDesignSystem.iconSizeSM,
-                      ),
-                    )
-                  : null,
+              suffixIcon:
+                  widget.controller.text.isNotEmpty
+                      ? IconButton(
+                        onPressed: () {
+                          widget.controller.clear();
+                          widget.onSubmitted('');
+                        },
+                        icon: Icon(
+                          Icons.clear,
+                          color: AppDesignSystem.onSurfaceVariant,
+                          size: AppDesignSystem.iconSizeSM,
+                        ),
+                      )
+                      : null,
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: AppDesignSystem.spaceMD,
@@ -92,14 +93,15 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
             },
             onChanged: (value) {
               setState(() {
-                _showSuggestions = _focusNode.hasFocus && 
-                    widget.suggestions.isNotEmpty && 
+                _showSuggestions =
+                    _focusNode.hasFocus &&
+                    widget.suggestions.isNotEmpty &&
                     value.isNotEmpty;
               });
             },
           ),
         ),
-        
+
         // Suggestions dropdown
         if (_showSuggestions) ...[
           SizedBox(height: AppDesignSystem.spaceXS),
@@ -120,10 +122,9 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
             child: ListView.separated(
               shrinkWrap: true,
               itemCount: widget.suggestions.length,
-              separatorBuilder: (context, index) => Divider(
-                height: 1,
-                color: AppDesignSystem.outline,
-              ),
+              separatorBuilder:
+                  (context, index) =>
+                      Divider(height: 1, color: AppDesignSystem.outline),
               itemBuilder: (context, index) {
                 final suggestion = widget.suggestions[index];
                 return ListTile(
@@ -133,10 +134,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                     size: AppDesignSystem.iconSizeSM,
                     color: AppDesignSystem.onSurfaceVariant,
                   ),
-                  title: Text(
-                    suggestion,
-                    style: AppDesignSystem.bodyMedium,
-                  ),
+                  title: Text(suggestion, style: AppDesignSystem.bodyMedium),
                   onTap: () {
                     widget.controller.text = suggestion;
                     _focusNode.unfocus();

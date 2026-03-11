@@ -95,49 +95,50 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         physics: const BouncingScrollPhysics(),
         child: Row(
-          children: widget.categories.asMap().entries.map((entry) {
-            final category = entry.value;
-            final selectedSecondaryCategory = ref.watch(
-              selectedSecondaryCategoryProvider,
-            );
-            final isSelected =
-                selectedSecondaryCategory?.toLowerCase() ==
-                category.name.toLowerCase();
+          children:
+              widget.categories.asMap().entries.map((entry) {
+                final category = entry.value;
+                final selectedSecondaryCategory = ref.watch(
+                  selectedSecondaryCategoryProvider,
+                );
+                final isSelected =
+                    selectedSecondaryCategory?.toLowerCase() ==
+                    category.name.toLowerCase();
 
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Container(
-                key: _itemKeys[category.name],
-                child: _buildModernCategoryChip(
-                  context,
-                  category,
-                  isSelected,
-                  () {
-                    try {
-                      ref
-                          .read(selectedSecondaryCategoryProvider.notifier)
-                          .selectSecondaryCategory(category.name);
-                      // Clear tertiary selection when secondary changes
-                      ref
-                          .read(selectedTertiaryCategoryProvider.notifier)
-                          .clearSelection();
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Container(
+                    key: _itemKeys[category.name],
+                    child: _buildModernCategoryChip(
+                      context,
+                      category,
+                      isSelected,
+                      () {
+                        try {
+                          ref
+                              .read(selectedSecondaryCategoryProvider.notifier)
+                              .selectSecondaryCategory(category.name);
+                          // Clear tertiary selection when secondary changes
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .clearSelection();
 
-                      // After selecting, bring it into view
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        _scrollToSelected(category.name);
-                      });
-                    } catch (e, stack) {
-                      LoggerService.logError(
-                        'CatalogNavigation: Error selecting secondary category',
-                        error: e,
-                        stackTrace: stack,
-                      );
-                    }
-                  },
-                ),
-              ),
-            );
-          }).toList(),
+                          // After selecting, bring it into view
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            _scrollToSelected(category.name);
+                          });
+                        } catch (e, stack) {
+                          LoggerService.logError(
+                            'CatalogNavigation: Error selecting secondary category',
+                            error: e,
+                            stackTrace: stack,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                );
+              }).toList(),
         ),
       ),
     );
@@ -172,21 +173,23 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.black : Colors.transparent,
                     borderRadius: BorderRadius.circular(28),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
+                    boxShadow:
+                        isSelected
+                            ? [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                            : null,
                     border: Border.all(
-                      color: isSelected
-                          ? Colors.black.withValues(alpha: 0.12)
-                          : (hasFocus
-                              ? Colors.black.withValues(alpha: 0.06)
-                              : Colors.transparent),
+                      color:
+                          isSelected
+                              ? Colors.black.withValues(alpha: 0.12)
+                              : (hasFocus
+                                  ? Colors.black.withValues(alpha: 0.06)
+                                  : Colors.transparent),
                       width: 1,
                     ),
                   ),
@@ -194,10 +197,14 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOut,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : (hasFocus
-                          ? Colors.black.withValues(alpha: 0.85)
-                          : Colors.black.withValues(alpha: 0.7)),
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color:
+                          isSelected
+                              ? Colors.white
+                              : (hasFocus
+                                  ? Colors.black.withValues(alpha: 0.85)
+                                  : Colors.black.withValues(alpha: 0.7)),
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 14,
                       letterSpacing: 0.25,
                       height: 1.2,

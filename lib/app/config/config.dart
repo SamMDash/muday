@@ -9,10 +9,10 @@ class ApiConfig {
     // defaultValue: 'http://localhost:5000',
     defaultValue: 'https://zemen-axguc0ckc7fvbyga.eastus-01.azurewebsites.net',
   );
-  
+
   // API version path component
   static const String apiVersion = '/api/v1';
-  
+
   // Full API URL to use for requests
   static String get apiUrl => '$baseUrl$apiVersion';
 
@@ -21,7 +21,7 @@ class ApiConfig {
     'IMAGE_PUBLIC_BASE_URL',
     defaultValue: '',
   );
-    // Specific endpoint URLs
+  // Specific endpoint URLs
   static String get productsUrl => '$apiUrl/products';
   static String get authUrl => '$apiUrl/auth';
   static String get cartUrl => '$apiUrl/cart';
@@ -30,9 +30,9 @@ class ApiConfig {
   static String get paymentsUrl => '$apiUrl/payment';
   static String get navigationUrl => '$apiUrl/navigation';
   static String get catalogUrl => '$apiUrl/catalog';
-    // Timeout duration for API requests in seconds
+  // Timeout duration for API requests in seconds
   static const int timeoutSeconds = 30;
-  
+
   // Set to true to enable API request/response logging
   static const bool enableLogging = true;
 
@@ -48,24 +48,24 @@ class OAuthConfig {
   // Set these via --dart-define or .env file (for development only)
   static const String googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue: '',  // SECURITY: No default - must be provided at build time
+    defaultValue: '', // SECURITY: No default - must be provided at build time
   );
-  
+
   static const String googleAndroidClientId = String.fromEnvironment(
     'GOOGLE_ANDROID_CLIENT_ID',
-    defaultValue: '',  // SECURITY: No default - must be provided at build time
+    defaultValue: '', // SECURITY: No default - must be provided at build time
   );
-  
+
   static const String googleIOSClientId = String.fromEnvironment(
     'GOOGLE_IOS_CLIENT_ID',
-    defaultValue: '',  // SECURITY: No default - must be provided at build time
+    defaultValue: '', // SECURITY: No default - must be provided at build time
   );
-  
+
   // Validate that OAuth credentials are configured
-  static bool get isConfigured => 
-    googleWebClientId.isNotEmpty && 
-    googleAndroidClientId.isNotEmpty && 
-    googleIOSClientId.isNotEmpty;
+  static bool get isConfigured =>
+      googleWebClientId.isNotEmpty &&
+      googleAndroidClientId.isNotEmpty &&
+      googleIOSClientId.isNotEmpty;
 }
 
 // Additional environment-specific configuration sections can be added here
@@ -75,10 +75,9 @@ class AppConfig {
     'ENVIRONMENT',
     defaultValue: 'development',
   );
-  
+
   // Feature toggles
-  static const bool enableAnalytics = String.fromEnvironment(
-    'ENABLE_ANALYTICS',
-    defaultValue: 'false',
-  ) == 'true';
+  static const bool enableAnalytics =
+      String.fromEnvironment('ENABLE_ANALYTICS', defaultValue: 'false') ==
+      'true';
 }

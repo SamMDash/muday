@@ -214,11 +214,7 @@ class SocialProofSection extends ConsumerWidget {
         itemBuilder: (context, index) {
           return Container(
             margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
-            child: _buildTestmonialCard(
-              context,
-              testimonials[index],
-              isMobile,
-            ),
+            child: _buildTestmonialCard(context, testimonials[index], isMobile),
           );
         },
       ),
@@ -230,10 +226,7 @@ class SocialProofSection extends ConsumerWidget {
     Map<String, dynamic> testimonial,
     bool isMobile,
   ) {
-    return _TestimonialCardWidget(
-      testimonial: testimonial,
-      isMobile: isMobile,
-    );
+    return _TestimonialCardWidget(testimonial: testimonial, isMobile: isMobile);
   }
 }
 
@@ -270,8 +263,9 @@ class _TestimonialCardWidgetState extends State<_TestimonialCardWidget> {
       child: AnimatedContainer(
         duration: AppDesignSystem.animationFast,
         curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()
-          ..setTranslationRaw(0.0, _isHovered ? -4.0 : 0.0, 0.0),
+        transform:
+            Matrix4.identity()
+              ..setTranslationRaw(0.0, _isHovered ? -4.0 : 0.0, 0.0),
         padding: EdgeInsets.all(AppDesignSystem.spaceMD),
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -279,23 +273,25 @@ class _TestimonialCardWidgetState extends State<_TestimonialCardWidget> {
             end: Alignment.bottomRight,
             colors: [
               AppDesignSystem.surface,
-              _isHovered 
+              _isHovered
                   ? AppDesignSystem.success.withValues(alpha: 0.02)
                   : AppDesignSystem.surface,
             ],
           ),
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
           border: Border.all(
-            color: _isHovered
-                ? AppDesignSystem.success.withValues(alpha: 0.3)
-                : AppDesignSystem.outline.withValues(alpha: 0.1),
+            color:
+                _isHovered
+                    ? AppDesignSystem.success.withValues(alpha: 0.3)
+                    : AppDesignSystem.outline.withValues(alpha: 0.1),
             width: _isHovered ? 2 : 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: _isHovered
-                  ? AppDesignSystem.success.withValues(alpha: 0.1)
-                  : Colors.black.withValues(alpha: 0.05),
+              color:
+                  _isHovered
+                      ? AppDesignSystem.success.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.05),
               blurRadius: _isHovered ? 16 : 8,
               offset: Offset(0, _isHovered ? 6 : 2),
             ),
@@ -338,15 +334,18 @@ class _TestimonialCardWidgetState extends State<_TestimonialCardWidget> {
                       ],
                     ),
                     shape: BoxShape.circle,
-                    boxShadow: _isHovered
-                        ? [
-                            BoxShadow(
-                              color: AppDesignSystem.success.withValues(alpha: 0.2),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : [],
+                    boxShadow:
+                        _isHovered
+                            ? [
+                              BoxShadow(
+                                color: AppDesignSystem.success.withValues(
+                                  alpha: 0.2,
+                                ),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                            : [],
                   ),
                   child: Center(
                     child: Text(

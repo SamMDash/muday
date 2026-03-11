@@ -18,10 +18,7 @@ class ChatService {
   }) async {
     final response = await _apiService.get(
       ApiConfig.getUrl('/chats/conversations'),
-      queryParameters: {
-        'limit': limit,
-        'page': page,
-      },
+      queryParameters: {'limit': limit, 'page': page},
     );
 
     final payload = response.data;
@@ -102,9 +99,7 @@ class ChatService {
     if (data is! List) return const [];
 
     return data
-        .map(
-          (item) => ChatMessage.fromJson(Map<String, dynamic>.from(item)),
-        )
+        .map((item) => ChatMessage.fromJson(Map<String, dynamic>.from(item)))
         .toList();
   }
 
@@ -114,10 +109,7 @@ class ChatService {
     String? buyerId,
     required String text,
   }) async {
-    final data = <String, dynamic>{
-      'productId': productId,
-      'text': text,
-    };
+    final data = <String, dynamic>{'productId': productId, 'text': text};
     if (sellerId != null && sellerId.trim().isNotEmpty) {
       data['sellerId'] = sellerId.trim();
     }
@@ -143,9 +135,7 @@ class ChatService {
     String? sellerId,
     String? buyerId,
   }) async {
-    final data = <String, dynamic>{
-      'productId': productId,
-    };
+    final data = <String, dynamic>{'productId': productId};
     if (sellerId != null && sellerId.trim().isNotEmpty) {
       data['sellerId'] = sellerId.trim();
     }

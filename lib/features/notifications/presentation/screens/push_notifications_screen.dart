@@ -53,9 +53,10 @@ class _PushNotificationsScreenState
                   prefs.allowPushNotifications
                       ? Icons.notifications_active_outlined
                       : Icons.notifications_off_outlined,
-                  color: prefs.allowPushNotifications
-                      ? AppDesignSystem.success
-                      : AppDesignSystem.onSurfaceVariant,
+                  color:
+                      prefs.allowPushNotifications
+                          ? AppDesignSystem.success
+                          : AppDesignSystem.onSurfaceVariant,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -74,9 +75,10 @@ class _PushNotificationsScreenState
             title: const Text('Allow Push Notifications'),
             subtitle: const Text('Enable device push notifications'),
             value: prefs.allowPushNotifications,
-            onChanged: state.isUpdatingPreferences
-                ? null
-                : (value) => _updatePreferences(
+            onChanged:
+                state.isUpdatingPreferences
+                    ? null
+                    : (value) => _updatePreferences(
                       prefs.copyWith(allowPushNotifications: value),
                     ),
           ),
@@ -84,54 +86,59 @@ class _PushNotificationsScreenState
             title: const Text('Pause all'),
             subtitle: const Text('Temporarily mute all notifications'),
             value: prefs.pauseAll,
-            onChanged: state.isUpdatingPreferences
-                ? null
-                : (value) =>
-                    _updatePreferences(prefs.copyWith(pauseAll: value)),
+            onChanged:
+                state.isUpdatingPreferences
+                    ? null
+                    : (value) =>
+                        _updatePreferences(prefs.copyWith(pauseAll: value)),
           ),
           const Divider(),
-          const ListTile(
-            title: Text('Notification Types'),
-          ),
+          const ListTile(title: Text('Notification Types')),
           SwitchListTile(
             secondary: const Icon(Icons.local_shipping_outlined),
             title: const Text('Order Updates'),
             subtitle: const Text('Order placed, shipped, and delivered alerts'),
             value: prefs.orderUpdates,
-            onChanged: state.isUpdatingPreferences
-                ? null
-                : (value) =>
-                    _updatePreferences(prefs.copyWith(orderUpdates: value)),
+            onChanged:
+                state.isUpdatingPreferences
+                    ? null
+                    : (value) =>
+                        _updatePreferences(prefs.copyWith(orderUpdates: value)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.local_offer_outlined),
             title: const Text('Promotions'),
             subtitle: const Text('Deals and campaigns'),
             value: prefs.promotions,
-            onChanged: state.isUpdatingPreferences
-                ? null
-                : (value) =>
-                    _updatePreferences(prefs.copyWith(promotions: value)),
+            onChanged:
+                state.isUpdatingPreferences
+                    ? null
+                    : (value) =>
+                        _updatePreferences(prefs.copyWith(promotions: value)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.inventory_2_outlined),
             title: const Text('Restock Alerts'),
             subtitle: const Text('Notified when watched products return'),
             value: prefs.restockAlerts,
-            onChanged: state.isUpdatingPreferences
-                ? null
-                : (value) =>
-                    _updatePreferences(prefs.copyWith(restockAlerts: value)),
+            onChanged:
+                state.isUpdatingPreferences
+                    ? null
+                    : (value) => _updatePreferences(
+                      prefs.copyWith(restockAlerts: value),
+                    ),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.security_outlined),
             title: const Text('Security Alerts'),
             subtitle: const Text('Critical account and login activity'),
             value: prefs.securityAlerts,
-            onChanged: state.isUpdatingPreferences
-                ? null
-                : (value) =>
-                    _updatePreferences(prefs.copyWith(securityAlerts: value)),
+            onChanged:
+                state.isUpdatingPreferences
+                    ? null
+                    : (value) => _updatePreferences(
+                      prefs.copyWith(securityAlerts: value),
+                    ),
           ),
         ],
       ),
@@ -139,7 +146,9 @@ class _PushNotificationsScreenState
   }
 
   Future<void> _updatePreferences(NotificationPreferencesModel next) async {
-    final ok = await ref.read(notificationProvider.notifier).updatePreferences(next);
+    final ok = await ref
+        .read(notificationProvider.notifier)
+        .updatePreferences(next);
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(

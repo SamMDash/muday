@@ -59,18 +59,28 @@ class Coupon {
       value: (json['value'] ?? 0).toDouble(),
       minimumOrderValue: json['minimumOrderValue']?.toDouble(),
       maximumDiscount: json['maximumDiscount']?.toDouble(),
-      validFrom: json['validFrom'] != null ? DateTime.parse(json['validFrom']) : null,
-      validUntil: json['validUntil'] != null ? DateTime.parse(json['validUntil']) : null,
+      validFrom:
+          json['validFrom'] != null ? DateTime.parse(json['validFrom']) : null,
+      validUntil:
+          json['validUntil'] != null
+              ? DateTime.parse(json['validUntil'])
+              : null,
       usageLimit: json['usageLimit']?.toInt(),
       usageCount: json['usageCount'] ?? 0,
       isActive: json['isActive'] ?? false,
-      applicableCategories: List<String>.from(json['applicableCategories'] ?? []),
+      applicableCategories: List<String>.from(
+        json['applicableCategories'] ?? [],
+      ),
       applicableProducts: List<String>.from(json['applicableProducts'] ?? []),
       excludedProducts: List<String>.from(json['excludedProducts'] ?? []),
       isFirstTimeOnly: json['isFirstTimeOnly'] ?? false,
       isPublic: json['isPublic'] ?? true,
-      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(json['updatedAt'] ?? DateTime.now().toIso8601String()),
+      createdAt: DateTime.parse(
+        json['createdAt'] ?? DateTime.now().toIso8601String(),
+      ),
+      updatedAt: DateTime.parse(
+        json['updatedAt'] ?? DateTime.now().toIso8601String(),
+      ),
     );
   }
 
@@ -102,13 +112,13 @@ class Coupon {
   /// Check if the coupon is currently valid
   bool get isValid {
     if (!isActive) return false;
-    
+
     final now = DateTime.now();
-    
+
     if (validFrom != null && now.isBefore(validFrom!)) return false;
     if (validUntil != null && now.isAfter(validUntil!)) return false;
     if (usageLimit != null && usageCount >= usageLimit!) return false;
-    
+
     return true;
   }
 
@@ -125,28 +135,35 @@ class Coupon {
   }
 
   /// Calculate discount amount for a given order value
-  double calculateDiscount(double orderValue, {List<String> productIds = const []}) {
+  double calculateDiscount(
+    double orderValue, {
+    List<String> productIds = const [],
+  }) {
     if (!isValid) return 0.0;
-    
+
     // Check minimum order value
     if (minimumOrderValue != null && orderValue < minimumOrderValue!) {
       return 0.0;
     }
-    
+
     // Check if products are applicable (if specified)
     if (applicableProducts.isNotEmpty) {
-      final hasApplicableProducts = productIds.any((id) => applicableProducts.contains(id));
+      final hasApplicableProducts = productIds.any(
+        (id) => applicableProducts.contains(id),
+      );
       if (!hasApplicableProducts) return 0.0;
     }
-    
+
     // Check excluded products
     if (excludedProducts.isNotEmpty) {
-      final hasExcludedProducts = productIds.any((id) => excludedProducts.contains(id));
+      final hasExcludedProducts = productIds.any(
+        (id) => excludedProducts.contains(id),
+      );
       if (hasExcludedProducts) return 0.0;
     }
-    
+
     double discount = 0.0;
-    
+
     switch (type) {
       case CouponType.percentage:
         discount = orderValue * (value / 100);
@@ -165,12 +182,12 @@ class Coupon {
         discount = 0.0;
         break;
     }
-    
+
     // Apply maximum discount limit if specified
     if (maximumDiscount != null && discount > maximumDiscount!) {
       discount = maximumDiscount!;
     }
-    
+
     return discount;
   }
 
@@ -252,10 +269,10 @@ class Coupon {
 
 /// Types of coupons available in the system
 enum CouponType {
-  percentage,    // 10% OFF
-  fixedAmount,   // $5 OFF
-  freeShipping,  // FREE SHIPPING
-  buyOneGetOne,  // BOGO
+  percentage, // 10% OFF
+  fixedAmount, // $5 OFF
+  freeShipping, // FREE SHIPPING
+  buyOneGetOne, // BOGO
 }
 
 /// Represents the result of applying a coupon to an order
@@ -345,9 +362,10 @@ class PromotionalCampaign {
       ),
       startDate: DateTime.parse(json['startDate']),
       endDate: DateTime.parse(json['endDate']),
-      coupons: (json['coupons'] as List? ?? [])
-          .map((c) => Coupon.fromJson(c))
-          .toList(),
+      coupons:
+          (json['coupons'] as List? ?? [])
+              .map((c) => Coupon.fromJson(c))
+              .toList(),
       isActive: json['isActive'] ?? false,
       targetAudience: json['targetAudience'] ?? 0,
       rules: Map<String, dynamic>.from(json['rules'] ?? {}),

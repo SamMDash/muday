@@ -19,12 +19,12 @@ Future<void> main() async {
       if (response.statusCode == 200) {
         final responseBody = await response.transform(utf8.decoder).join();
         final data = json.decode(responseBody);
-        print('$category: ${data['count']} sellers');
+        stdout.writeln('$category: ${data['count']} sellers');
       } else {
-        print('$category: Error ${response.statusCode}');
+        stdout.writeln('$category: Error ${response.statusCode}');
       }
     } catch (e) {
-      print('$category: Exception $e');
+      stdout.writeln('$category: Exception $e');
     }
   }
 

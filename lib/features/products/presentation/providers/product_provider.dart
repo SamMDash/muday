@@ -24,7 +24,9 @@ class ProductState {
   });
 }
 
-final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((ref) {
+final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
+  ref,
+) {
   final productService = ProductService();
   return ProductNotifier(productService, ref);
 });
@@ -76,16 +78,19 @@ class ProductNotifier extends StateNotifier<ProductState> {
         limit: limit,
       );
 
-      final productsList = (result['products'] as List<dynamic>?)
+      final productsList =
+          (result['products'] as List<dynamic>?)
               ?.map((item) => Product.fromJson(item))
-              .toList() ?? [];
+              .toList() ??
+          [];
 
       // Determine whether more pages are available
       bool hasMore = true;
       try {
         final total = result['total'] as int?;
         if (total != null) {
-          final fetchedSoFar = (append ? state.products.length : 0) + productsList.length;
+          final fetchedSoFar =
+              (append ? state.products.length : 0) + productsList.length;
           hasMore = fetchedSoFar < total;
         } else {
           // If server didn't return total, infer from result length
@@ -95,7 +100,8 @@ class ProductNotifier extends StateNotifier<ProductState> {
         hasMore = productsList.length >= limit;
       }
 
-      final newProducts = append ? [...state.products, ...productsList] : productsList;
+      final newProducts =
+          append ? [...state.products, ...productsList] : productsList;
 
       _currentPage = fetchPage;
 

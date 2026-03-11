@@ -97,7 +97,10 @@ class OfflineStorageService {
           );
         }
       } catch (fallbackError) {
-        AppLogger.error('Failed to initialize fallback database', fallbackError);
+        AppLogger.error(
+          'Failed to initialize fallback database',
+          fallbackError,
+        );
       }
     }
   }

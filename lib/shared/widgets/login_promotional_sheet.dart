@@ -12,9 +12,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
       padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
         color: AppDesignSystem.warmCream,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20.0),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -70,9 +68,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
           const SizedBox(height: 28),
 
           // Primary action button(s)
-          AuthActionButtons(
-            onComplete: () => Navigator.of(context).pop(),
-          ),
+          AuthActionButtons(onComplete: () => Navigator.of(context).pop()),
           const SizedBox(height: 16),
 
           // Decorative Ethiopian Pattern
@@ -89,10 +85,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
   Widget _buildPattern() {
     return Column(
       children: [
-        Container(
-          height: 2,
-          color: AppDesignSystem.warmGold,
-        ),
+        Container(height: 2, color: AppDesignSystem.warmGold),
         Container(
           height: 12,
           color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.4),
@@ -102,14 +95,12 @@ class LoginPromotionalSheet extends ConsumerWidget {
               (index) => Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: index % 2 == 0
-                        ? AppDesignSystem.warmGold
-                        : AppDesignSystem.warmOcher,
+                    color:
+                        index % 2 == 0
+                            ? AppDesignSystem.warmGold
+                            : AppDesignSystem.warmOcher,
                     border: Border.symmetric(
-                      vertical: BorderSide(
-                        color: Colors.white,
-                        width: 0.5,
-                      ),
+                      vertical: BorderSide(color: Colors.white, width: 0.5),
                     ),
                   ),
                 ),
@@ -117,10 +108,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
             ),
           ),
         ),
-        Container(
-          height: 2,
-          color: AppDesignSystem.warmGold,
-        ),
+        Container(height: 2, color: AppDesignSystem.warmGold),
       ],
     );
   }

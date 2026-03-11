@@ -150,9 +150,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     final tax = checkoutState.taxPrice;
     final shipping = checkoutState.shippingPrice;
     final total = subtotal + tax + shipping;
-    
+
     // Determine source currency from first cart item, or use USD
-    final sourceCurrency = 
+    final sourceCurrency =
         cartItems.isNotEmpty ? cartItems.first.currency : 'USD';
 
     return Scaffold(
@@ -195,7 +195,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         child:
                                             item.imageUrl.isNotEmpty
                                                 ? Image.network(
-                                                  normalizeImageUrlForDisplay(item.imageUrl),
+                                                  normalizeImageUrlForDisplay(
+                                                    item.imageUrl,
+                                                  ),
                                                   width: 60,
                                                   height: 60,
                                                   fit: BoxFit.cover,
@@ -388,7 +390,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           color: Colors.grey[600],
                                         ),
                                       ),
-                                      PriceDisplay(tax, sourceCurrency: sourceCurrency),
+                                      PriceDisplay(
+                                        tax,
+                                        sourceCurrency: sourceCurrency,
+                                      ),
                                     ],
                                   ),
                                   const SizedBox(height: 8),

@@ -19,10 +19,7 @@ class LoggerControlWidget extends ConsumerWidget {
           children: [
             const Text(
               'Logger Configuration',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             const Text('Quick Actions:'),
@@ -32,7 +29,9 @@ class LoggerControlWidget extends ConsumerWidget {
                 ElevatedButton(
                   onPressed: () {
                     // Disable all verbose logging
-                    LoggerConfig.moduleSettings.updateAll((key, value) => false);
+                    LoggerConfig.moduleSettings.updateAll(
+                      (key, value) => false,
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('All verbose logging disabled'),
@@ -46,7 +45,9 @@ class LoggerControlWidget extends ConsumerWidget {
                 ElevatedButton(
                   onPressed: () {
                     // Enable only error logging
-                    LoggerConfig.moduleSettings.updateAll((key, value) => false);
+                    LoggerConfig.moduleSettings.updateAll(
+                      (key, value) => false,
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Only errors will be shown'),

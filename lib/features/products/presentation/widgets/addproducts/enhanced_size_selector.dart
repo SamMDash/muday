@@ -4,7 +4,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/data/models/attribute_models.dart';
 
 /// Enhanced size selector widget for variant creation with improved UX
-/// 
+///
 /// Features:
 /// - Chip-based size display with clear selection states
 /// - Size grouping by category (optional)
@@ -152,10 +152,7 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         widget.helperText!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ),
                 ],
@@ -163,7 +160,10 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
             ),
             if (widget.selectedSizeId != null)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppDesignSystem.successContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -203,117 +203,124 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
             color: Colors.grey[50],
           ),
           padding: const EdgeInsets.all(16),
-          child: widget.isLoading
-              ? SizedBox(
-                  height: 60,
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppDesignSystem.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Loading sizes...',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : widget.availableSizes.isEmpty
+          child:
+              widget.isLoading
                   ? SizedBox(
-                      height: 60,
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: Colors.grey[400],
-                              size: 20,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'No sizes available for this category',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : Wrap(
-                      spacing: 8,
-                      runSpacing: 10,
-                      children: widget.availableSizes.map((size) {
-                        final sizeId = _getSizeId(size);
-                        final sizeDisplay = _getSizeDisplay(size);
-                        final isSelected = widget.selectedSizeId == sizeId;
-
-                        return GestureDetector(
-                          onTap: () {
-                            _hasInteracted = true;
-                            widget.onSizeChanged(sizeId);
-                            _animationController.forward(from: 0);
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppDesignSystem.primary
-                                    : Colors.grey[300]!,
-                                width: isSelected ? 2 : 1,
-                              ),
-                              borderRadius: BorderRadius.circular(10),
-                              color: isSelected
-                                  ? AppDesignSystem.surfaceContainer
-                                  : Colors.white,
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: AppDesignSystem.primary
-                                            .withValues(alpha: 0.1),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 2),
-                                      )
-                                    ]
-                                  : null,
-                            ),
-                            child: Text(
-                              sizeDisplay,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? AppDesignSystem.primary
-                                    : Colors.grey[800],
+                    height: 60,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppDesignSystem.primary,
                               ),
                             ),
                           ),
-                        );
-                      }).toList(),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Loading sizes...',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  )
+                  : widget.availableSizes.isEmpty
+                  ? SizedBox(
+                    height: 60,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: Colors.grey[400],
+                            size: 20,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'No sizes available for this category',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  : Wrap(
+                    spacing: 8,
+                    runSpacing: 10,
+                    children:
+                        widget.availableSizes.map((size) {
+                          final sizeId = _getSizeId(size);
+                          final sizeDisplay = _getSizeDisplay(size);
+                          final isSelected = widget.selectedSizeId == sizeId;
+
+                          return GestureDetector(
+                            onTap: () {
+                              _hasInteracted = true;
+                              widget.onSizeChanged(sizeId);
+                              _animationController.forward(from: 0);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color:
+                                      isSelected
+                                          ? AppDesignSystem.primary
+                                          : Colors.grey[300]!,
+                                  width: isSelected ? 2 : 1,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                                color:
+                                    isSelected
+                                        ? AppDesignSystem.surfaceContainer
+                                        : Colors.white,
+                                boxShadow:
+                                    isSelected
+                                        ? [
+                                          BoxShadow(
+                                            color: AppDesignSystem.primary
+                                                .withValues(alpha: 0.1),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ]
+                                        : null,
+                              ),
+                              child: Text(
+                                sizeDisplay,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight:
+                                      isSelected
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                  color:
+                                      isSelected
+                                          ? AppDesignSystem.primary
+                                          : Colors.grey[800],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                  ),
         ),
 
         // Error message if required and not selected
@@ -330,10 +337,7 @@ class _EnhancedSizeSelectorState extends ConsumerState<EnhancedSizeSelector>
                 const SizedBox(width: 6),
                 Text(
                   'Please select a size',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppDesignSystem.error,
-                  ),
+                  style: TextStyle(fontSize: 12, color: AppDesignSystem.error),
                 ),
               ],
             ),

@@ -31,7 +31,9 @@ class CategorySpotlightSection extends ConsumerWidget {
         // Use cached products if available, otherwise use fresh products
         final sourceProducts =
             products ??
-            (cachedProducts.isNotEmpty ? cachedProducts : productState.products);
+            (cachedProducts.isNotEmpty
+                ? cachedProducts
+                : productState.products);
         final displayProducts = sourceProducts;
         final categories = _getFeaturedCategories(displayProducts);
 
@@ -118,8 +120,9 @@ class CategorySpotlightSection extends ConsumerWidget {
 
     // Create spotlight categories with hero products using real categories in the dataset
     final spotlights = <Map<String, dynamic>>[];
-    final sortedCategories = categoryGroups.entries.toList()
-      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+    final sortedCategories =
+        categoryGroups.entries.toList()
+          ..sort((a, b) => b.value.length.compareTo(a.value.length));
 
     for (final entry in sortedCategories) {
       final categoryName = entry.key;
@@ -141,7 +144,9 @@ class CategorySpotlightSection extends ConsumerWidget {
       } else if (categoryKey.contains('leather')) {
         icon = Icons.business_center;
         color = AppDesignSystem.tertiary;
-      } else if (categoryKey.contains('jewell') || categoryKey.contains('jewel') || categoryKey.contains('jewelry')) {
+      } else if (categoryKey.contains('jewell') ||
+          categoryKey.contains('jewel') ||
+          categoryKey.contains('jewelry')) {
         icon = Icons.diamond;
         color = AppDesignSystem.warning;
       }
@@ -175,7 +180,9 @@ class CategorySpotlightSection extends ConsumerWidget {
                   Container(
                     padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.15),
+                      color: AppDesignSystem.warmGoldLight.withValues(
+                        alpha: 0.15,
+                      ),
                       borderRadius: BorderRadius.circular(
                         AppDesignSystem.radiusSM,
                       ),
@@ -283,7 +290,9 @@ class CategorySpotlightSection extends ConsumerWidget {
     final heroProduct = category['heroProduct'];
     final productCount = category['productCount'] as int;
     final imageUrl =
-        heroProduct?.images?.isNotEmpty == true ? (heroProduct.images[0] as String) : null;
+        heroProduct?.images?.isNotEmpty == true
+            ? (heroProduct.images[0] as String)
+            : null;
 
     return _CategoryCardWidget(
       name: name,
@@ -297,7 +306,9 @@ class CategorySpotlightSection extends ConsumerWidget {
           final categoryProducts = _filterProductsByCategory(allProducts, name);
           if (categoryProducts.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('No products found for this category')),
+              const SnackBar(
+                content: Text('No products found for this category'),
+              ),
             );
             return;
           }
@@ -366,22 +377,25 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
       child: AnimatedContainer(
         duration: AppDesignSystem.animationFast,
         curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()
-          ..setTranslationRaw(0.0, _isHovered ? -4.0 : 0.0, 0.0),
+        transform:
+            Matrix4.identity()
+              ..setTranslationRaw(0.0, _isHovered ? -4.0 : 0.0, 0.0),
         decoration: BoxDecoration(
           color: AppDesignSystem.surface,
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
           border: Border.all(
-            color: _isHovered 
-                ? widget.color.withValues(alpha: 0.4)
-                : AppDesignSystem.warmBeigeLight.withValues(alpha: 0.2),
+            color:
+                _isHovered
+                    ? widget.color.withValues(alpha: 0.4)
+                    : AppDesignSystem.warmBeigeLight.withValues(alpha: 0.2),
             width: _isHovered ? 2 : 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: _isHovered 
-                  ? widget.color.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.06),
+              color:
+                  _isHovered
+                      ? widget.color.withValues(alpha: 0.15)
+                      : Colors.black.withValues(alpha: 0.06),
               blurRadius: _isHovered ? 20 : 12,
               offset: Offset(0, _isHovered ? 8 : 2),
             ),
@@ -401,7 +415,8 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                   child: Stack(
                     children: [
                       // Use error boundary image for graceful fallback
-                      if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
+                      if (widget.imageUrl != null &&
+                          widget.imageUrl!.isNotEmpty)
                         ClipRRect(
                           borderRadius: BorderRadius.vertical(
                             top: Radius.circular(AppDesignSystem.radiusMD),
@@ -411,7 +426,9 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                             duration: AppDesignSystem.animationMedium,
                             curve: Curves.easeOutCubic,
                             child: ErrorBoundaryImage(
-                              imageUrl: normalizeImageUrlForDisplay(widget.imageUrl!),
+                              imageUrl: normalizeImageUrlForDisplay(
+                                widget.imageUrl!,
+                              ),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -533,7 +550,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                             ),
                           ],
                         ),
-                        
+
                         Spacer(),
 
                         // "View" CTA with arrow

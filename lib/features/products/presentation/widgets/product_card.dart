@@ -237,27 +237,30 @@ class ProductCardState extends ConsumerState<ProductCard>
     }
 
     // Try exact color + size ID match first.
-    final exactMatch = widget.variants!.where((variant) {
-      final colorMatches =
-          _selectedColorId == null ||
-          variant.attributes['color'] == _selectedColorId;
-      final sizeMatches =
-          _selectedSizeId == null ||
-          variant.attributes['size'] == _selectedSizeId ||
-          variant.attributeLabels['size'] == _selectedSizeId;
-      return colorMatches && sizeMatches;
-    }).toList();
+    final exactMatch =
+        widget.variants!.where((variant) {
+          final colorMatches =
+              _selectedColorId == null ||
+              variant.attributes['color'] == _selectedColorId;
+          final sizeMatches =
+              _selectedSizeId == null ||
+              variant.attributes['size'] == _selectedSizeId ||
+              variant.attributeLabels['size'] == _selectedSizeId;
+          return colorMatches && sizeMatches;
+        }).toList();
 
     ProductVariant matchingVariant;
     if (exactMatch.isNotEmpty) {
       matchingVariant = exactMatch.first;
     } else {
       // If size did not match, still switch to a variant that matches selected color.
-      final colorOnly = widget.variants!.where((variant) {
-        return _selectedColorId == null ||
-            variant.attributes['color'] == _selectedColorId;
-      }).toList();
-      matchingVariant = colorOnly.isNotEmpty ? colorOnly.first : widget.variants!.first;
+      final colorOnly =
+          widget.variants!.where((variant) {
+            return _selectedColorId == null ||
+                variant.attributes['color'] == _selectedColorId;
+          }).toList();
+      matchingVariant =
+          colorOnly.isNotEmpty ? colorOnly.first : widget.variants!.first;
     }
 
     if (matchingVariant.images.isNotEmpty) {
@@ -477,7 +480,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                 child: Card(
                   elevation: 3,
                   shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.zero,
                     child: Column(
@@ -494,59 +499,62 @@ class ProductCardState extends ConsumerState<ProductCard>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        widget.brand.toUpperCase(),
-                                        style: AppDesignSystem.labelSmall.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.5,
-                                          color: AppDesignSystem.warmBrown,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      widget.brand.toUpperCase(),
+                                      style: AppDesignSystem.labelSmall
+                                          .copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: 0.5,
+                                            color: AppDesignSystem.warmBrown,
+                                          ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ],
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  widget.name,
-                                  style: AppDesignSystem.bodySmall.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                SizedBox(height: 2),
-                                _buildPriceSection(hasDiscount),
-                                if (!isSmallScreen &&
-                                    widget.showTrustIndicators &&
-                                    widget.product != null) ...[
-                                  SizedBox(height: 2),
-                                  ProductTrustIndicators(
-                                    rating: widget.product!.rating,
-                                    reviewCount: widget.product!.reviewCount,
-                                    isAuthentic: true,
-                                    hasWarranty: widget.product!.hasWarranty,
-                                    isFreeShipping: widget.product!.isFreeShipping,
-                                    isFastDelivery: widget.product!.isFastDelivery,
-                                    isNewArrival: widget.product!.isNewArrival,
-                                    isBestseller: widget.product!.isBestseller,
                                   ),
                                 ],
-                                if (widget.variants != null &&
-                                    widget.variants!.isNotEmpty) ...[
-                                  SizedBox(height: 2),
-                                  _buildInteractiveColorSizeSelectors(),
-                                ] else if (widget.color.isNotEmpty) ...[
-                                  SizedBox(height: 2),
-                                  _buildColorOptions(theme, isSmallScreen),
-                                ],
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                widget.name,
+                                style: AppDesignSystem.bodySmall.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              SizedBox(height: 2),
+                              _buildPriceSection(hasDiscount),
+                              if (!isSmallScreen &&
+                                  widget.showTrustIndicators &&
+                                  widget.product != null) ...[
+                                SizedBox(height: 2),
+                                ProductTrustIndicators(
+                                  rating: widget.product!.rating,
+                                  reviewCount: widget.product!.reviewCount,
+                                  isAuthentic: true,
+                                  hasWarranty: widget.product!.hasWarranty,
+                                  isFreeShipping:
+                                      widget.product!.isFreeShipping,
+                                  isFastDelivery:
+                                      widget.product!.isFastDelivery,
+                                  isNewArrival: widget.product!.isNewArrival,
+                                  isBestseller: widget.product!.isBestseller,
+                                ),
                               ],
-                            ),
+                              if (widget.variants != null &&
+                                  widget.variants!.isNotEmpty) ...[
+                                SizedBox(height: 2),
+                                _buildInteractiveColorSizeSelectors(),
+                              ] else if (widget.color.isNotEmpty) ...[
+                                SizedBox(height: 2),
+                                _buildColorOptions(theme, isSmallScreen),
+                              ],
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),
@@ -755,7 +763,9 @@ class ProductCardState extends ConsumerState<ProductCard>
               if (widget.onFavorite != null)
                 _buildActionButton(
                   icon:
-                      widget.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      widget.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
                   onPressed: widget.onFavorite,
                   color:
                       widget.isFavorite

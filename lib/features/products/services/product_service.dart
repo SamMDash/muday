@@ -1136,7 +1136,9 @@ class ProductService {
   }
 
   /// Get brand to categories map.
-  Future<Map<String, List<String>>> getBrandCategoryMap({bool useCache = true}) async {
+  Future<Map<String, List<String>>> getBrandCategoryMap({
+    bool useCache = true,
+  }) async {
     try {
       final uri = Uri.parse('$baseUrl/products/brand-category-map');
 
@@ -1190,9 +1192,9 @@ class ProductService {
         return [];
       }
 
-      final uri = Uri.parse('$baseUrl/products/categories').replace(
-        queryParameters: {'brand': brand},
-      );
+      final uri = Uri.parse(
+        '$baseUrl/products/categories',
+      ).replace(queryParameters: {'brand': brand});
 
       if (useCache) {
         final cachedData = await _getCachedData(uri.toString());
@@ -1200,7 +1202,8 @@ class ProductService {
           if (cachedData is List) {
             return cachedData.map((item) => item.toString()).toList();
           }
-          if (cachedData is Map<String, dynamic> && cachedData['data'] is List) {
+          if (cachedData is Map<String, dynamic> &&
+              cachedData['data'] is List) {
             return (cachedData['data'] as List)
                 .map((item) => item.toString())
                 .toList();

@@ -112,6 +112,7 @@ class _RecommendationsSectionState
 
     return recommended.take(8).toList();
   }
+
   Widget _buildHeader(BuildContext context, bool isMobile) {
     return Row(
       children: [

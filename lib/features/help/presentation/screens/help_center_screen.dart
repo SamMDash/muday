@@ -21,10 +21,7 @@ class HelpCenterScreen extends StatelessWidget {
           children: [
             const Text(
               'HEY WE,\nHOW CAN WE HELP?',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Row(
@@ -40,10 +37,7 @@ class HelpCenterScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const Text(
               'SHORTCUTS',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             SingleChildScrollView(
@@ -65,10 +59,7 @@ class HelpCenterScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const Text(
               'FAQS',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             const _FAQItem(title: 'Returns', articles: 5),
@@ -81,10 +72,7 @@ class HelpCenterScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const Text(
               'ACCOUNT',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ListTile(
@@ -127,17 +115,10 @@ class _ShortcutCard extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ),
-          const Icon(
-            Icons.arrow_forward,
-            size: 16,
-            color: Colors.black,
-          ),
+          const Icon(Icons.arrow_forward, size: 16, color: Colors.black),
         ],
       ),
     );
@@ -152,9 +133,6 @@ class _FAQItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title),
-      trailing: Text('$articles Articles'),
-    );
+    return ListTile(title: Text(title), trailing: Text('$articles Articles'));
   }
 }

@@ -39,7 +39,8 @@ class ChatMessage {
       text: json['text']?.toString() ?? '',
       isRead: json['isRead'] == true,
       isMine: json['isMine'] == true,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
       readAt: DateTime.tryParse(json['readAt']?.toString() ?? ''),
     );
@@ -84,21 +85,26 @@ class ChatConversationSummary {
   });
 
   factory ChatConversationSummary.fromJson(Map<String, dynamic> json) {
-    final product = (json['product'] is Map<String, dynamic>)
-        ? json['product'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final participants = (json['participants'] is Map<String, dynamic>)
-        ? json['participants'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final seller = (json['seller'] is Map<String, dynamic>)
-        ? json['seller'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final buyer = (json['buyer'] is Map<String, dynamic>)
-        ? json['buyer'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final lastMessage = (json['lastMessage'] is Map<String, dynamic>)
-        ? json['lastMessage'] as Map<String, dynamic>
-        : const <String, dynamic>{};
+    final product =
+        (json['product'] is Map<String, dynamic>)
+            ? json['product'] as Map<String, dynamic>
+            : const <String, dynamic>{};
+    final participants =
+        (json['participants'] is Map<String, dynamic>)
+            ? json['participants'] as Map<String, dynamic>
+            : const <String, dynamic>{};
+    final seller =
+        (json['seller'] is Map<String, dynamic>)
+            ? json['seller'] as Map<String, dynamic>
+            : const <String, dynamic>{};
+    final buyer =
+        (json['buyer'] is Map<String, dynamic>)
+            ? json['buyer'] as Map<String, dynamic>
+            : const <String, dynamic>{};
+    final lastMessage =
+        (json['lastMessage'] is Map<String, dynamic>)
+            ? json['lastMessage'] as Map<String, dynamic>
+            : const <String, dynamic>{};
     final productId = product['id']?.toString() ?? '';
     final buyerId = participants['buyerId']?.toString() ?? '';
     final sellerId = participants['sellerId']?.toString() ?? '';
@@ -119,8 +125,9 @@ class ChatConversationSummary {
       lastMessageText: lastMessage['text']?.toString(),
       lastMessageSenderId: lastMessage['senderId']?.toString(),
       lastMessageSenderName: lastMessage['senderName']?.toString(),
-      lastMessageCreatedAt:
-          DateTime.tryParse(lastMessage['createdAt']?.toString() ?? ''),
+      lastMessageCreatedAt: DateTime.tryParse(
+        lastMessage['createdAt']?.toString() ?? '',
+      ),
       lastMessageRead: lastMessage['isRead'] == true,
     );
   }

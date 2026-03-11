@@ -5,7 +5,11 @@ library;
 import 'package:zemen/core/utils/app_logger.dart';
 
 class LoggerService {
-  static void logError(String message, {Object? error, StackTrace? stackTrace}) {
+  static void logError(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     AppLogger.error(message, error, stackTrace);
   }
 

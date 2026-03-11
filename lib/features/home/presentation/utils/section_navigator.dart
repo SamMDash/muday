@@ -16,16 +16,19 @@ class SectionNavigator {
     CartItem Function(dynamic)? createCartItemCallback,
   }) {
     // Get theme for this section
-    final sectionTheme = SectionStyles.getThemeForSection(title);    Navigator.of(context).push(
+    final sectionTheme = SectionStyles.getThemeForSection(title);
+    Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => SectionDetailScreen(
-          title: title,
-          subtitle: subtitle,
-          products: products,
-          backgroundImageUrl: backgroundImageUrl ?? sectionTheme.backgroundImageUrl,
-          backgroundColor: backgroundColor ?? sectionTheme.backgroundColor,
-          createCartItemCallback: createCartItemCallback,
-        ),
+        builder:
+            (context) => SectionDetailScreen(
+              title: title,
+              subtitle: subtitle,
+              products: products,
+              backgroundImageUrl:
+                  backgroundImageUrl ?? sectionTheme.backgroundImageUrl,
+              backgroundColor: backgroundColor ?? sectionTheme.backgroundColor,
+              createCartItemCallback: createCartItemCallback,
+            ),
       ),
     );
   }

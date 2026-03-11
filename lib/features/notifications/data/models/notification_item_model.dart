@@ -34,9 +34,10 @@ class NotificationItemModel {
       data: Map<String, dynamic>.from(json['data'] ?? {}),
       isRead: json['isRead'] == true,
       readAt: json['readAt'] != null ? DateTime.tryParse(json['readAt']) : null,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
-          : DateTime.now(),
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
+              : DateTime.now(),
     );
   }
 
