@@ -406,7 +406,6 @@ class CartItemWidget extends ConsumerWidget {
   }
 }
 
-
 /// Edit item sheet with real product data integration
 class _EditItemSheet extends ConsumerStatefulWidget {
   final CartItem item;
