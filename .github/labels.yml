@@ -1,0 +1,78 @@
+# GitHub label catalog for agent-based workflow
+# Can be applied with a label sync tool (for example: github-label-sync)
+
+- name: type:feature
+  color: "1D76DB"
+  description: "New functionality"
+- name: type:bug
+  color: "D73A4A"
+  description: "Bug fix"
+- name: type:refactor
+  color: "6F42C1"
+  description: "Internal refactor without behavior change"
+- name: type:security
+  color: "B60205"
+  description: "Security-focused change"
+- name: type:docs
+  color: "0E8A16"
+  description: "Documentation changes"
+- name: type:chore
+  color: "FBCA04"
+  description: "Maintenance and tooling"
+
+- name: area:frontend-ui
+  color: "0052CC"
+  description: "Flutter presentation and widgets"
+- name: area:frontend-state
+  color: "006B75"
+  description: "Riverpod state and routing behavior"
+- name: area:frontend-api
+  color: "1F6FEB"
+  description: "Frontend API integration layer"
+- name: area:backend-api
+  color: "5319E7"
+  description: "Express routes/controllers"
+- name: area:database
+  color: "0B7285"
+  description: "MongoDB models, indexes, seeds"
+- name: area:auth
+  color: "C2185B"
+  description: "Authentication and authorization"
+- name: area:security
+  color: "B60205"
+  description: "Security middleware and controls"
+- name: area:media
+  color: "A64D79"
+  description: "Upload, storage, image pipeline"
+- name: area:testing
+  color: "0366D6"
+  description: "Test coverage and test infra"
+- name: area:cicd
+  color: "24292F"
+  description: "GitHub Actions and deployment"
+- name: area:docs
+  color: "0E8A16"
+  description: "Docs and runbooks"
+
+- name: risk:low
+  color: "2EA44F"
+  description: "Single-domain low-risk change"
+- name: risk:medium
+  color: "FBCA04"
+  description: "Cross-domain or behavior-impacting change"
+- name: risk:high
+  color: "D73A4A"
+  description: "High-impact change (auth/payment/security/schema/public API)"
+
+- name: gate:security-review
+  color: "B60205"
+  description: "Requires security review"
+- name: gate:contract-check
+  color: "5319E7"
+  description: "Requires API/schema contract checks"
+- name: gate:migration-review
+  color: "0B7285"
+  description: "Requires migration/data lifecycle review"
+- name: gate:release-approval
+  color: "24292F"
+  description: "Requires release approver signoff"
