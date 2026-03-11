@@ -59,16 +59,13 @@ class AuthInterceptor extends Interceptor {
         if (refreshed) {
           return _retryWithNewToken(err, handler);
         } else {
-          AppLogger.warning('Token refresh failed, forcing logout');
-          await authService.logout();
+          AppLogger.warning(
+            'Token refresh failed; keeping session and returning 401',
+          );
         }
       } catch (e) {
         _isRefreshing = false;
         AppLogger.error('Auth error during token refresh: $e');
-
-        // Log the user out on critical auth errors
-        final authService = container.read(authServiceProvider.notifier);
-        await authService.logout();
       }
     }
 

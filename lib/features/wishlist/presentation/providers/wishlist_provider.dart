@@ -108,7 +108,11 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         }
       } else if (response.statusCode == 401) {
         // Handle unauthorized - likely token expired
-        await TokenStorage.deleteTokens();
+        state = WishlistState(
+          items: state.items,
+          isLoading: false,
+          error: 'Session expired temporarily. Retrying automatically.',
+        );
 
         // Fall back to local storage
         final localItems = await WishlistStorage.getLocalWishlist();

@@ -11,6 +11,7 @@ import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
+import 'features/auth/services/auth_state.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
@@ -129,18 +130,8 @@ Future<void> _initializeApp() async {
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
   await _initializeAuth();
-  // Decide whether to show onboarding on first launch
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final seenOnboarding = prefs.getBool('seenOnboarding') ?? false;
-    appInitialLocation = seenOnboarding ? '/' : '/onboarding';
-    log(
-      'Onboarding seen: $seenOnboarding; initialLocation=$appInitialLocation',
-    );
-  } catch (e) {
-    log('Could not read onboarding flag: $e');
-    appInitialLocation = '/';
-  }
+  // Strict auth-first startup: app always opens on login until auth state redirects.
+  appInitialLocation = '/login';
   await _initializeDataPreloading();
 }
 
@@ -263,15 +254,9 @@ String appInitialLocation = '/';
 
 /// Routes that don't require authentication
 const Set<String> publicRoutes = {
-  '/',
-  '/onboarding',
   '/login',
   '/register',
-  '/registration-fee',
-  '/product',
-  '/seller',
-  '/sellers',
-  '/search',
+  '/seller-registration',
 };
 
 /// Routes that can be accessed with pending registration fee (logged in but fee not paid)
@@ -294,25 +279,50 @@ bool _isProtectedRoute(String path) {
 }
 
 // Create a router provider to make the router accessible throughout the app
+final authRouterRefreshProvider = Provider<ValueNotifier<int>>((ref) {
+  final notifier = ValueNotifier<int>(0);
+  ref.listen<AuthState>(authServiceProvider, (_, __) {
+    notifier.value++;
+  });
+  ref.onDispose(notifier.dispose);
+  return notifier;
+});
+
 final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = ref.watch(authRouterRefreshProvider);
+
   return GoRouter(
     initialLocation: appInitialLocation,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final authState = ref.read(authServiceProvider);
       final path = state.uri.path;
+      final isPublicRoute = !_isProtectedRoute(path);
+      final isPendingFeeRoute = routesForPendingFee.contains(path);
+
+      if (authState.isLoading) {
+        return isPublicRoute || isPendingFeeRoute ? null : '/login';
+      }
+
+      if (authState.pendingRegistrationFee) {
+        return isPendingFeeRoute ? null : '/registration-fee';
+      }
+
+      if (isPendingFeeRoute) {
+        return authState.isAuthenticated ? '/' : '/login';
+      }
+
+      if (authState.isAuthenticated && isPublicRoute) {
+        return '/';
+      }
 
       // Public routes - always accessible
-      if (!_isProtectedRoute(path)) {
+      if (isPublicRoute) {
         return null;
       }
 
       // Protected routes - require full authentication and paid fee
-      if (!authState.isAuthenticated || authState.pendingRegistrationFee) {
-        // If user has pending fee, show the registration fee screen
-        if (authState.user != null && authState.pendingRegistrationFee) {
-          return '/registration-fee';
-        }
-        // Otherwise redirect to login
+      if (!authState.isAuthenticated) {
         return '/login';
       }
 

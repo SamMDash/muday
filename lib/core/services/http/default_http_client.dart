@@ -208,7 +208,7 @@ class DefaultHttpClient {
       );
 
       final response = await refreshDio.post(
-        '/auth/refresh-token',
+        '/refresh',
         data: {'refreshToken': refreshToken},
       );
 
