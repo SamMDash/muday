@@ -6,7 +6,7 @@ class ImageFallbackService {
   // Reliable placeholder image services for fallbacks only
   static const List<String> fallbackImageUrls = [
     'https://picsum.photos/400/500?random=1',
-    'https://picsum.photos/400/500?random=2', 
+    'https://picsum.photos/400/500?random=2',
     'https://picsum.photos/400/500?random=3',
     'https://picsum.photos/400/500?random=4',
     'https://picsum.photos/400/500?random=5',
@@ -14,10 +14,10 @@ class ImageFallbackService {
 
   /// Check if a URL is from a known unreliable source
   static bool isUnreliableUrl(String url) {
-    return url.contains('pexels.com') || 
-           url.contains('pexels') ||
-           url.isEmpty ||
-           !url.startsWith('http');
+    return url.contains('pexels.com') ||
+        url.contains('pexels') ||
+        url.isEmpty ||
+        !url.startsWith('http');
   }
 
   /// Get fallback image URL based on product ID
@@ -32,7 +32,7 @@ class ImageFallbackService {
     if (!isUnreliableUrl(originalUrl)) {
       return originalUrl;
     }
-    
+
     // Only use fallback for truly broken URLs
     return getFallbackImageUrl(productId);
   }
@@ -61,10 +61,6 @@ class ImageFallbackService {
         icon = Icons.shopping_bag;
     }
 
-    return Icon(
-      icon,
-      size: size ?? 64,
-      color: color ?? Colors.grey[400],
-    );
+    return Icon(icon, size: size ?? 64, color: color ?? Colors.grey[400]);
   }
 }

@@ -64,7 +64,9 @@ class AppLogo extends StatelessWidget {
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) {
           if (kDebugMode) {
-            AppLogger.debug('AppLogo: PNG asset failed to render ($path): $error');
+            AppLogger.debug(
+              'AppLogo: PNG asset failed to render ($path): $error',
+            );
           }
           final next = index + 1;
           if (next < pngFallbackCandidates.length) {

@@ -124,14 +124,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       await ref.read(authServiceProvider.notifier).updateProfile(photoUrl: '');
       if (!mounted) return;
       setState(() => _selectedImage = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile photo removed')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile photo removed')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to remove photo: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to remove photo: $e')));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -164,7 +164,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       final success = await auth.updateProfile(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        businessName: user.isSeller ? _businessNameController.text.trim() : null,
+        businessName:
+            user.isSeller ? _businessNameController.text.trim() : null,
         businessCategory: user.isSeller ? _selectedCategory : null,
         businessDescription:
             user.isSeller ? _businessDescriptionController.text.trim() : null,
@@ -197,9 +198,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update profile: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to update profile: $e')));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -334,7 +335,10 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  ElevatedButton(onPressed: _addSpecialty, child: const Text('Add')),
+                  ElevatedButton(
+                    onPressed: _addSpecialty,
+                    child: const Text('Add'),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -347,7 +351,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                           (s) => Chip(
                             label: Text(s),
                             deleteIcon: const Icon(Icons.close, size: 16),
-                            onDeleted: () => setState(() => _specialties.remove(s)),
+                            onDeleted:
+                                () => setState(() => _specialties.remove(s)),
                           ),
                         )
                         .toList(),
@@ -369,7 +374,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               _selectedImage != null
                   ? FileImage(_selectedImage!)
                   : (hasRemotePhoto
-                      ? NetworkImage(normalizeImageUrlForDisplay(user.photoUrl!))
+                      ? NetworkImage(
+                        normalizeImageUrlForDisplay(user.photoUrl!),
+                      )
                       : null),
           child:
               _selectedImage == null && !hasRemotePhoto

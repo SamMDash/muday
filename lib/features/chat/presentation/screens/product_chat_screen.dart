@@ -89,7 +89,10 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     await _loadMessages(initial: true);
   }
 
-  List<ChatMessage> _mergeMessages(List<ChatMessage> current, List<ChatMessage> incoming) {
+  List<ChatMessage> _mergeMessages(
+    List<ChatMessage> current,
+    List<ChatMessage> incoming,
+  ) {
     final byId = <String, ChatMessage>{};
     for (final message in current) {
       byId[message.id] = message;
@@ -97,12 +100,16 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     for (final message in incoming) {
       byId[message.id] = message;
     }
-    final merged = byId.values.toList()
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final merged =
+        byId.values.toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return merged;
   }
 
-  Future<void> _loadMessages({bool initial = false, bool silent = false}) async {
+  Future<void> _loadMessages({
+    bool initial = false,
+    bool silent = false,
+  }) async {
     final wasNearBottom = _isNearBottom();
 
     if (!silent && mounted) {
@@ -197,9 +204,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     } catch (_) {
       if (!mounted) return;
       _controller.text = text;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to send message')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to send message')));
     } finally {
       if (mounted) {
         setState(() {
@@ -209,7 +216,8 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     }
   }
 
-  String _formatTime(DateTime dateTime) => DateFormat('h:mm a').format(dateTime);
+  String _formatTime(DateTime dateTime) =>
+      DateFormat('h:mm a').format(dateTime);
 
   String _formatDateLabel(DateTime dateTime) {
     final now = DateTime.now();
@@ -250,7 +258,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
         itemBuilder: (context, index) {
           final message = _messages[index];
           final previous = index > 0 ? _messages[index - 1] : null;
-          final showDayChip = previous == null || !_isSameDay(previous.createdAt, message.createdAt);
+          final showDayChip =
+              previous == null ||
+              !_isSameDay(previous.createdAt, message.createdAt);
           final isMe = message.senderId == currentUserId;
 
           return Column(
@@ -259,7 +269,10 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.surfaceVariant,
                       borderRadius: BorderRadius.circular(999),
@@ -276,9 +289,15 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   constraints: const BoxConstraints(maxWidth: 320),
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: isMe ? AppDesignSystem.primary : AppDesignSystem.surfaceVariant,
+                      color:
+                          isMe
+                              ? AppDesignSystem.primary
+                              : AppDesignSystem.surfaceVariant,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -287,7 +306,10 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                         Text(
                           message.text,
                           style: AppDesignSystem.bodyMedium.copyWith(
-                            color: isMe ? AppDesignSystem.onPrimary : AppDesignSystem.onSurface,
+                            color:
+                                isMe
+                                    ? AppDesignSystem.onPrimary
+                                    : AppDesignSystem.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -297,17 +319,24 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                             Text(
                               _formatTime(message.createdAt),
                               style: AppDesignSystem.bodySmall.copyWith(
-                                color: isMe
-                                    ? AppDesignSystem.onPrimary.withValues(alpha: 0.82)
-                                    : AppDesignSystem.onSurfaceVariant,
+                                color:
+                                    isMe
+                                        ? AppDesignSystem.onPrimary.withValues(
+                                          alpha: 0.82,
+                                        )
+                                        : AppDesignSystem.onSurfaceVariant,
                               ),
                             ),
                             if (isMe) ...[
                               const SizedBox(width: 8),
                               Text(
-                                message.isRead || message.readAt != null ? 'Seen' : 'Delivered',
+                                message.isRead || message.readAt != null
+                                    ? 'Seen'
+                                    : 'Delivered',
                                 style: AppDesignSystem.bodySmall.copyWith(
-                                  color: AppDesignSystem.onPrimary.withValues(alpha: 0.82),
+                                  color: AppDesignSystem.onPrimary.withValues(
+                                    alpha: 0.82,
+                                  ),
                                 ),
                               ),
                             ],
@@ -329,9 +358,8 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
     final titleName = _conversation?.sellerName ?? widget.sellerName;
-    final title = titleName?.isNotEmpty == true
-        ? 'Chat with $titleName'
-        : 'Product Chat';
+    final title =
+        titleName?.isNotEmpty == true ? 'Chat with $titleName' : 'Product Chat';
     final currentUserId = authState.user?.id;
 
     return Scaffold(
@@ -359,44 +387,45 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       body: Column(
         children: [
           Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _error!,
-                            style: AppDesignSystem.bodyMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 10),
-                          OutlinedButton(
-                            onPressed: () => _loadMessages(initial: true),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Stack(
-                    children: [
-                      _buildMessageList(currentUserId),
-                      if (_isRefreshing)
-                        const Positioned(
-                          right: 12,
-                          top: 8,
-                          child: SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
+            child:
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                    ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _error!,
+                              style: AppDesignSystem.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton(
+                              onPressed: () => _loadMessages(initial: true),
+                              child: const Text('Retry'),
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                    )
+                    : Stack(
+                      children: [
+                        _buildMessageList(currentUserId),
+                        if (_isRefreshing)
+                          const Positioned(
+                            right: 12,
+                            top: 8,
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                      ],
+                    ),
           ),
           SafeArea(
             top: false,
@@ -420,18 +449,20 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    onPressed: _isSending
-                      ? null
-                      : authState.user != null
-                        ? _sendMessage
-                        : () => LoginPromotionalSheet.show(context),
-                    icon: _isSending
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.send),
+                    onPressed:
+                        _isSending
+                            ? null
+                            : authState.user != null
+                            ? _sendMessage
+                            : () => LoginPromotionalSheet.show(context),
+                    icon:
+                        _isSending
+                            ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : const Icon(Icons.send),
                   ),
                 ],
               ),

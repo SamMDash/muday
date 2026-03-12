@@ -54,27 +54,28 @@ class CartItemWidget extends ConsumerWidget {
           color: Colors.grey[200],
           borderRadius: BorderRadius.circular(8),
         ),
-        child: item.imageUrl.isNotEmpty
-            ? ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                normalizeImageUrlForDisplay(item.imageUrl),
-                fit: BoxFit.cover,
-                cacheWidth: 200,
-                cacheHeight: 240,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[200],
-                    child: const Icon(
-                      Icons.image,
-                      color: Colors.grey,
-                      size: 40,
-                    ),
-                  );
-                },
-              ),
-            )
-            : const Icon(Icons.image, color: Colors.grey, size: 40),
+        child:
+            item.imageUrl.isNotEmpty
+                ? ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    normalizeImageUrlForDisplay(item.imageUrl),
+                    fit: BoxFit.cover,
+                    cacheWidth: 200,
+                    cacheHeight: 240,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: Colors.grey[200],
+                        child: const Icon(
+                          Icons.image,
+                          color: Colors.grey,
+                          size: 40,
+                        ),
+                      );
+                    },
+                  ),
+                )
+                : const Icon(Icons.image, color: Colors.grey, size: 40),
       ),
     );
   }
@@ -161,9 +162,10 @@ class CartItemWidget extends ConsumerWidget {
                   width: 18,
                   height: 18,
                   decoration: BoxDecoration(
-                    color: item.color.isNotEmpty
-                        ? _getColorFromName(item.color.first)
-                        : Colors.grey[300],
+                    color:
+                        item.color.isNotEmpty
+                            ? _getColorFromName(item.color.first)
+                            : Colors.grey[300],
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.grey[500]!, width: 1),
                   ),
@@ -395,7 +397,9 @@ class CartItemWidget extends ConsumerWidget {
     if (name.contains('green')) return Colors.green;
     if (name.contains('yellow')) return Colors.yellow;
     if (name.contains('pink')) return Colors.pink;
-    if (name.contains('purple') || name.contains('violet')) return Colors.purple;
+    if (name.contains('purple') || name.contains('violet')) {
+      return Colors.purple;
+    }
     if (name.contains('orange')) return Colors.orange;
     if (name.contains('brown')) return Colors.brown;
     return Colors.grey;
@@ -434,7 +438,9 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
       final products = await apiService.getProducts(limit: 100);
       final matchedProduct = products.firstWhere(
         (p) => p.id == widget.item.productId,
-        orElse: () => products.isNotEmpty ? products.first : _createFallbackProduct(),
+        orElse:
+            () =>
+                products.isNotEmpty ? products.first : _createFallbackProduct(),
       );
       if (mounted) {
         setState(() {
@@ -551,13 +557,15 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
               height: 120,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                itemCount: widget.item.images.isNotEmpty
-                    ? widget.item.images.length
-                    : 1,
+                itemCount:
+                    widget.item.images.isNotEmpty
+                        ? widget.item.images.length
+                        : 1,
                 itemBuilder: (context, index) {
-                  final imageUrl = widget.item.images.isNotEmpty
-                      ? widget.item.images[index]
-                      : widget.item.imageUrl;
+                  final imageUrl =
+                      widget.item.images.isNotEmpty
+                          ? widget.item.images[index]
+                          : widget.item.imageUrl;
                   return Container(
                     width: 90,
                     height: 120,
@@ -566,31 +574,32 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                       color: Colors.grey[200],
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: imageUrl.isNotEmpty
-                        ? ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            normalizeImageUrlForDisplay(imageUrl),
-                            fit: BoxFit.cover,
-                            cacheWidth: 200,
-                            cacheHeight: 240,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.grey[200],
-                                child: const Icon(
-                                  Icons.image,
-                                  color: Colors.grey,
-                                  size: 30,
-                                ),
-                              );
-                            },
-                          ),
-                        )
-                        : const Icon(
-                          Icons.image,
-                          color: Colors.grey,
-                          size: 30,
-                        ),
+                    child:
+                        imageUrl.isNotEmpty
+                            ? ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                normalizeImageUrlForDisplay(imageUrl),
+                                fit: BoxFit.cover,
+                                cacheWidth: 200,
+                                cacheHeight: 240,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: Colors.grey[200],
+                                    child: const Icon(
+                                      Icons.image,
+                                      color: Colors.grey,
+                                      size: 30,
+                                    ),
+                                  );
+                                },
+                              ),
+                            )
+                            : const Icon(
+                              Icons.image,
+                              color: Colors.grey,
+                              size: 30,
+                            ),
                   );
                 },
               ),
@@ -646,38 +655,41 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
-              children: (product?.variantColors ?? []).map((color) {
-                final isSelected = selectedColor == color;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedColor = color;
-                    });
-                  },
-                  child: Tooltip(
-                    message: color,
-                    child: Container(
-                      width: 45,
-                      height: 45,
-                      decoration: BoxDecoration(
-                        color: _getColorFromName(color),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.black : Colors.grey[300]!,
-                          width: isSelected ? 3 : 1,
+              children:
+                  (product?.variantColors ?? []).map((color) {
+                    final isSelected = selectedColor == color;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          selectedColor = color;
+                        });
+                      },
+                      child: Tooltip(
+                        message: color,
+                        child: Container(
+                          width: 45,
+                          height: 45,
+                          decoration: BoxDecoration(
+                            color: _getColorFromName(color),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color:
+                                  isSelected ? Colors.black : Colors.grey[300]!,
+                              width: isSelected ? 3 : 1,
+                            ),
+                          ),
+                          child:
+                              isSelected
+                                  ? const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 24,
+                                  )
+                                  : null,
                         ),
                       ),
-                      child: isSelected
-                          ? const Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 24,
-                          )
-                          : null,
-                    ),
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
             ),
             const SizedBox(height: 24),
           ],
@@ -696,38 +708,40 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
             Wrap(
               spacing: 12,
               runSpacing: 12,
-              children: (product?.variantSizes ?? []).map((size) {
-                final isSelected = selectedSize == size;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedSize = size;
-                    });
-                  },
-                  child: Container(
-                    width: 60,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: isSelected ? Colors.black : Colors.white,
-                      border: Border.all(
-                        color: isSelected ? Colors.black : Colors.grey[300]!,
-                        width: isSelected ? 2 : 1,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text(
-                        size,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: isSelected ? Colors.white : Colors.black,
+              children:
+                  (product?.variantSizes ?? []).map((size) {
+                    final isSelected = selectedSize == size;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          selectedSize = size;
+                        });
+                      },
+                      child: Container(
+                        width: 60,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.black : Colors.white,
+                          border: Border.all(
+                            color:
+                                isSelected ? Colors.black : Colors.grey[300]!,
+                            width: isSelected ? 2 : 1,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text(
+                            size,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: isSelected ? Colors.white : Colors.black,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
             ),
             const SizedBox(height: 24),
           ],
@@ -752,13 +766,14 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.remove),
-                  onPressed: selectedQuantity > 1
-                      ? () {
-                        setState(() {
-                          selectedQuantity--;
-                        });
-                      }
-                      : null,
+                  onPressed:
+                      selectedQuantity > 1
+                          ? () {
+                            setState(() {
+                              selectedQuantity--;
+                            });
+                          }
+                          : null,
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -772,13 +787,14 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.add),
-                  onPressed: selectedQuantity < (product?.countInStock ?? 10)
-                      ? () {
-                        setState(() {
-                          selectedQuantity++;
-                        });
-                      }
-                      : null,
+                  onPressed:
+                      selectedQuantity < (product?.countInStock ?? 10)
+                          ? () {
+                            setState(() {
+                              selectedQuantity++;
+                            });
+                          }
+                          : null,
                 ),
               ],
             ),
@@ -793,31 +809,35 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                 child: SizedBox(
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: selectedColor.isNotEmpty && selectedSize.isNotEmpty
-                        ? () {
-                          final cartNotifier =
-                              ref.read(cartProviderNotifier.notifier);
-                          final updatedItem = widget.item.copyWith(
-                            color: [selectedColor],
-                            material: selectedSize,
-                            quantity: selectedQuantity,
-                          );
-                          cartNotifier.removeFromCart(widget.item.productId);
-                          cartNotifier.addToCart(updatedItem);
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Item updated successfully'),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                        : null,
+                    onPressed:
+                        selectedColor.isNotEmpty && selectedSize.isNotEmpty
+                            ? () {
+                              final cartNotifier = ref.read(
+                                cartProviderNotifier.notifier,
+                              );
+                              final updatedItem = widget.item.copyWith(
+                                color: [selectedColor],
+                                material: selectedSize,
+                                quantity: selectedQuantity,
+                              );
+                              cartNotifier.removeFromCart(
+                                widget.item.productId,
+                              );
+                              cartNotifier.addToCart(updatedItem);
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Item updated successfully'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                            : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedColor.isNotEmpty &&
-                              selectedSize.isNotEmpty
-                          ? Colors.black
-                          : Colors.grey[300],
+                      backgroundColor:
+                          selectedColor.isNotEmpty && selectedSize.isNotEmpty
+                              ? Colors.black
+                              : Colors.grey[300],
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
@@ -825,10 +845,10 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                     child: Text(
                       'Update item',
                       style: TextStyle(
-                        color: selectedColor.isNotEmpty &&
-                                selectedSize.isNotEmpty
-                            ? Colors.white
-                            : Colors.grey[600],
+                        color:
+                            selectedColor.isNotEmpty && selectedSize.isNotEmpty
+                                ? Colors.white
+                                : Colors.grey[600],
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -848,11 +868,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.black,
-                    size: 24,
-                  ),
+                  child: const Icon(Icons.close, color: Colors.black, size: 24),
                 ),
               ),
             ],
@@ -873,7 +889,9 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
     if (name.contains('green')) return Colors.green;
     if (name.contains('yellow')) return Colors.yellow;
     if (name.contains('pink')) return Colors.pink;
-    if (name.contains('purple') || name.contains('violet')) return Colors.purple;
+    if (name.contains('purple') || name.contains('violet')) {
+      return Colors.purple;
+    }
     if (name.contains('orange')) return Colors.orange;
     if (name.contains('brown')) return Colors.brown;
     if (name.contains('cyan')) return Colors.cyan;

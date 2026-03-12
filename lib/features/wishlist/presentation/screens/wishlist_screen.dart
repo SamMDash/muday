@@ -138,7 +138,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                     height: 80,
                     decoration: BoxDecoration(
                       color: AppDesignSystem.error.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.spaceMD,
+                      ),
                     ),
                     child: Icon(
                       Icons.error_outline,
@@ -165,7 +167,8 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                   const SizedBox(height: AppDesignSystem.spaceLG),
                   ElevatedButton.icon(
                     onPressed:
-                        () => ref.read(wishlistProvider.notifier).fetchWishlist(),
+                        () =>
+                            ref.read(wishlistProvider.notifier).fetchWishlist(),
                     icon: const Icon(Icons.refresh),
                     label: const Text('Try Again'),
                     style: ElevatedButton.styleFrom(
@@ -176,7 +179,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                         vertical: AppDesignSystem.spaceMD,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.spaceMD,
+                        ),
                       ),
                     ),
                   ),
@@ -208,7 +213,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                     height: 120,
                     decoration: BoxDecoration(
                       color: AppDesignSystem.surface,
-                      borderRadius: BorderRadius.circular(AppDesignSystem.spaceLG),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.spaceLG,
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: AppDesignSystem.shadow.withValues(alpha: 0.1),
@@ -262,7 +269,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           ),
                         ),
                         elevation: 2,
-                        shadowColor: AppDesignSystem.primary.withValues(alpha: 0.3),
+                        shadowColor: AppDesignSystem.primary.withValues(
+                          alpha: 0.3,
+                        ),
                       ),
                     ),
                   ),
@@ -295,13 +304,13 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   Widget _buildWishlistContent(WishlistState wishlistState) {
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
-    final isPreview = !authState.isAuthenticated || authState.pendingRegistrationFee;
-    
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
+
     // Limit items in preview mode
-    final displayItems = isPreview
-        ? wishlistState.items.take(6).toList()
-        : wishlistState.items;
-    
+    final displayItems =
+        isPreview ? wishlistState.items.take(6).toList() : wishlistState.items;
+
     return RefreshIndicator(
       onRefresh: () async {
         await ref.read(wishlistProvider.notifier).fetchWishlist();
@@ -352,7 +361,8 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
                 child: const SubscriptionBanner(
                   title: 'View All Wishlist Items',
-                  message: 'Subscribe to view all your saved items and never miss out on your favorites.',
+                  message:
+                      'Subscribe to view all your saved items and never miss out on your favorites.',
                 ),
               ),
             ),

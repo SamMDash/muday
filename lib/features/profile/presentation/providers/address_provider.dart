@@ -8,8 +8,9 @@ final addressServiceProvider = Provider<AddressService>((ref) {
 });
 
 // State provider
-final addressProvider =
-    StateNotifierProvider<AddressNotifier, AddressState>((ref) {
+final addressProvider = StateNotifierProvider<AddressNotifier, AddressState>((
+  ref,
+) {
   final service = ref.watch(addressServiceProvider);
   return AddressNotifier(service);
 });
@@ -37,7 +38,9 @@ class AddressState {
     return AddressState(
       addresses: addresses ?? this.addresses,
       selectedAddress:
-          clearSelectedAddress ? null : (selectedAddress ?? this.selectedAddress),
+          clearSelectedAddress
+              ? null
+              : (selectedAddress ?? this.selectedAddress),
       isLoading: isLoading ?? this.isLoading,
       error: error,
     );
@@ -55,15 +58,9 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
     try {
       final addresses = await _service.getAddresses();
-      state = state.copyWith(
-        addresses: addresses,
-        isLoading: false,
-      );
+      state = state.copyWith(addresses: addresses, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -74,16 +71,10 @@ class AddressNotifier extends StateNotifier<AddressState> {
     try {
       final newAddress = await _service.createAddress(address);
       final updatedList = [...state.addresses, newAddress];
-      state = state.copyWith(
-        addresses: updatedList,
-        isLoading: false,
-      );
+      state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -94,19 +85,14 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
     try {
       final updatedAddress = await _service.updateAddress(addressId, address);
-      final updatedList = state.addresses
-          .map((a) => a.id == addressId ? updatedAddress : a)
-          .toList();
-      state = state.copyWith(
-        addresses: updatedList,
-        isLoading: false,
-      );
+      final updatedList =
+          state.addresses
+              .map((a) => a.id == addressId ? updatedAddress : a)
+              .toList();
+      state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -119,16 +105,10 @@ class AddressNotifier extends StateNotifier<AddressState> {
       await _service.deleteAddress(addressId);
       final updatedList =
           state.addresses.where((a) => a.id != addressId).toList();
-      state = state.copyWith(
-        addresses: updatedList,
-        isLoading: false,
-      );
+      state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -139,24 +119,19 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
     try {
       final updatedAddress = await _service.setDefaultAddress(addressId);
-      final updatedList = state.addresses.map((a) {
-        if (a.id == addressId) {
-          return updatedAddress;
-        } else if (a.isDefault) {
-          return a.copyWith(isDefault: false);
-        }
-        return a;
-      }).toList();
-      state = state.copyWith(
-        addresses: updatedList,
-        isLoading: false,
-      );
+      final updatedList =
+          state.addresses.map((a) {
+            if (a.id == addressId) {
+              return updatedAddress;
+            } else if (a.isDefault) {
+              return a.copyWith(isDefault: false);
+            }
+            return a;
+          }).toList();
+      state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }

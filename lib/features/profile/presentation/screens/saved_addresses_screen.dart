@@ -44,13 +44,14 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: addressState.isLoading && addressState.addresses.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : addressState.error != null && addressState.addresses.isEmpty
+      body:
+          addressState.isLoading && addressState.addresses.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : addressState.error != null && addressState.addresses.isEmpty
               ? _buildErrorView(addressState.error!)
               : addressState.addresses.isEmpty
-                  ? _buildEmptyView()
-                  : _buildAddressList(addressState.addresses),
+              ? _buildEmptyView()
+              : _buildAddressList(addressState.addresses),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddEditAddressDialog(context, null),
         backgroundColor: AppDesignSystem.primary,
@@ -73,28 +74,30 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline,
-                size: 64,
-                color: AppDesignSystem.error),
+            const Icon(
+              Icons.error_outline,
+              size: 64,
+              color: AppDesignSystem.error,
+            ),
             const SizedBox(height: 16),
             Text(
               'Error',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               error,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: () =>
-                  ref.read(addressProvider.notifier).fetchAddresses(),
+              onPressed:
+                  () => ref.read(addressProvider.notifier).fetchAddresses(),
               icon: const Icon(Icons.refresh),
               label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
@@ -131,17 +134,17 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
             const SizedBox(height: 24),
             Text(
               'No Saved Addresses',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               'Add an address to fast-track your checkout experience',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -170,9 +173,10 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: address.isDefault
-              ? AppDesignSystem.primary
-              : AppDesignSystem.outline,
+          color:
+              address.isDefault
+                  ? AppDesignSystem.primary
+                  : AppDesignSystem.outline,
           width: address.isDefault ? 2 : 1,
         ),
       ),
@@ -188,19 +192,18 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                     children: [
                       Icon(
                         Icons.location_on,
-                        color: address.isDefault
-                            ? AppDesignSystem.primary
-                            : AppDesignSystem.onSurfaceVariant,
+                        color:
+                            address.isDefault
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.onSurfaceVariant,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           address.fullName,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
@@ -208,8 +211,10 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                 ),
                 if (address.isDefault)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -217,9 +222,9 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                     child: Text(
                       'Default',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppDesignSystem.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: AppDesignSystem.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
               ],
@@ -228,22 +233,24 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
             Text(
               address.formattedAddress,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                    height: 1.5,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.phone,
-                    size: 16,
-                    color: AppDesignSystem.onSurfaceVariant),
+                Icon(
+                  Icons.phone,
+                  size: 16,
+                  color: AppDesignSystem.onSurfaceVariant,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   address.phoneNumber,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -273,8 +280,10 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                 const Spacer(),
                 IconButton(
                   onPressed: () => _deleteAddress(address),
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppDesignSystem.error),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: AppDesignSystem.error,
+                  ),
                   tooltip: 'Delete',
                 ),
               ],
@@ -286,14 +295,17 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
   }
 
   Future<void> _setDefaultAddress(String addressId) async {
-    final result =
-        await ref.read(addressProvider.notifier).setDefaultAddress(addressId);
+    final result = await ref
+        .read(addressProvider.notifier)
+        .setDefaultAddress(addressId);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result
-              ? 'Default address updated'
-              : 'Failed to update default address'),
+          content: Text(
+            result
+                ? 'Default address updated'
+                : 'Failed to update default address',
+          ),
           backgroundColor: result ? Colors.green : AppDesignSystem.error,
         ),
       );
@@ -303,36 +315,40 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
   Future<void> _deleteAddress(AddressModel address) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Address'),
-        content: Text(
-          'Are you sure you want to delete this address?\n\n${address.fullName}\n${address.addressLine1}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(
-              foregroundColor: AppDesignSystem.error,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Delete Address'),
+            content: Text(
+              'Are you sure you want to delete this address?\n\n${address.fullName}\n${address.addressLine1}',
             ),
-            child: const Text('Delete'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppDesignSystem.error,
+                ),
+                child: const Text('Delete'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirmed == true) {
-      final result =
-          await ref.read(addressProvider.notifier).deleteAddress(address.id);
+      final result = await ref
+          .read(addressProvider.notifier)
+          .deleteAddress(address.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result
-                ? 'Address deleted successfully'
-                : 'Failed to delete address'),
+            content: Text(
+              result
+                  ? 'Address deleted successfully'
+                  : 'Failed to delete address',
+            ),
             backgroundColor: result ? Colors.green : AppDesignSystem.error,
           ),
         );
@@ -376,21 +392,26 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
   @override
   void initState() {
     super.initState();
-    _fullNameController =
-        TextEditingController(text: widget.address?.fullName ?? '');
-    _phoneController =
-        TextEditingController(text: widget.address?.phoneNumber ?? '');
-    _addressLine1Controller =
-        TextEditingController(text: widget.address?.addressLine1 ?? '');
-    _addressLine2Controller =
-        TextEditingController(text: widget.address?.addressLine2 ?? '');
+    _fullNameController = TextEditingController(
+      text: widget.address?.fullName ?? '',
+    );
+    _phoneController = TextEditingController(
+      text: widget.address?.phoneNumber ?? '',
+    );
+    _addressLine1Controller = TextEditingController(
+      text: widget.address?.addressLine1 ?? '',
+    );
+    _addressLine2Controller = TextEditingController(
+      text: widget.address?.addressLine2 ?? '',
+    );
     _cityController = TextEditingController(text: widget.address?.city ?? '');
-    _stateController =
-        TextEditingController(text: widget.address?.state ?? '');
-    _postalCodeController =
-        TextEditingController(text: widget.address?.postalCode ?? '');
-    _countryController =
-        TextEditingController(text: widget.address?.country ?? 'Ethiopia');
+    _stateController = TextEditingController(text: widget.address?.state ?? '');
+    _postalCodeController = TextEditingController(
+      text: widget.address?.postalCode ?? '',
+    );
+    _countryController = TextEditingController(
+      text: widget.address?.country ?? 'Ethiopia',
+    );
     _isDefault = widget.address?.isDefault ?? false;
   }
 
@@ -434,8 +455,8 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                             ? 'Add New Address'
                             : 'Edit Address',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -451,8 +472,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                     labelText: 'Full Name',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
-                  validator: (value) =>
-                      value?.isEmpty ?? true ? 'Please enter full name' : null,
+                  validator:
+                      (value) =>
+                          value?.isEmpty ?? true
+                              ? 'Please enter full name'
+                              : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -462,9 +486,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                     prefixIcon: Icon(Icons.phone_outlined),
                   ),
                   keyboardType: TextInputType.phone,
-                  validator: (value) => value?.isEmpty ?? true
-                      ? 'Please enter phone number'
-                      : null,
+                  validator:
+                      (value) =>
+                          value?.isEmpty ?? true
+                              ? 'Please enter phone number'
+                              : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -473,8 +499,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                     labelText: 'Address Line 1',
                     prefixIcon: Icon(Icons.home_outlined),
                   ),
-                  validator: (value) =>
-                      value?.isEmpty ?? true ? 'Please enter address' : null,
+                  validator:
+                      (value) =>
+                          value?.isEmpty ?? true
+                              ? 'Please enter address'
+                              : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -494,9 +523,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                           labelText: 'City',
                           prefixIcon: Icon(Icons.location_city),
                         ),
-                        validator: (value) => value?.isEmpty ?? true
-                            ? 'Please enter city'
-                            : null,
+                        validator:
+                            (value) =>
+                                value?.isEmpty ?? true
+                                    ? 'Please enter city'
+                                    : null,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -507,9 +538,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                           labelText: 'State/Region',
                           prefixIcon: Icon(Icons.map_outlined),
                         ),
-                        validator: (value) => value?.isEmpty ?? true
-                            ? 'Please enter state'
-                            : null,
+                        validator:
+                            (value) =>
+                                value?.isEmpty ?? true
+                                    ? 'Please enter state'
+                                    : null,
                       ),
                     ),
                   ],
@@ -524,9 +557,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                           labelText: 'Postal Code',
                           prefixIcon: Icon(Icons.markunread_mailbox_outlined),
                         ),
-                        validator: (value) => value?.isEmpty ?? true
-                            ? 'Please enter postal code'
-                            : null,
+                        validator:
+                            (value) =>
+                                value?.isEmpty ?? true
+                                    ? 'Please enter postal code'
+                                    : null,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -537,9 +572,11 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                           labelText: 'Country',
                           prefixIcon: Icon(Icons.flag_outlined),
                         ),
-                        validator: (value) => value?.isEmpty ?? true
-                            ? 'Please enter country'
-                            : null,
+                        validator:
+                            (value) =>
+                                value?.isEmpty ?? true
+                                    ? 'Please enter country'
+                                    : null,
                       ),
                     ),
                   ],
@@ -565,25 +602,27 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                    child:
+                        _isLoading
+                            ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                            : Text(
+                              widget.address == null
+                                  ? 'Add Address'
+                                  : 'Update Address',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          )
-                        : Text(
-                            widget.address == null
-                                ? 'Add Address'
-                                : 'Update Address',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                   ),
                 ),
               ],
@@ -605,9 +644,10 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
       fullName: _fullNameController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
       addressLine1: _addressLine1Controller.text.trim(),
-      addressLine2: _addressLine2Controller.text.trim().isEmpty
-          ? null
-          : _addressLine2Controller.text.trim(),
+      addressLine2:
+          _addressLine2Controller.text.trim().isEmpty
+              ? null
+              : _addressLine2Controller.text.trim(),
       city: _cityController.text.trim(),
       state: _stateController.text.trim(),
       postalCode: _postalCodeController.text.trim(),
@@ -633,18 +673,22 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.address == null
-                ? 'Address added successfully'
-                : 'Address updated successfully'),
+            content: Text(
+              widget.address == null
+                  ? 'Address added successfully'
+                  : 'Address updated successfully',
+            ),
             backgroundColor: Colors.green,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.address == null
-                ? 'Failed to add address'
-                : 'Failed to update address'),
+            content: Text(
+              widget.address == null
+                  ? 'Failed to add address'
+                  : 'Failed to update address',
+            ),
             backgroundColor: AppDesignSystem.error,
           ),
         );

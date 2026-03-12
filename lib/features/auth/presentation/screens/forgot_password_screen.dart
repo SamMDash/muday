@@ -28,7 +28,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       _errorMessage = null;
       _successMessage = null;
     });
-    
+
     // Use form validation
     if (!_formKey.currentState!.validate()) {
       return;
@@ -48,19 +48,22 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
       if (response.statusCode == 200) {
         setState(() {
-          _successMessage = 'Password reset link sent to ${_emailController.text}. Please check your inbox.';
+          _successMessage =
+              'Password reset link sent to ${_emailController.text}. Please check your inbox.';
         });
       } else {
         // Handle error based on response
         setState(() {
-          _errorMessage = 'Failed to send reset link. Please check your email and try again.';
+          _errorMessage =
+              'Failed to send reset link. Please check your email and try again.';
         });
       }
     } catch (e) {
       setState(() {
         // Provide more specific error messages based on exception type
         if (e is SocketException) {
-          _errorMessage = "No internet connection. Please try again when you're online.";
+          _errorMessage =
+              "No internet connection. Please try again when you're online.";
         } else if (e is http.ClientException) {
           _errorMessage = "Connection problem. Please try again later.";
         } else {
@@ -78,12 +81,9 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Forgot Password'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Forgot Password'), elevation: 0),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Form(
@@ -98,7 +98,9 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withAlpha((0.1 * 255).toInt()),
+                    color: theme.colorScheme.primary.withAlpha(
+                      (0.1 * 255).toInt(),
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -129,7 +131,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
               ),
               const SizedBox(height: 40),
-              
+
               // Email Field with validation
               TextFormField(
                 controller: _emailController,
@@ -142,7 +144,10 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   filled: true,
                   fillColor: Colors.grey[50],
                   prefixIcon: const Icon(Icons.email_outlined),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
                 ),
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
@@ -157,7 +162,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   return null;
                 },
               ),
-              
+
               // Error message
               if (_errorMessage != null)
                 Container(
@@ -181,7 +186,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ],
                   ),
                 ),
-                
+
               // Success message
               if (_successMessage != null)
                 Container(
@@ -205,30 +210,37 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ],
                   ),
                 ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Reset Password Button
               SizedBox(
                 height: 55,
-                child: _isLoading 
-                    ? const Center(child: CircularProgressIndicator())
-                    : ElevatedButton(
-                        onPressed: _handleResetPassword,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: theme.colorScheme.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                child:
+                    _isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : ElevatedButton(
+                          onPressed: _handleResetPassword,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Send Reset Link',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        child: const Text('Send Reset Link', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      ),
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Back to Login Link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -254,7 +266,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       ),
     );
   }
-  
+
   @override
   void dispose() {
     _emailController.dispose();

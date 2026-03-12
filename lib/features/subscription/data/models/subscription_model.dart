@@ -43,17 +43,20 @@ class SubscriptionModel {
       id: json['id'] as String,
       userId: json['userId'] as String,
       tier: SubscriptionTier.fromString(json['tier'] as String),
-      startDate: json['startDate'] != null
-          ? DateTime.parse(json['startDate'] as String)
-          : null,
-      expiryDate: json['expiryDate'] != null
-          ? DateTime.parse(json['expiryDate'] as String)
-          : null,
+      startDate:
+          json['startDate'] != null
+              ? DateTime.parse(json['startDate'] as String)
+              : null,
+      expiryDate:
+          json['expiryDate'] != null
+              ? DateTime.parse(json['expiryDate'] as String)
+              : null,
       isActive: json['isActive'] as bool? ?? false,
       isTrialPeriod: json['isTrialPeriod'] as bool? ?? false,
-      features: json['features'] != null
-          ? Map<String, bool>.from(json['features'] as Map)
-          : {},
+      features:
+          json['features'] != null
+              ? Map<String, bool>.from(json['features'] as Map)
+              : {},
     );
   }
 

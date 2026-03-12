@@ -240,7 +240,9 @@ class SellerService {
   /// Get categories with seller counts (now using local static data)
   static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
     try {
-      final response = await _apiService.get(ApiConfig.getUrl('/products/brands'));
+      final response = await _apiService.get(
+        ApiConfig.getUrl('/products/brands'),
+      );
       final dynamic responseData = response.data;
 
       List<String> rawBrands = [];
@@ -253,10 +255,8 @@ class SellerService {
         }
       }
 
-      final brands = rawBrands
-          .map((e) => e.trim())
-          .where((e) => e.isNotEmpty)
-          .toList();
+      final brands =
+          rawBrands.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
       if (brands.isNotEmpty) {
         return _buildCatalogItems(brands);
@@ -287,7 +287,6 @@ class SellerService {
       );
     }).toList();
   }
-
 }
 
 /// Seller profile model with products and additional data
@@ -377,7 +376,9 @@ class SellerItem {
       AppLogger.debug(
         'SellerItem.fromJson: businessImages raw = ${json['businessImages']}',
       );
-      AppLogger.debug('SellerItem.fromJson: processedImages = $processedImages');
+      AppLogger.debug(
+        'SellerItem.fromJson: processedImages = $processedImages',
+      );
     }
 
     // Extract business address info

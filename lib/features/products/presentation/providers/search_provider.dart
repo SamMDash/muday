@@ -32,11 +32,7 @@ class SearchState {
       query: '',
       isLoading: false,
       hasError: false,
-      availableFilters: {
-        'categories': [],
-        'brands': [],
-        'colors': [],
-      },
+      availableFilters: {'categories': [], 'brands': [], 'colors': []},
     );
   }
 
@@ -66,26 +62,25 @@ class SearchState {
 class SearchNotifier extends StateNotifier<SearchState> {
   final ProductService _productService;
 
-  SearchNotifier({
-    required ProductService productService,
-  })  : _productService = productService,
-        super(SearchState.initial()) {
+  SearchNotifier({required ProductService productService})
+    : _productService = productService,
+      super(SearchState.initial()) {
     // Initialize data when created
     _loadProducts();
   }
 
   Future<void> _loadProducts() async {
     state = state.copyWith(isLoading: true, hasError: false);
-    
+
     try {
       final products = await _productService.getProducts();
-      
+
       final availableFilters = {
         'categories': ProductFilter.getUniqueCategories(products),
         'brands': ProductFilter.getUniqueBrands(products),
         'colors': ProductFilter.getUniqueColors(products),
       };
-      
+
       state = state.copyWith(
         allProducts: products,
         searchResults: products,
@@ -104,10 +99,10 @@ class SearchNotifier extends StateNotifier<SearchState> {
   void updateQuery(String query) {
     // Update the search query in state
     state = state.copyWith(query: query);
-    
+
     // Apply the search query to our filters
     final updatedFilter = state.activeFilters.copyWith(searchQuery: query);
-    
+
     // Apply the updated filters
     _applyFilters(updatedFilter);
   }
@@ -116,10 +111,10 @@ class SearchNotifier extends StateNotifier<SearchState> {
     // Reset to empty filter but keep the current query
     final query = state.query;
     final resetFilter = ProductFilter.empty().copyWith(searchQuery: query);
-    
+
     // Update state
     state = state.copyWith(activeFilters: resetFilter);
-    
+
     // Apply the reset filters
     _applyFilters(resetFilter);
   }
@@ -127,7 +122,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
   void updateFilters(ProductFilter filter) {
     // Update the filters in state
     state = state.copyWith(activeFilters: filter);
-    
+
     // Apply the updated filters
     _applyFilters(filter);
   }
@@ -139,46 +134,56 @@ class SearchNotifier extends StateNotifier<SearchState> {
     // Apply search query if present
     if (filter.searchQuery != null && filter.searchQuery!.isNotEmpty) {
       final query = filter.searchQuery!.toLowerCase();
-      filteredProducts = filteredProducts.where((product) {
-        return product.name.toLowerCase().contains(query) ||
-            product.description.toLowerCase().contains(query) ||
-            product.brand.toLowerCase().contains(query) ||
-            product.category.toLowerCase().contains(query);
-      }).toList();
+      filteredProducts =
+          filteredProducts.where((product) {
+            return product.name.toLowerCase().contains(query) ||
+                product.description.toLowerCase().contains(query) ||
+                product.brand.toLowerCase().contains(query) ||
+                product.category.toLowerCase().contains(query);
+          }).toList();
     }
 
     // Apply category filter
     if (filter.categoryIds != null && filter.categoryIds!.isNotEmpty) {
-      filteredProducts = filteredProducts.where(
-        (product) => filter.categoryIds!.contains(product.category)
-      ).toList();
+      filteredProducts =
+          filteredProducts
+              .where(
+                (product) => filter.categoryIds!.contains(product.category),
+              )
+              .toList();
     }
 
     // Apply price filter
     if (filter.priceRange != null) {
       filteredProducts = ProductFilter.filterByPriceRange(
-        filteredProducts, 
-        filter.priceRange!.start, 
-        filter.priceRange!.end
+        filteredProducts,
+        filter.priceRange!.start,
+        filter.priceRange!.end,
       );
     }
 
     // Apply rating filter
     if (filter.minRating != null && filter.minRating! > 0) {
-      filteredProducts = ProductFilter.filterByRating(filteredProducts, filter.minRating!);
+      filteredProducts = ProductFilter.filterByRating(
+        filteredProducts,
+        filter.minRating!,
+      );
     }
 
     // Apply in-stock filter
     if (filter.inStockOnly == true) {
       filteredProducts = ProductFilter.filterByAvailability(filteredProducts);
-    }    // Apply on-sale filter
+    } // Apply on-sale filter
     if (filter.onSaleOnly == true) {
       filteredProducts = ProductFilter.filterByDiscount(filteredProducts);
     }
 
     // Apply sorting
     if (filter.sortBy != null) {
-      filteredProducts = ProductFilter.sortProducts(filteredProducts, filter.sortBy!);
+      filteredProducts = ProductFilter.sortProducts(
+        filteredProducts,
+        filter.sortBy!,
+      );
     }
 
     // Update state with filtered products
@@ -192,14 +197,14 @@ class SearchNotifier extends StateNotifier<SearchState> {
       'brands': ProductFilter.getUniqueBrands(products),
       'colors': ProductFilter.getUniqueColors(products),
     };
-    
+
     // Update state with new products
     state = state.copyWith(
       allProducts: products,
       searchResults: products,
       availableFilters: availableFilters,
     );
-    
+
     // Re-apply current filters to the new products
     _applyFilters(state.activeFilters);
   }
@@ -209,8 +214,8 @@ class SearchNotifier extends StateNotifier<SearchState> {
   }
 }
 
-final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((ref) {
-  return SearchNotifier(
-    productService: ProductService(),
-  );
+final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((
+  ref,
+) {
+  return SearchNotifier(productService: ProductService());
 });

@@ -36,62 +36,63 @@ class NotifyMeListScreen extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: notifyMeList.isEmpty
-          ? const Center(
-              child: Text(
-                "You don’t have anything on your list yet. Start building your list and explore the styles that will be available soon.",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.black54),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16.0),
-              itemCount: notifyMeList.length,
-              itemBuilder: (context, index) {
-                final item = notifyMeList[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 16.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Image.network(
-                        item['image'],
-                        width: 100,
-                        height: 100,
-                        fit: BoxFit.cover,
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item['name'],
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(item['price']),
-                            const SizedBox(height: 8),
-                            Text('Size: ${item['size']}'),
-                            const SizedBox(height: 8),
-                            Text('Requested on ${item['requestedDate']}'),
-                          ],
+      body:
+          notifyMeList.isEmpty
+              ? const Center(
+                child: Text(
+                  "You don’t have anything on your list yet. Start building your list and explore the styles that will be available soon.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: Colors.black54),
+                ),
+              )
+              : ListView.builder(
+                padding: const EdgeInsets.all(16.0),
+                itemCount: notifyMeList.length,
+                itemBuilder: (context, index) {
+                  final item = notifyMeList[index];
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 16.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Image.network(
+                          item['image'],
+                          width: 100,
+                          height: 100,
+                          fit: BoxFit.cover,
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () {
-                          // Add logic to remove item from the list
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item['name'],
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(item['price']),
+                              const SizedBox(height: 8),
+                              Text('Size: ${item['size']}'),
+                              const SizedBox(height: 8),
+                              Text('Requested on ${item['requestedDate']}'),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          onPressed: () {
+                            // Add logic to remove item from the list
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
     );
   }
 }

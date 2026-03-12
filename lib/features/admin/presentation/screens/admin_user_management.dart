@@ -569,7 +569,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       await _loadUsers();
 
       // Invalidate the sellers cache and providers when a user's seller status changes
-      // This ensures both Shop by Brand section (topSellersProvider) 
+      // This ensures both Shop by Brand section (topSellersProvider)
       // and All Sellers screen (allSellersProvider) refresh immediately
       await DataPreloader.clearTopSellersCache();
       await DataPreloader.clearAllSellersCache();

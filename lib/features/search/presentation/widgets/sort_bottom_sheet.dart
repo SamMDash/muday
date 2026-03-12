@@ -50,7 +50,7 @@ class SortBottomSheet extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // Sort options
           Padding(
             padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceSM),
@@ -119,37 +119,40 @@ class SortBottomSheet extends StatelessWidget {
     IconData icon,
   ) {
     final isSelected = currentSort == option;
-    
+
     return Builder(
-      builder: (context) => ListTile(
-        leading: Icon(
-          icon,
-          color: isSelected ? AppDesignSystem.primary : AppDesignSystem.onSurfaceVariant,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            color: isSelected ? AppDesignSystem.primary : AppDesignSystem.onSurface,
+      builder:
+          (context) => ListTile(
+            leading: Icon(
+              icon,
+              color:
+                  isSelected
+                      ? AppDesignSystem.primary
+                      : AppDesignSystem.onSurfaceVariant,
+            ),
+            title: Text(
+              title,
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                color:
+                    isSelected
+                        ? AppDesignSystem.primary
+                        : AppDesignSystem.onSurface,
+              ),
+            ),
+            subtitle: Text(
+              subtitle,
+              style: TextStyle(color: AppDesignSystem.onSurfaceVariant),
+            ),
+            trailing:
+                isSelected
+                    ? Icon(Icons.check_circle, color: AppDesignSystem.primary)
+                    : null,
+            onTap: () {
+              onSortChanged(option);
+              Navigator.pop(context);
+            },
           ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(
-            color: AppDesignSystem.onSurfaceVariant,
-          ),
-        ),
-        trailing: isSelected
-            ? Icon(
-                Icons.check_circle,
-                color: AppDesignSystem.primary,
-              )
-            : null,
-        onTap: () {
-          onSortChanged(option);
-          Navigator.pop(context);
-        },
-      ),
     );
   }
 }

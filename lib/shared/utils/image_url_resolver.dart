@@ -37,7 +37,8 @@ String normalizeImageUrlForDisplay(String rawUrl) {
   }
 
   if (candidate.startsWith('/uploads/') || candidate.startsWith('uploads/')) {
-    final normalizedPath = candidate.startsWith('/') ? candidate : '/$candidate';
+    final normalizedPath =
+        candidate.startsWith('/') ? candidate : '/$candidate';
     return '${ApiConfig.baseUrl}$normalizedPath';
   }
 
@@ -50,16 +51,19 @@ String normalizeImageUrlForDisplay(String rawUrl) {
 
 bool _isObjectStorageHost(String host) {
   final lowerHost = host.toLowerCase();
-  return lowerHost.contains('idrivee2.com') || lowerHost.contains('amazonaws.com');
+  return lowerHost.contains('idrivee2.com') ||
+      lowerHost.contains('amazonaws.com');
 }
 
 String _extractObjectKey(Uri uri) {
-  final segments = uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
+  final segments =
+      uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
   if (segments.isEmpty) {
     return '';
   }
 
-  if (segments.length > 1 && !_knownImageFolders.contains(segments.first.toLowerCase())) {
+  if (segments.length > 1 &&
+      !_knownImageFolders.contains(segments.first.toLowerCase())) {
     return segments.sublist(1).join('/');
   }
 

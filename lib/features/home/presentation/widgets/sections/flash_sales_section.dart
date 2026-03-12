@@ -168,10 +168,7 @@ class _FlashSalesSectionState extends ConsumerState<FlashSalesSection> {
     );
   }
 
-  Widget _buildProductsGrid(
-    BuildContext context,
-    List<dynamic> products,
-  ) {
+  Widget _buildProductsGrid(BuildContext context, List<dynamic> products) {
     return ProductSection(
       products: products,
       isLoading: false,

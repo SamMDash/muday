@@ -10,9 +10,9 @@ final paymentMethodServiceProvider = Provider<PaymentMethodService>((ref) {
 // State provider
 final paymentMethodProvider =
     StateNotifierProvider<PaymentMethodNotifier, PaymentMethodState>((ref) {
-  final service = ref.watch(paymentMethodServiceProvider);
-  return PaymentMethodNotifier(service);
-});
+      final service = ref.watch(paymentMethodServiceProvider);
+      return PaymentMethodNotifier(service);
+    });
 
 class PaymentMethodState {
   final List<PaymentMethodModel> paymentMethods;
@@ -55,15 +55,9 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
     try {
       final methods = await _service.getPaymentMethods();
-      state = state.copyWith(
-        paymentMethods: methods,
-        isLoading: false,
-      );
+      state = state.copyWith(paymentMethods: methods, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -74,16 +68,10 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
     try {
       final newMethod = await _service.createPaymentMethod(method);
       final updatedList = [...state.paymentMethods, newMethod];
-      state = state.copyWith(
-        paymentMethods: updatedList,
-        isLoading: false,
-      );
+      state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -100,19 +88,14 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
         methodId,
         method,
       );
-      final updatedList = state.paymentMethods
-          .map((m) => m.id == methodId ? updatedMethod : m)
-          .toList();
-      state = state.copyWith(
-        paymentMethods: updatedList,
-        isLoading: false,
-      );
+      final updatedList =
+          state.paymentMethods
+              .map((m) => m.id == methodId ? updatedMethod : m)
+              .toList();
+      state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -125,16 +108,10 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
       await _service.deletePaymentMethod(methodId);
       final updatedList =
           state.paymentMethods.where((m) => m.id != methodId).toList();
-      state = state.copyWith(
-        paymentMethods: updatedList,
-        isLoading: false,
-      );
+      state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -145,24 +122,19 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
     try {
       final updatedMethod = await _service.setDefaultPaymentMethod(methodId);
-      final updatedList = state.paymentMethods.map((m) {
-        if (m.id == methodId) {
-          return updatedMethod;
-        } else if (m.isDefault) {
-          return m.copyWith(isDefault: false);
-        }
-        return m;
-      }).toList();
-      state = state.copyWith(
-        paymentMethods: updatedList,
-        isLoading: false,
-      );
+      final updatedList =
+          state.paymentMethods.map((m) {
+            if (m.id == methodId) {
+              return updatedMethod;
+            } else if (m.isDefault) {
+              return m.copyWith(isDefault: false);
+            }
+            return m;
+          }).toList();
+      state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }

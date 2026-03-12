@@ -55,33 +55,39 @@ class _TrendReportState extends ConsumerState<TrendReport> {
       } else {
         // Fetch top-rated products (trending) from the category
         final products = await _productService.fetchOnSaleProducts(limit: 12);
-        
+
         // Filter by active category if specified
         List<dynamic> filtered = products;
         final activeCat = widget.activePrimaryCategory;
         if (activeCat != null && activeCat.isNotEmpty) {
           final category = activeCat.toLowerCase();
-          filtered = products.where((p) {
-            final productCat = (p.category as String?)?.toLowerCase() ?? '';
-            final productBrand = (p.brand as String?)?.toLowerCase() ?? '';
-            return productCat.contains(category) || productBrand.contains(category) || category.contains(productCat);
-          }).toList();
+          filtered =
+              products.where((p) {
+                final productCat = (p.category as String?)?.toLowerCase() ?? '';
+                final productBrand = (p.brand as String?)?.toLowerCase() ?? '';
+                return productCat.contains(category) ||
+                    productBrand.contains(category) ||
+                    category.contains(productCat);
+              }).toList();
         }
-        
+
         // Sort by rating and review count for real trending products
         filtered.sort((a, b) {
           final scoreA = (a.rating ?? 0.0) * (a.numReviews ?? 0).toDouble();
           final scoreB = (b.rating ?? 0.0) * (b.numReviews ?? 0).toDouble();
           return scoreB.compareTo(scoreA);
         });
-        
+
         setState(() {
           _fetchedTrendingProducts = filtered.take(6).toList();
           _isLoadingTrends = false;
         });
       }
     } catch (e) {
-      LoggerService.logError('TrendReport: Failed to load trending products', error: e);
+      LoggerService.logError(
+        'TrendReport: Failed to load trending products',
+        error: e,
+      );
       setState(() => _isLoadingTrends = false);
     }
   }
@@ -92,8 +98,11 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     final isDesktop = AppDesignSystem.isDesktop(context);
     final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
-    
-    final displayProducts = _fetchedTrendingProducts.isNotEmpty ? _fetchedTrendingProducts : widget.trendingProducts;
+
+    final displayProducts =
+        _fetchedTrendingProducts.isNotEmpty
+            ? _fetchedTrendingProducts
+            : widget.trendingProducts;
 
     return Container(
       color: AppDesignSystem.surface,
@@ -146,11 +155,13 @@ class _TrendReportState extends ConsumerState<TrendReport> {
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           // Trending products grid
           if (_isLoadingTrends)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
+              ),
               child: GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -164,11 +175,15 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                 itemBuilder: (context, index) {
                   return Shimmer.fromColors(
                     baseColor: AppDesignSystem.surfaceVariant,
-                    highlightColor: AppDesignSystem.outline.withValues(alpha: 0.2),
+                    highlightColor: AppDesignSystem.outline.withValues(
+                      alpha: 0.2,
+                    ),
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppDesignSystem.surfaceVariant,
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMD,
+                        ),
                       ),
                     ),
                   );
@@ -177,7 +192,9 @@ class _TrendReportState extends ConsumerState<TrendReport> {
             )
           else if (displayProducts.isEmpty)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
+              ),
               child: Center(
                 child: Text(
                   'No trending products available',
@@ -189,7 +206,9 @@ class _TrendReportState extends ConsumerState<TrendReport> {
             )
           else
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
+              ),
               child: GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -212,9 +231,10 @@ class _TrendReportState extends ConsumerState<TrendReport> {
   }
 
   Widget _buildProductTrendCard(BuildContext context, dynamic product) {
-    final imageUrl = (product.images as List?)?.isNotEmpty == true 
-        ? product.images.first 
-        : null;
+    final imageUrl =
+        (product.images as List?)?.isNotEmpty == true
+            ? product.images.first
+            : null;
     final title = product.name ?? 'Trending Product';
     final rating = (product.rating ?? 0.0).toStringAsFixed(1);
     final reviewCount = product.numReviews ?? 0;
@@ -248,17 +268,20 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                     if (imageUrl != null && imageUrl.toString().isNotEmpty)
                       imageUrl.toString().startsWith('assets/')
                           ? Image.asset(
-                              imageUrl.toString(),
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => _buildImagePlaceholder(),
-                            )
+                            imageUrl.toString(),
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) => _buildImagePlaceholder(),
+                          )
                           : ErrorBoundaryImage(
-                              imageUrl: normalizeImageUrlForDisplay(imageUrl.toString()),
-                              fit: BoxFit.cover,
-                            )
+                            imageUrl: normalizeImageUrlForDisplay(
+                              imageUrl.toString(),
+                            ),
+                            fit: BoxFit.cover,
+                          )
                     else
                       _buildImagePlaceholder(),
-                    
+
                     // Overlay gradient
                     Positioned.fill(
                       child: Container(
@@ -276,7 +299,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                         ),
                       ),
                     ),
-                    
+
                     // Trending badge
                     Positioned(
                       top: AppDesignSystem.spaceSM,
@@ -312,7 +335,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                         ),
                       ),
                     ),
-                    
+
                     // Discount badge if applicable
                     if (hasDiscount)
                       Positioned(
@@ -341,7 +364,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                   ],
                 ),
               ),
-              
+
               // Product info
               Container(
                 padding: EdgeInsets.all(AppDesignSystem.spaceSM),

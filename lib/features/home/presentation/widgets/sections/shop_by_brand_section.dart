@@ -33,7 +33,9 @@ class ShopByBrandSection extends ConsumerWidget {
     if (value.contains('leather')) {
       return 'LEATHER';
     }
-    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
+    if (value.contains('jewell') ||
+        value.contains('jewel') ||
+        value.contains('jewelry')) {
       return 'JEWELLERY';
     }
     return 'OTHERS';
@@ -266,9 +268,9 @@ class ShopByBrandSection extends ConsumerWidget {
     final crossAxisCount = screenWidth > 1200 ? 5 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
     final displaySellers =
-      maxItems != null
-        ? filteredSellers.take(maxItems!).toList()
-        : filteredSellers;
+        maxItems != null
+            ? filteredSellers.take(maxItems!).toList()
+            : filteredSellers;
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -374,15 +376,17 @@ class _SellerCardWidgetState extends State<_SellerCardWidget> {
       child: AnimatedContainer(
         duration: AppDesignSystem.animationFast,
         curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()
-          ..setTranslationRaw(0.0, _isHovered ? -6.0 : 0.0, 0.0),
+        transform:
+            Matrix4.identity()
+              ..setTranslationRaw(0.0, _isHovered ? -6.0 : 0.0, 0.0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
           boxShadow: [
             BoxShadow(
-              color: _isHovered
-                  ? AppDesignSystem.warmGold.withValues(alpha: 0.2)
-                  : Colors.black.withValues(alpha: 0.08),
+              color:
+                  _isHovered
+                      ? AppDesignSystem.warmGold.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.08),
               blurRadius: _isHovered ? 20 : 10,
               offset: Offset(0, _isHovered ? 8 : 4),
             ),
@@ -442,7 +446,9 @@ class _SellerCardWidgetState extends State<_SellerCardWidget> {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    AppDesignSystem.warmGoldLight.withValues(alpha: 0.3),
+                                    AppDesignSystem.warmGoldLight.withValues(
+                                      alpha: 0.3,
+                                    ),
                                     AppDesignSystem.surfaceVariant,
                                   ],
                                 ),
@@ -464,7 +470,9 @@ class _SellerCardWidgetState extends State<_SellerCardWidget> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            AppDesignSystem.warmGoldLight.withValues(alpha: 0.3),
+                            AppDesignSystem.warmGoldLight.withValues(
+                              alpha: 0.3,
+                            ),
                             AppDesignSystem.surfaceVariant,
                           ],
                         ),
@@ -484,7 +492,9 @@ class _SellerCardWidgetState extends State<_SellerCardWidget> {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withValues(alpha: _isHovered ? 0.7 : 0.5),
+                          Colors.black.withValues(
+                            alpha: _isHovered ? 0.7 : 0.5,
+                          ),
                         ],
                       ),
                     ),
@@ -503,7 +513,9 @@ class _SellerCardWidgetState extends State<_SellerCardWidget> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppDesignSystem.warmGold.withValues(alpha: _isHovered ? 0.5 : 0.2),
+                              color: AppDesignSystem.warmGold.withValues(
+                                alpha: _isHovered ? 0.5 : 0.2,
+                              ),
                               blurRadius: _isHovered ? 12 : 6,
                               offset: const Offset(0, 2),
                             ),
@@ -588,10 +600,14 @@ class _SellerCardWidgetState extends State<_SellerCardWidget> {
                       child: Container(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: AppDesignSystem.warmGold.withValues(alpha: 0.6),
+                            color: AppDesignSystem.warmGold.withValues(
+                              alpha: 0.6,
+                            ),
                             width: 3,
                           ),
-                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusMD,
+                          ),
                         ),
                       ),
                     ),

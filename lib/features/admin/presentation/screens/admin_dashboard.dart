@@ -543,165 +543,180 @@ Widget _buildProductsTable() {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
-        columns: const [
-          DataColumn(label: Text('Product')),
-          DataColumn(label: Text('Brand')),
-          DataColumn(label: Text('Category')),
-          DataColumn(label: Text('Price')),
-          DataColumn(label: Text('Stock')),
-          DataColumn(label: Text('Status')),
-          DataColumn(label: Text('Actions')),
-        ],
-        rows:
-            products.map((product) {
-              return DataRow(
-                cells: [
-                  DataCell(Text(product.name)),
-                  DataCell(Text(product.brand)),
-                  DataCell(Text('${product.category} > ${product.section}')),
-                  DataCell(Text('\$${product.price.toStringAsFixed(2)}')),
-                  DataCell(
-                    Row(
-                      children: [
-                        Text(product.stock.toString()),
-                        if (product.stock <= 5)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 4),
-                            child: Tooltip(
-                              message: 'Low stock!',
-                              child: Icon(
-                                Icons.warning,
-                                color: Colors.orange,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  DataCell(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Chip(
-                          label: Text(product.isActive ? 'Active' : 'Inactive'),
-                          backgroundColor:
-                              product.isActive
-                                  ? Colors.green.shade100
-                                  : Colors.red.shade100,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Chip(
-                            label: Text(product.status),
-                            backgroundColor:
-                                product.status == 'pending'
-                                    ? Colors.orange.shade100
-                                    : product.status == 'approved'
-                                    ? Colors.blue.shade100
-                                    : Colors.red.shade100,
-                          ),
-                        ),
-                        if (product.approvedAt != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              'Approved: ${product.approvedAt}',
-                              style: TextStyle(fontSize: 10),
-                            ),
-                          ),
-                        if (product.rejectionReason != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              'Rejected: ${product.rejectionReason}',
-                              style: TextStyle(fontSize: 10, color: Colors.red),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  DataCell(
-                    Builder(
-                      builder:
-                          (context) => Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.visibility, size: 18),
-                                onPressed:
-                                    () => _showComingSoonDialog(
-                                      context,
-                                      'Product Details',
-                                    ),
-                                tooltip: 'View Product Details',
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  product.isActive
-                                      ? Icons.block
-                                      : Icons.check_circle,
-                                  size: 18,
-                                ),
-                                onPressed:
-                                    () => _showComingSoonDialog(
-                                      context,
-                                      product.isActive
-                                          ? 'Deactivate Product'
-                                          : 'Activate Product',
-                                    ),
-                                tooltip:
-                                    product.isActive
-                                        ? 'Deactivate Product'
-                                        : 'Activate Product',
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.add_box, size: 18),
-                                onPressed: () {
-                                  _showInventoryAdjustmentDialog(
-                                    context,
-                                    product,
-                                  );
-                                },
-                                tooltip: 'Adjust Inventory',
-                              ),
-                              if (product.status == 'pending') ...[
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.check,
-                                    color: Colors.green,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    _showProductApprovalDialog(
-                                      context,
-                                      product,
-                                    );
-                                  },
-                                  tooltip: 'Approve Product',
-                                ),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.close,
-                                    color: Colors.red,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    _showProductRejectionDialog(
-                                      context,
-                                      product,
-                                    );
-                                  },
-                                  tooltip: 'Reject Product',
-                                ),
-                              ],
-                            ],
-                          ),
-                    ),
-                  ),
+                columns: const [
+                  DataColumn(label: Text('Product')),
+                  DataColumn(label: Text('Brand')),
+                  DataColumn(label: Text('Category')),
+                  DataColumn(label: Text('Price')),
+                  DataColumn(label: Text('Stock')),
+                  DataColumn(label: Text('Status')),
+                  DataColumn(label: Text('Actions')),
                 ],
-              );
-            }).toList(),
+                rows:
+                    products.map((product) {
+                      return DataRow(
+                        cells: [
+                          DataCell(Text(product.name)),
+                          DataCell(Text(product.brand)),
+                          DataCell(
+                            Text('${product.category} > ${product.section}'),
+                          ),
+                          DataCell(
+                            Text('\$${product.price.toStringAsFixed(2)}'),
+                          ),
+                          DataCell(
+                            Row(
+                              children: [
+                                Text(product.stock.toString()),
+                                if (product.stock <= 5)
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Tooltip(
+                                      message: 'Low stock!',
+                                      child: Icon(
+                                        Icons.warning,
+                                        color: Colors.orange,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          DataCell(
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Chip(
+                                  label: Text(
+                                    product.isActive ? 'Active' : 'Inactive',
+                                  ),
+                                  backgroundColor:
+                                      product.isActive
+                                          ? Colors.green.shade100
+                                          : Colors.red.shade100,
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Chip(
+                                    label: Text(product.status),
+                                    backgroundColor:
+                                        product.status == 'pending'
+                                            ? Colors.orange.shade100
+                                            : product.status == 'approved'
+                                            ? Colors.blue.shade100
+                                            : Colors.red.shade100,
+                                  ),
+                                ),
+                                if (product.approvedAt != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Text(
+                                      'Approved: ${product.approvedAt}',
+                                      style: TextStyle(fontSize: 10),
+                                    ),
+                                  ),
+                                if (product.rejectionReason != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Text(
+                                      'Rejected: ${product.rejectionReason}',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          DataCell(
+                            Builder(
+                              builder:
+                                  (context) => Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.visibility,
+                                          size: 18,
+                                        ),
+                                        onPressed:
+                                            () => _showComingSoonDialog(
+                                              context,
+                                              'Product Details',
+                                            ),
+                                        tooltip: 'View Product Details',
+                                      ),
+                                      IconButton(
+                                        icon: Icon(
+                                          product.isActive
+                                              ? Icons.block
+                                              : Icons.check_circle,
+                                          size: 18,
+                                        ),
+                                        onPressed:
+                                            () => _showComingSoonDialog(
+                                              context,
+                                              product.isActive
+                                                  ? 'Deactivate Product'
+                                                  : 'Activate Product',
+                                            ),
+                                        tooltip:
+                                            product.isActive
+                                                ? 'Deactivate Product'
+                                                : 'Activate Product',
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.add_box,
+                                          size: 18,
+                                        ),
+                                        onPressed: () {
+                                          _showInventoryAdjustmentDialog(
+                                            context,
+                                            product,
+                                          );
+                                        },
+                                        tooltip: 'Adjust Inventory',
+                                      ),
+                                      if (product.status == 'pending') ...[
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.check,
+                                            color: Colors.green,
+                                            size: 18,
+                                          ),
+                                          onPressed: () {
+                                            _showProductApprovalDialog(
+                                              context,
+                                              product,
+                                            );
+                                          },
+                                          tooltip: 'Approve Product',
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.close,
+                                            color: Colors.red,
+                                            size: 18,
+                                          ),
+                                          onPressed: () {
+                                            _showProductRejectionDialog(
+                                              context,
+                                              product,
+                                            );
+                                          },
+                                          tooltip: 'Reject Product',
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
               ),
             ),
           );
@@ -713,7 +728,10 @@ Widget _buildProductsTable() {
 
 Future<List<_SampleProduct>> _fetchDashboardProducts([int _ = 0]) async {
   final productService = ProductService();
-  final result = await productService.fetchProducts(limit: 100, useCache: false);
+  final result = await productService.fetchProducts(
+    limit: 100,
+    useCache: false,
+  );
   final rawProducts = (result['products'] as List<dynamic>? ?? []);
 
   return rawProducts
@@ -1613,10 +1631,7 @@ void _processProductApproval(
 
   // Update product status via API call
   try {
-    await productService.updateProductStatus(
-      product.id,
-      'approved',
-    );
+    await productService.updateProductStatus(product.id, 'approved');
     // Also update any additional notes
     if (notes.isNotEmpty) {
       await productService.updateProduct(product.id, {
@@ -1678,10 +1693,7 @@ void _processProductApproval(
             // Implement undo functionality - revert approval status
             try {
               final productService = ProductManagementService();
-              await productService.updateProductStatus(
-                product.id,
-                'pending',
-              );
+              await productService.updateProductStatus(product.id, 'pending');
               _triggerProductsRefresh();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(

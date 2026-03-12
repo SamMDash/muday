@@ -65,15 +65,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           IconButton(
             icon: const Icon(Icons.done_all, color: AppDesignSystem.onSurface),
             tooltip: 'Mark all as read',
-            onPressed: state.unreadCount == 0
-                ? null
-                : () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    await ref.read(notificationProvider.notifier).markAllAsRead();
-                    messenger.showSnackBar(
-                      const SnackBar(content: Text('All notifications marked as read')),
-                    );
-                  },
+            onPressed:
+                state.unreadCount == 0
+                    ? null
+                    : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      await ref
+                          .read(notificationProvider.notifier)
+                          .markAllAsRead();
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('All notifications marked as read'),
+                        ),
+                      );
+                    },
           ),
         ],
       ),
@@ -87,68 +92,79 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 _FilterChip(
                   label: 'All',
                   selected: !state.unreadOnly,
-                  onTap: () =>
-                      ref.read(notificationProvider.notifier).toggleUnreadOnly(false),
+                  onTap:
+                      () => ref
+                          .read(notificationProvider.notifier)
+                          .toggleUnreadOnly(false),
                 ),
                 const SizedBox(width: 8),
                 _FilterChip(
                   label: 'Unread (${state.unreadCount})',
                   selected: state.unreadOnly,
-                  onTap: () =>
-                      ref.read(notificationProvider.notifier).toggleUnreadOnly(true),
+                  onTap:
+                      () => ref
+                          .read(notificationProvider.notifier)
+                          .toggleUnreadOnly(true),
                 ),
               ],
             ),
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.notifications.isEmpty
+            child:
+                state.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : state.notifications.isEmpty
                     ? const _EmptyNotificationsView()
                     : RefreshIndicator(
-                        onRefresh: () =>
-                            ref.read(notificationProvider.notifier).refreshNotifications(),
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.all(16),
-                          itemCount: state.notifications.length +
-                              (state.isLoadingMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index == state.notifications.length) {
-                              return const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 12),
-                                child: Center(child: CircularProgressIndicator()),
-                              );
-                            }
-
-                            final item = state.notifications[index];
-                            return Dismissible(
-                              key: ValueKey(item.id),
-                              direction: DismissDirection.endToStart,
-                              background: Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                decoration: BoxDecoration(
-                                  color: AppDesignSystem.error,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                alignment: Alignment.centerRight,
-                                padding: const EdgeInsets.only(right: 20),
-                                child: const Icon(Icons.delete_outline,
-                                    color: Colors.white),
-                              ),
-                              onDismissed: (_) async {
-                                await ref
-                                    .read(notificationProvider.notifier)
-                                    .deleteNotification(item.id);
-                              },
-                              child: _NotificationTile(
-                                item: item,
-                                onTap: () => _onNotificationTap(item),
-                              ),
+                      onRefresh:
+                          () =>
+                              ref
+                                  .read(notificationProvider.notifier)
+                                  .refreshNotifications(),
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.all(16),
+                        itemCount:
+                            state.notifications.length +
+                            (state.isLoadingMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == state.notifications.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Center(child: CircularProgressIndicator()),
                             );
-                          },
-                        ),
+                          }
+
+                          final item = state.notifications[index];
+                          return Dismissible(
+                            key: ValueKey(item.id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: AppDesignSystem.error,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              child: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.white,
+                              ),
+                            ),
+                            onDismissed: (_) async {
+                              await ref
+                                  .read(notificationProvider.notifier)
+                                  .deleteNotification(item.id);
+                            },
+                            child: _NotificationTile(
+                              item: item,
+                              onTap: () => _onNotificationTap(item),
+                            ),
+                          );
+                        },
                       ),
+                    ),
           ),
         ],
       ),
@@ -225,16 +241,18 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          color: selected
-              ? AppDesignSystem.primary
-              : AppDesignSystem.surfaceContainer,
+          color:
+              selected
+                  ? AppDesignSystem.primary
+                  : AppDesignSystem.surfaceContainer,
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected
-                ? AppDesignSystem.onPrimary
-                : AppDesignSystem.onSurface,
+            color:
+                selected
+                    ? AppDesignSystem.onPrimary
+                    : AppDesignSystem.onSurface,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -270,17 +288,17 @@ class _EmptyNotificationsView extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               "You don't have any notifications yet",
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               'As soon as your orders and account activity updates, they will appear here.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -290,10 +308,7 @@ class _EmptyNotificationsView extends StatelessWidget {
 }
 
 class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({
-    required this.item,
-    required this.onTap,
-  });
+  const _NotificationTile({required this.item, required this.onTap});
 
   final NotificationItemModel item;
   final VoidCallback onTap;
@@ -305,9 +320,10 @@ class _NotificationTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,
-      color: item.isRead
-          ? AppDesignSystem.surface
-          : AppDesignSystem.infoContainer.withValues(alpha: 0.45),
+      color:
+          item.isRead
+              ? AppDesignSystem.surface
+              : AppDesignSystem.infoContainer.withValues(alpha: 0.45),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: const BorderSide(color: AppDesignSystem.outline),
@@ -326,7 +342,10 @@ class _NotificationTile extends StatelessWidget {
                 margin: const EdgeInsets.only(top: 6),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: item.isRead ? AppDesignSystem.outline : AppDesignSystem.info,
+                  color:
+                      item.isRead
+                          ? AppDesignSystem.outline
+                          : AppDesignSystem.info,
                 ),
               ),
               const SizedBox(width: 12),
@@ -337,16 +356,17 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       item.title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: item.isRead ? FontWeight.w600 : FontWeight.w700,
-                            color: AppDesignSystem.onSurface,
-                          ),
+                        fontWeight:
+                            item.isRead ? FontWeight.w600 : FontWeight.w700,
+                        color: AppDesignSystem.onSurface,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       item.body,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -355,9 +375,11 @@ class _NotificationTile extends StatelessWidget {
                         const Spacer(),
                         Text(
                           relativeTime,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppDesignSystem.onSurfaceSecondary,
-                              ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(
+                            color: AppDesignSystem.onSurfaceSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -411,11 +433,7 @@ class _TypeBadge extends StatelessWidget {
       ),
       child: Text(
         type.toUpperCase(),
-        style: TextStyle(
-          color: fg,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
       ),
     );
   }

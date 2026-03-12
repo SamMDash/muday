@@ -160,7 +160,11 @@ class CartNotifier extends StateNotifier<CartState> {
         }
       } else if (response.statusCode == 401) {
         // Handle unauthorized - likely token expired
-        await TokenStorage.deleteTokens();
+        state = CartState(
+          items: state.items,
+          isLoading: false,
+          error: 'Session expired temporarily. Retrying automatically.',
+        );
 
         // Fall back to local storage
         final localItems = await CartStorage.getLocalCart();

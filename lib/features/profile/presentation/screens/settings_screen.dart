@@ -233,9 +233,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+          color: AppDesignSystem.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

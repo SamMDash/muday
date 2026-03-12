@@ -45,13 +45,15 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: paymentState.isLoading && paymentState.paymentMethods.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : paymentState.error != null && paymentState.paymentMethods.isEmpty
+      body:
+          paymentState.isLoading && paymentState.paymentMethods.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : paymentState.error != null &&
+                  paymentState.paymentMethods.isEmpty
               ? _buildErrorView(paymentState.error!)
               : paymentState.paymentMethods.isEmpty
-                  ? _buildEmptyView()
-                  : _buildPaymentMethodsList(paymentState.paymentMethods),
+              ? _buildEmptyView()
+              : _buildPaymentMethodsList(paymentState.paymentMethods),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddEditPaymentMethodDialog(context, null),
         backgroundColor: AppDesignSystem.primary,
@@ -74,28 +76,33 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline,
-                size: 64,
-                color: AppDesignSystem.error),
+            const Icon(
+              Icons.error_outline,
+              size: 64,
+              color: AppDesignSystem.error,
+            ),
             const SizedBox(height: 16),
             Text(
               'Error',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               error,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: () =>
-                  ref.read(paymentMethodProvider.notifier).fetchPaymentMethods(),
+              onPressed:
+                  () =>
+                      ref
+                          .read(paymentMethodProvider.notifier)
+                          .fetchPaymentMethods(),
               icon: const Icon(Icons.refresh),
               label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
@@ -132,17 +139,17 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
             const SizedBox(height: 24),
             Text(
               'No Payment Methods',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               'Add a payment method for faster and more secure checkout',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -152,7 +159,8 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
 
   Widget _buildPaymentMethodsList(List<PaymentMethodModel> methods) {
     return RefreshIndicator(
-      onRefresh: () => ref.read(paymentMethodProvider.notifier).fetchPaymentMethods(),
+      onRefresh:
+          () => ref.read(paymentMethodProvider.notifier).fetchPaymentMethods(),
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: methods.length,
@@ -171,9 +179,10 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: method.isDefault
-              ? AppDesignSystem.primary
-              : AppDesignSystem.outline,
+          color:
+              method.isDefault
+                  ? AppDesignSystem.primary
+                  : AppDesignSystem.outline,
           width: method.isDefault ? 2 : 1,
         ),
       ),
@@ -203,24 +212,25 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                             ? method.cardBrand?.toUpperCase() ?? 'CARD'
                             : method.bankName ?? 'Bank Account',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: AppDesignSystem.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         method.maskedNumber,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
                 ),
                 if (method.isDefault)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -228,9 +238,9 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                     child: Text(
                       'Default',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppDesignSystem.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: AppDesignSystem.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
               ],
@@ -241,16 +251,17 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 Text(
                   method.cardholderName,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
                 ),
-                if (method.expiryMonth != null && method.expiryYear != null) ...[
+                if (method.expiryMonth != null &&
+                    method.expiryYear != null) ...[
                   const Spacer(),
                   Text(
                     'Expires ${method.expiryMonth}/${method.expiryYear}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ],
@@ -271,7 +282,8 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                   ),
                 if (!method.isDefault) const SizedBox(width: 8),
                 TextButton.icon(
-                  onPressed: () => _showAddEditPaymentMethodDialog(context, method),
+                  onPressed:
+                      () => _showAddEditPaymentMethodDialog(context, method),
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
@@ -281,8 +293,10 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 const Spacer(),
                 IconButton(
                   onPressed: () => _deletePaymentMethod(method),
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppDesignSystem.error),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: AppDesignSystem.error,
+                  ),
                   tooltip: 'Delete',
                 ),
               ],
@@ -326,9 +340,11 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result
-              ? 'Default payment method updated'
-              : 'Failed to update default payment method'),
+          content: Text(
+            result
+                ? 'Default payment method updated'
+                : 'Failed to update default payment method',
+          ),
           backgroundColor: result ? Colors.green : AppDesignSystem.error,
         ),
       );
@@ -338,25 +354,26 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
   Future<void> _deletePaymentMethod(PaymentMethodModel method) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Payment Method'),
-        content: Text(
-          'Are you sure you want to delete this payment method?\n\n${method.displayName}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(
-              foregroundColor: AppDesignSystem.error,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Delete Payment Method'),
+            content: Text(
+              'Are you sure you want to delete this payment method?\n\n${method.displayName}',
             ),
-            child: const Text('Delete'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppDesignSystem.error,
+                ),
+                child: const Text('Delete'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirmed == true) {
@@ -366,9 +383,11 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result
-                ? 'Payment method deleted successfully'
-                : 'Failed to delete payment method'),
+            content: Text(
+              result
+                  ? 'Payment method deleted successfully'
+                  : 'Failed to delete payment method',
+            ),
             backgroundColor: result ? Colors.green : AppDesignSystem.error,
           ),
         );
@@ -414,14 +433,18 @@ class _AddEditPaymentMethodSheetState
   @override
   void initState() {
     super.initState();
-    _cardholderNameController =
-        TextEditingController(text: widget.method?.cardholderName ?? '');
-    _cardNumberController =
-        TextEditingController(text: widget.method?.cardNumber ?? '');
-    _expiryMonthController =
-        TextEditingController(text: widget.method?.expiryMonth ?? '');
-    _expiryYearController =
-        TextEditingController(text: widget.method?.expiryYear ?? '');
+    _cardholderNameController = TextEditingController(
+      text: widget.method?.cardholderName ?? '',
+    );
+    _cardNumberController = TextEditingController(
+      text: widget.method?.cardNumber ?? '',
+    );
+    _expiryMonthController = TextEditingController(
+      text: widget.method?.expiryMonth ?? '',
+    );
+    _expiryYearController = TextEditingController(
+      text: widget.method?.expiryYear ?? '',
+    );
     _selectedType = widget.method?.type ?? 'card';
     _selectedBrand = widget.method?.cardBrand ?? 'visa';
     _isDefault = widget.method?.isDefault ?? false;
@@ -463,8 +486,8 @@ class _AddEditPaymentMethodSheetState
                             ? 'Add Payment Method'
                             : 'Edit Payment Method',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -480,9 +503,11 @@ class _AddEditPaymentMethodSheetState
                     labelText: 'Cardholder Name',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
-                  validator: (value) => value?.isEmpty ?? true
-                      ? 'Please enter cardholder name'
-                      : null,
+                  validator:
+                      (value) =>
+                          value?.isEmpty ?? true
+                              ? 'Please enter cardholder name'
+                              : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -519,7 +544,7 @@ class _AddEditPaymentMethodSheetState
                         keyboardType: TextInputType.number,
                         maxLength: 2,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
+                          FilteringTextInputFormatter.digitsOnly,
                         ],
                         validator: (value) {
                           if (value?.isEmpty ?? true) {
@@ -545,10 +570,11 @@ class _AddEditPaymentMethodSheetState
                         keyboardType: TextInputType.number,
                         maxLength: 2,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
+                          FilteringTextInputFormatter.digitsOnly,
                         ],
-                        validator: (value) =>
-                            value?.isEmpty ?? true ? 'Required' : null,
+                        validator:
+                            (value) =>
+                                value?.isEmpty ?? true ? 'Required' : null,
                       ),
                     ),
                   ],
@@ -560,14 +586,16 @@ class _AddEditPaymentMethodSheetState
                     labelText: 'Card Brand',
                     prefixIcon: Icon(Icons.credit_card),
                   ),
-                  items: ['visa', 'mastercard', 'amex', 'other']
-                      .map((brand) => DropdownMenuItem(
-                            value: brand,
-                            child: Text(brand.toUpperCase()),
-                          ))
-                      .toList(),
-                  onChanged: (value) =>
-                      setState(() => _selectedBrand = value!),
+                  items:
+                      ['visa', 'mastercard', 'amex', 'other']
+                          .map(
+                            (brand) => DropdownMenuItem(
+                              value: brand,
+                              child: Text(brand.toUpperCase()),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (value) => setState(() => _selectedBrand = value!),
                 ),
                 const SizedBox(height: 16),
                 CheckboxListTile(
@@ -590,25 +618,27 @@ class _AddEditPaymentMethodSheetState
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                    child:
+                        _isLoading
+                            ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                            : Text(
+                              widget.method == null
+                                  ? 'Add Payment Method'
+                                  : 'Update Payment Method',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          )
-                        : Text(
-                            widget.method == null
-                                ? 'Add Payment Method'
-                                : 'Update Payment Method',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                   ),
                 ),
               ],
@@ -640,8 +670,9 @@ class _AddEditPaymentMethodSheetState
 
     bool result;
     if (widget.method == null) {
-      result =
-          await ref.read(paymentMethodProvider.notifier).createPaymentMethod(method);
+      result = await ref
+          .read(paymentMethodProvider.notifier)
+          .createPaymentMethod(method);
     } else {
       result = await ref
           .read(paymentMethodProvider.notifier)
@@ -655,18 +686,22 @@ class _AddEditPaymentMethodSheetState
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.method == null
-                ? 'Payment method added successfully'
-                : 'Payment method updated successfully'),
+            content: Text(
+              widget.method == null
+                  ? 'Payment method added successfully'
+                  : 'Payment method updated successfully',
+            ),
             backgroundColor: Colors.green,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.method == null
-                ? 'Failed to add payment method'
-                : 'Failed to update payment method'),
+            content: Text(
+              widget.method == null
+                  ? 'Failed to add payment method'
+                  : 'Failed to update payment method',
+            ),
             backgroundColor: AppDesignSystem.error,
           ),
         );

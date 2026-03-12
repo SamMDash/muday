@@ -20,9 +20,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       appBar: _buildAppBar(authState),
-      body: authState.isAuthenticated
-          ? _buildAuthenticatedProfile(context, ref, authState)
-          : _buildUnauthenticatedProfile(context),
+      body:
+          authState.isAuthenticated
+              ? _buildAuthenticatedProfile(context, ref, authState)
+              : _buildUnauthenticatedProfile(context),
     );
   }
 
@@ -50,8 +51,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         if (authState.isAuthenticated)
           IconButton(
             onPressed: () => context.push('/notifications'),
-            icon: const Icon(Icons.notifications_none,
-                color: AppDesignSystem.onSurface),
+            icon: const Icon(
+              Icons.notifications_none,
+              color: AppDesignSystem.onSurface,
+            ),
           ),
       ],
     );
@@ -88,9 +91,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               'Welcome to Zemen',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.primary,
-                  ),
+                fontWeight: FontWeight.w700,
+                color: AppDesignSystem.primary,
+              ),
             ),
 
             const SizedBox(height: 12),
@@ -100,9 +103,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               'Sign in to your account to manage orders, track purchases, and save your favorite items.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                    height: 1.5,
-                  ),
+                color: AppDesignSystem.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
 
             const SizedBox(height: 48),
@@ -124,9 +127,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Text(
                   'Sign In',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignSystem.onPrimary,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.onPrimary,
+                  ),
                 ),
               ),
             ),
@@ -152,9 +155,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Text(
                   'Create Account',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignSystem.primary,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.primary,
+                  ),
                 ),
               ),
             ),
@@ -188,58 +191,60 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         Text(
           'Benefits of joining',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppDesignSystem.primary,
-              ),
+            fontWeight: FontWeight.w600,
+            color: AppDesignSystem.primary,
+          ),
         ),
         const SizedBox(height: 16),
-        ...benefits.map((benefit) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppDesignSystem.surfaceContainer,
-                    ),
-                    child: Icon(
-                      benefit.$1 == 'track'
-                          ? Icons.assignment_outlined
-                          : benefit.$1 == 'save'
-                              ? Icons.favorite_border
-                              : Icons.flash_on,
-                      color: AppDesignSystem.primary,
-                      size: 16,
-                    ),
+        ...benefits.map(
+          (benefit) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppDesignSystem.surfaceContainer,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          benefit.$2,
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppDesignSystem.onSurface,
-                              ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          benefit.$3,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
+                  child: Icon(
+                    benefit.$1 == 'track'
+                        ? Icons.assignment_outlined
+                        : benefit.$1 == 'save'
+                        ? Icons.favorite_border
+                        : Icons.flash_on,
+                    color: AppDesignSystem.primary,
+                    size: 16,
                   ),
-                ],
-              ),
-            )),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        benefit.$2,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppDesignSystem.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        benefit.$3,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -305,8 +310,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: AppDesignSystem.surfaceContainer,
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(16),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +328,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          authState.user != null && authState.user!.name.isNotEmpty
+                          authState.user != null &&
+                                  authState.user!.name.isNotEmpty
                               ? authState.user!.name[0].toUpperCase()
                               : 'U',
                           style: const TextStyle(
@@ -340,17 +347,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Text(
                             'HI, ${authState.user!.name.isNotEmpty ? authState.user!.name.toUpperCase() : "USER"}',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppDesignSystem.primary,
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppDesignSystem.primary,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             authState.user?.email ?? 'No email provided',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(
+                              color: AppDesignSystem.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -428,12 +439,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const SizedBox(height: 12),
                   _buildMenuItem(
                     context,
-                    icon: authState.user?.isAdmin == true
-                        ? Icons.admin_panel_settings
-                        : Icons.store,
-                    title: authState.user?.isAdmin == true
-                        ? 'Admin Tools'
-                        : 'Seller Tools',
+                    icon:
+                        authState.user?.isAdmin == true
+                            ? Icons.admin_panel_settings
+                            : Icons.store,
+                    title:
+                        authState.user?.isAdmin == true
+                            ? 'Admin Tools'
+                            : 'Seller Tools',
                     onTap: () => context.push('/admin-tools'),
                     badge: 'Management',
                   ),
@@ -476,7 +489,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           //     ],
           //   ),
           // ),
-
           const SizedBox(height: 32),
 
           // Sign Out Button
@@ -501,9 +513,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 label: Text(
                   'Sign Out',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignSystem.error,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.error,
+                  ),
                 ),
               ),
             ),
@@ -532,9 +544,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           child: Row(
             children: [
-              Icon(icon,
-                  color: AppDesignSystem.primary,
-                  size: 24),
+              Icon(icon, color: AppDesignSystem.primary, size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -543,8 +553,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppDesignSystem.onSurface,
-                          ),
+                        color: AppDesignSystem.onSurface,
+                      ),
                     ),
                     if (badge != null) ...[
                       const SizedBox(height: 2),
@@ -559,11 +569,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         child: Text(
                           badge,
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: AppDesignSystem.primary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelSmall?.copyWith(
+                            color: AppDesignSystem.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -571,9 +582,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               trailing ??
-                  const Icon(Icons.chevron_right,
-                      color: AppDesignSystem.onSurfaceVariant,
-                      size: 20),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppDesignSystem.onSurfaceVariant,
+                    size: 20,
+                  ),
             ],
           ),
         ),
@@ -589,15 +602,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           backgroundColor: AppDesignSystem.surface,
           title: Text(
             'Sign Out',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           content: Text(
             'Are you sure you want to sign out?',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
           ),
           actions: [
             TextButton(
@@ -605,8 +618,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Text(
                 'Cancel',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppDesignSystem.primary,
-                    ),
+                  color: AppDesignSystem.primary,
+                ),
               ),
             ),
             TextButton(
@@ -616,9 +629,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               },
               child: Text(
                 'Sign Out',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppDesignSystem.error,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: AppDesignSystem.error),
               ),
             ),
           ],
@@ -627,4 +640,3 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 }
-

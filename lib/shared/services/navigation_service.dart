@@ -195,16 +195,26 @@ class NavigationService {
     }
 
     try {
-      final response = await _apiService.get(ApiConfig.getUrl('/products/brands'));
+      final response = await _apiService.get(
+        ApiConfig.getUrl('/products/brands'),
+      );
       final responseData = response.data;
 
       List<String> brands = [];
       if (responseData is List) {
-        brands = responseData.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+        brands =
+            responseData
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
       } else if (responseData is Map<String, dynamic>) {
         final data = responseData['data'];
         if (data is List) {
-          brands = data.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+          brands =
+              data
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
         }
       }
 
@@ -215,7 +225,9 @@ class NavigationService {
       }
     } catch (e) {
       if (kDebugMode) {
-        AppLogger.debug('NavigationService: Falling back to local brands due to API error: $e');
+        AppLogger.debug(
+          'NavigationService: Falling back to local brands due to API error: $e',
+        );
       }
     }
 
@@ -263,11 +275,19 @@ class NavigationService {
       List<String> categories = [];
 
       if (responseData is List) {
-        categories = responseData.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+        categories =
+            responseData
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
       } else if (responseData is Map<String, dynamic>) {
         final data = responseData['data'];
         if (data is List) {
-          categories = data.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+          categories =
+              data
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
         }
       }
 
@@ -277,7 +297,8 @@ class NavigationService {
             .entries
             .map(
               (entry) => CatalogItem(
-                id: '${primaryCategory.toLowerCase().replaceAll(' ', '-')}-${entry.value.toLowerCase().replaceAll(' ', '-')}',
+                id:
+                    '${primaryCategory.toLowerCase().replaceAll(' ', '-')}-${entry.value.toLowerCase().replaceAll(' ', '-')}',
                 name: entry.value,
                 brand: primaryCategory,
                 categoryType: 'secondary',
@@ -288,7 +309,9 @@ class NavigationService {
       }
     } catch (e) {
       if (kDebugMode) {
-        AppLogger.debug('NavigationService: Falling back to local categories due to API error: $e');
+        AppLogger.debug(
+          'NavigationService: Falling back to local categories due to API error: $e',
+        );
       }
     }
 

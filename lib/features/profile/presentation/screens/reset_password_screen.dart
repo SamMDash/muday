@@ -49,10 +49,7 @@ class ResetPasswordScreen extends ConsumerWidget {
                     ),
                     child: const Text(
                       '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 10),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -68,7 +65,7 @@ class ResetPasswordScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 40),
-            
+
             // Main Title
             const Text(
               'WE SENT A RESET LINK\nTO YOUR EMAIL.',
@@ -79,9 +76,9 @@ class ResetPasswordScreen extends ConsumerWidget {
                 height: 1.2,
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Description
             RichText(
               text: TextSpan(
@@ -96,16 +93,14 @@ class ResetPasswordScreen extends ConsumerWidget {
                   ),
                   TextSpan(
                     text: userEmail,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
             ),
-            
+
             const Spacer(),
-            
+
             // Close Button
             SizedBox(
               width: double.infinity,
@@ -125,14 +120,11 @@ class ResetPasswordScreen extends ConsumerWidget {
                 ),
                 child: const Text(
                   'Close',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 40),
           ],
         ),

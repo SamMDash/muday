@@ -23,7 +23,8 @@ class StickyCheckoutBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
-    final isPreview = !authState.isAuthenticated || authState.pendingRegistrationFee;
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
     final isLoggedInPendingPayment =
         authState.user != null && authState.pendingRegistrationFee;
 
@@ -64,47 +65,49 @@ class StickyCheckoutBar extends ConsumerWidget {
                   ],
                 ),
                 child: ElevatedButton(
-                  onPressed: isPreview
-                    ? () {
-                      // Show dialog prompting to subscribe
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: Text(
-                            isLoggedInPendingPayment
-                                ? 'Subscription Required'
-                                : 'Login Required',
-                          ),
-                          content: Text(
-                            isLoggedInPendingPayment
-                                ? 'Please complete your subscription payment to continue checkout.'
-                                : 'Please login or register to continue checkout.',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                                context.push(
-                                  isLoggedInPendingPayment
-                                      ? '/registration-fee'
-                                      : '/register',
-                                );
-                              },
-                              child: Text(
-                                isLoggedInPendingPayment
-                                    ? 'Subscribe'
-                                    : 'Register',
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    : onCheckout,
+                  onPressed:
+                      isPreview
+                          ? () {
+                            // Show dialog prompting to subscribe
+                            showDialog(
+                              context: context,
+                              builder:
+                                  (context) => AlertDialog(
+                                    title: Text(
+                                      isLoggedInPendingPayment
+                                          ? 'Subscription Required'
+                                          : 'Login Required',
+                                    ),
+                                    content: Text(
+                                      isLoggedInPendingPayment
+                                          ? 'Please complete your subscription payment to continue checkout.'
+                                          : 'Please login or register to continue checkout.',
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text('Cancel'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () {
+                                          Navigator.pop(context);
+                                          context.push(
+                                            isLoggedInPendingPayment
+                                                ? '/registration-fee'
+                                                : '/register',
+                                          );
+                                        },
+                                        child: Text(
+                                          isLoggedInPendingPayment
+                                              ? 'Subscribe'
+                                              : 'Register',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                            );
+                          }
+                          : onCheckout,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,

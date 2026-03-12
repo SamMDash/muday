@@ -24,7 +24,7 @@ void main() {
 
       // Verify we're on the Add Product screen
       expect(
-        find.byType(TextField).or(find.byType(TextFormField)),
+        find.byType(TextFormField),
         findsWidgets,
       );
 
@@ -68,15 +68,7 @@ void main() {
 
       // Find price field by label
       final Finder priceFieldFinder =
-          find.byWidgetPredicate((widget) {
-            if (widget is TextFormField) {
-              final decoration = widget.decoration;
-              if (decoration is InputDecoration) {
-                return decoration.labelText == 'Selling Price';
-              }
-            }
-            return false;
-          });
+          find.widgetWithText(TextFormField, 'Selling Price');
 
       if (priceFieldFinder.evaluate().isEmpty) {
         print('⚠ Price field not found');
@@ -105,15 +97,7 @@ void main() {
 
       // Find discount field
       final Finder discountFieldFinder =
-          find.byWidgetPredicate((widget) {
-            if (widget is TextFormField) {
-              final decoration = widget.decoration;
-              if (decoration is InputDecoration) {
-                return decoration.labelText == 'Discount %';
-              }
-            }
-            return false;
-          });
+          find.widgetWithText(TextFormField, 'Discount %');
 
       if (discountFieldFinder.evaluate().isEmpty) {
         print('⚠ Discount field not found');
@@ -142,15 +126,7 @@ void main() {
 
       // Find stock field
       final Finder stockFieldFinder =
-          find.byWidgetPredicate((widget) {
-            if (widget is TextFormField) {
-              final decoration = widget.decoration;
-              if (decoration is InputDecoration) {
-                return decoration.labelText == 'Stock Quantity';
-              }
-            }
-            return false;
-          });
+          find.widgetWithText(TextFormField, 'Stock Quantity');
 
       if (stockFieldFinder.evaluate().isEmpty) {
         print('⚠ Stock field not found');
@@ -179,15 +155,7 @@ void main() {
 
       // Find SKU field
       final Finder skuFieldFinder =
-          find.byWidgetPredicate((widget) {
-            if (widget is TextFormField) {
-              final decoration = widget.decoration;
-              if (decoration is InputDecoration) {
-                return decoration.labelText == 'SKU';
-              }
-            }
-            return false;
-          });
+          find.widgetWithText(TextFormField, 'SKU');
 
       if (skuFieldFinder.evaluate().isEmpty) {
         print('⚠ SKU field not found');
@@ -216,15 +184,7 @@ void main() {
 
       // Find description field
       final Finder descriptionFieldFinder =
-          find.byWidgetPredicate((widget) {
-            if (widget is TextFormField) {
-              final decoration = widget.decoration;
-              if (decoration is InputDecoration) {
-                return decoration.labelText == 'Description';
-              }
-            }
-            return false;
-          });
+          find.widgetWithText(TextFormField, 'Description');
 
       if (descriptionFieldFinder.evaluate().isEmpty) {
         print('⚠ Description field not found');
@@ -254,9 +214,13 @@ void main() {
 
       // Look for step indicators or "Next" button
       final Finder nextButton = find.byWidgetPredicate((widget) {
-        if (widget is ElevatedButton || widget is TextButton) {
-          return widget.child is Text &&
-              (widget.child as Text).data?.contains('Next') ?? false;
+        if (widget is ElevatedButton && widget.child is Text) {
+          final label = (widget.child as Text).data ?? '';
+          return label.contains('Next');
+        }
+        if (widget is TextButton && widget.child is Text) {
+          final label = (widget.child as Text).data ?? '';
+          return label.contains('Next');
         }
         return false;
       });
@@ -290,7 +254,7 @@ void main() {
 
       // Test price field formatting (should only allow numbers and decimal)
       final Finder priceFields = find.byWidgetPredicate((widget) {
-        if (widget is TextFormField) {
+        if (widget is EditableText) {
           return widget.keyboardType ==
               const TextInputType.numberWithOptions(decimal: true);
         }
@@ -303,7 +267,7 @@ void main() {
 
       // Test stock field formatting (should only allow integers)
       final Finder stockFields = find.byWidgetPredicate((widget) {
-        if (widget is TextFormField) {
+        if (widget is EditableText) {
           return widget.keyboardType == TextInputType.number;
         }
         return false;

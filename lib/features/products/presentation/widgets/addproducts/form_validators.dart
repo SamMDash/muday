@@ -264,7 +264,10 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
             if (widget.required)
               const Text(
                 ' *',
-                style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
           ],
         ),
@@ -298,17 +301,11 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(
-                  color: Colors.red,
-                  width: 2,
-                ),
+                borderSide: const BorderSide(color: Colors.red, width: 2),
               ),
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(
-                  color: Colors.red,
-                  width: 2,
-                ),
+                borderSide: const BorderSide(color: Colors.red, width: 2),
               ),
               filled: true,
               fillColor: hasError ? Colors.red.withValues(alpha: 0.05) : null,
@@ -336,11 +333,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
         if (hasError)
           Row(
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 16,
-                color: Colors.red,
-              ),
+              const Icon(Icons.error_outline, size: 16, color: Colors.red),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -358,9 +351,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
         else if (widget.helperText != null)
           Text(
             widget.helperText ?? '',
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: Colors.grey[600],
-            ),
+            style: AppDesignSystem.bodySmall.copyWith(color: Colors.grey[600]),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -382,17 +373,9 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
 
   Widget? _buildSuffixIcon(bool hasValue, bool hasError) {
     if (hasError) {
-      return const Icon(
-        Icons.cancel,
-        color: Colors.red,
-        size: 20,
-      );
+      return const Icon(Icons.cancel, color: Colors.red, size: 20);
     } else if (hasValue && !widget.obscureText) {
-      return const Icon(
-        Icons.check_circle,
-        color: Colors.green,
-        size: 20,
-      );
+      return const Icon(Icons.check_circle, color: Colors.green, size: 20);
     }
     return widget.suffixIcon;
   }
@@ -475,7 +458,10 @@ class _EnhancedDropdownFormFieldState<T>
             if (widget.required)
               const Text(
                 ' *',
-                style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
           ],
         ),
@@ -505,17 +491,11 @@ class _EnhancedDropdownFormFieldState<T>
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 2,
-              ),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 2,
-              ),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
             ),
             filled: true,
             fillColor: hasError ? Colors.red.withValues(alpha: 0.05) : null,
@@ -533,11 +513,7 @@ class _EnhancedDropdownFormFieldState<T>
         if (hasError)
           Row(
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 16,
-                color: Colors.red,
-              ),
+              const Icon(Icons.error_outline, size: 16, color: Colors.red),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(

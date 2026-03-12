@@ -5,10 +5,12 @@ import '../../services/auth_service.dart';
 
 class RegistrationFeeScreen extends ConsumerStatefulWidget {
   final double feeAmount;
+  final bool showRegistrationSuccess;
 
   const RegistrationFeeScreen({
     super.key,
     this.feeAmount = 9.99, // Default registration fee
+    this.showRegistrationSuccess = false,
   });
 
   @override
@@ -136,9 +138,11 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                       color: Colors.green,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Account Created Successfully!',
-                      style: TextStyle(
+                    Text(
+                      widget.showRegistrationSuccess
+                          ? 'Account Created Successfully!'
+                          : 'Complete Membership Payment',
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: Colors.black,
@@ -147,7 +151,9 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Your account has been created. Complete the registration fee to unlock full access.',
+                      widget.showRegistrationSuccess
+                          ? 'Your account has been created. Complete the registration fee to unlock full access.'
+                          : 'Complete the registration fee to unlock full access.',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey[600],

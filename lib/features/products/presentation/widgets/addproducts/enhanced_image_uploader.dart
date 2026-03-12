@@ -48,9 +48,9 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
   Future<void> _pickImages() async {
     try {
       final picker = ImagePicker();
-      
+
       List<XFile> picked = [];
-      
+
       if (widget.allowMultiple) {
         picked = await picker.pickMultiImage(
           maxWidth: 1920,
@@ -80,9 +80,9 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error picking images: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error picking images: $e')));
       }
     }
   }
@@ -169,7 +169,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
             physics: const NeverScrollableScrollPhysics(),
             children: [
               for (int i = 0; i < _images.length; i++)
-                _buildDraggableImageTile(i)
+                _buildDraggableImageTile(i),
             ],
           ),
 
@@ -232,9 +232,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           const SizedBox(height: 8),
           Text(
             'Add at least one product image to continue',
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: Colors.grey[500],
-            ),
+            style: AppDesignSystem.bodySmall.copyWith(color: Colors.grey[500]),
             textAlign: TextAlign.center,
           ),
           if (canAddMore) ...[
@@ -254,10 +252,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
     return LongPressDraggable<int>(
       data: index,
       feedback: _buildImagePreview(index, size: 150),
-      childWhenDragging: Opacity(
-        opacity: 0.3,
-        child: _buildImageTile(index),
-      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: _buildImageTile(index)),
       child: DragTarget<int>(
         onAcceptWithDetails: (details) {
           _reorderImages(details.data, index);
@@ -307,23 +302,16 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
               future: _images[index].readAsBytes(),
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  return Image.memory(
-                    snapshot.data!,
-                    fit: BoxFit.cover,
-                  );
+                  return Image.memory(snapshot.data!, fit: BoxFit.cover);
                 } else if (snapshot.hasError) {
                   return Container(
                     color: Colors.grey[300],
-                    child: const Center(
-                      child: Icon(Icons.error_outline),
-                    ),
+                    child: const Center(child: Icon(Icons.error_outline)),
                   );
                 }
                 return Container(
                   color: Colors.grey[200],
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: const Center(child: CircularProgressIndicator()),
                 );
               },
             ),
@@ -347,10 +335,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
               top: 8,
               left: 8,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(6),
@@ -384,11 +369,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 18,
-                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 18),
                 ),
               ),
             ),
@@ -428,7 +409,6 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
     return 2;
   }
 }
-
 
 /// Improved variant image section builder utility
 final enhancedImageUploaderProvider = Provider<String>((ref) {

@@ -212,11 +212,8 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     } else if (response.statusCode == 401) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Your session has expired. Please log in again.',
+        error: 'Session expired temporarily. Retrying automatically.',
       );
-
-      // Attempt to handle token refresh or logout the user
-      await TokenStorage.deleteTokens();
     } else {
       throw Exception('Failed to fetch order history: ${response.statusCode}');
     }

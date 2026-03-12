@@ -1137,11 +1137,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 1024;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
-    
+
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-      !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return Scaffold(
       body: Padding(
@@ -1183,7 +1183,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Widget _buildDesktopLayout(BuildContext context, Product product, bool isPreview) {
+  Widget _buildDesktopLayout(
+    BuildContext context,
+    Product product,
+    bool isPreview,
+  ) {
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -1229,7 +1233,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           const SizedBox(height: 24),
           // "You May Also Like" section
           _buildRelatedProductsSection(Theme.of(context)),
-          
+
           // Subscription Banner for Preview Mode
           if (isPreview) ...[
             const SizedBox(height: 24),
@@ -1237,7 +1241,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: SubscriptionBanner(
                 title: 'Unlock Full Access',
-                message: 'Subscribe to unlock all features including checkout, wishlist, and personalized recommendations.',
+                message:
+                    'Subscribe to unlock all features including checkout, wishlist, and personalized recommendations.',
               ),
             ),
           ],
@@ -1504,7 +1509,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                           AppDesignSystem.radiusLG,
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: normalizeImageUrlForDisplay(product.images[index]),
+                          imageUrl: normalizeImageUrlForDisplay(
+                            product.images[index],
+                          ),
                           fit: BoxFit.cover,
                           width: double.infinity,
                           placeholder:
@@ -1614,34 +1621,34 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 child: Container(
                   alignment: Alignment.center,
                   child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceSM,
-                    vertical: AppDesignSystem.spaceXS,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(
-                      AppDesignSystem.radiusFull,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDesignSystem.spaceSM,
+                      vertical: AppDesignSystem.spaceXS,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.photo_library,
-                        color: Colors.white,
-                        size: 16,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusFull,
                       ),
-                      SizedBox(width: AppDesignSystem.spaceXS),
-                      Text(
-                        '${_currentImageIndex + 1}/${product.images.length}',
-                        style: AppDesignSystem.labelMedium.copyWith(
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.photo_library,
                           color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                          size: 16,
                         ),
-                      ),
-                    ],
-                  ),
+                        SizedBox(width: AppDesignSystem.spaceXS),
+                        Text(
+                          '${_currentImageIndex + 1}/${product.images.length}',
+                          style: AppDesignSystem.labelMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -2208,7 +2215,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       LoginPromotionalSheet.show(context);
       return;
     }
-    
+
     final messenger = ScaffoldMessenger.of(context);
     final trimmed = phone?.trim();
     if (trimmed == null || trimmed.isEmpty) {
@@ -2230,7 +2237,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
   void _openChat(BuildContext context, Product product) {
     final authState = ref.read(authServiceProvider);
     final isPreview =
-      !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
     if (isPreview) {
       LoginPromotionalSheet.show(context);
       return;
@@ -2262,10 +2269,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
       return const SizedBox.shrink();
     }
 
-
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-      !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return SafeArea(
       child: Container(
@@ -2313,10 +2319,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed:
-                        isPreview ? null : () => _callSeller(context, product.sellerPhone),
-                    icon: Icon(
-                      isPreview ? Icons.lock_outline : Icons.call,
-                    ),
+                        isPreview
+                            ? null
+                            : () => _callSeller(context, product.sellerPhone),
+                    icon: Icon(isPreview ? Icons.lock_outline : Icons.call),
                     label: Text(isPreview ? 'Call - Locked' : 'Call'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppDesignSystem.warmBrown,
@@ -2329,7 +2335,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                     onPressed:
                         isPreview ? null : () => _openChat(context, product),
                     icon: Icon(
-                      isPreview ? Icons.lock_outline : Icons.chat_bubble_outline,
+                      isPreview
+                          ? Icons.lock_outline
+                          : Icons.chat_bubble_outline,
                     ),
                     label: Text(isPreview ? 'Chat - Locked' : 'Chat'),
                     style: OutlinedButton.styleFrom(
@@ -2437,7 +2445,9 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               }
 
               return PhotoViewGalleryPageOptions(
-                imageProvider: NetworkImage(normalizeImageUrlForDisplay(widget.images[index])),
+                imageProvider: NetworkImage(
+                  normalizeImageUrlForDisplay(widget.images[index]),
+                ),
                 initialScale: PhotoViewComputedScale.contained,
                 minScale: PhotoViewComputedScale.contained * 0.8,
                 maxScale: PhotoViewComputedScale.covered * 2,

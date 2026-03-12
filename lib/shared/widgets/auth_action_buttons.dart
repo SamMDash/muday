@@ -11,11 +11,7 @@ class AuthActionButtons extends ConsumerWidget {
   final VoidCallback? onComplete;
   final bool fullWidth;
 
-  const AuthActionButtons({
-    super.key,
-    this.onComplete,
-    this.fullWidth = true,
-  });
+  const AuthActionButtons({super.key, this.onComplete, this.fullWidth = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,10 +38,7 @@ class AuthActionButtons extends ConsumerWidget {
           ),
           child: const Text(
             'Become a Member - \$10/Year',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
         ),
       );
@@ -64,10 +57,7 @@ class AuthActionButtons extends ConsumerWidget {
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppDesignSystem.warmBrown,
-                side: BorderSide(
-                  color: AppDesignSystem.warmBrown,
-                  width: 2,
-                ),
+                side: BorderSide(color: AppDesignSystem.warmBrown, width: 2),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
@@ -75,10 +65,7 @@ class AuthActionButtons extends ConsumerWidget {
               ),
               child: const Text(
                 'Login',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ),
           ),
@@ -100,10 +87,7 @@ class AuthActionButtons extends ConsumerWidget {
               ),
               child: const Text(
                 'Join',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ),
           ),

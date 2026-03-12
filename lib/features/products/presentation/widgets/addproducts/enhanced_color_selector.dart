@@ -4,7 +4,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/presentation/widgets/addproducts/color_picker.dart';
 
 /// Enhanced color selector widget for variant creation with improved UX
-/// 
+///
 /// Features:
 /// - Grid-based color display with visual feedback
 /// - Single selection mode with clear indication
@@ -91,10 +91,7 @@ class _EnhancedColorSelectorState extends ConsumerState<EnhancedColorSelector> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         widget.helperText!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ),
                 ],
@@ -102,7 +99,10 @@ class _EnhancedColorSelectorState extends ConsumerState<EnhancedColorSelector> {
             ),
             if (widget.selectedColorId != null)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppDesignSystem.successContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -149,7 +149,9 @@ class _EnhancedColorSelectorState extends ConsumerState<EnhancedColorSelector> {
               widget.selectedColorId != null ? [widget.selectedColorId!] : [],
           onSelectionChanged: (selectedIds) {
             _hasInteracted = true;
-            widget.onColorChanged(selectedIds.isNotEmpty ? selectedIds.last : null);
+            widget.onColorChanged(
+              selectedIds.isNotEmpty ? selectedIds.last : null,
+            );
           },
         ),
 
@@ -167,10 +169,7 @@ class _EnhancedColorSelectorState extends ConsumerState<EnhancedColorSelector> {
                 const SizedBox(width: 6),
                 Text(
                   'Please select a color',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppDesignSystem.error,
-                  ),
+                  style: TextStyle(fontSize: 12, color: AppDesignSystem.error),
                 ),
               ],
             ),

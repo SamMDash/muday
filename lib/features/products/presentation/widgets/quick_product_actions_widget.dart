@@ -39,10 +39,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
         child: Card(
           elevation: 2,
           color: Colors.blue.shade50,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: content,
-          ),
+          child: Padding(padding: const EdgeInsets.all(16), child: content),
         ),
       );
     }
@@ -55,7 +52,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, authState) {
     final isAdmin = authState.user?.isAdmin == true;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -70,12 +67,8 @@ class QuickProductActionsWidget extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         horizontal
-            ? Row(
-                children: _buildButtons(context),
-              )
-            : Column(
-                children: _buildButtons(context),
-              ),
+            ? Row(children: _buildButtons(context))
+            : Column(children: _buildButtons(context)),
       ],
     );
   }
@@ -105,7 +98,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
       } else {
         buttons.add(const SizedBox(height: 12));
       }
-      
+
       buttons.add(
         Expanded(
           child: ElevatedButton.icon(
@@ -156,24 +149,25 @@ class CompactProductActionsWidget extends ConsumerWidget {
             break;
         }
       },
-      itemBuilder: (context) => [
-        const PopupMenuItem(
-          value: 'add',
-          child: ListTile(
-            leading: Icon(Icons.add, color: Colors.green),
-            title: Text('Add Product'),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'manage',
-          child: ListTile(
-            leading: Icon(Icons.inventory_outlined, color: Colors.blue),
-            title: Text('Manage Products'),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-      ],
+      itemBuilder:
+          (context) => [
+            const PopupMenuItem(
+              value: 'add',
+              child: ListTile(
+                leading: Icon(Icons.add, color: Colors.green),
+                title: Text('Add Product'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'manage',
+              child: ListTile(
+                leading: Icon(Icons.inventory_outlined, color: Colors.blue),
+                title: Text('Manage Products'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ],
     );
   }
 }

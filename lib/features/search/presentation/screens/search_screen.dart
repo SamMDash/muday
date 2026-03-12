@@ -271,7 +271,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             availableCategories:
                 _selectedBrand != null
                     ? (_brandCategoryMap[_selectedBrand!] ?? const <String>[])
-                    : _brandCategoryMap.values.expand((e) => e).toSet().toList(),
+                    : _brandCategoryMap.values
+                        .expand((e) => e)
+                        .toSet()
+                        .toList(),
             onFiltersApplied: _onFiltersChanged,
           ),
     );
@@ -458,32 +461,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: _brands.map((brand) {
-                final selected = _selectedBrand == brand;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(brand),
-                    selected: selected,
-                    onSelected: (value) async {
-                      setState(() {
-                        _selectedBrand = value ? brand : null;
-                        _selectedCategory = null;
-                        _categoriesForBrand = const [];
-                        _filters = _filters.copyWith(
-                          brands: value ? [brand] : const [],
-                          categories: const [],
-                        );
-                      });
+              children:
+                  _brands.map((brand) {
+                    final selected = _selectedBrand == brand;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(brand),
+                        selected: selected,
+                        onSelected: (value) async {
+                          setState(() {
+                            _selectedBrand = value ? brand : null;
+                            _selectedCategory = null;
+                            _categoriesForBrand = const [];
+                            _filters = _filters.copyWith(
+                              brands: value ? [brand] : const [],
+                              categories: const [],
+                            );
+                          });
 
-                      if (value) {
-                        await _loadCategoriesForBrand(brand);
-                      }
-                      _performSearch();
-                    },
-                  ),
-                );
-              }).toList(),
+                          if (value) {
+                            await _loadCategoriesForBrand(brand);
+                          }
+                          _performSearch();
+                        },
+                      ),
+                    );
+                  }).toList(),
             ),
           ),
         if (_selectedBrand != null && _categoriesForBrand.isNotEmpty) ...[
@@ -491,25 +495,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: _categoriesForBrand.map((category) {
-                final selected = _selectedCategory == category;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(category),
-                    selected: selected,
-                    onSelected: (value) {
-                      setState(() {
-                        _selectedCategory = value ? category : null;
-                        _filters = _filters.copyWith(
-                          categories: value ? [category] : const [],
-                        );
-                      });
-                      _performSearch();
-                    },
-                  ),
-                );
-              }).toList(),
+              children:
+                  _categoriesForBrand.map((category) {
+                    final selected = _selectedCategory == category;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: selected,
+                        onSelected: (value) {
+                          setState(() {
+                            _selectedCategory = value ? category : null;
+                            _filters = _filters.copyWith(
+                              categories: value ? [category] : const [],
+                            );
+                          });
+                          _performSearch();
+                        },
+                      ),
+                    );
+                  }).toList(),
             ),
           ),
         ],

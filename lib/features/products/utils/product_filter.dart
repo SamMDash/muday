@@ -5,33 +5,34 @@ import 'package:flutter/material.dart'; // Added for RangeValues
 class ProductFilter {
   /// Price range to filter products
   final RangeValues? priceRange;
-  
+
   /// Category IDs to filter by
   final List<String>? categoryIds;
-  
+
   /// Tags to filter products by
   final List<String>? tags;
-  
+
   /// Search query text
   final String? searchQuery;
-  
+
   /// Rating minimum threshold (1-5)
   final double? minRating;
-  
+
   /// Sort options: 'price_asc', 'price_desc', 'newest', 'popular'
   final String? sortBy;
-  
+
   /// Whether to show only products marked as on sale
   final bool? onSaleOnly;
-  
+
   /// Whether to show only products that are in stock
   final bool? inStockOnly;
-  
+
   /// Filter by product status (pending, approved, rejected)
   String? status;
-  
+
   /// Filter by seller ID
   String? sellerId;
+
   /// Constructor with named optional parameters
   ProductFilter({
     this.priceRange,
@@ -54,47 +55,48 @@ class ProductFilter {
   /// Converts the filter to query parameters for API requests
   Map<String, dynamic> toQueryParameters() {
     final Map<String, dynamic> params = {};
-    
+
     if (priceRange != null) {
       params['min_price'] = priceRange!.start.toString();
       params['max_price'] = priceRange!.end.toString();
     }
-    
+
     if (categoryIds != null && categoryIds!.isNotEmpty) {
       params['category_ids'] = categoryIds!.join(',');
     }
-    
+
     if (tags != null && tags!.isNotEmpty) {
       params['tags'] = tags!.join(',');
     }
-    
+
     if (searchQuery != null && searchQuery!.isNotEmpty) {
       params['search'] = searchQuery;
     }
-    
+
     if (minRating != null) {
       params['min_rating'] = minRating.toString();
     }
-    
+
     if (sortBy != null) {
-      params['sort_by'] = sortBy;    }
-    
+      params['sort_by'] = sortBy;
+    }
+
     if (onSaleOnly == true) {
       params['on_sale'] = 'true';
     }
-    
+
     if (inStockOnly == true) {
       params['in_stock'] = 'true';
     }
-    
+
     if (status != null && status!.isNotEmpty) {
       params['status'] = status;
     }
-    
+
     if (sellerId != null && sellerId!.isNotEmpty) {
       params['seller_id'] = sellerId;
     }
-    
+
     return params;
   }
 
@@ -102,7 +104,8 @@ class ProductFilter {
   ProductFilter copyWith({
     RangeValues? priceRange,
     List<String>? categoryIds,
-    List<String>? tags,    String? searchQuery,
+    List<String>? tags,
+    String? searchQuery,
     double? minRating,
     String? sortBy,
     bool? onSaleOnly,
@@ -125,38 +128,44 @@ class ProductFilter {
   }
 
   /// Filter products by category
-  static List<Product> filterByCategory(List<Product> products, String category) {
+  static List<Product> filterByCategory(
+    List<Product> products,
+    String category,
+  ) {
     if (category.isEmpty) return products;
     return products.where((product) => product.category == category).toList();
   }
 
   /// Filter products by price range
   static List<Product> filterByPriceRange(
-    List<Product> products, 
-    double minPrice, 
-    double maxPrice
+    List<Product> products,
+    double minPrice,
+    double maxPrice,
   ) {
     return products
-        .where((product) => 
-          product.price >= minPrice && product.price <= maxPrice)
+        .where(
+          (product) => product.price >= minPrice && product.price <= maxPrice,
+        )
         .toList();
   }
 
   /// Filter products by brand
   static List<Product> filterByBrand(List<Product> products, String brand) {
     if (brand.isEmpty) return products;
-    return products.where((product) => product.brand == brand).toList();  }
+    return products.where((product) => product.brand == brand).toList();
+  }
 
   /// Filter products by color
   static List<Product> filterByColor(List<Product> products, String color) {
     if (color.isEmpty) return products;
-    return products
-        .where((product) => product.colors.contains(color))
-        .toList();
+    return products.where((product) => product.colors.contains(color)).toList();
   }
 
   /// Filter products by rating
-  static List<Product> filterByRating(List<Product> products, double minRating) {
+  static List<Product> filterByRating(
+    List<Product> products,
+    double minRating,
+  ) {
     return products.where((product) => product.rating >= minRating).toList();
   }
 
@@ -167,7 +176,9 @@ class ProductFilter {
 
   /// Filter products by discount (on sale)
   static List<Product> filterByDiscount(List<Product> products) {
-    return products.where((product) => product.discount != null && product.discount! > 0).toList();
+    return products
+        .where((product) => product.discount != null && product.discount! > 0)
+        .toList();
   }
 
   /// Filter products by multiple criteria at once
@@ -184,46 +195,56 @@ class ProductFilter {
     String? keyword,
   }) {
     var filteredProducts = List<Product>.from(products);
-    
+
     // Apply each filter if the parameter is provided
     if (category != null && category.isNotEmpty) {
       filteredProducts = filterByCategory(filteredProducts, category);
     }
-    
+
     if (minPrice != null && maxPrice != null) {
-      filteredProducts = filterByPriceRange(filteredProducts, minPrice, maxPrice);
+      filteredProducts = filterByPriceRange(
+        filteredProducts,
+        minPrice,
+        maxPrice,
+      );
     }
-    
+
     if (brand != null && brand.isNotEmpty) {
       filteredProducts = filterByBrand(filteredProducts, brand);
     }
-    
+
     if (color != null && color.isNotEmpty) {
       filteredProducts = filterByColor(filteredProducts, color);
     }
-    
+
     if (minRating != null) {
       filteredProducts = filterByRating(filteredProducts, minRating);
     }
-    
+
     if (onlyInStock == true) {
       filteredProducts = filterByAvailability(filteredProducts);
     }
-    
+
     if (onlyOnSale == true) {
       filteredProducts = filterByDiscount(filteredProducts);
     }
-    
+
     if (keyword != null && keyword.isNotEmpty) {
       final lowercaseKeyword = keyword.toLowerCase();
-      filteredProducts = filteredProducts.where((product) => 
-        product.name.toLowerCase().contains(lowercaseKeyword) ||
-        product.description.toLowerCase().contains(lowercaseKeyword) ||
-        product.brand.toLowerCase().contains(lowercaseKeyword) ||
-        product.category.toLowerCase().contains(lowercaseKeyword)
-      ).toList();
+      filteredProducts =
+          filteredProducts
+              .where(
+                (product) =>
+                    product.name.toLowerCase().contains(lowercaseKeyword) ||
+                    product.description.toLowerCase().contains(
+                      lowercaseKeyword,
+                    ) ||
+                    product.brand.toLowerCase().contains(lowercaseKeyword) ||
+                    product.category.toLowerCase().contains(lowercaseKeyword),
+              )
+              .toList();
     }
-    
+
     return filteredProducts;
   }
 
@@ -320,11 +341,13 @@ class ProductFilter {
 
   /// Get a list of all unique categories from a product list
   static List<String> getUniqueCategories(List<Product> products) {
-    final categories = products.map((product) => product.category).toSet().toList();
+    final categories =
+        products.map((product) => product.category).toSet().toList();
     categories.sort();
     return categories;
   }
-  /// Get a list of all unique colors from a product list  
+
+  /// Get a list of all unique colors from a product list
   static List<String> getUniqueColors(List<Product> products) {
     final Set<String> colorSet = {};
     for (var product in products) {
@@ -340,15 +363,15 @@ class ProductFilter {
     if (products.isEmpty) {
       return {'min': 0.0, 'max': 1000.0}; // Default range if no products
     }
-    
+
     double minPrice = products.first.price;
     double maxPrice = products.first.price;
-    
+
     for (var product in products) {
       if (product.price < minPrice) minPrice = product.price;
       if (product.price > maxPrice) maxPrice = product.price;
     }
-    
+
     return {'min': minPrice, 'max': maxPrice};
   }
 }

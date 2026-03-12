@@ -133,7 +133,7 @@ class _ProductDetailRightSectionState
     final isDesktop = screenWidth > 1024;
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-      !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -240,7 +240,8 @@ class _ProductDetailRightSectionState
                 color: AppDesignSystem.primary,
               ),
             ),
-            if (widget.product.discount != null && widget.product.discount! > 0) ...[
+            if (widget.product.discount != null &&
+                widget.product.discount! > 0) ...[
               SizedBox(width: AppDesignSystem.spaceMD),
               PriceDisplay(
                 widget.product.price,
@@ -279,7 +280,9 @@ class _ProductDetailRightSectionState
           decoration: BoxDecoration(
             color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: AppDesignSystem.outline.withValues(alpha: 0.3),
+            ),
           ),
           child: Row(
             children: [
@@ -292,11 +295,7 @@ class _ProductDetailRightSectionState
                 ),
               ),
               SizedBox(width: AppDesignSystem.spaceSM),
-              Container(
-                height: 20,
-                width: 1,
-                color: AppDesignSystem.outline,
-              ),
+              Container(height: 20, width: 1, color: AppDesignSystem.outline),
               SizedBox(width: AppDesignSystem.spaceSM),
               Expanded(
                 child: GestureDetector(
@@ -325,9 +324,10 @@ class _ProductDetailRightSectionState
                   ? Icons.verified
                   : Icons.store_outlined,
               size: 18,
-              color: widget.product.isVerifiedSeller
-                  ? AppDesignSystem.success
-                  : AppDesignSystem.onSurfaceVariant,
+              color:
+                  widget.product.isVerifiedSeller
+                      ? AppDesignSystem.success
+                      : AppDesignSystem.onSurfaceVariant,
             ),
             SizedBox(width: AppDesignSystem.spaceXS),
             Text(
@@ -388,7 +388,9 @@ class _ProductDetailRightSectionState
                   padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusSM,
+                    ),
                   ),
                   child: Icon(
                     Icons.lock_outline,
@@ -415,23 +417,22 @@ class _ProductDetailRightSectionState
             ),
             SizedBox(height: AppDesignSystem.spaceMD),
           ],
-          
+
           // Call and Chat buttons
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: isPreview ? null : widget.onCallSeller,
-                  icon: Icon(
-                    isPreview ? Icons.lock_outline : Icons.call,
-                  ),
+                  icon: Icon(isPreview ? Icons.lock_outline : Icons.call),
                   label: Text(isPreview ? 'Call - Members Only' : 'Call'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppDesignSystem.warmBrown,
                     side: BorderSide(
-                      color: isPreview
-                          ? AppDesignSystem.warmBeigeLight
-                          : AppDesignSystem.warmBrown,
+                      color:
+                          isPreview
+                              ? AppDesignSystem.warmBeigeLight
+                              : AppDesignSystem.warmBrown,
                     ),
                   ),
                 ),
@@ -447,19 +448,18 @@ class _ProductDetailRightSectionState
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppDesignSystem.warmBrown,
                     side: BorderSide(
-                      color: isPreview
-                          ? AppDesignSystem.warmBeigeLight
-                          : AppDesignSystem.warmBrown,
+                      color:
+                          isPreview
+                              ? AppDesignSystem.warmBeigeLight
+                              : AppDesignSystem.warmBrown,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          
-          if (isPreview) ...[
-            const AuthActionButtons(),
-          ],
+
+          if (isPreview) ...[const AuthActionButtons()],
         ],
       ),
     );
@@ -489,14 +489,16 @@ class _ProductDetailRightSectionState
           width: double.infinity,
           padding: EdgeInsets.all(AppDesignSystem.spaceMD),
           decoration: BoxDecoration(
-            color: widget.product.isInStock
-                ? AppDesignSystem.successContainer
-                : AppDesignSystem.errorContainer,
+            color:
+                widget.product.isInStock
+                    ? AppDesignSystem.successContainer
+                    : AppDesignSystem.errorContainer,
             borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
             border: Border.all(
-              color: widget.product.isInStock
-                  ? AppDesignSystem.success
-                  : AppDesignSystem.error,
+              color:
+                  widget.product.isInStock
+                      ? AppDesignSystem.success
+                      : AppDesignSystem.error,
             ),
           ),
           child: Row(
@@ -505,9 +507,10 @@ class _ProductDetailRightSectionState
                 widget.product.isInStock
                     ? Icons.check_circle
                     : Icons.cancel_outlined,
-                color: widget.product.isInStock
-                    ? AppDesignSystem.success
-                    : AppDesignSystem.error,
+                color:
+                    widget.product.isInStock
+                        ? AppDesignSystem.success
+                        : AppDesignSystem.error,
                 size: 24,
               ),
               SizedBox(width: AppDesignSystem.spaceMD),
@@ -519,27 +522,30 @@ class _ProductDetailRightSectionState
                       widget.product.isInStock ? 'In Stock' : 'Out of Stock',
                       style: AppDesignSystem.titleMedium.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: widget.product.isInStock
-                            ? AppDesignSystem.onSurface
-                            : AppDesignSystem.error,
+                        color:
+                            widget.product.isInStock
+                                ? AppDesignSystem.onSurface
+                                : AppDesignSystem.error,
                       ),
                     ),
                     if (widget.product.isInStock)
                       Text(
                         '${widget.product.countInStock} units available - Order before they\'re gone!',
                         style: AppDesignSystem.bodySmall.copyWith(
-                          color: widget.product.isInStock
-                              ? AppDesignSystem.onSurface
-                              : AppDesignSystem.error,
+                          color:
+                              widget.product.isInStock
+                                  ? AppDesignSystem.onSurface
+                                  : AppDesignSystem.error,
                         ),
                       )
                     else
                       Text(
                         'Notify me when back in stock',
                         style: AppDesignSystem.bodySmall.copyWith(
-                          color: widget.product.isInStock
-                              ? AppDesignSystem.onSurface
-                              : AppDesignSystem.error,
+                          color:
+                              widget.product.isInStock
+                                  ? AppDesignSystem.onSurface
+                                  : AppDesignSystem.error,
                         ),
                       ),
                   ],
@@ -641,7 +647,9 @@ class _ProductDetailRightSectionState
                   ),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusSM,
+                    ),
                   ),
                   child: Text(
                     _selectedColor!,
@@ -657,70 +665,72 @@ class _ProductDetailRightSectionState
           Wrap(
             spacing: AppDesignSystem.spaceMD,
             runSpacing: AppDesignSystem.spaceMD,
-            children: colors.map((color) {
-              final isSelected = _selectedColor == color;
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedColor = color;
-                  });
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Color circle
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected
-                              ? AppDesignSystem.primary
-                              : AppDesignSystem.outline,
-                          width: isSelected ? 3 : 2,
+            children:
+                colors.map((color) {
+                  final isSelected = _selectedColor == color;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedColor = color;
+                      });
+                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Color circle
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color:
+                                  isSelected
+                                      ? AppDesignSystem.primary
+                                      : AppDesignSystem.outline,
+                              width: isSelected ? 3 : 2,
+                            ),
+                            boxShadow:
+                                isSelected
+                                    ? [
+                                      BoxShadow(
+                                        color: AppDesignSystem.primary
+                                            .withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        spreadRadius: 2,
+                                      ),
+                                    ]
+                                    : null,
+                          ),
+                          child: Container(
+                            margin: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _getColorFromString(color),
+                            ),
+                            child:
+                                isSelected
+                                    ? Icon(
+                                      Icons.check,
+                                      color: Colors.white,
+                                      size: 24,
+                                    )
+                                    : null,
+                          ),
                         ),
-                        boxShadow: isSelected
-                            ? [
-                              BoxShadow(
-                                color:
-                                    AppDesignSystem.primary.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                blurRadius: 8,
-                                spreadRadius: 2,
-                              ),
-                            ]
-                            : null,
-                      ),
-                      child: Container(
-                        margin: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _getColorFromString(color),
+                        SizedBox(height: AppDesignSystem.spaceXS),
+                        Text(
+                          color,
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        child: isSelected
-                            ? Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 24,
-                            )
-                            : null,
-                      ),
+                      ],
                     ),
-                    SizedBox(height: AppDesignSystem.spaceXS),
-                    Text(
-                      color,
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
           ),
           SizedBox(height: AppDesignSystem.spaceLG),
         ],
@@ -755,61 +765,63 @@ class _ProductDetailRightSectionState
           Wrap(
             spacing: AppDesignSystem.spaceMD,
             runSpacing: AppDesignSystem.spaceMD,
-            children: sizes.map((size) {
-              final isSelected = _selectedSize == size;
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedSize = size;
-                  });
-                },
-                child: Container(
-                  constraints: BoxConstraints(
-                    minWidth: 56,
-                    minHeight: 56,
-                  ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceMD,
-                    vertical: AppDesignSystem.spaceSM,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppDesignSystem.primary
-                        : AppDesignSystem.surface,
-                    border: Border.all(
-                      color: isSelected
-                          ? AppDesignSystem.primary
-                          : AppDesignSystem.outline,
-                      width: isSelected ? 2 : 1.5,
+            children:
+                sizes.map((size) {
+                  final isSelected = _selectedSize == size;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedSize = size;
+                      });
+                    },
+                    child: Container(
+                      constraints: BoxConstraints(minWidth: 56, minHeight: 56),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceMD,
+                        vertical: AppDesignSystem.spaceSM,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.surface,
+                        border: Border.all(
+                          color:
+                              isSelected
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.outline,
+                          width: isSelected ? 2 : 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMD,
+                        ),
+                        boxShadow:
+                            isSelected
+                                ? [
+                                  BoxShadow(
+                                    color: AppDesignSystem.primary.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ]
+                                : null,
+                      ),
+                      child: Text(
+                        size,
+                        textAlign: TextAlign.center,
+                        style: AppDesignSystem.labelLarge.copyWith(
+                          color:
+                              isSelected
+                                  ? AppDesignSystem.onPrimary
+                                  : AppDesignSystem.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(
-                      AppDesignSystem.radiusMD,
-                    ),
-                    boxShadow: isSelected
-                        ? [
-                          BoxShadow(
-                            color: AppDesignSystem.primary.withValues(
-                              alpha: 0.2,
-                            ),
-                            blurRadius: 8,
-                            spreadRadius: 0,
-                          ),
-                        ]
-                        : null,
-                  ),
-                  child: Text(
-                    size,
-                    textAlign: TextAlign.center,
-                    style: AppDesignSystem.labelLarge.copyWith(
-                      color: isSelected
-                          ? AppDesignSystem.onPrimary
-                          : AppDesignSystem.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              );
-              }).toList(),
+                  );
+                }).toList(),
           ),
         ],
       ],
@@ -936,9 +948,7 @@ class _ProductDetailRightSectionState
           ],
         ),
         ..._sizeGuideRows.map(
-          (row) => TableRow(
-            children: row.map(_buildTableCell).toList(),
-          ),
+          (row) => TableRow(children: row.map(_buildTableCell).toList()),
         ),
       ],
     );
@@ -976,9 +986,7 @@ class _ProductDetailRightSectionState
             // Modern quantity selector with + and - buttons
             Container(
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppDesignSystem.outline,
-                ),
+                border: Border.all(color: AppDesignSystem.outline),
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
               ),
               child: Row(
@@ -989,19 +997,21 @@ class _ProductDetailRightSectionState
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: _quantity > 1
-                            ? () {
-                              setState(() {
-                                _quantity--;
-                              });
-                            }
-                            : null,
+                        onTap:
+                            _quantity > 1
+                                ? () {
+                                  setState(() {
+                                    _quantity--;
+                                  });
+                                }
+                                : null,
                         child: Icon(
                           Icons.remove_rounded,
                           size: 20,
-                          color: _quantity > 1
-                              ? AppDesignSystem.primary
-                              : AppDesignSystem.outline,
+                          color:
+                              _quantity > 1
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.outline,
                         ),
                       ),
                     ),
@@ -1011,12 +1021,8 @@ class _ProductDetailRightSectionState
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       border: Border(
-                        left: BorderSide(
-                          color: AppDesignSystem.outline,
-                        ),
-                        right: BorderSide(
-                          color: AppDesignSystem.outline,
-                        ),
+                        left: BorderSide(color: AppDesignSystem.outline),
+                        right: BorderSide(color: AppDesignSystem.outline),
                       ),
                     ),
                     child: Text(
@@ -1033,19 +1039,21 @@ class _ProductDetailRightSectionState
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: _quantity < widget.product.countInStock
-                            ? () {
-                              setState(() {
-                                _quantity++;
-                              });
-                            }
-                            : null,
+                        onTap:
+                            _quantity < widget.product.countInStock
+                                ? () {
+                                  setState(() {
+                                    _quantity++;
+                                  });
+                                }
+                                : null,
                         child: Icon(
                           Icons.add_rounded,
                           size: 20,
-                          color: _quantity < widget.product.countInStock
-                              ? AppDesignSystem.primary
-                              : AppDesignSystem.outline,
+                          color:
+                              _quantity < widget.product.countInStock
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.outline,
                         ),
                       ),
                     ),
@@ -1097,7 +1105,9 @@ class _ProductDetailRightSectionState
             style: ElevatedButton.styleFrom(
               backgroundColor: AppDesignSystem.primary,
               foregroundColor: AppDesignSystem.onPrimary,
-              disabledBackgroundColor: AppDesignSystem.outline.withValues(alpha: 0.5),
+              disabledBackgroundColor: AppDesignSystem.outline.withValues(
+                alpha: 0.5,
+              ),
               disabledForegroundColor: AppDesignSystem.onSurfaceVariant,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
@@ -1130,7 +1140,7 @@ class _ProductDetailRightSectionState
         // Secondary Action Buttons Row - Quick Actions
         Row(
           children: [
-          // Quick Add Shortcut Button
+            // Quick Add Shortcut Button
             Expanded(
               child: SizedBox(
                 height: 56,
@@ -1142,19 +1152,19 @@ class _ProductDetailRightSectionState
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppDesignSystem.primary,
                     side: BorderSide(
-                      color: widget.product.isInStock
-                          ? AppDesignSystem.primary
-                          : AppDesignSystem.outline,
+                      color:
+                          widget.product.isInStock
+                              ? AppDesignSystem.primary
+                              : AppDesignSystem.outline,
                     ),
                     disabledForegroundColor: AppDesignSystem.onSurfaceVariant,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusMD,
+                      ),
                     ),
                   ),
-                  icon: const Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 18,
-                  ),
+                  icon: const Icon(Icons.shopping_bag_outlined, size: 18),
                   label: const Text(
                     '+',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -1182,7 +1192,9 @@ class _ProductDetailRightSectionState
                             : AppDesignSystem.outline,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusMD,
+                    ),
                   ),
                   padding: EdgeInsets.zero,
                 ),
@@ -1218,7 +1230,9 @@ class _ProductDetailRightSectionState
                   foregroundColor: AppDesignSystem.primary,
                   side: const BorderSide(color: AppDesignSystem.outline),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                    borderRadius: BorderRadius.circular(
+                      AppDesignSystem.radiusMD,
+                    ),
                   ),
                   padding: EdgeInsets.zero,
                 ),
@@ -1743,11 +1757,7 @@ class _ProductDetailRightSectionState
     );
   }
 
-// Removed: _buildStyleItWithSection was generating duplicate "You May Also Like"
+  // Removed: _buildStyleItWithSection was generating duplicate "You May Also Like"
   // The main detail screen (product_detail_screen.dart) handles this section
   // This prevents redundant network requests and UI clutter
-
-
-
-
 }

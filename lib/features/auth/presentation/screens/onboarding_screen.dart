@@ -234,9 +234,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 height: 6,
                                 width: isActive ? 22 : 6,
                                 decoration: BoxDecoration(
-                                  color: isActive
-                                      ? Colors.white
-                                      : Colors.white.withValues(alpha: 0.35),
+                                  color:
+                                      isActive
+                                          ? Colors.white
+                                          : Colors.white.withValues(
+                                            alpha: 0.35,
+                                          ),
                                   borderRadius: BorderRadius.circular(99),
                                 ),
                               );
@@ -313,7 +316,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: Colors.white,
                                     side: BorderSide(
-                                      color: Colors.white.withValues(alpha: 0.38),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.38,
+                                      ),
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(18),
@@ -336,7 +341,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               animation: _buttonPressController,
                               builder: (context, child) {
                                 return Transform.scale(
-                                  scale: 1.0 - (_buttonPressController.value * 0.05),
+                                  scale:
+                                      1.0 -
+                                      (_buttonPressController.value * 0.05),
                                   child: child,
                                 );
                               },
@@ -380,9 +387,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ],
                   ),
+                ),
               ),
             ),
-          ),
           ),
         ],
       ),
@@ -405,20 +412,20 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final parallaxOffset = pageOffset * size.width * 0.18;
-    final scale = 1.0 - (pageOffset.abs() * 0.06).clamp(0.0, 0.06);
+    final parallaxOffset = pageOffset * size.width * 0.05;
 
     return Stack(
       children: [
-        // Hero image with subtle parallax effect
+        // Show the full image on every screen size (no crop).
         Positioned.fill(
-          child: Transform.translate(
-            offset: Offset(parallaxOffset, 0),
-            child: Transform.scale(
-              scale: scale,
+          child: ColoredBox(
+            color: Colors.black,
+            child: Transform.translate(
+              offset: Offset(parallaxOffset, 0),
               child: Image.asset(
                 page.image,
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
               ),
             ),
           ),

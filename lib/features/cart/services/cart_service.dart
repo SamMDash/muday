@@ -23,7 +23,10 @@ class CartService {
     }
   }
 
-  static Future<Map<String, dynamic>> addToCart(int productId, int quantity) async {
+  static Future<Map<String, dynamic>> addToCart(
+    int productId,
+    int quantity,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse(_apiUrl),

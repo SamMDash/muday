@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 class MultiSelectWidget<T> extends StatefulWidget {
   /// The list of selected values
   final List<T> selectedValues;
-  
+
   /// The available items to select from
   final List<MultiSelectItem<T>> items;
-  
+
   /// Callback when selection changes
   final Function(List<T>) onChanged;
-  
+
   /// Optional title for the bottom sheet
   final String? title;
-  
+
   /// Optional button text
   final String buttonText;
-  
+
   /// Optional hint text
   final String? hintText;
 
@@ -102,7 +102,7 @@ class _MultiSelectWidgetState<T> extends State<MultiSelectWidget<T>> {
                                   _selectedItems.add(item.value);
                                 } else {
                                   _selectedItems.removeWhere(
-                                    (val) => val == item.value
+                                    (val) => val == item.value,
                                   );
                                 }
                               });
@@ -145,9 +145,10 @@ class _MultiSelectWidgetState<T> extends State<MultiSelectWidget<T>> {
                       ? (widget.hintText ?? 'Select items')
                       : '${widget.selectedValues.length} items selected',
                   style: TextStyle(
-                    color: widget.selectedValues.isEmpty
-                        ? Colors.grey.shade600
-                        : Colors.black87,
+                    color:
+                        widget.selectedValues.isEmpty
+                            ? Colors.grey.shade600
+                            : Colors.black87,
                   ),
                 ),
                 const Icon(Icons.arrow_drop_down),
@@ -159,21 +160,23 @@ class _MultiSelectWidgetState<T> extends State<MultiSelectWidget<T>> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: widget.selectedValues.map((item) {
-            // Find the display name for the value
-            final display = widget.items
-                .firstWhere((element) => element.value == item)
-                .display;
-            
-            return Chip(
-              label: Text(display),
-              onDeleted: () {
-                final updatedList = List<T>.from(widget.selectedValues)
-                  ..remove(item);
-                widget.onChanged(updatedList);
-              },
-            );
-          }).toList(),
+          children:
+              widget.selectedValues.map((item) {
+                // Find the display name for the value
+                final display =
+                    widget.items
+                        .firstWhere((element) => element.value == item)
+                        .display;
+
+                return Chip(
+                  label: Text(display),
+                  onDeleted: () {
+                    final updatedList = List<T>.from(widget.selectedValues)
+                      ..remove(item);
+                    widget.onChanged(updatedList);
+                  },
+                );
+              }).toList(),
         ),
       ],
     );

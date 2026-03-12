@@ -6,16 +6,14 @@ import '../screens/shop_detail_screen.dart';
 
 class CatalogList extends ConsumerWidget {
   final List<CatalogItem> categories;
-  
+
   const CatalogList({super.key, required this.categories});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
 
     if (categories.isEmpty) {
-      return const Center(
-        child: Text('No categories available'),
-      );
+      return const Center(child: Text('No categories available'));
     }
 
     return ListView.builder(
@@ -27,14 +25,16 @@ class CatalogList extends ConsumerWidget {
 
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          child: InkWell(            onTap: () {
+          child: InkWell(
+            onTap: () {
               // Navigate to category detail screen using selected primary category
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => CatalogDetailScreen(
-                    brand: selectedPrimaryCategory,
-                    category: category.name,
-                  ),
+                  builder:
+                      (context) => CatalogDetailScreen(
+                        brand: selectedPrimaryCategory,
+                        category: category.name,
+                      ),
                 ),
               );
             },
@@ -53,7 +53,10 @@ class CatalogList extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: isHighlighted ? _getHighlightColor(category.name) : Colors.black,
+                      color:
+                          isHighlighted
+                              ? _getHighlightColor(category.name)
+                              : Colors.black,
                     ),
                   ),
                   const Icon(

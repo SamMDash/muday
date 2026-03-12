@@ -23,14 +23,19 @@ class FilterBottomSheet extends StatefulWidget {
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
   late SearchFilters _filters;
-  
+
   final List<String> _availableColors = [
-    'Red', 'Blue', 'Green', 'Yellow', 'Black', 'White', 'Brown', 'Orange'
+    'Red',
+    'Blue',
+    'Green',
+    'Yellow',
+    'Black',
+    'White',
+    'Brown',
+    'Orange',
   ];
-  
-  final List<String> _availableSizes = [
-    'XS', 'S', 'M', 'L', 'XL', 'XXL'
-  ];
+
+  final List<String> _availableSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   @override
   void initState() {
@@ -82,7 +87,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ],
             ),
           ),
-          
+
           // Filter content
           Expanded(
             child: SingleChildScrollView(
@@ -99,9 +104,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       _filters = _filters.copyWith(categories: selected);
                     }),
                   ),
-                  
+
                   SizedBox(height: AppDesignSystem.spaceLG),
-                  
+
                   // Brands
                   _buildFilterSection(
                     'Brands',
@@ -111,19 +116,19 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       _filters = _filters.copyWith(brands: selected);
                     }),
                   ),
-                  
+
                   SizedBox(height: AppDesignSystem.spaceLG),
-                  
+
                   // Price Range
                   _buildPriceRangeSection(),
-                  
+
                   SizedBox(height: AppDesignSystem.spaceLG),
-                  
+
                   // Colors
                   _buildColorSection(),
-                  
+
                   SizedBox(height: AppDesignSystem.spaceLG),
-                  
+
                   // Sizes
                   _buildFilterSection(
                     'Sizes',
@@ -133,23 +138,21 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       _filters = _filters.copyWith(sizes: selected);
                     }),
                   ),
-                  
+
                   SizedBox(height: AppDesignSystem.spaceLG),
-                  
+
                   // Toggle filters
                   _buildToggleSection(),
                 ],
               ),
             ),
           ),
-          
+
           // Apply button
           Container(
             padding: EdgeInsets.all(AppDesignSystem.spaceMD),
             decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: AppDesignSystem.outline),
-              ),
+              border: Border(top: BorderSide(color: AppDesignSystem.outline)),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -187,35 +190,36 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: AppDesignSystem.titleMedium,
-        ),
+        Text(title, style: AppDesignSystem.titleMedium),
         SizedBox(height: AppDesignSystem.spaceSM),
         Wrap(
           spacing: AppDesignSystem.spaceSM,
           runSpacing: AppDesignSystem.spaceSM,
-          children: options.map((option) {
-            final isSelected = selected.contains(option);
-            return FilterChip(
-              label: Text(option),
-              selected: isSelected,
-              onSelected: (value) {
-                final newSelected = List<String>.from(selected);
-                if (value) {
-                  newSelected.add(option);
-                } else {
-                  newSelected.remove(option);
-                }
-                onChanged(newSelected);
-              },
-              selectedColor: AppDesignSystem.primary.withValues(alpha: 0.2),
-              checkmarkColor: AppDesignSystem.primary,
-              labelStyle: TextStyle(
-                color: isSelected ? AppDesignSystem.primary : AppDesignSystem.onSurface,
-              ),
-            );
-          }).toList(),
+          children:
+              options.map((option) {
+                final isSelected = selected.contains(option);
+                return FilterChip(
+                  label: Text(option),
+                  selected: isSelected,
+                  onSelected: (value) {
+                    final newSelected = List<String>.from(selected);
+                    if (value) {
+                      newSelected.add(option);
+                    } else {
+                      newSelected.remove(option);
+                    }
+                    onChanged(newSelected);
+                  },
+                  selectedColor: AppDesignSystem.primary.withValues(alpha: 0.2),
+                  checkmarkColor: AppDesignSystem.primary,
+                  labelStyle: TextStyle(
+                    color:
+                        isSelected
+                            ? AppDesignSystem.primary
+                            : AppDesignSystem.onSurface,
+                  ),
+                );
+              }).toList(),
         ),
       ],
     );
@@ -225,10 +229,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Price Range',
-          style: AppDesignSystem.titleMedium,
-        ),
+        Text('Price Range', style: AppDesignSystem.titleMedium),
         SizedBox(height: AppDesignSystem.spaceSM),
         Row(
           children: [
@@ -279,49 +280,53 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Colors',
-          style: AppDesignSystem.titleMedium,
-        ),
+        Text('Colors', style: AppDesignSystem.titleMedium),
         SizedBox(height: AppDesignSystem.spaceSM),
         Wrap(
           spacing: AppDesignSystem.spaceSM,
           runSpacing: AppDesignSystem.spaceSM,
-          children: _availableColors.map((color) {
-            final isSelected = _filters.colors.contains(color);
-            return GestureDetector(
-              onTap: () {
-                final newColors = List<String>.from(_filters.colors);
-                if (isSelected) {
-                  newColors.remove(color);
-                } else {
-                  newColors.add(color);
-                }
-                setState(() {
-                  _filters = _filters.copyWith(colors: newColors);
-                });
-              },
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: _getColorFromName(color),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected ? AppDesignSystem.primary : AppDesignSystem.outline,
-                    width: isSelected ? 3 : 1,
+          children:
+              _availableColors.map((color) {
+                final isSelected = _filters.colors.contains(color);
+                return GestureDetector(
+                  onTap: () {
+                    final newColors = List<String>.from(_filters.colors);
+                    if (isSelected) {
+                      newColors.remove(color);
+                    } else {
+                      newColors.add(color);
+                    }
+                    setState(() {
+                      _filters = _filters.copyWith(colors: newColors);
+                    });
+                  },
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: _getColorFromName(color),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color:
+                            isSelected
+                                ? AppDesignSystem.primary
+                                : AppDesignSystem.outline,
+                        width: isSelected ? 3 : 1,
+                      ),
+                    ),
+                    child:
+                        isSelected
+                            ? Icon(
+                              Icons.check,
+                              color: _getContrastColor(
+                                _getColorFromName(color),
+                              ),
+                              size: AppDesignSystem.iconSizeSM,
+                            )
+                            : null,
                   ),
-                ),
-                child: isSelected
-                    ? Icon(
-                        Icons.check,
-                        color: _getContrastColor(_getColorFromName(color)),
-                        size: AppDesignSystem.iconSizeSM,
-                      )
-                    : null,
-              ),
-            );
-          }).toList(),
+                );
+              }).toList(),
         ),
       ],
     );
@@ -331,12 +336,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Additional Filters',
-          style: AppDesignSystem.titleMedium,
-        ),
+        Text('Additional Filters', style: AppDesignSystem.titleMedium),
         SizedBox(height: AppDesignSystem.spaceSM),
-        
+
         SwitchListTile(
           title: const Text('In Stock Only'),
           value: _filters.inStockOnly,
@@ -346,7 +348,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             });
           },
         ),
-        
+
         SwitchListTile(
           title: const Text('On Sale Only'),
           value: _filters.onSaleOnly,
@@ -356,7 +358,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             });
           },
         ),
-        
+
         SwitchListTile(
           title: const Text('New Arrivals Only'),
           value: _filters.newArrivalsOnly,
@@ -372,15 +374,24 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   Color _getColorFromName(String colorName) {
     switch (colorName.toLowerCase()) {
-      case 'red': return Colors.red;
-      case 'blue': return Colors.blue;
-      case 'green': return Colors.green;
-      case 'yellow': return Colors.yellow;
-      case 'black': return Colors.black;
-      case 'white': return Colors.white;
-      case 'brown': return Colors.brown;
-      case 'orange': return Colors.orange;
-      default: return Colors.grey;
+      case 'red':
+        return Colors.red;
+      case 'blue':
+        return Colors.blue;
+      case 'green':
+        return Colors.green;
+      case 'yellow':
+        return Colors.yellow;
+      case 'black':
+        return Colors.black;
+      case 'white':
+        return Colors.white;
+      case 'brown':
+        return Colors.brown;
+      case 'orange':
+        return Colors.orange;
+      default:
+        return Colors.grey;
     }
   }
 

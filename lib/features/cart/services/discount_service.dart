@@ -108,7 +108,7 @@ class DiscountService {
         // This could be made configurable later
         discountAmount = 9.99;
         break;
-      }
+    }
 
     // Apply maximum discount limit if set
     if (discount.maximumDiscount != null &&

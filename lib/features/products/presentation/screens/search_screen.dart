@@ -163,7 +163,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     if (value.contains('leather')) {
       return 'LEATHER';
     }
-    if (value.contains('jewell') || value.contains('jewel') || value.contains('jewelry')) {
+    if (value.contains('jewell') ||
+        value.contains('jewel') ||
+        value.contains('jewelry')) {
       return 'JEWELLERY';
     }
     if (value.contains('other') || value.contains('misc')) {
@@ -435,7 +437,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       controller: _tabController!,
                       children:
                           _brandNames
-                              .map((brand) => _buildBrandTab(brand, searchState))
+                              .map(
+                                (brand) => _buildBrandTab(brand, searchState),
+                              )
                               .toList(),
                     ),
           ),
@@ -502,9 +506,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         );
   }
 
-
-
-  Widget _buildTabContent(List<Product> filteredProducts, String tabName, {bool isSearching = false}) {
+  Widget _buildTabContent(
+    List<Product> filteredProducts,
+    String tabName, {
+    bool isSearching = false,
+  }) {
     if (filteredProducts.isEmpty) {
       // Wrap in ListView to make it scrollable for RefreshIndicator
       return ListView(
@@ -570,13 +576,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
           // Product list
           SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final product = filteredProducts[index];
-                return _buildProductCard(product);
-              },
-              childCount: filteredProducts.length,
-            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final product = filteredProducts[index];
+              return _buildProductCard(product);
+            }, childCount: filteredProducts.length),
           ),
         ],
       );
@@ -657,13 +660,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
         // Product list
         SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final product = filteredProducts[index];
-              return _buildProductCard(product);
-            },
-            childCount: filteredProducts.length,
-          ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final product = filteredProducts[index];
+            return _buildProductCard(product);
+          }, childCount: filteredProducts.length),
         ),
       ],
     );
@@ -701,28 +701,31 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                 width: 100,
                 height: 100,
                 color: Colors.grey[100],
-                child: imageUrl != null && imageUrl.isNotEmpty
-                    ? imageUrl.startsWith('assets/')
-                        ? Image.asset(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.shopping_bag_outlined,
-                              color: Colors.grey[400],
-                            ),
-                          )
-                        : Image.network(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.shopping_bag_outlined,
-                              color: Colors.grey[400],
-                            ),
-                          )
-                    : Icon(
-                        Icons.shopping_bag_outlined,
-                        color: Colors.grey[400],
-                      ),
+                child:
+                    imageUrl != null && imageUrl.isNotEmpty
+                        ? imageUrl.startsWith('assets/')
+                            ? Image.asset(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (_, __, ___) => Icon(
+                                    Icons.shopping_bag_outlined,
+                                    color: Colors.grey[400],
+                                  ),
+                            )
+                            : Image.network(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (_, __, ___) => Icon(
+                                    Icons.shopping_bag_outlined,
+                                    color: Colors.grey[400],
+                                  ),
+                            )
+                        : Icon(
+                          Icons.shopping_bag_outlined,
+                          color: Colors.grey[400],
+                        ),
               ),
             ),
             const SizedBox(width: 12),
@@ -749,10 +752,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       product.brand,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   const SizedBox(height: 6),
                   // Price and discount
@@ -800,10 +800,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       const SizedBox(width: 2),
                       Text(
                         '(${product.numReviews})',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -817,7 +814,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildPopularSearches(String tabName) {
-    final products = _filterProductsForTab(ref.read(searchProvider).allProducts, tabName);
+    final products = _filterProductsForTab(
+      ref.read(searchProvider).allProducts,
+      tabName,
+    );
     final popularSearches = _getPopularSearchesFromProducts(products);
 
     return Column(
@@ -851,7 +851,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildPagesSection(String tabName) {
-    final products = _filterProductsForTab(ref.read(searchProvider).allProducts, tabName);
+    final products = _filterProductsForTab(
+      ref.read(searchProvider).allProducts,
+      tabName,
+    );
     final pages = _getPagesFromProducts(products, tabName);
 
     return Column(
@@ -902,31 +905,46 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final terms = <String, int>{};
 
     for (final product in products) {
-      final words = product.name
-          .toLowerCase()
-          .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
-          .split(RegExp(r'\s+'))
-          .where((w) => w.length > 2)
-          .toSet();
+      final words =
+          product.name
+              .toLowerCase()
+              .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
+              .split(RegExp(r'\s+'))
+              .where((w) => w.length > 2)
+              .toSet();
 
       for (final word in words) {
         terms[word] = (terms[word] ?? 0) + 1;
       }
     }
 
-    final sorted = terms.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final sorted =
+        terms.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
 
     return sorted.take(5).map((entry) => entry.key).toList();
   }
 
   int _getSearchCount(String search, String tabName) {
-    final products = _filterProductsForTab(ref.read(searchProvider).allProducts, tabName);
-    return products.where((p) => p.name.toLowerCase().contains(search.toLowerCase())).length;
+    final products = _filterProductsForTab(
+      ref.read(searchProvider).allProducts,
+      tabName,
+    );
+    return products
+        .where((p) => p.name.toLowerCase().contains(search.toLowerCase()))
+        .length;
   }
 
-  List<Map<String, String>> _getPagesFromProducts(List<Product> products, String tabName) {
-    final brands = products.map((p) => p.brand).where((b) => b.trim().isNotEmpty).toSet().take(3).toList();
+  List<Map<String, String>> _getPagesFromProducts(
+    List<Product> products,
+    String tabName,
+  ) {
+    final brands =
+        products
+            .map((p) => p.brand)
+            .where((b) => b.trim().isNotEmpty)
+            .toSet()
+            .take(3)
+            .toList();
     if (brands.isEmpty) {
       return [
         {'title': '$tabName Collection'},
@@ -938,15 +956,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     return brands.map((brand) => {'title': '$brand Collection'}).toList();
   }
 
+  // ignore: unused_element
   Widget _buildProductGrid(List<Product> products) {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       itemCount: products.length,
       itemBuilder: (context, index) {
         final product = products[index];
-        final imageUrl = product.images.isNotEmpty
-            ? product.images.first
-            : null;
+        final imageUrl =
+            product.images.isNotEmpty ? product.images.first : null;
         final hasDiscount = (product.discount ?? 0) > 0;
 
         return GestureDetector(
@@ -954,7 +972,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ProductDetailScreen(productId: product.id),
+                builder:
+                    (context) => ProductDetailScreen(productId: product.id),
               ),
             );
           },
@@ -976,28 +995,31 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     width: 100,
                     height: 100,
                     color: Colors.grey[100],
-                    child: imageUrl != null && imageUrl.isNotEmpty
-                        ? imageUrl.startsWith('assets/')
-                            ? Image.asset(
-                                imageUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Icon(
-                                  Icons.shopping_bag_outlined,
-                                  color: Colors.grey[400],
-                                ),
-                              )
-                            : Image.network(
-                                imageUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Icon(
-                                  Icons.shopping_bag_outlined,
-                                  color: Colors.grey[400],
-                                ),
-                              )
-                        : Icon(
-                            Icons.shopping_bag_outlined,
-                            color: Colors.grey[400],
-                          ),
+                    child:
+                        imageUrl != null && imageUrl.isNotEmpty
+                            ? imageUrl.startsWith('assets/')
+                                ? Image.asset(
+                                  imageUrl,
+                                  fit: BoxFit.cover,
+                                  errorBuilder:
+                                      (_, __, ___) => Icon(
+                                        Icons.shopping_bag_outlined,
+                                        color: Colors.grey[400],
+                                      ),
+                                )
+                                : Image.network(
+                                  imageUrl,
+                                  fit: BoxFit.cover,
+                                  errorBuilder:
+                                      (_, __, ___) => Icon(
+                                        Icons.shopping_bag_outlined,
+                                        color: Colors.grey[400],
+                                      ),
+                                )
+                            : Icon(
+                              Icons.shopping_bag_outlined,
+                              color: Colors.grey[400],
+                            ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1096,13 +1118,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Widget _buildBrandTab(String brandName, SearchState searchState) {
     // Determine if user is actively searching
     final isSearching = searchState.query.isNotEmpty;
-    
+
     // Use search results if searching, otherwise use all products
-    final productsToFilter = isSearching ? searchState.searchResults : searchState.allProducts;
-    
+    final productsToFilter =
+        isSearching ? searchState.searchResults : searchState.allProducts;
+
     // Filter products for this brand/tab
     final filteredProducts = _filterProductsForTab(productsToFilter, brandName);
-    
+
     // Wrap with RefreshIndicator for pull-to-refresh functionality
     return RefreshIndicator(
       onRefresh: () async {
@@ -1113,7 +1136,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ref.read(searchProvider.notifier).updateQuery(searchState.query);
         }
       },
-      child: _buildTabContent(filteredProducts, brandName, isSearching: isSearching),
+      child: _buildTabContent(
+        filteredProducts,
+        brandName,
+        isSearching: isSearching,
+      ),
     );
   }
 
