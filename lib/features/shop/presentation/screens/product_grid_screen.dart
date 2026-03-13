@@ -215,7 +215,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       countInStock: product.countInStock,
       numReviews: product.numReviews,
       rating: product.rating,
-      material: product.material,
+      manufacturer: product.manufacturer,
       discount: product.discount ?? 0.0,
       isNew: product.isNewArrival,
     );

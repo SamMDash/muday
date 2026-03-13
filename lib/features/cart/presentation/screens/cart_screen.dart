@@ -567,7 +567,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
       countInStock: realProduct.countInStock,
       numReviews: realProduct.numReviews,
       rating: realProduct.rating,
-      material: realProduct.material,
+      manufacturer: realProduct.manufacturer,
       discount: realProduct.discount ?? 0.0,
       isNew: realProduct.isNew,
     );

@@ -263,7 +263,7 @@ class CartNotifier extends StateNotifier<CartState> {
               countInStock: 0,
               numReviews: 0,
               rating: 0.0,
-              material: '',
+              manufacturer: '',
             ),
       );
 
@@ -316,7 +316,7 @@ class CartNotifier extends StateNotifier<CartState> {
       countInStock: product.countInStock,
       numReviews: product.numReviews,
       rating: product.rating,
-      material: product.material,
+      manufacturer: product.manufacturer,
     );
 
     await addToCart(cartItem);

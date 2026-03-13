@@ -30,7 +30,7 @@ class CartItem {
     countInStock,
     numReviews,
     rating,
-    material,
+    manufacturer,
     discount,
     isNew,
   );
@@ -49,7 +49,7 @@ class CartItem {
   final int countInStock; // Added field
   final int numReviews; // Added field
   final double rating; // Added field
-  final String material; // Added field
+  final String manufacturer; // Added field
   final double discount; // Added field for product discount
   final bool isNew; // Added field to indicate if product is new
   const CartItem({
@@ -68,7 +68,7 @@ class CartItem {
     required this.countInStock,
     required this.numReviews,
     required this.rating,
-    required this.material,
+    this.manufacturer = '',
     this.discount = 0.0, // Default to 0 if not specified
     this.isNew = false, // Default to false if not specified
   });
@@ -89,7 +89,7 @@ class CartItem {
     int? countInStock,
     int? numReviews,
     double? rating,
-    String? material,
+    String? manufacturer,
     double? discount,
     bool? isNew,
   }) {
@@ -109,7 +109,7 @@ class CartItem {
       countInStock: countInStock ?? this.countInStock,
       numReviews: numReviews ?? this.numReviews,
       rating: rating ?? this.rating,
-      material: material ?? this.material,
+      manufacturer: manufacturer ?? this.manufacturer,
       discount: discount ?? this.discount,
       isNew: isNew ?? this.isNew,
     );
@@ -130,7 +130,7 @@ class CartItem {
     int countInStock = 0;
     int numReviews = 0;
     double rating = 0.0;
-    String material = '';
+    String manufacturer = '';
     String imageUrl = '';
     double discount = 0.0; // Added discount field
     bool isNew = false; // Added isNew field
@@ -162,7 +162,7 @@ class CartItem {
       countInStock = _toInt(productData['countInStock']);
       numReviews = _toInt(productData['numReviews']);
       rating = _toDouble(productData['rating']);
-      material = productData['material'] ?? '';
+      manufacturer = productData['manufacturer'] ?? '';
       discount = _toDouble(productData['discount']); // Extract discount
       isNew = productData['isNew'] ?? false; // Extract isNew
 
@@ -198,7 +198,7 @@ class CartItem {
       countInStock = _toInt(json['countInStock']);
       numReviews = _toInt(json['numReviews']);
       rating = _toDouble(json['rating']);
-      material = json['material'] ?? '';
+      manufacturer = json['manufacturer'] ?? '';
       discount = _toDouble(json['discount']); // Extract discount
       isNew = json['isNew'] ?? false; // Extract isNew
       imageUrl = json['image'] ?? '';
@@ -219,7 +219,7 @@ class CartItem {
       countInStock: countInStock,
       numReviews: numReviews,
       rating: rating,
-      material: material,
+      manufacturer: manufacturer,
       discount: discount, // Include discount
       isNew: isNew, // Include isNew
     );
@@ -260,7 +260,7 @@ class CartItem {
       'countInStock': countInStock,
       'numReviews': numReviews,
       'rating': rating,
-      'material': material,
+      'manufacturer': manufacturer,
       'discount': discount, // Include discount
       'isNew': isNew, // Include isNew
     };
@@ -283,7 +283,7 @@ class CartItem {
         color == other.color &&
         images == other.images &&
         brand == other.brand &&
-        material == other.material;
+        manufacturer == other.manufacturer;
   }
 
   bool _metadataEqual(CartItem other) {

@@ -130,7 +130,7 @@ class CartItemWidget extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  item.material.isNotEmpty ? item.material : '-',
+                  item.color.isNotEmpty ? item.color.first : '-',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -427,7 +427,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
   void initState() {
     super.initState();
     selectedColor = widget.item.color.isNotEmpty ? widget.item.color.first : '';
-    selectedSize = widget.item.material;
+    selectedSize = '';
     selectedQuantity = widget.item.quantity;
     _fetchProductData();
   }
@@ -477,12 +477,8 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
       countInStock: widget.item.countInStock,
       rating: widget.item.rating,
       numReviews: widget.item.numReviews,
-      material: widget.item.material,
-      style: '',
-      occasion: [],
-      tags: [],
+      manufacturer: widget.item.manufacturer,
       discount: widget.item.discount,
-      specifications: [],
       reviews: [],
       thumbnailUrl: widget.item.imageUrl,
       isNewArrival: widget.item.isNew,
@@ -496,12 +492,9 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
       rejectionReason: null,
       sku: null,
       metaDescription: null,
-      keywords: [],
       slug: null,
       createdAt: null,
       updatedAt: null,
-      careInstructions: [],
-      features: [],
       originalPrice: widget.item.price,
       variants: [],
       hasWarranty: false,
@@ -817,7 +810,6 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                               );
                               final updatedItem = widget.item.copyWith(
                                 color: [selectedColor],
-                                material: selectedSize,
                                 quantity: selectedQuantity,
                               );
                               cartNotifier.removeFromCart(

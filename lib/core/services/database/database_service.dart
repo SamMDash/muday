@@ -97,7 +97,7 @@ class DatabaseService {
           'countInStock': product.countInStock,
           'rating': product.rating,
           'numReviews': product.numReviews,
-          'material': product.material,
+          'manufacturer': product.manufacturer,
           'discount': product.discount,
         }),
         'lastUpdated': now,

@@ -25,7 +25,7 @@ class ProductCard extends ConsumerStatefulWidget {
   final int countInStock;
   final double rating;
   final int numReviews;
-  final String material;
+  final String manufacturer;
   final double? discount;
   final VoidCallback onPress;
   final VoidCallback? onRemove;
@@ -60,7 +60,7 @@ class ProductCard extends ConsumerStatefulWidget {
     required this.countInStock,
     required this.rating,
     required this.numReviews,
-    required this.material,
+    required this.manufacturer,
     this.discount,
     required this.onPress,
     this.onRemove,
@@ -109,7 +109,7 @@ class ProductCard extends ConsumerStatefulWidget {
          countInStock: product.stock,
          rating: product.rating,
          numReviews: product.reviewCount,
-         material: product.material,
+         manufacturer: product.manufacturer,
          discount: product.discountPercentage,
          onPress: onPress,
          heroTag: heroTag,

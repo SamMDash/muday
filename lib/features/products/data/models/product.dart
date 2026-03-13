@@ -14,6 +14,8 @@ class Product {
   final String currency; // Currency code (e.g., 'USD', 'ETB', 'EUR')
   final String category; // Unified category name from the catalog structure
   final String brand;
+  final String manufacturer; // Manufacturer name
+  final String pricingStrategy; // Pricing strategy: fixed/dynamic/negotiable
   final String section; // Section within the category
   final List<String> colors;
   final List<String> sizes;
@@ -21,12 +23,8 @@ class Product {
   final int countInStock;
   final double rating;
   final int numReviews;
-  final String material;
-  final String style; // NEW: Product style (e.g., "Casual", "Formal")
-  final List<String> occasion; // NEW: Occasions (e.g., ["Date Night", "Work"])
   final List<String> tags; // NEW: Product tags for search and categorization
   final double? discount;
-  final List<String> specifications;
   final List<Review> reviews;
   final String? thumbnailUrl;
   final bool isNewArrival;
@@ -40,12 +38,9 @@ class Product {
   final String? rejectionReason; // Reason for rejection if rejected
   final String? sku; // NEW: Product SKU
   final String? metaDescription; // NEW: SEO meta description
-  final List<String> keywords; // NEW: SEO keywords
   final String? slug; // NEW: URL slug
   final DateTime? createdAt; // NEW: Creation timestamp
   final DateTime? updatedAt; // NEW: Last update timestamp
-  final List<String> careInstructions;
-  final List<String> features;
   // Add missing field for originalPrice
   final double originalPrice;
   final List<Map<String, dynamic>>
@@ -203,6 +198,8 @@ class Product {
     this.currency = 'ETB', // Default to ETB (Ethiopian Birr)
     required this.category,
     required this.brand,
+    this.manufacturer = '',
+    this.pricingStrategy = 'fixed',
     this.section = '',
     required this.colors,
     this.sizes = const [],
@@ -210,11 +207,8 @@ class Product {
     required this.countInStock,
     required this.rating,
     required this.numReviews,
-    required this.material,
-    this.style = '',
     this.tags = const [],
     this.discount,
-    required this.specifications,
     required this.reviews,
     this.thumbnailUrl,
     this.selectedColor,
@@ -225,13 +219,9 @@ class Product {
     this.rejectionReason,
     this.sku,
     this.metaDescription,
-    this.keywords = const [],
     this.slug,
     this.createdAt,
     this.updatedAt,
-    this.careInstructions = const [],
-    this.features = const [],
-    this.occasion = const [],
     this.originalPrice = 0.0,
     this.variants = const [],
     this.isNewArrival = false,
@@ -294,6 +284,8 @@ class Product {
             'ETB', // Default to ETB if not provided
         category: json['category']?.toString() ?? '',
         brand: json['brand']?.toString() ?? '',
+        manufacturer: json['manufacturer']?.toString() ?? '',
+        pricingStrategy: json['pricingStrategy']?.toString() ?? 'fixed',
         section: json['section']?.toString() ?? '',
         colors: _toStringList(json['color'] ?? json['colors']),
         sizes: _toStringList(json['size'] ?? json['sizes']),
@@ -301,11 +293,8 @@ class Product {
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
         numReviews: _toInt(json['numReviews']),
-        material: json['material']?.toString() ?? '',
-        style: json['style']?.toString() ?? '',
         tags: _toStringList(json['tags']),
         discount: json['discount'] != null ? _toDouble(json['discount']) : null,
-        specifications: _toStringList(json['specifications']),
         reviews:
             (json['reviews'] as List<dynamic>?)
                 ?.map((reviewJson) => Review.fromJson(reviewJson))
@@ -313,7 +302,6 @@ class Product {
             [],
         thumbnailUrl: parsedThumbnail,
         // map server `isNewArrival` directly
-        occasion: _toStringList(json['occasion']),
         originalPrice: _toDouble(json['originalPrice']),
         isNewArrival: json['isNewArrival'] ?? false,
         isBestseller: json['isBestseller'] ?? false,
@@ -332,7 +320,6 @@ class Product {
         rejectionReason: json['rejectionReason']?.toString(),
         sku: json['sku']?.toString(),
         metaDescription: json['metaDescription']?.toString(),
-        keywords: _toStringList(json['keywords']),
         slug: json['slug']?.toString(),
         createdAt:
             json['createdAt'] != null
@@ -366,6 +353,8 @@ class Product {
       'originalPrice': originalPrice,
       'category': category,
       'brand': brand,
+      'manufacturer': manufacturer,
+      'pricingStrategy': pricingStrategy,
       'section': section,
       'colors': colors,
       'sizes': sizes,
@@ -373,12 +362,8 @@ class Product {
       'countInStock': countInStock,
       'rating': rating,
       'numReviews': numReviews,
-      'material': material,
-      'style': style,
-      'occasion': occasion,
       'tags': tags,
       'discount': discount,
-      'specifications': specifications,
       'reviews': reviews.map((review) => review.toJson()).toList(),
       'thumbnailUrl': thumbnailUrl,
       'isNewArrival': isNewArrival,
@@ -392,7 +377,6 @@ class Product {
       'rejectionReason': rejectionReason,
       'sku': sku,
       'metaDescription': metaDescription,
-      'keywords': keywords,
       'slug': slug,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
@@ -416,11 +400,10 @@ class Product {
     int? countInStock,
     double? rating,
     int? numReviews,
-    String? material,
-    String? style,
+    String? manufacturer,
+    String? pricingStrategy,
     List<String>? tags,
     double? discount,
-    List<String>? specifications,
     List<Review>? reviews,
     String? thumbnailUrl,
     bool? isNew,
@@ -432,7 +415,6 @@ class Product {
     String? rejectionReason,
     String? sku,
     String? metaDescription,
-    List<String>? keywords,
     String? slug,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -452,11 +434,10 @@ class Product {
       countInStock: countInStock ?? this.countInStock,
       rating: rating ?? this.rating,
       numReviews: numReviews ?? this.numReviews,
-      material: material ?? this.material,
-      style: style ?? this.style,
+      manufacturer: manufacturer ?? this.manufacturer,
+      pricingStrategy: pricingStrategy ?? this.pricingStrategy,
       tags: tags ?? this.tags,
       discount: discount ?? this.discount,
-      specifications: specifications ?? this.specifications,
       reviews: reviews ?? this.reviews,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       // preserve isNewArrival via isNew param for backward compat
@@ -469,7 +450,6 @@ class Product {
       rejectionReason: rejectionReason ?? this.rejectionReason,
       sku: sku ?? this.sku,
       metaDescription: metaDescription ?? this.metaDescription,
-      keywords: keywords ?? this.keywords,
       slug: slug ?? this.slug,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

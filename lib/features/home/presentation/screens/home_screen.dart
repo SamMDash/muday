@@ -763,7 +763,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 countInStock: product.countInStock,
                                 rating: product.rating.toDouble(),
                                 numReviews: product.numReviews,
-                                material: product.material,
+                                manufacturer: product.manufacturer,
                                 discount: (product.discount ?? 0.0).toDouble(),
                                 isNew: product.isNew,
                                 isFavorite: wishlistState.isInWishlist(

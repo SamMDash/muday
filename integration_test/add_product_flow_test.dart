@@ -28,7 +28,6 @@ void main() {
         findsWidgets,
       );
 
-      print('✓ Successfully navigated to Add Product screen');
     });
 
     testWidgets('Test product name field validation', (WidgetTester tester) async {
@@ -38,7 +37,6 @@ void main() {
       // Find and test product name field
       final Finder nameFields = find.byType(TextFormField);
       if (nameFields.evaluate().isEmpty) {
-        print('⚠ Product name field not found');
         return;
       }
 
@@ -48,7 +46,6 @@ void main() {
 
       // Verify text was entered
       expect(find.text('Test Product Name'), findsOneWidget);
-      print('✓ Product name field accepts input');
 
       // Test validation: try to submit with long name (>200 chars)
       await tester.enterText(nameFields.first, 'a' * 201);
@@ -57,7 +54,6 @@ void main() {
       // Check if validation error appears
       final errorFinder = find.text('Product name must not exceed 200 characters');
       if (errorFinder.evaluate().isNotEmpty) {
-        print('✓ Product name validation works (max 200 chars)');
       }
     });
 
@@ -71,14 +67,12 @@ void main() {
           find.widgetWithText(TextFormField, 'Selling Price');
 
       if (priceFieldFinder.evaluate().isEmpty) {
-        print('⚠ Price field not found');
         return;
       }
 
       // Test valid price
       await tester.enterText(priceFieldFinder, '99.99');
       await tester.pumpAndSettle();
-      print('✓ Price field accepts valid price');
 
       // Test invalid price (negative)
       await tester.enterText(priceFieldFinder, '-50');
@@ -86,7 +80,6 @@ void main() {
 
       final errorFinder = find.text('Price must be greater than 0');
       if (errorFinder.evaluate().isNotEmpty) {
-        print('✓ Price validation prevents negative values');
       }
     });
 
@@ -100,14 +93,12 @@ void main() {
           find.widgetWithText(TextFormField, 'Discount %');
 
       if (discountFieldFinder.evaluate().isEmpty) {
-        print('⚠ Discount field not found');
         return;
       }
 
       // Test valid discount (0-100)
       await tester.enterText(discountFieldFinder, '25');
       await tester.pumpAndSettle();
-      print('✓ Discount field accepts valid percentage');
 
       // Test invalid discount (>100)
       await tester.enterText(discountFieldFinder, '150');
@@ -115,7 +106,6 @@ void main() {
 
       final errorFinder = find.text('Discount cannot exceed 100%');
       if (errorFinder.evaluate().isNotEmpty) {
-        print('✓ Discount validation prevents >100%');
       }
     });
 
@@ -129,14 +119,12 @@ void main() {
           find.widgetWithText(TextFormField, 'Stock Quantity');
 
       if (stockFieldFinder.evaluate().isEmpty) {
-        print('⚠ Stock field not found');
         return;
       }
 
       // Test valid stock
       await tester.enterText(stockFieldFinder, '100');
       await tester.pumpAndSettle();
-      print('✓ Stock field accepts valid quantity');
 
       // Test invalid stock (negative)
       await tester.enterText(stockFieldFinder, '-10');
@@ -144,7 +132,6 @@ void main() {
 
       final errorFinder = find.text('Stock cannot be negative');
       if (errorFinder.evaluate().isNotEmpty) {
-        print('✓ Stock validation prevents negative values');
       }
     });
 
@@ -158,14 +145,12 @@ void main() {
           find.widgetWithText(TextFormField, 'SKU');
 
       if (skuFieldFinder.evaluate().isEmpty) {
-        print('⚠ SKU field not found');
         return;
       }
 
       // Test valid SKU
       await tester.enterText(skuFieldFinder, 'SKU-123-ABC');
       await tester.pumpAndSettle();
-      print('✓ SKU field accepts valid SKU');
 
       // Test invalid SKU (too short)
       await tester.enterText(skuFieldFinder, 'AB');
@@ -173,7 +158,6 @@ void main() {
 
       final errorFinder = find.text('SKU must be at least 3 characters');
       if (errorFinder.evaluate().isNotEmpty) {
-        print('✓ SKU validation enforces minimum length');
       }
     });
 
@@ -187,7 +171,6 @@ void main() {
           find.widgetWithText(TextFormField, 'Description');
 
       if (descriptionFieldFinder.evaluate().isEmpty) {
-        print('⚠ Description field not found');
         return;
       }
 
@@ -196,7 +179,6 @@ void main() {
           'This is a detailed product description with enough characters.';
       await tester.enterText(descriptionFieldFinder, validDesc);
       await tester.pumpAndSettle();
-      print('✓ Description field accepts valid input');
 
       // Test too short description
       await tester.enterText(descriptionFieldFinder, 'short');
@@ -204,7 +186,6 @@ void main() {
 
       final errorFinder = find.text('Description must be at least 10 characters');
       if (errorFinder.evaluate().isNotEmpty) {
-        print('✓ Description validation enforces minimum length');
       }
     });
 
@@ -226,7 +207,6 @@ void main() {
       });
 
       if (nextButton.evaluate().isEmpty) {
-        print('⚠ Next button not found - step navigation might not be visible');
         return;
       }
 
@@ -235,7 +215,6 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should stay on same step if validation fails
-      print('✓ Form step navigation button found');
     });
 
     testWidgets('Test real form submission with valid data',
@@ -244,7 +223,6 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
-      print('✓ Form submission test structure ready');
     });
 
     testWidgets('Test text input formatting with separators',
@@ -262,7 +240,6 @@ void main() {
       });
 
       if (priceFields.evaluate().isNotEmpty) {
-        print('✓ Price field configured for decimal input');
       }
 
       // Test stock field formatting (should only allow integers)
@@ -274,7 +251,6 @@ void main() {
       });
 
       if (stockFields.evaluate().isNotEmpty) {
-        print('✓ Stock field configured for numeric input');
       }
     });
 
@@ -285,13 +261,7 @@ void main() {
       // Look for asterisks (*) indicating required fields
       final Finder requiredIndicators = find.text('*');
 
-      if (requiredIndicators.evaluate().isNotEmpty) {
-        print(
-          '✓ Required field indicators present (${requiredIndicators.evaluate().length} fields)',
-        );
-      } else {
-        print('⚠ No required field indicators found');
-      }
+      expect(requiredIndicators, findsWidgets);
     });
 
     testWidgets('Test validation error display and clearing',
@@ -302,7 +272,6 @@ void main() {
       // Find first form field
       final Finder formFields = find.byType(TextFormField);
       if (formFields.evaluate().isEmpty) {
-        print('⚠ No form fields found');
         return;
       }
 
@@ -318,15 +287,13 @@ void main() {
       await tester.enterText(formFields.first, 'Valid Input');
       await tester.pumpAndSettle();
 
-      print('✓ Form field validation error handling works');
     });
 
     testWidgets('Test form responsiveness on different screen sizes',
         (WidgetTester tester) async {
       // Test mobile size
-      addTearDown(tester.binding.window.clearPhysicalSizeTestValue);
-      tester.binding.window.physicalSizeTestValue = const Size(400, 800);
-      addTearDown(tester.binding.window.clearPhysicalSizeTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.physicalSize = const Size(400, 800);
 
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -335,7 +302,6 @@ void main() {
       final Finder formElements = find.byType(TextFormField);
       expect(formElements.evaluate().length, greaterThan(0));
 
-      print('✓ Form is responsive on mobile screens');
     });
   });
 }

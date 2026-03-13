@@ -136,16 +136,10 @@ class ProductDraft {
   final String? price;
   final String? brand;
   final String? manufacturer;
-  final String? modelNumber;
   final String? sku;
-  final String? warranty;
-  final String? originCountry;
   final String? stock;
   final String? discount;
-  final String condition;
-  final bool isDigitalProduct;
-  final bool requiresShipping;
-  final bool isTaxable;
+  final String pricingStrategy;
   final bool isNewArrival;
   final bool isBestseller;
   final bool isOnSale;
@@ -162,16 +156,10 @@ class ProductDraft {
     this.price,
     this.brand,
     this.manufacturer,
-    this.modelNumber,
     this.sku,
-    this.warranty,
-    this.originCountry,
     this.stock,
     this.discount,
-    this.condition = 'new',
-    this.isDigitalProduct = false,
-    this.requiresShipping = true,
-    this.isTaxable = true,
+    this.pricingStrategy = 'fixed',
     this.isNewArrival = true,
     this.isBestseller = false,
     this.isOnSale = false,
@@ -191,16 +179,10 @@ class ProductDraft {
       'price': price,
       'brand': brand,
       'manufacturer': manufacturer,
-      'modelNumber': modelNumber,
       'sku': sku,
-      'warranty': warranty,
-      'originCountry': originCountry,
       'stock': stock,
       'discount': discount,
-      'condition': condition,
-      'isDigitalProduct': isDigitalProduct,
-      'requiresShipping': requiresShipping,
-      'isTaxable': isTaxable,
+      'pricingStrategy': pricingStrategy,
       'isNewArrival': isNewArrival,
       'isBestseller': isBestseller,
       'isOnSale': isOnSale,
@@ -220,16 +202,10 @@ class ProductDraft {
       price: json['price'] as String?,
       brand: json['brand'] as String?,
       manufacturer: json['manufacturer'] as String?,
-      modelNumber: json['modelNumber'] as String?,
       sku: json['sku'] as String?,
-      warranty: json['warranty'] as String?,
-      originCountry: json['originCountry'] as String?,
       stock: json['stock'] as String?,
       discount: json['discount'] as String?,
-      condition: json['condition'] as String? ?? 'new',
-      isDigitalProduct: json['isDigitalProduct'] as bool? ?? false,
-      requiresShipping: json['requiresShipping'] as bool? ?? true,
-      isTaxable: json['isTaxable'] as bool? ?? true,
+      pricingStrategy: json['pricingStrategy'] as String? ?? 'fixed',
       isNewArrival: json['isNewArrival'] as bool? ?? true,
       isBestseller: json['isBestseller'] as bool? ?? false,
       isOnSale: json['isOnSale'] as bool? ?? false,
@@ -252,16 +228,10 @@ class ProductDraft {
     String? price,
     String? brand,
     String? manufacturer,
-    String? modelNumber,
     String? sku,
-    String? warranty,
-    String? originCountry,
     String? stock,
     String? discount,
-    String? condition,
-    bool? isDigitalProduct,
-    bool? requiresShipping,
-    bool? isTaxable,
+    String? pricingStrategy,
     bool? isNewArrival,
     bool? isBestseller,
     bool? isOnSale,
@@ -277,16 +247,10 @@ class ProductDraft {
       price: price ?? this.price,
       brand: brand ?? this.brand,
       manufacturer: manufacturer ?? this.manufacturer,
-      modelNumber: modelNumber ?? this.modelNumber,
       sku: sku ?? this.sku,
-      warranty: warranty ?? this.warranty,
-      originCountry: originCountry ?? this.originCountry,
       stock: stock ?? this.stock,
       discount: discount ?? this.discount,
-      condition: condition ?? this.condition,
-      isDigitalProduct: isDigitalProduct ?? this.isDigitalProduct,
-      requiresShipping: requiresShipping ?? this.requiresShipping,
-      isTaxable: isTaxable ?? this.isTaxable,
+      pricingStrategy: pricingStrategy ?? this.pricingStrategy,
       isNewArrival: isNewArrival ?? this.isNewArrival,
       isBestseller: isBestseller ?? this.isBestseller,
       isOnSale: isOnSale ?? this.isOnSale,

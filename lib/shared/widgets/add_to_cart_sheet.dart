@@ -114,15 +114,11 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
               ? (prod.rating as int).toDouble()
               : prod.rating ?? 0.0,
       numReviews: prod.numReviews ?? 0,
-      material: prod.material ?? '',
-      style: '',
-      occasion: [],
-      tags: [],
+      manufacturer: (prod.manufacturer ?? '') is String ? prod.manufacturer ?? '' : '',
       discount:
           (prod.discount ?? 0.0) is int
               ? (prod.discount as int).toDouble()
               : prod.discount ?? 0.0,
-      specifications: [],
       reviews: [],
       thumbnailUrl:
           prod.imageUrl ??
@@ -138,12 +134,9 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       rejectionReason: null,
       sku: null,
       metaDescription: null,
-      keywords: [],
       slug: null,
       createdAt: null,
       updatedAt: null,
-      careInstructions: [],
-      features: [],
       originalPrice:
           (prod.price ?? 0.0) is int
               ? (prod.price as int).toDouble()
@@ -539,7 +532,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       countInStock: prod.countInStock,
       numReviews: prod.numReviews,
       rating: prod.rating,
-      material: selectedSize,
+      manufacturer: fullProduct?.manufacturer ?? '',
       discount: prod.discount ?? 0.0,
       isNew: prod.isNewArrival,
     );

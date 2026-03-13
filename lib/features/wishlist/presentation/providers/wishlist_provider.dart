@@ -194,7 +194,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
               countInStock: 0,
               numReviews: 0,
               rating: 0.0,
-              material: '',
+              manufacturer: '',
               discount: 0.0,
               isNew: false,
             ),

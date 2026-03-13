@@ -253,7 +253,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       countInStock: product.countInStock ?? 0,
       numReviews: product.numReviews ?? 0,
       rating: product.rating ?? 0.0,
-      material: product.material ?? '',
+      manufacturer: product.manufacturer,
       discount: product.discount ?? 0.0,
       isNew: false,
     );

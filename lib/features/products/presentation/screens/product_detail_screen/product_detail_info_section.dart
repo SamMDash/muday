@@ -167,9 +167,6 @@ class _ProductDetailRightSectionState
           _buildActionButtons(theme),
           SizedBox(height: AppDesignSystem.spaceXL),
 
-          // Product Features/Highlights
-          if (widget.product.features.isNotEmpty) _buildProductFeatures(theme),
-
           // Expandable Sections
           _buildExpandableDescription(theme),
           SizedBox(height: AppDesignSystem.spaceSM),
@@ -1370,73 +1367,6 @@ class _ProductDetailRightSectionState
     );
   }
 
-  Widget _buildProductFeatures(ThemeData theme) {
-    return Container(
-      margin: EdgeInsets.only(bottom: AppDesignSystem.spaceLG),
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        border: Border.all(color: AppDesignSystem.outline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.star_outline, size: 20),
-              SizedBox(width: AppDesignSystem.spaceXS),
-              Text(
-                'Key Features',
-                style: AppDesignSystem.titleMedium.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppDesignSystem.spaceSM),
-          // Show features if available, otherwise show "no data" message
-          if (widget.product.features.isEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceSM),
-              child: Text(
-                'No feature information available',
-                style: AppDesignSystem.bodyMedium.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            )
-          else
-            ...widget.product.features
-                .take(5)
-                .map(
-                  (feature) => Padding(
-                    padding: EdgeInsets.only(bottom: AppDesignSystem.spaceXS),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: AppDesignSystem.success,
-                        ),
-                        SizedBox(width: AppDesignSystem.spaceXS),
-                        Expanded(
-                          child: Text(
-                            feature,
-                            style: AppDesignSystem.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildExpandableDescription(ThemeData theme) {
     return _buildExpandableSection(
       title: 'Description',
@@ -1457,12 +1387,11 @@ class _ProductDetailRightSectionState
   Widget _buildExpandableSpecifications(ThemeData theme) {
     // Check if there's any specification data available
     final hasSpecs =
-        widget.product.material.isNotEmpty ||
-        widget.product.style.isNotEmpty ||
+        widget.product.manufacturer.isNotEmpty ||
+        widget.product.pricingStrategy.isNotEmpty ||
         widget.product.brand.isNotEmpty ||
         widget.product.category.isNotEmpty ||
-        widget.product.sku != null ||
-        widget.product.specifications.isNotEmpty;
+        widget.product.sku != null;
 
     return _buildExpandableSection(
       title: 'Specifications',
@@ -1478,32 +1407,19 @@ class _ProductDetailRightSectionState
               ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (widget.product.material.isNotEmpty)
-                    _buildSpecRow('Material', widget.product.material),
-                  if (widget.product.style.isNotEmpty)
-                    _buildSpecRow('Style', widget.product.style),
+                  if (widget.product.manufacturer.isNotEmpty)
+                    _buildSpecRow('Manufacturer', widget.product.manufacturer),
+                  if (widget.product.pricingStrategy.isNotEmpty)
+                    _buildSpecRow(
+                      'Pricing Strategy',
+                      widget.product.pricingStrategy,
+                    ),
                   if (widget.product.brand.isNotEmpty)
                     _buildSpecRow('Brand', widget.product.brand),
                   if (widget.product.category.isNotEmpty)
                     _buildSpecRow('Category', widget.product.category),
                   if (widget.product.sku != null)
                     _buildSpecRow('SKU', widget.product.sku!),
-                  ...widget.product.specifications.map(
-                    (spec) => Padding(
-                      padding: EdgeInsets.only(bottom: AppDesignSystem.spaceXS),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.check,
-                            size: 16,
-                            color: AppDesignSystem.success,
-                          ),
-                          SizedBox(width: AppDesignSystem.spaceXS),
-                          Expanded(child: Text(spec)),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
               )
               : Padding(

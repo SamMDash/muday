@@ -532,24 +532,6 @@ class _EnhancedProductDetailScreenState
             style: AppDesignSystem.bodyMedium.copyWith(height: 1.5),
           ),
 
-          if (product.specifications.isNotEmpty) ...[
-            SizedBox(height: AppDesignSystem.spaceLG),
-            Text(
-              'Specifications',
-              style: AppDesignSystem.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            ...product.specifications.map(
-              (spec) => Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppDesignSystem.spaceXS / 2,
-                ),
-                child: Row(children: [Expanded(child: Text(spec))]),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -955,18 +937,10 @@ class _EnhancedProductDetailScreenState
       countInStock: 25,
       rating: 4.7,
       numReviews: 184,
-      material: 'Premium ABS Plastic',
-      specifications: [
-        'Active Noise Cancellation',
-        '30-hour battery life',
-        'Bluetooth 5.0 connectivity',
-        'Quick charge: 5 min = 2 hours playback',
-        'Premium comfort padding',
-        'Foldable design',
-      ],
+      manufacturer: 'AudioTech Pro',
+      pricingStrategy: 'fixed',
       reviews: [],
       status: 'active',
-      occasion: [],
       discount: 50.0,
       hasWarranty: true,
       isFreeShipping: true,
@@ -1979,27 +1953,28 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 ),
                 const SizedBox(height: 16),
                 _buildSpecificationRow('Brand', product.brand, theme),
-                _buildSpecificationRow('Material', product.material, theme),
+                if (product.manufacturer.isNotEmpty)
+                  _buildSpecificationRow(
+                    'Manufacturer',
+                    product.manufacturer,
+                    theme,
+                  ),
+                _buildSpecificationRow(
+                  'Pricing Strategy',
+                  product.pricingStrategy,
+                  theme,
+                ),
                 _buildSpecificationRow('Product ID', product.id, theme),
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 16),
-
-                // Additional specifications
-                if (product.specifications.isNotEmpty) ...[
-                  for (String spec in product.specifications)
-                    _buildSpecificationItem(spec, theme),
-                ] else ...[
-                  Center(
-                    child: Text(
-                      'No additional specifications available',
-                      style: TextStyle(
-                        color: theme.colorScheme.onSurface.withAlpha(153),
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
+                Text(
+                  'Product metadata is available above.',
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface.withAlpha(153),
+                    fontStyle: FontStyle.italic,
                   ),
-                ],
+                ),
               ],
             ),
           ),
@@ -2030,28 +2005,6 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSpecificationItem(String spec, ThemeData theme) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withAlpha(77),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.check_circle_outline,
-            color: theme.colorScheme.primary,
-            size: 18,
-          ),
-          const SizedBox(width: 12),
-          Expanded(child: Text(spec)),
         ],
       ),
     );

@@ -56,19 +56,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // Enhanced product information controllers
   final _brandController = TextEditingController();
   final _manufacturerController = TextEditingController();
-  final _modelNumberController = TextEditingController();
-  // _weightController removed
-  final _warrantyController = TextEditingController();
-  final _originCountryController = TextEditingController();
-  // _minOrderQuantityController removed
 
-  // Product details controllers
-  // Specification controllers removed
-
-  // Inventory management controllers
-  // Inventory management removed per request
-
-  // Advanced pricing controllers
+  // Advanced pricing controllers (kept for draft compatibility)
   final _wholeSalePriceController = TextEditingController();
   final _bulkPrice1Controller = TextEditingController();
   final _bulkQuantity1Controller = TextEditingController();
@@ -76,7 +65,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _bulkQuantity2Controller = TextEditingController();
   final _bulkPrice3Controller = TextEditingController();
   final _bulkQuantity3Controller = TextEditingController();
-  // _taxRateController removed
 
   // Enhanced brand selection (brand serves as primary category)
   String? _selectedBrand; // Selected brand/category from dropdown
@@ -88,29 +76,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   List<String> _availableBrands = const [];
   List<String> _availableCategories = const [];
 
-  // Enhanced product properties
-  String _selectedCondition = 'new';
-  // _selectedWeightUnit removed
-  bool _isDigitalProduct = false;
-  bool _requiresShipping = true;
-  bool _isTaxable = true;
-
-  // Advanced pricing properties
+  // Pricing properties
   String _selectedCurrency = 'ETB';
   String _selectedPricingStrategy = 'fixed';
-  bool _enableBulkPricing = false;
-  bool _enableWholesalePricing = false;
-  // _applyTax removed
 
   // Non-attribute product properties (managed locally)
-  final List<String> _selectedKeywords = [];
-  final List<String> _specifications = [];
-  final List<String> _features = [];
-  final List<String> _careInstructions = [];
-  final _specController = TextEditingController();
-  // Specification-related controllers removed
-  final List<XFile> _selectedImages =
-      []; // Changed from File to XFile for web compatibility
+  final List<XFile> _selectedImages = [];
 
   // Variant creation state
   String? _currentVariantColorId; // Currently selected color for variant
@@ -185,12 +156,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _skuController,
       _brandController,
       _manufacturerController,
-      _modelNumberController,
-      _warrantyController,
-      _originCountryController,
-      // Specification controllers removed
-      // Inventory controllers removed
-      _specController,
       _wholeSalePriceController,
       _bulkPrice1Controller,
       _bulkQuantity1Controller,
@@ -438,16 +403,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _brandController.text = draft.brand!.trim();
       }
       _manufacturerController.text = draft.manufacturer ?? '';
-      _modelNumberController.text = draft.modelNumber ?? '';
       _skuController.text = draft.sku ?? '';
-      _warrantyController.text = draft.warranty ?? '';
-      _originCountryController.text = draft.originCountry ?? '';
       _stockController.text = draft.stock ?? '';
       _discountController.text = draft.discount ?? '';
-      _selectedCondition = draft.condition;
-      _isDigitalProduct = draft.isDigitalProduct;
-      _requiresShipping = draft.requiresShipping;
-      _isTaxable = draft.isTaxable;
       _isNewArrival = draft.isNewArrival;
       _isBestseller = draft.isBestseller;
       _isOnSale = draft.isOnSale;
@@ -485,7 +443,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       completedFields++;
     }
     if (_effectiveCategory() != null) completedFields++;
-    if (_selectedCondition.isNotEmpty) completedFields++;
+    if (_manufacturerController.text.trim().isNotEmpty) completedFields++;
     if (_createdVariants.isNotEmpty) completedFields++;
 
     final completionPercentage = (completedFields / totalRequiredFields * 100)
@@ -518,24 +476,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _manufacturerController.text.isNotEmpty
               ? _manufacturerController.text
               : null,
-      modelNumber:
-          _modelNumberController.text.isNotEmpty
-              ? _modelNumberController.text
-              : null,
       sku: _skuController.text.isNotEmpty ? _skuController.text : null,
-      warranty:
-          _warrantyController.text.isNotEmpty ? _warrantyController.text : null,
-      originCountry:
-          _originCountryController.text.isNotEmpty
-              ? _originCountryController.text
-              : null,
       stock: _stockController.text.isNotEmpty ? _stockController.text : null,
       discount:
           _discountController.text.isNotEmpty ? _discountController.text : null,
-      condition: _selectedCondition,
-      isDigitalProduct: _isDigitalProduct,
-      requiresShipping: _requiresShipping,
-      isTaxable: _isTaxable,
       isNewArrival: _isNewArrival,
       isBestseller: _isBestseller,
       isOnSale: _isOnSale,
@@ -577,6 +521,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Step 0: Basic Information
     if (_nameController.text.isNotEmpty &&
+        _manufacturerController.text.trim().isNotEmpty &&
         _descriptionController.text.isNotEmpty &&
         _effectiveBrand() != null &&
         _effectiveCategory() != null) {
@@ -608,6 +553,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     switch (step) {
       case 0: // Basic Information
         return _nameController.text.isNotEmpty &&
+            _manufacturerController.text.trim().isNotEmpty &&
             _descriptionController.text.isNotEmpty &&
             _effectiveBrand() != null &&
             _effectiveCategory() != null;
@@ -661,8 +607,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String _getProgressText(int completed, int total) {
     if (completed == 0) return 'Let\'s start with basic information';
     if (completed == 1) return 'Add pricing details';
-    if (completed == 2) return 'Select attributes and add images';
-    if (completed == 3) return 'Create product variants';
+    if (completed == 2) return 'Add attributes and variant images';
+    if (completed == 3) return 'Review product preview';
     if (completed == total) return 'Ready to publish! Review your product';
     return 'Keep going! You\'re making progress';
   }
@@ -692,9 +638,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   Widget _buildCompactStepIndicator() {
     final steps = [
-      {'icon': Icons.info_outline, 'label': 'Basic', 'step': 0},
+      {'icon': Icons.info_outline, 'label': 'Basic Info', 'step': 0},
       {'icon': Icons.attach_money, 'label': 'Price', 'step': 1},
-      {'icon': Icons.palette_outlined, 'label': 'Attributes', 'step': 2},
+      {'icon': Icons.palette_outlined, 'label': 'Attribute', 'step': 2},
       {'icon': Icons.preview_outlined, 'label': 'Preview', 'step': 3},
     ];
 
@@ -793,19 +739,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Enhanced product information controllers
     _brandController.dispose();
     _manufacturerController.dispose();
-    _modelNumberController.dispose();
-    // weight controller removed
-    _warrantyController.dispose();
-    _originCountryController.dispose();
-    // min order controller removed
-
-    // Product details controllers
-    // Specification controllers disposed earlier have been removed
-
-    // Inventory management removed
-
-    // Newly added controllers
-    _specController.dispose();
     _stockController.dispose();
 
     // Advanced pricing controllers
@@ -1303,7 +1236,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                         SizedBox(width: 12),
                         Text(
-                          'Pricing & Inventory',
+                          'Price',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -1393,150 +1326,25 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Main Pricing Row
-                  _buildResponsiveFormPair(
-                    firstFlex: 2,
-                    secondFlex: 1,
-                    first: EnhancedTextFormField(
-                      controller: _priceController,
-                      label: 'Selling Price',
-                      hint: '0.00',
-                      helperText: ProductFormValidators.getValidationHint(
-                        'price',
-                      ),
-                      prefixIcon: const Icon(Icons.attach_money),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d+\.?\d{0,2}'),
-                        ),
-                      ],
-                      validator: ProductFormValidators.validatePrice,
-                      required: true,
-                    ),
-                    second: EnhancedTextFormField(
-                      controller: _discountController,
-                      label: 'Discount %',
-                      hint: '0',
-                      helperText: ProductFormValidators.getValidationHint(
-                        'discount',
-                      ),
-                      prefixIcon: const Icon(Icons.discount_outlined),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d{0,2}\.?\d{0,2}'),
-                        ),
-                      ],
-                      validator: ProductFormValidators.validateDiscount,
-                      required: false,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Stock Quantity
                   EnhancedTextFormField(
-                    controller: _stockController,
-                    label: 'Stock Quantity',
-                    hint: '0',
+                    controller: _priceController,
+                    label: 'Selling Price',
+                    hint: '0.00',
                     helperText: ProductFormValidators.getValidationHint(
-                      'stock',
+                      'price',
                     ),
-                    prefixIcon: const Icon(Icons.inventory_2_outlined),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    validator: ProductFormValidators.validateStock,
+                    prefixIcon: const Icon(Icons.attach_money),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d+\.?\d{0,2}'),
+                      ),
+                    ],
+                    validator: ProductFormValidators.validatePrice,
                     required: true,
                   ),
-                  const SizedBox(height: 16),
-
-                  // Wholesale Pricing Toggle
-                  SwitchListTile(
-                    title: const Text('Enable Wholesale Pricing'),
-                    subtitle: const Text(
-                      'Offer discounted prices for bulk buyers',
-                    ),
-                    value: _enableWholesalePricing,
-                    onChanged: (value) {
-                      setState(() {
-                        _enableWholesalePricing = value;
-                      });
-                    },
-                  ),
-
-                  // Wholesale Price Field
-                  if (_enableWholesalePricing) ...[
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _wholeSalePriceController,
-                      decoration: const InputDecoration(
-                        labelText: 'Wholesale Price',
-                        hintText: '0.00',
-                        prefixIcon: Icon(Icons.business_center_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                        helperText: 'Price for wholesale customers',
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d+\.?\d{0,2}'),
-                        ),
-                      ],
-                    ),
-                  ],
-
-                  const SizedBox(height: 16),
-
-                  // Bulk Pricing Toggle
-                  SwitchListTile(
-                    title: const Text('Enable Bulk Pricing'),
-                    subtitle: const Text('Tiered pricing based on quantity'),
-                    value: _enableBulkPricing,
-                    onChanged: (value) {
-                      setState(() {
-                        _enableBulkPricing = value;
-                      });
-                    },
-                  ),
-
-                  // Bulk Pricing Tiers
-                  if (_enableBulkPricing) ...[
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Bulk Pricing Tiers',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildBulkPricingTier(
-                      'Tier 1',
-                      _bulkQuantity1Controller,
-                      _bulkPrice1Controller,
-                    ),
-                    const SizedBox(height: 8),
-                    _buildBulkPricingTier(
-                      'Tier 2',
-                      _bulkQuantity2Controller,
-                      _bulkPrice2Controller,
-                    ),
-                    const SizedBox(height: 8),
-                    _buildBulkPricingTier(
-                      'Tier 3',
-                      _bulkQuantity3Controller,
-                      _bulkPrice3Controller,
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -1786,7 +1594,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     second: TextFormField(
                       controller: _manufacturerController,
                       decoration: const InputDecoration(
-                        labelText: 'Manufacturer',
+                        labelText: 'Manufacturer *',
                         hintText: 'Manufacturer name',
                         prefixIcon: Icon(Icons.factory_outlined),
                         filled: true,
@@ -1794,34 +1602,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           borderRadius: BorderRadius.all(Radius.circular(12)),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Model Number and SKU Row
-                  _buildResponsiveFormPair(
-                    first: TextFormField(
-                      controller: _modelNumberController,
-                      decoration: const InputDecoration(
-                        labelText: 'Model Number',
-                        hintText: 'Model/Part number',
-                        prefixIcon: Icon(Icons.model_training_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                    ),
-                    second: EnhancedTextFormField(
-                      controller: _skuController,
-                      label: 'SKU',
-                      hint: 'Stock Keeping Unit',
-                      helperText: ProductFormValidators.getValidationHint(
-                        'sku',
-                      ),
-                      prefixIcon: const Icon(Icons.qr_code_2_outlined),
-                      validator: ProductFormValidators.validateSku,
-                      required: false,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Manufacturer is required';
+                        }
+                        return null;
+                      },
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1843,226 +1629,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     validator: ProductFormValidators.validateDescription,
                     required: true,
                   ),
-                  const SizedBox(height: 16),
-
-                  // Condition Dropdown
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedCondition,
-                    decoration: const InputDecoration(
-                      labelText: 'Condition *',
-                      prefixIcon: Icon(Icons.stars_outlined),
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'new', child: Text('New')),
-                      DropdownMenuItem(
-                        value: 'used_like_new',
-                        child: Text('Used - Like New'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'used_good',
-                        child: Text('Used - Good'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'used_acceptable',
-                        child: Text('Used - Acceptable'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'refurbished',
-                        child: Text('Refurbished'),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() {
-                          _selectedCondition = value;
-                        });
-                      }
-                    },
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please select condition';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Origin Country and Warranty Row
-                  _buildResponsiveFormPair(
-                    first: TextFormField(
-                      controller: _originCountryController,
-                      decoration: const InputDecoration(
-                        labelText: 'Country of Origin',
-                        hintText: 'Made in...',
-                        prefixIcon: Icon(Icons.public_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                    ),
-                    second: TextFormField(
-                      controller: _warrantyController,
-                      decoration: const InputDecoration(
-                        labelText: 'Warranty Period',
-                        hintText: 'e.g., 1 year, 6 months',
-                        prefixIcon: Icon(Icons.shield_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Product Type Switches
-                  Card(
-                    elevation: 1,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Product Type',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          SwitchListTile(
-                            title: const Text('Digital Product'),
-                            subtitle: const Text(
-                              'No physical shipping required',
-                            ),
-                            value: _isDigitalProduct,
-                            onChanged: (value) {
-                              setState(() {
-                                _isDigitalProduct = value;
-                                _requiresShipping = !value;
-                              });
-                            },
-                          ),
-                          SwitchListTile(
-                            title: const Text('Requires Shipping'),
-                            subtitle: const Text(
-                              'Physical product needs delivery',
-                            ),
-                            value: _requiresShipping,
-                            onChanged:
-                                _isDigitalProduct
-                                    ? null
-                                    : (value) {
-                                      setState(() {
-                                        _requiresShipping = value;
-                                      });
-                                    },
-                          ),
-                          SwitchListTile(
-                            title: const Text('Taxable'),
-                            subtitle: const Text('Subject to applicable taxes'),
-                            value: _isTaxable,
-                            onChanged: (value) {
-                              setState(() {
-                                _isTaxable = value;
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          // Product classification toggles
-                          SwitchListTile(
-                            title: const Text('New Arrival'),
-                            subtitle: const Text('Mark as a new arrival'),
-                            value: _isNewArrival,
-                            onChanged: (v) => setState(() => _isNewArrival = v),
-                          ),
-                          SwitchListTile(
-                            title: const Text('Bestseller'),
-                            subtitle: const Text('Highlight as a bestseller'),
-                            value: _isBestseller,
-                            onChanged: (v) => setState(() => _isBestseller = v),
-                          ),
-                          SwitchListTile(
-                            title: const Text('On Sale'),
-                            subtitle: const Text('Indicate product is on sale'),
-                            value: _isOnSale,
-                            onChanged: (v) => setState(() => _isOnSale = v),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Material & specifications section removed
-
-                  // Pricing section moved to dedicated pricing step
                 ],
               ),
             ),
           ),
         );
       },
-    );
-  }
-
-  Widget _buildBulkPricingTier(
-    String tierName,
-    TextEditingController quantityController,
-    TextEditingController priceController,
-  ) {
-    return Row(
-      children: [
-        Expanded(
-          flex: 1,
-          child: Text(
-            tierName,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 2,
-          child: TextFormField(
-            controller: quantityController,
-            decoration: const InputDecoration(
-              labelText: 'Min Qty',
-              hintText: '10',
-              filled: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(8)),
-              ),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 2,
-          child: TextFormField(
-            controller: priceController,
-            decoration: const InputDecoration(
-              labelText: 'Price',
-              hintText: '0.00',
-              filled: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(8)),
-              ),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
@@ -2110,7 +1682,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         ),
                         SizedBox(width: 12),
                         Text(
-                          'Create Product Variants',
+                          'Attribute & Variant Image',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -2149,7 +1721,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Select color, size, and images for each product variant, then click "Add Variant"',
+                            'Select attribute values and upload variant images, then click "Add Variant"',
                             style: TextStyle(
                               color: AppDesignSystem.info,
                               fontSize: 13,
@@ -2590,6 +2162,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildValidationStatusCard() {
     final hasBasicInfo =
         _nameController.text.isNotEmpty &&
+        _manufacturerController.text.trim().isNotEmpty &&
         _descriptionController.text.isNotEmpty;
     final hasValidPrice =
         _priceController.text.isNotEmpty &&
@@ -2651,7 +2224,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _buildValidationItem(
             'Basic Information',
             hasBasicInfo,
-            'Name and description required',
+            'Name, manufacturer, and description required',
           ),
           _buildValidationItem(
             'Valid Price',
@@ -3539,34 +3112,33 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       final parsedStock =
           _stockController.text.isNotEmpty
               ? int.tryParse(_stockController.text) ?? 0
-              : 0;
+              : _createdVariants.fold<int>(
+                0,
+                (sum, variant) => sum + ((variant['stock'] as int?) ?? 0),
+              );
 
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
         'currency': _selectedCurrency, // Add currency to product data
+        'pricingStrategy': _selectedPricingStrategy,
         'brand': selectedBrand,
+        'manufacturer': _manufacturerController.text.trim(),
         'category': selectedCategory,
         // Attributes (server expects arrays) - extracted from variants
         'colors': colorIds,
         'sizes': sizeIds,
-        'material': '',
-        // 'countInStock' (inventory) - include if provided
+        // 'countInStock' (inventory) - sum of variant stock
         'countInStock': parsedStock,
-        'style': _styleController.text.trim(),
         'discount':
             _discountController.text.isNotEmpty
                 ? double.parse(_discountController.text)
                 : null,
         'sku': sku,
         'slug': slug,
-        'keywords': _selectedKeywords,
         'images': thumbnailUrls,
         'thumbnailUrl': thumbnailUrls.isNotEmpty ? thumbnailUrls.first : null,
-        'specifications': _specifications,
-        'features': _features,
-        'careInstructions': _careInstructions,
         // Map UI classification toggles
         'isNewArrival': _isNewArrival,
         'isBestseller': _isBestseller,
@@ -3671,8 +3243,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _skuController.clear();
     _brandController.clear();
     _stockController.clear();
-    _specController.clear();
-
     setState(() {
       _selectedBrand = null;
       _isCustomBrand = false;
@@ -3680,10 +3250,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isCustomCategory = false;
       _availableCategories = const [];
       _customCategoryController.clear();
-      _selectedKeywords.clear();
-      _specifications.clear();
-      _features.clear();
-      _careInstructions.clear();
       _isNewArrival = true;
       _isBestseller = false;
       _isOnSale = false;
@@ -3704,6 +3270,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Basic required fields
     final hasBasicInfo =
         _nameController.text.isNotEmpty &&
+        _manufacturerController.text.trim().isNotEmpty &&
         _descriptionController.text.isNotEmpty;
 
     // Price validation
