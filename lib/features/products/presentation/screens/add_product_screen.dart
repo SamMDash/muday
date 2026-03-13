@@ -8,8 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../presentation/providers/product_management_provider.dart';
-import '../../presentation/providers/attribute_provider.dart';
-import '../../data/models/attribute_models.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_service.dart';
 import '../../services/product_draft_service.dart';
@@ -17,8 +15,6 @@ import 'package:uuid/uuid.dart';
 import 'drafts_screen.dart';
 import '../widgets/addproducts/enhanced_image_uploader.dart';
 import '../widgets/addproducts/form_validators.dart';
-import '../widgets/addproducts/enhanced_color_selector.dart';
-import '../widgets/addproducts/enhanced_size_selector.dart';
 import '../widgets/addproducts/product_preview_widget.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
@@ -29,19 +25,6 @@ class AddProductScreen extends ConsumerStatefulWidget {
 }
 
 class _AddProductScreenState extends ConsumerState<AddProductScreen> {
-  static const List<Map<String, String>> _fallbackSizeOptions = [
-    {'id': 'XS', 'displayName': 'XS'},
-    {'id': 'S', 'displayName': 'S'},
-    {'id': 'M', 'displayName': 'M'},
-    {'id': 'L', 'displayName': 'L'},
-    {'id': 'XL', 'displayName': 'XL'},
-    {'id': 'XXL', 'displayName': 'XXL'},
-    {'id': '38', 'displayName': 'EU 38'},
-    {'id': '40', 'displayName': 'EU 40'},
-    {'id': '42', 'displayName': 'EU 42'},
-    {'id': '44', 'displayName': 'EU 44'},
-  ];
-
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -84,8 +67,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final List<XFile> _selectedImages = [];
 
   // Variant creation state
-  String? _currentVariantColorId; // Currently selected color for variant
-  String? _currentVariantSizeId; // Currently selected size for variant
   final _currentVariantStockController = TextEditingController(text: '0');
   final _currentVariantPriceController = TextEditingController();
   int _currentVariantCoverIndex = 0;
@@ -118,14 +99,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Initialize draft ID
     _draftId = const Uuid().v4();
 
-    // Load default category attributes (if any default category is available)
-    // This will ensure colors are available when the widget first loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Load attributes for 'all' category by default to show standard colors
-      ref
-          .read(categoryAttributesProvider.notifier)
-          .loadCategoryAttributes('all');
-
       // Check for recent draft and offer recovery
       _checkForRecentDraft();
       _loadBrandCategoryOptions();
@@ -454,10 +428,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _createdVariants.map((v) {
           return {
             'id': v['id'],
-            'colorId': v['colorId'],
-            'colorLabel': v['colorLabel'],
-            'sizeId': v['sizeId'],
-            'sizeLabel': v['sizeLabel'],
             // Note: Images are not persisted in this simple implementation
             'imageCount': (v['images'] as List).length,
           };
@@ -534,10 +504,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       completed++;
     }
 
-    // Step 2: Attributes & Images
-    if (_currentVariantColorId != null &&
-        _currentVariantSizeId != null &&
-        _currentVariantImages.isNotEmpty) {
+    // Step 2: Variant media
+    if (_currentVariantImages.isNotEmpty) {
       completed++;
     }
 
@@ -561,9 +529,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         return _priceController.text.isNotEmpty &&
             double.tryParse(_priceController.text) != null;
       case 2: // Attributes
-        return _currentVariantColorId != null &&
-            _currentVariantSizeId != null &&
-            _currentVariantImages.isNotEmpty;
+        return _currentVariantImages.isNotEmpty;
       case 3: // Preview
         return _createdVariants.isNotEmpty;
       default:
@@ -607,7 +573,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String _getProgressText(int completed, int total) {
     if (completed == 0) return 'Let\'s start with basic information';
     if (completed == 1) return 'Add pricing details';
-    if (completed == 2) return 'Add attributes and variant images';
+    if (completed == 2) return 'Add variant stock, price, and images';
     if (completed == 3) return 'Review product preview';
     if (completed == total) return 'Ready to publish! Review your product';
     return 'Keep going! You\'re making progress';
@@ -1721,7 +1687,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Select attribute values and upload variant images, then click "Add Variant"',
+                            'Upload variant images and pricing, then click "Add Variant"',
                             style: TextStyle(
                               color: AppDesignSystem.info,
                               fontSize: 13,
@@ -1733,12 +1699,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // Single Color Selection for current variant
-                  _buildSingleColorSelector(),
-                  const SizedBox(height: 16),
-                  // Single Size Selection for current variant
-                  _buildSingleSizeSelector(),
-                  const SizedBox(height: 16),
                   _buildResponsiveFormPair(
                     first: TextFormField(
                       controller: _currentVariantStockController,
@@ -1821,7 +1781,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               Text(
                                 _canAddVariant()
                                     ? 'Click to add this variant to your product'
-                                    : 'Select color, size, and add images above',
+                                    : 'Add images and optional stock/price above',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppDesignSystem.onSurfaceVariant,
@@ -2073,12 +2033,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Build variant objects for preview widget
     final variantList =
-        _createdVariants.map((v) {
+        _createdVariants.asMap().entries.map((entry) {
+          final index = entry.key;
+          final v = entry.value;
           return {
-            'id': 'preview_${v['colorId']}_${v['sizeId']}',
+            'id': 'preview_${v['id']}',
             'color': null, // Color object not available in simple variant data
-            'colorName': v['colorLabel'] as String,
-            'sizeName': v['sizeLabel'] as String,
+            'colorName': 'Variant ${index + 1}',
+            'sizeName': 'Standard',
           };
         }).toList();
 
@@ -2300,94 +2262,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   // _buildEnhancedMaterialSelector removed
-
-  /// Single color selector for variant creation
-  Widget _buildSingleColorSelector() {
-    return EnhancedColorSelector(
-      selectedColorId: _currentVariantColorId,
-      onColorChanged: (colorId) {
-        setState(() {
-          _currentVariantColorId = colorId;
-        });
-      },
-      title: 'Select Color for Variant',
-      required: true,
-      helperText: 'Choose the color for this variant',
-      category: 'all',
-    );
-  }
-
-  /// Single Size Selection for current variant
-  Widget _buildSingleSizeSelector() {
-    final availableSizes = ref.watch(categorySizesProvider);
-    final sizeOptions = _normalizeSizeOptions(availableSizes);
-
-    return EnhancedSizeSelector(
-      availableSizes: sizeOptions,
-      selectedSizeId: _currentVariantSizeId,
-      onSizeChanged: (sizeId) {
-        setState(() {
-          _currentVariantSizeId = sizeId;
-        });
-      },
-      title: 'Select Size',
-      required: true,
-      helperText: 'Choose the size for this variant',
-      isLoading: false,
-      sizeDisplayBuilder: (size) {
-        if (size is Map && size.containsKey('displayName')) {
-          return size['displayName'] as String;
-        }
-        if (size is Map && size.containsKey('name')) {
-          return size['name'] as String;
-        }
-        return size.toString();
-      },
-    );
-  }
-
-  List<Map<String, String>> _normalizeSizeOptions(List<dynamic> rawSizes) {
-    final normalized = <Map<String, String>>[];
-
-    for (final size in rawSizes) {
-      if (size is AttributeValue) {
-        normalized.add({
-          'id': size.id,
-          'displayName':
-              size.displayName.isNotEmpty ? size.displayName : size.value,
-        });
-        continue;
-      }
-
-      if (size is Map) {
-        final id =
-            (size['id'] ?? size['_id'] ?? size['value'] ?? size['name'])
-                ?.toString();
-        final label =
-            (size['displayName'] ?? size['value'] ?? size['name'] ?? size['id'])
-                ?.toString();
-
-        if (id != null && id.isNotEmpty && label != null && label.isNotEmpty) {
-          normalized.add({'id': id, 'displayName': label});
-        }
-      }
-    }
-
-    return normalized.isNotEmpty ? normalized : _fallbackSizeOptions;
-  }
-
-  String _resolveSizeLabel(String? sizeId, List<dynamic> rawSizes) {
-    if (sizeId == null || sizeId.isEmpty) return 'Unknown Size';
-
-    final options = _normalizeSizeOptions(rawSizes);
-    for (final option in options) {
-      if (option['id'] == sizeId) {
-        return option['displayName'] ?? sizeId;
-      }
-    }
-
-    return sizeId;
-  }
 
   /// Variant-specific image section
   Widget _buildVariantImageSection() {
@@ -2692,9 +2566,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   /// Check if a variant can be added
   bool _canAddVariant() {
-    return _currentVariantColorId != null &&
-        _currentVariantSizeId != null &&
-        _currentVariantImages.isNotEmpty;
+    return _currentVariantImages.isNotEmpty;
   }
 
   /// Add a variant to the list
@@ -2702,19 +2574,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (!_canAddVariant()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select color, size, and at least one image'),
+          content: Text('Please add at least one image for this variant'),
         ),
       );
       return;
     }
 
-    // Get color and size labels for display
-    final colors = ref.read(categoryColorsProvider);
-    final sizes = ref.read(categorySizesProvider);
-
-    final colorLabel =
-        colors.firstWhere((c) => c.id == _currentVariantColorId).displayName;
-    final sizeLabel = _resolveSizeLabel(_currentVariantSizeId, sizes);
     final variantStock = int.tryParse(_currentVariantStockController.text) ?? 0;
     final variantPrice =
         _currentVariantPriceController.text.trim().isEmpty
@@ -2722,11 +2587,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             : double.tryParse(_currentVariantPriceController.text.trim());
 
     final variant = {
-      'id': '${_currentVariantColorId}_$_currentVariantSizeId',
-      'colorId': _currentVariantColorId,
-      'colorLabel': colorLabel,
-      'sizeId': _currentVariantSizeId,
-      'sizeLabel': sizeLabel,
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'stock': variantStock,
       'price': variantPrice,
       'coverIndex': _currentVariantCoverIndex,
@@ -2734,26 +2595,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       'createdAt': DateTime.now().toIso8601String(),
     };
 
-    final alreadyExists = _createdVariants.any(
-      (v) =>
-          v['colorId'] == variant['colorId'] &&
-          v['sizeId'] == variant['sizeId'],
-    );
-    if (alreadyExists) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This color and size combination already exists'),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
-
     setState(() {
       _createdVariants.add(variant);
       // Clear current selection
-      _currentVariantColorId = null;
-      _currentVariantSizeId = null;
       _currentVariantImages.clear();
       _currentVariantStockController.text = '0';
       _currentVariantPriceController.clear();
@@ -2761,8 +2605,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Variant added: $colorLabel - $sizeLabel'),
+      const SnackBar(
+        content: Text('Variant added successfully'),
         backgroundColor: Colors.green,
       ),
     );
@@ -2811,7 +2655,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${variant['colorLabel']} - ${variant['sizeLabel']}',
+                    'Variant ${index + 1}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -2997,11 +2841,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       final managementService = ref.read(productManagementServiceProvider);
       final basePrice = double.tryParse(_priceController.text.trim()) ?? 0;
 
-      for (final variant in _createdVariants) {
+      for (var variantIndex = 0;
+          variantIndex < _createdVariants.length;
+          variantIndex++) {
+        final variant = _createdVariants[variantIndex];
         if (mounted) {
           setState(() {
             _publishingStatusText =
-                'Uploading images for ${variant['colorLabel']} / ${variant['sizeLabel']}...';
+                'Uploading images for variant ${variantIndex + 1}/${_createdVariants.length}...';
           });
         }
 
@@ -3044,16 +2891,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
         // Create variant data
         variantsData.add({
-          'colorId': variant['colorId'],
-          'colorLabel': variant['colorLabel'],
-          'sizeId': variant['sizeId'],
-          'sizeLabel': variant['sizeLabel'],
+          'attributes': <String, dynamic>{},
+          'attributeLabels': <String, String>{},
           'images': variantImageUrls,
           'primaryImage':
               variantImageUrls.isNotEmpty ? variantImageUrls.first : null,
           'stock': (variant['stock'] as int?) ?? 0,
           'priceAdjustment': priceAdjustment,
-          'sku': '${sku}_${variant['colorId']}_${variant['sizeId']}',
+          'sku': '${sku}_V${variantIndex + 1}',
         });
       }
 
@@ -3085,7 +2930,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       // Map frontend/ad-hoc form fields to canonical server product fields.
       // Notes/assumptions:
-      // - server expects plural fields: 'colors', 'sizes'
       // - thumbnailUrl is set to the first uploaded image if available
       // - 'isNew' on the form maps to server's 'isNewArrival'
       // - 'occasion' becomes an array on the server
@@ -3102,12 +2946,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       );
 
       // originalPrice removed; pricing handled via 'price' and 'discount'
-
-      // Extract unique color and size IDs from variants
-      final colorIds =
-          _createdVariants.map((v) => v['colorId'] as String).toSet().toList();
-      final sizeIds =
-          _createdVariants.map((v) => v['sizeId'] as String).toSet().toList();
 
       final parsedStock =
           _stockController.text.isNotEmpty
@@ -3126,9 +2964,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'brand': selectedBrand,
         'manufacturer': _manufacturerController.text.trim(),
         'category': selectedCategory,
-        // Attributes (server expects arrays) - extracted from variants
-        'colors': colorIds,
-        'sizes': sizeIds,
         // 'countInStock' (inventory) - sum of variant stock
         'countInStock': parsedStock,
         'discount':
@@ -3255,14 +3090,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isOnSale = false;
       _selectedImages.clear();
       _createdVariants.clear();
-      _currentVariantColorId = null;
-      _currentVariantSizeId = null;
       _currentVariantImages.clear();
       _currentVariantCoverIndex = 0;
     });
-
-    // Clear attribute selections
-    ref.read(productAttributesProvider.notifier).clearSelections();
     _loadBrandCategoryOptions();
   }
 

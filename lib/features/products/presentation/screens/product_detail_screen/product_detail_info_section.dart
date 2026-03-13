@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -43,7 +45,7 @@ class ProductDetailRightSection extends ConsumerStatefulWidget {
 
 class _ProductDetailRightSectionState
     extends ConsumerState<ProductDetailRightSection>
-    with SingleTickerProviderStateMixin {
+  {
   static const double _sizeGuideHeightFactor = 0.7;
 
   static const Map<String, Color> _namedColorMap = {
@@ -69,7 +71,6 @@ class _ProductDetailRightSectionState
     ['L', '38-40"', '30-32"', '40-42"'],
   ];
 
-  late TabController _tabController;
   bool _isDescriptionExpanded = false;
   bool _isSpecsExpanded = false;
   bool _isShippingExpanded = false;
@@ -82,8 +83,6 @@ class _ProductDetailRightSectionState
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-
     // Pre-select first available size and color if variants exist
     final sizes = _getSizes();
     if (sizes.isNotEmpty) {
@@ -98,7 +97,6 @@ class _ProductDetailRightSectionState
 
   @override
   void dispose() {
-    _tabController.dispose();
     super.dispose();
   }
 
@@ -140,8 +138,24 @@ class _ProductDetailRightSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Header with Title, Rating, and Price
+          // Product summary: title, rating, price
           _buildModernProductHeader(theme),
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          // Seller information card
+          _buildSellerInfoCard(theme),
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          // Product details
+          _buildProductDetailsCard(theme),
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          // Customer reviews preview
+          _buildReviewsPreviewCard(theme),
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          // Shop information
+          _buildShopInfoCard(theme),
           SizedBox(height: AppDesignSystem.spaceLG),
 
           // Stock Status & Delivery Info
@@ -154,17 +168,15 @@ class _ProductDetailRightSectionState
             SizedBox(height: AppDesignSystem.spaceLG),
           ],
 
-          // Quantity Selector
+          // Quantity selector + purchase actions
           _buildQuantitySelector(theme),
           SizedBox(height: AppDesignSystem.spaceLG),
 
-          if (isDesktop) ...[
-            _buildSellerContactSection(isPreview: isPreview),
-            SizedBox(height: AppDesignSystem.spaceLG),
-          ],
-
           // Action Buttons (Add to Cart, Buy Now, Wishlist)
           _buildActionButtons(theme),
+          SizedBox(height: AppDesignSystem.spaceLG),
+
+          _buildSellerContactSection(isPreview: isPreview),
           SizedBox(height: AppDesignSystem.spaceXL),
 
           // Expandable Sections
@@ -189,6 +201,9 @@ class _ProductDetailRightSectionState
   // ========== MODERN UI COMPONENTS ==========
 
   Widget _buildModernProductHeader(ThemeData theme) {
+    final ratingText =
+        '${widget.product.rating.toStringAsFixed(1)} (${widget.product.numReviews} reviews)';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -224,7 +239,23 @@ class _ProductDetailRightSectionState
         ),
         SizedBox(height: AppDesignSystem.spaceMD),
 
-        // Price section with better visual hierarchy
+        // Rating directly below title
+        Row(
+          children: [
+            _buildStarRating(widget.product.rating),
+            SizedBox(width: AppDesignSystem.spaceXS),
+            Text(
+              ratingText,
+              style: AppDesignSystem.labelLarge.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppDesignSystem.spaceMD),
+
+        // Price emphasized
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
@@ -271,71 +302,33 @@ class _ProductDetailRightSectionState
         ),
         SizedBox(height: AppDesignSystem.spaceMD),
 
-        // Rating and reviews in modern card
+        // Verified seller badge
         Container(
-          padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppDesignSystem.spaceSM,
+            vertical: AppDesignSystem.spaceXS,
+          ),
           decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            color: AppDesignSystem.success.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
             border: Border.all(
-              color: AppDesignSystem.outline.withValues(alpha: 0.3),
+              color: AppDesignSystem.success.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _buildStarRating(widget.product.rating),
+              const Icon(Icons.verified, size: 16, color: AppDesignSystem.success),
               SizedBox(width: AppDesignSystem.spaceXS),
               Text(
-                widget.product.rating.toStringAsFixed(1),
-                style: AppDesignSystem.titleSmall.copyWith(
+                widget.product.isVerifiedSeller ? 'Verified Seller' : 'Trusted Seller',
+                style: AppDesignSystem.labelMedium.copyWith(
+                  color: AppDesignSystem.success,
                   fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Container(height: 20, width: 1, color: AppDesignSystem.outline),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    // Scroll to reviews section
-                  },
-                  child: Text(
-                    '${widget.product.numReviews} customer reviews',
-                    style: AppDesignSystem.labelMedium.copyWith(
-                      color: AppDesignSystem.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
                 ),
               ),
             ],
           ),
-        ),
-        SizedBox(height: AppDesignSystem.spaceMD),
-
-        // Seller info
-        Row(
-          children: [
-            Icon(
-              widget.product.isVerifiedSeller
-                  ? Icons.verified
-                  : Icons.store_outlined,
-              size: 18,
-              color:
-                  widget.product.isVerifiedSeller
-                      ? AppDesignSystem.success
-                      : AppDesignSystem.onSurfaceVariant,
-            ),
-            SizedBox(width: AppDesignSystem.spaceXS),
-            Text(
-              widget.product.isVerifiedSeller
-                  ? 'Verified Seller'
-                  : 'Trusted Seller',
-              style: AppDesignSystem.labelMedium.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ),
 
         if (widget.product.isOnSale)
@@ -364,6 +357,239 @@ class _ProductDetailRightSectionState
           ),
       ],
     );
+  }
+
+  Widget _buildSellerInfoCard(ThemeData theme) {
+    final phone = (widget.product.sellerPhone?.isNotEmpty ?? false)
+        ? widget.product.sellerPhone!
+        : '0911121314';
+    const instagramHandle = 'semasewchasin';
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Seller Information',
+            style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700),
+          ),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          _buildDetailRow('Brand / Maker', widget.product.manufacturer.isNotEmpty ? widget.product.manufacturer : widget.product.brand),
+          _buildDetailRow('Verification', widget.product.isVerifiedSeller ? 'Verified Seller' : 'Trusted Seller'),
+          _buildContactRow(icon: Icons.phone_outlined, label: 'Contact phone', value: phone, onTap: widget.onCallSeller),
+          _buildContactRow(
+            icon: Icons.alternate_email,
+            label: 'Instagram',
+            value: '@$instagramHandle',
+            onTap: () => _openInstagram(instagramHandle),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductDetailsCard(ThemeData theme) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Product Details', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          _buildDetailRow('Material', 'Cotton'),
+          _buildDetailRow('Production Type', 'Made to Order'),
+          _buildDetailRow('Personalization', 'Available'),
+          _buildDetailRow('Shop Description', widget.product.description),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReviewsPreviewCard(ThemeData theme) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Customer Reviews', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Row(
+            children: [
+              _buildStarRating(widget.product.rating),
+              SizedBox(width: AppDesignSystem.spaceXS),
+              Text(
+                '${widget.product.rating.toStringAsFixed(1)} average • ${widget.product.numReviews} reviews',
+                style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          _buildReviewPreviewItem('Beautiful quality and stitching. Exactly as shown.'),
+          _buildReviewPreviewItem('Great communication from the seller and fast delivery.'),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _openAllReviewsSheet,
+              icon: const Icon(Icons.reviews_outlined, size: 18),
+              label: const Text('View All Reviews'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShopInfoCard(ThemeData theme) {
+    final shopName = (widget.product.sellerName?.isNotEmpty ?? false)
+        ? widget.product.sellerName!
+        : 'Semasew Design Shop';
+    final phone = (widget.product.sellerPhone?.isNotEmpty ?? false)
+        ? widget.product.sellerPhone!
+        : '0911121314';
+    const instagramHandle = 'semasewchasin';
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Shop Information', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          _buildDetailRow('Shop name', shopName),
+          _buildDetailRow('Shop description', 'Handcrafted made-to-order pieces with local tailoring quality.'),
+          _buildContactRow(
+            icon: Icons.alternate_email,
+            label: 'Instagram',
+            value: '@$instagramHandle',
+            onTap: () => _openInstagram(instagramHandle),
+          ),
+          _buildContactRow(icon: Icons.phone_outlined, label: 'Contact phone', value: phone, onTap: widget.onCallSeller),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppDesignSystem.spaceXS),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              '$label:',
+              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: AppDesignSystem.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContactRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    VoidCallback? onTap,
+  }) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppDesignSystem.spaceXS),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: AppDesignSystem.primary),
+            SizedBox(width: AppDesignSystem.spaceXS),
+            Text('$label: ', style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+            Expanded(
+              child: Text(
+                value,
+                style: AppDesignSystem.bodyMedium.copyWith(
+                  color: AppDesignSystem.primary,
+                  decoration: onTap != null ? TextDecoration.underline : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReviewPreviewItem(String text) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppDesignSystem.spaceXS),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.chat_bubble_outline, size: 16, color: AppDesignSystem.onSurfaceVariant),
+          SizedBox(width: AppDesignSystem.spaceXS),
+          Expanded(child: Text(text, style: AppDesignSystem.bodySmall)),
+        ],
+      ),
+    );
+  }
+
+  void _openAllReviewsSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) {
+        return SizedBox(
+          height: MediaQuery.of(context).size.height * 0.8,
+          child: ReviewsSection(productId: widget.product.id),
+        );
+      },
+    );
+  }
+
+  Future<void> _openInstagram(String handle) async {
+    final uri = Uri.parse('https://instagram.com/$handle');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   Widget _buildSellerContactSection({required bool isPreview}) {
@@ -1137,14 +1363,19 @@ class _ProductDetailRightSectionState
         // Secondary Action Buttons Row - Quick Actions
         Row(
           children: [
-            // Quick Add Shortcut Button
+            // Buy Now Button
             Expanded(
               child: SizedBox(
                 height: 56,
                 child: OutlinedButton.icon(
                   onPressed:
                       widget.product.isInStock && !_addingToCart
-                          ? _handleAddToCart
+                          ? () async {
+                            await _handleAddToCart();
+                            if (mounted) {
+                              context.push('/checkout/shipping');
+                            }
+                          }
                           : null,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppDesignSystem.primary,
@@ -1161,11 +1392,8 @@ class _ProductDetailRightSectionState
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                  label: const Text(
-                    '+',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
+                  icon: const Icon(Icons.flash_on_outlined, size: 18),
+                  label: const Text('Buy Now'),
                 ),
               ),
             ),
