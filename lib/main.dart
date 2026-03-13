@@ -130,8 +130,9 @@ Future<void> _initializeApp() async {
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
   await _initializeAuth();
-  // Strict auth-first startup: app always opens on login until auth state redirects.
-  appInitialLocation = '/login';
+  final hasSeenOnboarding =
+      _globalSharedPreferences.getBool('seenOnboarding') ?? false;
+  appInitialLocation = hasSeenOnboarding ? '/login' : '/onboarding';
   await _initializeDataPreloading();
 }
 
@@ -254,6 +255,7 @@ String appInitialLocation = '/';
 
 /// Routes that don't require authentication
 const Set<String> publicRoutes = {
+  '/onboarding',
   '/login',
   '/register',
   '/seller-registration',
@@ -297,6 +299,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final authState = ref.read(authServiceProvider);
       final path = state.uri.path;
+      final hasSeenOnboarding =
+          _globalSharedPreferences.getBool('seenOnboarding') ?? false;
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
 
@@ -310,6 +314,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (isPendingFeeRoute) {
         return authState.isAuthenticated ? '/' : '/login';
+      }
+
+      if (!authState.isAuthenticated && !hasSeenOnboarding) {
+        return path == '/onboarding' ? null : '/onboarding';
+      }
+
+      if (!authState.isAuthenticated && hasSeenOnboarding && path == '/onboarding') {
+        return '/login';
       }
 
       if (authState.isAuthenticated && isPublicRoute) {
