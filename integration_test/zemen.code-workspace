@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"name": "server",
+			"path": "../server"
+		}
+	],
+	"settings": {
+		"dart.showTodos": false
+	}
+}
