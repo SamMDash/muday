@@ -105,21 +105,15 @@ class _ProductDetailRightSectionState
     return _getColors().isNotEmpty || _getSizes().isNotEmpty;
   }
 
-  // Returns normalized color options from variants (preferred) or base colors.
+  // Returns normalized color options from variants.
   List<String> _getColors() {
-    final colors =
-        widget.product.variantColors.isNotEmpty
-            ? widget.product.variantColors
-            : widget.product.colors;
+    final colors = widget.product.variantColors;
     return colors.map((c) => c.trim()).where((c) => c.isNotEmpty).toList();
   }
 
-  // Returns normalized size options from variants (preferred) or base sizes.
+  // Returns normalized size options from variants.
   List<String> _getSizes() {
-    final sizes =
-        widget.product.variantSizes.isNotEmpty
-            ? widget.product.variantSizes
-            : widget.product.sizes;
+    final sizes = widget.product.variantSizes;
     return sizes.map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
   }
 

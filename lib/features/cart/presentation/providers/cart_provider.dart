@@ -310,7 +310,7 @@ class CartNotifier extends StateNotifier<CartState> {
       quantity: quantity,
       description: product.description,
       category: product.category,
-      color: product.colors,
+      color: product.variantColors,
       images: product.images,
       brand: product.brand,
       countInStock: product.countInStock,

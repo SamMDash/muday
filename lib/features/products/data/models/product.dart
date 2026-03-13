@@ -17,8 +17,6 @@ class Product {
   final String manufacturer; // Manufacturer name
   final String pricingStrategy; // Pricing strategy: fixed/dynamic/negotiable
   final String section; // Section within the category
-  final List<String> colors;
-  final List<String> sizes;
   final List<String> images;
   final int countInStock;
   final double rating;
@@ -30,8 +28,6 @@ class Product {
   final bool isNewArrival;
   final bool isBestseller;
   final bool isOnSale;
-  final String? selectedColor; // For tracking selected color
-  final String? selectedSize; // For tracking selected size
   final String status; // Product approval status
   final String? sellerId; // Seller who created the product
   final String? sellerPhone; // Seller phone number for direct contact
@@ -82,12 +78,9 @@ class Product {
   /// Returns true if the product is in stock
   bool get isInStock => countInStock > 0;
 
-  /// Backward compatibility getter for color (renamed to colors)
-  List<String> get color => colors;
-
-  /// Extract unique color labels from variants (preferred over colors array)
+  /// Extract unique color labels from variants.
   List<String> get variantColors {
-    if (variants.isEmpty) return colors;
+    if (variants.isEmpty) return const [];
     return variants
         .map((v) {
           // Try attributeLabels first (new format)
@@ -104,7 +97,7 @@ class Product {
 
   /// Extract unique size labels from variants
   List<String> get variantSizes {
-    if (variants.isEmpty) return sizes;
+    if (variants.isEmpty) return const [];
     return variants
         .map((v) {
           // Try attributeLabels first (new format)
@@ -201,8 +194,6 @@ class Product {
     this.manufacturer = '',
     this.pricingStrategy = 'fixed',
     this.section = '',
-    required this.colors,
-    this.sizes = const [],
     required this.images,
     required this.countInStock,
     required this.rating,
@@ -211,8 +202,6 @@ class Product {
     this.discount,
     required this.reviews,
     this.thumbnailUrl,
-    this.selectedColor,
-    this.selectedSize,
     required this.status,
     this.sellerId,
     this.sellerPhone,
@@ -287,8 +276,6 @@ class Product {
         manufacturer: json['manufacturer']?.toString() ?? '',
         pricingStrategy: json['pricingStrategy']?.toString() ?? 'fixed',
         section: json['section']?.toString() ?? '',
-        colors: _toStringList(json['color'] ?? json['colors']),
-        sizes: _toStringList(json['size'] ?? json['sizes']),
         images: parsedImages,
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
@@ -306,8 +293,6 @@ class Product {
         isNewArrival: json['isNewArrival'] ?? false,
         isBestseller: json['isBestseller'] ?? false,
         isOnSale: json['isOnSale'] ?? false,
-        selectedColor: json['selectedColor']?.toString(),
-        selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
         sellerId:
             json['sellerId']?.toString() ??
@@ -356,8 +341,6 @@ class Product {
       'manufacturer': manufacturer,
       'pricingStrategy': pricingStrategy,
       'section': section,
-      'colors': colors,
-      'sizes': sizes,
       'images': images,
       'countInStock': countInStock,
       'rating': rating,
@@ -369,8 +352,6 @@ class Product {
       'isNewArrival': isNewArrival,
       'isBestseller': isBestseller,
       'isOnSale': isOnSale,
-      'selectedColor': selectedColor,
-      'selectedSize': selectedSize,
       'status': status,
       'sellerId': sellerId,
       'sellerPhone': sellerPhone,
@@ -394,8 +375,6 @@ class Product {
     String? category,
     String? brand,
     String? section,
-    List<String>? colors,
-    List<String>? sizes,
     List<String>? images,
     int? countInStock,
     double? rating,
@@ -407,8 +386,6 @@ class Product {
     List<Review>? reviews,
     String? thumbnailUrl,
     bool? isNew,
-    String? selectedColor,
-    String? selectedSize,
     String? status,
     String? sellerId,
     String? sellerPhone,
@@ -428,8 +405,6 @@ class Product {
       category: category ?? this.category,
       brand: brand ?? this.brand,
       section: section ?? this.section,
-      colors: colors ?? this.colors,
-      sizes: sizes ?? this.sizes,
       images: images ?? this.images,
       countInStock: countInStock ?? this.countInStock,
       rating: rating ?? this.rating,
@@ -442,8 +417,6 @@ class Product {
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       // preserve isNewArrival via isNew param for backward compat
       isNewArrival: isNew ?? isNewArrival,
-      selectedColor: selectedColor ?? this.selectedColor,
-      selectedSize: selectedSize ?? this.selectedSize,
       status: status ?? this.status,
       sellerId: sellerId ?? this.sellerId,
       sellerPhone: sellerPhone ?? this.sellerPhone,

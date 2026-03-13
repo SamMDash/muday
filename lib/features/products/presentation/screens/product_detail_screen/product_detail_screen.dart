@@ -380,12 +380,12 @@ class _EnhancedProductDetailScreenState
           SizedBox(height: AppDesignSystem.spaceMD),
 
           // Size and color selection
-          if (product.sizes.isNotEmpty) ...[
+          if (product.variantSizes.isNotEmpty) ...[
             _buildSizeSelection(product),
             SizedBox(height: AppDesignSystem.spaceMD),
           ],
 
-          if (product.colors.isNotEmpty) ...[
+          if (product.variantColors.isNotEmpty) ...[
             _buildColorSelection(product),
             SizedBox(height: AppDesignSystem.spaceMD),
           ],
@@ -673,7 +673,7 @@ class _EnhancedProductDetailScreenState
         Wrap(
           spacing: AppDesignSystem.spaceXS,
           children:
-              product.sizes.map((size) {
+              product.variantSizes.map((size) {
                 final isSelected = _selectedSize == size;
                 return GestureDetector(
                   onTap: () {
@@ -729,7 +729,7 @@ class _EnhancedProductDetailScreenState
         Wrap(
           spacing: AppDesignSystem.spaceXS,
           children:
-              product.colors.map((color) {
+              product.variantColors.map((color) {
                 final isSelected = _selectedColor == color;
                 return GestureDetector(
                   onTap: () {
@@ -927,8 +927,6 @@ class _EnhancedProductDetailScreenState
       originalPrice: 249.99,
       category: 'Electronics',
       brand: 'AudioTech Pro',
-      colors: ['Black', 'White', 'Silver'],
-      sizes: [],
       images: [
         'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500',
         'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=500',

@@ -91,7 +91,7 @@ class DatabaseService {
           'description': product.description,
           'price': product.price,
           'category': product.category,
-          'color': product.colors,
+          'color': product.variantColors,
           'images': product.images,
           'brand': product.brand,
           'countInStock': product.countInStock,

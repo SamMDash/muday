@@ -102,7 +102,10 @@ class ProductCard extends ConsumerStatefulWidget {
          price: product.price,
          imageUrl: product.imageUrl,
          category: product.category,
-         color: product.colors.isNotEmpty ? product.colors : const [],
+         color:
+           product.variantColors.isNotEmpty
+             ? product.variantColors
+             : const [],
          images:
              product.images.isNotEmpty ? product.images : [product.imageUrl],
          brand: product.brand,
