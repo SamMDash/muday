@@ -35,6 +35,7 @@ jobs:
         submodules: false
         persist-credentials: false
         fetch-depth: 1
+        clean: false
 
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
