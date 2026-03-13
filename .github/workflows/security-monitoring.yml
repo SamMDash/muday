@@ -16,6 +16,11 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        submodules: false
+        persist-credentials: false
+        fetch-depth: 1
+        clean: false
       
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
@@ -63,6 +68,11 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        submodules: false
+        persist-credentials: false
+        fetch-depth: 1
+        clean: false
 
     - name: Check for container build assets
       id: container_assets
@@ -123,6 +133,11 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        submodules: false
+        persist-credentials: false
+        fetch-depth: 1
+        clean: false
       
     - name: OWASP ZAP Full Scan
       uses: zaproxy/action-full-scan@v0.8.0
@@ -157,7 +172,10 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
+        submodules: false
+        persist-credentials: false
         fetch-depth: 0  # Full history for secret detection
+        clean: false
         
     - name: TruffleHog secrets scan
       uses: trufflesecurity/trufflehog@main

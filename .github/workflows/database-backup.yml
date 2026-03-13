@@ -29,6 +29,11 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        submodules: false
+        persist-credentials: false
+        fetch-depth: 1
+        clean: false
       
     - name: Configure AWS credentials
       uses: aws-actions/configure-aws-credentials@v4

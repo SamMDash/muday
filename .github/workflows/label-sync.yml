@@ -18,6 +18,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+          fetch-depth: 1
+          clean: false
 
       - name: Sync labels from repo config
         uses: EndBug/label-sync@v2
