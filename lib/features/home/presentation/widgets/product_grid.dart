@@ -4,6 +4,7 @@ import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
@@ -53,6 +54,36 @@ class ProductGrid extends ConsumerWidget {
     this.onRemoveFavorite,
   });
 
+  static List<String> _extractColors(dynamic product) {
+    if (product is CartItem) return product.color;
+    if (product is Product) return product.variantColors;
+
+    final dynamic dynamicProduct = product;
+
+    try {
+      final dynamic variantColors = dynamicProduct.variantColors;
+      if (variantColors is List) {
+        return variantColors.map((e) => e.toString()).toList();
+      }
+    } catch (_) {}
+
+    try {
+      final dynamic color = dynamicProduct.color;
+      if (color is List) {
+        return color.map((e) => e.toString()).toList();
+      }
+    } catch (_) {}
+
+    try {
+      final dynamic colors = dynamicProduct.colors;
+      if (colors is List) {
+        return colors.map((e) => e.toString()).toList();
+      }
+    } catch (_) {}
+
+    return const [];
+  }
+
   /// Helper method to create a CartItem from a product
   ///
   /// This is the default implementation that can be used if createCartItemCallback is not provided
@@ -66,7 +97,7 @@ class ProductGrid extends ConsumerWidget {
       imageUrl: product.images.isNotEmpty ? product.images[0] : '',
       description: product.description,
       category: product.category,
-      color: product.colors ?? product.color ?? [],
+      color: _extractColors(product),
       images: product.images,
       brand: product.brand,
       countInStock: product.countInStock,
@@ -148,8 +179,7 @@ class ProductGrid extends ConsumerWidget {
               '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
 
           final bool isCartItem = product is CartItem;
-          final List<String> colors =
-              isCartItem ? product.color : product.colors;
+            final List<String> colors = _extractColors(product);
           final bool isNewItem =
               isCartItem ? product.isNew : product.isNewArrival;
 
@@ -276,8 +306,7 @@ class ProductGrid extends ConsumerWidget {
                   '${heroTagPrefix ?? "grid"}_product_${rowIndex}_$colIndex';
 
               final bool isCartItem = product is CartItem;
-              final List<String> colors =
-                  isCartItem ? product.color : product.colors;
+                final List<String> colors = _extractColors(product);
               final bool isNewItem =
                   isCartItem ? product.isNew : product.isNewArrival;
 

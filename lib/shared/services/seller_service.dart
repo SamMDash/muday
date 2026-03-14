@@ -25,8 +25,14 @@ class SellerService {
     'CHIFFON',
     'LEATHER',
     'JEWELLERY',
-    'OTHERS',
   ];
+
+  static const Set<String> _validServerCategories = {
+    'HABESHA KEMIS',
+    'CHIFFON',
+    'LEATHER',
+    'JEWELLERY',
+  };
 
   // Cache for seller data
   static Map<String, List<SellerItem>>? _cachedSellers;
@@ -55,6 +61,11 @@ class SellerService {
   /// Get sellers by category
   static Future<List<SellerItem>> getSellersByCategory(String category) async {
     final categoryUpper = category.toUpperCase();
+
+    if (!_validServerCategories.contains(categoryUpper)) {
+      // Keep client resilient when UI requests categories unsupported by API.
+      return _cachedSellers?[categoryUpper] ?? const [];
+    }
 
     // fast path: valid cache
     final cached = _getCached(categoryUpper);
@@ -96,13 +107,7 @@ class SellerService {
       return _cachedSellers!;
     }
 
-    final categories = [
-      'HABESHA KEMIS',
-      'CHIFFON',
-      'LEATHER',
-      'JEWELLERY',
-      'OTHERS',
-    ];
+    final categories = _preferredCategories;
     final Map<String, List<SellerItem>> allSellers = {};
 
     for (final category in categories) {

@@ -116,7 +116,13 @@ class CacheService {
           if (kDebugMode) {
             AppLogger.debug('[CacheService] Memory cache hit: $key');
           }
-          return memoryCached as T?;
+          final converted = _convertFromStorageType<T>(memoryCached, fromJson);
+          if (converted != null) {
+            return converted;
+          }
+
+          // Stale or incompatible entry for the requested type.
+          _memoryCache.remove(key);
         }
         _memoryCacheMisses++;
       }
@@ -165,6 +171,14 @@ class CacheService {
 
       return result;
     } catch (e) {
+      // Remove malformed entries so repeated reads do not keep failing.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(key);
+      } catch (_) {}
+
+      _memoryCache.remove(key);
+
       if (kDebugMode) {
         AppLogger.error('[CacheService] Error retrieving cache entry $key', e);
       }
