@@ -14,6 +14,11 @@ final sellersByCategoryProvider =
       return await SellerService.getSellersByCategory(category);
     });
 
+final sellersByCategoryResultProvider =
+    FutureProvider.family<CategorySellersResult, String>((ref, category) async {
+      return await SellerService.getSellersByCategoryResult(category);
+    });
+
 /// Top Sellers Provider - provides top featured sellers for home screen
 final topSellersProvider = FutureProvider<List<SellerItem>>((ref) async {
   return await SellerService.getTopSellers(limit: 6);

@@ -445,12 +445,6 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
       if (mounted) {
         setState(() {
           product = matchedProduct;
-          if (product!.variantColors.isNotEmpty && selectedColor.isEmpty) {
-            selectedColor = product!.variantColors.first;
-          }
-          if (product!.variantSizes.isNotEmpty && selectedSize.isEmpty) {
-            selectedSize = product!.variantSizes.first;
-          }
           isLoading = false;
         });
       }
@@ -487,19 +481,11 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
       sellerPhone: null,
       rejectionReason: null,
       sku: null,
-      metaDescription: null,
-      slug: null,
       createdAt: null,
       updatedAt: null,
       originalPrice: widget.item.price,
-      variants: [],
-      hasWarranty: false,
-      isFreeShipping: false,
-      isFastDelivery: false,
       sellerName: null,
       isVerifiedSeller: false,
-      sellerRating: 0,
-      sellerReviewCount: 0,
     );
   }
 
@@ -632,7 +618,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
           const SizedBox(height: 24),
 
           // Color selection
-          if (product?.variantColors.isNotEmpty ?? false) ...[
+          if (widget.item.color.isNotEmpty) ...[
             Text(
               'Color: ${selectedColor.isNotEmpty ? selectedColor : 'Select'}',
               style: const TextStyle(
@@ -645,7 +631,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
             Wrap(
               spacing: 12,
               children:
-                  (product?.variantColors ?? []).map((color) {
+                  widget.item.color.map((color) {
                     final isSelected = selectedColor == color;
                     return GestureDetector(
                       onTap: () {
@@ -675,58 +661,6 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                                     size: 24,
                                   )
                                   : null,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-            ),
-            const SizedBox(height: 24),
-          ],
-
-          // Size selection
-          if (product?.variantSizes.isNotEmpty ?? false) ...[
-            const Text(
-              'Size',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children:
-                  (product?.variantSizes ?? []).map((size) {
-                    final isSelected = selectedSize == size;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedSize = size;
-                        });
-                      },
-                      child: Container(
-                        width: 60,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: isSelected ? Colors.black : Colors.white,
-                          border: Border.all(
-                            color:
-                                isSelected ? Colors.black : Colors.grey[300]!,
-                            width: isSelected ? 2 : 1,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            size,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected ? Colors.white : Colors.black,
-                            ),
-                          ),
                         ),
                       ),
                     );
@@ -799,7 +733,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                   height: 50,
                   child: ElevatedButton(
                     onPressed:
-                        selectedColor.isNotEmpty && selectedSize.isNotEmpty
+                        selectedQuantity > 0
                             ? () {
                               final cartNotifier = ref.read(
                                 cartProviderNotifier.notifier,
@@ -823,7 +757,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                             : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          selectedColor.isNotEmpty && selectedSize.isNotEmpty
+                          selectedQuantity > 0
                               ? Colors.black
                               : Colors.grey[300],
                       shape: RoundedRectangleBorder(
@@ -834,7 +768,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                       'Update item',
                       style: TextStyle(
                         color:
-                            selectedColor.isNotEmpty && selectedSize.isNotEmpty
+                            selectedQuantity > 0
                                 ? Colors.white
                                 : Colors.grey[600],
                         fontSize: 16,

@@ -16,6 +16,7 @@ class DefaultHttpClient {
 
   late final Dio _dio;
   final Logger _logger = Logger();
+  Future<bool>? _refreshFuture;
 
   // Private constructor for singleton pattern
   DefaultHttpClient._internal() {
@@ -109,7 +110,18 @@ class DefaultHttpClient {
       },
       onResponse: (response, handler) async {
         // Log security events for suspicious responses
-        if (response.statusCode == 401 || response.statusCode == 403) {
+        final path = response.requestOptions.path.toLowerCase();
+        final hasAuthHeader =
+            response.requestOptions.headers['Authorization'] != null;
+        final isAuthEndpoint =
+            path.contains('/auth/login') ||
+            path.contains('/auth/register') ||
+            path.contains('/auth/refresh') ||
+            path.contains('/auth/logout') ||
+            path.contains('/auth/profile');
+        if ((response.statusCode == 401 || response.statusCode == 403) &&
+            hasAuthHeader &&
+            !isAuthEndpoint) {
           SecurityService.logSecurityEvent(
             'UNAUTHORIZED_ACCESS_ATTEMPT',
             'Status: ${response.statusCode}, Path: ${response.requestOptions.path}',
@@ -157,9 +169,23 @@ class DefaultHttpClient {
       onError: (error, handler) async {
         // Handle 401 Unauthorized errors
         if (error.response?.statusCode == 401) {
+          final path = error.requestOptions.path.toLowerCase();
+          final isAuthEndpoint =
+              path.contains('/auth/login') ||
+              path.contains('/auth/register') ||
+              path.contains('/auth/refresh') ||
+              path.contains('/auth/logout') ||
+              path.contains('/auth/profile');
+
+          if (isAuthEndpoint) {
+            return handler.next(error);
+          }
+
           // Try to refresh the token
           try {
-            final refreshed = await _refreshToken();
+            _refreshFuture ??= _refreshToken();
+            final refreshed = await _refreshFuture!;
+            _refreshFuture = null;
             if (refreshed) {
               // Retry the original request with the new token
               final accessToken = await TokenStorage.getAccessToken();
@@ -180,7 +206,9 @@ class DefaultHttpClient {
 
               return handler.resolve(response);
             }
+            await TokenStorage.deleteTokens();
           } catch (e) {
+            _refreshFuture = null;
             _logger.e('Token refresh failed: $e');
             // Let the error propagate
           }
@@ -195,6 +223,11 @@ class DefaultHttpClient {
   Future<bool> _refreshToken() async {
     final refreshToken = await TokenStorage.getRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
+      await TokenStorage.markRefreshFailure();
+      return false;
+    }
+
+    if (!await TokenStorage.canAttemptTokenRefresh()) {
       return false;
     }
 
@@ -216,18 +249,26 @@ class DefaultHttpClient {
         final newAccessToken = response.data['accessToken'];
         final newRefreshToken = response.data['refreshToken'];
 
+        if (newAccessToken == null || newAccessToken.toString().isEmpty) {
+          await TokenStorage.markRefreshFailure();
+          return false;
+        }
+
         // Store the new tokens
         await TokenStorage.saveAccessToken(newAccessToken);
         if (newRefreshToken != null) {
           await TokenStorage.saveRefreshToken(newRefreshToken);
         }
+        await TokenStorage.markRefreshSuccess();
 
         _logger.d('Token refreshed successfully');
         return true;
       }
 
+      await TokenStorage.markRefreshFailure();
       return false;
     } catch (e) {
+      await TokenStorage.markRefreshFailure();
       _logger.e('Error refreshing token: $e');
       return false;
     }

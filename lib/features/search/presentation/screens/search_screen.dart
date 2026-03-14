@@ -247,7 +247,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       imageUrl: product.imageUrl,
       description: product.description ?? '',
       category: product.category ?? '',
-      color: product.variantColors ?? const [],
+      color: const <String>[],
       images: product.images ?? [],
       brand: product.brand ?? '',
       countInStock: product.countInStock ?? 0,

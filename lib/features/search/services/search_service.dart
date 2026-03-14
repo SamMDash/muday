@@ -202,8 +202,8 @@ class SearchService {
       // Extract unique values for filters
       final categories = products.map((p) => p.category).toSet().toList();
       final brands = products.map((p) => p.brand).toSet().toList();
-      final colors = products.expand((p) => p.variantColors).toSet().toList();
-      final sizes = products.expand((p) => p.variantSizes).toSet().toList();
+      final colors = <String>[];
+      final sizes = <String>[];
       final tags = products.expand((p) => p.tags).toSet().toList();
 
       // Calculate price range

@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'attribute_models.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// A model class representing a product in the e-commerce application.
@@ -17,6 +16,12 @@ class Product {
   final String manufacturer; // Manufacturer name
   final String pricingStrategy; // Pricing strategy: fixed/dynamic/negotiable
   final String section; // Section within the category
+  final String material;
+  final String style;
+  final List<String> occasion;
+  final List<String> specifications;
+  final List<String> careInstructions;
+  final List<String> features;
   final List<String> images;
   final int countInStock;
   final double rating;
@@ -31,26 +36,19 @@ class Product {
   final String status; // Product approval status
   final String? sellerId; // Seller who created the product
   final String? sellerPhone; // Seller phone number for direct contact
+  final String? sellerWebsite;
+  final String? sellerInstagram;
   final String? rejectionReason; // Reason for rejection if rejected
   final String? sku; // NEW: Product SKU
-  final String? metaDescription; // NEW: SEO meta description
-  final String? slug; // NEW: URL slug
   final DateTime? createdAt; // NEW: Creation timestamp
   final DateTime? updatedAt; // NEW: Last update timestamp
   // Add missing field for originalPrice
   final double originalPrice;
-  final List<Map<String, dynamic>>
-  variants; // Product variants with color, size, images
 
   // Removed seller/trust related fields (kept model lean and server-aligned)
   // Reintroduce optional seller/trust fields for UI compatibility
-  final bool hasWarranty;
-  final bool isFreeShipping;
-  final bool isFastDelivery;
   final String? sellerName;
   final bool isVerifiedSeller;
-  final double sellerRating;
-  final int sellerReviewCount;
 
   /// Backwards-compatible `isNew` (maps to `isNewArrival`)
   bool get isNew => isNewArrival;
@@ -78,111 +76,6 @@ class Product {
   /// Returns true if the product is in stock
   bool get isInStock => countInStock > 0;
 
-  /// Extract unique color labels from variants.
-  List<String> get variantColors {
-    if (variants.isEmpty) return const [];
-    return variants
-        .map((v) {
-          // Try attributeLabels first (new format)
-          if (v['attributeLabels'] != null && v['attributeLabels'] is Map) {
-            return v['attributeLabels']['color'] as String?;
-          }
-          // Fallback to legacy format
-          return v['colorLabel'] as String?;
-        })
-        .whereType<String>()
-        .toSet()
-        .toList();
-  }
-
-  /// Extract unique size labels from variants
-  List<String> get variantSizes {
-    if (variants.isEmpty) return const [];
-    return variants
-        .map((v) {
-          // Try attributeLabels first (new format)
-          if (v['attributeLabels'] != null && v['attributeLabels'] is Map) {
-            return v['attributeLabels']['size'] as String?;
-          }
-          // Fallback to legacy format
-          return v['sizeLabel'] as String?;
-        })
-        .whereType<String>()
-        .toSet()
-        .toList();
-  }
-
-  /// Convert variants to ProductVariant objects if needed
-  List<ProductVariant>? get productVariants {
-    if (variants.isEmpty) return null;
-    try {
-      return variants.map((v) {
-        // Extract attributes and attributeLabels from backend response
-        Map<String, String> attributes = {};
-        Map<String, String> attributeLabels = {};
-
-        // Backend sends attributes and attributeLabels as objects
-        if (v['attributes'] != null) {
-          final attrsData = v['attributes'];
-          if (attrsData is Map) {
-            attrsData.forEach((key, value) {
-              attributes[key.toString()] = value.toString();
-            });
-          }
-        }
-
-        if (v['attributeLabels'] != null) {
-          final labelsData = v['attributeLabels'];
-          if (labelsData is Map) {
-            labelsData.forEach((key, value) {
-              attributeLabels[key.toString()] = value.toString();
-            });
-          }
-        }
-
-        // Fallback to legacy format (colorId, sizeId, colorLabel, sizeLabel)
-        if (attributes.isEmpty) {
-          attributes = {
-            'color': v['colorId'] ?? v['color'] ?? '',
-            'size': v['sizeId'] ?? v['size'] ?? '',
-          };
-        }
-
-        if (attributeLabels.isEmpty) {
-          attributeLabels = {
-            'color': v['colorLabel'] ?? v['color'] ?? '',
-            'size': v['sizeLabel'] ?? v['size'] ?? '',
-          };
-        }
-
-        return ProductVariant(
-          id: v['id'] ?? v['_id'] ?? '',
-          productId: id,
-          sku: v['sku'] ?? '',
-          attributes: attributes,
-          attributeLabels: attributeLabels,
-          images:
-              (v['images'] as List<dynamic>?)
-                  ?.map((e) => _normalizeImageUrl(e.toString()))
-                  .toList() ??
-              [],
-          stock: v['stock'] ?? 0,
-          priceAdjustment: v['priceAdjustment']?.toDouble(),
-          isActive: v['isActive'] ?? true,
-          createdAt:
-              DateTime.tryParse(v['createdAt']?.toString() ?? '') ??
-              DateTime.now(),
-          updatedAt:
-              DateTime.tryParse(v['updatedAt']?.toString() ?? '') ??
-              DateTime.now(),
-        );
-      }).toList();
-    } catch (e) {
-      log('Error converting variants: $e');
-      return null;
-    }
-  }
-
   Product({
     required this.id,
     required this.name,
@@ -194,6 +87,12 @@ class Product {
     this.manufacturer = '',
     this.pricingStrategy = 'fixed',
     this.section = '',
+    this.material = '',
+    this.style = '',
+    this.occasion = const [],
+    this.specifications = const [],
+    this.careInstructions = const [],
+    this.features = const [],
     required this.images,
     required this.countInStock,
     required this.rating,
@@ -205,36 +104,24 @@ class Product {
     required this.status,
     this.sellerId,
     this.sellerPhone,
+    this.sellerWebsite,
+    this.sellerInstagram,
     this.rejectionReason,
     this.sku,
-    this.metaDescription,
-    this.slug,
     this.createdAt,
     this.updatedAt,
     this.originalPrice = 0.0,
-    this.variants = const [],
     this.isNewArrival = false,
     this.isBestseller = false,
     this.isOnSale = false,
-    // seller/trust-related fields (optional)
-    this.hasWarranty = false,
-    this.isFreeShipping = false,
-    this.isFastDelivery = false,
     this.sellerName,
     this.isVerifiedSeller = false,
-    this.sellerRating = 0.0,
-    this.sellerReviewCount = 0,
   });
 
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
-      final rawVariants =
-          (json['variants'] as List<dynamic>?)
-              ?.map((v) => Map<String, dynamic>.from(v as Map))
-              .toList() ??
-          [];
-      final parsedImages = _resolveProductImages(json, rawVariants);
+      final parsedImages = _resolveProductImages(json);
       final parsedThumbnail = _resolveThumbnail(json, parsedImages);
 
       final sellerJson = json['seller'];
@@ -276,6 +163,12 @@ class Product {
         manufacturer: json['manufacturer']?.toString() ?? '',
         pricingStrategy: json['pricingStrategy']?.toString() ?? 'fixed',
         section: json['section']?.toString() ?? '',
+        material: json['material']?.toString() ?? '',
+        style: json['style']?.toString() ?? '',
+        occasion: _toStringList(json['occasion']),
+        specifications: _toStringList(json['specifications']),
+        careInstructions: _toStringList(json['careInstructions']),
+        features: _toStringList(json['features']),
         images: parsedImages,
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
@@ -302,10 +195,12 @@ class Product {
         sellerPhone:
             json['sellerPhone']?.toString() ??
             businessAddressMap?['phone']?.toString(),
+        sellerWebsite:
+          json['sellerWebsite']?.toString() ??
+          sellerProfileMap?['website']?.toString(),
+        sellerInstagram: json['sellerInstagram']?.toString(),
         rejectionReason: json['rejectionReason']?.toString(),
         sku: json['sku']?.toString(),
-        metaDescription: json['metaDescription']?.toString(),
-        slug: json['slug']?.toString(),
         createdAt:
             json['createdAt'] != null
                 ? DateTime.tryParse(json['createdAt'].toString())
@@ -314,11 +209,11 @@ class Product {
             json['updatedAt'] != null
                 ? DateTime.tryParse(json['updatedAt'].toString())
                 : null,
-        variants: rawVariants,
         sellerName:
             json['sellerName']?.toString() ??
             sellerMap?['name']?.toString() ??
-            sellerMap?['shopName']?.toString(),
+          sellerMap?['shopName']?.toString(),
+        isVerifiedSeller: sellerProfileMap?['isVerified'] == true,
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -341,6 +236,12 @@ class Product {
       'manufacturer': manufacturer,
       'pricingStrategy': pricingStrategy,
       'section': section,
+      'material': material,
+      'style': style,
+      'occasion': occasion,
+      'specifications': specifications,
+      'careInstructions': careInstructions,
+      'features': features,
       'images': images,
       'countInStock': countInStock,
       'rating': rating,
@@ -355,13 +256,12 @@ class Product {
       'status': status,
       'sellerId': sellerId,
       'sellerPhone': sellerPhone,
+      'sellerWebsite': sellerWebsite,
+      'sellerInstagram': sellerInstagram,
       'rejectionReason': rejectionReason,
       'sku': sku,
-      'metaDescription': metaDescription,
-      'slug': slug,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
-      'variants': variants,
     };
   }
 
@@ -381,6 +281,12 @@ class Product {
     int? numReviews,
     String? manufacturer,
     String? pricingStrategy,
+    String? material,
+    String? style,
+    List<String>? occasion,
+    List<String>? specifications,
+    List<String>? careInstructions,
+    List<String>? features,
     List<String>? tags,
     double? discount,
     List<Review>? reviews,
@@ -389,10 +295,10 @@ class Product {
     String? status,
     String? sellerId,
     String? sellerPhone,
+    String? sellerWebsite,
+    String? sellerInstagram,
     String? rejectionReason,
     String? sku,
-    String? metaDescription,
-    String? slug,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -411,6 +317,12 @@ class Product {
       numReviews: numReviews ?? this.numReviews,
       manufacturer: manufacturer ?? this.manufacturer,
       pricingStrategy: pricingStrategy ?? this.pricingStrategy,
+      material: material ?? this.material,
+      style: style ?? this.style,
+      occasion: occasion ?? this.occasion,
+      specifications: specifications ?? this.specifications,
+      careInstructions: careInstructions ?? this.careInstructions,
+      features: features ?? this.features,
       tags: tags ?? this.tags,
       discount: discount ?? this.discount,
       reviews: reviews ?? this.reviews,
@@ -420,10 +332,10 @@ class Product {
       status: status ?? this.status,
       sellerId: sellerId ?? this.sellerId,
       sellerPhone: sellerPhone ?? this.sellerPhone,
+      sellerWebsite: sellerWebsite ?? this.sellerWebsite,
+      sellerInstagram: sellerInstagram ?? this.sellerInstagram,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       sku: sku ?? this.sku,
-      metaDescription: metaDescription ?? this.metaDescription,
-      slug: slug ?? this.slug,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -464,10 +376,7 @@ class Product {
     return normalizeImageUrlForDisplay(url);
   }
 
-  static List<String> _resolveProductImages(
-    Map<String, dynamic> json,
-    List<Map<String, dynamic>> variants,
-  ) {
+  static List<String> _resolveProductImages(Map<String, dynamic> json) {
     final orderedUnique = <String>[];
     final seen = <String>{};
     void addUrl(String? candidate) {
@@ -484,13 +393,6 @@ class Product {
 
     addUrl(json['image']?.toString());
     addUrl(json['thumbnailUrl']?.toString());
-
-    for (final variant in variants) {
-      addUrl(variant['primaryImage']?.toString());
-      for (final variantImage in _toStringList(variant['images'])) {
-        addUrl(variantImage);
-      }
-    }
 
     return orderedUnique;
   }

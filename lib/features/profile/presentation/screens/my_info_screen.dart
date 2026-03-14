@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/services/seller_service.dart';
 import 'dart:io';
 import '../../../auth/services/auth_service.dart';
 
@@ -28,14 +29,11 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   final _instagramController = TextEditingController();
   final _facebookController = TextEditingController();
   final _telegramController = TextEditingController();
+  final _websiteController = TextEditingController();
   final _specialtyController = TextEditingController();
 
-  final List<String> _categories = const [
-    'HABESHA KEMIS',
-    'CHIFFON',
-    'LEATHER',
-    'JEWELLERY',
-  ];
+  final List<String> _categories =
+      List<String>.unmodifiable(SellerService.supportedCategories);
 
   String? _selectedCategory;
   final List<String> _specialties = [];
@@ -63,7 +61,12 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       _businessNameController.text = '${sellerProfile['businessName'] ?? ''}';
       _businessDescriptionController.text =
           '${sellerProfile['businessDescription'] ?? ''}';
-      _selectedCategory = sellerProfile['businessCategory'] as String?;
+      final rawCategory = '${sellerProfile['businessCategory'] ?? ''}';
+      final normalizedCategory = SellerService.normalizeCategoryForComparison(
+        rawCategory,
+      );
+      _selectedCategory =
+          _categories.contains(normalizedCategory) ? normalizedCategory : null;
 
       final address = sellerProfile['businessAddress'] as Map<String, dynamic>?;
       _streetController.text = '${address?['street'] ?? ''}';
@@ -75,6 +78,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       _instagramController.text = '${social?['instagram'] ?? ''}';
       _facebookController.text = '${social?['facebook'] ?? ''}';
       _telegramController.text = '${social?['telegram'] ?? ''}';
+      _websiteController.text = '${sellerProfile['website'] ?? ''}';
 
       final specialties = sellerProfile['specialties'];
       if (specialties is List) {
@@ -108,6 +112,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     _instagramController.dispose();
     _facebookController.dispose();
     _telegramController.dispose();
+    _websiteController.dispose();
     _specialtyController.dispose();
     super.dispose();
   }
@@ -166,9 +171,15 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         email: _emailController.text.trim(),
         businessName:
             user.isSeller ? _businessNameController.text.trim() : null,
-        businessCategory: user.isSeller ? _selectedCategory : null,
+        businessCategory:
+          user.isSeller && _selectedCategory != null
+            ? SellerService.normalizeCategoryForComparison(
+              _selectedCategory!,
+            )
+            : null,
         businessDescription:
             user.isSeller ? _businessDescriptionController.text.trim() : null,
+        website: user.isSeller ? _websiteController.text.trim() : null,
         businessAddress:
             user.isSeller
                 ? {
@@ -323,6 +334,12 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               _textField(controller: _facebookController, label: 'Facebook'),
               const SizedBox(height: 12),
               _textField(controller: _telegramController, label: 'Telegram'),
+              const SizedBox(height: 12),
+              _textField(
+                controller: _websiteController,
+                label: 'Website',
+                keyboardType: TextInputType.url,
+              ),
 
               const SizedBox(height: 20),
               _sectionTitle('Specialties'),

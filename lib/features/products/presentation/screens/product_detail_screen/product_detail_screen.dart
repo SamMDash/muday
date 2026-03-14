@@ -56,8 +56,6 @@ class _EnhancedProductDetailScreenState
     with TickerProviderStateMixin {
   late TabController _tabController;
   int _currentImageIndex = 0;
-  String? _selectedSize;
-  String? _selectedColor;
   int _quantity = 1;
 
   @override
@@ -294,6 +292,10 @@ class _EnhancedProductDetailScreenState
   }
 
   Widget _buildProductHeader(Product product) {
+    final hasWarranty = product.isVerifiedSeller;
+    final isFreeShipping = product.discountPercentage >= 20;
+    final isFastDelivery = product.isNewArrival || product.isBestseller;
+
     return Container(
       padding: EdgeInsets.all(AppDesignSystem.spaceLG),
       decoration: BoxDecoration(
@@ -370,25 +372,14 @@ class _EnhancedProductDetailScreenState
             rating: product.rating,
             reviewCount: product.reviewCount,
             isAuthentic: true,
-            hasWarranty: product.hasWarranty,
-            isFreeShipping: product.isFreeShipping,
-            isFastDelivery: product.isFastDelivery,
+            hasWarranty: hasWarranty,
+            isFreeShipping: isFreeShipping,
+            isFastDelivery: isFastDelivery,
             isNewArrival: product.isNewArrival,
             isBestseller: product.isBestseller,
           ),
 
           SizedBox(height: AppDesignSystem.spaceMD),
-
-          // Size and color selection
-          if (product.variantSizes.isNotEmpty) ...[
-            _buildSizeSelection(product),
-            SizedBox(height: AppDesignSystem.spaceMD),
-          ],
-
-          if (product.variantColors.isNotEmpty) ...[
-            _buildColorSelection(product),
-            SizedBox(height: AppDesignSystem.spaceMD),
-          ],
 
           // Quantity selector
           _buildQuantitySelector(),
@@ -399,7 +390,7 @@ class _EnhancedProductDetailScreenState
 
   Widget _buildSellerSection(Product product) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD),
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
@@ -433,7 +424,7 @@ class _EnhancedProductDetailScreenState
                     ),
                     SizedBox(height: AppDesignSystem.spaceXS),
                     Text(
-                      '${product.sellerRating.toStringAsFixed(1)} (${product.sellerReviewCount})',
+                      '${product.rating.toStringAsFixed(1)} (${product.numReviews})',
                       style: AppDesignSystem.bodyMedium.copyWith(
                         color: AppDesignSystem.onSurfaceVariant,
                       ),
@@ -455,8 +446,8 @@ class _EnhancedProductDetailScreenState
           // Seller trust indicators
           TrustIndicators(
             isVerified: product.isVerifiedSeller,
-            rating: product.sellerRating,
-            reviewCount: product.sellerReviewCount,
+            rating: product.rating,
+            reviewCount: product.numReviews,
             completedOrders: 15420,
             hasReturnPolicy: true,
             hasSecurePayment: true,
@@ -593,6 +584,8 @@ class _EnhancedProductDetailScreenState
   }
 
   Widget _buildShippingTab(Product product) {
+    final isFreeShipping = product.discountPercentage >= 20;
+
     return SingleChildScrollView(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
       child: Column(
@@ -602,8 +595,8 @@ class _EnhancedProductDetailScreenState
             icon: Icons.local_shipping,
             title: 'Standard Shipping',
             subtitle: '5-7 business days',
-            price: product.isFreeShipping ? 'Free' : '\$5.99',
-            isRecommended: product.isFreeShipping,
+            price: isFreeShipping ? 'Free' : '\$5.99',
+            isRecommended: isFreeShipping,
           ),
 
           SizedBox(height: AppDesignSystem.spaceMD),
@@ -656,107 +649,6 @@ class _EnhancedProductDetailScreenState
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSizeSelection(Product product) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Size',
-          style: AppDesignSystem.bodyMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        SizedBox(height: AppDesignSystem.spaceXS),
-        Wrap(
-          spacing: AppDesignSystem.spaceXS,
-          children:
-              product.variantSizes.map((size) {
-                final isSelected = _selectedSize == size;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedSize = size;
-                    });
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppDesignSystem.spaceMD,
-                      vertical: AppDesignSystem.spaceXS,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          isSelected
-                              ? AppDesignSystem.primary.withValues(alpha: 0.08)
-                              : AppDesignSystem.surfaceVariant,
-                      borderRadius: BorderRadius.circular(
-                        AppDesignSystem.space2,
-                      ),
-                      border: Border.all(
-                        color:
-                            isSelected
-                                ? AppDesignSystem.primary
-                                : AppDesignSystem.outline,
-                      ),
-                    ),
-                    child: Text(
-                      size,
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildColorSelection(Product product) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Color',
-          style: AppDesignSystem.bodyMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        SizedBox(height: AppDesignSystem.spaceXS),
-        Wrap(
-          spacing: AppDesignSystem.spaceXS,
-          children:
-              product.variantColors.map((color) {
-                final isSelected = _selectedColor == color;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedColor = color;
-                    });
-                  },
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    margin: EdgeInsets.only(right: AppDesignSystem.spaceXS),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color:
-                            isSelected
-                                ? AppDesignSystem.primary
-                                : AppDesignSystem.outline,
-                      ),
-                    ),
-                    child: Center(child: Text(color[0])),
-                  ),
-                );
-              }).toList(),
-        ),
-      ],
     );
   }
 
@@ -940,14 +832,9 @@ class _EnhancedProductDetailScreenState
       reviews: [],
       status: 'active',
       discount: 50.0,
-      hasWarranty: true,
-      isFreeShipping: true,
-      isFastDelivery: true,
       sellerName: 'Premium Electronics Store',
       sellerPhone: '+1-555-0100',
       isVerifiedSeller: true,
-      sellerRating: 4.8,
-      sellerReviewCount: 2847,
       isNewArrival: false,
       isBestseller: true,
     );

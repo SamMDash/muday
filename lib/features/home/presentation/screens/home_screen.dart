@@ -757,7 +757,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         ? product.images.first
                                         : '',
                                 category: product.category,
-                                color: product.variantColors.cast<String>(),
                                 images: product.images,
                                 brand: product.brand,
                                 countInStock: product.countInStock,

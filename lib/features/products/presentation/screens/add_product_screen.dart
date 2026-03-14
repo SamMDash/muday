@@ -66,14 +66,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // Non-attribute product properties (managed locally)
   final List<XFile> _selectedImages = [];
 
-  // Variant creation state
-  final _currentVariantStockController = TextEditingController(text: '0');
-  final _currentVariantPriceController = TextEditingController();
-  int _currentVariantCoverIndex = 0;
-  final List<XFile> _currentVariantImages = []; // Images for current variant
-  final List<Map<String, dynamic>> _createdVariants =
-      []; // List of created variants
-
   // Product classification toggles
   bool _isNewArrival = true; // default true for convenience
   bool _isBestseller = false;
@@ -137,8 +129,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _bulkQuantity2Controller,
       _bulkPrice3Controller,
       _bulkQuantity3Controller,
-      _currentVariantStockController,
-      _currentVariantPriceController,
       _customCategoryController,
     ];
 
@@ -408,7 +398,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Calculate completion percentage
     var completedFields = 0;
     const totalRequiredFields =
-        7; // name, desc, price, brand, category, condition, variants
+        6; // name, desc, price, brand, category, manufacturer
 
     if (_nameController.text.isNotEmpty) completedFields++;
     if (_descriptionController.text.isNotEmpty) completedFields++;
@@ -418,20 +408,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     }
     if (_effectiveCategory() != null) completedFields++;
     if (_manufacturerController.text.trim().isNotEmpty) completedFields++;
-    if (_createdVariants.isNotEmpty) completedFields++;
 
     final completionPercentage = (completedFields / totalRequiredFields * 100)
         .clamp(0.0, 100.0);
-
-    // Convert variants (note: images can't be persisted in JSON, would need separate handling)
-    final variantsJson =
-        _createdVariants.map((v) {
-          return {
-            'id': v['id'],
-            // Note: Images are not persisted in this simple implementation
-            'imageCount': (v['images'] as List).length,
-          };
-        }).toList();
 
     return ProductDraft(
       id: _draftId ?? const Uuid().v4(),
@@ -453,7 +432,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       isNewArrival: _isNewArrival,
       isBestseller: _isBestseller,
       isOnSale: _isOnSale,
-      variants: variantsJson,
+      variants: const [],
       completionPercentage: completionPercentage,
     );
   }
@@ -486,6 +465,22 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return _selectedCategory;
   }
 
+  String _resolveSubmittedBrand() {
+    final value = _effectiveBrand();
+    if (value == null || value.trim().isEmpty) {
+      return 'OTHERS';
+    }
+    return value.replaceAll('_', ' ').trim().toUpperCase();
+  }
+
+  String _resolveSubmittedCategory() {
+    final value = _effectiveCategory();
+    if (value == null || value.trim().isEmpty) {
+      return 'GENERAL';
+    }
+    return value.replaceAll('_', ' ').trim().toUpperCase();
+  }
+
   int _getCompletedSteps() {
     int completed = 0;
 
@@ -504,13 +499,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       completed++;
     }
 
-    // Step 2: Variant media
-    if (_currentVariantImages.isNotEmpty) {
+    // Step 2: Product images
+    if (_selectedImages.isNotEmpty) {
       completed++;
     }
 
-    // Step 3: Preview (Variants created)
-    if (_createdVariants.isNotEmpty) {
+    // Step 3: Preview (all complete)
+    if (_isProductValid()) {
       completed++;
     }
 
@@ -528,10 +523,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       case 1: // Pricing
         return _priceController.text.isNotEmpty &&
             double.tryParse(_priceController.text) != null;
-      case 2: // Attributes
-        return _currentVariantImages.isNotEmpty;
+      case 2: // Product images
+        return _selectedImages.isNotEmpty;
       case 3: // Preview
-        return _createdVariants.isNotEmpty;
+        return _isProductValid();
       default:
         return false;
     }
@@ -573,7 +568,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String _getProgressText(int completed, int total) {
     if (completed == 0) return 'Let\'s start with basic information';
     if (completed == 1) return 'Add pricing details';
-    if (completed == 2) return 'Add variant stock, price, and images';
+    if (completed == 2) return 'Upload product photos';
     if (completed == 3) return 'Review product preview';
     if (completed == total) return 'Ready to publish! Review your product';
     return 'Keep going! You\'re making progress';
@@ -606,7 +601,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     final steps = [
       {'icon': Icons.info_outline, 'label': 'Basic Info', 'step': 0},
       {'icon': Icons.attach_money, 'label': 'Price', 'step': 1},
-      {'icon': Icons.palette_outlined, 'label': 'Attribute', 'step': 2},
+      {'icon': Icons.photo_library_outlined, 'label': 'Photos', 'step': 2},
       {'icon': Icons.preview_outlined, 'label': 'Preview', 'step': 3},
     ];
 
@@ -715,8 +710,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _bulkQuantity2Controller.dispose();
     _bulkPrice3Controller.dispose();
     _bulkQuantity3Controller.dispose();
-    _currentVariantStockController.dispose();
-    _currentVariantPriceController.dispose();
     _customCategoryController.dispose();
     // tax controller removed
 
@@ -875,7 +868,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     // Show only current step content
                     if (_currentStep == 0) _buildBasicInfoSection(),
                     if (_currentStep == 1) _buildPricingSection(),
-                    if (_currentStep == 2) _buildAttributesSection(),
+                    if (_currentStep == 2) _buildImagesSection(),
                     if (_currentStep == 3) _buildVariantsSection(),
                     const SizedBox(height: 24),
                     // Navigation buttons (only for steps 0-2)
@@ -1467,6 +1460,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return 'Brand is required';
                             }
+                            if (value == 'CUSTOM' &&
+                                _brandController.text.trim().isEmpty) {
+                              return 'Custom brand is required';
+                            }
                             return null;
                           },
                         ),
@@ -1528,6 +1525,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           },
                           validator: (value) {
                             if (_isCustomCategory) {
+                              if (_customCategoryController.text
+                                  .trim()
+                                  .isEmpty) {
+                                return 'Custom category is required';
+                              }
                               return null;
                             }
                             if (value == null || value.trim().isEmpty) {
@@ -1604,7 +1606,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  Widget _buildAttributesSection() {
+  Widget _buildImagesSection() {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
@@ -1642,13 +1644,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     child: const Row(
                       children: [
                         Icon(
-                          Icons.palette_outlined,
+                          Icons.photo_library_outlined,
                           color: AppDesignSystem.onPrimary,
                           size: 24,
                         ),
                         SizedBox(width: 12),
                         Text(
-                          'Attribute & Variant Image',
+                          'Product Photos',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -1687,7 +1689,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Upload variant images and pricing, then click "Add Variant"',
+                            'Add clear photos of your product. The first photo will be the main image shown to buyers.',
                             style: TextStyle(
                               color: AppDesignSystem.info,
                               fontSize: 13,
@@ -1699,171 +1701,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  _buildResponsiveFormPair(
-                    first: TextFormField(
-                      controller: _currentVariantStockController,
-                      decoration: const InputDecoration(
-                        labelText: 'Variant Stock *',
-                        hintText: '0',
-                        prefixIcon: Icon(Icons.inventory_2_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    ),
-                    second: TextFormField(
-                      controller: _currentVariantPriceController,
-                      decoration: const InputDecoration(
-                        labelText: 'Variant Price (optional)',
-                        hintText: 'Use base price if empty',
-                        prefixIcon: Icon(Icons.price_change_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d+\.?\d{0,2}'),
-                        ),
-                      ],
-                    ),
+                  EnhancedImageUploader(
+                    images: _selectedImages,
+                    onImagesChanged: (images) {
+                      setState(() {
+                        _selectedImages
+                          ..clear()
+                          ..addAll(images);
+                        _hasUnsavedChanges = true;
+                        _updateFormProgress();
+                      });
+                    },
+                    maxImages: 10,
+                    title: 'Product Photos',
                   ),
-                  const SizedBox(height: 16),
-                  // Variant-specific images
-                  _buildVariantImageSection(),
-                  const SizedBox(height: 20),
-                  // Add Variant Button - MOVED HERE
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color:
-                          _canAddVariant()
-                              ? AppDesignSystem.successContainer
-                              : AppDesignSystem.surfaceContainer,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color:
-                            _canAddVariant()
-                                ? AppDesignSystem.success
-                                : AppDesignSystem.outline,
-                        width: 2,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _canAddVariant()
-                                    ? 'Variant Ready!'
-                                    : 'Create a Variant',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      _canAddVariant()
-                                          ? AppDesignSystem.success
-                                          : AppDesignSystem.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _canAddVariant()
-                                    ? 'Click to add this variant to your product'
-                                    : 'Add images and optional stock/price above',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: _canAddVariant() ? _addVariant : null,
-                          icon: const Icon(Icons.add, size: 20),
-                          label: const Text('Add Variant'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                _canAddVariant()
-                                    ? AppDesignSystem.success
-                                    : AppDesignSystem.disabled,
-                            foregroundColor: AppDesignSystem.onPrimary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 12,
-                            ),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Show created variants list
-                  if (_createdVariants.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    Divider(color: AppDesignSystem.outline),
-                    const SizedBox(height: 16),
-                    // Variants list header
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.inventory_2,
-                              size: 20,
-                              color: AppDesignSystem.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Created Variants (${_createdVariants.length})',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        TextButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _createdVariants.clear();
-                            });
-                          },
-                          icon: const Icon(Icons.delete_outline, size: 18),
-                          label: const Text('Clear All'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppDesignSystem.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    // Variants list
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _createdVariants.length,
-                      itemBuilder: (context, index) {
-                        return _buildVariantCard(index);
-                      },
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -1938,13 +1789,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color:
-                                    _createdVariants.isEmpty
+                                    _selectedImages.isEmpty
                                         ? AppDesignSystem.warning
                                         : AppDesignSystem.success,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
-                                '${_createdVariants.length} variant${_createdVariants.length != 1 ? 's' : ''}',
+                                '${_selectedImages.length} photo${_selectedImages.length != 1 ? 's' : ''}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -1986,8 +1837,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   /// Build live product preview using ProductCard
   Widget _buildProductPreview() {
-    // Need at least name and one variant with image to show preview
-    if (_nameController.text.isEmpty || _createdVariants.isEmpty) {
+    // Need at least name and one image to show preview
+    if (_nameController.text.isEmpty || _selectedImages.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
@@ -2014,7 +1865,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Fill in product details and add variants to see how it will look to customers',
+                'Fill in product details and upload photos to see how it will look to customers',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -2026,23 +1877,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         ),
       );
     }
-
-    // Get first variant for preview
-    final firstVariant = _createdVariants.first;
-    final variantImages = firstVariant['images'] as List<XFile>;
-
-    // Build variant objects for preview widget
-    final variantList =
-        _createdVariants.asMap().entries.map((entry) {
-          final index = entry.key;
-          final v = entry.value;
-          return {
-            'id': 'preview_${v['id']}',
-            'color': null, // Color object not available in simple variant data
-            'colorName': 'Variant ${index + 1}',
-            'sizeName': 'Standard',
-          };
-        }).toList();
 
     return Container(
       decoration: BoxDecoration(
@@ -2111,8 +1945,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             discountPercentage:
                 double.tryParse(_discountController.text) ?? 0.0,
             stockCount: int.tryParse(_stockController.text) ?? 0,
-            images: variantImages,
-            variants: variantList,
+            images: _selectedImages,
             isFullScreen: false,
           ),
         ],
@@ -2131,18 +1964,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         double.tryParse(_priceController.text) != null;
     final hasBrand = _effectiveBrand() != null;
     final hasCategory = _effectiveCategory() != null;
-    final hasVariants = _createdVariants.isNotEmpty;
-    final allVariantsHaveImages = _createdVariants.every(
-      (v) => (v['images'] as List<XFile>).isNotEmpty,
-    );
+    final hasImages = _selectedImages.isNotEmpty;
 
     final isValid =
         hasBasicInfo &&
         hasValidPrice &&
         hasBrand &&
         hasCategory &&
-        hasVariants &&
-        allVariantsHaveImages;
+        hasImages;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -2204,14 +2033,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             'Select a category under the selected brand',
           ),
           _buildValidationItem(
-            'Variants Created',
-            hasVariants,
-            'At least one variant required',
-          ),
-          _buildValidationItem(
-            'Variant Images',
-            allVariantsHaveImages,
-            'All variants must have at least one image',
+            'Product Photos',
+            hasImages,
+            'At least one product photo is required',
           ),
         ],
       ),
@@ -2261,476 +2085,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
-  // _buildEnhancedMaterialSelector removed
-
-  /// Variant-specific image section
-  Widget _buildVariantImageSection() {
-    final hasImages = _currentVariantImages.isNotEmpty;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.outline),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.photo_library_outlined,
-                      size: 18,
-                      color: AppDesignSystem.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Variant Image Studio',
-                          style: AppDesignSystem.titleSmall.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          'Upload, reorder, then choose the cover image.',
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.surfaceContainer,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: AppDesignSystem.outline),
-                    ),
-                    child: Text(
-                      '${_currentVariantImages.length}/10',
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              EnhancedImageUploader(
-                images: _currentVariantImages,
-                onImagesChanged: (images) {
-                  setState(() {
-                    _currentVariantImages
-                      ..clear()
-                      ..addAll(images);
-                    if (_currentVariantImages.isEmpty) {
-                      _currentVariantCoverIndex = 0;
-                    } else if (_currentVariantCoverIndex >=
-                        _currentVariantImages.length) {
-                      _currentVariantCoverIndex =
-                          _currentVariantImages.length - 1;
-                    }
-                  });
-                },
-                title: 'Variant Images',
-                maxImages: 10,
-                allowMultiple: true,
-              ),
-            ],
-          ),
-        ),
-        if (hasImages) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surfaceContainer,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppDesignSystem.outline),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      size: 16,
-                      color: AppDesignSystem.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Choose Cover Image',
-                      style: AppDesignSystem.labelLarge.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'Image ${_currentVariantCoverIndex + 1} selected',
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 88,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _currentVariantImages.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      return _buildVariantCoverSelectorTile(index);
-                    },
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'The cover image appears first in customer listings.',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildVariantCoverSelectorTile(int index) {
-    final isCover = index == _currentVariantCoverIndex;
-
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _currentVariantCoverIndex = index;
-        });
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: 88,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isCover ? AppDesignSystem.primary : AppDesignSystem.outline,
-            width: isCover ? 2 : 1,
-          ),
-          boxShadow:
-              isCover
-                  ? [
-                    BoxShadow(
-                      color: AppDesignSystem.primary.withValues(alpha: 0.22),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(11),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              FutureBuilder<Uint8List>(
-                future: _currentVariantImages[index].readAsBytes(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
-                  }
-                  if (snapshot.hasError) {
-                    return Container(
-                      color: AppDesignSystem.surfaceContainer,
-                      child: const Icon(Icons.broken_image_outlined),
-                    );
-                  }
-                  return Container(
-                    color: AppDesignSystem.surfaceContainer,
-                    child: const Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.12),
-                      Colors.black.withValues(alpha: 0.35),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 6,
-                left: 6,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '#${index + 1}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              if (isCover)
-                Positioned(
-                  right: 6,
-                  top: 6,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Icon(
-                      Icons.check,
-                      color: AppDesignSystem.onPrimary,
-                      size: 12,
-                    ),
-                  ),
-                ),
-              Positioned(
-                left: 6,
-                right: 6,
-                bottom: 6,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        isCover
-                            ? AppDesignSystem.primary
-                            : Colors.black.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    isCover ? 'COVER' : 'Set Cover',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Check if a variant can be added
-  bool _canAddVariant() {
-    return _currentVariantImages.isNotEmpty;
-  }
-
-  /// Add a variant to the list
-  void _addVariant() {
-    if (!_canAddVariant()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please add at least one image for this variant'),
-        ),
-      );
-      return;
-    }
-
-    final variantStock = int.tryParse(_currentVariantStockController.text) ?? 0;
-    final variantPrice =
-        _currentVariantPriceController.text.trim().isEmpty
-            ? null
-            : double.tryParse(_currentVariantPriceController.text.trim());
-
-    final variant = {
-      'id': DateTime.now().microsecondsSinceEpoch.toString(),
-      'stock': variantStock,
-      'price': variantPrice,
-      'coverIndex': _currentVariantCoverIndex,
-      'images': List<XFile>.from(_currentVariantImages),
-      'createdAt': DateTime.now().toIso8601String(),
-    };
-
-    setState(() {
-      _createdVariants.add(variant);
-      // Clear current selection
-      _currentVariantImages.clear();
-      _currentVariantStockController.text = '0';
-      _currentVariantPriceController.clear();
-      _currentVariantCoverIndex = 0;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Variant added successfully'),
-        backgroundColor: Colors.green,
-      ),
-    );
-  }
-
-  /// Build a card for displaying a created variant
-  Widget _buildVariantCard(int index) {
-    final variant = _createdVariants[index];
-    final images = variant['images'] as List<XFile>;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Variant images thumbnail
-            if (images.isNotEmpty)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: FutureBuilder<Uint8List>(
-                  future: images.first.readAsBytes(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasData) {
-                      return Image.memory(
-                        snapshot.data!,
-                        width: 60,
-                        height: 60,
-                        fit: BoxFit.cover,
-                      );
-                    }
-                    return Container(
-                      width: 60,
-                      height: 60,
-                      color: Colors.grey[300],
-                    );
-                  },
-                ),
-              ),
-            const SizedBox(width: 12),
-            // Variant details
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Variant ${index + 1}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${images.length} image${images.length > 1 ? 's' : ''}',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Stock: ${variant['stock'] ?? 0}'
-                    '${variant['price'] != null ? '  •  Price: ${variant['price']}' : ''}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-                  ),
-                  const SizedBox(height: 8),
-                  // Show all images
-                  SizedBox(
-                    height: 40,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: images.length,
-                      itemBuilder: (context, imgIndex) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: FutureBuilder<Uint8List>(
-                              future: images[imgIndex].readAsBytes(),
-                              builder: (context, snapshot) {
-                                if (snapshot.hasData) {
-                                  return Image.memory(
-                                    snapshot.data!,
-                                    width: 40,
-                                    height: 40,
-                                    fit: BoxFit.cover,
-                                  );
-                                }
-                                return Container(
-                                  width: 40,
-                                  height: 40,
-                                  color: Colors.grey[300],
-                                );
-                              },
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Delete button
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  _createdVariants.removeAt(index);
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Variant removed'),
-                    backgroundColor: Colors.orange,
-                  ),
-                );
-              },
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-              tooltip: 'Remove variant',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // variant methods removed
 
   /// Generate a unique SKU based on product details and timestamp
   String _generateUniqueSKU() {
@@ -2797,14 +2152,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       return;
     }
 
-    // Validate that at least one variant has been created
-    if (_createdVariants.isEmpty) {
+    // Validate that at least one image has been selected
+    if (_selectedImages.isEmpty) {
       if (kDebugMode) {
-        AppLogger.debug('❌ No variants created');
+        AppLogger.debug('❌ No product images selected');
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please create at least one product variant'),
+          content: Text('Please upload at least one product photo'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -2813,15 +2168,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     if (kDebugMode) {
       debugPrint(
-        '✅ Starting product submission with ${_createdVariants.length} variants',
+        '✅ Starting product submission with ${_selectedImages.length} images',
       );
     }
 
     if (mounted) {
       setState(() {
         _isPublishing = true;
-        _publishingStatusText =
-            'Uploading variant images and preparing data...';
+        _publishingStatusText = 'Uploading product images and preparing data...';
       });
     }
 
@@ -2836,96 +2190,37 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // Generate unique slug for SEO
       final slug = _generateSlug();
 
-      // Process and upload variant data
-      final List<Map<String, dynamic>> variantsData = [];
       final managementService = ref.read(productManagementServiceProvider);
-      final basePrice = double.tryParse(_priceController.text.trim()) ?? 0;
 
-      for (var variantIndex = 0;
-          variantIndex < _createdVariants.length;
-          variantIndex++) {
-        final variant = _createdVariants[variantIndex];
-        if (mounted) {
-          setState(() {
-            _publishingStatusText =
-                'Uploading images for variant ${variantIndex + 1}/${_createdVariants.length}...';
-          });
-        }
-
-        final variantImages = variant['images'] as List<XFile>;
-        final orderedImages = List<XFile>.from(variantImages);
-        final requestedCoverIndex = (variant['coverIndex'] as int?) ?? 0;
-        if (orderedImages.isNotEmpty &&
-            requestedCoverIndex >= 0 &&
-            requestedCoverIndex < orderedImages.length &&
-            requestedCoverIndex != 0) {
-          final coverImage = orderedImages.removeAt(requestedCoverIndex);
-          orderedImages.insert(0, coverImage);
-        }
-        final List<String> variantImageUrls = [];
-
-        // Upload images for this variant
-        try {
-          for (final imageFile in orderedImages) {
-            final imageUrl = await managementService
-                .uploadProductImageFromXFile(imageFile);
-            variantImageUrls.add(imageUrl);
-          }
-        } catch (imageError) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Error uploading variant images: $imageError'),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-          return;
-        }
-
-        final variantPrice = (variant['price'] as num?)?.toDouble();
-        final priceAdjustment =
-            (variantPrice != null && basePrice > 0)
-                ? (variantPrice - basePrice)
-                : 0.0;
-
-        // Create variant data
-        variantsData.add({
-          'attributes': <String, dynamic>{},
-          'attributeLabels': <String, String>{},
-          'images': variantImageUrls,
-          'primaryImage':
-              variantImageUrls.isNotEmpty ? variantImageUrls.first : null,
-          'stock': (variant['stock'] as int?) ?? 0,
-          'priceAdjustment': priceAdjustment,
-          'sku': '${sku}_V${variantIndex + 1}',
+      // Upload all product images
+      final List<String> imageUrls = [];
+      if (mounted) {
+        setState(() {
+          _publishingStatusText = 'Uploading product images...';
         });
       }
-
-      // Use first variant's first image as product thumbnail
-      final firstVariantImages =
-          (_createdVariants.first['images'] as List<XFile>);
-      List<String> thumbnailUrls = [];
-      if (firstVariantImages.isNotEmpty) {
-        try {
-          final thumbnailUrl = await managementService
-              .uploadProductImageFromXFile(firstVariantImages.first);
-          thumbnailUrls.add(thumbnailUrl);
-        } catch (e) {
-          // Thumbnail upload failed, but continue
+      try {
+        for (var i = 0; i < _selectedImages.length; i++) {
+          if (mounted) {
+            setState(() {
+              _publishingStatusText =
+                  'Uploading image ${i + 1}/${_selectedImages.length}...';
+            });
+          }
+          final imageUrl = await managementService
+              .uploadProductImageFromXFile(_selectedImages[i]);
+          imageUrls.add(imageUrl);
         }
-      }
-
-      // If thumbnail upload fails, fall back to first uploaded variant image URL.
-      if (thumbnailUrls.isEmpty && variantsData.isNotEmpty) {
-        final firstVariantUrls =
-            (variantsData.first['images'] as List<dynamic>?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const <String>[];
-        if (firstVariantUrls.isNotEmpty) {
-          thumbnailUrls = [firstVariantUrls.first];
+      } catch (imageError) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error uploading product images: $imageError'),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
+        return;
       }
 
       // Map frontend/ad-hoc form fields to canonical server product fields.
@@ -2935,36 +2230,25 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // - 'occasion' becomes an array on the server
       // - brand is normalized to uppercase and underscores replaced with spaces
       // - category is required by server schema; use a sensible fallback when not provided
-      String normalizeBrand(String raw) {
-        if (raw.trim().isEmpty) return raw.trim();
-        return raw.replaceAll('_', ' ').toUpperCase();
-      }
-
-      final selectedBrand = normalizeBrand(_effectiveBrand() ?? 'OTHERS');
-      final selectedCategory = normalizeBrand(
-        _effectiveCategory() ?? 'GENERAL',
-      );
+      final selectedBrand = _resolveSubmittedBrand();
+      final selectedCategory = _resolveSubmittedCategory();
 
       // originalPrice removed; pricing handled via 'price' and 'discount'
 
       final parsedStock =
           _stockController.text.isNotEmpty
               ? int.tryParse(_stockController.text) ?? 0
-              : _createdVariants.fold<int>(
-                0,
-                (sum, variant) => sum + ((variant['stock'] as int?) ?? 0),
-              );
+              : 0;
 
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'price': double.parse(_priceController.text),
-        'currency': _selectedCurrency, // Add currency to product data
+        'currency': _selectedCurrency,
         'pricingStrategy': _selectedPricingStrategy,
         'brand': selectedBrand,
         'manufacturer': _manufacturerController.text.trim(),
         'category': selectedCategory,
-        // 'countInStock' (inventory) - sum of variant stock
         'countInStock': parsedStock,
         'discount':
             _discountController.text.isNotEmpty
@@ -2972,15 +2256,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 : null,
         'sku': sku,
         'slug': slug,
-        'images': thumbnailUrls,
-        'thumbnailUrl': thumbnailUrls.isNotEmpty ? thumbnailUrls.first : null,
-        // Map UI classification toggles
+        'images': imageUrls,
+        'thumbnailUrl': imageUrls.isNotEmpty ? imageUrls.first : null,
         'isNewArrival': _isNewArrival,
         'isBestseller': _isBestseller,
         'isOnSale': _isOnSale,
         'status': 'pending',
-        // Add variants data
-        'variants': variantsData,
       }..removeWhere((key, value) => value == null);
 
       final product = await ref
@@ -3089,9 +2370,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isBestseller = false;
       _isOnSale = false;
       _selectedImages.clear();
-      _createdVariants.clear();
-      _currentVariantImages.clear();
-      _currentVariantCoverIndex = 0;
     });
     _loadBrandCategoryOptions();
   }
@@ -3108,22 +2386,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _priceController.text.isNotEmpty &&
         double.tryParse(_priceController.text) != null;
 
-    // Brand validation
+    // Brand and category validation
     final hasBrand = _effectiveBrand() != null;
     final hasCategory = _effectiveCategory() != null;
 
-    // Variant validation
-    final hasVariants = _createdVariants.isNotEmpty;
-    final allVariantsHaveImages = _createdVariants.every(
-      (v) => (v['images'] as List<XFile>).isNotEmpty,
-    );
+    // Image validation
+    final hasImages = _selectedImages.isNotEmpty;
 
-    return hasBasicInfo &&
-        hasValidPrice &&
-        hasBrand &&
-        hasCategory &&
-        hasVariants &&
-        allVariantsHaveImages;
+    return hasBasicInfo && hasValidPrice && hasBrand && hasCategory && hasImages;
   }
 
   Future<void> _saveAsDraft() async {

@@ -271,31 +271,9 @@ class ProductAttributesNotifier extends StateNotifier<ProductAttributesState> {
     state = const ProductAttributesState();
   }
 
-  /// Generate variants based on selected attributes
-  List<ProductVariant> generateVariants() {
-    final variants = <ProductVariant>[];
-
-    // Generate variants for color and size combinations
-    for (final colorId in state.selectedColorIds) {
-      for (final sizeId in state.selectedSizeIds) {
-        final variant = ProductVariant(
-          id: '${colorId}_$sizeId',
-          productId: '', // Will be set when product is created
-          attributes: {'color': colorId, 'size': sizeId}, // IDs for queries
-          attributeLabels: {
-            'color': colorId, // Will be replaced with actual label by backend
-            'size': sizeId, // Will be replaced with actual label by backend
-          },
-          stock: 0, // Will be set by user
-          sku: '', // Will be generated
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-        variants.add(variant);
-      }
-    }
-
-    return variants;
+  /// Variants were removed from the product model.
+  List<Map<String, dynamic>> generateVariants() {
+    return const <Map<String, dynamic>>[];
   }
 }
 
@@ -308,7 +286,7 @@ final productAttributesProvider =
     });
 
 /// Provider for generated variants
-final productVariantsProvider = Provider<List<ProductVariant>>((ref) {
+final productVariantsProvider = Provider<List<Map<String, dynamic>>>((ref) {
   final attributesNotifier = ref.watch(productAttributesProvider.notifier);
   return attributesNotifier.generateVariants();
 });

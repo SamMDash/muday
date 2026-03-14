@@ -405,7 +405,7 @@ class OfflineStorageService {
         'countInStock': product.countInStock,
         'imageUrl': product.images.isNotEmpty ? product.images[0] : '',
         'thumbnailUrl': product.images.length > 1 ? product.images[1] : null,
-        'color': jsonEncode(product.variantColors),
+        'color': jsonEncode(const <String>[]),
         'data': jsonEncode(product.toJson()),
         'lastUpdated': now,
       }, conflictAlgorithm: ConflictAlgorithm.replace);

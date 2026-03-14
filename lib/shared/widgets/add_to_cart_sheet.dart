@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/services/api/api_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -7,11 +7,10 @@ import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 
-/// Reusable bottom sheet for selecting product specifications before adding to cart
-/// Shows size, color, and quantity selectors with product images
+/// Reusable bottom sheet for selecting quantity before adding to cart.
 class AddToCartBottomSheet extends ConsumerStatefulWidget {
   final dynamic product;
-  final String currency; // Currency code for the product price
+  final String currency;
 
   const AddToCartBottomSheet({
     required this.product,
@@ -19,7 +18,6 @@ class AddToCartBottomSheet extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Show the bottom sheet
   static Future<void> show(
     BuildContext context,
     dynamic product, {
@@ -44,8 +42,6 @@ class AddToCartBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
-  String selectedColor = '';
-  String selectedSize = '';
   int selectedQuantity = 1;
   Product? fullProduct;
   bool isLoading = true;
@@ -68,13 +64,6 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       if (mounted) {
         setState(() {
           fullProduct = matchedProduct;
-          // Pre-select first available options
-          if (fullProduct!.variantColors.isNotEmpty) {
-            selectedColor = fullProduct!.variantColors.first;
-          }
-          if (fullProduct!.variantSizes.isNotEmpty) {
-            selectedSize = fullProduct!.variantSizes.first;
-          }
           isLoading = false;
         });
       }
@@ -82,12 +71,6 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       if (mounted) {
         setState(() {
           fullProduct = _convertToProduct(widget.product);
-          if (fullProduct!.variantColors.isNotEmpty) {
-            selectedColor = fullProduct!.variantColors.first;
-          }
-          if (fullProduct!.variantSizes.isNotEmpty) {
-            selectedSize = fullProduct!.variantSizes.first;
-          }
           isLoading = false;
         });
       }
@@ -99,27 +82,25 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       id: prod.id ?? prod.productId ?? '',
       name: prod.name ?? '',
       description: prod.description ?? '',
-      price:
-          (prod.price ?? 0.0) is int
-              ? (prod.price as int).toDouble()
-              : prod.price ?? 0.0,
+      price: (prod.price ?? 0.0) is int
+          ? (prod.price as int).toDouble()
+          : prod.price ?? 0.0,
       category: prod.category ?? '',
       brand: prod.brand ?? '',
       images: prod.images ?? [],
       countInStock: prod.countInStock ?? 0,
-      rating:
-          (prod.rating ?? 0.0) is int
-              ? (prod.rating as int).toDouble()
-              : prod.rating ?? 0.0,
+      rating: (prod.rating ?? 0.0) is int
+          ? (prod.rating as int).toDouble()
+          : prod.rating ?? 0.0,
       numReviews: prod.numReviews ?? 0,
-      manufacturer: (prod.manufacturer ?? '') is String ? prod.manufacturer ?? '' : '',
-      discount:
-          (prod.discount ?? 0.0) is int
-              ? (prod.discount as int).toDouble()
-              : prod.discount ?? 0.0,
+      manufacturer: (prod.manufacturer ?? '') is String
+          ? prod.manufacturer ?? ''
+          : '',
+      discount: (prod.discount ?? 0.0) is int
+          ? (prod.discount as int).toDouble()
+          : prod.discount ?? 0.0,
       reviews: [],
-      thumbnailUrl:
-          prod.imageUrl ??
+      thumbnailUrl: prod.imageUrl ??
           (prod.images?.isNotEmpty == true ? prod.images[0] : ''),
       isNewArrival: prod.isNew ?? false,
       isBestseller: false,
@@ -129,22 +110,13 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       sellerPhone: null,
       rejectionReason: null,
       sku: null,
-      metaDescription: null,
-      slug: null,
       createdAt: null,
       updatedAt: null,
-      originalPrice:
-          (prod.price ?? 0.0) is int
-              ? (prod.price as int).toDouble()
-              : prod.price ?? 0.0,
-      variants: [],
-      hasWarranty: false,
-      isFreeShipping: false,
-      isFastDelivery: false,
+      originalPrice: (prod.price ?? 0.0) is int
+          ? (prod.price as int).toDouble()
+          : prod.price ?? 0.0,
       sellerName: null,
       isVerifiedSeller: false,
-      sellerRating: 0,
-      sellerReviewCount: 0,
     );
   }
 
@@ -161,7 +133,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Select Options',
+                'Add to Cart',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -191,15 +163,13 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
               height: 120,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                itemCount:
-                    fullProduct?.images.isNotEmpty == true
-                        ? fullProduct!.images.length
-                        : 1,
+                itemCount: fullProduct?.images.isNotEmpty == true
+                    ? fullProduct!.images.length
+                    : 1,
                 itemBuilder: (context, index) {
-                  final imageUrl =
-                      fullProduct?.images.isNotEmpty == true
-                          ? fullProduct!.images[index]
-                          : fullProduct?.thumbnailUrl ?? '';
+                  final imageUrl = fullProduct?.images.isNotEmpty == true
+                      ? fullProduct!.images[index]
+                      : fullProduct?.thumbnailUrl ?? '';
                   return Container(
                     width: 90,
                     height: 120,
@@ -208,32 +178,31 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                       color: Colors.grey[200],
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child:
-                        imageUrl.isNotEmpty
-                            ? ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                normalizeImageUrlForDisplay(imageUrl),
-                                fit: BoxFit.cover,
-                                cacheWidth: 200,
-                                cacheHeight: 240,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    color: Colors.grey[200],
-                                    child: const Icon(
-                                      Icons.image,
-                                      color: Colors.grey,
-                                      size: 30,
-                                    ),
-                                  );
-                                },
-                              ),
-                            )
-                            : const Icon(
-                              Icons.image,
-                              color: Colors.grey,
-                              size: 30,
+                    child: imageUrl.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              normalizeImageUrlForDisplay(imageUrl),
+                              fit: BoxFit.cover,
+                              cacheWidth: 200,
+                              cacheHeight: 240,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: Colors.grey[200],
+                                  child: const Icon(
+                                    Icons.image,
+                                    color: Colors.grey,
+                                    size: 30,
+                                  ),
+                                );
+                              },
                             ),
+                          )
+                        : const Icon(
+                            Icons.image,
+                            color: Colors.grey,
+                            size: 30,
+                          ),
                   );
                 },
               ),
@@ -281,111 +250,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
           ),
           const SizedBox(height: 24),
 
-          // Color selection
-          if (fullProduct?.variantColors.isNotEmpty == true) ...[
-            Text(
-              'Color: ${selectedColor.isNotEmpty ? selectedColor : 'Select'}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              children:
-                  (fullProduct?.variantColors ?? []).map((color) {
-                    final isSelected = selectedColor == color;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedColor = color;
-                        });
-                      },
-                      child: Tooltip(
-                        message: color,
-                        child: Container(
-                          width: 45,
-                          height: 45,
-                          decoration: BoxDecoration(
-                            color: _getColorFromName(color),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color:
-                                  isSelected ? Colors.black : Colors.grey[300]!,
-                              width: isSelected ? 3 : 1,
-                            ),
-                          ),
-                          child:
-                              isSelected
-                                  ? const Icon(
-                                    Icons.check,
-                                    color: Colors.white,
-                                    size: 24,
-                                  )
-                                  : null,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-            ),
-            const SizedBox(height: 24),
-          ],
-
-          // Size selection
-          if (fullProduct?.variantSizes.isNotEmpty == true) ...[
-            const Text(
-              'Size',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children:
-                  (fullProduct?.variantSizes ?? []).map((size) {
-                    final isSelected = selectedSize == size;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedSize = size;
-                        });
-                      },
-                      child: Container(
-                        width: 60,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: isSelected ? Colors.black : Colors.white,
-                          border: Border.all(
-                            color:
-                                isSelected ? Colors.black : Colors.grey[300]!,
-                            width: isSelected ? 2 : 1,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            size,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected ? Colors.white : Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-            ),
-            const SizedBox(height: 24),
-          ],
-
-          // Quantity Selection
+          // Quantity selector
           const Text(
             'Quantity',
             style: TextStyle(
@@ -405,14 +270,9 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.remove),
-                  onPressed:
-                      selectedQuantity > 1
-                          ? () {
-                            setState(() {
-                              selectedQuantity--;
-                            });
-                          }
-                          : null,
+                  onPressed: selectedQuantity > 1
+                      ? () => setState(() => selectedQuantity--)
+                      : null,
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -426,14 +286,9 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.add),
-                  onPressed:
-                      selectedQuantity < (fullProduct?.countInStock ?? 10)
-                          ? () {
-                            setState(() {
-                              selectedQuantity++;
-                            });
-                          }
-                          : null,
+                  onPressed: selectedQuantity < (fullProduct?.countInStock ?? 10)
+                      ? () => setState(() => selectedQuantity++)
+                      : null,
                 ),
               ],
             ),
@@ -448,12 +303,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 child: SizedBox(
                   height: 50,
                   child: ElevatedButton(
-                    onPressed:
-                        _canAddToCart()
-                            ? () {
-                              _addToCart();
-                            }
-                            : null,
+                    onPressed: _canAddToCart() ? _addToCart : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           _canAddToCart() ? Colors.black : Colors.grey[300],
@@ -464,8 +314,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                     child: Text(
                       'Add to Cart',
                       style: TextStyle(
-                        color:
-                            _canAddToCart() ? Colors.white : Colors.grey[600],
+                        color: _canAddToCart() ? Colors.white : Colors.grey[600],
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -497,15 +346,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
   }
 
   bool _canAddToCart() {
-    // If product has variants, require selections
-    if (fullProduct?.variantColors.isNotEmpty == true &&
-        selectedColor.isEmpty) {
-      return false;
-    }
-    if (fullProduct?.variantSizes.isNotEmpty == true && selectedSize.isEmpty) {
-      return false;
-    }
-    return true;
+    return selectedQuantity > 0 && (fullProduct?.countInStock ?? 1) > 0;
   }
 
   void _addToCart() {
@@ -518,11 +359,10 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       name: prod.name,
       price: prod.price,
       quantity: selectedQuantity,
-      imageUrl:
-          prod.images.isNotEmpty ? prod.images[0] : (prod.thumbnailUrl ?? ''),
+      imageUrl: prod.images.isNotEmpty ? prod.images[0] : (prod.thumbnailUrl ?? ''),
       description: prod.description,
       category: prod.category,
-        color: selectedColor.isNotEmpty ? [selectedColor] : prod.variantColors,
+      color: const <String>[],
       images: prod.images,
       brand: prod.brand,
       countInStock: prod.countInStock,
@@ -541,25 +381,5 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
         duration: Duration(seconds: 2),
       ),
     );
-  }
-
-  Color _getColorFromName(String colorName) {
-    final name = colorName.toLowerCase();
-    if (name.contains('black')) return Colors.black;
-    if (name.contains('white')) return Colors.white;
-    if (name.contains('grey') || name.contains('gray')) return Colors.grey;
-    if (name.contains('blue')) return Colors.blue;
-    if (name.contains('red')) return Colors.red;
-    if (name.contains('green')) return Colors.green;
-    if (name.contains('yellow')) return Colors.yellow;
-    if (name.contains('pink')) return Colors.pink;
-    if (name.contains('purple') || name.contains('violet')) {
-      return Colors.purple;
-    }
-    if (name.contains('orange')) return Colors.orange;
-    if (name.contains('brown')) return Colors.brown;
-    if (name.contains('cyan')) return Colors.cyan;
-    if (name.contains('amber')) return Colors.amber;
-    return Colors.grey;
   }
 }

@@ -158,9 +158,7 @@ class ProductFilter {
   /// Filter products by color
   static List<Product> filterByColor(List<Product> products, String color) {
     if (color.isEmpty) return products;
-    return products
-        .where((product) => product.variantColors.contains(color))
-        .toList();
+    return products;
   }
 
   /// Filter products by rating
@@ -351,13 +349,7 @@ class ProductFilter {
 
   /// Get a list of all unique colors from a product list
   static List<String> getUniqueColors(List<Product> products) {
-    final Set<String> colorSet = {};
-    for (var product in products) {
-      colorSet.addAll(product.variantColors);
-    }
-    final colors = colorSet.toList();
-    colors.sort();
-    return colors;
+    return const <String>[];
   }
 
   /// Get the minimum and maximum price in a product list

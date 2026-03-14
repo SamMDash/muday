@@ -20,7 +20,7 @@ class SellerListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sellersAsync = ref.watch(sellersByCategoryProvider(category));
+    final sellersAsync = ref.watch(sellersByCategoryResultProvider(category));
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -83,7 +83,7 @@ class SellerListScreen extends ConsumerWidget {
                       FilledButton(
                         onPressed:
                             () => ref.refresh(
-                              sellersByCategoryProvider(category),
+                              sellersByCategoryResultProvider(category),
                             ),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppDesignSystem.primary,
@@ -96,7 +96,8 @@ class SellerListScreen extends ConsumerWidget {
                 ),
               ),
             ),
-        data: (sellers) {
+        data: (result) {
+          final sellers = result.sellers;
           if (sellers.isEmpty) {
             return Center(
               child: Card(
@@ -119,7 +120,9 @@ class SellerListScreen extends ConsumerWidget {
                       ),
                       SizedBox(height: AppDesignSystem.spaceSM),
                       Text(
-                        'No sellers are currently registered in the $categoryDisplayName category.',
+                        result.isFallback
+                            ? 'No sellers found for ${result.requestedCategory}. Showing fallback category results.'
+                            : 'No sellers are currently registered in the $categoryDisplayName category.',
                         style: AppDesignSystem.bodyMedium.copyWith(
                           color: AppDesignSystem.onSurfaceVariant,
                         ),
@@ -134,6 +137,18 @@ class SellerListScreen extends ConsumerWidget {
 
           return Column(
             children: [
+              if (result.isFallback)
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                  color: AppDesignSystem.warning.withValues(alpha: 0.12),
+                  child: Text(
+                    'Requested ${result.requestedCategory} is unsupported. Showing available sellers instead.',
+                    style: AppDesignSystem.bodySmall.copyWith(
+                      color: AppDesignSystem.onSurface,
+                    ),
+                  ),
+                ),
               // Category header with seller count
               Container(
                 width: double.infinity,

@@ -56,7 +56,7 @@ class ProductGrid extends ConsumerWidget {
 
   static List<String> _extractColors(dynamic product) {
     if (product is CartItem) return product.color;
-    if (product is Product) return product.variantColors;
+    if (product is Product) return const <String>[];
 
     final dynamic dynamicProduct = product;
 
@@ -179,7 +179,6 @@ class ProductGrid extends ConsumerWidget {
               '${heroTagPrefix ?? "grid"}_product_${product.id}_$index';
 
           final bool isCartItem = product is CartItem;
-            final List<String> colors = _extractColors(product);
           final bool isNewItem =
               isCartItem ? product.isNew : product.isNewArrival;
 
@@ -191,7 +190,6 @@ class ProductGrid extends ConsumerWidget {
             price: product.price,
             imageUrl: product.images.isNotEmpty ? product.images[0] : '',
             category: product.category ?? '',
-            color: colors,
             images: product.images ?? [],
             brand: product.brand ?? '',
             countInStock: product.countInStock ?? 0,
@@ -201,7 +199,6 @@ class ProductGrid extends ConsumerWidget {
             discount: product.discount ?? 0.0,
             isNew: isNewItem,
             isFavorite: isInWishlist,
-            variants: null,
             heroTag: heroTag,
             onPress: () {
               Navigator.push(
@@ -306,7 +303,6 @@ class ProductGrid extends ConsumerWidget {
                   '${heroTagPrefix ?? "grid"}_product_${rowIndex}_$colIndex';
 
               final bool isCartItem = product is CartItem;
-                final List<String> colors = _extractColors(product);
               final bool isNewItem =
                   isCartItem ? product.isNew : product.isNewArrival;
 
@@ -319,7 +315,6 @@ class ProductGrid extends ConsumerWidget {
                   price: product.price,
                   imageUrl: product.images.isNotEmpty ? product.images[0] : '',
                   category: product.category ?? '',
-                  color: colors,
                   images: product.images ?? [],
                   brand: product.brand ?? '',
                   countInStock: product.countInStock ?? 0,
@@ -329,7 +324,6 @@ class ProductGrid extends ConsumerWidget {
                   discount: product.discount ?? 0.0,
                   isNew: isNewItem,
                   isFavorite: isInWishlist,
-                  variants: null,
                   heroTag: heroTag,
                   onPress: () {
                     Navigator.push(

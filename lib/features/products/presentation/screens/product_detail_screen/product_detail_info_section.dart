@@ -107,14 +107,12 @@ class _ProductDetailRightSectionState
 
   // Returns normalized color options from variants.
   List<String> _getColors() {
-    final colors = widget.product.variantColors;
-    return colors.map((c) => c.trim()).where((c) => c.isNotEmpty).toList();
+    return const <String>[];
   }
 
   // Returns normalized size options from variants.
   List<String> _getSizes() {
-    final sizes = widget.product.variantSizes;
-    return sizes.map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    return const <String>[];
   }
 
   @override
@@ -357,7 +355,7 @@ class _ProductDetailRightSectionState
     final phone = (widget.product.sellerPhone?.isNotEmpty ?? false)
         ? widget.product.sellerPhone!
         : '0911121314';
-    const instagramHandle = 'semasewchasin';
+    final instagramHandle = _normalizedInstagramHandle();
 
     return Container(
       width: double.infinity,
@@ -385,12 +383,20 @@ class _ProductDetailRightSectionState
           _buildDetailRow('Brand / Maker', widget.product.manufacturer.isNotEmpty ? widget.product.manufacturer : widget.product.brand),
           _buildDetailRow('Verification', widget.product.isVerifiedSeller ? 'Verified Seller' : 'Trusted Seller'),
           _buildContactRow(icon: Icons.phone_outlined, label: 'Contact phone', value: phone, onTap: widget.onCallSeller),
-          _buildContactRow(
-            icon: Icons.alternate_email,
-            label: 'Instagram',
-            value: '@$instagramHandle',
-            onTap: () => _openInstagram(instagramHandle),
-          ),
+          if (instagramHandle != null)
+            _buildContactRow(
+              icon: Icons.alternate_email,
+              label: 'Instagram',
+              value: '@$instagramHandle',
+              onTap: () => _openInstagram(instagramHandle),
+            ),
+          if ((widget.product.sellerWebsite?.isNotEmpty ?? false))
+            _buildContactRow(
+              icon: Icons.language_outlined,
+              label: 'Website',
+              value: widget.product.sellerWebsite!,
+              onTap: () => _openWebsite(widget.product.sellerWebsite!),
+            ),
         ],
       ),
     );
@@ -410,9 +416,9 @@ class _ProductDetailRightSectionState
         children: [
           Text('Product Details', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
           SizedBox(height: AppDesignSystem.spaceSM),
-          _buildDetailRow('Material', 'Cotton'),
-          _buildDetailRow('Production Type', 'Made to Order'),
-          _buildDetailRow('Personalization', 'Available'),
+          _buildDetailRow('Material', widget.product.material.isNotEmpty ? widget.product.material : 'Not specified'),
+          _buildDetailRow('Style', widget.product.style.isNotEmpty ? widget.product.style : 'Not specified'),
+          _buildDetailRow('Occasion', widget.product.occasion.isNotEmpty ? widget.product.occasion.join(', ') : 'Not specified'),
           _buildDetailRow('Shop Description', widget.product.description),
         ],
       ),
@@ -444,8 +450,7 @@ class _ProductDetailRightSectionState
             ],
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
-          _buildReviewPreviewItem('Beautiful quality and stitching. Exactly as shown.'),
-          _buildReviewPreviewItem('Great communication from the seller and fast delivery.'),
+          ..._reviewPreviewTexts().map(_buildReviewPreviewItem),
           SizedBox(height: AppDesignSystem.spaceSM),
           Align(
             alignment: Alignment.centerLeft,
@@ -467,7 +472,8 @@ class _ProductDetailRightSectionState
     final phone = (widget.product.sellerPhone?.isNotEmpty ?? false)
         ? widget.product.sellerPhone!
         : '0911121314';
-    const instagramHandle = 'semasewchasin';
+    final instagramHandle = _normalizedInstagramHandle();
+    final shopDescription = widget.product.description;
 
     return Container(
       width: double.infinity,
@@ -483,17 +489,43 @@ class _ProductDetailRightSectionState
           Text('Shop Information', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
           SizedBox(height: AppDesignSystem.spaceSM),
           _buildDetailRow('Shop name', shopName),
-          _buildDetailRow('Shop description', 'Handcrafted made-to-order pieces with local tailoring quality.'),
-          _buildContactRow(
-            icon: Icons.alternate_email,
-            label: 'Instagram',
-            value: '@$instagramHandle',
-            onTap: () => _openInstagram(instagramHandle),
-          ),
+          _buildDetailRow('Shop description', shopDescription),
+          if (instagramHandle != null)
+            _buildContactRow(
+              icon: Icons.alternate_email,
+              label: 'Instagram',
+              value: '@$instagramHandle',
+              onTap: () => _openInstagram(instagramHandle),
+            ),
+          if ((widget.product.sellerWebsite?.isNotEmpty ?? false))
+            _buildContactRow(
+              icon: Icons.language_outlined,
+              label: 'Website',
+              value: widget.product.sellerWebsite!,
+              onTap: () => _openWebsite(widget.product.sellerWebsite!),
+            ),
           _buildContactRow(icon: Icons.phone_outlined, label: 'Contact phone', value: phone, onTap: widget.onCallSeller),
         ],
       ),
     );
+  }
+
+  String? _normalizedInstagramHandle() {
+    final raw = widget.product.sellerInstagram?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw.startsWith('@') ? raw.substring(1) : raw;
+  }
+
+  List<String> _reviewPreviewTexts() {
+    final reviewTexts = widget.product.reviews
+        .map((r) => r.comment.trim())
+        .where((c) => c.isNotEmpty)
+        .take(2)
+        .toList();
+    if (reviewTexts.isNotEmpty) {
+      return reviewTexts;
+    }
+    return const ['No written reviews yet. Be the first to review this product.'];
   }
 
   Widget _buildDetailRow(String label, String value) {
@@ -584,6 +616,22 @@ class _ProductDetailRightSectionState
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
+  }
+
+  Future<void> _openWebsite(String website) async {
+    final normalized = website.startsWith('http') ? website : 'https://$website';
+    final uri = Uri.parse(normalized);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  bool _isFreeShipping() {
+    return widget.product.discountPercentage >= 20;
+  }
+
+  bool _isFastDelivery() {
+    return widget.product.isNewArrival || widget.product.isBestseller;
   }
 
   Widget _buildSellerContactSection({required bool isPreview}) {
@@ -774,20 +822,20 @@ class _ProductDetailRightSectionState
         SizedBox(height: AppDesignSystem.spaceMD),
 
         // Shipping & Delivery Info
-        if (widget.product.isFastDelivery ||
-            widget.product.isFreeShipping ||
+        if (_isFastDelivery() ||
+          _isFreeShipping() ||
             widget.product.isNewArrival) ...[
           Wrap(
             spacing: AppDesignSystem.spaceSM,
             runSpacing: AppDesignSystem.spaceSM,
             children: [
-              if (widget.product.isFastDelivery)
+              if (_isFastDelivery())
                 _buildDeliveryBadge(
                   icon: Icons.local_shipping_outlined,
                   label: 'Fast Delivery',
                   color: AppDesignSystem.info,
                 ),
-              if (widget.product.isFreeShipping)
+              if (_isFreeShipping())
                 _buildDeliveryBadge(
                   icon: Icons.card_giftcard_outlined,
                   label: 'Free Shipping',
@@ -1694,7 +1742,7 @@ class _ProductDetailRightSectionState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Show free shipping info if available
-          if (widget.product.isFreeShipping)
+          if (_isFreeShipping())
             Row(
               children: [
                 const Icon(
@@ -1714,7 +1762,7 @@ class _ProductDetailRightSectionState
                 ),
               ],
             ),
-          if (widget.product.isFreeShipping)
+          if (_isFreeShipping())
             SizedBox(height: AppDesignSystem.spaceMD),
 
           // Generic shipping message (no hardcoded data)

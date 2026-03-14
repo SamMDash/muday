@@ -100,8 +100,8 @@ class AuthService extends StateNotifier<AuthState> {
       if (await TokenStorage.isTokenExpired()) {
         final refreshed = await refreshToken();
         if (!refreshed) {
-          // Keep existing session state and retry refresh later.
-          state = state.update(AuthStateUpdate(isLoading: false));
+          await _clearLocalSession();
+          state = AuthState.error('Session expired. Please sign in again.');
           return;
         }
       }
@@ -138,7 +138,8 @@ class AuthService extends StateNotifier<AuthState> {
         // Try to refresh the token
         final refreshed = await refreshToken();
         if (!refreshed) {
-          // Keep user signed in; refresh can retry on the next request.
+          await _clearLocalSession();
+          state = AuthState.initial;
           return;
         }
       }
@@ -609,6 +610,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       if (refreshToken == null) {
         _logger.w('No refresh token available');
+        await TokenStorage.markRefreshFailure();
         return false;
       }
 
@@ -659,6 +661,7 @@ class AuthService extends StateNotifier<AuthState> {
           if (newRefreshToken != null) {
             await TokenStorage.saveRefreshToken(newRefreshToken);
           }
+          await TokenStorage.markRefreshSuccess();
 
           // Update token expiry in state
           final tokenExpiry =
@@ -686,10 +689,10 @@ class AuthService extends StateNotifier<AuthState> {
           return true;
         } else {
           _logger.w('Token refresh failed: ${response.statusCode}');
+          await TokenStorage.markRefreshFailure();
           final errorMsg = response.data['message'] ?? 'Token refresh failed';
-          state = state.update(
-            AuthStateUpdate(isLoading: false, errorMessage: errorMsg),
-          );
+          await _clearLocalSession();
+          state = AuthState.error('Session expired. Please sign in again.');
 
           // Fixed status code type handling
           int statusCode = 0;
@@ -711,6 +714,7 @@ class AuthService extends StateNotifier<AuthState> {
         }
       } catch (e) {
         _logger.e('Network error refreshing token: $e');
+        await TokenStorage.markRefreshFailure();
         state = state.update(
           AuthStateUpdate(
             isLoading: false,
@@ -726,6 +730,7 @@ class AuthService extends StateNotifier<AuthState> {
       }
     } catch (e) {
       _logger.e('Error refreshing token: $e');
+      await TokenStorage.markRefreshFailure();
       state = state.withLoading(false);
 
       _logAnalyticsEvent('token_refresh', {
@@ -949,6 +954,7 @@ class AuthService extends StateNotifier<AuthState> {
     String? businessName,
     String? businessCategory,
     String? businessDescription,
+    String? website,
     Map<String, dynamic>? businessAddress,
     Map<String, dynamic>? socialMedia,
     List<String>? specialties,
@@ -981,6 +987,9 @@ class AuthService extends StateNotifier<AuthState> {
       }
       if (businessDescription != null) {
         updateData['businessDescription'] = businessDescription;
+      }
+      if (website != null) {
+        updateData['website'] = website;
       }
       if (businessAddress != null) {
         updateData['businessAddress'] = businessAddress;

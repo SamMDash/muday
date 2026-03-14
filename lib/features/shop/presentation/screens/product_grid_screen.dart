@@ -209,7 +209,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       imageUrl: product.images.isNotEmpty ? product.images.first : '',
       description: product.description,
       category: product.category,
-      color: product.variantColors,
+      color: const <String>[],
       images: product.images,
       brand: product.brand,
       countInStock: product.countInStock,

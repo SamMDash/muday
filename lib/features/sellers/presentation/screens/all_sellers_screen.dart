@@ -29,6 +29,9 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   bool _verifiedOnly = false;
   SortOption _sortBy = SortOption.rating;
 
+  static final List<String> _supportedCategories =
+      SellerService.supportedCategories;
+
   @override
   void initState() {
     super.initState();
@@ -82,7 +85,15 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
       if (_selectedCategory != null && _selectedCategory!.isNotEmpty) {
         filtered =
             filtered
-                .where((s) => s.businessCategory == _selectedCategory)
+                .where(
+                  (s) =>
+                      SellerService.normalizeCategoryForComparison(
+                        s.businessCategory,
+                      ) ==
+                      SellerService.normalizeCategoryForComparison(
+                        _selectedCategory!,
+                      ),
+                )
                 .toList();
       }
 
@@ -376,12 +387,29 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
       itemBuilder:
           (context) => [
             PopupMenuItem(value: null, child: Text('All Categories')),
-            PopupMenuItem(value: 'HABESHA KEMIS', child: Text('Habesha Kemis')),
-            PopupMenuItem(value: 'CHIFFON', child: Text('Chiffon')),
-            PopupMenuItem(value: 'LEATHER', child: Text('Leather')),
-            PopupMenuItem(value: 'JEWELLERY', child: Text('Jewellery')),
+            ..._supportedCategories.map(
+              (category) => PopupMenuItem(
+                value: category,
+                child: Text(_categoryLabel(category)),
+              ),
+            ),
           ],
     );
+  }
+
+  String _categoryLabel(String category) {
+    switch (category) {
+      case 'HABESHA KEMIS':
+        return 'Habesha Kemis';
+      case 'CHIFFON':
+        return 'Chiffon';
+      case 'LEATHER':
+        return 'Leather';
+      case 'JEWELLERY':
+        return 'Jewellery';
+      default:
+        return category;
+    }
   }
 
   String _getSortLabel() {

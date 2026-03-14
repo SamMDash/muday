@@ -26,7 +26,7 @@ class AttributeService {
             return colors;
           }
 
-          _logger.w('Colors endpoint returned empty data, using defaults');
+          _logger.i('Colors endpoint returned empty data, using defaults');
           return _getDefaultColors();
         }
       }
@@ -207,7 +207,7 @@ class AttributeService {
   }
 
   /// Generate product variants based on selected attributes
-  Future<List<ProductVariant>> generateVariants({
+  Future<List<Map<String, dynamic>>> generateVariants({
     required List<String> colorIds,
     required List<String> sizeIds,
     List<String> materialIds = const [],
@@ -231,7 +231,8 @@ class AttributeService {
         final data = json.decode(response.body);
         final List<dynamic> variantsJson = data['data'] ?? [];
         return variantsJson
-            .map((json) => ProductVariant.fromJson(json))
+            .whereType<Map>()
+            .map((json) => Map<String, dynamic>.from(json))
             .toList();
       }
       throw Exception('Failed to generate variants: ${response.statusCode}');

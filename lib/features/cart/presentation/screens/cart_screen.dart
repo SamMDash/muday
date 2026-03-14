@@ -561,10 +561,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
       imageUrl: realProduct.images.isNotEmpty ? realProduct.images[0] : '',
       description: realProduct.description,
       category: realProduct.category,
-        color:
-          realProduct.variantColors.isNotEmpty
-            ? realProduct.variantColors
-            : ['Default'],
+      color: const <String>[],
       images: realProduct.images,
       brand: realProduct.brand,
       countInStock: realProduct.countInStock,

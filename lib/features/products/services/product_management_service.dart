@@ -186,7 +186,7 @@ class ProductManagementService {
 
         final product = Product.fromJson(responseData);
         logger.i('Successfully updated product status to: ${product.status}');
-        logger.i('Product has ${product.variants.length} variants');
+        logger.i('Product status update persisted successfully');
 
         // Clear the cache to ensure fresh data is loaded
         await _productService.clearCache();

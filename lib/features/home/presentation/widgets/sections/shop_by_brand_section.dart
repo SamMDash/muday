@@ -4,6 +4,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
+import '../../../../../shared/services/seller_service.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../core/services/data_preloader.dart';
 import '../../../../../shared/utils/image_url_resolver.dart';
@@ -23,22 +24,7 @@ class ShopByBrandSection extends ConsumerWidget {
   });
 
   String _normalizePrimaryCategory(String raw) {
-    final value = raw.toLowerCase();
-    if (value.contains('habesha') || value.contains('kemis')) {
-      return 'HABESHA KEMIS';
-    }
-    if (value.contains('chiffon')) {
-      return 'CHIFFON';
-    }
-    if (value.contains('leather')) {
-      return 'LEATHER';
-    }
-    if (value.contains('jewell') ||
-        value.contains('jewel') ||
-        value.contains('jewelry')) {
-      return 'JEWELLERY';
-    }
-    return 'OTHERS';
+    return SellerService.normalizeCategoryForComparison(raw);
   }
 
   @override

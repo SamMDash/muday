@@ -34,6 +34,30 @@ class SellerService {
     'JEWELLERY',
   };
 
+  static List<String> get supportedCategories => List.unmodifiable(
+    _preferredCategories,
+  );
+
+  static String normalizeCategoryForComparison(String raw) {
+    final value = raw.trim().toLowerCase();
+    if (value.isEmpty) return 'OTHERS';
+    if (value.contains('habesha') || value.contains('kemis')) {
+      return 'HABESHA KEMIS';
+    }
+    if (value.contains('chiffon')) {
+      return 'CHIFFON';
+    }
+    if (value.contains('leather')) {
+      return 'LEATHER';
+    }
+    if (value.contains('jewell') ||
+        value.contains('jewel') ||
+        value.contains('jewelry')) {
+      return 'JEWELLERY';
+    }
+    return 'OTHERS';
+  }
+
   // Cache for seller data
   static Map<String, List<SellerItem>>? _cachedSellers;
   static DateTime? _lastFetched;
@@ -58,26 +82,36 @@ class SellerService {
     _lastFetched = DateTime.now();
   }
 
-  /// Get sellers by category
-  static Future<List<SellerItem>> getSellersByCategory(String category) async {
+  static CategorySellersResult _fromCacheFallback(String categoryUpper) {
+    final fallback = _cachedSellers?[categoryUpper] ?? const <SellerItem>[];
+    return CategorySellersResult(
+      sellers: fallback,
+      category: categoryUpper,
+      requestedCategory: categoryUpper,
+      isFallback: !_validServerCategories.contains(categoryUpper),
+    );
+  }
+
+  /// Get sellers by category including backend fallback metadata.
+  static Future<CategorySellersResult> getSellersByCategoryResult(
+    String category,
+  ) async {
     final categoryUpper = category.toUpperCase();
 
-    if (!_validServerCategories.contains(categoryUpper)) {
-      // Keep client resilient when UI requests categories unsupported by API.
-      return _cachedSellers?[categoryUpper] ?? const [];
+    // fast path: valid cache for supported categories
+    final cached = _getCached(categoryUpper);
+    if (cached != null && _validServerCategories.contains(categoryUpper)) {
+      return CategorySellersResult(
+        sellers: cached,
+        category: categoryUpper,
+        requestedCategory: categoryUpper,
+        isFallback: false,
+      );
     }
 
-    // fast path: valid cache
-    final cached = _getCached(categoryUpper);
-    if (cached != null) return cached;
-
-    // try network
     try {
-      // Use full API URL to ensure versioned path (/api/v1)
-      // Ensure category is URL encoded to avoid spaces or invalid characters
       final encodedCategory = Uri.encodeComponent(categoryUpper);
       final url = ApiConfig.getUrl('/sellers/category/$encodedCategory');
-
       final response = await _apiService.get(url);
 
       final data = response.data;
@@ -86,19 +120,32 @@ class SellerService {
             (data['sellers'] as List)
                 .map((s) => SellerItem.fromJson(s))
                 .toList();
-        _saveCached(categoryUpper, sellers);
-        return sellers;
+        final resolvedCategory =
+            data['category']?.toString().trim().toUpperCase() ?? '';
+        if (resolvedCategory.isNotEmpty) {
+          _saveCached(resolvedCategory, sellers);
+        }
+
+        return CategorySellersResult(
+          sellers: sellers,
+          category: resolvedCategory.isNotEmpty ? resolvedCategory : categoryUpper,
+          requestedCategory:
+              data['requestedCategory']?.toString().trim().toUpperCase() ??
+              categoryUpper,
+          isFallback: data['isFallback'] == true,
+        );
       }
     } catch (e) {
-      // ignore and try fallback cache
+      // ignore and return cache fallback
     }
 
-    // fallback to any cached value even if expired
-    if (_cachedSellers != null && _cachedSellers!.containsKey(categoryUpper)) {
-      return _cachedSellers![categoryUpper]!;
-    }
+    return _fromCacheFallback(categoryUpper);
+  }
 
-    return [];
+  /// Get sellers by category
+  static Future<List<SellerItem>> getSellersByCategory(String category) async {
+    final result = await getSellersByCategoryResult(category);
+    return result.sellers;
   }
 
   /// Get all sellers across all categories
@@ -319,6 +366,20 @@ class SellerProfile {
       reportsCount: json['reportsCount'] ?? 0,
     );
   }
+}
+
+class CategorySellersResult {
+  final List<SellerItem> sellers;
+  final String category;
+  final String requestedCategory;
+  final bool isFallback;
+
+  const CategorySellersResult({
+    required this.sellers,
+    required this.category,
+    required this.requestedCategory,
+    required this.isFallback,
+  });
 }
 
 /// Seller item model for marketplace

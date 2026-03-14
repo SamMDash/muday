@@ -10,7 +10,6 @@ import 'package:zemen/core/design/app_design_system.dart';
 /// - Product images with carousel
 /// - Product title and description
 /// - Price with discount calculation
-/// - Available variants selector
 /// - Stock status indicator
 /// - Rating skeleton (for consistency with marketplace UI)
 class ProductPreviewWidget extends ConsumerWidget {
@@ -32,15 +31,6 @@ class ProductPreviewWidget extends ConsumerWidget {
   /// List of product images
   final List<XFile> images;
 
-  /// Available variants with their details
-  final List<Map<String, dynamic>> variants;
-
-  /// Currently selected variant ID
-  final String? selectedVariantId;
-
-  /// Callback when variant selection changes
-  final ValueChanged<String>? onVariantChanged;
-
   /// Whether to show in full page mode or compact mode
   final bool isFullScreen;
 
@@ -52,9 +42,6 @@ class ProductPreviewWidget extends ConsumerWidget {
     required this.discountPercentage,
     required this.stockCount,
     required this.images,
-    this.variants = const [],
-    this.selectedVariantId,
-    this.onVariantChanged,
     this.isFullScreen = false,
   });
 
@@ -178,12 +165,6 @@ class ProductPreviewWidget extends ConsumerWidget {
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 16),
-                ],
-
-                // Variants Section
-                if (variants.isNotEmpty) ...[
-                  _buildVariantsSection(),
                   const SizedBox(height: 16),
                 ],
 
@@ -329,103 +310,4 @@ class ProductPreviewWidget extends ConsumerWidget {
     );
   }
 
-  /// Build variants section showing available options
-  Widget _buildVariantsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Available Options',
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children:
-              variants.map((variant) {
-                final variantId = variant['id'] as String?;
-                final isSelected = selectedVariantId == variantId;
-
-                return GestureDetector(
-                  onTap:
-                      variantId != null
-                          ? () => onVariantChanged?.call(variantId)
-                          : null,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color:
-                            isSelected
-                                ? AppDesignSystem.primary
-                                : Colors.grey[300]!,
-                        width: isSelected ? 2 : 1,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                      color:
-                          isSelected
-                              ? AppDesignSystem.surfaceContainer
-                              : Colors.white,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Color swatch if available
-                        if (variant['color'] != null) ...[
-                          Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: variant['color'] as Color,
-                              border: Border.all(
-                                color: Colors.grey[400]!,
-                                width: 1,
-                              ),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                        ],
-                        // Variant details
-                        Text(
-                          _buildVariantLabel(variant),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight:
-                                isSelected ? FontWeight.w600 : FontWeight.w500,
-                            color:
-                                isSelected
-                                    ? AppDesignSystem.primary
-                                    : Colors.grey[800],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-        ),
-      ],
-    );
-  }
-
-  /// Build variant label from variant data
-  String _buildVariantLabel(Map<String, dynamic> variant) {
-    final parts = <String>[];
-
-    if (variant['colorName'] is String && variant['colorName'].isNotEmpty) {
-      parts.add(variant['colorName'] as String);
-    }
-
-    if (variant['sizeName'] is String && variant['sizeName'].isNotEmpty) {
-      parts.add(variant['sizeName'] as String);
-    }
-
-    return parts.join(' • ');
-  }
 }

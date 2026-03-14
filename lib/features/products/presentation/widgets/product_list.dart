@@ -89,7 +89,6 @@ class ProductListScreen extends ConsumerWidget {
                       imageUrl:
                           product.images.isNotEmpty ? product.images[0] : '',
                       category: product.category,
-                        color: product.variantColors,
                       images: product.images,
                       brand: product.brand,
                       countInStock: product.countInStock,

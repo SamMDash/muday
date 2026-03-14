@@ -9,6 +9,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../services/auth_service.dart';
 import '../../../../shared/providers/navigation_providers.dart';
+import '../../../../shared/services/seller_service.dart';
 
 /// Comprehensive Seller Registration Screen
 /// Collects all information needed for seller profile as defined in User model
@@ -70,12 +71,8 @@ class _SellerRegistrationScreenState
   };
   bool _includeBusinessHours = false;
 
-  final List<String> _businessCategories = [
-    'HABESHA KEMIS',
-    'CHIFFON',
-    'LEATHER',
-    'JEWELLERY',
-  ];
+  final List<String> _businessCategories =
+      List<String>.unmodifiable(SellerService.supportedCategories);
 
   final List<String> _ethiopianRegions = [
     'Addis Ababa',
