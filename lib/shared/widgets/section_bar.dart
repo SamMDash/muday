@@ -80,19 +80,19 @@ class SectionBar extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             category,
-                            style: TextStyle(
-                              color:
-                                  isSelected
-                                      ? Colors.white
-                                      : isDark
-                                      ? Colors.white
-                                      : Colors.grey[800],
-                              fontWeight:
-                                  isSelected
-                                      ? FontWeight.bold
-                                      : FontWeight.w500,
-                              fontSize: 15,
-                            ),
+                            style: isSelected
+                                ? AppDesignSystem.titleLarge.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 24,
+                                  )
+                                : AppDesignSystem.titleMedium.copyWith(
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.grey[800],
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 20,
+                                  ),
                           ),
                         ],
                       ),
