@@ -217,23 +217,24 @@ class ProductCardState extends ConsumerState<ProductCard>
                         children: [
                           Text(
                             widget.brand.toUpperCase(),
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              fontWeight: FontWeight.w600,
+                            style: AppDesignSystem.titleSmall.copyWith(
+                              fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
                               color: AppDesignSystem.warmBrown,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             widget.name,
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              fontWeight: FontWeight.w600,
+                            style: AppDesignSystem.titleMedium.copyWith(
+                              fontWeight: FontWeight.w700,
                             ),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 4),
                           const SizedBox(height: 2),
                           _buildPriceSection(hasDiscount),
                           if (!isSmallScreen &&
