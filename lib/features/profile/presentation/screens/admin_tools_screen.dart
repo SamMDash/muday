@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
 
 class AdminToolsScreen extends ConsumerWidget {
   const AdminToolsScreen({super.key});
@@ -99,7 +100,11 @@ class AdminToolsScreen extends ConsumerWidget {
                   title: 'Analytics & Reports',
                   description: 'View platform statistics and detailed reports',
                   gradient: [Colors.orange.shade400, Colors.orange.shade600],
-                  onTap: () => context.pushNamed('adminReports'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const ProfessionalAnalyticsDashboard(),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _buildToolCard(

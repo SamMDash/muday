@@ -99,7 +99,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
+        title: const Text('User Management'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -108,12 +108,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          _buildDashboardMenu(theme),
-          Expanded(child: _buildBody(theme)),
-        ],
-      ),
+      body: _buildBody(theme),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // This would typically navigate to a user creation screen

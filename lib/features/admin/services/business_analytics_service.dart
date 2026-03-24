@@ -84,54 +84,25 @@ class BusinessAnalyticsService {
     }
   }
 
-  /// Get comprehensive sales analytics
-  Future<SalesAnalytics> getSalesAnalytics({
-    DateTime? startDate,
-    DateTime? endDate,
-  }) async {
-    final queryParams = _buildDateQueryParams(startDate, endDate);
-    return _performApiRequest<SalesAnalytics>(
-      'sales',
-      (data) => SalesAnalytics.fromJson(data),
-      _getMockSalesAnalytics,
-      'sales analytics',
-      queryParams: queryParams,
-    );
-  }
-
-  /// Get user behavior analytics
-  Future<UserAnalytics> getUserAnalytics({
-    DateTime? startDate,
-    DateTime? endDate,
-  }) async {
-    final queryParams = _buildDateQueryParams(startDate, endDate);
-    return _performApiRequest<UserAnalytics>(
-      'users',
-      (data) => UserAnalytics.fromJson(data),
-      _getMockUserAnalytics,
-      'user analytics',
-      queryParams: queryParams,
-    );
-  }
-
-  /// Get inventory analytics
-  Future<InventoryAnalytics> getInventoryAnalytics() async {
-    return _performApiRequest<InventoryAnalytics>(
-      'inventory',
-      (data) => InventoryAnalytics.fromJson(data),
-      _getMockInventoryAnalytics,
-      'inventory analytics',
-    );
-  }
-
-  /// Get overview dashboard data
-  Future<Map<String, dynamic>> getDashboardOverview() async {
-    return _performApiRequest<Map<String, dynamic>>(
-      'overview',
-      (data) => data,
-      _getMockDashboardOverview,
-      'dashboard overview',
-    );
+  /// Get all analytics dashboard data from /dashboard endpoint
+  Future<Map<String, dynamic>> getDashboardData({String? timeRange}) async {
+    final token = await _getAuthToken();
+    final headers = _buildHeaders(token);
+    final uri = Uri.parse('$_baseUrl/dashboard').replace(queryParameters: timeRange != null ? {'timeRange': timeRange} : null);
+    try {
+      final response = await http.get(uri, headers: headers);
+      if (response.statusCode == 200) {
+        return json.decode(response.body) as Map<String, dynamic>;
+      } else if (response.statusCode == 404) {
+        _logger.w('dashboard endpoint not found, returning mock data');
+        return _getMockDashboardOverview();
+      } else {
+        throw Exception('Failed to fetch dashboard: \\${response.statusCode}');
+      }
+    } catch (e) {
+      _logger.e('Error fetching dashboard: $e');
+      return _getMockDashboardOverview();
+    }
   }
 
   // MARK: - Mock Data Methods (for development and fallback)

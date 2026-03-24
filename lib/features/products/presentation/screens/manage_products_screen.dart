@@ -419,7 +419,58 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         children: [
           Column(
             children: [
-              // Remove tab buttons, use analytics summary as filter
+              // Sticky toolbar: search, filter, analytics summary
+              Material(
+                elevation: 2,
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Row(
+                    children: [
+                      // Search field
+                      Expanded(
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: 'Search products...',
+                            prefixIcon: const Icon(Icons.search),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.12),
+                            contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                          ),
+                          onChanged: (value) {
+                            // TODO: Implement search logic
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Status filter dropdown
+                      DropdownButton<String>(
+                        value: _selectedStatus,
+                        borderRadius: BorderRadius.circular(12),
+                        underline: const SizedBox.shrink(),
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('All')),
+                          DropdownMenuItem(value: 'pending', child: Text('Pending')),
+                          DropdownMenuItem(value: 'approved', child: Text('Approved')),
+                          DropdownMenuItem(value: 'rejected', child: Text('Rejected')),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              _selectedStatus = value;
+                            });
+                            _loadProducts();
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               _buildAnalyticsSummary(),
               Expanded(child: _buildBody()),
             ],
@@ -635,134 +686,157 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     final canEdit = isAdmin || isProductOwner;
     final mappedStatus = _mapServerStatus(product.status);
     Color statusColor;
+    IconData statusIcon;
     switch (mappedStatus) {
       case 'approved':
         statusColor = Colors.green;
+        statusIcon = Icons.check_circle;
         break;
       case 'rejected':
         statusColor = Colors.red;
+        statusIcon = Icons.cancel;
         break;
       case 'pending':
       default:
         statusColor = Colors.orange;
+        statusIcon = Icons.hourglass_top;
     }
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          colors: [
+            Theme.of(context).colorScheme.surface.withOpacity(0.85),
+            Theme.of(context).colorScheme.primary.withOpacity(0.07),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
+        border: Border.all(color: statusColor.withOpacity(0.18), width: 1.2),
         backgroundBlendMode: BlendMode.overlay,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap:
-                canEdit
-                    ? () {
-                      context.pushNamed(
-                        'editProduct',
-                        pathParameters: {'id': product.id},
-                      );
-                    }
-                    : null,
-            borderRadius: BorderRadius.circular(20),
-            child: Padding(
-              padding: const EdgeInsets.all(14.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Tooltip(
-                          message: product.name,
-                          child: Text(
-                            product.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap:
+              canEdit
+                  ? () {
+                    context.pushNamed(
+                      'editProduct',
+                      pathParameters: {'id': product.id},
+                    );
+                  }
+                  : null,
+          child: Padding(
+            padding: const EdgeInsets.all(18.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Tooltip(
+                        message: product.name,
+                        child: Text(
+                          product.name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 18,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            letterSpacing: 0.2,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Tooltip(
-                        message: mappedStatus,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.13),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(statusIcon, color: statusColor, size: 16),
+                          const SizedBox(width: 4),
+                          Text(
                             mappedStatus.toUpperCase(),
                             style: TextStyle(
                               color: statusColor,
                               fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: AspectRatio(
+                    aspectRatio: 1.4,
                     child:
                         product.images.isNotEmpty
-                            ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                product.images.first,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                errorBuilder:
-                                    (context, error, stackTrace) =>
-                                        const Icon(Icons.broken_image),
-                              ),
+                            ? Image.network(
+                              product.images.first,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              errorBuilder:
+                                  (context, error, stackTrace) =>
+                                      const Icon(Icons.broken_image, size: 48),
                             )
                             : Container(
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                              color: Colors.grey.shade200,
                               child: const Center(
-                                child: Icon(Icons.image, size: 40),
+                                child: Icon(Icons.image, size: 48),
                               ),
                             ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    product.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  product.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.85),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      PriceDisplay(
-                        product.price,
-                        sourceCurrency: product.currency,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    PriceDisplay(
+                      product.price,
+                      sourceCurrency: product.currency,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
                       ),
-                      if (canEdit) _buildProductActionsModern(product),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                    if (canEdit) _buildProductActionsModern(product),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -772,47 +846,84 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
   Widget _buildProductActionsModern(Product product) {
     final mappedStatus = _mapServerStatus(product.status);
-    return Row(
-      children: [
-        Tooltip(
-          message: 'Edit',
-          child: IconButton(
-            icon: const Icon(Icons.edit, size: 18),
-            onPressed: () {
-              context.pushNamed(
-                'editProduct',
-                pathParameters: {'id': product.id},
-              );
-            },
-          ),
+    final isMobile = MediaQuery.of(context).size.width < 600;
+    final List<Widget> primaryActions = [
+      IconButton(
+        icon: const Icon(Icons.edit, size: 20),
+        tooltip: 'Edit',
+        onPressed: () {
+          context.pushNamed(
+            'editProduct',
+            pathParameters: {'id': product.id},
+          );
+        },
+      ),
+      IconButton(
+        icon: const Icon(Icons.delete, size: 20),
+        tooltip: 'Delete',
+        onPressed: () => _showDeleteConfirmation(product),
+      ),
+    ];
+    final List<PopupMenuEntry<String>> menuItems = [
+      if (mappedStatus == 'pending')
+        PopupMenuItem(
+          value: 'approve',
+          child: Row(children: const [Icon(Icons.check_circle, color: Colors.green, size: 18), SizedBox(width: 8), Text('Approve')]),
         ),
-        Tooltip(
-          message: 'Delete',
-          child: IconButton(
-            icon: const Icon(Icons.delete, size: 18),
-            onPressed: () {
-              _showDeleteConfirmation(product);
-            },
-          ),
+      if (mappedStatus == 'pending')
+        PopupMenuItem(
+          value: 'reject',
+          child: Row(children: const [Icon(Icons.cancel, color: Colors.red, size: 18), SizedBox(width: 8), Text('Reject')]),
         ),
-        if (mappedStatus == 'pending') ...[
-          Tooltip(
-            message: 'Approve',
-            child: IconButton(
-              icon: const Icon(Icons.check_circle, size: 18),
+    ];
+    if (isMobile) {
+      // On mobile, collapse all actions into a popup menu
+      return PopupMenuButton<String>(
+        icon: const Icon(Icons.more_vert),
+        tooltip: 'Actions',
+        onSelected: (value) {
+          if (value == 'edit') {
+            context.pushNamed('editProduct', pathParameters: {'id': product.id});
+          } else if (value == 'delete') {
+            _showDeleteConfirmation(product);
+          } else if (value == 'approve') {
+            _approveProduct(product.id);
+          } else if (value == 'reject') {
+            _showRejectDialog(product.id);
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: 'edit',
+            child: Row(children: const [Icon(Icons.edit, size: 18), SizedBox(width: 8), Text('Edit')]),
+          ),
+          PopupMenuItem(
+            value: 'delete',
+            child: Row(children: const [Icon(Icons.delete, size: 18), SizedBox(width: 8), Text('Delete')]),
+          ),
+          ...menuItems,
+        ],
+      );
+    } else {
+      // On desktop/tablet, show primary actions as icons, secondary in menu
+      return Row(
+        children: [
+          ...primaryActions,
+          if (mappedStatus == 'pending')
+            IconButton(
+              icon: const Icon(Icons.check_circle, color: Colors.green, size: 20),
+              tooltip: 'Approve',
               onPressed: () => _approveProduct(product.id),
             ),
-          ),
-          Tooltip(
-            message: 'Reject',
-            child: IconButton(
-              icon: const Icon(Icons.cancel, size: 18),
+          if (mappedStatus == 'pending')
+            IconButton(
+              icon: const Icon(Icons.cancel, color: Colors.red, size: 20),
+              tooltip: 'Reject',
               onPressed: () => _showRejectDialog(product.id),
             ),
-          ),
         ],
-      ],
-    );
+      );
+    }
   }
 
   void _showDeleteConfirmation(Product product) {

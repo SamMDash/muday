@@ -16,6 +16,23 @@ class ProfessionalAnalyticsDashboard extends ConsumerStatefulWidget {
 class _ProfessionalAnalyticsDashboardState
     extends ConsumerState<ProfessionalAnalyticsDashboard>
     with TickerProviderStateMixin {
+  Widget _buildNoDataWidget() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.data_usage_outlined,
+            size: 64,
+            color: AppDesignSystem.onSurfaceVariant,
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+          Text('No data available', style: AppDesignSystem.bodyLarge),
+        ],
+      ),
+    );
+  }
+
   late TabController _tabController;
   bool _isLoading = true;
   String? _errorMessage;
@@ -47,27 +64,60 @@ class _ProfessionalAnalyticsDashboardState
 
     try {
       final service = BusinessAnalyticsService.instance;
+      final data = await service.getDashboardData();
 
-      // Load sales and user analytics
-      final salesAnalytics = await service.getSalesAnalytics();
-      final userAnalytics = await service.getUserAnalytics();
-
-      // Create basic inventory analytics for now
+      // Parse dashboard data
+      // You may need to adjust these mappings based on the actual API response structure
+      final summary = data['summary'] ?? {};
+      final salesAnalytics = SalesAnalytics(
+        totalRevenue: summary['totalRevenue']?.toDouble() ?? 0,
+        monthlyRevenue: summary['monthlyRevenue']?.toDouble() ?? 0,
+        dailyRevenue: summary['dailyRevenue']?.toDouble() ?? 0,
+        totalOrders: summary['totalOrders'] ?? 0,
+        monthlyOrders: summary['monthlyOrders'] ?? 0,
+        dailyOrders: summary['dailyOrders'] ?? 0,
+        averageOrderValue: summary['avgOrderValue']?.toDouble() ?? 0,
+        conversionRate:
+            double.tryParse(summary['conversionRate']?.toString() ?? '') ?? 0,
+        dailySalesHistory: [],
+        monthlySalesHistory: [],
+        topProducts:
+            (data['topProducts'] as List?)
+                ?.map((e) => TopProduct.fromJson(e))
+                .toList() ??
+            [],
+        categorySales: [],
+      );
+      final userAnalytics = UserAnalytics(
+        totalUsers: summary['totalUsers'] ?? 0,
+        activeUsers: summary['activeUsers'] ?? 0,
+        newUsers: 0,
+        retentionRate: 0,
+        bounceRate: 0,
+        averageSessionDuration: Duration.zero,
+        engagementData: [],
+        trafficSources:
+            (data['userAcquisition'] as Map?)?.entries
+                .map(
+                  (e) => TrafficSource(
+                    source: e.key,
+                    users: e.value,
+                    percentage: 0,
+                    color: Colors.blue,
+                  ),
+                )
+                .toList() ??
+            [],
+      );
       final inventoryAnalytics = InventoryAnalytics(
-        totalProducts: 1542,
-        lowStockProducts: 23,
-        outOfStockProducts: 8,
-        totalInventoryValue: 285420.50,
+        totalProducts: summary['totalProducts'] ?? 0,
+        lowStockProducts: summary['lowStockAlerts'] ?? 0,
+        outOfStockProducts: 0,
+        totalInventoryValue: 0,
         alerts: [],
         recentMovements: [],
       );
-
-      final dashboardOverview = <String, dynamic>{
-        'totalRevenue': 245689.50,
-        'totalOrders': 1247,
-        'totalUsers': 15420,
-        'conversionRate': 3.2,
-      };
+      final dashboardOverview = summary;
 
       setState(() {
         _salesAnalytics = salesAnalytics;
@@ -329,25 +379,26 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildKeyMetricsRow() {
+    final overview = _dashboardOverview ?? {};
     return Row(
       children: [
         Expanded(
           child: _buildMetricCard(
             title: 'Total Revenue',
-            value: '\$${_formatNumber(_dashboardOverview!['totalRevenue'])}',
+            value: '\$${_formatNumber(overview['totalRevenue'] ?? 0)}',
             icon: Icons.attach_money,
             color: Colors.green,
-            growth: _dashboardOverview!['revenueGrowth'],
+            growth: overview['revenueGrowth'] ?? 0,
           ),
         ),
         const SizedBox(width: AppDesignSystem.spaceMD),
         Expanded(
           child: _buildMetricCard(
             title: 'Total Orders',
-            value: _formatNumber(_dashboardOverview!['totalOrders']),
+            value: _formatNumber(overview['totalOrders'] ?? 0),
             icon: Icons.shopping_cart,
             color: Colors.blue,
-            growth: _dashboardOverview!['orderGrowth'],
+            growth: overview['orderGrowth'] ?? 0,
           ),
         ),
       ],
@@ -355,6 +406,7 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildQuickStatsGrid() {
+    final overview = _dashboardOverview ?? {};
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -365,25 +417,25 @@ class _ProfessionalAnalyticsDashboardState
       children: [
         _buildQuickStatCard(
           title: 'Total Users',
-          value: _formatNumber(_dashboardOverview!['totalUsers']),
+          value: _formatNumber(overview['totalUsers'] ?? 0),
           icon: Icons.people,
           color: Colors.purple,
         ),
         _buildQuickStatCard(
           title: 'Conversion Rate',
-          value: '${_dashboardOverview!['conversionRate']}%',
+          value: '${overview['conversionRate'] ?? 0}%',
           icon: Icons.trending_up,
           color: Colors.orange,
         ),
         _buildQuickStatCard(
           title: 'Avg Order Value',
-          value: '\$${_formatNumber(_dashboardOverview!['averageOrderValue'])}',
+          value: '\$${_formatNumber(overview['averageOrderValue'] ?? 0)}',
           icon: Icons.shopping_bag,
           color: Colors.teal,
         ),
         _buildQuickStatCard(
           title: 'Stock Alerts',
-          value: _formatNumber(_dashboardOverview!['lowStockAlerts']),
+          value: _formatNumber(overview['lowStockAlerts'] ?? 0),
           icon: Icons.warning,
           color: Colors.red,
         ),
@@ -520,8 +572,10 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildRecentActivity() {
-    final activities = _dashboardOverview!['recentActivity'] as List;
-
+    final activities = (_dashboardOverview?['recentActivity'] as List?) ?? [];
+    if (activities.isEmpty) {
+      return _buildNoDataWidget();
+    }
     return Card(
       elevation: AppDesignSystem.cardElevation,
       shape: RoundedRectangleBorder(
@@ -545,9 +599,12 @@ class _ProfessionalAnalyticsDashboardState
                 size: AppDesignSystem.iconSizeMD,
               ),
             ),
-            title: Text(activity['message'], style: AppDesignSystem.bodyMedium),
+            title: Text(
+              activity['message'] ?? '',
+              style: AppDesignSystem.bodyMedium,
+            ),
             subtitle: Text(
-              _formatTimestamp(activity['timestamp']),
+              _formatTimestamp(activity['timestamp'] ?? ''),
               style: AppDesignSystem.bodySmall.copyWith(
                 color: AppDesignSystem.onSurfaceVariant,
               ),
@@ -665,12 +722,14 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildUserMetricsCards() {
+    final user = _userAnalytics;
+    if (user == null) return _buildNoDataWidget();
     return Row(
       children: [
         Expanded(
           child: _buildMetricCard(
             title: 'Active Users',
-            value: _formatNumber(_userAnalytics!.activeUsers),
+            value: _formatNumber(user.activeUsers),
             icon: Icons.people,
             color: Colors.purple,
           ),
@@ -679,7 +738,7 @@ class _ProfessionalAnalyticsDashboardState
         Expanded(
           child: _buildMetricCard(
             title: 'New Users',
-            value: _formatNumber(_userAnalytics!.newUsers),
+            value: _formatNumber(user.newUsers),
             icon: Icons.person_add,
             color: Colors.green,
           ),
@@ -689,6 +748,8 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildTrafficSources() {
+    final sources = _userAnalytics?.trafficSources ?? [];
+    if (sources.isEmpty) return _buildNoDataWidget();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -697,7 +758,7 @@ class _ProfessionalAnalyticsDashboardState
           children: [
             Text('Traffic Sources', style: AppDesignSystem.titleMedium),
             const SizedBox(height: AppDesignSystem.spaceMD),
-            ...(_userAnalytics?.trafficSources ?? []).map(
+            ...sources.map(
               (source) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
@@ -750,6 +811,8 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildInventoryOverview() {
+    final inv = _inventoryAnalytics;
+    if (inv == null) return _buildNoDataWidget();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -763,21 +826,21 @@ class _ProfessionalAnalyticsDashboardState
                 Expanded(
                   child: _buildInventoryMetric(
                     'Total Products',
-                    _formatNumber(_inventoryAnalytics!.totalProducts),
+                    _formatNumber(inv.totalProducts),
                     Colors.blue,
                   ),
                 ),
                 Expanded(
                   child: _buildInventoryMetric(
                     'Low Stock',
-                    _formatNumber(_inventoryAnalytics!.lowStockProducts),
+                    _formatNumber(inv.lowStockProducts),
                     Colors.orange,
                   ),
                 ),
                 Expanded(
                   child: _buildInventoryMetric(
                     'Out of Stock',
-                    _formatNumber(_inventoryAnalytics!.outOfStockProducts),
+                    _formatNumber(inv.outOfStockProducts),
                     Colors.red,
                   ),
                 ),
@@ -811,6 +874,8 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildStockAlerts() {
+    final alerts = _inventoryAnalytics?.alerts ?? [];
+    if (alerts.isEmpty) return _buildNoDataWidget();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -819,35 +884,37 @@ class _ProfessionalAnalyticsDashboardState
           children: [
             Text('Stock Alerts', style: AppDesignSystem.titleMedium),
             const SizedBox(height: AppDesignSystem.spaceMD),
-            ...(_inventoryAnalytics?.alerts.take(5) ?? []).map(
-              (alert) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  backgroundColor: _getAlertColor(
-                    alert.severity,
-                  ).withValues(alpha: 0.2),
-                  child: Icon(
-                    Icons.warning,
-                    color: _getAlertColor(alert.severity),
-                    size: AppDesignSystem.iconSizeMD,
+            ...alerts
+                .take(5)
+                .map(
+                  (alert) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: _getAlertColor(
+                        alert.severity,
+                      ).withValues(alpha: 0.2),
+                      child: Icon(
+                        Icons.warning,
+                        color: _getAlertColor(alert.severity),
+                        size: AppDesignSystem.iconSizeMD,
+                      ),
+                    ),
+                    title: Text(alert.productName),
+                    subtitle: Text(
+                      'Stock: ${alert.currentStock} (Reorder at: ${alert.reorderLevel})',
+                    ),
+                    trailing: Chip(
+                      label: Text(
+                        alert.severity.name.toUpperCase(),
+                        style: AppDesignSystem.labelSmall,
+                      ),
+                      backgroundColor: _getAlertColor(
+                        alert.severity,
+                      ).withValues(alpha: 0.1),
+                      side: BorderSide.none,
+                    ),
                   ),
                 ),
-                title: Text(alert.productName),
-                subtitle: Text(
-                  'Stock: ${alert.currentStock} (Reorder at: ${alert.reorderLevel})',
-                ),
-                trailing: Chip(
-                  label: Text(
-                    alert.severity.name.toUpperCase(),
-                    style: AppDesignSystem.labelSmall,
-                  ),
-                  backgroundColor: _getAlertColor(
-                    alert.severity,
-                  ).withValues(alpha: 0.1),
-                  side: BorderSide.none,
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -855,6 +922,10 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildRecentMovements() {
+    final movements = _inventoryAnalytics?.recentMovements ?? [];
+    if (movements.isEmpty) {
+      return _buildNoDataWidget();
+    }
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -863,50 +934,38 @@ class _ProfessionalAnalyticsDashboardState
           children: [
             Text('Recent Stock Movements', style: AppDesignSystem.titleMedium),
             const SizedBox(height: AppDesignSystem.spaceMD),
-            ...(_inventoryAnalytics?.recentMovements.take(5) ?? []).map(
-              (movement) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  backgroundColor: _getMovementColor(
-                    movement.type,
-                  ).withValues(alpha: 0.2),
-                  child: Icon(
-                    _getMovementIcon(movement.type),
-                    color: _getMovementColor(movement.type),
-                    size: AppDesignSystem.iconSizeMD,
+            ...movements
+                .take(5)
+                .map(
+                  (movement) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: _getMovementColor(
+                        movement.type,
+                      ).withValues(alpha: 0.2),
+                      child: Icon(
+                        _getMovementIcon(movement.type),
+                        color: _getMovementColor(movement.type),
+                        size: AppDesignSystem.iconSizeMD,
+                      ),
+                    ),
+                    title: Text(movement.productName),
+                    subtitle: Text(
+                      '${movement.type.name} • ${_formatTimestamp(movement.timestamp.toIso8601String())}',
+                    ),
+                    trailing: Text(
+                      movement.quantity > 0
+                          ? '+${movement.quantity}'
+                          : '${movement.quantity}',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color:
+                            movement.quantity > 0 ? Colors.green : Colors.red,
+                      ),
+                    ),
                   ),
                 ),
-                title: Text(movement.productName),
-                subtitle: Text(
-                  '${movement.type.name.toUpperCase()}: ${movement.quantity} units',
-                ),
-                trailing: Text(
-                  _formatTimestamp(movement.timestamp.toIso8601String()),
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildNoDataWidget() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.data_usage_outlined,
-            size: 64,
-            color: AppDesignSystem.onSurfaceVariant,
-          ),
-          SizedBox(height: AppDesignSystem.spaceMD),
-          Text('No data available', style: AppDesignSystem.bodyLarge),
-        ],
       ),
     );
   }
