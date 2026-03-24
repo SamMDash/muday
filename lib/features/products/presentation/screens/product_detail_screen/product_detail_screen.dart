@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -17,17 +18,264 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
-import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/sellers/presentation/widgets/trust_indicators.dart';
 import 'package:zemen/features/reviews/presentation/review_card.dart';
 import 'package:zemen/shared/models/review.dart' as shared_review;
-import 'package:zemen/features/products/data/models/review.dart'
-    as product_review;
+import 'package:zemen/features/products/data/models/review.dart' as product_review;
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
+
+
+Widget _buildModernProductDetailSection(BuildContext context, Product product) {
+
+
+  return Card(
+    margin: const EdgeInsets.all(16),
+    elevation: 4,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Product Title & Brand
+          Text(product.name, style: AppDesignSystem.headlineMedium.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          if (product.brand.isNotEmpty)
+            Text(product.brand, style: AppDesignSystem.bodyLarge.copyWith(color: AppDesignSystem.primary)),
+          const SizedBox(height: 16),
+
+          // Price & Discount
+          Row(
+            children: [
+              PriceDisplay(product.finalPrice, sourceCurrency: product.currency, style: AppDesignSystem.displaySmall.copyWith(fontWeight: FontWeight.bold)),
+              if (product.discountPercentage > 0) ...[
+                const SizedBox(width: 8),
+                PriceDisplay(product.price, sourceCurrency: product.currency, style: AppDesignSystem.bodyMedium.copyWith(decoration: TextDecoration.lineThrough, color: AppDesignSystem.onSurfaceVariant)),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.error.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text('-${product.discountPercentage.toStringAsFixed(0)}%', style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.error)),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Trust Indicators
+          ProductTrustIndicators(
+            rating: product.rating,
+            reviewCount: product.numReviews,
+            isAuthentic: true,
+            hasWarranty: product.isVerifiedSeller,
+            isFreeShipping: product.discountPercentage >= 20,
+            isFastDelivery: product.isNewArrival || product.isBestseller,
+            isBestseller: product.isBestseller,
+          ),
+          const SizedBox(height: 16),
+
+
+
+
+          // Quantity Selector
+          Row(
+            children: [
+              Text(
+                'Quantity',
+                style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppDesignSystem.outline),
+                  borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.remove),
+                      onPressed: () {}, // TODO: connect to quantity logic
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: const Text('1', style: AppDesignSystem.bodyLarge), // TODO: bind to quantity
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add),
+                      onPressed: () {}, // TODO: connect to quantity logic
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Call and Chat buttons (always visible, below quantity)
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: product.sellerPhone != null && product.sellerPhone!.isNotEmpty
+                      ? () {
+                          final phone = product.sellerPhone!;
+                          final uri = Uri.parse('tel:$phone');
+                          launchUrl(uri);
+                        }
+                      : null,
+                  icon: const Icon(Icons.call, size: 16),
+                  label: const Text('Call'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(60, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    // TODO: Implement chat seller logic
+                  },
+                  icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                  label: const Text('Chat'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(60, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Action Buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: product.countInStock > 0 ? () {} : null,
+                  icon: const Icon(Icons.shopping_cart_outlined),
+                  label: const Text('Add to Cart'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppDesignSystem.primary,
+                    side: BorderSide(color: AppDesignSystem.primary),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: product.countInStock > 0 ? () {} : null,
+                  icon: const Icon(Icons.flash_on_outlined),
+                  label: const Text('Buy Now'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppDesignSystem.primary,
+                    foregroundColor: AppDesignSystem.onPrimary,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.favorite_border),
+                tooltip: 'Add to Wishlist',
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.share),
+                tooltip: 'Share',
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          // Seller Info
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Seller Information', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text(product.sellerName ?? 'Unknown Seller', style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
+                if (product.sellerPhone != null && product.sellerPhone!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.phone_outlined, size: 16),
+                      const SizedBox(width: 4),
+                      Text(product.sellerPhone!),
+                    ],
+                  ),
+                ],
+                if (product.sellerWebsite != null && product.sellerWebsite!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.language_outlined, size: 16),
+                      const SizedBox(width: 4),
+                      Text(product.sellerWebsite!),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Expandable Sections (Description, Specifications, Shipping)
+          ExpansionTile(
+            title: Text('Product Description', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.bold)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(product.description, style: AppDesignSystem.bodyMedium.copyWith(height: 1.5)),
+              ),
+            ],
+          ),
+          ExpansionTile(
+            title: Text('Specifications', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.bold)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text('Material: ${product.material}\nStyle: ${product.style}'),
+              ),
+            ],
+          ),
+          ExpansionTile(
+            title: Text('Shipping & Returns', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.bold)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text('We offer free returns within 30 days. Delivery times may vary based on location.'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          // Reviews Preview
+          Text('Customer Reviews', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          ReviewsSection(productId: product.id),
+        ],
+      ),
+    ),
+  );
+}
+
+
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -56,7 +304,7 @@ class _EnhancedProductDetailScreenState
     with TickerProviderStateMixin {
   late TabController _tabController;
   int _currentImageIndex = 0;
-  int _quantity = 1;
+
 
   @override
   void initState() {
@@ -292,9 +540,7 @@ class _EnhancedProductDetailScreenState
   }
 
   Widget _buildProductHeader(Product product) {
-    final hasWarranty = product.isVerifiedSeller;
-    final isFreeShipping = product.discountPercentage >= 20;
-    final isFastDelivery = product.isNewArrival || product.isBestseller;
+    // Removed unused variables: hasWarranty, isFreeShipping, isFastDelivery
 
     return Container(
       padding: EdgeInsets.all(AppDesignSystem.spaceLG),
@@ -343,46 +589,69 @@ class _EnhancedProductDetailScreenState
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Price
-          Row(
-            children: [
-              PriceDisplay(
-                product.finalPrice,
-                sourceCurrency: product.currency,
-                style: AppDesignSystem.headlineMedium.copyWith(),
-              ),
-              if (product.discountPercentage > 0) ...[
-                SizedBox(width: AppDesignSystem.spaceSM),
-                PriceDisplay(
-                  product.originalPrice,
-                  sourceCurrency: product.currency,
-                  style: AppDesignSystem.bodyMedium.copyWith(
-                    decoration: TextDecoration.lineThrough,
-                    color: AppDesignSystem.onSurfaceVariant,
+          // Seller Info with Call and Chat
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Seller Information', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text(product.sellerName ?? 'Unknown Seller', style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
+                if (product.sellerPhone != null) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.phone_outlined, size: 16),
+                      const SizedBox(width: 4),
+                      Text(product.sellerPhone!),
+                      const SizedBox(width: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          final phone = product.sellerPhone!;
+                          final uri = Uri.parse('tel:$phone');
+                          launchUrl(uri);
+                        },
+                        icon: const Icon(Icons.call, size: 16),
+                        label: const Text('Call'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(60, 32), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          // TODO: Implement chat seller logic
+                        },
+                        icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                        label: const Text('Chat'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(60, 32), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                      ),
+                    ],
                   ),
-                ),
+                ],
+                if (product.sellerWebsite != null) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.language_outlined, size: 16),
+                      const SizedBox(width: 4),
+                      Text(product.sellerWebsite!),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
+
           ),
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Product trust indicators
-          ProductTrustIndicators(
-            rating: product.rating,
-            reviewCount: product.reviewCount,
-            isAuthentic: true,
-            hasWarranty: hasWarranty,
-            isFreeShipping: isFreeShipping,
-            isFastDelivery: isFastDelivery,
-            isNewArrival: product.isNewArrival,
-            isBestseller: product.isBestseller,
-          ),
-
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          // Quantity selector
-          _buildQuantitySelector(),
+          // Quantity selector (removed duplicate call)
         ],
       ),
     );
@@ -652,55 +921,7 @@ class _EnhancedProductDetailScreenState
     );
   }
 
-  Widget _buildQuantitySelector() {
-    return Row(
-      children: [
-        Text(
-          'Quantity',
-          style: AppDesignSystem.bodyMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Spacer(),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: AppDesignSystem.outline),
-            borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: Icon(Icons.remove),
-                onPressed: () {
-                  if (_quantity > 1) {
-                    setState(() {
-                      _quantity--;
-                    });
-                  }
-                },
-                constraints: BoxConstraints(minWidth: 40, minHeight: 40),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceMD,
-                ),
-                child: Text('$_quantity', style: AppDesignSystem.bodyLarge),
-              ),
-              IconButton(
-                icon: Icon(Icons.add),
-                onPressed: () {
-                  setState(() {
-                    _quantity++;
-                  });
-                },
-                constraints: BoxConstraints(minWidth: 40, minHeight: 40),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  // Removed unused _buildQuantitySelector method
 
   Widget _buildShippingOption({
     required IconData icon,
@@ -960,15 +1181,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
     return products.where((p) => p.id != widget.productId).toList();
   }
 
-  void _shareProduct(Product product) async {
-    final message = """
-Check out this amazing product!
-${product.name}
-Price: ${product.price.toStringAsFixed(2)} Birr
-${product.description.length > 100 ? '${product.description.substring(0, 100)}...' : product.description}
-""";
-    await SharePlus.instance.share(ShareParams(text: message));
-  }
 
   void _openImageGallery(List<String> images, int initialIndex) {
     // Don't open gallery if no images or index is out of bounds
@@ -1071,16 +1283,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               // Right Column: Product Details - Using the new component
               Expanded(
                 flex: 3,
-                child: ProductDetailRightSection(
-                  product: product,
-                  createCartItemCallback:
-                      (product, quantity) => ProductGrid.createDefaultCartItem(
-                        product,
-                      ).copyWith(quantity: quantity),
-                  shareProductCallback: _shareProduct,
-                  onCallSeller: () => _callSeller(context, product.sellerPhone),
-                  onChatSeller: () => _openChat(context, product),
-                ),
+                child: _buildModernProductDetailSection(context, product),
               ),
             ],
           ),
@@ -1116,16 +1319,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
         children: [
           _buildImageCarousel(product),
           SizedBox(height: isTablet ? 20 : 16),
-          ProductDetailRightSection(
-            product: product,
-            createCartItemCallback:
-                (product, quantity) => ProductGrid.createDefaultCartItem(
-                  product,
-                ).copyWith(quantity: quantity),
-            shareProductCallback: _shareProduct,
-            onCallSeller: () => _callSeller(context, product.sellerPhone),
-            onChatSeller: () => _openChat(context, product),
-          ),
+          _buildModernProductDetailSection(context, product),
           const SizedBox(height: 24),
           _buildRelatedProductsSection(Theme.of(context)),
         ],
@@ -1613,57 +1807,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Future<void> _callSeller(BuildContext context, String? phone) async {
-    final authState = ref.read(authServiceProvider);
-    final isPreview =
-        !authState.isAuthenticated || authState.pendingRegistrationFee;
-    if (isPreview) {
-      LoginPromotionalSheet.show(context);
-      return;
-    }
 
-    final messenger = ScaffoldMessenger.of(context);
-    final trimmed = phone?.trim();
-    if (trimmed == null || trimmed.isEmpty) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Seller phone not available')),
-      );
-      return;
-    }
-    final uri = Uri.parse('tel:$trimmed');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-      return;
-    }
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Could not open phone dialer')),
-    );
-  }
-
-  void _openChat(BuildContext context, Product product) {
-    final authState = ref.read(authServiceProvider);
-    final isPreview =
-        !authState.isAuthenticated || authState.pendingRegistrationFee;
-    if (isPreview) {
-      LoginPromotionalSheet.show(context);
-      return;
-    }
-    final sellerId = product.sellerId?.trim() ?? '';
-    if (sellerId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Seller info not available')),
-      );
-      return;
-    }
-    final extra = <String, String>{
-      'sellerId': sellerId,
-      'productName': product.name,
-    };
-    if (product.sellerName?.isNotEmpty == true) {
-      extra['sellerName'] = product.sellerName!;
-    }
-    context.push('/product/${product.id}/chat', extra: extra);
-  }
 
   Widget _buildBottomActionBar(
     BuildContext context,
