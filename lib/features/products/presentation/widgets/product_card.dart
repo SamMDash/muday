@@ -169,8 +169,8 @@ class ProductCardState extends ConsumerState<ProductCard>
     final hasDiscount = (widget.discount ?? 0) > 0;
 
     final availableWidth = screenSize.width / (isSmallScreen ? 2 : 3);
-    final calculatedCardHeight = availableWidth / 0.55;
-    final imageHeight = calculatedCardHeight * 0.65;
+    final calculatedCardHeight = availableWidth / 0.48;
+    final imageHeight = calculatedCardHeight * 0.75;
 
     return RepaintBoundary(
       child: MouseRegion(
