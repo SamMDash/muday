@@ -74,30 +74,31 @@ class ProductCard extends ConsumerStatefulWidget {
     VoidCallback? onAddToCart,
     Key? key,
   }) : this(
-          key: key,
-          id: product.id,
-          name: product.name,
-          description: product.description,
-          price: product.price,
-          imageUrl: product.imageUrl,
-          category: product.category,
-          images: product.images.isNotEmpty ? product.images : [product.imageUrl],
-          brand: product.brand,
-          countInStock: product.stock,
-          rating: product.rating,
-          numReviews: product.reviewCount,
-          manufacturer: product.manufacturer,
-          discount: product.discountPercentage,
-          onPress: onPress,
-          heroTag: heroTag,
-          product: product,
-          showTrustIndicators: showTrustIndicators,
-          showSellerInfo: showSellerInfo,
-          onFavorite: onFavorite,
-          isFavorite: isFavorite,
-          isNew: isNew,
-          onAddToCart: onAddToCart,
-        );
+         key: key,
+         id: product.id,
+         name: product.name,
+         description: product.description,
+         price: product.price,
+         imageUrl: product.imageUrl,
+         category: product.category,
+         images:
+             product.images.isNotEmpty ? product.images : [product.imageUrl],
+         brand: product.brand,
+         countInStock: product.stock,
+         rating: product.rating,
+         numReviews: product.reviewCount,
+         manufacturer: product.manufacturer,
+         discount: product.discountPercentage,
+         onPress: onPress,
+         heroTag: heroTag,
+         product: product,
+         showTrustIndicators: showTrustIndicators,
+         showSellerInfo: showSellerInfo,
+         onFavorite: onFavorite,
+         isFavorite: isFavorite,
+         isNew: isNew,
+         onAddToCart: onAddToCart,
+       );
 
   @override
   ProductCardState createState() => ProductCardState();
@@ -127,9 +128,10 @@ class ProductCardState extends ConsumerState<ProductCard>
       duration: const Duration(milliseconds: 200),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -150,7 +152,8 @@ class ProductCardState extends ConsumerState<ProductCard>
     final images = _imageList;
     if (images.length <= 1) return;
     setState(() {
-      _currentImageIndex = (_currentImageIndex - 1 + images.length) % images.length;
+      _currentImageIndex =
+          (_currentImageIndex - 1 + images.length) % images.length;
     });
   }
 
@@ -193,13 +196,19 @@ class ProductCardState extends ConsumerState<ProductCard>
             child: Card(
               elevation: 3,
               shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+              ),
               child: ClipRRect(
                 borderRadius: BorderRadius.zero,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildImageSection(imageHeight, hasDiscount, showQuickActions),
+                    _buildImageSection(
+                      imageHeight,
+                      hasDiscount,
+                      showQuickActions,
+                    ),
                     Padding(
                       padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                       child: Column(
@@ -236,8 +245,10 @@ class ProductCardState extends ConsumerState<ProductCard>
                               reviewCount: widget.product!.reviewCount,
                               isAuthentic: true,
                               hasWarranty: widget.product!.isVerifiedSeller,
-                              isFreeShipping: widget.product!.discountPercentage >= 20,
-                              isFastDelivery: widget.product!.isNewArrival ||
+                              isFreeShipping:
+                                  widget.product!.discountPercentage >= 20,
+                              isFastDelivery:
+                                  widget.product!.isNewArrival ||
                                   widget.product!.isBestseller,
                               isNewArrival: widget.product!.isNewArrival,
                               isBestseller: widget.product!.isBestseller,
@@ -262,9 +273,8 @@ class ProductCardState extends ConsumerState<ProductCard>
     bool showQuickActions,
   ) {
     final images = _imageList;
-    final safeIndex = images.isEmpty
-        ? 0
-        : _currentImageIndex.clamp(0, images.length - 1);
+    final safeIndex =
+        images.isEmpty ? 0 : _currentImageIndex.clamp(0, images.length - 1);
 
     return Stack(
       children: [
@@ -288,13 +298,19 @@ class ProductCardState extends ConsumerState<ProductCard>
                 if (safeIndex > 0)
                   Padding(
                     padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-                    child: _buildNavButton(icon: Icons.chevron_left, onTap: _previousImage),
+                    child: _buildNavButton(
+                      icon: Icons.chevron_left,
+                      onTap: _previousImage,
+                    ),
                   ),
                 const Spacer(),
                 if (safeIndex < images.length - 1)
                   Padding(
                     padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-                    child: _buildNavButton(icon: Icons.chevron_right, onTap: _nextImage),
+                    child: _buildNavButton(
+                      icon: Icons.chevron_right,
+                      onTap: _nextImage,
+                    ),
                   ),
               ],
             ),
@@ -314,9 +330,10 @@ class ProductCardState extends ConsumerState<ProductCard>
                   height: index == safeIndex ? 8 : 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: index == safeIndex
-                        ? AppDesignSystem.primary
-                        : AppDesignSystem.outline.withValues(alpha: 0.5),
+                    color:
+                        index == safeIndex
+                            ? AppDesignSystem.primary
+                            : AppDesignSystem.outline.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -352,21 +369,26 @@ class ProductCardState extends ConsumerState<ProductCard>
     );
   }
 
-  Widget _buildProductImage(double imageHeight, List<String> images, int index) {
+  Widget _buildProductImage(
+    double imageHeight,
+    List<String> images,
+    int index,
+  ) {
     final imageUrl = images.isNotEmpty ? images[index] : '';
     final resolvedUrl = normalizeImageUrlForDisplay(imageUrl);
 
     return SizedBox(
       height: imageHeight,
       width: double.infinity,
-      child: imageUrl.isEmpty
-          ? _buildImagePlaceholder()
-          : CachedNetworkImage(
-              imageUrl: resolvedUrl,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => _buildImageShimmer(),
-              errorWidget: (context, url, error) => _buildImagePlaceholder(),
-            ),
+      child:
+          imageUrl.isEmpty
+              ? _buildImagePlaceholder()
+              : CachedNetworkImage(
+                imageUrl: resolvedUrl,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => _buildImageShimmer(),
+                errorWidget: (context, url, error) => _buildImagePlaceholder(),
+              ),
     );
   }
 
@@ -415,11 +437,15 @@ class ProductCardState extends ConsumerState<ProductCard>
                 const SizedBox(width: 28),
               if (widget.onFavorite != null)
                 _buildActionButton(
-                  icon: widget.isFavorite ? Icons.favorite : Icons.favorite_border,
+                  icon:
+                      widget.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
                   onPressed: widget.onFavorite,
-                  color: widget.isFavorite
-                      ? AppDesignSystem.error
-                      : AppDesignSystem.onSurfaceVariant,
+                  color:
+                      widget.isFavorite
+                          ? AppDesignSystem.error
+                          : AppDesignSystem.onSurfaceVariant,
                 )
               else
                 const SizedBox(width: 28),
@@ -445,7 +471,9 @@ class ProductCardState extends ConsumerState<ProductCard>
         constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         style: IconButton.styleFrom(
           backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.95),
-          side: BorderSide(color: AppDesignSystem.outline.withValues(alpha: 0.35)),
+          side: BorderSide(
+            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDesignSystem.space1),
           ),
@@ -458,9 +486,10 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (widget.product != null) {
       final productHasDiscount = widget.product!.discountPercentage > 0;
       final originalPrice = widget.product!.price;
-      final discountedPrice = productHasDiscount
-          ? originalPrice * (1 - widget.product!.discountPercentage / 100)
-          : originalPrice;
+      final discountedPrice =
+          productHasDiscount
+              ? originalPrice * (1 - widget.product!.discountPercentage / 100)
+              : originalPrice;
 
       return Row(
         children: [
@@ -469,9 +498,10 @@ class ProductCardState extends ConsumerState<ProductCard>
             sourceCurrency: widget.product!.currency,
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
-              color: productHasDiscount
-                  ? AppDesignSystem.error
-                  : AppDesignSystem.onSurface,
+              color:
+                  productHasDiscount
+                      ? AppDesignSystem.error
+                      : AppDesignSystem.onSurface,
             ),
           ),
           if (productHasDiscount) ...[
@@ -514,7 +544,10 @@ class ProductCardState extends ConsumerState<ProductCard>
     );
   }
 
-  Widget _buildNavButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _buildNavButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     return Material(
       color: AppDesignSystem.background.withValues(alpha: 0.8),
       borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
