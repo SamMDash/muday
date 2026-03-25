@@ -9,6 +9,7 @@ import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
+import 'package:zemen/features/products/data/repositories/product_repository.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
 
 final logger = AppLogger.getModuleLogger('ProductService');
@@ -19,6 +20,7 @@ class ProductService {
   final int cacheExpiryMinutes;
   final http.Client _client;
   final ProductHttpHelper _httpHelper;
+  final ProductRepository _repository = ProductRepository();
 
   ProductService({
     String? baseUrl,
@@ -47,13 +49,26 @@ class ProductService {
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
         final List<dynamic> productList = data['products'] ?? [];
-        return productList.map((json) => Product.fromJson(json)).toList();
+        final parsedProducts = productList.map((json) => Product.fromJson(json)).toList();
+        
+        // Cache to offline Isar database
+        _repository.syncProducts(parsedProducts).catchError((e) {
+          logger.e('Failed to sync to offline db: $e');
+        });
+        
+        return parsedProducts;
       } else {
         logger.e('Failed to load products: ${response.statusCode}');
         throw Exception('Failed to load products');
       }
     } catch (e) {
-      logger.e('Exception in getProducts: $e');
+      logger.e('Exception in getProducts: $e, falling back to offline cache');
+      try {
+        final cached = await _repository.getCachedProducts();
+        if (cached.isNotEmpty) return cached;
+      } catch (dbError) {
+        logger.e('Offline cache failed: $dbError');
+      }
       throw Exception('Failed to load products: $e');
     }
   }
@@ -99,13 +114,35 @@ class ProductService {
       queryParams['_ts'] = DateTime.now().millisecondsSinceEpoch.toString();
     }
 
-    return await _httpHelper.performGetRequest(
-      endpoint: '/products',
-      queryParameters: queryParams,
-      useCache: params.useCache,
-      getCachedData: _getCachedData,
-      cacheData: _cacheData,
-    );
+    try {
+      final responseMap = await _httpHelper.performGetRequest(
+        endpoint: '/products',
+        queryParameters: queryParams,
+        useCache: params.useCache,
+        getCachedData: _getCachedData,
+        cacheData: _cacheData,
+      );
+      
+      if (responseMap.containsKey('products')) {
+        final List<dynamic> productList = responseMap['products'];
+        final parsedProducts = productList.map((json) => Product.fromJson(json)).toList();
+        _repository.syncProducts(parsedProducts).catchError((e) => logger.e(e));
+      }
+      
+      return responseMap;
+    } catch (e) {
+      logger.e('Error fetching products with params: $e, falling back to cache');
+      final cached = await _repository.getCachedProducts();
+      if (cached.isNotEmpty) {
+        return {
+          'products': cached.map((p) => p.toJson()).toList(),
+          'page': 1,
+          'pages': 1,
+          'total': cached.length,
+        };
+      }
+      rethrow;
+    }
   }
 
   /// Fetch a single product by ID

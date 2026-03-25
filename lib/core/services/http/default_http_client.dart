@@ -74,10 +74,6 @@ class DefaultHttpClient {
   Interceptor _securityInterceptor() {
     return InterceptorsWrapper(
       onRequest: (options, handler) async {
-        // Add security headers
-        final securityHeaders = SecurityService.getSecurityHeaders();
-        options.headers.addAll(securityHeaders);
-
         // Add request ID for tracking
         options.headers['X-Request-ID'] = SecurityService.generateSecureToken(
           length: 16,
