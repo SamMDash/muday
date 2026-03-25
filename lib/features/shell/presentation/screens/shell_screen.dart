@@ -11,6 +11,7 @@ import 'package:zemen/features/profile/presentation/screens/profile_screen.dart'
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 
@@ -46,6 +47,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       ref.read(cartProviderNotifier.notifier).fetchCart();
       ref.read(wishlistProvider.notifier).fetchWishlist();
       ref.read(notificationProvider.notifier).initialize();
+      ref.read(chatProvider.notifier).initialize();
 
       final authState = ref.read(authServiceProvider);
       if (authState.isAuthenticated) {
@@ -73,6 +75,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           ref.read(wishlistProvider.notifier).syncLocalWishlistToServer();
           ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
           ref.read(notificationProvider.notifier).initialize();
+          ref.read(chatProvider.notifier).initialize();
           ref
               .read(notificationProvider.notifier)
               .syncPushTokenForAuthenticatedUser();
@@ -83,6 +86,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         // User signed out, reset the flag
         _hasSignedIn = false;
         ref.read(notificationProvider.notifier).unregisterCurrentDeviceToken();
+        ref.read(chatProvider.notifier).reset();
       }
     });
 

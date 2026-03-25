@@ -4,6 +4,8 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
+import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -43,17 +45,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         if (authState.isAuthenticated)
           IconButton(
             onPressed: () => context.push('/chats'),
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              color: AppDesignSystem.onSurface,
+            icon: Consumer(
+              builder: (context, ref, _) {
+                final unreadCount = ref.watch(chatProvider).unreadCount;
+                return Badge(
+                  label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
+                  isLabelVisible: unreadCount > 0,
+                  child: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: AppDesignSystem.onSurface,
+                  ),
+                );
+              },
             ),
           ),
         if (authState.isAuthenticated)
           IconButton(
             onPressed: () => context.push('/notifications'),
-            icon: const Icon(
-              Icons.notifications_none,
-              color: AppDesignSystem.onSurface,
+            icon: Consumer(
+              builder: (context, ref, _) {
+                final unreadCount = ref.watch(notificationProvider).unreadCount;
+                return Badge(
+                  label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
+                  isLabelVisible: unreadCount > 0,
+                  child: const Icon(
+                    Icons.notifications_none,
+                    color: AppDesignSystem.onSurface,
+                  ),
+                );
+              },
             ),
           ),
       ],
@@ -420,12 +440,68 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   icon: Icons.chat_bubble_outline,
                   title: 'Messages',
                   onTap: () => context.push('/chats'),
+                  trailing: Consumer(
+                    builder: (context, ref, _) {
+                      final unreadCount = ref.watch(chatProvider).unreadCount;
+                      if (unreadCount == 0) return const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20);
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppDesignSystem.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              unreadCount > 99 ? '99+' : '$unreadCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20),
+                        ],
+                      );
+                    },
+                  ),
                 ),
                 _buildMenuItem(
                   context,
                   icon: Icons.notifications_outlined,
                   title: 'Notifications',
                   onTap: () => context.push('/notifications'),
+                  trailing: Consumer(
+                    builder: (context, ref, _) {
+                      final unreadCount = ref.watch(notificationProvider).unreadCount;
+                      if (unreadCount == 0) return const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20);
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppDesignSystem.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              unreadCount > 99 ? '99+' : '$unreadCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20),
+                        ],
+                      );
+                    },
+                  ),
                 ),
                 _buildMenuItem(
                   context,
