@@ -48,7 +48,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   void initState() {
     super.initState();
     _bootstrapConversation();
-    _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+    _pollTimer = Timer.periodic(const Duration(seconds: 12), (_) {
       _loadMessages(silent: true);
     });
   }
@@ -136,7 +136,11 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
         _error = null;
       });
 
-      if (merged.isNotEmpty) {
+      final currentUserId = ref.read(authServiceProvider).user?.id;
+      final hasUnreadFromOther =
+          merged.any((msg) => !msg.isRead && msg.senderId != currentUserId);
+
+      if (hasUnreadFromOther) {
         await _chatService.markMessagesRead(
           productId: widget.productId,
           sellerId: _resolvedSellerId,
