@@ -7,6 +7,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
+import 'package:zemen/features/chat/presentation/widgets/product_message_card.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 
 class ProductChatScreen extends ConsumerStatefulWidget {
@@ -15,6 +16,7 @@ class ProductChatScreen extends ConsumerStatefulWidget {
   final String? buyerId;
   final String productName;
   final String? sellerName;
+  final ProductSnapshot? initialProduct;
 
   const ProductChatScreen({
     super.key,
@@ -23,6 +25,7 @@ class ProductChatScreen extends ConsumerStatefulWidget {
     this.buyerId,
     required this.productName,
     this.sellerName,
+    this.initialProduct,
   });
 
   @override
@@ -32,6 +35,7 @@ class ProductChatScreen extends ConsumerStatefulWidget {
 class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   final _controller = TextEditingController();
   final _listController = ScrollController();
+  final _focusNode = FocusNode();
   Timer? _pollTimer;
   List<ChatMessage> _messages = const [];
   ChatConversationSummary? _conversation;
@@ -51,6 +55,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     _pollTimer = Timer.periodic(const Duration(seconds: 12), (_) {
       _loadMessages(silent: true);
     });
+    if (widget.initialProduct != null) {
+      _focusNode.requestFocus();
+    }
   }
 
   @override
@@ -58,6 +65,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     _pollTimer?.cancel();
     _controller.dispose();
     _listController.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -87,6 +95,36 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     }
 
     await _loadMessages(initial: true);
+
+    // Auto-send product context if provided and not already resent
+    if (widget.initialProduct != null && mounted) {
+      final lastMessage = _messages.isNotEmpty ? _messages.last : null;
+      final isDuplicate = lastMessage != null &&
+          lastMessage.type == 'product_reference' &&
+          lastMessage.productId == widget.initialProduct!.id;
+
+      if (!isDuplicate) {
+        _sendProductContext();
+      }
+    }
+  }
+
+  Future<void> _sendProductContext() async {
+    try {
+      final sent = await _chatService.sendMessage(
+        productId: widget.productId,
+        sellerId: _resolvedSellerId,
+        buyerId: _resolvedBuyerId,
+        type: 'product_reference',
+        productSnapshot: widget.initialProduct,
+      );
+      if (!mounted) return;
+      setState(() {
+        _messages = _mergeMessages(_messages, [sent]);
+      });
+    } catch (_) {
+      // Fail silently for auto-sent messages to not interrupt user
+    }
   }
 
   List<ChatMessage> _mergeMessages(
@@ -299,23 +337,32 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                     ),
                     decoration: BoxDecoration(
                       color:
-                          isMe
-                              ? AppDesignSystem.primary
-                              : AppDesignSystem.surfaceVariant,
+                          message.type == 'product_reference'
+                              ? Colors.transparent
+                              : (isMe
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.surfaceVariant),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          message.text,
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            color:
-                                isMe
-                                    ? AppDesignSystem.onPrimary
-                                    : AppDesignSystem.onSurface,
+                        if (message.type == 'product_reference' &&
+                            message.productSnapshot != null)
+                          ProductMessageCard(
+                            product: message.productSnapshot!,
+                            onTap: () => context.push('/product/${message.productSnapshot!.id}'),
+                          )
+                        else
+                          Text(
+                            message.text,
+                            style: AppDesignSystem.bodyMedium.copyWith(
+                              color:
+                                  isMe
+                                      ? AppDesignSystem.onPrimary
+                                      : AppDesignSystem.onSurface,
+                            ),
                           ),
-                        ),
                         const SizedBox(height: 4),
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -443,11 +490,14 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       minLines: 1,
                       maxLines: 4,
                       maxLength: 2000,
-                      decoration: const InputDecoration(
-                        hintText: 'Write a message...',
+                      decoration: InputDecoration(
+                        hintText: widget.initialProduct != null
+                            ? 'Ask about this product...'
+                            : 'Write a message...',
                         counterText: '',
                       ),
                       enabled: authState.user != null && !_isSending,
+                      focusNode: _focusNode,
                       onSubmitted: (_) => _sendMessage(),
                     ),
                   ),

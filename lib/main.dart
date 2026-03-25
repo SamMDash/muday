@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'core/design/app_design_system.dart';
 import 'features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -458,6 +459,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             buyerId: extra['buyerId']?.toString(),
             productName: '${extra['productName'] ?? 'this product'}',
             sellerName: extra['sellerName']?.toString(),
+            initialProduct: extra['initialProduct'] as ProductSnapshot?,
           );
         },
       ),

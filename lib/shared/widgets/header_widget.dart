@@ -270,92 +270,89 @@ class HeaderWidget extends ConsumerWidget {
                 ? authState.user!.name[0].toUpperCase()
                 : '';
 
-        return Hero(
-          tag: 'profileAvatar_${authState.user?.id.hashCode ?? ''}',
-          child: GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                PageRouteBuilder(
-                  pageBuilder:
-                      (context, animation, secondaryAnimation) =>
-                          const ProfileScreen(),
-                  transitionsBuilder: (
-                    context,
-                    animation,
-                    secondaryAnimation,
-                    child,
-                  ) {
-                    const begin = Offset(0.0, 1.0);
-                    const end = Offset.zero;
-                    const curve = Curves.easeOutQuint;
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              PageRouteBuilder(
+                pageBuilder:
+                    (context, animation, secondaryAnimation) =>
+                        const ProfileScreen(),
+                transitionsBuilder: (
+                  context,
+                  animation,
+                  secondaryAnimation,
+                  child,
+                ) {
+                  const begin = Offset(0.0, 1.0);
+                  const end = Offset.zero;
+                  const curve = Curves.easeOutQuint;
 
-                    var tween = Tween(
-                      begin: begin,
-                      end: end,
-                    ).chain(CurveTween(curve: curve));
-                    var offsetAnimation = animation.drive(tween);
+                  var tween = Tween(
+                    begin: begin,
+                    end: end,
+                  ).chain(CurveTween(curve: curve));
+                  var offsetAnimation = animation.drive(tween);
 
-                    return SlideTransition(
-                      position: offsetAnimation,
-                      child: FadeTransition(opacity: animation, child: child),
-                    );
-                  },
+                  return SlideTransition(
+                    position: offsetAnimation,
+                    child: FadeTransition(opacity: animation, child: child),
+                  );
+                },
+              ),
+            );
+          },
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              gradient:
+                  authState.isAuthenticated
+                      ? LinearGradient(
+                        colors: [
+                          theme.colorScheme.primary.withAlpha(
+                            179,
+                          ), // 0.7 * 255 ~= 179
+                          theme.colorScheme.secondary.withAlpha(
+                            179,
+                          ), // 0.7 * 255 ~= 179
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                      : null,
+              color:
+                  authState.isAuthenticated
+                      ? null
+                      : theme.colorScheme.surface,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: theme.colorScheme.shadow.withAlpha(
+                    26,
+                  ), // 0.1 * 255 ~= 26
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
-              );
-            },
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 6),
-              decoration: BoxDecoration(
-                gradient:
-                    authState.isAuthenticated
-                        ? LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary.withAlpha(
-                              179,
-                            ), // 0.7 * 255 ~= 179
-                            theme.colorScheme.secondary.withAlpha(
-                              179,
-                            ), // 0.7 * 255 ~= 179
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                        : null,
-                color:
-                    authState.isAuthenticated
-                        ? null
-                        : theme.colorScheme.surface,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: theme.colorScheme.shadow.withAlpha(
-                      26,
-                    ), // 0.1 * 255 ~= 26
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              width: 40,
-              height: 40,
-              child: Center(
-                child:
-                    authState.isAuthenticated
-                        ? Text(
-                          avatarText,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        )
-                        : Icon(
-                          Icons.person_outline,
-                          size: 20,
-                          color: theme.colorScheme.onSurface,
+              ],
+            ),
+            width: 40,
+            height: 40,
+            child: Center(
+              child:
+                  authState.isAuthenticated
+                      ? Text(
+                        avatarText,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
-              ),
+                      )
+                      : Icon(
+                        Icons.person_outline,
+                        size: 20,
+                        color: theme.colorScheme.onSurface,
+                      ),
             ),
           ),
         );

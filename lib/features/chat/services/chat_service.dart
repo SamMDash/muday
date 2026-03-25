@@ -107,9 +107,18 @@ class ChatService {
     required String productId,
     String? sellerId,
     String? buyerId,
-    required String text,
+    String? text,
+    String type = 'text',
+    ProductSnapshot? productSnapshot,
   }) async {
-    final data = <String, dynamic>{'productId': productId, 'text': text};
+    final data = <String, dynamic>{
+      'productId': productId,
+      'type': type,
+    };
+    if (text != null) data['text'] = text;
+    if (productSnapshot != null) {
+      data['productSnapshot'] = productSnapshot.toJson();
+    }
     if (sellerId != null && sellerId.trim().isNotEmpty) {
       data['sellerId'] = sellerId.trim();
     }

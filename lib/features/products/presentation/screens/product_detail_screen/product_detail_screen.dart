@@ -6,6 +6,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
+import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -615,6 +616,12 @@ class _FloatingActions extends ConsumerWidget {
                   'buyerId': authState.user?.id,
                   'productName': product.name,
                   'sellerName': product.sellerName,
+                  'initialProduct': ProductSnapshot(
+                    id: product.id,
+                    name: product.name,
+                    imageUrl: product.images.isNotEmpty ? product.images.first : null,
+                    price: product.price,
+                  ),
                 },
               );
             },

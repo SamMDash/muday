@@ -7,6 +7,8 @@ class ChatMessage {
   final String? senderName;
   final String? senderPhotoUrl;
   final String text;
+  final String type; // 'text' | 'product_reference'
+  final ProductSnapshot? productSnapshot;
   final bool isRead;
   final bool isMine;
   final DateTime createdAt;
@@ -15,12 +17,14 @@ class ChatMessage {
   const ChatMessage({
     required this.id,
     required this.productId,
+    this.productSnapshot,
     required this.buyerId,
     required this.sellerId,
     required this.senderId,
     this.senderName,
     this.senderPhotoUrl,
     required this.text,
+    this.type = 'text',
     required this.isRead,
     required this.isMine,
     required this.createdAt,
@@ -31,12 +35,16 @@ class ChatMessage {
     return ChatMessage(
       id: json['id']?.toString() ?? '',
       productId: json['productId']?.toString() ?? '',
+      productSnapshot: json['productSnapshot'] != null
+          ? ProductSnapshot.fromJson(Map<String, dynamic>.from(json['productSnapshot'] as Map))
+          : null,
       buyerId: json['buyerId']?.toString() ?? '',
       sellerId: json['sellerId']?.toString() ?? '',
       senderId: json['senderId']?.toString() ?? '',
       senderName: json['senderName']?.toString(),
       senderPhotoUrl: json['senderPhotoUrl']?.toString(),
       text: json['text']?.toString() ?? '',
+      type: json['type']?.toString() ?? 'text',
       isRead: json['isRead'] == true,
       isMine: json['isMine'] == true,
       createdAt:
@@ -44,6 +52,38 @@ class ChatMessage {
           DateTime.now(),
       readAt: DateTime.tryParse(json['readAt']?.toString() ?? ''),
     );
+  }
+}
+
+class ProductSnapshot {
+  final String id;
+  final String name;
+  final String? imageUrl;
+  final double price;
+
+  const ProductSnapshot({
+    required this.id,
+    required this.name,
+    this.imageUrl,
+    required this.price,
+  });
+
+  factory ProductSnapshot.fromJson(Map<String, dynamic> json) {
+    return ProductSnapshot(
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      imageUrl: json['imageUrl']?.toString(),
+      price: double.tryParse(json['price']?.toString() ?? '0') ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'imageUrl': imageUrl,
+      'price': price,
+    };
   }
 }
 
