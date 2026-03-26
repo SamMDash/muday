@@ -6,8 +6,10 @@ class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     // defaultValue: 'https://zemen.up.railway.app',
-    defaultValue: 'http://localhost:5000',
+    defaultValue: 'https://server-ymon.onrender.com',
+    // defaultValue: 'http://localhost:5000',
     // defaultValue: 'https://zemen-axguc0ckc7fvbyga.eastus-01.azurewebsites.net',
+    // defaultValue: 'https://zemen-fbgpfufucueefcgf.canadacentral-01.azurewebsites.net',
   );
 
   // API version path component
