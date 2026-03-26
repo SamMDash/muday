@@ -6,6 +6,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/widgets/error_boundary_image.dart';
+import 'package:zemen/features/products/data/models/product.dart';
 
 /// BannerBase is a reusable base widget for promotional banners.
 /// Uses AppDesignSystem for design and LoggerService for error handling.
@@ -17,6 +18,7 @@ class BannerBase extends StatelessWidget {
   final String? imageUrl;
   final Color? backgroundColor;
   final bool isDark;
+  final String? badgeText;
   // Use a non-const constructor so adding/removing fields won't break hot reload
   const BannerBase({
     super.key,
@@ -27,6 +29,7 @@ class BannerBase extends StatelessWidget {
     this.imageUrl,
     this.backgroundColor,
     this.isDark = false,
+    this.badgeText,
   });
 
   @override
@@ -96,6 +99,7 @@ class BannerBase extends StatelessWidget {
               imageUrl: imageUrl,
               backgroundColor: backgroundColor,
               isDark: isDark,
+              badgeText: badgeText,
             ),
           ),
         ),
@@ -175,6 +179,7 @@ class _BannerContent extends StatefulWidget {
   final Color? backgroundColor;
   final bool isDark;
   final VoidCallback onTap;
+  final String? badgeText;
 
   const _BannerContent({
     required this.title,
@@ -184,6 +189,7 @@ class _BannerContent extends StatefulWidget {
     this.imageUrl,
     this.backgroundColor,
     this.isDark = false,
+    this.badgeText,
   });
 
   @override
@@ -246,26 +252,26 @@ class _BannerContentState extends State<_BannerContent> {
                           : AppDesignSystem.surface),
                 ),
               ),
-            // Gradient overlay
-            if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.6, 1.0],
-                      colors: [
-                        Colors.transparent,
-                        (widget.isDark ? Colors.black : Colors.white)
-                            .withValues(alpha: 0.32),
-                        (widget.isDark ? Colors.black : Colors.white)
-                            .withValues(alpha: 0.85),
-                      ],
-                    ),
+            // Premium Gradient overlay for better text legibility
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.4, 0.7, 1.0],
+                    colors: [
+                      Colors.black.withValues(alpha: 0.2),
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.4),
+                      Colors.black.withValues(alpha: 0.8),
+                    ],
                   ),
                 ),
               ),
+            ),
+            // Optional Shine/Shimmer effect for premium feel
+            Positioned.fill(child: _ShineEffect(isDark: true)),
             // Content overlay
             Positioned.fill(
               child: Padding(
@@ -282,18 +288,22 @@ class _BannerContentState extends State<_BannerContent> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      widget.title,
+                      widget.title.toUpperCase(),
                       textAlign: TextAlign.center,
                       style: (isMobile
                               ? AppDesignSystem.headlineMedium
                               : AppDesignSystem.displaySmall)
                           .copyWith(
-                            color:
-                                widget.isDark
-                                    ? AppDesignSystem.onPrimary
-                                    : AppDesignSystem.onSurface,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 2.0,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withValues(alpha: 0.5),
+                                offset: const Offset(0, 2),
+                                blurRadius: 4,
+                              ),
+                            ],
                           ),
                     ),
                     SizedBox(height: AppDesignSystem.spaceSM),
@@ -304,10 +314,9 @@ class _BannerContentState extends State<_BannerContent> {
                               ? AppDesignSystem.bodyMedium
                               : AppDesignSystem.bodyLarge)
                           .copyWith(
-                            color: (widget.isDark
-                                    ? AppDesignSystem.onPrimary
-                                    : AppDesignSystem.onSurface)
-                                .withValues(alpha: 0.85),
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 1.2,
                           ),
                     ),
                     SizedBox(height: AppDesignSystem.spaceLG),
@@ -316,6 +325,37 @@ class _BannerContentState extends State<_BannerContent> {
                 ),
               ),
             ),
+            // Optional Badge
+            if (widget.badgeText != null)
+              Positioned(
+                top: AppDesignSystem.spaceLG,
+                right: AppDesignSystem.spaceLG,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppDesignSystem.spaceMD,
+                    vertical: AppDesignSystem.spaceXS,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmGold,
+                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    widget.badgeText!.toUpperCase(),
+                    style: AppDesignSystem.labelSmall.copyWith(
+                      color: AppDesignSystem.onSurface,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -371,7 +411,7 @@ Future<BannerSelection> fetchDailySelection(
 }) async {
   try {
     final sourcePool = await productService.fetchOnSaleProducts(limit: limit);
-    final pool =
+    var pool =
         activePrimaryCategory == null
             ? sourcePool
             : sourcePool.where((product) {
@@ -405,7 +445,23 @@ Future<BannerSelection> fetchDailySelection(
                   !value.contains('jewelry');
             }).toList();
 
-    if (pool.isEmpty) return BannerSelection(pool: pool, product: null);
+    // FALLBACK: If sale pool is empty, fetch regular products for the category
+    if (pool.isEmpty) {
+      final allProductsResult = await productService.fetchProducts(limit: limit);
+      final allProducts = (allProductsResult['products'] as List?)
+              ?.map((json) => Product.fromJson(json as Map<String, dynamic>))
+              .toList() ?? [];
+      
+      pool = activePrimaryCategory == null
+          ? allProducts
+          : allProducts.where((product) {
+              final value = '${product.category} ${product.brand}'.toLowerCase();
+              final category = activePrimaryCategory.toLowerCase();
+              return value.contains(category) || category.contains(value);
+            }).toList();
+    }
+
+    if (pool.isEmpty) return BannerSelection(pool: [], product: null);
 
     final sel = _selectDailySlice(pool, 1);
     final product = sel.isNotEmpty ? sel.first : null;

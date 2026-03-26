@@ -602,182 +602,198 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     final sellerImage =
         seller.businessImages.isNotEmpty ? seller.businessImages.first : null;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          try {
-            context.push('/seller/${seller.id}');
-          } catch (e, stack) {
-            LoggerService.logError(
-              'AllSellersScreen: Error navigating to seller profile',
-              error: e,
-              stackTrace: stack,
-            );
-          }
-        },
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        child: Container(
-          height: 120,
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(
-              color: AppDesignSystem.outline.withValues(alpha: 0.2),
-            ),
+    return Container(
+      margin: EdgeInsets.only(bottom: AppDesignSystem.spaceMD),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
-          child: Row(
-            children: [
-              // Seller Image (Left side)
-              ClipRRect(
-                borderRadius: BorderRadius.horizontal(
-                  left: Radius.circular(AppDesignSystem.radiusMD),
-                ),
-                child: SizedBox(
-                  width: 120,
-                  height: 120,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (sellerImage != null)
-                        CachedNetworkImage(
-                          imageUrl: normalizeImageUrlForDisplay(sellerImage),
-                          fit: BoxFit.cover,
-                          placeholder:
-                              (context, url) => Shimmer.fromColors(
-                                baseColor: AppDesignSystem.surfaceVariant,
-                                highlightColor: AppDesignSystem.outline
-                                    .withValues(alpha: 0.2),
-                                child: Container(
+        ],
+        border: Border.all(
+          color: AppDesignSystem.outline.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            try {
+              context.push('/seller/${seller.id}');
+            } catch (e, stack) {
+              LoggerService.logError(
+                'AllSellersScreen: Error navigating to seller profile',
+                error: e,
+                stackTrace: stack,
+              );
+            }
+          },
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Seller Image (Left side)
+                Container(
+                  width: 140,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.horizontal(
+                      left: Radius.circular(AppDesignSystem.radiusLG),
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.horizontal(
+                      left: Radius.circular(AppDesignSystem.radiusLG),
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (sellerImage != null)
+                          CachedNetworkImage(
+                            imageUrl: normalizeImageUrlForDisplay(sellerImage),
+                            fit: BoxFit.cover,
+                            placeholder:
+                                (context, url) => Shimmer.fromColors(
+                                  baseColor: AppDesignSystem.surfaceVariant,
+                                  highlightColor: AppDesignSystem.outline
+                                      .withValues(alpha: 0.2),
+                                  child: Container(
+                                    color: AppDesignSystem.surfaceVariant,
+                                  ),
+                                ),
+                            errorWidget:
+                                (context, url, error) => Container(
                                   color: AppDesignSystem.surfaceVariant,
+                                  child: Icon(
+                                    Icons.storefront_outlined,
+                                    color: AppDesignSystem.warmBrown,
+                                    size: 40,
+                                  ),
                                 ),
-                              ),
-                          errorWidget:
-                              (context, url, error) => Container(
-                                color: AppDesignSystem.surfaceVariant,
-                                child: Icon(
-                                  Icons.storefront_outlined,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                  size: 40,
-                                ),
-                              ),
-                        )
-                      else
-                        Container(
-                          color: AppDesignSystem.surfaceVariant,
-                          child: Icon(
-                            Icons.storefront_outlined,
-                            color: AppDesignSystem.onSurfaceVariant,
-                            size: 40,
-                          ),
-                        ),
-
-                      // Verified Badge
-                      if (seller.isVerified)
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: AppDesignSystem.primary,
-                              shape: BoxShape.circle,
-                            ),
+                          )
+                        else
+                          Container(
+                            color: AppDesignSystem.surfaceVariant,
                             child: Icon(
-                              Icons.verified,
-                              color: AppDesignSystem.onPrimary,
-                              size: 14,
+                              Icons.storefront_outlined,
+                              color: AppDesignSystem.warmBrown,
+                              size: 40,
                             ),
                           ),
-                        ),
-                    ],
+
+                        // Verified Badge Overlay
+                        if (seller.isVerified)
+                          Positioned(
+                            top: 10,
+                            left: 10,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: AppDesignSystem.warmGold,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.verified,
+                                color: Colors.white,
+                                size: 14,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              // Seller Info (Right side)
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              seller.businessName,
-                              style: AppDesignSystem.titleSmall.copyWith(
-                                fontWeight: FontWeight.w700,
+                // Seller Info (Right side)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              seller.businessCategory.toUpperCase(),
+                              style: AppDesignSystem.labelSmall.copyWith(
+                                color: AppDesignSystem.warmGold,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.2,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          if (seller.isVerified)
-                            Icon(
-                              Icons.verified,
-                              color: AppDesignSystem.primary,
-                              size: 16,
-                            ),
-                        ],
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        seller.businessCategory,
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
+                            if (seller.rating > 0)
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.star,
+                                    color: AppDesignSystem.warning,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    seller.rating.toStringAsFixed(1),
+                                    style: AppDesignSystem.labelSmall.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (seller.businessDescription != null &&
-                          seller.businessDescription!.isNotEmpty) ...[
-                        SizedBox(height: 4),
+                        const SizedBox(height: 6),
                         Text(
-                          seller.businessDescription!,
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
+                          seller.businessName,
+                          style: AppDesignSystem.titleMedium.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: AppDesignSystem.onSurface,
                           ),
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                      Spacer(),
-                      Row(
-                        children: [
-                          if (seller.rating > 0) ...[
-                            Icon(Icons.star, color: Colors.amber, size: 16),
-                            SizedBox(width: 4),
+                        const SizedBox(height: 6),
+                        if (seller.businessDescription != null &&
+                            seller.businessDescription!.isNotEmpty)
+                          Text(
+                            seller.businessDescription!,
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: AppDesignSystem.onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        const Spacer(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
                             Text(
-                              seller.rating.toStringAsFixed(1),
-                              style: AppDesignSystem.labelMedium.copyWith(
-                                fontWeight: FontWeight.w600,
+                              '${seller.totalSales}+ COMPLETED SALES',
+                              style: AppDesignSystem.labelSmall.copyWith(
+                                color: AppDesignSystem.warmBrown,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
                               ),
                             ),
-                            SizedBox(width: AppDesignSystem.spaceSM),
-                          ],
-                          Text(
-                            '${seller.totalSales} sales',
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 14,
+                              color: AppDesignSystem.warmBrown.withValues(
+                                alpha: 0.6,
+                              ),
                             ),
-                          ),
-                          Spacer(),
-                          Icon(
-                            Icons.arrow_forward_ios,
-                            size: 14,
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

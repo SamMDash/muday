@@ -87,10 +87,14 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
 
     final title = _product?.name ?? '';
     final subtitle = _product?.category ?? _product?.brand ?? '';
+    final badgeText =
+        (_product != null && (_product.discount ?? 0) > 0)
+            ? '${_product.discount}% OFF'
+            : 'DEAL';
     final buttonText =
         (_product != null && (_product.discount ?? 0) > 0)
             ? 'Save ${_product.discount}%'
-            : 'Shop';
+            : 'Shop Now';
 
     // Banners handle the image and CTA; overlays are managed by HomeScreen.
     return BannerBase(
@@ -107,6 +111,7 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
       imageUrl: image,
       backgroundColor: AppDesignSystem.surface,
       isDark: widget.isDark,
+      badgeText: badgeText,
     );
   }
 

@@ -202,7 +202,6 @@ class ShopByBrandSection extends ConsumerWidget {
                 .toList();
 
     if (filteredSellers.isEmpty) {
-      // Show message instead of hiding the section
       return Padding(
         padding: EdgeInsets.symmetric(
           horizontal: AppDesignSystem.spaceLG,
@@ -211,48 +210,18 @@ class ShopByBrandSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'SHOP BY BRAND',
-              style: AppDesignSystem.labelLarge.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            _buildSectionHeader(context),
             SizedBox(height: AppDesignSystem.spaceMD),
-            Container(
-              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surfaceVariant,
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              ),
-              child: Center(
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.storefront_outlined,
-                      size: 48,
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceSM),
-                    Text(
-                      activePrimaryCategory == null
-                          ? 'No sellers available yet'
-                          : 'No sellers for $activePrimaryCategory yet',
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _buildEmptyState(context),
           ],
         ),
       );
     }
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final crossAxisCount = screenWidth > 1200 ? 5 : (screenWidth > 800 ? 3 : 2);
-    final spacing = AppDesignSystem.spaceSM;
+    final crossAxisCount =
+        screenWidth > 1200 ? 6 : (screenWidth > 800 ? 4 : 2);
+    final spacing = AppDesignSystem.spaceMD;
     final displaySellers =
         maxItems != null
             ? filteredSellers.take(maxItems!).toList()
@@ -266,55 +235,13 @@ class ShopByBrandSection extends ConsumerWidget {
           tablet: AppDesignSystem.spaceXL,
           desktop: AppDesignSystem.space2XL,
         ),
-        vertical: AppDesignSystem.spaceMD,
+        vertical: AppDesignSystem.spaceLG,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'SHOP BY BRAND',
-                style: AppDesignSystem.labelLarge.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppDesignSystem.warmBrown,
-                ),
-              ),
-              if (showSeeAll)
-                TextButton(
-                  onPressed: () {
-                    try {
-                      context.push('/sellers');
-                    } catch (e, stack) {
-                      LoggerService.logError(
-                        'ShopByBrandSection: Error navigating to all sellers',
-                        error: e,
-                        stackTrace: stack,
-                      );
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Text(
-                        'SEE ALL',
-                        style: AppDesignSystem.labelMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppDesignSystem.warmBrown,
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        size: 14,
-                        color: AppDesignSystem.warmBrown,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: AppDesignSystem.spaceMD),
+          _buildSectionHeader(context),
+          SizedBox(height: AppDesignSystem.spaceLG),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -322,7 +249,7 @@ class ShopByBrandSection extends ConsumerWidget {
               crossAxisCount: crossAxisCount,
               crossAxisSpacing: spacing,
               mainAxisSpacing: spacing,
-              childAspectRatio: 1.0,
+              childAspectRatio: 0.85,
             ),
             itemCount: displaySellers.length,
             itemBuilder: (context, index) {
@@ -334,9 +261,103 @@ class ShopByBrandSection extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildSectionHeader(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'SHOP BY BRAND',
+              style: AppDesignSystem.labelLarge.copyWith(
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2.0,
+                color: AppDesignSystem.warmBrown,
+                fontSize: 14,
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.only(top: 4),
+              height: 2,
+              width: 32,
+              decoration: BoxDecoration(
+                color: AppDesignSystem.warmGold,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+          ],
+        ),
+        if (showSeeAll)
+          TextButton(
+            onPressed: () => context.push('/sellers'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  'DISCOVER ALL',
+                  style: AppDesignSystem.labelMedium.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppDesignSystem.warmBrown,
+                    letterSpacing: 1.0,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward,
+                  size: 14,
+                  color: AppDesignSystem.warmBrown,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppDesignSystem.spaceXL),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        border: Border.all(
+          color: AppDesignSystem.outline.withValues(alpha: 0.05),
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.storefront_outlined,
+            size: 48,
+            color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.3),
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+          Text(
+            activePrimaryCategory == null
+                ? 'Curating elite brands for you'
+                : 'No $activePrimaryCategory artisans found',
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// Animated seller card widget with hover effects
+/// Premium glassmorphism seller card with smooth animations
 class _SellerCardWidget extends StatefulWidget {
   final dynamic seller;
 
@@ -346,259 +367,220 @@ class _SellerCardWidget extends StatefulWidget {
   State<_SellerCardWidget> createState() => _SellerCardWidgetState();
 }
 
-class _SellerCardWidgetState extends State<_SellerCardWidget> {
+class _SellerCardWidgetState extends State<_SellerCardWidget>
+    with SingleTickerProviderStateMixin {
   bool _isHovered = false;
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final seller = widget.seller;
     final sellerImage =
-        widget.seller.businessImages.isNotEmpty
-            ? widget.seller.businessImages.first
-            : null;
+        seller.businessImages.isNotEmpty ? seller.businessImages.first : null;
 
     return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: AppDesignSystem.animationFast,
-        curve: Curves.easeOutCubic,
-        transform:
-            Matrix4.identity()
-              ..setTranslationRaw(0.0, _isHovered ? -6.0 : 0.0, 0.0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          boxShadow: [
-            BoxShadow(
-              color:
-                  _isHovered
-                      ? AppDesignSystem.warmGold.withValues(alpha: 0.2)
-                      : Colors.black.withValues(alpha: 0.08),
-              blurRadius: _isHovered ? 20 : 10,
-              offset: Offset(0, _isHovered ? 8 : 4),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              try {
-                context.push('/seller/${widget.seller.id}');
-              } catch (e, stack) {
-                LoggerService.logError(
-                  'ShopByBrandSection: Error navigating to seller profile',
-                  error: e,
-                  stackTrace: stack,
-                );
-              }
-            },
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Seller Image with hover zoom effect
-                  if (sellerImage != null && sellerImage.isNotEmpty)
-                    AnimatedScale(
-                      scale: _isHovered ? 1.1 : 1.0,
-                      duration: AppDesignSystem.animationMedium,
-                      curve: Curves.easeOutCubic,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: Image.network(
-                          normalizeImageUrlForDisplay(sellerImage),
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Shimmer.fromColors(
-                              baseColor: AppDesignSystem.surfaceVariant,
-                              highlightColor: AppDesignSystem.outline
-                                  .withValues(alpha: 0.2),
-                              child: Container(
-                                color: AppDesignSystem.surfaceVariant,
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            LoggerService.logError(
-                              'Failed to load seller image: $sellerImage',
-                              error: error,
-                            );
-                            return Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    AppDesignSystem.warmGoldLight.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                    AppDesignSystem.surfaceVariant,
-                                  ],
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.storefront_outlined,
-                                color: AppDesignSystem.warmBrown,
-                                size: 40,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    )
-                  else
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppDesignSystem.warmGoldLight.withValues(
-                              alpha: 0.3,
+      onEnter: (_) {
+        setState(() => _isHovered = true);
+        _controller.forward();
+      },
+      onExit: (_) {
+        setState(() => _isHovered = false);
+        _controller.reverse();
+      },
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+            boxShadow: [
+              BoxShadow(
+                color:
+                    _isHovered
+                        ? AppDesignSystem.warmGold.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.08),
+                blurRadius: _isHovered ? 20 : 10,
+                offset: Offset(0, _isHovered ? 8 : 4),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Seller Background Image
+                if (sellerImage != null)
+                  Image.network(
+                    normalizeImageUrlForDisplay(sellerImage),
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        color: AppDesignSystem.surfaceVariant,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation(
+                              AppDesignSystem.warmGold,
                             ),
-                            AppDesignSystem.surfaceVariant,
-                          ],
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        Icons.storefront_outlined,
-                        color: AppDesignSystem.warmBrown,
-                        size: 40,
-                      ),
-                    ),
-
-                  // Gradient overlay
+                      );
+                    },
+                  )
+                else
                   Container(
+                    color: AppDesignSystem.surfaceVariant,
+                    child: Icon(
+                      Icons.storefront,
+                      color: AppDesignSystem.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                      size: 40,
+                    ),
+                  ),
+
+                // Dynamic Gradient Overlay
+                Positioned.fill(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
+                          Colors.black.withValues(alpha: 0.1),
                           Colors.transparent,
                           Colors.black.withValues(
-                            alpha: _isHovered ? 0.7 : 0.5,
+                            alpha: _isHovered ? 0.8 : 0.6,
+                          ),
+                          Colors.black.withValues(
+                            alpha: _isHovered ? 0.95 : 0.85,
                           ),
                         ],
+                        stops: const [0.0, 0.4, 0.8, 1.0],
                       ),
                     ),
                   ),
+                ),
 
-                  // Verified Badge
-                  if (widget.seller.isVerified)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: AnimatedContainer(
-                        duration: AppDesignSystem.animationFast,
-                        padding: EdgeInsets.all(_isHovered ? 6 : 4),
-                        decoration: BoxDecoration(
-                          color: AppDesignSystem.warmGold,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppDesignSystem.warmGold.withValues(
-                                alpha: _isHovered ? 0.5 : 0.2,
-                              ),
-                              blurRadius: _isHovered ? 12 : 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                // Seller Content
+                Padding(
+                  padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Badge for Verified Sellers
+                      if (seller.isVerified)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmGold,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Icon(
+                            Icons.verified,
+                            color: Colors.white,
+                            size: 12,
+                          ),
                         ),
-                        child: Icon(
-                          Icons.verified,
+
+                      Text(
+                        seller.businessName.toUpperCase(),
+                        style: AppDesignSystem.labelLarge.copyWith(
                           color: Colors.white,
-                          size: 16,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          letterSpacing: 0.8,
+                          height: 1.2,
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
 
-                  // Seller Name Overlay
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppDesignSystem.spaceSM,
-                        horizontal: AppDesignSystem.spaceXS,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.85),
-                          ],
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      const SizedBox(height: 4),
+
+                      Row(
                         children: [
-                          Text(
-                            widget.seller.businessName,
-                            textAlign: TextAlign.center,
-                            style: AppDesignSystem.labelMedium.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              shadows: [
-                                Shadow(
-                                  color: Colors.black.withValues(alpha: 0.5),
-                                  blurRadius: 4,
-                                ),
-                              ],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          const Icon(
+                            Icons.star_rounded,
+                            color: AppDesignSystem.warning,
+                            size: 14,
                           ),
-                          if (widget.seller.rating > 0) ...[
-                            SizedBox(height: 2),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.star,
-                                  color: AppDesignSystem.warning,
-                                  size: 12,
-                                ),
-                                SizedBox(width: 2),
-                                Text(
-                                  widget.seller.rating.toStringAsFixed(1),
-                                  style: AppDesignSystem.labelSmall.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(width: 2),
+                          Text(
+                            (seller.rating > 0)
+                                ? seller.rating.toStringAsFixed(1)
+                                : '4.8',
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
                             ),
-                          ],
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${seller.totalSales}+ SOLD',
+                              style: AppDesignSystem.labelSmall.copyWith(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 9,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
-                    ),
+                    ],
                   ),
+                ),
 
-                  // Hover indicator border
-                  if (_isHovered)
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppDesignSystem.warmGold.withValues(
-                              alpha: 0.6,
-                            ),
-                            width: 3,
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.radiusMD,
-                          ),
-                        ),
-                      ),
+                // Click Overlay
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      try {
+                        context.push('/seller/${seller.id}');
+                      } catch (e, stack) {
+                        LoggerService.logError(
+                          'ShopByBrandSection: Navigation failed',
+                          error: e,
+                          stackTrace: stack,
+                        );
+                      }
+                    },
+                    splashColor: AppDesignSystem.warmGold.withValues(
+                      alpha: 0.1,
                     ),
-                ],
-              ),
+                    highlightColor: Colors.transparent,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

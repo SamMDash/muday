@@ -463,8 +463,21 @@ class SellerItem {
       location = businessAddress['region']!;
     }
 
+    // Robust ID parsing
+    String id = '';
+    final rawId = json['_id'] ?? json['id'];
+    if (rawId != null) {
+      if (rawId is String) {
+        id = rawId;
+      } else if (rawId is Map && rawId.containsKey('$oid')) {
+        id = rawId['$oid'].toString();
+      } else {
+        id = rawId.toString();
+      }
+    }
+
     return SellerItem(
-      id: json['id'] ?? '',
+      id: id,
       name: json['name'] ?? '',
       businessName: json['businessName'] ?? '',
       businessDescription: json['businessDescription'],

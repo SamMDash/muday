@@ -102,6 +102,7 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       onTap: widget.onTap,
       imageUrl: _backgroundImage,
       backgroundColor: AppDesignSystem.surface,
+      badgeText: 'NEW',
     );
   }
 

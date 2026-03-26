@@ -306,20 +306,73 @@ class _ProductInfo extends StatelessWidget {
         if (product.brand.isNotEmpty)
           Text(
             product.brand.toUpperCase(),
-            style: AppDesignSystem.labelMedium.copyWith(color: Colors.grey[600], letterSpacing: 1.5),
+            style: AppDesignSystem.labelMedium.copyWith(
+              color: Colors.grey[600],
+              letterSpacing: 1.5,
+            ),
           ),
         const SizedBox(height: 8),
         Text(
           product.name,
-          style: AppDesignSystem.headlineMedium.copyWith(fontWeight: FontWeight.bold, color: Colors.black),
+          style: AppDesignSystem.headlineMedium.copyWith(
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
         ),
+        const SizedBox(height: 12),
+
+        // Clickable Seller Link
+        if (product.sellerId != null && product.sellerId!.isNotEmpty)
+          GestureDetector(
+            onTap: () => context.push('/seller/${product.sellerId}'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                border: Border.all(
+                  color: AppDesignSystem.outline.withValues(alpha: 0.1),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.storefront_outlined,
+                    size: 16,
+                    color: AppDesignSystem.warmBrown,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'BY ${product.sellerName?.toUpperCase() ?? "ZENITH ARTISAN"}',
+                    style: AppDesignSystem.labelMedium.copyWith(
+                      color: AppDesignSystem.warmBrown,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    size: 10,
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
         const SizedBox(height: 16),
         Row(
           children: [
             PriceDisplay(
               product.finalPrice,
               sourceCurrency: product.currency,
-              style: AppDesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w800, color: Colors.black, fontSize: 24),
+              style: AppDesignSystem.titleLarge.copyWith(
+                fontWeight: FontWeight.w800,
+                color: Colors.black,
+                fontSize: 24,
+              ),
             ),
             if (product.discountPercentage > 0) ...[
               const SizedBox(width: 12),
@@ -334,10 +387,17 @@ class _ProductInfo extends StatelessWidget {
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(4)),
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(4),
+                ),
                 child: Text(
                   '-${product.discountPercentage.toInt()}%',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],

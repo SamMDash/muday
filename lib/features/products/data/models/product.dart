@@ -151,7 +151,21 @@ class Product {
                   : null);
 
       return Product(
-        id: json['_id']?.toString() ?? '',
+    // Robust ID parsing
+    String id = '';
+    final rawId = json['_id'] ?? json['id'] ?? json['sId'];
+    if (rawId != null) {
+      if (rawId is String) {
+        id = rawId;
+      } else if (rawId is Map && rawId.containsKey('$oid')) {
+        id = rawId['$oid'].toString();
+      } else {
+        id = rawId.toString();
+      }
+    }
+
+    return Product(
+      id: id,
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
