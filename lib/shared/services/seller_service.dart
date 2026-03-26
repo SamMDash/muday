@@ -469,8 +469,8 @@ class SellerItem {
     if (rawId != null) {
       if (rawId is String) {
         id = rawId;
-      } else if (rawId is Map && rawId.containsKey('$oid')) {
-        id = rawId['$oid'].toString();
+      } else if (rawId is Map && rawId.containsKey('\$oid')) {
+        id = rawId['\$oid'].toString();
       } else {
         id = rawId.toString();
       }
