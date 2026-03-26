@@ -29,6 +29,19 @@ subprojects {
     } else {
         afterEvaluate {
             fixNamespace(this)
+            
+            // Try to force compileSdkVersion to 35 for subprojects
+            if (hasProperty("android")) {
+                val android = extensions.findByName("android")
+                if (android is com.android.build.gradle.BaseExtension) {
+                    try {
+                        android.compileSdkVersion(36)
+                        android.defaultConfig.targetSdkVersion(36)
+                    } catch (e: Exception) {
+                        // Sometimes it's too late to set compileSdk
+                    }
+                }
+            }
         }
     }
 }
