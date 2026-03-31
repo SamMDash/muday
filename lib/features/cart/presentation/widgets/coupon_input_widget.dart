@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/cart_provider.dart';
 import '../../data/models/discount.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Widget for entering and applying discount coupons
 class CouponInputWidget extends ConsumerStatefulWidget {
@@ -193,8 +194,8 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
           child: ElevatedButton(
             onPressed: _isValidating ? null : _applyCoupon,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.black,
-              foregroundColor: Colors.white,
+              backgroundColor: AppDesignSystem.primary,
+              foregroundColor: Colors.black, // Dark text on gold
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -207,7 +208,7 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                       ),
                     )
                     : const Text(

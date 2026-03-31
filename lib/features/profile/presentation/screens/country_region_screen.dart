@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class CountryRegionScreen extends ConsumerStatefulWidget {
   const CountryRegionScreen({super.key});
@@ -130,7 +131,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Colors.blue,
+                          color: AppDesignSystem.secondary,
                         ),
                       ),
                     ],
@@ -239,7 +240,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        color: isSelected ? Colors.blue.shade50 : Colors.white,
+        color: isSelected ? AppDesignSystem.secondary.withValues(alpha: 0.1) : Colors.white,
         child: Row(
           children: [
             Text(currency.flag, style: const TextStyle(fontSize: 24)),
@@ -272,7 +273,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.blue : Colors.black,
+                    color: isSelected ? AppDesignSystem.secondary : Colors.black,
                   ),
                 ),
                 Text(
@@ -283,7 +284,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
             ),
             if (isSelected) ...[
               const SizedBox(width: 12),
-              Icon(Icons.check_circle, color: Colors.blue.shade600, size: 24),
+              const Icon(Icons.check_circle, color: AppDesignSystem.secondary, size: 24),
             ],
           ],
         ),

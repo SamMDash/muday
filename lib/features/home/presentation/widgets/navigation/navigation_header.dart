@@ -972,7 +972,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
       child: TabBar(
         controller: _tabController,
         tabs: brands.map((brand) => _buildModernTab(brand)).toList(),
-        indicatorColor: Colors.black,
+        indicatorColor: AppDesignSystem.primary,
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorWeight: 2.0,
         indicatorPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1004,7 +1004,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
           curve: Curves.easeOut,
           style: TextStyle(
             color:
-                isSelected ? Colors.black : Colors.black.withValues(alpha: 0.6),
+                isSelected ? AppDesignSystem.onSurface : AppDesignSystem.onSurfaceVariant,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             fontSize: 13,
             letterSpacing: 0.3,

@@ -95,12 +95,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppDesignSystem.surfaceContainer,
+                gradient: AppDesignSystem.ethiopianGradient,
               ),
               child: const Icon(
                 Icons.person_outline,
                 size: 40,
-                color: AppDesignSystem.primary,
+                color: Colors.white,
               ),
             ),
 
@@ -344,7 +344,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       height: 64,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                        gradient: AppDesignSystem.ethiopianGradient,
                       ),
                       child: Center(
                         child: Text(
@@ -355,7 +355,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.primary,
+                            color: Colors.white,
                           ),
                         ),
                       ),

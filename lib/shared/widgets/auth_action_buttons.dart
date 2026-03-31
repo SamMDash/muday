@@ -29,8 +29,8 @@ class AuthActionButtons extends ConsumerWidget {
             context.push('/registration-fee');
           },
           style: FilledButton.styleFrom(
-            backgroundColor: AppDesignSystem.warmBrown,
-            foregroundColor: Colors.white,
+            backgroundColor: AppDesignSystem.primary,
+            foregroundColor: Colors.black, // Dark text on gold
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
@@ -56,8 +56,8 @@ class AuthActionButtons extends ConsumerWidget {
                 context.push('/login');
               },
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppDesignSystem.warmBrown,
-                side: BorderSide(color: AppDesignSystem.warmBrown, width: 2),
+                foregroundColor: AppDesignSystem.onSurface,
+                side: BorderSide(color: AppDesignSystem.outline, width: 2),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
@@ -78,8 +78,8 @@ class AuthActionButtons extends ConsumerWidget {
                 context.push('/register');
               },
               style: FilledButton.styleFrom(
-                backgroundColor: AppDesignSystem.warmBrown,
-                foregroundColor: Colors.white,
+                backgroundColor: AppDesignSystem.primary,
+                foregroundColor: Colors.black, // Dark text on gold
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),

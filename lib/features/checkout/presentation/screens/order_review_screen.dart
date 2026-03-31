@@ -8,6 +8,7 @@ import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class OrderReviewScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-review';
@@ -114,7 +115,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                 errorText,
                 style: const TextStyle(color: Colors.white),
               ),
-              backgroundColor: Colors.red,
+              backgroundColor: AppDesignSystem.error,
             ),
           );
         }
@@ -127,7 +128,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
               'Error: ${error.toString()}',
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: AppDesignSystem.error,
           ),
         );
       }
@@ -411,7 +412,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           ? const Text(
                                             'Free',
                                             style: TextStyle(
-                                              color: Colors.green,
+                                              color: AppDesignSystem.secondary,
                                             ),
                                           )
                                           : PriceDisplay(

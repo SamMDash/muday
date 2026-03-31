@@ -5,6 +5,7 @@ import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class OrderSuccessScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-success';
@@ -134,7 +135,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
               errorBuilder: (context, error, stackTrace) {
                 return const Icon(
                   Icons.check_circle,
-                  color: Colors.green,
+                  color: AppDesignSystem.secondary,
                   size: 120,
                 );
               },
@@ -168,7 +169,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                 ),
                 child: const Text(
                   'View Order Details',
-                  style: TextStyle(fontSize: 16, color: Colors.white),
+                  style: TextStyle(fontSize: 16, color: Colors.black), // Dark text on gold
                 ),
               ),
             ),
@@ -197,7 +198,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 80),
+            const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 80),
             const SizedBox(height: 24),
             const Text(
               'Something went wrong',
@@ -221,7 +222,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                 ),
                 child: const Text(
                   'Return to Home',
-                  style: TextStyle(fontSize: 16, color: Colors.white),
+                  style: TextStyle(fontSize: 16, color: Colors.black), // Dark text on gold
                 ),
               ),
             ),

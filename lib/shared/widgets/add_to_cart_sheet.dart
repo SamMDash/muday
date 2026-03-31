@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/services/api/api_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -6,6 +6,7 @@ import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Reusable bottom sheet for selecting quantity before adding to cart.
 class AddToCartBottomSheet extends ConsumerStatefulWidget {
@@ -306,7 +307,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                     onPressed: _canAddToCart() ? _addToCart : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          _canAddToCart() ? Colors.black : Colors.grey[300],
+                          _canAddToCart() ? AppDesignSystem.primary : Colors.grey[300],
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
@@ -314,7 +315,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                     child: Text(
                       'Add to Cart',
                       style: TextStyle(
-                        color: _canAddToCart() ? Colors.white : Colors.grey[600],
+                        color: _canAddToCart() ? Colors.black : Colors.grey[600],
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),

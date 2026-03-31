@@ -8,11 +8,12 @@ class AppDesignSystem {
   // COLOR PALETTE
   // ===========================================================================
 
-  /// Primary color palette - monochromatic black & white theme
-  static const Color primary = Colors.black;
-  static const Color primaryVariant = Color(0xFF1A1A1A);
-  static const Color secondary = Color(0xFF666666);
-  static const Color tertiary = Color(0xFF999999);
+  /// Primary color palette - Ethiopian Cultural Theme
+  static const Color primary = Color(0xFFD4AF37); // Warm Gold (Ethiopian)
+  static const Color primaryVariant = Color(0xFFE5C158);
+  static const Color secondary = Color(0xFF078930); // Green
+  static const Color tertiary = Color(0xFFDA121A); // Red (Accent)
+  static const Color calm = Color(0xFF0F47AF); // Blue (Optional)
 
   /// Surface colors
   static const Color surface = Colors.white;
@@ -70,11 +71,11 @@ class AppDesignSystem {
   // DARK THEME COLORS
   // ===========================================================================
 
-  /// Dark theme color palette
-  static const Color darkPrimary = Color(0xFFE8E8E8);
-  static const Color darkPrimaryVariant = Color(0xFFB0B0B0);
-  static const Color darkSecondary = Color(0xFFB0B0B0);
-  static const Color darkTertiary = Color(0xFF808080);
+  /// Dark theme color palette (Adapted for Ethiopian theme)
+  static const Color darkPrimary = Color(0xFFE8C547); // Warm Gold (dark)
+  static const Color darkPrimaryVariant = Color(0xFFB8941F);
+  static const Color darkSecondary = Color(0xFF078930);
+  static const Color darkTertiary = Color(0xFFDA121A);
 
   /// Dark surface colors
   static const Color darkSurface = Color(0xFF121212);
@@ -124,6 +125,19 @@ class AppDesignSystem {
   // ===========================================================================
   // WARM ETHIOPIAN ACCENT COLORS (For home screen and highlights)
   // ===========================================================================
+
+  /// Cultural Gradients
+  static const LinearGradient ethiopianGradient = LinearGradient(
+    colors: [secondary, primary, tertiary], // Green -> Yellow -> Red
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient ethiopianGradientHorizontal = LinearGradient(
+    colors: [secondary, primary, tertiary],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 
   /// Warm accent palettes for heritage/cultural sections
   static const Color warmBeige = Color(0xFFC9A575);
@@ -612,13 +626,15 @@ class AppDesignSystem {
 
   static ColorScheme get _lightColorScheme => const ColorScheme.light(
     primary: primary,
-    onPrimary: onPrimary,
+    onPrimary: Colors.black, // Dark text on Gold primary
     secondary: secondary,
-    onSecondary: onPrimary,
+    onSecondary: Colors.white, // White text on Green secondary
+    tertiary: tertiary,
+    onTertiary: Colors.white, // White text on Red tertiary
     surface: surface,
     onSurface: onSurface,
     error: error,
-    onError: onPrimary,
+    onError: Colors.white,
     outline: outline,
     outlineVariant: outlineVariant,
     onSurfaceVariant: onSurfaceVariant,
@@ -760,10 +776,12 @@ class AppDesignSystem {
 
   // Dark theme helper methods
   static ColorScheme get _darkColorScheme => const ColorScheme.dark(
-    primary: Color(0xFFE8E8E8), // Light gray for primary in dark theme
-    onPrimary: Color(0xFF1A1A1A), // Dark text on light primary
-    secondary: Color(0xFFB0B0B0), // Lighter secondary for dark mode
-    onSecondary: Color(0xFF1A1A1A),
+    primary: darkPrimary,
+    onPrimary: Colors.black, // Dark text on gold primary
+    secondary: darkSecondary,
+    onSecondary: Colors.white, // White text on green secondary
+    tertiary: darkTertiary,
+    onTertiary: Colors.white, // White text on red tertiary
     surface: Color(0xFF121212), // Material 3 dark surface
     onSurface: Color(0xFFE8E8E8),
     error: Color(0xFFFFB4AB), // Material 3 dark error color
@@ -792,10 +810,8 @@ class AppDesignSystem {
   static ElevatedButtonThemeData get _darkElevatedButtonTheme =>
       ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(
-            0xFFE8E8E8,
-          ), // Light button on dark theme
-          foregroundColor: const Color(0xFF1A1A1A), // Dark text on light button
+          backgroundColor: darkPrimary, // Gold button in dark theme
+          foregroundColor: Colors.black, // Dark text on gold button
           minimumSize: const Size(88, buttonHeightMD),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMD),

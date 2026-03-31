@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Navigation component that handles the bottom tab bar
 class ShellNavigation extends ConsumerWidget {
@@ -99,12 +100,12 @@ class _NavItem extends StatelessWidget {
 
     final iconColor =
         isSelected
-            ? Colors.black
+            ? AppDesignSystem.secondary // Green active icon
             : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
 
     final textColor =
         isSelected
-            ? Colors.black
+            ? AppDesignSystem.secondary // Green active text
             : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
 
     return Expanded(
@@ -154,7 +155,7 @@ class _NavItem extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: const BoxDecoration(
-              color: Colors.red,
+              color: AppDesignSystem.tertiary, // Red badge
               shape: BoxShape.circle,
             ),
             constraints: const BoxConstraints(minWidth: 16, minHeight: 16),

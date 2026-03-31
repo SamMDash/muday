@@ -10,6 +10,7 @@ import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Added import for TabsScreen navigation
 import 'package:zemen/shared/widgets/app_logo.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class HeaderWidget extends ConsumerWidget {
   final Function(bool) onSearchFocus;
@@ -307,18 +308,7 @@ class HeaderWidget extends ConsumerWidget {
             decoration: BoxDecoration(
               gradient:
                   authState.isAuthenticated
-                      ? LinearGradient(
-                        colors: [
-                          theme.colorScheme.primary.withAlpha(
-                            179,
-                          ), // 0.7 * 255 ~= 179
-                          theme.colorScheme.secondary.withAlpha(
-                            179,
-                          ), // 0.7 * 255 ~= 179
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      )
+                      ? AppDesignSystem.ethiopianGradient
                       : null,
               color:
                   authState.isAuthenticated
@@ -448,7 +438,7 @@ class HeaderWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: IconButton(
-        icon: const Icon(Icons.tune_rounded, size: 18, color: Colors.white),
+        icon: const Icon(Icons.tune_rounded, size: 18, color: Colors.black), // Dark icon on gold background
         onPressed: () => context.push('/search'),
         tooltip: 'Advanced Search',
         padding: EdgeInsets.zero,

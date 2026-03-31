@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Reusable "Added To Bag" bottom sheet that appears when items are added to cart
 /// Shows confirmation with product details and "View Bag" button
@@ -85,7 +86,7 @@ class AddedToBagSheet extends ConsumerWidget {
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: Colors.green[600],
+                      color: AppDesignSystem.secondary,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -234,7 +235,7 @@ class AddedToBagSheet extends ConsumerWidget {
                 onViewBag?.call();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
+                backgroundColor: AppDesignSystem.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(25),
                 ),
@@ -243,7 +244,7 @@ class AddedToBagSheet extends ConsumerWidget {
               child: Text(
                 'View Bag ($cartItemCount)',
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Colors.black, // Dark text on gold button
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
