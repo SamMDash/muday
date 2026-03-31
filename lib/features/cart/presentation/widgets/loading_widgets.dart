@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 
 /// Shimmer loading effect for cart items
 class CartItemShimmer extends StatelessWidget {
@@ -6,111 +8,107 @@ class CartItemShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.withValues(alpha: 0.1)),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product image shimmer
-            Container(
-              width: 100,
-              height: 120,
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Product image shimmer
+          Container(
+            width: 100,
+            height: 125,
+            decoration: BoxDecoration(
+              color: AppDesignSystem.warmCream.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 16),
+          ),
+          const SizedBox(width: 16),
 
-            // Product details shimmer
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Product name shimmer
-                  Container(
-                    height: 16,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+          // Product details shimmer
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product name shimmer
+                Container(
+                  height: 16,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmCream.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  const SizedBox(height: 8),
+                ),
+                const SizedBox(height: 8),
 
-                  // Product details shimmer
-                  Container(
-                    height: 12,
-                    width: 150,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                // Product details shimmer
+                Container(
+                  height: 12,
+                  width: 150,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmCream.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  const SizedBox(height: 4),
-                  Container(
-                    height: 12,
-                    width: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  height: 12,
+                  width: 100,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmCream.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(4),
                   ),
+                ),
+                const SizedBox(height: 12),
 
-                  const SizedBox(height: 12),
+                // Quantity and price shimmer
+                Row(
+                  children: [
+                    // Quantity controls shimmer
+                    Container(
+                      width: 80,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const Spacer(),
 
-                  // Quantity and price shimmer
-                  Row(
-                    children: [
-                      // Quantity controls shimmer
-                      Container(
-                        width: 80,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(8),
+                    // Price shimmer
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          height: 16,
+                          width: 60,
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmCream.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
-                      ),
-
-                      const Spacer(),
-
-                      // Price shimmer
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Container(
-                            height: 16,
-                            width: 60,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(4),
-                            ),
+                        const SizedBox(height: 4),
+                        Container(
+                          height: 12,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmCream.withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(4),
                           ),
-                          const SizedBox(height: 4),
-                          Container(
-                            height: 12,
-                            width: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -220,57 +218,84 @@ class CartErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.red[50],
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.red[100]!),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.error_outline, size: 48, color: Colors.red[400]),
-          const SizedBox(height: 16),
-          Text(
-            'Something went wrong',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.red[800],
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.error.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppDesignSystem.error.withValues(alpha: 0.15)),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            error,
-            style: TextStyle(fontSize: 14, color: Colors.red[700]),
-            textAlign: TextAlign.center,
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 24),
-            SizedBox(
-              width: 120,
-              height: 40,
-              child: ElevatedButton(
-                onPressed: onRetry,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[600],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.error.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
                   ),
+                  child: const Icon(Icons.error_outline_rounded, size: 40, color: AppDesignSystem.error),
                 ),
-                child: const Text(
-                  'Try Again',
-                  style: TextStyle(
-                    color: Colors.white,
+                const SizedBox(height: 20),
+                Text(
+                  'CULTURAL INTERRUPTION',
+                  style: AppDesignSystem.titleSmall.copyWith(
+                    color: AppDesignSystem.error,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  error,
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.error.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w600,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
+                if (onRetry != null) ...[
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: 140,
+                    height: 48,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppDesignSystem.error, Color(0xFFE57373)],
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: ElevatedButton(
+                        onPressed: onRetry,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        ),
+                        child: Text(
+                          'RETRY',
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

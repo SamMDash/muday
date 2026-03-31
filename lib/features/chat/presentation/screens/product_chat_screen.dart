@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -9,6 +12,7 @@ import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
 import 'package:zemen/features/chat/presentation/widgets/product_message_card.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/features/auth/services/auth_state.dart';
 
 class ProductChatScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -316,12 +320,16 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.surfaceVariant,
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
                     ),
                     child: Text(
                       _formatDateLabel(message.createdAt),
-                      style: AppDesignSystem.bodySmall,
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.warmBrown,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -340,9 +348,14 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                           message.type == 'product_reference'
                               ? Colors.transparent
                               : (isMe
-                                  ? AppDesignSystem.primary
-                                  : AppDesignSystem.surfaceVariant),
+                                  ? AppDesignSystem.warmGold.withValues(alpha: 0.9)
+                                  : Colors.white.withValues(alpha: 0.5)),
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isMe 
+                          ? AppDesignSystem.warmGold.withValues(alpha: 0.3)
+                          : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,8 +372,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                             style: AppDesignSystem.bodyMedium.copyWith(
                               color:
                                   isMe
-                                      ? AppDesignSystem.onPrimary
-                                      : AppDesignSystem.onSurface,
+                                      ? Colors.black87
+                                      : AppDesignSystem.warmBrown,
+                              fontWeight: isMe ? FontWeight.w600 : FontWeight.normal,
                             ),
                           ),
                         const SizedBox(height: 4),
@@ -414,74 +428,158 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     final currentUserId = authState.user?.id;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title),
-            Text(
-              _conversation?.productName ?? widget.productName,
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => context.push('/chats'),
-            icon: const Icon(Icons.forum_outlined),
-            tooltip: 'All chats',
+          ),
+
+          Column(
+            children: [
+              _buildAppBar(title, titleName),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child:
+                          _isLoading
+                              ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                              : _error != null
+                              ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _error!,
+                                        style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      OutlinedButton(
+                                        onPressed: () => _loadMessages(initial: true),
+                                        style: OutlinedButton.styleFrom(side: const BorderSide(color: AppDesignSystem.warmGold)),
+                                        child: Text('Retry', style: TextStyle(color: AppDesignSystem.warmBrown)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                              : Stack(
+                                children: [
+                                  _buildMessageList(currentUserId),
+                                  if (_isRefreshing)
+                                    const Positioned(
+                                      right: 12,
+                                      top: 8,
+                                      child: SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: AppDesignSystem.warmGold),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                    ),
+                    _buildInputArea(authState),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child:
-                _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                    ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _error!,
-                              style: AppDesignSystem.bodyMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 10),
-                            OutlinedButton(
-                              onPressed: () => _loadMessages(initial: true),
-                              child: const Text('Retry'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                    : Stack(
-                      children: [
-                        _buildMessageList(currentUserId),
-                        if (_isRefreshing)
-                          const Positioned(
-                            right: 12,
-                            top: 8,
-                            child: SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          ),
-                      ],
-                    ),
+    );
+  }
+
+  Widget _buildAppBar(String title, String? titleName) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  _conversation?.productName ?? widget.productName,
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: AppDesignSystem.warmGold,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              IconButton(
+                onPressed: () => context.push('/chats'),
+                icon: const Icon(Icons.forum_outlined, color: AppDesignSystem.warmBrown),
+                tooltip: 'All chats',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInputArea(AuthState authState) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -490,11 +588,16 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       minLines: 1,
                       maxLines: 4,
                       maxLength: 2000,
+                      style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
                       decoration: InputDecoration(
                         hintText: widget.initialProduct != null
                             ? 'Ask about this product...'
                             : 'Write a message...',
+                        hintStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.4)),
                         counterText: '',
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                       ),
                       enabled: authState.user != null && !_isSending,
                       focusNode: _focusNode,
@@ -502,27 +605,42 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton(
-                    onPressed:
-                        _isSending
-                            ? null
-                            : authState.user != null
-                            ? _sendMessage
-                            : () => LoginPromotionalSheet.show(context),
-                    icon:
-                        _isSending
-                            ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                            : const Icon(Icons.send),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      onPressed:
+                          _isSending
+                              ? null
+                              : authState.user != null
+                              ? _sendMessage
+                              : () => LoginPromotionalSheet.show(context),
+                      icon:
+                          _isSending
+                              ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87),
+                              )
+                              : const Icon(Icons.send_rounded, color: Colors.black87),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

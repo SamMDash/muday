@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -20,178 +21,260 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final authState = ref.watch(authServiceProvider);
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      appBar: _buildAppBar(authState),
-      body:
-          authState.isAuthenticated
-              ? _buildAuthenticatedProfile(context, ref, authState)
-              : _buildUnauthenticatedProfile(context),
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Column(
+            children: [
+              _buildAppBar(authState),
+              Expanded(
+                child: authState.isAuthenticated
+                    ? _buildAuthenticatedProfile(context, ref, authState)
+                    : _buildUnauthenticatedProfile(context),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(AuthState authState) {
-    return AppBar(
-      backgroundColor: AppDesignSystem.surface,
-      elevation: 0,
-      title: Text(
-        authState.isAuthenticated ? 'Account' : 'Join Zemen',
-        style: const TextStyle(
-          color: AppDesignSystem.onSurface,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
+  Widget _buildAppBar(AuthState authState) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            automaticallyImplyLeading: false,
+            title: Text(
+              authState.isAuthenticated ? 'MY HERITAGE' : 'JOIN ZEMEN',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.5,
+              ),
+            ),
+            actions: [
+              if (authState.isAuthenticated) ...[
+                IconButton(
+                  onPressed: () => context.push('/chats'),
+                  icon: Consumer(
+                    builder: (context, ref, _) {
+                      final unreadCount = ref.watch(chatProvider).unreadCount;
+                      return Badge(
+                        backgroundColor: AppDesignSystem.warmGold,
+                        label: Text(
+                          unreadCount > 99 ? '99+' : '$unreadCount',
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
+                        ),
+                        isLabelVisible: unreadCount > 0,
+                        child: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          color: AppDesignSystem.warmBrown,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => context.push('/notifications'),
+                  icon: Consumer(
+                    builder: (context, ref, _) {
+                      final unreadCount = ref.watch(notificationProvider).unreadCount;
+                      return Badge(
+                        backgroundColor: AppDesignSystem.warmGold,
+                        label: Text(
+                          unreadCount > 99 ? '99+' : '$unreadCount',
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
+                        ),
+                        isLabelVisible: unreadCount > 0,
+                        child: const Icon(
+                          Icons.notifications_none_rounded,
+                          color: AppDesignSystem.warmBrown,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+            ],
+          ),
         ),
       ),
-      actions: [
-        if (authState.isAuthenticated)
-          IconButton(
-            onPressed: () => context.push('/chats'),
-            icon: Consumer(
-              builder: (context, ref, _) {
-                final unreadCount = ref.watch(chatProvider).unreadCount;
-                return Badge(
-                  label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
-                  isLabelVisible: unreadCount > 0,
-                  child: const Icon(
-                    Icons.chat_bubble_outline,
-                    color: AppDesignSystem.onSurface,
-                  ),
-                );
-              },
-            ),
-          ),
-        if (authState.isAuthenticated)
-          IconButton(
-            onPressed: () => context.push('/notifications'),
-            icon: Consumer(
-              builder: (context, ref, _) {
-                final unreadCount = ref.watch(notificationProvider).unreadCount;
-                return Badge(
-                  label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
-                  isLabelVisible: unreadCount > 0,
-                  child: const Icon(
-                    Icons.notifications_none,
-                    color: AppDesignSystem.onSurface,
-                  ),
-                );
-              },
-            ),
-          ),
-      ],
     );
   }
 
   Widget _buildUnauthenticatedProfile(BuildContext context) {
     return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 40),
 
-            // Welcome Icon
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: AppDesignSystem.ethiopianGradient,
-              ),
-              child: const Icon(
-                Icons.person_outline,
-                size: 40,
-                color: Colors.white,
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // Welcome Title
-            Text(
-              'Welcome to Zemen',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppDesignSystem.primary,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Description
-            Text(
-              'Sign in to your account to manage orders, track purchases, and save your favorite items.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-                height: 1.5,
+            // Glassmorphic Welcome Card
+            ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(32),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 80,
+                        height: 80,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppDesignSystem.ethiopianGradient,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                              blurRadius: 15,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.person_pin_rounded, size: 40, color: Colors.white),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'THE HERITAGE AWAITS',
+                        textAlign: TextAlign.center,
+                        style: AppDesignSystem.titleLarge.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: AppDesignSystem.warmBrown,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Join Ethiopia\'s premier cultural marketplace to curate your legacy collection.',
+                        textAlign: TextAlign.center,
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                          height: 1.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      
+                      // Sign In Button
+                      SizedBox(
+                        width: double.infinity,
+                        height: 56,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                            ),
+                            borderRadius: BorderRadius.circular(28),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: () => context.push('/login'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                            ),
+                            child: Text(
+                              'SIGN IN TO ZEMEN',
+                              style: AppDesignSystem.labelLarge.copyWith(
+                                fontWeight: FontWeight.w900,
+                                color: Colors.black87,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      
+                      // Register Link
+                      TextButton(
+                        onPressed: () => context.push('/register'),
+                        child: RichText(
+                          text: TextSpan(
+                            text: 'New to our collective? ',
+                            style: AppDesignSystem.labelMedium.copyWith(
+                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: 'JOIN NOW',
+                                style: TextStyle(
+                                  color: AppDesignSystem.warmGold,
+                                  fontWeight: FontWeight.w900,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
 
             const SizedBox(height: 48),
-
-            // Login Button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: () => context.push('/login'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.primary,
-                  foregroundColor: AppDesignSystem.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'Sign In',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.onPrimary,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Register Button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: OutlinedButton(
-                onPressed: () => context.push('/register'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppDesignSystem.primary,
-                  side: const BorderSide(
-                    color: AppDesignSystem.primary,
-                    width: 1.5,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Create Account',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.primary,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // Benefits Section
             _buildBenefitsSection(context),
-
-            const SizedBox(height: 32),
-
-            // Currency & Region for unauth users
-            // COMMENTED OUT: Only default currency (ETB) is displayed to users
-            // _buildCurrencySection(),
+            const SizedBox(height: 40),
           ],
         ),
       ),
@@ -210,9 +293,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         Text(
           'Benefits of joining',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppDesignSystem.primary,
+          style: AppDesignSystem.titleMedium.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppDesignSystem.warmBrown,
           ),
         ),
         const SizedBox(height: 16),
@@ -227,7 +310,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   height: 32,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppDesignSystem.surfaceContainer,
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                   ),
                   child: Icon(
                     benefit.$1 == 'track'
@@ -235,7 +318,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         : benefit.$1 == 'save'
                         ? Icons.favorite_border
                         : Icons.flash_on,
-                    color: AppDesignSystem.primary,
+                    color: AppDesignSystem.warmGold,
                     size: 16,
                   ),
                 ),
@@ -318,218 +401,173 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     WidgetRef ref,
     AuthState authState,
   ) {
-    // Currency provider removed from here - only default currency (ETB) is displayed
-    // final currency = ref.watch(currencyProvider);
-
     return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Column(
         children: [
-          // User Header Section
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surfaceContainer,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(16),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          // Glassmorphic User Header
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                    width: 1.5,
+                  ),
+                ),
+                child: Column(
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: AppDesignSystem.ethiopianGradient,
-                      ),
-                      child: Center(
-                        child: Text(
-                          authState.user != null &&
-                                  authState.user!.name.isNotEmpty
-                              ? authState.user!.name[0].toUpperCase()
-                              : 'U',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                    Row(
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: AppDesignSystem.ethiopianGradient,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              authState.user != null && authState.user!.name.isNotEmpty
+                                  ? authState.user!.name[0].toUpperCase()
+                                  : 'U',
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'HI, ${authState.user!.name.isNotEmpty ? authState.user!.name.toUpperCase() : "USER"}',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.primary,
-                            ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                authState.user?.name.toUpperCase() ?? "USER",
+                                style: AppDesignSystem.titleMedium.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  color: AppDesignSystem.warmBrown,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                authState.user?.email ?? 'No email provided',
+                                style: AppDesignSystem.labelSmall.copyWith(
+                                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            authState.user?.email ?? 'No email provided',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        // Edit profile circular button
+                        _buildCircleActionButton(
+                          icon: Icons.edit_note_rounded,
+                          onTap: () => context.push('/my-info'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
 
           const SizedBox(height: 24),
 
-          // Menu Items
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                _buildMenuItem(
-                  context,
-                  icon: Icons.assignment_outlined,
-                  title: 'My Orders',
-                  onTap: () => context.push('/orders'),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.location_on_outlined,
-                  title: 'Saved Addresses',
-                  onTap: () => context.push('/addresses'),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.payment_outlined,
-                  title: 'Payment Methods',
-                  onTap: () => context.push('/payment-methods'),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.star_outline,
-                  title: 'Notify Me List',
-                  onTap: () => context.push('/notify-me-list'),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.card_giftcard_outlined,
-                  title: 'Gift Cards',
-                  onTap: () => context.push('/gift-cards'),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.help_outline,
-                  title: 'Help Center',
-                  onTap: () => context.push('/help-center'),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.chat_bubble_outline,
-                  title: 'Messages',
-                  onTap: () => context.push('/chats'),
-                  trailing: Consumer(
-                    builder: (context, ref, _) {
-                      final unreadCount = ref.watch(chatProvider).unreadCount;
-                      if (unreadCount == 0) return const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20);
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppDesignSystem.primary,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              unreadCount > 99 ? '99+' : '$unreadCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.notifications_outlined,
-                  title: 'Notifications',
-                  onTap: () => context.push('/notifications'),
-                  trailing: Consumer(
-                    builder: (context, ref, _) {
-                      final unreadCount = ref.watch(notificationProvider).unreadCount;
-                      if (unreadCount == 0) return const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20);
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppDesignSystem.primary,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              unreadCount > 99 ? '99+' : '$unreadCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.chevron_right, color: AppDesignSystem.onSurfaceVariant, size: 20),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.settings_outlined,
-                  title: 'Settings',
-                  onTap: () => context.push('/settings'),
-                ),
-                if (authState.user?.isSeller == true ||
-                    authState.user?.isAdmin == true) ...[
-                  const Divider(color: AppDesignSystem.outline),
-                  const SizedBox(height: 12),
-                  _buildMenuItem(
-                    context,
-                    icon:
-                        authState.user?.isAdmin == true
-                            ? Icons.admin_panel_settings
-                            : Icons.store,
-                    title:
-                        authState.user?.isAdmin == true
-                            ? 'Admin Tools'
-                            : 'Seller Tools',
-                    onTap: () => context.push('/admin-tools'),
-                    badge: 'Management',
-                  ),
-                ],
-              ],
+          // Menu Items in specialized glass cards
+          _buildMenuSection([
+            _buildMenuItem(
+              context,
+              icon: Icons.assignment_outlined,
+              title: 'Orders & History',
+              onTap: () => context.push('/orders'),
             ),
-          ),
+            _buildMenuItem(
+              context,
+              icon: Icons.location_on_outlined,
+              title: 'Saved Addresses',
+              onTap: () => context.push('/addresses'),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.payment_outlined,
+              title: 'Payment Methods',
+              onTap: () => context.push('/payment-methods'),
+            ),
+          ]),
+
+          const SizedBox(height: 16),
+
+          _buildMenuSection([
+            _buildMenuItem(
+              context,
+              icon: Icons.star_outline_rounded,
+              title: 'Notify Me List',
+              onTap: () => context.push('/notify-me-list'),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.card_giftcard_outlined,
+              title: 'Heritage Gift Cards',
+              onTap: () => context.push('/gift-cards'),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.chat_bubble_outline_rounded,
+              title: 'Heritage Messages',
+              onTap: () => context.push('/chats'),
+              trailing: Consumer(
+                builder: (context, ref, _) {
+                  final unreadCount = ref.watch(chatProvider).unreadCount;
+                  if (unreadCount == 0) return const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.warmBrown, size: 20);
+                  return _buildBadgeTrailing(unreadCount);
+                },
+              ),
+            ),
+          ]),
+
+          const SizedBox(height: 16),
+
+          _buildMenuSection([
+            _buildMenuItem(
+              context,
+              icon: Icons.settings_outlined,
+              title: 'Platform Settings',
+              onTap: () => context.push('/settings'),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.help_center_outlined,
+              title: 'Cultural Help Center',
+              onTap: () => context.push('/help-center'),
+            ),
+            if (authState.user?.isSeller == true || authState.user?.isAdmin == true)
+              _buildMenuItem(
+                context,
+                icon: authState.user?.isAdmin == true ? Icons.admin_panel_settings_outlined : Icons.store_outlined,
+                title: authState.user?.isAdmin == true ? 'Admin Management' : 'Heritage Studio',
+                onTap: () => context.push('/admin-tools'),
+                badge: 'ELITE',
+              ),
+          ]),
 
           const SizedBox(height: 24),
 
@@ -568,38 +606,87 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 32),
 
           // Sign Out Button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: OutlinedButton.icon(
-                onPressed: () => _showSignOutDialog(context, ref),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppDesignSystem.error,
-                  side: const BorderSide(
-                    color: AppDesignSystem.error,
-                    width: 1.5,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: OutlinedButton.icon(
+              onPressed: () => _showSignOutDialog(context, ref),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppDesignSystem.error,
+                side: BorderSide(
+                  color: AppDesignSystem.error.withValues(alpha: 0.5),
+                  width: 1.5,
                 ),
-                icon: const Icon(Icons.logout, color: AppDesignSystem.error),
-                label: Text(
-                  'Sign Out',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.error,
-                  ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+              ),
+              icon: const Icon(Icons.logout_rounded, color: AppDesignSystem.error, size: 20),
+              label: Text(
+                'SIGN OUT OF ZEMEN',
+                style: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: AppDesignSystem.error,
+                  letterSpacing: 1.0,
                 ),
               ),
             ),
           ),
 
-          const SizedBox(height: 32),
+          const SizedBox(height: 48),
         ],
       ),
+    );
+  }
+
+  Widget _buildCircleActionButton({required IconData icon, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.edit_note_rounded, color: AppDesignSystem.warmGold, size: 20),
+      ),
+    );
+  }
+
+  Widget _buildMenuSection(List<Widget> items) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+          ),
+          child: Column(children: items),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBadgeTrailing(int count) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppDesignSystem.warmGold,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            count > 99 ? '99+' : '$count',
+            style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900),
+          ),
+        ),
+        const SizedBox(width: 8),
+        const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.warmBrown, size: 20),
+      ],
     );
   }
 
@@ -615,41 +702,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
           child: Row(
             children: [
-              Icon(icon, color: AppDesignSystem.primary, size: 24),
-              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: AppDesignSystem.warmGold, size: 20),
+              ),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppDesignSystem.onSurface,
+                      style: AppDesignSystem.labelMedium.copyWith(
+                        color: AppDesignSystem.warmBrown,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (badge != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           badge,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.labelSmall?.copyWith(
-                            color: AppDesignSystem.primary,
-                            fontWeight: FontWeight.w600,
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            color: AppDesignSystem.warmGold,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 10,
                           ),
                         ),
                       ),
@@ -657,12 +747,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              trailing ??
-                  const Icon(
-                    Icons.chevron_right,
-                    color: AppDesignSystem.onSurfaceVariant,
-                    size: 20,
-                  ),
+              trailing ?? const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.warmBrown, size: 20),
             ],
           ),
         ),
@@ -675,27 +760,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: AppDesignSystem.surface,
+          backgroundColor: AppDesignSystem.warmCream,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Text(
-            'Sign Out',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            'HERITAGE LOGOUT',
+            style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.0),
           ),
           content: Text(
-            'Are you sure you want to sign out?',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-            ),
+            'Are you sure you want to pause your cultural journey?',
+            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
-                'Cancel',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppDesignSystem.primary,
-                ),
+                'KEEP CURATING',
+                style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w900),
               ),
             ),
             TextButton(
@@ -704,10 +784,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ref.read(authServiceProvider.notifier).logout();
               },
               child: Text(
-                'Sign Out',
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: AppDesignSystem.error),
+                'LOGOUT',
+                style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.error, fontWeight: FontWeight.w900),
               ),
             ),
           ],

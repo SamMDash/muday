@@ -1,4 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -103,194 +106,390 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    if (!authState.isAuthenticated) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Messages')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.chat_bubble_outline,
-                  size: 56,
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Sign in to view your chats',
-                  style: AppDesignSystem.titleMedium,
-                ),
-                const SizedBox(height: 10),
-                ElevatedButton(
-                  onPressed: () => LoginPromotionalSheet.show(context),
-                  child: const Text('Sign In'),
-                ),
-              ],
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
             ),
           ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Column(
+            children: [
+              _buildAppBar(),
+              Expanded(
+                child: !authState.isAuthenticated
+                    ? _buildUnauthenticatedView()
+                    : _buildInboxContent(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppBar() {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            automaticallyImplyLeading: true,
+            title: Text(
+              'Messages',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnauthenticatedView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.all(AppDesignSystem.space2XL),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                border: Border.all(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
+                  width: 1.5,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.chat_bubble_outline,
+                      size: 56,
+                      color: AppDesignSystem.warmGold,
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceXL),
+                  Text(
+                    'Sign in to view your chats',
+                    style: AppDesignSystem.titleLarge.copyWith(
+                      color: AppDesignSystem.warmBrown,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () => LoginPromotionalSheet.show(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'Sign In',
+                          style: AppDesignSystem.labelLarge.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInboxContent() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold));
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_error!, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown)),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () => _loadConversations(initial: true),
+              style: OutlinedButton.styleFrom(side: const BorderSide(color: AppDesignSystem.warmGold)),
+              child: Text('Retry', style: TextStyle(color: AppDesignSystem.warmBrown)),
+            ),
+          ],
         ),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Messages')),
-      body:
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _error != null
-              ? Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(_error!, style: AppDesignSystem.bodyMedium),
-                    const SizedBox(height: 10),
-                    OutlinedButton(
-                      onPressed: () => _loadConversations(initial: true),
-                      child: const Text('Retry'),
+    if (_conversations.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.forum_outlined, size: 64, color: AppDesignSystem.warmGold.withValues(alpha: 0.3)),
+            const SizedBox(height: 16),
+            Text(
+              'No conversations yet',
+              style: AppDesignSystem.bodyLarge.copyWith(
+                color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => _loadConversations(initial: true),
+      color: AppDesignSystem.warmGold,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.pixels >=
+              notification.metrics.maxScrollExtent - 180) {
+            _loadMore();
+          }
+          return false;
+        },
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
+          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          itemBuilder: (context, index) {
+            if (_isLoadingMore && index == _conversations.length) {
+              return const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(
+                  child: CircularProgressIndicator(color: AppDesignSystem.warmGold, strokeWidth: 2),
+                ),
+              );
+            }
+
+            final item = _conversations[index];
+            return _buildConversationCard(item);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConversationCard(ChatConversationSummary item) {
+    final lastMessage =
+        item.lastMessageText?.trim().isNotEmpty == true
+            ? item.lastMessageText!.trim()
+            : 'No messages yet';
+    final name =
+        item.isCurrentUserSeller
+            ? (item.buyerName ?? 'Buyer')
+            : (item.sellerName ?? 'Seller');
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: item.unreadCount > 0 
+                  ? AppDesignSystem.warmGold.withValues(alpha: 0.3)
+                  : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                width: item.unreadCount > 0 ? 1.5 : 1,
+              ),
+            ),
+            child: ListTile(
+              onTap: () => _openConversation(item),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
+              leading: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                      AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                    ],
+                  ),
+                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                ),
+                child: CircleAvatar(
+                  backgroundColor: Colors.transparent,
+                  child: Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: AppDesignSystem.warmBrown,
                     ),
-                  ],
-                ),
-              )
-              : _conversations.isEmpty
-              ? Center(
-                child: Text(
-                  'No conversations yet',
-                  style: AppDesignSystem.bodyMedium,
-                ),
-              )
-              : RefreshIndicator(
-                onRefresh: () => _loadConversations(initial: true),
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.metrics.pixels >=
-                        notification.metrics.maxScrollExtent - 180) {
-                      _loadMore();
-                    }
-                    return false;
-                  },
-                  child: ListView.separated(
-                    itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
-                    separatorBuilder:
-                        (_, __) => const Divider(
-                          height: 1,
-                          color: AppDesignSystem.outlineVariant,
-                        ),
-                    itemBuilder: (context, index) {
-                      if (_isLoadingMore && index == _conversations.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          ),
-                        );
-                      }
-
-                      final item = _conversations[index];
-                      final lastMessage =
-                          item.lastMessageText?.trim().isNotEmpty == true
-                              ? item.lastMessageText!.trim()
-                              : 'No messages yet';
-                      final name =
-                          item.isCurrentUserSeller
-                              ? (item.buyerName ?? 'Buyer')
-                              : (item.sellerName ?? 'Seller');
-
-                      return ListTile(
-                        onTap: () => _openConversation(item),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        leading: CircleAvatar(
-                          backgroundColor: AppDesignSystem.surfaceVariant,
-                          child: Text(
-                            name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.primary,
-                            ),
-                          ),
-                        ),
-                        title: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppDesignSystem.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              _formatTimestamp(item.lastMessageCreatedAt),
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 4),
-                            Text(
-                              item.productName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    lastMessage,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppDesignSystem.bodyMedium,
-                                  ),
-                                ),
-                                if (item.unreadCount > 0)
-                                  Container(
-                                    margin: const EdgeInsets.only(left: 8),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppDesignSystem.primary,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      item.unreadCount > 99
-                                          ? '99+'
-                                          : '${item.unreadCount}',
-                                      style: AppDesignSystem.bodySmall.copyWith(
-                                        color: AppDesignSystem.onPrimary,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
                   ),
                 ),
               ),
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.bodyLarge.copyWith(
+                        fontWeight: item.unreadCount > 0 ? FontWeight.w800 : FontWeight.w600,
+                        color: AppDesignSystem.warmBrown,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _formatTimestamp(item.lastMessageCreatedAt),
+                    style: AppDesignSystem.bodySmall.copyWith(
+                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 2),
+                  Text(
+                    item.productName.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppDesignSystem.labelSmall.copyWith(
+                      color: AppDesignSystem.warmGold,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                      fontSize: 10,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          lastMessage,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            color: AppDesignSystem.warmBrown.withValues(alpha: item.unreadCount > 0 ? 0.9 : 0.6),
+                            fontWeight: item.unreadCount > 0 ? FontWeight.w600 : FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                      if (item.unreadCount > 0)
+                        Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            item.unreadCount > 99
+                                ? '99+'
+                                : '${item.unreadCount}',
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

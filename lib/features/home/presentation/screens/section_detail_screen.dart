@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -119,19 +120,59 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
 
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? AppDesignSystem.background,
-      body: SafeArea(
-        child: CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            SliverAppBar(
-              pinned: true,
-              automaticallyImplyLeading: false,
-              backgroundColor: AppDesignSystem.surface,
-              elevation: 0,
-              shadowColor: AppDesignSystem.outline.withValues(alpha: 0.1),
-              surfaceTintColor: AppDesignSystem.surface,
-              toolbarHeight: 60.0,
-              title: Row(
+      body: Stack(
+        children: [
+          // Background pattern
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          // Warm cream veil
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.92),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Main content
+          SafeArea(
+            child: CustomScrollView(
+              controller: _scrollController,
+              slivers: [
+                SliverAppBar(
+                  pinned: true,
+                  automaticallyImplyLeading: false,
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  toolbarHeight: 65.0,
+                  flexibleSpace: ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.surface.withValues(alpha: 0.7),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                              width: 0.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  title: Row(
                 children: [
                   // Back button
                   IconButton(
@@ -246,100 +287,109 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
             // Search bar and filter section
             SliverToBoxAdapter(
               child: AnimatedContainer(
-                duration: Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
-                height: _showSearchBar ? 60 : 0,
-                color: AppDesignSystem.surface,
+                height: _showSearchBar ? 75 : 0,
+                color: Colors.transparent,
                 child: AnimatedOpacity(
-                  duration: Duration(milliseconds: 150),
+                  duration: const Duration(milliseconds: 150),
                   opacity: _showSearchBar ? 1.0 : 0.0,
-                  child:
-                      _showSearchBar
-                          ? Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppDesignSystem.spaceMD,
-                              vertical: AppDesignSystem.spaceSM,
-                            ),
-                            child: Row(
-                              children: [
-                                // Search bar
-                                Expanded(
-                                  child: Container(
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade100,
-                                      borderRadius: BorderRadius.circular(22),
+                  child: _showSearchBar
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppDesignSystem.spaceMD,
+                            vertical: AppDesignSystem.spaceSM,
+                          ),
+                          child: Row(
+                            children: [
+                              // Search bar
+                              Expanded(
+                                child: Container(
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(
+                                      color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                                      width: 1,
                                     ),
-                                    child: TextField(
-                                      controller: _searchController,
-                                      onChanged: _filterProducts,
-                                      decoration: InputDecoration(
-                                        hintText:
-                                            'Search within ${widget.title}',
-                                        hintStyle: AppDesignSystem.bodyMedium
-                                            .copyWith(
-                                              color:
-                                                  AppDesignSystem
-                                                      .onSurfaceVariant,
-                                            ),
-                                        prefixIcon: Icon(
-                                          Icons.search,
-                                          color:
-                                              AppDesignSystem.onSurfaceVariant,
-                                          size: 20,
-                                        ),
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
-                                        contentPadding: EdgeInsets.symmetric(
-                                          horizontal: AppDesignSystem.spaceSM,
-                                          vertical: AppDesignSystem.spaceSM,
-                                        ),
+                                  ),
+                                  child: TextField(
+                                    controller: _searchController,
+                                    onChanged: _filterProducts,
+                                    decoration: InputDecoration(
+                                      hintText: 'Search within ${widget.title}',
+                                      hintStyle: AppDesignSystem.bodyMedium.copyWith(
+                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
                                       ),
-                                      style: AppDesignSystem.bodyMedium,
+                                      prefixIcon: const Icon(
+                                        Icons.search,
+                                        color: AppDesignSystem.warmBrown,
+                                        size: 22,
+                                      ),
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: AppDesignSystem.spaceSM,
+                                        vertical: AppDesignSystem.spaceSM,
+                                      ),
+                                    ),
+                                    style: AppDesignSystem.bodyMedium.copyWith(
+                                      color: AppDesignSystem.warmBrown,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
+                              ),
 
-                                SizedBox(width: AppDesignSystem.spaceSM),
+                              const SizedBox(width: AppDesignSystem.spaceSM),
 
-                                // Filter button
-                                Container(
-                                  height: 44,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppDesignSystem.spaceMD,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppDesignSystem.surfaceVariant
-                                        .withValues(alpha: 0.7),
-                                    borderRadius: BorderRadius.circular(22),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.tune,
-                                        size: 18,
-                                        color: AppDesignSystem.onSurfaceVariant,
-                                      ),
-                                      SizedBox(width: AppDesignSystem.spaceXS),
-                                      Text(
-                                        'Filter',
-                                        style: AppDesignSystem.labelMedium
-                                            .copyWith(
-                                              color:
-                                                  AppDesignSystem
-                                                      .onSurfaceVariant,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                      ),
+                              // Filter button
+                              Container(
+                                height: 48,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppDesignSystem.spaceMD,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      AppDesignSystem.warmGold,
+                                      Color(0xFFE5C158),
                                     ],
                                   ),
+                                  borderRadius: BorderRadius.circular(24),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          )
-                          : SizedBox.shrink(),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.tune_rounded,
+                                      size: 18,
+                                      color: Colors.black87,
+                                    ),
+                                    const SizedBox(width: AppDesignSystem.spaceXS),
+                                    Text(
+                                      'Filter',
+                                      style: AppDesignSystem.labelMedium.copyWith(
+                                        color: Colors.black87,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -359,8 +409,10 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                 ),
               ),
             ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

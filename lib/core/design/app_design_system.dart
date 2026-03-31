@@ -583,6 +583,9 @@ class AppDesignSystem {
     return Theme.of(context).brightness == Brightness.dark;
   }
 
+  /// Get currency symbol based on locale (currently fixed to ETB)
+  static String getCurrencySymbol(BuildContext context) => 'ETB ';
+
   /// Get theme-aware color based on current brightness
   static Color getThemeAwareColor(
     BuildContext context, {

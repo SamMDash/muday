@@ -1,5 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_tracking_screen.dart';
@@ -95,44 +98,113 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     final String title = 'Order #$displayId';
 
     return Scaffold(
-      appBar: CustomAppBar(
-        title: title,
-        actions: [
-          if (_order != null)
-            IconButton(
-              icon: const Icon(Icons.share),
-              tooltip: 'Share Order',
-              onPressed: _shareOrderDetails,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
             ),
-          if (_order != null && !_order!.isDelivered)
-            IconButton(
-              icon:
-                  _isRefreshing
-                      ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                      : const Icon(Icons.refresh),
-              tooltip: 'Refresh',
-              onPressed: _isRefreshing ? null : _fetchOrderDetails,
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Column(
+            children: [
+              _buildAppBar(title),
+              Expanded(
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                    : _errorMessage != null
+                    ? _buildErrorView()
+                    : _order != null
+                    ? _buildOrderDetails()
+                    : _buildOrderNotFoundView(),
+              ),
+            ],
+          ),
+          if (_order != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _buildBottomBar(),
             ),
         ],
       ),
-      body:
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _errorMessage != null
-              ? _buildErrorView()
-              : _order != null
-              ? _buildOrderDetails()
-              : _buildOrderNotFoundView(),
-      bottomNavigationBar: _order != null ? _buildBottomBar() : null,
+    );
+  }
+
+  Widget _buildAppBar(String title) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Text(
+              title,
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              onPressed: () => Navigator.pop(context),
+            ),
+            actions: [
+              if (_order != null)
+                IconButton(
+                  icon: const Icon(Icons.share_rounded, color: AppDesignSystem.warmBrown),
+                  tooltip: 'Share Order',
+                  onPressed: _shareOrderDetails,
+                ),
+              if (_order != null && !_order!.isDelivered)
+                IconButton(
+                  icon: _isRefreshing
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.warmGold),
+                          ),
+                        )
+                      : const Icon(Icons.refresh_rounded, color: AppDesignSystem.warmBrown),
+                  tooltip: 'Refresh',
+                  onPressed: _isRefreshing ? null : _fetchOrderDetails,
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -141,23 +213,26 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: Colors.red, size: 60),
+          const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32.0),
             child: Text(
               'Error: $_errorMessage',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.red),
+              style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.error),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: _fetchOrderDetails,
             icon: const Icon(Icons.refresh),
             label: const Text('Try Again'),
             style: ElevatedButton.styleFrom(
+              backgroundColor: AppDesignSystem.warmGold,
+              foregroundColor: Colors.black87,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
         ],
@@ -195,127 +270,130 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildOrderHeader() {
     final formattedDate = DateFormat.yMMMd().format(_order!.createdAt);
 
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Order ID',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                      ),
-                      const SizedBox(height: 4),
-                      SelectableText(
-                        widget.orderId,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(_order!.status).withAlpha(25),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: _getStatusColor(_order!.status)),
-                  ),
-                  child: Text(
-                    _order!.status.toUpperCase(),
-                    style: TextStyle(
-                      color: _getStatusColor(_order!.status),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Order ID',
+                          style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+                        ),
+                        const SizedBox(height: 4),
+                        SelectableText(
+                          widget.orderId,
+                          style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            const Divider(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Date Placed',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                  _buildStatusBadge(_order!.status),
+                ],
+              ),
+              const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+              Row(
+                children: [
+                  _buildHeaderInfoItem('Date Placed', formattedDate),
+                  _buildHeaderInfoItem('Items', '${_order!.orderItems.length}'),
+                  _buildHeaderInfoItem(
+                    'Total',
+                    PriceDisplay(
+                      _order!.totalPrice,
+                      sourceCurrency: 'ETB',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: AppDesignSystem.warmBrown,
                       ),
-                      const SizedBox(height: 4),
-                      Text(formattedDate),
-                    ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Items',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                      ),
-                      const SizedBox(height: 4),
-                      Text('${_order!.orderItems.length}'),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Total',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                      ),
-                      const SizedBox(height: 4),
-                      PriceDisplay(
-                        _order!.totalPrice,
-                        sourceCurrency: 'ETB',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderInfoItem(String label, dynamic value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+          ),
+          const SizedBox(height: 4),
+          if (value is Widget) value else Text(
+            value.toString(),
+            style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(String status) {
+    final color = _getStatusColor(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w900,
+          fontSize: 11,
+          letterSpacing: 0.5,
         ),
       ),
     );
   }
 
   Widget _buildOrderStatus() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Order Status',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            _buildTimeline(),
-          ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Order Tracking',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              ),
+              const SizedBox(height: 24),
+              _buildTimeline(),
+            ],
+          ),
         ),
       ),
     );
@@ -382,32 +460,45 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     bool isLast = false,
     bool isComplete = false,
   }) {
-    final textColor = isComplete ? Colors.black : Colors.grey;
+    final textColor = isComplete ? AppDesignSystem.warmBrown : AppDesignSystem.warmBrown.withValues(alpha: 0.4);
+    final indicatorColor = isComplete ? AppDesignSystem.warmGold : Colors.white.withValues(alpha: 0.2);
 
     return TimelineTile(
       alignment: TimelineAlign.start,
       isFirst: isFirst,
       isLast: isLast,
       indicatorStyle: IndicatorStyle(
-        width: 30,
-        height: 30,
+        width: 32,
+        height: 32,
         indicator: Container(
           decoration: BoxDecoration(
-            color: isComplete ? Colors.green : Colors.grey.shade200,
+            color: indicatorColor,
             shape: BoxShape.circle,
+            border: Border.all(
+              color: isComplete ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              width: 2,
+            ),
+            boxShadow: isComplete ? [
+              BoxShadow(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                blurRadius: 8,
+              )
+            ] : null,
           ),
           child: Icon(
             icon,
-            color: isComplete ? Colors.white : Colors.grey,
-            size: 16,
+            color: isComplete ? Colors.black87 : AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+            size: 14,
           ),
         ),
       ),
       beforeLineStyle: LineStyle(
-        color: isComplete ? Colors.green : Colors.grey.shade300,
+        color: isComplete ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+        thickness: 2,
       ),
       afterLineStyle: LineStyle(
-        color: isComplete && !isLast ? Colors.green : Colors.grey.shade300,
+        color: isComplete && !isLast ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+        thickness: 2,
       ),
       endChild: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -416,14 +507,17 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           children: [
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
+              style: AppDesignSystem.bodyMedium.copyWith(
+                fontWeight: isComplete ? FontWeight.w900 : FontWeight.w600,
+                color: textColor,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 12,
-                color: textColor.withAlpha(204), // 0.8 opacity equivalent
+              style: AppDesignSystem.labelSmall.copyWith(
+                color: textColor.withValues(alpha: 0.6),
+                fontSize: 11,
               ),
             ),
           ],
@@ -433,325 +527,268 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildOrderItems() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Items',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _order!.orderItems.length,
-              separatorBuilder: (context, index) => const Divider(height: 24),
-              itemBuilder: (context, index) {
-                final item = _order!.orderItems[index];
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child:
-                          item.image.isNotEmpty
-                              ? Image.network(
-                                normalizeImageUrlForDisplay(item.image),
-                                width: 60,
-                                height: 60,
-                                fit: BoxFit.cover,
-                                errorBuilder:
-                                    (context, error, stackTrace) => Container(
-                                      width: 60,
-                                      height: 60,
-                                      color: Colors.grey[200],
-                                      child: const Icon(
-                                        Icons.image_not_supported,
-                                      ),
-                                    ),
-                              )
-                              : Container(
-                                width: 60,
-                                height: 60,
-                                color: Colors.grey[200],
-                                child: const Icon(Icons.image_not_supported),
-                              ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.name,
-                            style: const TextStyle(fontWeight: FontWeight.w500),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Qty: ${item.qty}',
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        PriceDisplay(
-                          item.price,
-                          sourceCurrency: 'ETB',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Items Summary',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              ),
+              const SizedBox(height: 20),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _order!.orderItems.length,
+                separatorBuilder: (context, index) => const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.1),
+                itemBuilder: (context, index) {
+                  final item = _order!.orderItems[index];
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: item.image.isNotEmpty
+                              ? Image.network(
+                                  normalizeImageUrlForDisplay(item.image),
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => _buildItemPlaceholder(),
+                                )
+                              : _buildItemPlaceholder(),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Total: ',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 13,
-                              ),
+                            Text(
+                              item.name,
+                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
                             ),
-                            PriceDisplay(
-                              item.price * item.qty,
-                              sourceCurrency: 'ETB',
-                              style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 13,
-                              ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Quantity: ${item.qty}',
+                              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          PriceDisplay(
+                            item.price,
+                            sourceCurrency: 'ETB',
+                            style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'ETB ${item.price * item.qty}',
+                            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  Widget _buildItemPlaceholder() {
+    return Container(
+      width: 64,
+      height: 64,
+      color: Colors.white.withValues(alpha: 0.2),
+      child: const Icon(Icons.image_not_supported_rounded, color: AppDesignSystem.warmGold),
+    );
+  }
+
   Widget _buildShippingInfo() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Shipping Information',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                if (_order!.trackingNumber != null)
-                  TextButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  OrderTrackingScreen(orderId: widget.orderId),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.location_on, size: 18),
-                    label: const Text('Track'),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 0),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Logistics',
+                    style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
                   ),
+                  if (_order!.trackingNumber != null)
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.location_on_rounded, size: 18, color: AppDesignSystem.warmGold),
+                      label: Text('Track Live', style: TextStyle(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w800, fontSize: 12)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildInfoRow(
+                title: 'Address',
+                value: _order!.shippingAddress.fullAddress,
+              ),
+              if (_order!.trackingNumber != null) ...[
+                const SizedBox(height: 12),
+                _buildInfoRow(
+                  title: 'Tracking #',
+                  value: _order!.trackingNumber!,
+                  isSelectable: true,
+                ),
               ],
-            ),
-            const SizedBox(height: 16),
-            _buildInfoRow(
-              title: 'Address',
-              value: _order!.shippingAddress.fullAddress,
-            ),
-            if (_order!.trackingNumber != null) ...[
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                title: 'Tracking Number',
-                value: _order!.trackingNumber!,
-                isSelectable: true,
-              ),
             ],
-            if (_order!.deliveredAt != null) ...[
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                title: 'Delivered On',
-                value: DateFormat.yMMMd().add_jm().format(_order!.deliveredAt!),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildPaymentInfo() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Payment Information',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            _buildInfoRow(
-              title: 'Payment Method',
-              value: _order!.paymentMethod,
-              icon: _getPaymentIcon(_order!.paymentMethod),
-            ),
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              title: 'Payment Status',
-              value: _order!.isPaid ? 'Paid' : 'Pending',
-              valueColor: _order!.isPaid ? Colors.green : Colors.orange,
-              icon: _order!.isPaid ? Icons.check_circle : Icons.pending,
-            ),
-            if (_order!.isPaid && _order!.paidAt != null) ...[
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Financials',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              ),
+              const SizedBox(height: 16),
+              _buildInfoRow(
+                title: 'Method',
+                value: _order!.paymentMethod,
+                icon: _getPaymentIcon(_order!.paymentMethod),
+              ),
               const SizedBox(height: 12),
               _buildInfoRow(
-                title: 'Paid On',
-                value: DateFormat.yMMMd().add_jm().format(_order!.paidAt!),
+                title: 'Status',
+                value: _order!.isPaid ? 'Settled' : 'Pending',
+                valueColor: _order!.isPaid ? Colors.green : AppDesignSystem.warmGold,
+                icon: _order!.isPaid ? Icons.verified_rounded : Icons.pending_actions_rounded,
               ),
             ],
-            if (_order!.paymentResult != null) ...[
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                title: 'Transaction ID',
-                value: _order!.paymentResult!.id,
-                isSelectable: true,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildOrderSummary() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Order Summary',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Items Total',
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
-                ),
-                PriceDisplay(
-                  _calculateItemsTotal(),
-                  sourceCurrency: 'ETB',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Financial Summary',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              ),
+              const SizedBox(height: 16),
+              _buildSummaryRow('Net Items', _calculateItemsTotal()),
+              _buildSummaryRow('Taxation', _order!.taxPrice),
+              _buildSummaryRow(
+                'Logistics Fee', 
+                _order!.shippingPrice, 
+                isFree: _order!.shippingPrice == 0
+              ),
+              const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Grand Total',
+                    style: AppDesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Tax',
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
-                ),
-                PriceDisplay(
-                  _order!.taxPrice,
-                  sourceCurrency: 'ETB',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Shipping',
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
-                ),
-                if (_order!.shippingPrice > 0)
                   PriceDisplay(
-                    _order!.shippingPrice,
+                    _order!.totalPrice,
                     sourceCurrency: 'ETB',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
+                    style: AppDesignSystem.titleLarge.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: AppDesignSystem.warmGold,
                     ),
-                  )
-                else
-                  const Text(
-                    'Free',
-                    style: TextStyle(color: Colors.green, fontSize: 14),
                   ),
-              ],
-            ),
-            const Divider(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Total',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                PriceDisplay(
-                  _order!.totalPrice,
-                  sourceCurrency: 'ETB',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: Theme.of(context).primaryColor,
-                  ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, double amount, {bool isFree = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6))),
+          isFree 
+            ? Text('Complimentary', style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green, fontWeight: FontWeight.w700))
+            : PriceDisplay(
+                amount,
+                sourceCurrency: 'ETB',
+                style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+              ),
+        ],
       ),
     );
   }
@@ -767,36 +804,35 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 120,
+          width: 90,
           child: Text(
             title,
-            style: TextStyle(color: Colors.grey[600], fontSize: 14),
+            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
           ),
         ),
         Expanded(
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: valueColor),
+                Icon(icon, size: 14, color: valueColor ?? AppDesignSystem.warmGold),
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child:
-                    isSelectable
-                        ? SelectableText(
-                          value,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: valueColor,
-                          ),
-                        )
-                        : Text(
-                          value,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: valueColor,
-                          ),
+                child: isSelectable
+                    ? SelectableText(
+                        value,
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: valueColor ?? AppDesignSystem.warmBrown,
                         ),
+                      )
+                    : Text(
+                        value,
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: valueColor ?? AppDesignSystem.warmBrown,
+                        ),
+                      ),
               ),
             ],
           ),
@@ -849,81 +885,114 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(13), // 0.05 opacity equivalent
-            blurRadius: 10,
-            offset: const Offset(0, -5),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.5),
+            border: Border(
+              top: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 1),
+            ),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          if (_order!.trackingNumber != null)
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              OrderTrackingScreen(orderId: widget.orderId),
+          child: Row(
+            children: [
+              if (_order!.trackingNumber != null)
+                Expanded(
+                  child: Container(
+                    height: 54,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                  );
-                },
-                icon: const Icon(Icons.location_on),
-                label: const Text('Track Package'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.location_on_rounded, color: Colors.black87),
+                      label: const Text('Track Live'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: Colors.black87,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          if (!_order!.isPaid)
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () async {
-                  // Use Navigator to go to payment screen
-                  final result = await Navigator.of(context).pushNamed(
-                    '/payment',
-                    arguments: {
-                      'amount': _order!.totalPrice,
-                      'orderId': widget.orderId,
-                    },
-                  );
-
-                  if (result == true && mounted) {
-                    // Payment was successful, refresh order details
-                    _fetchOrderDetails();
-                  }
-                },
-                icon: const Icon(Icons.payment),
-                label: const Text('Pay Now'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+              if (!_order!.isPaid)
+                Expanded(
+                  child: Container(
+                    height: 54,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        final result = await Navigator.of(context).pushNamed(
+                          '/payment',
+                          arguments: {
+                            'amount': _order!.totalPrice,
+                            'orderId': widget.orderId,
+                          },
+                        );
+                        if (result == true && mounted) {
+                          _fetchOrderDetails();
+                        }
+                      },
+                      icon: const Icon(Icons.payment_rounded, color: Colors.black87),
+                      label: const Text('Complete Payment'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: Colors.black87,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          if (_order!.isPaid && _order!.trackingNumber == null)
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _fetchOrderDetails,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Check Status'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+              if (_order!.isPaid && _order!.trackingNumber == null)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _fetchOrderDetails,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Check Progress'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppDesignSystem.warmBrown,
+                      side: const BorderSide(color: AppDesignSystem.warmGold),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

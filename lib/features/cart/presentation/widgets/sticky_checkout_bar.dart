@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
@@ -28,18 +30,27 @@ class StickyCheckoutBar extends ConsumerWidget {
     final isLoggedInPendingPayment =
         authState.user != null && authState.pendingRegistrationFee;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.7),
+            border: Border(
+              top: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: SafeArea(
+          child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -51,16 +62,19 @@ class StickyCheckoutBar extends ConsumerWidget {
                 height: 44, // Reduced from 54 to make checkout bar more compact
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Colors.black, Colors.grey],
+                    colors: [
+                      AppDesignSystem.warmGold,
+                      Color(0xFFE5C158),
+                    ],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
                   borderRadius: BorderRadius.circular(27),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
+                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
                       blurRadius: 8,
-                      offset: const Offset(0, 2),
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
@@ -118,19 +132,19 @@ class StickyCheckoutBar extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
-                        'Checkout',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      Text(
+                        'Proceed to Checkout',
+                        style: AppDesignSystem.labelLarge.copyWith(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Icon(
-                        Icons.arrow_forward,
-                        color: Colors.white.withValues(alpha: 0.9),
-                        size: 20,
+                        Icons.chevron_right_rounded,
+                        color: Colors.black.withValues(alpha: 0.7),
+                        size: 24,
                       ),
                     ],
                   ),
@@ -149,9 +163,11 @@ class StickyCheckoutBar extends ConsumerWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.grey[50],
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey[200]!),
+                    border: Border.all(
+                      color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -190,8 +206,10 @@ class StickyCheckoutBar extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   void _showPriceBreakdown(BuildContext context) {
     showModalBottomSheet(

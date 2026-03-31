@@ -1,4 +1,5 @@
 import 'dart:io' show SocketException;
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
 import '../../services/auth_service.dart';
+import 'package:zemen/shared/widgets/app_logo.dart';
 
 final logger = Logger();
 
@@ -30,6 +32,11 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   String? _errorMessage;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+
+  // Warm palette derived from the Ethiopian illustration background
+  static const Color _warmCream = Color(0xFFF5EDE6);
+  static const Color _warmGold = Color(0xFFC8956C);
+  static const Color _warmBrown = Color(0xFF7A4A2E);
 
   @override
   void initState() {
@@ -121,7 +128,6 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
-    final theme = Theme.of(context);
 
     if (authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -129,260 +135,361 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       });
     }
 
+    // Input decoration theme to be applied consistently
+    final inputDecoration = InputDecoration(
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: 0.50),
+      labelStyle: const TextStyle(color: _warmBrown),
+      hintStyle: TextStyle(color: _warmBrown.withValues(alpha: 0.50)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: _warmGold.withValues(alpha: 0.50),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: _warmBrown,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: Theme.of(context).colorScheme.error,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: Theme.of(context).colorScheme.error,
+          width: 1.5,
+        ),
+      ),
+      contentPadding: const EdgeInsets.symmetric(
+        vertical: 18,
+        horizontal: 16,
+      ),
+    );
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 60),
-
-                // Simple brand text
-                Center(
-                  child: Text(
-                    'Join Zemen',
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w300,
-                      color: Colors.black,
-                      fontSize: 32,
-                      letterSpacing: 2,
-                    ),
-                  ),
+      backgroundColor: _warmCream,
+      body: Stack(
+        children: [
+          // ── Background Pattern ──
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          ),
+          // ── Warm Veil Gradient ──
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    _warmCream.withValues(alpha: 0.72),
+                    _warmCream.withValues(alpha: 0.30),
+                    _warmCream.withValues(alpha: 0.55),
+                    _warmCream.withValues(alpha: 0.88),
+                  ],
+                  stops: const [0.0, 0.25, 0.60, 1.0],
                 ),
-                const SizedBox(height: 60),
-
-                // Name Field
-                TextFormField(
-                  controller: _nameController,
-                  decoration: InputDecoration(
-                    hintText: 'Full Name',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 18,
-                      horizontal: 16,
-                    ),
-                  ),
-                  keyboardType: TextInputType.name,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Email Field
-                TextFormField(
-                  controller: _emailController,
-                  decoration: InputDecoration(
-                    hintText: 'Email',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 18,
-                      horizontal: 16,
-                    ),
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    final emailRegExp = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-                    if (!emailRegExp.hasMatch(value)) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Password Field
-                TextFormField(
-                  controller: _passwordController,
-                  decoration: InputDecoration(
-                    hintText: 'Password',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 18,
-                      horizontal: 16,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: Colors.grey[600],
+              ),
+            ),
+          ),
+          
+          // ── Foreground Content ──
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Brand logo floating above the card
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.70),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _warmBrown.withValues(alpha: 0.1),
+                              blurRadius: 16,
+                            ),
+                          ],
+                        ),
+                        child: AppLogo(height: 54),
                       ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
                     ),
-                  ),
-                  obscureText: _obscurePassword,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter a password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
+                    const SizedBox(height: 32),
 
-                // Confirm Password Field
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  decoration: InputDecoration(
-                    hintText: 'Confirm Password',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 18,
-                      horizontal: 16,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscureConfirmPassword
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: Colors.grey[600],
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscureConfirmPassword = !_obscureConfirmPassword;
-                        });
-                      },
-                    ),
-                  ),
-                  obscureText: _obscureConfirmPassword,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Passwords don\'t match';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 24),
-
-                // Error Message
-                if (_errorMessage != null || authState.errorMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      _errorMessage ?? authState.errorMessage ?? '',
-                      style: TextStyle(color: Colors.grey[800], fontSize: 14),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-
-                // Register Button
-                SizedBox(
-                  height: 50,
-                  width: double.infinity,
-                  child:
-                      _isLoading || authState.isLoading
-                          ? const Center(
-                            child: CircularProgressIndicator(
-                              color: Colors.black,
+                    // Glassmorphic Card
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        child: Container(
+                          padding: const EdgeInsets.all(28.0),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(
+                              color: _warmGold.withValues(alpha: 0.30),
+                              width: 1,
                             ),
-                          )
-                          : ElevatedButton(
-                            onPressed: _register,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.black,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _warmBrown.withValues(alpha: 0.12),
+                                blurRadius: 32,
+                                offset: const Offset(0, 12),
                               ),
-                            ),
-                            child: const Text(
-                              'Join',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                            ],
                           ),
-                ),
-                const SizedBox(height: 24),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  'Join Zemen',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: _warmBrown,
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.1,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Create your account to continue',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: _warmBrown.withValues(alpha: 0.72),
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                                const SizedBox(height: 32),
 
-                // Seller Registration Link
-                // Temporarily commented out - Only admins can register sellers via admin dashboard
-                /*
-                Center(
-                  child: Column(
-                    children: [
-                      Text(
-                        'Want to sell on Zemen?',
-                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                      ),
-                      TextButton(
-                        onPressed:
-                            () => GoRouter.of(
-                              context,
-                            ).goNamed('sellerRegistration'),
-                        child: const Text(
-                          'Become a Seller',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
+                                // Name Field
+                                TextFormField(
+                                  controller: _nameController,
+                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  decoration: inputDecoration.copyWith(
+                                    hintText: 'Full Name',
+                                    prefixIcon: Icon(Icons.person_outline, color: _warmBrown.withValues(alpha: 0.70)),
+                                  ),
+                                  keyboardType: TextInputType.name,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter your name';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+
+                                // Email Field
+                                TextFormField(
+                                  controller: _emailController,
+                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  decoration: inputDecoration.copyWith(
+                                    hintText: 'Email Address',
+                                    prefixIcon: Icon(Icons.email_outlined, color: _warmBrown.withValues(alpha: 0.70)),
+                                  ),
+                                  keyboardType: TextInputType.emailAddress,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter your email';
+                                    }
+                                    final emailRegExp = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                                    if (!emailRegExp.hasMatch(value)) {
+                                      return 'Please enter a valid email address';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+
+                                // Password Field
+                                TextFormField(
+                                  controller: _passwordController,
+                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  decoration: inputDecoration.copyWith(
+                                    hintText: 'Password',
+                                    prefixIcon: Icon(Icons.lock_outline, color: _warmBrown.withValues(alpha: 0.70)),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility
+                                            : Icons.visibility_off,
+                                        color: _warmBrown.withValues(alpha: 0.70),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _obscurePassword = !_obscurePassword;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                  obscureText: _obscurePassword,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter a password';
+                                    }
+                                    if (value.length < 6) {
+                                      return 'Password must be at least 6 characters';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+
+                                // Confirm Password Field
+                                TextFormField(
+                                  controller: _confirmPasswordController,
+                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  decoration: inputDecoration.copyWith(
+                                    hintText: 'Confirm Password',
+                                    prefixIcon: Icon(Icons.lock_reset, color: _warmBrown.withValues(alpha: 0.70)),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(
+                                        _obscureConfirmPassword
+                                            ? Icons.visibility
+                                            : Icons.visibility_off,
+                                        color: _warmBrown.withValues(alpha: 0.70),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _obscureConfirmPassword = !_obscureConfirmPassword;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                  obscureText: _obscureConfirmPassword,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please confirm your password';
+                                    }
+                                    if (value != _passwordController.text) {
+                                      return 'Passwords don\'t match';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                const SizedBox(height: 32),
+
+                                // Register Button
+                                SizedBox(
+                                  height: 52,
+                                  child: _isLoading || authState.isLoading
+                                      ? Center(
+                                          child: CircularProgressIndicator(
+                                            color: _warmBrown,
+                                          ),
+                                        )
+                                      : DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(
+                                              colors: [_warmGold, _warmBrown],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                            ),
+                                            borderRadius: BorderRadius.circular(16),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: _warmGold.withValues(alpha: 0.40),
+                                                blurRadius: 16,
+                                                offset: const Offset(0, 6),
+                                              ),
+                                            ],
+                                          ),
+                                          child: ElevatedButton(
+                                            onPressed: _register,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.transparent,
+                                              shadowColor: Colors.transparent,
+                                              foregroundColor: Colors.white,
+                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(16),
+                                              ),
+                                            ),
+                                            child: const Text(
+                                              'Join',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                ),
+
+                                // Error Message
+                                if (_errorMessage != null || authState.errorMessage != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 16),
+                                    child: Text(
+                                      _errorMessage ?? authState.errorMessage ?? '',
+                                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13, fontWeight: FontWeight.w500),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                const SizedBox(height: 24),
+
+                                // Login Link
+                                Center(
+                                  child: TextButton(
+                                    onPressed: () => GoRouter.of(context).goNamed('login'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: _warmBrown,
+                                    ),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        text: "Already have an account? ",
+                                        style: TextStyle(
+                                          color: _warmBrown.withValues(alpha: 0.70), 
+                                          fontSize: 14, 
+                                          fontWeight: FontWeight.w500
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text: "Sign In",
+                                            style: const TextStyle(
+                                              color: _warmBrown,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                */
-                const SizedBox(height: 8),
-
-                // Login Link
-                Center(
-                  child: TextButton(
-                    onPressed: () => GoRouter.of(context).goNamed('login'),
-                    child: const Text(
-                      'Already have an account?',
-                      style: TextStyle(color: Colors.black, fontSize: 14),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

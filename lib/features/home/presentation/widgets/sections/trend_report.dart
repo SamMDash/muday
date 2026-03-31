@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,10 +105,21 @@ class _TrendReportState extends ConsumerState<TrendReport> {
             ? _fetchedTrendingProducts
             : widget.trendingProducts;
 
-    return Container(
-      color: AppDesignSystem.surface,
-      padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
-      child: Column(
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.6),
+            border: Border.symmetric(
+              horizontal: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                width: 1,
+              ),
+            ),
+          ),
+          padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header with trending indicator
@@ -227,8 +239,10 @@ class _TrendReportState extends ConsumerState<TrendReport> {
             ),
         ],
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   Widget _buildProductTrendCard(BuildContext context, dynamic product) {
     final imageUrl =
@@ -368,7 +382,15 @@ class _TrendReportState extends ConsumerState<TrendReport> {
               // Product info
               Container(
                 padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                color: AppDesignSystem.surface,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  border: Border(
+                    top: BorderSide(
+                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                      width: 1,
+                    ),
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

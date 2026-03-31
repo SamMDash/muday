@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
@@ -227,17 +228,29 @@ class ShopByBrandSection extends ConsumerWidget {
             ? filteredSellers.take(maxItems!).toList()
             : filteredSellers;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
-        ),
-        vertical: AppDesignSystem.spaceLG,
-      ),
-      child: Column(
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.5),
+            border: Border.symmetric(
+              horizontal: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                width: 1,
+              ),
+            ),
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppDesignSystem.getResponsiveValue(
+              context,
+              mobile: AppDesignSystem.spaceLG,
+              tablet: AppDesignSystem.spaceXL,
+              desktop: AppDesignSystem.space2XL,
+            ),
+            vertical: AppDesignSystem.spaceLG,
+          ),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionHeader(context),
@@ -251,16 +264,18 @@ class ShopByBrandSection extends ConsumerWidget {
               mainAxisSpacing: spacing,
               childAspectRatio: 0.85,
             ),
-            itemCount: displaySellers.length,
-            itemBuilder: (context, index) {
-              final seller = displaySellers[index];
-              return _SellerCardWidget(seller: seller);
-            },
-          ),
-        ],
+              itemCount: displaySellers.length,
+              itemBuilder: (context, index) {
+                final seller = displaySellers[index];
+                return _SellerCardWidget(seller: seller);
+              },
+            ),
+          ],
+        ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildSectionHeader(BuildContext context) {
     return Row(
@@ -324,13 +339,16 @@ class ShopByBrandSection extends ConsumerWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceXL),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppDesignSystem.space2XL,
+        horizontal: AppDesignSystem.spaceXL,
+      ),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: Colors.white.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
         border: Border.all(
-          color: AppDesignSystem.outline.withValues(alpha: 0.05),
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
         ),
       ),
       child: Column(
@@ -338,16 +356,16 @@ class ShopByBrandSection extends ConsumerWidget {
           Icon(
             Icons.storefront_outlined,
             size: 48,
-            color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.3),
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.5),
           ),
-          SizedBox(height: AppDesignSystem.spaceMD),
+          const SizedBox(height: AppDesignSystem.spaceMD),
           Text(
             activePrimaryCategory == null
                 ? 'Curating elite brands for you'
                 : 'No $activePrimaryCategory artisans found',
             style: AppDesignSystem.bodyMedium.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
+              color: AppDesignSystem.warmBrown,
+              fontWeight: FontWeight.w600,
             ),
             textAlign: TextAlign.center,
           ),

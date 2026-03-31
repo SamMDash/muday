@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -19,28 +21,72 @@ class CartItemWidget extends ConsumerWidget {
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Product image
-          _buildProductImage(),
-          const SizedBox(width: 16),
-
-          // Product details
-          Expanded(
-            child: Column(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                width: 1,
+              ),
+            ),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildProductInfo(),
-                const SizedBox(height: 8),
-                _buildSizeColorSelector(context),
-                const SizedBox(height: 12),
-                _buildQuantityAndActions(cartNotifier, context),
+                // Product image
+                _buildProductImage(),
+                const SizedBox(width: 16),
+
+                // Product details
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildProductInfo(context),
+                      const SizedBox(height: 8),
+                      // Size/Color display
+                      if (item.color.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            item.color.first.toUpperCase(),
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              color: AppDesignSystem.warmBrown,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      _buildQuantityAndActions(cartNotifier, context),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -49,52 +95,69 @@ class CartItemWidget extends ConsumerWidget {
     return RepaintBoundary(
       child: Container(
         width: 100,
-        height: 120,
+        height: 125,
         decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(8),
+          color: AppDesignSystem.warmCream.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child:
-            item.imageUrl.isNotEmpty
-                ? ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    normalizeImageUrlForDisplay(item.imageUrl),
-                    fit: BoxFit.cover,
-                    cacheWidth: 200,
-                    cacheHeight: 240,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey[200],
-                        child: const Icon(
-                          Icons.image,
-                          color: Colors.grey,
-                          size: 40,
-                        ),
-                      );
-                    },
-                  ),
-                )
-                : const Icon(Icons.image, color: Colors.grey, size: 40),
+        child: item.imageUrl.isNotEmpty
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  normalizeImageUrlForDisplay(item.imageUrl),
+                  fit: BoxFit.cover,
+                  cacheWidth: 200,
+                  cacheHeight: 250,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Center(
+                      child: Icon(
+                        Icons.shopping_bag_rounded,
+                        color: AppDesignSystem.warmGold,
+                        size: 32,
+                      ),
+                    );
+                  },
+                ),
+              )
+            : const Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold, size: 32),
       ),
     );
   }
 
-  Widget _buildProductInfo() {
+  Widget _buildProductInfo(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          item.name,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          item.name.toUpperCase(),
+          style: AppDesignSystem.labelMedium.copyWith(
+            fontWeight: FontWeight.w900,
+            color: AppDesignSystem.warmBrown,
+            fontSize: 13,
+            letterSpacing: 0.5,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 4),
+        if (item.brand.isNotEmpty)
+          Text(
+            item.brand,
+            style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.warmGold,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        const SizedBox(height: 6),
         Row(
           children: [
             PriceDisplay(
               item.price,
               sourceCurrency: item.currency,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: AppDesignSystem.titleSmall.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w900,
+              ),
             ),
             const SizedBox(width: 8),
             if (item.discount > 0)
@@ -102,86 +165,14 @@ class CartItemWidget extends ConsumerWidget {
                 item.price / (1 - (item.discount / 100)),
                 sourceCurrency: item.currency,
                 style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
+                  fontSize: 12,
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.45),
+                  fontWeight: FontWeight.w500,
                   decoration: TextDecoration.lineThrough,
+                  decorationThickness: 1.5,
                 ),
               ),
           ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSizeColorSelector(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        GestureDetector(
-          onTap: () => _showEditItemSheet(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey[300]!),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.color.isNotEmpty ? item.color.first : '-',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Icon(
-                  Icons.keyboard_arrow_down,
-                  size: 16,
-                  color: Colors.grey[600],
-                ),
-              ],
-            ),
-          ),
-        ),
-        GestureDetector(
-          onTap: () => _showEditItemSheet(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey[300]!),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color:
-                        item.color.isNotEmpty
-                            ? _getColorFromName(item.color.first)
-                            : Colors.grey[300],
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.grey[500]!, width: 1),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  item.color.isNotEmpty ? item.color.first : '-',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ],
     );
@@ -194,36 +185,54 @@ class CartItemWidget extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            _buildQuantityButton(
-              icon: Icons.remove,
-              onTap: () => _handleDecreaseQuantity(cartNotifier, context),
-            ),
-            const SizedBox(width: 16),
-            Text(
-              '${item.quantity}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(width: 16),
-            _buildQuantityButton(
-              icon: Icons.add,
-              onTap: () => cartNotifier.increaseQuantity(item.productId),
-            ),
-          ],
-        ),
-        GestureDetector(
-          onTap: () => _moveToWishlist(cartNotifier, context),
+        // Premium Quantity Controls
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Row(
             children: [
-              const Text(
-                'Move to Wishlist',
-                style: TextStyle(fontSize: 14, color: Colors.black87),
+              _buildQuantityButton(
+                icon: Icons.remove_rounded,
+                onTap: () => _handleDecreaseQuantity(cartNotifier, context),
               ),
-              const SizedBox(width: 4),
-              Icon(Icons.favorite_border, size: 18, color: Colors.grey[600]),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Text(
+                  '${item.quantity}',
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              _buildQuantityButton(
+                icon: Icons.add_rounded,
+                onTap: () => cartNotifier.increaseQuantity(item.productId),
+                isPrimary: true,
+              ),
             ],
           ),
+        ),
+        
+        // Circular action buttons
+        Row(
+          children: [
+            _buildActionButton(
+              icon: Icons.favorite_border_rounded,
+              onTap: () => _moveToWishlist(cartNotifier, context),
+              tooltip: 'Move to Wishlist',
+            ),
+            const SizedBox(width: 8),
+            _buildActionButton(
+              icon: Icons.delete_outline_rounded,
+              onTap: () => _showRemoveConfirmation(cartNotifier, context),
+              tooltip: 'Remove',
+              isDelete: true,
+            ),
+          ],
         ),
       ],
     );
@@ -232,17 +241,50 @@ class CartItemWidget extends ConsumerWidget {
   Widget _buildQuantityButton({
     required IconData icon,
     required VoidCallback onTap,
+    bool isPrimary = false,
   }) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey[300]!),
-          borderRadius: BorderRadius.circular(16),
+          color: isPrimary ? AppDesignSystem.warmGold : Colors.transparent,
+          shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 16),
+        child: Icon(
+          icon,
+          size: 16,
+          color: isPrimary ? Colors.black87 : AppDesignSystem.warmBrown,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    required String tooltip,
+    bool isDelete = false,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: (isDelete ? AppDesignSystem.error : AppDesignSystem.warmGold).withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: isDelete ? AppDesignSystem.error : AppDesignSystem.warmGold,
+          ),
+        ),
       ),
     );
   }
@@ -261,9 +303,15 @@ class CartItemWidget extends ConsumerWidget {
   void _moveToWishlist(CartNotifier cartNotifier, BuildContext context) {
     cartNotifier.removeFromCart(item.productId);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Item moved to wishlist'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(
+          'Moved to Wishlist',
+          style: AppDesignSystem.labelMedium.copyWith(color: Colors.white),
+        ),
+        backgroundColor: AppDesignSystem.warmBrown,
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }

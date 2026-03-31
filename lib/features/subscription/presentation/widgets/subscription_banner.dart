@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,28 +74,38 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
       height = 380;
     }
 
-    return Container(
-      margin: EdgeInsets.all(AppDesignSystem.spaceMD),
-      height: height,
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warmCream,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          margin: EdgeInsets.all(AppDesignSystem.spaceMD),
+          height: height,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Main content area with text left, image right (always)
-          Expanded(child: _buildLayout(context, isSubscribed)),
+          child: Column(
+            children: [
+              // Main content area with text left, image right (always)
+              Expanded(child: _buildLayout(context, isSubscribed)),
 
-          // Decorative Ethiopian pattern border
-          _buildDecorativeBorder(),
-        ],
+              // Decorative Ethiopian pattern border
+              _buildDecorativeBorder(),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -237,11 +248,11 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Colors.black.withValues(alpha: 0.6), // Dim left
-                  Colors.black.withValues(alpha: 0.3), // Medium
+                  AppDesignSystem.warmCream.withValues(alpha: 0.7), // Blend left
+                  AppDesignSystem.warmCream.withValues(alpha: 0.3), // Medium
                   Colors.transparent, // Bright right (no overlay)
                 ],
-                stops: const [0.0, 0.4, 1.0],
+                stops: const [0.0, 0.5, 1.0],
               ),
             ),
           ),
@@ -266,30 +277,37 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   Widget _buildDecorativeBorder() {
     return Column(
       children: [
-        Container(height: 2, color: AppDesignSystem.warmGold),
         Container(
-          height: 16,
-          color: AppDesignSystem.warmGoldLight.withValues(alpha: 0.3),
+          height: 1,
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+        ),
+        Container(
+          height: 12,
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          color: Colors.white.withValues(alpha: 0.2),
           child: Row(
             children: List.generate(
-              20,
+              30,
               (index) => Expanded(
                 child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
                   decoration: BoxDecoration(
-                    color:
-                        index % 2 == 0
-                            ? AppDesignSystem.warmGold
-                            : AppDesignSystem.warmOcher,
-                    border: Border.symmetric(
-                      vertical: BorderSide(color: Colors.white, width: 0.5),
-                    ),
+                    color: index % 3 == 0
+                        ? AppDesignSystem.warmGold
+                        : index % 3 == 1
+                            ? AppDesignSystem.warmBrown.withValues(alpha: 0.6)
+                            : Colors.transparent,
+                    shape: BoxShape.circle,
                   ),
                 ),
               ),
             ),
           ),
         ),
-        Container(height: 2, color: AppDesignSystem.warmGold),
+        Container(
+          height: 1,
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+        ),
       ],
     );
   }
@@ -312,18 +330,24 @@ class SubscriptionPromptBar extends ConsumerWidget {
     final isLoggedInPendingPayment =
         authState.user != null && authState.pendingRegistrationFee;
 
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.spaceMD,
-        vertical: AppDesignSystem.spaceSM,
-      ),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warmCream,
-        border: Border(
-          top: BorderSide(color: AppDesignSystem.warmGold, width: 3),
-        ),
-      ),
-      child: Row(
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppDesignSystem.spaceMD,
+            vertical: AppDesignSystem.spaceSM,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.6),
+            border: Border(
+              top: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1.5,
+              ),
+            ),
+          ),
+          child: Row(
         children: [
           Icon(Icons.lock_outline, size: 20, color: AppDesignSystem.warmBrown),
           SizedBox(width: AppDesignSystem.spaceSM),
@@ -376,7 +400,9 @@ class SubscriptionPromptBar extends ConsumerWidget {
             ),
           ],
         ],
+        ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

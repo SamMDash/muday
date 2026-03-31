@@ -387,10 +387,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      body: Container(
-        color: AppDesignSystem.background,
-        child: SafeArea(
-          child: NestedScrollView(
+      body: Stack(
+        children: [
+          // Background pattern
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          // Warm cream veil
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.92),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Main content
+          SafeArea(
+            child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) {
               // Update scroll state directly - don't schedule it for later
               _isScrolled = innerBoxIsScrolled;
@@ -516,7 +539,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   }).toList(),
             ),
           ),
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar:
           isPreview ? const SafeArea(child: SubscriptionPromptBar()) : null,

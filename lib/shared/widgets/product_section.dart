@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -236,11 +237,59 @@ class ProductSection extends ConsumerWidget {
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
-        child: Text(
-          emptyMessage ?? 'No products found',
-          style: AppDesignSystem.bodyMedium.copyWith(
-            color: AppDesignSystem.onSurfaceVariant,
+        padding: const EdgeInsets.symmetric(
+          vertical: AppDesignSystem.space2XL,
+          horizontal: AppDesignSystem.spaceXL,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                border: Border.all(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                  width: 1.5,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.inventory_2_outlined,
+                      size: 48,
+                      color: AppDesignSystem.warmGold,
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceLG),
+                  Text(
+                    emptyMessage ?? 'No products found',
+                    style: AppDesignSystem.titleMedium.copyWith(
+                      color: AppDesignSystem.warmBrown,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceSM),
+                  Text(
+                    'We couldn\'t find any items matching your criteria. Try adjusting your filters or search terms.',
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

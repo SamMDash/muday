@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import '../providers/cart_provider.dart';
 import '../../data/models/discount.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -30,76 +32,80 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
     final cartState = ref.watch(cartProviderNotifier);
     final hasAppliedDiscount = cartState.appliedDiscount != null;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Row(
-            children: [
-              Icon(
-                hasAppliedDiscount ? Icons.local_offer : Icons.card_giftcard,
-                size: 20,
-                color: hasAppliedDiscount ? Colors.green : Colors.grey[600],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                width: 1,
               ),
-              const SizedBox(width: 8),
-              Text(
-                hasAppliedDiscount ? 'Coupon Applied' : 'Have a coupon?',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[800],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    Icon(
+                      hasAppliedDiscount ? Icons.local_offer_rounded : Icons.card_giftcard_rounded,
+                      size: 20,
+                      color: hasAppliedDiscount ? Colors.green[700] : AppDesignSystem.warmGold,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      hasAppliedDiscount ? 'CULTURAL REWARD' : 'CURATED OFFER?',
+                      style: AppDesignSystem.labelMedium.copyWith(
+                        color: AppDesignSystem.warmBrown,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 16),
+
+                // Applied discount display
+                if (hasAppliedDiscount) ...[
+                  _buildAppliedDiscount(cartState.appliedDiscount!),
+                ] else ...[
+                  // Coupon input form
+                  _buildCouponInputForm(),
+                ],
+
+                // Status messages
+                if (_errorMessage != null) ...[
+                  const SizedBox(height: 12),
+                  _buildStatusMessage(_errorMessage!, isError: true),
+                ],
+
+                if (_successMessage != null) ...[
+                  const SizedBox(height: 12),
+                  _buildStatusMessage(_successMessage!, isError: false),
+                ],
+              ],
+            ),
           ),
-
-          const SizedBox(height: 12),
-
-          // Applied discount display
-          if (hasAppliedDiscount) ...[
-            _buildAppliedDiscount(cartState.appliedDiscount!),
-          ] else ...[
-            // Coupon input form
-            _buildCouponInputForm(),
-          ],
-
-          // Status messages
-          if (_errorMessage != null) ...[
-            const SizedBox(height: 8),
-            _buildStatusMessage(_errorMessage!, isError: true),
-          ],
-
-          if (_successMessage != null) ...[
-            const SizedBox(height: 8),
-            _buildStatusMessage(_successMessage!, isError: false),
-          ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildAppliedDiscount(AppliedDiscount appliedDiscount) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.green[50],
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.green[200]!),
+        color: Colors.green.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -108,35 +114,37 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  appliedDiscount.discount.code,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.green,
+                  appliedDiscount.discount.code.toUpperCase(),
+                  style: AppDesignSystem.labelMedium.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: Colors.green[800],
+                    letterSpacing: 1.0,
                   ),
                 ),
                 Text(
                   appliedDiscount.discount.description,
-                  style: TextStyle(fontSize: 14, color: Colors.green[700]),
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: Colors.green[700],
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'You saved: ',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.green,
+                    Text(
+                      'SAVED: ',
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: Colors.green[800],
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                     PriceDisplay(
                       appliedDiscount.discountAmount,
                       sourceCurrency: 'ETB',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.green,
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: Colors.green[800],
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],
@@ -146,8 +154,8 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
           ),
           IconButton(
             onPressed: _removeCoupon,
-            icon: const Icon(Icons.close, color: Colors.green, size: 20),
-            tooltip: 'Remove coupon',
+            icon: Icon(Icons.cancel_rounded, color: Colors.green[700], size: 22),
+            tooltip: 'Remove',
           ),
         ],
       ),
@@ -161,25 +169,31 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
         Expanded(
           child: TextField(
             controller: _couponController,
+            style: AppDesignSystem.labelMedium.copyWith(
+              color: AppDesignSystem.warmBrown,
+              fontWeight: FontWeight.w700,
+            ),
             decoration: InputDecoration(
-              hintText: 'Enter coupon code',
-              hintStyle: TextStyle(color: Colors.grey[400]),
+              hintText: 'ENTER CODE',
+              hintStyle: AppDesignSystem.labelMedium.copyWith(
+                color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                fontWeight: FontWeight.w700,
+              ),
+              filled: true,
+              fillColor: AppDesignSystem.warmGold.withValues(alpha: 0.05),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey[300]!),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey[300]!),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.black),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppDesignSystem.warmGold, width: 1.5),
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
-              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
             textCapitalization: TextCapitalization.characters,
             onSubmitted: (_) => _applyCoupon(),
@@ -191,33 +205,46 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
         // Apply button
         SizedBox(
           height: 48,
-          child: ElevatedButton(
-            onPressed: _isValidating ? null : _applyCoupon,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppDesignSystem.primary,
-              foregroundColor: Colors.black, // Dark text on gold
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            child:
-                _isValidating
-                    ? const SizedBox(
+            child: ElevatedButton(
+              onPressed: _isValidating ? null : _applyCoupon,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+              ),
+              child: _isValidating
+                  ? const SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.black87),
                       ),
                     )
-                    : const Text(
-                      'Apply',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                  : Text(
+                      'APPLY',
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: Colors.black87,
+                        letterSpacing: 1.0,
                       ),
                     ),
+            ),
           ),
         ),
       ],
@@ -225,29 +252,30 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
   }
 
   Widget _buildStatusMessage(String message, {required bool isError}) {
+    final statusColor = isError ? AppDesignSystem.error : Colors.green[700]!;
+    
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isError ? Colors.red[50] : Colors.green[50],
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: isError ? Colors.red[200]! : Colors.green[200]!,
-        ),
+        color: statusColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: statusColor.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
           Icon(
-            isError ? Icons.error_outline : Icons.check_circle_outline,
-            size: 16,
-            color: isError ? Colors.red : Colors.green,
+            isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+            size: 18,
+            color: statusColor,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: TextStyle(
-                fontSize: 14,
-                color: isError ? Colors.red[700] : Colors.green[700],
+              style: AppDesignSystem.labelSmall.copyWith(
+                color: statusColor,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
               ),
             ),
           ),

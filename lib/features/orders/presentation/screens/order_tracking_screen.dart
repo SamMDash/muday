@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart'; // Updated import
@@ -321,16 +323,82 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-        title: 'Track Order #${widget.orderId.substring(0, 8).toUpperCase()}',
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Column(
+            children: [
+              _buildAppBar(),
+              Expanded(
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                    : _errorMessage != null
+                    ? _buildErrorView()
+                    : _buildTrackingView(),
+              ),
+              _buildSupportSection(),
+            ],
+          ),
+        ],
       ),
-      body:
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _errorMessage != null
-              ? _buildErrorView()
-              : _buildTrackingView(),
-      bottomNavigationBar: _buildSupportSection(),
+    );
+  }
+
+  Widget _buildAppBar() {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Text(
+              'Live Tracking',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -339,16 +407,21 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: Colors.red, size: 60),
+          const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
           const SizedBox(height: 16),
           Text(
             _errorMessage ?? 'Failed to load tracking information',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16),
+            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.error),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _loadOrderDetails,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppDesignSystem.warmGold,
+              foregroundColor: Colors.black87,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
             child: const Text('Try Again'),
           ),
         ],
@@ -388,156 +461,127 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
     final bool isDelivered = _order?.isDelivered ?? false;
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.all(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Delivery Status',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        isDelivered
-                            ? Colors.green
-                            : Theme.of(context).primaryColor,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    currentStatus,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
             ),
-            const SizedBox(height: 16),
-            if (!isDelivered && _estimatedDeliveryDate != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Estimated Delivery',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Live Status',
+                      style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                    ),
+                    _buildStatusBadge(currentStatus, isDelivered),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (!isDelivered && _estimatedDeliveryDate != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        DateFormat(
-                          'EEEE, MMM d',
-                        ).format(_estimatedDeliveryDate!),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        'Estimated Arrival',
+                        style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        DateFormat('h:mm a').format(_estimatedDeliveryDate!),
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (_deliveryTimeRemaining.isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withAlpha(25),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      const SizedBox(height: 4),
+                      Row(
                         children: [
-                          const Icon(
-                            Icons.access_time,
-                            size: 16,
-                            color: Colors.blue,
-                          ),
-                          const SizedBox(width: 4),
                           Text(
-                            'Arriving in $_deliveryTimeRemaining',
-                            style: const TextStyle(
-                              color: Colors.blue,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            DateFormat('EEEE, MMM d').format(_estimatedDeliveryDate!),
+                            style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            DateFormat('h:mm a').format(_estimatedDeliveryDate!),
+                            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.7)),
                           ),
                         ],
                       ),
-                    ),
-                ],
-              ),
-            if (isDelivered && _order?.deliveredAt != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Delivered On',
-                    style: TextStyle(color: Colors.grey),
+                      const SizedBox(height: 12),
+                      if (_deliveryTimeRemaining.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.timer_outlined, size: 16, color: AppDesignSystem.warmBrown),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Approximately $_deliveryTimeRemaining away',
+                                style: AppDesignSystem.labelMedium.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Row(
+                if (isDelivered && _order?.deliveredAt != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        DateFormat('EEEE, MMM d').format(_order!.deliveredAt!),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        'Completed On',
+                        style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        DateFormat('h:mm a').format(_order!.deliveredAt!),
-                        style: const TextStyle(fontSize: 16),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Text(
+                            DateFormat('EEEE, MMM d').format(_order!.deliveredAt!),
+                            style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w900, color: Colors.green),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            DateFormat('h:mm a').format(_order!.deliveredAt!),
+                            style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green.withValues(alpha: 0.7)),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withAlpha(25),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check_circle, size: 16, color: Colors.green),
-                        SizedBox(width: 4),
-                        Text(
-                          'Package delivered',
-                          style: TextStyle(
-                            color: Colors.green,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-          ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(String status, bool isDelivered) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDelivered ? Colors.green.withValues(alpha: 0.1) : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDelivered ? Colors.green.withValues(alpha: 0.3) : AppDesignSystem.warmGold.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: TextStyle(
+          color: isDelivered ? Colors.green : AppDesignSystem.warmGold,
+          fontWeight: FontWeight.w900,
+          fontSize: 11,
+          letterSpacing: 0.5,
         ),
       ),
     );
@@ -550,9 +594,19 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      height: 200,
-      child: Card(
-        clipBehavior: Clip.antiAliasWithSaveLayer,
+      height: 220,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.3), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+            blurRadius: 15,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
         child: Stack(
           children: [
             FlutterMap(
@@ -563,59 +617,52 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
                   subdomains: const ['a', 'b', 'c'],
                 ),
                 MarkerLayer(
                   markers: [
-                    // Warehouse marker
                     Marker(
                       point: _warehouseLocation,
-                      child: const Icon(
-                        Icons.store,
-                        color: Colors.blue,
-                        size: 30,
-                      ),
+                      child: const _MapMarker(icon: Icons.inventory_2_rounded, color: AppDesignSystem.warmBrown),
                     ),
-                    // Delivery location marker
                     Marker(
                       point: _deliveryLocation,
-                      child: const Icon(
-                        Icons.home,
-                        color: Colors.green,
-                        size: 30,
-                      ),
+                      child: const _MapMarker(icon: Icons.home_rounded, color: Colors.green),
                     ),
-                    // Courier marker
                     Marker(
                       point: _courierLocation!,
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.local_shipping,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
+                      width: 45,
+                      height: 45,
+                      child: _CourierMarker(),
                     ),
                   ],
                 ),
               ],
             ),
             Positioned(
-              bottom: 10,
-              right: 10,
-              child: FloatingActionButton.small(
-                onPressed: () {
-                  if (_courierLocation != null) {
-                    _mapController.move(_courierLocation!, 13.0);
-                  }
-                },
-                child: const Icon(Icons.my_location, size: 20),
+              bottom: 12,
+              right: 12,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.my_location_rounded, color: AppDesignSystem.warmBrown, size: 20),
+                      onPressed: () {
+                        if (_courierLocation != null) {
+                          _mapController.move(_courierLocation!, 13.0);
+                        }
+                      },
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -627,114 +674,107 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   Widget _buildDetailedTrackingTimeline() {
     return Container(
       margin: const EdgeInsets.all(16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Tracking Updates',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _trackingStatuses.length,
-                itemBuilder: (ctx, i) {
-                  final status = _trackingStatuses[i];
-                  final isLast = i == _trackingStatuses.length - 1;
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tracking Ledger',
+                  style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                ),
+                const SizedBox(height: 24),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _trackingStatuses.length,
+                  itemBuilder: (ctx, i) {
+                    final status = _trackingStatuses[i];
+                    final isLast = i == _trackingStatuses.length - 1;
+                    final bool isLead = status.isCompleted && (isLast || !_trackingStatuses[i+1].isCompleted);
 
-                  return TimelineTile(
-                    isFirst: i == 0,
-                    isLast: isLast,
-                    indicatorStyle: IndicatorStyle(
-                      width: 30,
-                      height: 30,
-                      indicator: Container(
-                        decoration: BoxDecoration(
-                          color:
-                              status.isCompleted ? Colors.green : Colors.grey,
-                          shape: BoxShape.circle,
+                    return TimelineTile(
+                      isFirst: i == 0,
+                      isLast: isLast,
+                      indicatorStyle: IndicatorStyle(
+                        width: 32,
+                        height: 32,
+                        indicator: Container(
+                          decoration: BoxDecoration(
+                            color: status.isCompleted ? AppDesignSystem.warmGold : Colors.white.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: status.isCompleted ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                              width: 2,
+                            ),
+                            boxShadow: isLead ? [
+                              BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.4), blurRadius: 10)
+                            ] : null,
+                          ),
+                          child: Icon(
+                            status.icon, 
+                            color: status.isCompleted ? Colors.black87 : AppDesignSystem.warmBrown.withValues(alpha: 0.3), 
+                            size: 14
+                          ),
                         ),
-                        child: Icon(status.icon, color: Colors.white, size: 16),
                       ),
-                    ),
-                    beforeLineStyle: LineStyle(
-                      color:
-                          status.isCompleted
-                              ? Colors.green
-                              : Colors.grey.shade300,
-                    ),
-                    afterLineStyle: LineStyle(
-                      color:
-                          i < _trackingStatuses.length - 1 &&
-                                  _trackingStatuses[i + 1].isCompleted
-                              ? Colors.green
-                              : Colors.grey.shade300,
-                    ),
-                    endChild: Container(
-                      constraints: const BoxConstraints(minHeight: 70),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 16,
+                      beforeLineStyle: LineStyle(
+                        color: status.isCompleted ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                        thickness: 2,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                status.status,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      status.isCompleted
-                                          ? Colors.black
-                                          : Colors.grey,
-                                ),
-                              ),
-                              if (status.time != null)
+                      afterLineStyle: LineStyle(
+                        color: i < _trackingStatuses.length - 1 && _trackingStatuses[i + 1].isCompleted
+                            ? AppDesignSystem.warmGold
+                            : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                        thickness: 2,
+                      ),
+                      endChild: Container(
+                        constraints: const BoxConstraints(minHeight: 80),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
                                 Text(
-                                  DateFormat('h:mm a').format(status.time!),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey[600],
+                                  status.status,
+                                  style: AppDesignSystem.bodyMedium.copyWith(
+                                    fontWeight: status.isCompleted ? FontWeight.w900 : FontWeight.w600,
+                                    color: status.isCompleted ? AppDesignSystem.warmBrown : AppDesignSystem.warmBrown.withValues(alpha: 0.4),
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            status.description,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color:
-                                  status.isCompleted
-                                      ? Colors.black87
-                                      : Colors.grey,
+                                if (status.time != null)
+                                  Text(
+                                    DateFormat('h:mm a').format(status.time!),
+                                    style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold),
+                                  ),
+                              ],
                             ),
-                          ),
-                          if (status.time != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                DateFormat('EEEE, MMMM d').format(status.time!),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                ),
+                            const SizedBox(height: 4),
+                            Text(
+                              status.description,
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: status.isCompleted ? AppDesignSystem.warmBrown.withValues(alpha: 0.7) : AppDesignSystem.warmBrown.withValues(alpha: 0.3),
                               ),
                             ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -747,101 +787,123 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Order Summary',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Order Date',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          DateFormat('MMM d, yyyy').format(_order!.createdAt),
-                          style: const TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Items',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${_order!.orderItems.length} ${_order!.orderItems.length == 1 ? 'item' : 'items'}',
-                          style: const TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Total',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                        const SizedBox(height: 4),
-                        PriceDisplay(
-                          _order!.totalPrice,
-                          sourceCurrency: 'ETB',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).primaryColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(height: 32),
-              InkWell(
-                onTap: () {
-                  // Navigate to full order details
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              OrderDetailsScreen(orderId: widget.orderId),
-                    ),
-                  );
-                },
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Order Recap',
+                  style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                ),
+                const SizedBox(height: 16),
+                Row(
                   children: [
-                    Text(
-                      'View Full Order Details',
-                      style: TextStyle(
-                        color: Colors.blue,
-                        fontWeight: FontWeight.w500,
+                    _buildSummaryItem('Placed', DateFormat('MMM d').format(_order!.createdAt)),
+                    _buildSummaryItem('Items', '${_order!.orderItems.length} Vol'),
+                    _buildSummaryItem(
+                      'Grand Total',
+                      PriceDisplay(
+                        _order!.totalPrice,
+                        sourceCurrency: 'ETB',
+                        style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmGold),
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward, size: 16, color: Colors.blue),
                   ],
                 ),
+                const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => OrderDetailsScreen(orderId: widget.orderId),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.3)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Inspect Manifest',
+                          style: AppDesignSystem.labelLarge.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.receipt_long_rounded, size: 16, color: AppDesignSystem.warmBrown),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryItem(String label, dynamic value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6))),
+          const SizedBox(height: 4),
+          if (value is Widget) value else Text(
+            value.toString(),
+            style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSupportSection() {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.6),
+            border: Border(top: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2))),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.support_agent_rounded, color: AppDesignSystem.warmBrown),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Assistance required?',
+                  style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+                ),
+              ),
+              TextButton(
+                onPressed: _contactSupport,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppDesignSystem.warmGold,
+                  foregroundColor: Colors.black87,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('Connect Support', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
               ),
             ],
           ),
@@ -849,40 +911,52 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       ),
     );
   }
+}
 
-  Widget _buildSupportSection() {
+class _MapMarker extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _MapMarker({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withAlpha(51),
-            blurRadius: 4,
-            offset: const Offset(0, -2),
-          ),
-        ],
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 8)],
+        border: Border.all(color: color, width: 2),
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.support_agent, color: Colors.blue),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Need help with your order?',
-              style: TextStyle(fontWeight: FontWeight.w500),
-            ),
+      child: Icon(icon, color: color, size: 16),
+    );
+  }
+}
+
+class _CourierMarker extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 45,
+          height: 45,
+          decoration: BoxDecoration(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+            shape: BoxShape.circle,
           ),
-          ElevatedButton(
-            onPressed: _contactSupport,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).primaryColor,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Contact Support'),
+        ),
+        Container(
+          width: 30,
+          height: 30,
+          decoration: const BoxDecoration(
+            color: AppDesignSystem.warmGold,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
           ),
-        ],
-      ),
+          child: const Icon(Icons.delivery_dining_rounded, color: Colors.black, size: 18),
+        ),
+      ],
     );
   }
 }

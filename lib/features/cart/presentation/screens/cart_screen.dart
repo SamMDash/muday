@@ -1,5 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import 'package:go_router/go_router.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
@@ -51,9 +54,32 @@ class _CartScreenState extends ConsumerState<CartScreen>
         !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Stack(
         children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
           // Main scrollable content with pull-to-refresh
           RefreshIndicator(
             onRefresh: () async {
@@ -61,70 +87,73 @@ class _CartScreenState extends ConsumerState<CartScreen>
             },
             child: CustomScrollView(
               slivers: [
-                // App Bar
+                // App Bar with Glassmorphism
                 SliverAppBar(
-                  backgroundColor: Colors.white,
+                  backgroundColor: Colors.transparent,
                   elevation: 0,
                   floating: true,
                   pinned: true,
                   automaticallyImplyLeading: false,
-                  title: Text(
-                    cartState.items.isEmpty
-                        ? 'My Bag'
-                        : 'My Bag (${cartState.items.length})',
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  actions: [
-                    IconButton(
-                      onPressed: () {
-                        // Share functionality
-                      },
-                      icon: const Icon(
-                        Icons.share_outlined,
-                        color: Colors.black,
+                  flexibleSpace: ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                              width: 1,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    // Temporary clear cart button to fix corrupted data
-                    IconButton(
-                      onPressed: () async {
-                        final shouldClear = await showDialog<bool>(
-                          context: context,
-                          builder:
-                              (context) => AlertDialog(
-                                title: const Text('Clear Cart'),
-                                content: const Text(
-                                  'This will remove all items from your cart. Continue?',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed:
-                                        () => Navigator.of(context).pop(false),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  TextButton(
-                                    onPressed:
-                                        () => Navigator.of(context).pop(true),
-                                    child: const Text('Clear'),
-                                  ),
-                                ],
-                              ),
-                        );
-                        if (shouldClear == true) {
-                          await cartNotifier.clearCart();
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Cart cleared')),
-                            );
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.clear_all, color: Colors.red),
-                      tooltip: 'Clear Cart',
+                  ),
+                  title: Text(
+                    cartState.items.isEmpty
+                        ? 'CURATED BAG'
+                        : 'CURATED BAG (${cartState.items.length})',
+                    style: AppDesignSystem.titleMedium.copyWith(
+                      color: AppDesignSystem.warmBrown,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.5,
+                      fontSize: 18,
                     ),
+                  ),
+                  centerTitle: true,
+                  actions: [
+                    // Clean cart button redesigned
+                    if (cartState.items.isNotEmpty)
+                      IconButton(
+                        onPressed: () async {
+                          final shouldClear = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              backgroundColor: AppDesignSystem.warmCream,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                              title: Text('Clear Selection', style: AppDesignSystem.titleMedium),
+                              content: Text('Would you like to empty your curated selection?', style: AppDesignSystem.bodyMedium),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).pop(false),
+                                  child: Text('Keep', style: TextStyle(color: AppDesignSystem.warmBrown)),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).pop(true),
+                                  child: const Text('Clear', style: TextStyle(color: AppDesignSystem.error)),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (shouldClear == true) {
+                            await cartNotifier.clearCart();
+                          }
+                        },
+                        icon: const Icon(Icons.delete_sweep_rounded, color: AppDesignSystem.warmBrown),
+                        tooltip: 'Clear Cart',
+                      ),
+                    const SizedBox(width: 8),
                   ],
                 ),
                 // Cart content
@@ -143,11 +172,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
                 // Always show tabbed recommendations section
                 SliverPersistentHeader(
-                  pinned: false,
+                  pinned: true,
                   delegate: _TabBarDelegate(
                     tabController: _tabController,
-                    minHeight: 48,
-                    maxHeight: 48,
+                    minHeight: 56,
+                    maxHeight: 56,
                   ),
                 ),
 
@@ -224,7 +253,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
     return screenHeight * 0.58;
   }
 
-  // Empty cart content as sliver
   Widget _buildEmptyCartSliver() {
     return SliverToBoxAdapter(
       child: Consumer(
@@ -232,114 +260,112 @@ class _CartScreenState extends ConsumerState<CartScreen>
           final authState = ref.watch(authServiceProvider);
 
           return Container(
-            height: MediaQuery.of(context).size.height * 0.4,
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+            height: MediaQuery.of(context).size.height * 0.6,
+            padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Enhanced empty cart illustration
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 60,
-                    color: Colors.grey[400],
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-
-                Text(
-                  'Your bag is feeling lonely',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey[800],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  authState.isAuthenticated
-                      ? 'Ready to add some style to your life?'
-                      : 'Sign in to sync your cart across devices',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey[600],
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-                const SizedBox(height: 40),
-
-                // Enhanced action buttons
-                Column(
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          // Navigate to home screen (tab 0)
-                          TabsScreen.navigateToTab(context, 0);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(27),
-                          ),
-                          elevation: 0,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      padding: const EdgeInsets.all(AppDesignSystem.space2XL),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                        border: Border.all(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                          width: 1.5,
                         ),
-                        child: const Text(
-                          'Start Shopping',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+                            decoration: BoxDecoration(
+                              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 64,
+                              color: AppDesignSystem.warmGold,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: AppDesignSystem.spaceXL),
+                          Text(
+                            'Your bag is feeling lonely',
+                            style: AppDesignSystem.titleLarge.copyWith(
+                              color: AppDesignSystem.warmBrown,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppDesignSystem.spaceSM),
+                          Text(
+                            authState.isAuthenticated
+                                ? 'Ready to add some cultural elegance to your collection?'
+                                : 'Sign in to sync your curated items across devices',
+                            style: AppDesignSystem.bodyMedium.copyWith(
+                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppDesignSystem.space2XL),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                                ),
+                                borderRadius: BorderRadius.circular(27),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: ElevatedButton(
+                                onPressed: () => TabsScreen.navigateToTab(context, 0),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
+                                ),
+                                child: Text(
+                                  'Explore Collection',
+                                  style: AppDesignSystem.labelLarge.copyWith(
+                                    color: Colors.black87,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (!authState.isAuthenticated) ...[
+                            const SizedBox(height: AppDesignSystem.spaceMD),
+                            TextButton(
+                              onPressed: () => context.goNamed('login'),
+                              child: Text(
+                                'Sign In to Continue',
+                                style: AppDesignSystem.labelMedium.copyWith(
+                                  color: AppDesignSystem.warmBrown,
+                                  fontWeight: FontWeight.w700,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-
-                    if (!authState.isAuthenticated) ...[
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 54,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            // Navigate to login screen
-                            context.goNamed('login');
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Colors.grey[300]!),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(27),
-                            ),
-                          ),
-                          child: const Text(
-                            'Sign In to Continue',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-
-                const SizedBox(height: 48),
               ],
             ),
           );
@@ -421,53 +447,60 @@ class _CartScreenState extends ConsumerState<CartScreen>
         // Coupon input widget
         if (cartState.items.isNotEmpty) const CouponInputWidget(),
 
-        // Cart summary
+        // Cart summary redesigned with glassmorphism
         if (cartState.items.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Subtotal (${cartState.items.length} ${cartState.items.length == 1 ? 'item' : 'items'})',
-                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                    ),
-                    PriceDisplay(
-                      cartState.subtotal,
-                      sourceCurrency: 'ETB',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildSummaryRow(
+                        'Subtotal',
+                        cartState.subtotal,
+                        isBold: false,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Shipping',
-                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                    ),
-                    Text(
-                      'Calculated at checkout',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                        fontStyle: FontStyle.italic,
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Shipping',
+                            style: AppDesignSystem.bodyMedium.copyWith(
+                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                            ),
+                          ),
+                          Text(
+                            'Calculated at checkout',
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              color: AppDesignSystem.warmGold,
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      if (cartState.appliedDiscount != null) ...[
+                        const Divider(height: 24, color: AppDesignSystem.warmGold),
+                        _buildSummaryRow(
+                          'Discount (${cartState.appliedDiscount!.discount.code})',
+                          -cartState.discountAmount,
+                          isDiscount: true,
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
 
@@ -542,6 +575,29 @@ class _CartScreenState extends ConsumerState<CartScreen>
     );
   }
 
+  Widget _buildSummaryRow(String label, double value, {bool isBold = false, bool isDiscount = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: (isBold ? AppDesignSystem.titleSmall : AppDesignSystem.bodyMedium).copyWith(
+            color: AppDesignSystem.warmBrown.withValues(alpha: 0.8),
+            fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
+          ),
+        ),
+        PriceDisplay(
+          value,
+          sourceCurrency: 'ETB',
+          style: (isBold ? AppDesignSystem.titleSmall : AppDesignSystem.bodyMedium).copyWith(
+            color: isDiscount ? AppDesignSystem.error : AppDesignSystem.warmBrown,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
+  }
+
   /// Convert Product to CartItem for adding to cart
   CartItem _createCartItemFromProduct(dynamic product) {
     // If it's already a CartItem, return it as-is
@@ -592,21 +648,28 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Container(
-      color: Colors.white,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        child: TabBar(
-          controller: tabController,
-          labelColor: Colors.black,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: Colors.black,
-          indicatorWeight: 2,
-          tabs: const [
-            Tab(text: 'Favorites'),
-            Tab(text: 'Add-ons'),
-            Tab(text: 'Recommended'),
-          ],
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          color: Colors.white.withValues(alpha: 0.6),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            child: TabBar(
+              controller: tabController,
+              labelColor: AppDesignSystem.warmBrown,
+              unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+              indicatorColor: AppDesignSystem.warmGold,
+              indicatorWeight: 3,
+              labelStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w800),
+              unselectedLabelStyle: AppDesignSystem.labelMedium,
+              tabs: const [
+                Tab(text: 'Favorites'),
+                Tab(text: 'Add-ons'),
+                Tab(text: 'Recommended'),
+              ],
+            ),
+          ),
         ),
       ),
     );

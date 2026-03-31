@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,46 +28,59 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     final sellerAsync = ref.watch(sellerProfileProvider(widget.sellerId));
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      body: sellerAsync.when(
-        loading: () => _buildLoadingState(context),
-        error: (error, stack) => _buildErrorState(context, error),
-        data: (seller) {
-          if (seller == null) {
-            return _buildNotFoundState(context);
-          }
-          return _buildSellerProfile(context, seller);
-        },
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          sellerAsync.when(
+            loading: () => _buildLoadingState(context),
+            error: (error, stack) => _buildErrorState(context, error),
+            data: (seller) {
+              if (seller == null) {
+                return _buildNotFoundState(context);
+              }
+              return _buildSellerProfile(context, seller);
+            },
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildLoadingState(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      appBar: AppBar(
-        backgroundColor: AppDesignSystem.background,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AppDesignSystem.onBackground),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(
-              color: AppDesignSystem.primary,
-              strokeWidth: 2,
-            ),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            Text(
-              'Loading seller profile...',
-              style: AppDesignSystem.bodyMedium,
-            ),
-          ],
-        ),
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(color: AppDesignSystem.warmGold, strokeWidth: 3),
+          const SizedBox(height: 16),
+          Text(
+            'Discovering Artisan Details...',
+            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
+          ),
+        ],
       ),
     );
   }
@@ -245,36 +259,25 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   ) {
     final seller = sellerProfile.seller;
     return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
       slivers: [
-        // Enhanced app bar with seller image
         _buildSellerAppBar(context, seller),
 
-        // Seller information
         SliverToBoxAdapter(
-          child: Container(
-            color: AppDesignSystem.background,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Business header
+                const SizedBox(height: 16),
                 _buildBusinessHeader(seller),
-
-                SizedBox(height: AppDesignSystem.spaceMD),
-
-                // Business information
+                const SizedBox(height: 16),
                 _buildBusinessInfo(seller),
-
-                SizedBox(height: AppDesignSystem.spaceMD),
-
-                // Contact information
+                const SizedBox(height: 16),
                 _buildContactInfo(context, seller),
-
-                SizedBox(height: AppDesignSystem.spaceLG),
-
-                // Seller's Products Section
+                const SizedBox(height: 24),
                 _buildProductsSection(context, sellerProfile),
-
-                SizedBox(height: AppDesignSystem.spaceLG),
+                const SizedBox(height: 40),
               ],
             ),
           ),
@@ -285,139 +288,107 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
 
   Widget _buildSellerAppBar(BuildContext context, SellerItem seller) {
     return SliverAppBar(
-      expandedHeight: 300,
+      expandedHeight: 320,
       pinned: true,
-      backgroundColor: AppDesignSystem.background,
+      stretch: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       leading: IconButton(
-        icon: Container(
-          padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.background.withValues(alpha: 0.9),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.arrow_back_ios,
-            color: AppDesignSystem.onBackground,
-            size: 18,
+        icon: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              color: Colors.white.withValues(alpha: 0.3),
+              child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 18),
+            ),
           ),
         ),
         onPressed: () => context.pop(),
       ),
       actions: [
         IconButton(
-          icon: Container(
-            padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.background.withValues(alpha: 0.9),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.share,
-              color: AppDesignSystem.onBackground,
-              size: 18,
+          icon: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                color: Colors.white.withValues(alpha: 0.3),
+                child: const Icon(Icons.share_rounded, color: AppDesignSystem.warmBrown, size: 18),
+              ),
             ),
           ),
           onPressed: () async {
-            final link =
-                '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
+            final link = '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
             await SharePlus.instance.share(
-              ShareParams(
-                text: 'Check out ${seller.businessName} on Zemen: $link',
-              ),
+              ShareParams(text: 'Explore ${seller.businessName} on Zemen Heritage: $link'),
             );
           },
         ),
-        SizedBox(width: AppDesignSystem.spaceSM),
+        const SizedBox(width: 16),
       ],
       flexibleSpace: FlexibleSpaceBar(
+        stretchModes: const [StretchMode.zoomBackground, StretchMode.blurBackground],
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // Background image
             seller.businessImages.isNotEmpty
                 ? CachedNetworkImage(
-                  imageUrl: normalizeImageUrlForDisplay(
-                    seller.businessImages.first,
-                  ),
+                  imageUrl: normalizeImageUrlForDisplay(seller.businessImages.first),
                   fit: BoxFit.cover,
-                  placeholder:
-                      (context, url) => Container(
-                        color: AppDesignSystem.surfaceVariant,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AppDesignSystem.primary,
-                            strokeWidth: 2,
-                          ),
-                        ),
-                      ),
-                  errorWidget:
-                      (context, url, error) => Container(
-                        color: AppDesignSystem.surfaceVariant,
-                        child: Icon(
-                          Icons.store_outlined,
-                          size: AppDesignSystem.iconSizeLG * 3,
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-                      ),
                 )
                 : Container(
-                  color: AppDesignSystem.surfaceVariant,
-                  child: Icon(
-                    Icons.store_outlined,
-                    size: AppDesignSystem.iconSizeLG * 3,
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
+                  color: AppDesignSystem.warmCream,
+                  child: const Icon(Icons.store_rounded, size: 80, color: AppDesignSystem.warmGold),
                 ),
 
-            // Gradient overlay
-            Container(
+            // Gradient Overlays
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
+                    Colors.black.withValues(alpha: 0.3),
                     Colors.transparent,
-                    AppDesignSystem.surface.withValues(alpha: 0.8),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.8),
                   ],
                 ),
               ),
             ),
 
-            // Verification badge overlay
             if (seller.isVerified)
               Positioned(
-                bottom: 20,
-                right: 20,
-                child: Container(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.success,
-                    borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppDesignSystem.shadow.withValues(alpha: 0.2),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
+                bottom: 24,
+                right: 24,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.5)),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.verified,
-                        size: AppDesignSystem.iconSizeMD,
-                        color: AppDesignSystem.onSuccess,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.verified_rounded, size: 16, color: AppDesignSystem.warmGold),
+                          const SizedBox(width: 8),
+                          Text(
+                            'CERTIFIED ARTISAN',
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              color: AppDesignSystem.warmBrown,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(width: AppDesignSystem.spaceXS),
-                      Text(
-                        'VERIFIED SELLER',
-                        style: AppDesignSystem.labelMedium.copyWith(
-                          color: AppDesignSystem.onSuccess,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -428,308 +399,198 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   }
 
   Widget _buildBusinessHeader(SellerItem seller) {
-    return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDesignSystem.space4),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Business name and rating
-          Row(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      seller.businessName,
-                      style: AppDesignSystem.headlineSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceXS),
-                    Row(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.star,
-                          size: AppDesignSystem.iconSizeSM,
-                          color: AppDesignSystem.warning,
-                        ),
-                        SizedBox(width: AppDesignSystem.spaceXS / 2),
                         Text(
-                          '4.8',
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          seller.businessName,
+                          style: AppDesignSystem.headlineSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
                         ),
-                        SizedBox(width: AppDesignSystem.spaceXS),
-                        Text(
-                          '(2,847 reviews)',
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.star_rounded, size: 16, color: AppDesignSystem.warmGold),
+                            const SizedBox(width: 4),
+                            Text(
+                              '4.8',
+                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppDesignSystem.warmBrown),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '(Elite Collection)',
+                              style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  _buildBusinessLogo(seller),
+                ],
               ),
-              // Business logo
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.surfaceVariant,
-                  borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                  border: Border.all(color: AppDesignSystem.outline, width: 1),
-                ),
-                child:
-                    seller.businessImages.length > 1
-                        ? ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.space2,
-                          ),
-                          child: CachedNetworkImage(
-                            imageUrl: normalizeImageUrlForDisplay(
-                              seller.businessImages[1],
-                            ),
-                            fit: BoxFit.cover,
-                            placeholder:
-                                (context, url) => Icon(
-                                  Icons.store,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                ),
-                            errorWidget:
-                                (context, url, error) => Icon(
-                                  Icons.store,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                ),
-                          ),
-                        )
-                        : Icon(
-                          Icons.store,
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-              ),
-            ],
-          ),
 
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          // Business description
-          if (seller.businessDescription?.isNotEmpty == true) ...[
-            Text(
-              seller.businessDescription!,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            SizedBox(height: AppDesignSystem.spaceMD),
-          ],
-
-          // Trust indicators with action icons on the right
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TrustIndicators(
-                  isVerified: seller.isVerified,
-                  rating: seller.rating,
-                  reviewCount: seller.totalSales,
-                  completedOrders: seller.totalSales,
-                  hasReturnPolicy: true,
-                  hasSecurePayment: true,
-                  yearsInBusiness:
-                      seller.establishedYear != null
-                          ? DateTime.now().year - seller.establishedYear!
-                          : 0,
-                  showDetailed: false,
+              if (seller.businessDescription?.isNotEmpty == true) ...[
+                const SizedBox(height: 16),
+                Text(
+                  seller.businessDescription!,
+                  style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.7), height: 1.5),
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              // Action icons row
+              ],
+
+              const SizedBox(height: 20),
+              
               Row(
                 children: [
-                  IconButton(
-                    onPressed: () => _messageSeller(context, seller.id),
-                    icon: Icon(Icons.chat_bubble_outline),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppDesignSystem.primary,
-                      foregroundColor: AppDesignSystem.onPrimary,
+                  Expanded(
+                    child: TrustIndicators(
+                      isVerified: seller.isVerified,
+                      rating: seller.rating,
+                      reviewCount: seller.totalSales,
+                      completedOrders: seller.totalSales,
+                      hasReturnPolicy: true,
+                      hasSecurePayment: true,
+                      yearsInBusiness: seller.establishedYear != null ? DateTime.now().year - seller.establishedYear! : 2,
+                      showDetailed: false,
                     ),
-                    tooltip: 'Chat',
                   ),
-                  SizedBox(width: AppDesignSystem.spaceXS),
-                  IconButton(
-                    onPressed: () => _followSeller(context, seller.id),
-                    icon: Icon(Icons.favorite_border),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppDesignSystem.surfaceVariant,
-                      foregroundColor: AppDesignSystem.primary,
-                    ),
-                    tooltip: 'Follow',
-                  ),
-                  SizedBox(width: AppDesignSystem.spaceXS),
-                  IconButton(
-                    onPressed: () => _reportSeller(context, seller.id),
-                    icon: Icon(Icons.report_outlined),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppDesignSystem.surfaceVariant,
-                      foregroundColor: AppDesignSystem.error,
-                    ),
-                    tooltip: 'Report',
-                  ),
+                  const SizedBox(width: 8),
+                  _buildActionButtons(context, seller),
                 ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildBusinessInfo(SellerItem seller) {
+  Widget _buildBusinessLogo(SellerItem seller) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      width: 64,
+      height: 64,
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-        border: Border.all(color: AppDesignSystem.outline),
+        color: Colors.white.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+        boxShadow: [BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.1), blurRadius: 10)],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Business Information',
-            style: AppDesignSystem.titleMedium.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: seller.businessImages.length > 1
+            ? CachedNetworkImage(
+                imageUrl: normalizeImageUrlForDisplay(seller.businessImages[1]),
+                fit: BoxFit.cover,
+              )
+            : const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
+      ),
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context, SellerItem seller) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _CircleActionButton(
+          icon: Icons.chat_bubble_outline_rounded,
+          color: AppDesignSystem.warmGold,
+          onTap: () => _messageSeller(context, seller.id),
+        ),
+        const SizedBox(width: 8),
+        _CircleActionButton(
+          icon: Icons.favorite_border_rounded,
+          color: AppDesignSystem.warmBrown,
+          onTap: () => _followSeller(context, seller.id),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBusinessInfo(SellerItem seller) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
           ),
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          _buildInfoRow(
-            icon: Icons.business,
-            title: 'Business Type',
-            value: seller.businessType,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Artisan Profile',
+                style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              ),
+              const SizedBox(height: 16),
+              _buildInfoRow(icon: Icons.category_rounded, title: 'Specialization', value: seller.businessType),
+              _buildInfoRow(icon: Icons.location_on_rounded, title: 'Base of Operations', value: _getFullAddress(seller)),
+              if (seller.establishedYear != null)
+                _buildInfoRow(icon: Icons.history_edu_rounded, title: 'Legacy Since', value: seller.establishedYear.toString()),
+            ],
           ),
-
-          _buildInfoRow(
-            icon: Icons.location_on,
-            title: 'Location',
-            value: _getFullAddress(seller),
-          ),
-
-          if (seller.establishedYear != null)
-            _buildInfoRow(
-              icon: Icons.calendar_today,
-              title: 'Established',
-              value: seller.establishedYear.toString(),
-            ),
-
-          if (seller.specialties.isNotEmpty)
-            _buildInfoRow(
-              icon: Icons.star,
-              title: 'Specialties',
-              value: seller.specialties.join(', '),
-            ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildContactInfo(BuildContext context, SellerItem seller) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-        border: Border.all(color: AppDesignSystem.outline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Contact Information',
-            style: AppDesignSystem.titleMedium.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
           ),
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          _buildContactRow(
-            icon: Icons.email,
-            title: 'Email',
-            value: seller.email,
-            onTap: () => _messageSeller(context, seller.id),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Direct Connection',
+                style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              ),
+              const SizedBox(height: 16),
+              _buildContactRow(
+                icon: Icons.alternate_email_rounded,
+                title: 'Official Mail',
+                value: seller.email,
+                onTap: () => _messageSeller(context, seller.id),
+              ),
+              _buildContactRow(
+                icon: Icons.phone_android_rounded,
+                title: 'Concierge Line',
+                value: seller.businessAddress['phone'] ?? seller.phone,
+                onTap: () => _callPhone(seller.businessAddress['phone'] ?? seller.phone),
+              ),
+            ],
           ),
-
-          _buildContactRow(
-            icon: Icons.phone,
-            title: 'Phone',
-            value: seller.businessAddress['phone'] ?? seller.phone,
-            onTap:
-                () =>
-                    _callPhone(seller.businessAddress['phone'] ?? seller.phone),
-          ),
-
-          // Social media links
-          if (seller.socialMedia.isNotEmpty) ...[
-            SizedBox(height: AppDesignSystem.spaceSM),
-            Divider(color: AppDesignSystem.outline),
-            SizedBox(height: AppDesignSystem.spaceSM),
-            Text(
-              'Social Media',
-              style: AppDesignSystem.labelMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(height: AppDesignSystem.spaceSM),
-            if (seller.socialMedia['instagram'] != null)
-              _buildContactRow(
-                icon: Icons.camera_alt,
-                title: 'Instagram',
-                value: seller.socialMedia['instagram']!,
-                onTap:
-                    () => _openSocialMedia(
-                      'instagram',
-                      seller.socialMedia['instagram']!,
-                    ),
-              ),
-            if (seller.socialMedia['facebook'] != null)
-              _buildContactRow(
-                icon: Icons.facebook,
-                title: 'Facebook',
-                value: seller.socialMedia['facebook']!,
-                onTap:
-                    () => _openSocialMedia(
-                      'facebook',
-                      seller.socialMedia['facebook']!,
-                    ),
-              ),
-            if (seller.socialMedia['telegram'] != null)
-              _buildContactRow(
-                icon: Icons.telegram,
-                title: 'Telegram',
-                value: seller.socialMedia['telegram']!,
-                onTap:
-                    () => _openSocialMedia(
-                      'telegram',
-                      seller.socialMedia['telegram']!,
-                    ),
-              ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -741,67 +602,35 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     final seller = sellerProfile.seller;
     final products = sellerProfile.products;
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'PRODUCTS FROM ${seller.businessName.toUpperCase()}',
-                style: AppDesignSystem.titleMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              Text(
-                '${products.length} items',
-                style: AppDesignSystem.bodyMedium.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppDesignSystem.spaceMD),
-
-          if (products.isEmpty)
-            Container(
-              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surfaceVariant,
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              ),
-              child: Center(
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 48,
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceSM),
-                    Text(
-                      'No products yet',
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            ProductGrid(
-              products: products,
-              isLoading: false,
-              createCartItemCallback: ProductGrid.createDefaultCartItem,
-              heroTagPrefix: 'seller_${seller.id}',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'BOUTIQUE COLLECTION',
+              style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown, letterSpacing: 1),
             ),
-        ],
-      ),
+            Text(
+              '${products.length} Designs',
+              style: AppDesignSystem.labelMedium.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (products.isEmpty)
+          Center(
+            child: Text('Artisan preparing new creations...', style: AppDesignSystem.bodySmall),
+          )
+        else
+          ProductGrid(
+            products: products,
+            isLoading: false,
+            createCartItemCallback: ProductGrid.createDefaultCartItem,
+            heroTagPrefix: 'seller_${seller.id}',
+          ),
+      ],
     );
   }
 
@@ -1047,6 +876,30 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CircleActionButton extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  const _CircleActionButton({required this.icon, required this.color, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
+        ),
+        child: Icon(icon, color: color, size: 20),
       ),
     );
   }

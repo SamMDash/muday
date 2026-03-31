@@ -1,5 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'dart:ui';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/features/orders/presentation/providers/order_history_provider.dart';
@@ -60,37 +63,98 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     final isLoading = orderHistoryState.isLoading || _isInitialLoad;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Orders'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed:
-                isLoading
-                    ? null
-                    : () {
-                      ref
-                          .read(orderHistoryProvider.notifier)
-                          .fetchOrderHistory();
-                    },
-            tooltip: 'Refresh orders',
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Column(
+            children: [
+              _buildAppBar(isLoading),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    return await ref
+                        .read(orderHistoryProvider.notifier)
+                        .fetchOrderHistory();
+                  },
+                  color: AppDesignSystem.warmGold,
+                  child: isLoading
+                      ? _buildLoadingShimmer()
+                      : _buildOrdersList(orderHistoryState),
+                ),
+              ),
+            ],
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          return await ref
-              .read(orderHistoryProvider.notifier)
-              .fetchOrderHistory();
-        },
-        child:
-            isLoading
-                ? _buildLoadingShimmer()
-                : _buildOrdersList(orderHistoryState),
+    );
+  }
+
+  Widget _buildAppBar(bool isLoading) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Text(
+              'My Orders',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
+            ),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              onPressed: () => Navigator.pop(context),
+            ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.refresh_rounded, color: AppDesignSystem.warmBrown),
+                onPressed: isLoading
+                    ? null
+                    : () {
+                        ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+                      },
+                tooltip: 'Refresh orders',
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -121,12 +185,13 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 60),
+            const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: Text(
                 orderHistoryState.error ?? 'An error occurred',
+                style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -138,10 +203,13 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               icon: const Icon(Icons.refresh),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
+                backgroundColor: AppDesignSystem.warmGold,
+                foregroundColor: Colors.black87,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
                 ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ],
@@ -158,37 +226,56 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
           children: [
             Icon(
               Icons.shopping_bag_outlined,
-              size: 70,
-              color: Colors.grey[400],
+              size: 80,
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Text(
               'No orders yet',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[700],
+              style: AppDesignSystem.titleLarge.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppDesignSystem.warmBrown,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Your order history will appear here',
-              style: TextStyle(color: Colors.grey[600]),
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+              ),
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () {
-                // Use TabsScreen navigation instead of named routes
-                TabsScreen.navigateToTab(context, 0);
-              },
-              icon: const Icon(Icons.shopping_cart_outlined),
-              label: const Text('Start Shopping'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).primaryColor,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 12,
+            const SizedBox(height: 32),
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                ),
+                borderRadius: BorderRadius.circular(27),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  TabsScreen.navigateToTab(context, 0);
+                },
+                icon: const Icon(Icons.explore_rounded, color: Colors.black87),
+                label: const Text('Start Shopping'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.black87,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(27),
+                  ),
                 ),
               ),
             ),
@@ -216,91 +303,101 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     final statusName = _getOrderStatusName(order);
     final statusColor = _getStatusColor(statusName);
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: InkWell(
-        onTap: () => _navigateToOrderDetails(order),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Order header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Order #${order.id.toString().substring(0, 6).toUpperCase()}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  _buildStatusBadge(statusName, statusColor),
-                ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                width: 1,
               ),
-              const Divider(height: 24),
+            ),
+            child: InkWell(
+              onTap: () => _navigateToOrderDetails(order),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Order header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Order #${order.id.toString().substring(0, 6).toUpperCase()}',
+                          style: AppDesignSystem.titleMedium.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: AppDesignSystem.warmBrown,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        _buildStatusBadge(statusName, statusColor),
+                      ],
+                    ),
+                    const Divider(height: 24, color: AppDesignSystem.warmGold, thickness: 0.2),
 
               // Order info
-              Row(
-                children: [
-                  _buildInfoColumn(
-                    'Date',
-                    formattedDate,
-                    icon: Icons.calendar_today,
-                  ),
-                  const SizedBox(width: 24),
-                  _buildInfoColumn(
-                    'Items',
-                    '$itemCount ${itemCount == 1 ? 'item' : 'items'}',
-                    icon: Icons.shopping_basket,
-                  ),
-                  const SizedBox(width: 24),
-                  _buildInfoColumn(
-                    'Total',
-                    PriceDisplay(
-                      order.total,
-                      sourceCurrency: 'ETB',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
-                      ),
+                    Row(
+                      children: [
+                        _buildInfoColumn(
+                          'Date',
+                          formattedDate,
+                          icon: Icons.calendar_today_rounded,
+                        ),
+                        const SizedBox(width: 16),
+                        _buildInfoColumn(
+                          'Items',
+                          '$itemCount Total',
+                          icon: Icons.inventory_2_outlined,
+                        ),
+                        const SizedBox(width: 16),
+                        _buildInfoColumn(
+                          'Total',
+                          PriceDisplay(
+                            order.total,
+                            sourceCurrency: 'ETB',
+                            style: AppDesignSystem.labelLarge.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: AppDesignSystem.warmBrown,
+                            ),
+                          ),
+                          isHighlighted: true,
+                          icon: Icons.payments_outlined,
+                        ),
+                      ],
                     ),
-                    isHighlighted: true,
-                    icon: Icons.receipt,
-                  ),
-                ],
-              ),
               const SizedBox(height: 16),
 
-              // First item preview if available
-              if (order.items.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
+                    if (order.items.isNotEmpty)
                       Container(
-                        width: 50,
-                        height: 50,
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(4),
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: Image.network(
-                            normalizeImageUrlForDisplay(
-                              order.items[0]['image'] ??
-                                  'https://images.pexels.com/photos/906150/pexels-photo-906150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-                            ),
-                            fit: BoxFit.cover,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 54,
+                              height: 54,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.network(
+                                  normalizeImageUrlForDisplay(
+                                    order.items[0]['image'] ?? '',
+                                  ),
+                                  fit: BoxFit.cover,
                             errorBuilder:
                                 (_, _, _) => const Icon(Icons.image, size: 24),
                           ),
@@ -311,55 +408,56 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              order.items[0]['name'] ?? 'Product',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w500,
+                                  Text(
+                                    order.items[0]['name'] ?? 'Product',
+                                    style: AppDesignSystem.bodyMedium.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppDesignSystem.warmBrown,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (order.items.length > 1)
+                                    Text(
+                                      '+ ${order.items.length - 1} more items in this order',
+                                      style: AppDesignSystem.bodySmall.copyWith(
+                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                ],
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                            if (order.items.length > 1)
-                              Text(
-                                '+ ${order.items.length - 1} more ${order.items.length == 2 ? 'item' : 'items'}',
-                                style: TextStyle(
-                                  color: Colors.grey[600],
-                                  fontSize: 12,
-                                ),
-                              ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
 
-              const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-              // View details button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _navigateToOrderDetails(order),
-                    icon: const Icon(Icons.visibility_outlined, size: 16),
-                    label: const Text('View Details'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).primaryColor,
-                      side: BorderSide(
-                        color: Theme.of(
-                          context,
-                        ).primaryColor.withAlpha((0.5 * 255).toInt()),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
+                    // View details button
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _navigateToOrderDetails(order),
+                          icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                          label: const Text('View Details'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppDesignSystem.warmBrown,
+                            side: const BorderSide(color: AppDesignSystem.warmGold),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -374,12 +472,11 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   }) {
     return Expanded(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 12, color: Colors.grey[600]),
+                Icon(icon, size: 12, color: AppDesignSystem.warmGold),
                 const SizedBox(width: 4),
               ],
               Text(
@@ -394,9 +491,9 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
           else
             Text(
               value as String,
-              style: TextStyle(
-                fontWeight: isHighlighted ? FontWeight.bold : FontWeight.normal,
-                color: isHighlighted ? Theme.of(context).primaryColor : null,
+              style: AppDesignSystem.bodyMedium.copyWith(
+                fontWeight: isHighlighted ? FontWeight.w900 : FontWeight.w600,
+                color: AppDesignSystem.warmBrown,
               ),
             ),
         ],
@@ -408,16 +505,17 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withAlpha(25),
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(12),
+        color: color.withValues(alpha: 0.1),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status,
+        status.toUpperCase(),
         style: TextStyle(
           color: color,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
+          fontWeight: FontWeight.w900,
+          fontSize: 10,
+          letterSpacing: 0.5,
         ),
       ),
     );

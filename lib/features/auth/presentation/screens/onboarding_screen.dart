@@ -145,12 +145,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
 
           // ── LAYER 3: Per-page hero image in a floating rounded card ──
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            // Hero occupies roughly the top 58% of the screen
-            height: size.height * 0.58,
+          Positioned.fill(
             child: PageView.builder(
               controller: _controller,
               itemCount: pages.length,
@@ -167,11 +162,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         ? _controller.page! - index
                         : 0.0;
 
-                return _HeroImageCard(
-                  page: page,
-                  pageOffset: pageOffset,
-                  fadeAnimation: _contentController,
-                  screenSize: size,
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    height: size.height * 0.58,
+                    child: _HeroImageCard(
+                      page: page,
+                      pageOffset: pageOffset,
+                      fadeAnimation: _contentController,
+                      screenSize: size,
+                    ),
+                  ),
                 );
               },
             ),
