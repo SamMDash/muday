@@ -632,86 +632,118 @@ Widget _buildProductsTable() {
                           ),
                           DataCell(
                             Builder(
-                              builder:
-                                  (context) => Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.visibility,
-                                          size: 18,
-                                        ),
-                                        onPressed:
-                                            () => _showComingSoonDialog(
-                                              context,
-                                              'Product Details',
-                                            ),
-                                        tooltip: 'View Product Details',
+                              builder: (context) {
+                                final isSmallScreen =
+                                    MediaQuery.of(context).size.width < 600;
+                                final List<Widget> mainActions = [];
+                                if (product.status == 'pending') {
+                                  mainActions.add(
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.check,
+                                        color: Colors.green,
+                                        size: 22,
                                       ),
-                                      IconButton(
-                                        icon: Icon(
+                                      onPressed: () {
+                                        _showProductApprovalDialog(
+                                          context,
+                                          product,
+                                        );
+                                      },
+                                      tooltip: 'Approve Product',
+                                    ),
+                                  );
+                                  mainActions.add(
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.close,
+                                        color: Colors.red,
+                                        size: 22,
+                                      ),
+                                      onPressed: () {
+                                        _showProductRejectionDialog(
+                                          context,
+                                          product,
+                                        );
+                                      },
+                                      tooltip: 'Reject Product',
+                                    ),
+                                  );
+                                }
+                                // Overflow menu for secondary actions
+                                final List<PopupMenuEntry<int>> menuItems = [
+                                  PopupMenuItem(
+                                    value: 0,
+                                    child: Row(
+                                      children: const [
+                                        Icon(Icons.visibility, size: 18),
+                                        SizedBox(width: 8),
+                                        Text('View Details'),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 1,
+                                    child: Row(
+                                      children: [
+                                        Icon(
                                           product.isActive
                                               ? Icons.block
                                               : Icons.check_circle,
                                           size: 18,
                                         ),
-                                        onPressed:
-                                            () => _showComingSoonDialog(
-                                              context,
-                                              product.isActive
-                                                  ? 'Deactivate Product'
-                                                  : 'Activate Product',
-                                            ),
-                                        tooltip:
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          product.isActive
+                                              ? 'Deactivate'
+                                              : 'Activate',
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 2,
+                                    child: Row(
+                                      children: const [
+                                        Icon(Icons.add_box, size: 18),
+                                        SizedBox(width: 8),
+                                        Text('Adjust Inventory'),
+                                      ],
+                                    ),
+                                  ),
+                                ];
+                                return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ...mainActions,
+                                    PopupMenuButton<int>(
+                                      icon: const Icon(Icons.more_vert),
+                                      tooltip: 'More Actions',
+                                      onSelected: (value) {
+                                        if (value == 0) {
+                                          _showComingSoonDialog(
+                                            context,
+                                            'Product Details',
+                                          );
+                                        } else if (value == 1) {
+                                          _showComingSoonDialog(
+                                            context,
                                             product.isActive
                                                 ? 'Deactivate Product'
                                                 : 'Activate Product',
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.add_box,
-                                          size: 18,
-                                        ),
-                                        onPressed: () {
+                                          );
+                                        } else if (value == 2) {
                                           _showInventoryAdjustmentDialog(
                                             context,
                                             product,
                                           );
-                                        },
-                                        tooltip: 'Adjust Inventory',
-                                      ),
-                                      if (product.status == 'pending') ...[
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.check,
-                                            color: Colors.green,
-                                            size: 18,
-                                          ),
-                                          onPressed: () {
-                                            _showProductApprovalDialog(
-                                              context,
-                                              product,
-                                            );
-                                          },
-                                          tooltip: 'Approve Product',
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.close,
-                                            color: Colors.red,
-                                            size: 18,
-                                          ),
-                                          onPressed: () {
-                                            _showProductRejectionDialog(
-                                              context,
-                                              product,
-                                            );
-                                          },
-                                          tooltip: 'Reject Product',
-                                        ),
-                                      ],
-                                    ],
-                                  ),
+                                        }
+                                      },
+                                      itemBuilder: (context) => menuItems,
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ],
