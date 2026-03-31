@@ -11,10 +11,8 @@ import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:logger/logger.dart';
-import 'package:photo_view/photo_view.dart';
-import 'package:photo_view/photo_view_gallery.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
@@ -77,70 +75,98 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: FutureBuilder<Product>(
-        future: _productFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return SkeletonLoading.productDetail(context);
-          } else if (snapshot.hasError) {
-            return _buildErrorDisplay(snapshot.error.toString());
-          } else if (!snapshot.hasData) {
-            return const Center(child: Text('Product not found'));
-          }
+      body: Stack(
+        children: [
+          // ── Ethiopian pattern background ──────────────────────────────────
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+              color: Colors.white.withValues(alpha: 0.88),
+              colorBlendMode: BlendMode.lighten,
+            ),
+          ),
 
-          final product = snapshot.data!;
-          return Stack(
-            children: [
-              CustomScrollView(
-                slivers: [
-                  _ImageGallery(
-                    product: product,
-                    currentImageIndex: _currentImageIndex,
-                    onPageChanged: (index) => setState(() => _currentImageIndex = index),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 24),
-                          _ProductInfo(product: product),
-                          const SizedBox(height: 32),
-                          _ExpandableSection(
-                            title: 'Product Details',
-                            content: Text(product.description, style: AppDesignSystem.bodyMedium.copyWith(height: 1.6)),
-                          ),
-                          if (product.material.isNotEmpty || product.style.isNotEmpty)
-                            _ExpandableSection(
-                              title: 'Materials & Care',
-                              content: Text(
-                                '${product.material.isNotEmpty ? 'Material: ${product.material}\n' : ''}${product.style.isNotEmpty ? 'Style: ${product.style}' : ''}',
-                                style: AppDesignSystem.bodyMedium.copyWith(height: 1.6),
-                              ),
-                            ),
-                          _ExpandableSection(
-                            title: 'Shipping & Returns',
-                            content: const Text(
-                              'Standard delivery: 3-5 business days.\nReturn policy: 30-day returns on original items.',
-                              style: AppDesignSystem.bodyMedium,
-                            ),
-                          ),
-                          const SizedBox(height: 32),
-                          _ReviewSection(product: product),
-                          const SizedBox(height: 40),
-                          _RecommendationList(relatedProductsFuture: _relatedProductsFuture),
-                          const SizedBox(height: 120), // Bottom spacing for FAB and CTA
-                        ],
+          // ── Main Content ──────────────────────────────────────────────────
+          FutureBuilder<Product>(
+            future: _productFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return SkeletonLoading.productDetail(context);
+              } else if (snapshot.hasError) {
+                return _buildErrorDisplay(snapshot.error.toString());
+              } else if (!snapshot.hasData) {
+                return const Center(child: Text('Product not found'));
+              }
+
+              final product = snapshot.data!;
+              return Stack(
+                children: [
+                  CustomScrollView(
+                    slivers: [
+                      _ImageGallery(
+                        product: product,
+                        currentImageIndex: _currentImageIndex,
+                        onPageChanged: (index) =>
+                            setState(() => _currentImageIndex = index),
                       ),
-                    ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 24),
+                              _ProductInfo(product: product),
+                              const SizedBox(height: 32),
+                              _ExpandableSection(
+                                title: 'Product Details',
+                                content: Text(
+                                  product.description,
+                                  style: AppDesignSystem.bodyMedium.copyWith(
+                                    height: 1.6,
+                                  ),
+                                ),
+                              ),
+                              if (product.material.isNotEmpty ||
+                                  product.style.isNotEmpty)
+                                _ExpandableSection(
+                                  title: 'Materials & Care',
+                                  content: Text(
+                                    '${product.material.isNotEmpty ? 'Material: ${product.material}\n' : ''}${product.style.isNotEmpty ? 'Style: ${product.style}' : ''}',
+                                    style: AppDesignSystem.bodyMedium.copyWith(
+                                      height: 1.6,
+                                    ),
+                                  ),
+                                ),
+                              _ExpandableSection(
+                                title: 'Shipping & Returns',
+                                content: const Text(
+                                  'Standard delivery: 3-5 business days.\nReturn policy: 30-day returns on original items.',
+                                  style: AppDesignSystem.bodyMedium,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              _ReviewSection(product: product),
+                              const SizedBox(height: 40),
+                              _RecommendationList(
+                                relatedProductsFuture: _relatedProductsFuture,
+                              ),
+                              const SizedBox(
+                                height: 120,
+                              ), // Bottom spacing for FAB and CTA
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                  _FloatingActions(product: product),
                 ],
-              ),
-              _FloatingActions(product: product),
-            ],
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
       bottomNavigationBar: FutureBuilder<Product>(
         future: _productFuture,

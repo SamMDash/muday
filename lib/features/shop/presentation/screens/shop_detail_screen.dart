@@ -28,40 +28,55 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
-      body: FutureBuilder<List<CatalogItem>>(
-        future: NavigationService.getTertiaryCategories(
-          widget.brand,
-          widget.category,
-        ),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: Stack(
+        children: [
+          // ── Ethiopian pattern background ──────────────────────────────────
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+              color: Colors.white.withValues(alpha: 0.85),
+              colorBlendMode: BlendMode.lighten,
+            ),
+          ),
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error, size: 64, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text('Error loading subcategories: ${snapshot.error}'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => setState(() {}), // Trigger rebuild
-                    child: const Text('Retry'),
+          // ── Main Content ──────────────────────────────────────────────────
+          FutureBuilder<List<CatalogItem>>(
+            future: NavigationService.getTertiaryCategories(
+              widget.brand,
+              widget.category,
+            ),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (snapshot.hasError) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error, size: 64, color: Colors.red),
+                      const SizedBox(height: 16),
+                      Text('Error loading subcategories: ${snapshot.error}'),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () => setState(() {}), // Trigger rebuild
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          }
+                );
+              }
 
-          final subcategories = snapshot.data ?? [];
+              final subcategories = snapshot.data ?? [];
 
-          return subcategories.isEmpty
-              ? _buildNoSubcategoriesMessage()
-              : _buildSubcategoryList(subcategories);
-        },
+              return subcategories.isEmpty
+                  ? _buildNoSubcategoriesMessage()
+                  : _buildSubcategoryList(subcategories);
+            },
+          ),
+        ],
       ),
     );
   }

@@ -271,7 +271,19 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           ],
         ),
       ),
-      body:
+      body: Stack(
+        children: [
+          // ── Ethiopian pattern background ──────────────────────────────────
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+              color: Colors.white.withValues(alpha: 0.85),
+              colorBlendMode: BlendMode.lighten,
+            ),
+          ),
+
+          // ── Main Content ──────────────────────────────────────────────────
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
@@ -290,6 +302,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   ),
                 ],
               ),
+        ],
+      ),
     );
   }
 
