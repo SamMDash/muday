@@ -222,9 +222,12 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                     context.pop();
                                   },
                                 )),
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          child: Divider(height: 1, alpha: 0.1),
+                          child: Divider(
+                            height: 1,
+                            color: AppDesignSystem.outline.withValues(alpha: 0.1),
+                          ),
                         ),
                         _buildSectionHeader('ALL CURRENCIES'),
                       ],
