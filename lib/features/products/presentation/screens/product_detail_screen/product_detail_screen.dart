@@ -11,13 +11,12 @@ import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
-import 'package:zemen/shared/utils/image_url_resolver.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 
