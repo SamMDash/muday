@@ -229,45 +229,23 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
           Center(
             child: Padding(
               padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                      border: Border.all(
-                        color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                        width: 1.5,
+              child: Container(
+                padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 120,
+                      height: 120,
+                      decoration: const BoxDecoration(
+                        color: Colors.transparent,
+                      ),
+                      child: Icon(
+                        Icons.favorite_border,
+                        size: 100,
+                        color: AppDesignSystem.primary.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.surface.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(
-                              AppDesignSystem.spaceLG,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.favorite_border,
-                            size: 60,
-                            color: AppDesignSystem.primary.withValues(alpha: 0.3),
-                          ),
-                        ),
                         const SizedBox(height: AppDesignSystem.spaceLG),
                         Text(
                           'Your wishlist is empty',
@@ -331,8 +309,6 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           ),
                         ),
                       ],
-                    ),
-                  ),
                 ),
               ),
             ),
