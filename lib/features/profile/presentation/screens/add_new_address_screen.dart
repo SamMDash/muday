@@ -1,4 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import '../widgets/country_selection_bottom_sheet.dart';
 
 class AddNewAddressScreen extends StatefulWidget {
@@ -39,53 +41,186 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Add New Address',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Stack(
-              children: [
-                const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: Colors.black,
-                  size: 24,
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
                 ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: const Text(
-                      '1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context),
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        children: [
+                          _buildDropdownField(
+                            value: _selectedCountry,
+                            hint: 'Country/Region',
+                            onTap: () {
+                              _showCountryBottomSheet();
+                            },
+                          ),
+                          const SizedBox(height: 16),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _firstNameController,
+                                  hint: 'First Name',
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _lastNameController,
+                                  hint: 'Last Name',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          _buildTextField(controller: _companyController, hint: 'Company (Optional)'),
+                          const SizedBox(height: 16),
+
+                          _buildTextField(controller: _addressController, hint: 'Street Address'),
+                          const SizedBox(height: 16),
+
+                          _buildTextField(
+                            controller: _apartmentController,
+                            hint: 'Apartment, suite, etc (Optional)',
+                          ),
+                          const SizedBox(height: 16),
+
+                          _buildTextField(controller: _cityController, hint: 'City'),
+                          const SizedBox(height: 16),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildDropdownField(
+                                  value: _selectedState,
+                                  hint: 'State',
+                                  onTap: () {
+                                    _showStateBottomSheet();
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _zipCodeController,
+                                  hint: 'Zip code',
+                                  keyboardType: TextInputType.number,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          _buildTextField(
+                            controller: _phoneController,
+                            hint: 'Phone Number',
+                            keyboardType: TextInputType.phone,
+                          ),
+                          const SizedBox(height: 24),
+
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.3),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Transform.scale(
+                                      scale: 0.8,
+                                      child: Switch(
+                                        value: _setAsDefault,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _setAsDefault = value;
+                                          });
+                                        },
+                                        activeColor: AppDesignSystem.warmGold,
+                                        activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                        inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Set as default address',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: AppDesignSystem.warmBrown,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+
+                          SizedBox(
+                            width: double.infinity,
+                            height: 56,
+                            child: ElevatedButton(
+                              onPressed: _saveAddress,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppDesignSystem.warmBrown,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              child: const Text(
+                                'SAVE ADDRESS',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                        ],
                       ),
-                      textAlign: TextAlign.center,
                     ),
                   ),
                 ),
@@ -93,145 +228,6 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
             ),
           ),
         ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              // Country/Region Dropdown
-              _buildDropdownField(
-                value: _selectedCountry,
-                hint: 'Country/Region',
-                onTap: () {
-                  _showCountryBottomSheet();
-                },
-              ),
-              const SizedBox(height: 16),
-
-              // First Name and Last Name Row
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _firstNameController,
-                      hint: 'First Name',
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _lastNameController,
-                      hint: 'Last Name',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Company
-              _buildTextField(controller: _companyController, hint: 'Company'),
-              const SizedBox(height: 16),
-
-              // Address
-              _buildTextField(controller: _addressController, hint: 'Address'),
-              const SizedBox(height: 16),
-
-              // Apartment, suite, etc
-              _buildTextField(
-                controller: _apartmentController,
-                hint: 'Apartment, suite, etc',
-              ),
-              const SizedBox(height: 16),
-
-              // City
-              _buildTextField(controller: _cityController, hint: 'City'),
-              const SizedBox(height: 16),
-
-              // State and Zip Code Row
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildDropdownField(
-                      value: _selectedState,
-                      hint: 'State',
-                      onTap: () {
-                        _showStateBottomSheet();
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _zipCodeController,
-                      hint: 'Zip code',
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Phone
-              _buildTextField(
-                controller: _phoneController,
-                hint: 'Phone',
-                keyboardType: TextInputType.phone,
-              ),
-              const SizedBox(height: 24),
-
-              // Set as default toggle
-              Row(
-                children: [
-                  Transform.scale(
-                    scale: 0.8,
-                    child: Switch(
-                      value: _setAsDefault,
-                      onChanged: (value) {
-                        setState(() {
-                          _setAsDefault = value;
-                        });
-                      },
-                      activeThumbColor: Colors.black,
-                      inactiveThumbColor: Colors.grey[400],
-                      inactiveTrackColor: Colors.grey[300],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Set as default',
-                    style: TextStyle(fontSize: 16, color: Colors.black),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 32),
-
-              // Save Button
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _saveAddress,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                  ),
-                  child: const Text(
-                    'Save',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -241,22 +237,29 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     required String hint,
     TextInputType? keyboardType,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: TextStyle(color: Colors.grey[500], fontSize: 16),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+          ),
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            style: TextStyle(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.4), fontSize: 15),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 18,
+              ),
+            ),
           ),
         ),
       ),
@@ -268,27 +271,35 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     required String hint,
     required VoidCallback onTap,
   }) {
+    final isHint = value == hint;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.grey[50],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[200]!),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                color: value == hint ? Colors.grey[500] : Colors.black,
-                fontSize: 16,
-              ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
             ),
-            Icon(Icons.keyboard_arrow_down, color: Colors.grey[600], size: 20),
-          ],
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: isHint ? AppDesignSystem.warmBrown.withValues(alpha: 0.4) : AppDesignSystem.warmBrown,
+                    fontSize: 15,
+                    fontWeight: isHint ? FontWeight.w400 : FontWeight.w600,
+                  ),
+                ),
+                Icon(Icons.keyboard_arrow_down_rounded, color: AppDesignSystem.warmGold, size: 22),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -373,5 +384,39 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       );
       Navigator.pop(context);
     }
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+            ),
+            title: Text(
+              'Add New Address',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,31 +28,51 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
     final addressState = ref.watch(addressProvider);
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
-        elevation: 0,
-        title: const Text(
-          'Saved Addresses',
-          style: TextStyle(
-            color: AppDesignSystem.onSurface,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppDesignSystem.onSurface),
-          onPressed: () => context.pop(),
-        ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(),
+                Expanded(
+                  child: addressState.isLoading && addressState.addresses.isEmpty
+                      ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                      : addressState.error != null && addressState.addresses.isEmpty
+                      ? _buildErrorView(addressState.error!)
+                      : addressState.addresses.isEmpty
+                      ? _buildEmptyView()
+                      : _buildAddressList(addressState.addresses),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      body:
-          addressState.isLoading && addressState.addresses.isEmpty
-              ? const Center(child: CircularProgressIndicator())
-              : addressState.error != null && addressState.addresses.isEmpty
-              ? _buildErrorView(addressState.error!)
-              : addressState.addresses.isEmpty
-              ? _buildEmptyView()
-              : _buildAddressList(addressState.addresses),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddEditAddressDialog(context, null),
         backgroundColor: AppDesignSystem.primary,
@@ -61,6 +82,40 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
           style: TextStyle(
             color: AppDesignSystem.onPrimary,
             fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar() {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              onPressed: () => context.pop(),
+            ),
+            title: Text(
+              'Saved Addresses',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ),
       ),
@@ -123,12 +178,13 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppDesignSystem.surfaceContainer,
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 2),
               ),
               child: const Icon(
                 Icons.location_on_outlined,
                 size: 60,
-                color: AppDesignSystem.primary,
+                color: AppDesignSystem.warmGold,
               ),
             ),
             const SizedBox(height: 24),
@@ -167,22 +223,26 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
   }
 
   Widget _buildAddressCard(AddressModel address) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color:
-              address.isDefault
-                  ? AppDesignSystem.primary
-                  : AppDesignSystem.outline,
-          width: address.isDefault ? 2 : 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color:
+                  address.isDefault
+                      ? AppDesignSystem.warmGold
+                      : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+              width: address.isDefault ? 1.5 : 1,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -291,8 +351,10 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   Future<void> _setDefaultAddress(String addressId) async {
     final result = await ref

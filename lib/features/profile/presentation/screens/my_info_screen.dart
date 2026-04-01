@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -232,150 +233,254 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     });
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.surface,
-      appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back, color: AppDesignSystem.primary),
-        ),
-        title: const Text(
-          'My Info',
-          style: TextStyle(
-            color: AppDesignSystem.onSurface,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _save,
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _buildProfilePhotoSection(user),
-            const SizedBox(height: 20),
-            _sectionTitle('Basic Information'),
-            _textField(
-              controller: _nameController,
-              label: 'Full Name',
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Name is required';
-                }
-                return null;
-              },
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
             ),
-            const SizedBox(height: 12),
-            _textField(
-              controller: _emailController,
-              label: 'Email',
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Email is required';
-                }
-                if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
-                  return 'Please enter a valid email';
-                }
-                return null;
-              },
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
             ),
+          ),
 
-            if (user.isSeller) ...[
-              const SizedBox(height: 24),
-              _sectionTitle('Seller Profile'),
-              _textField(
-                controller: _businessNameController,
-                label: 'Business Name',
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: _selectedCategory,
-                decoration: _inputDecoration('Business Category'),
-                items:
-                    _categories
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
-                onChanged: (value) => setState(() => _selectedCategory = value),
-              ),
-              const SizedBox(height: 12),
-              _textField(
-                controller: _businessDescriptionController,
-                label: 'Business Description',
-                maxLines: 3,
-              ),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context),
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        _buildProfilePhotoSection(user),
+                        const SizedBox(height: 32),
+                        _sectionTitle('Basic Information'),
+                        _textField(
+                          controller: _nameController,
+                          label: 'Full Name',
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Name is required';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        _textField(
+                          controller: _emailController,
+                          label: 'Email',
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Email is required';
+                            }
+                            if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
+                              return 'Please enter a valid email';
+                            }
+                            return null;
+                          },
+                        ),
 
-              const SizedBox(height: 20),
-              _sectionTitle('Business Address'),
-              _textField(controller: _streetController, label: 'Street'),
-              const SizedBox(height: 12),
-              _textField(controller: _cityController, label: 'City'),
-              const SizedBox(height: 12),
-              _textField(controller: _regionController, label: 'Region'),
-              const SizedBox(height: 12),
-              _textField(
-                controller: _phoneController,
-                label: 'Phone',
-                keyboardType: TextInputType.phone,
-              ),
+                        if (user.isSeller) ...[
+                          const SizedBox(height: 32),
+                          _sectionTitle('Seller Profile'),
+                          _textField(
+                            controller: _businessNameController,
+                            label: 'Business Name',
+                          ),
+                          const SizedBox(height: 16),
+                          DropdownButtonFormField<String>(
+                            value: _selectedCategory,
+                            decoration: _inputDecoration('Business Category'),
+                            items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                            onChanged: (val) => setState(() => _selectedCategory = val),
+                          ),
+                          const SizedBox(height: 16),
+                          _textField(
+                            controller: _businessDescriptionController,
+                            label: 'Business Description',
+                            maxLines: 3,
+                          ),
+                          const SizedBox(height: 16),
+                          _textField(
+                            controller: _websiteController,
+                            label: 'Website',
+                            keyboardType: TextInputType.url,
+                          ),
 
-              const SizedBox(height: 20),
-              _sectionTitle('Social Media'),
-              _textField(controller: _instagramController, label: 'Instagram'),
-              const SizedBox(height: 12),
-              _textField(controller: _facebookController, label: 'Facebook'),
-              const SizedBox(height: 12),
-              _textField(controller: _telegramController, label: 'Telegram'),
-              const SizedBox(height: 12),
-              _textField(
-                controller: _websiteController,
-                label: 'Website',
-                keyboardType: TextInputType.url,
-              ),
+                          const SizedBox(height: 32),
+                          _sectionTitle('Business Address'),
+                          _textField(
+                            controller: _streetController,
+                            label: 'Street',
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _textField(
+                                  controller: _cityController,
+                                  label: 'City',
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _textField(
+                                  controller: _regionController,
+                                  label: 'Region',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _textField(
+                            controller: _phoneController,
+                            label: 'Phone',
+                            keyboardType: TextInputType.phone,
+                          ),
 
-              const SizedBox(height: 20),
-              _sectionTitle('Specialties'),
-              Row(
-                children: [
-                  Expanded(
-                    child: _textField(
-                      controller: _specialtyController,
-                      label: 'Add a specialty',
+                          const SizedBox(height: 32),
+                          _sectionTitle('Social Media'),
+                          _textField(
+                            controller: _instagramController,
+                            label: 'Instagram',
+                          ),
+                          const SizedBox(height: 16),
+                          _textField(
+                            controller: _facebookController,
+                            label: 'Facebook',
+                          ),
+                          const SizedBox(height: 16),
+                          _textField(
+                            controller: _telegramController,
+                            label: 'Telegram',
+                          ),
+
+                          const SizedBox(height: 32),
+                          _sectionTitle('Specialties'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _textField(
+                                  controller: _specialtyController,
+                                  label: 'Add a specialty',
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              ElevatedButton(
+                                onPressed: _addSpecialty,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppDesignSystem.warmGold,
+                                  foregroundColor: Colors.black87,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                                child: const Text('Add'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children:
+                                _specialties
+                                    .map(
+                                      (s) => Chip(
+                                        label: Text(s, style: const TextStyle(fontSize: 12)),
+                                        backgroundColor: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                                        side: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                                        deleteIcon: const Icon(Icons.close, size: 14, color: AppDesignSystem.warmBrown),
+                                        onDeleted:
+                                            () => setState(() => _specialties.remove(s)),
+                                      ),
+                                    )
+                                    .toList(),
+                          ),
+                        ],
+                        const SizedBox(height: 48),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: _addSpecialty,
-                    child: const Text('Add'),
-                  ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          
+          if (_isSaving)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.2),
+                child: const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children:
-                    _specialties
-                        .map(
-                          (s) => Chip(
-                            label: Text(s),
-                            deleteIcon: const Icon(Icons.close, size: 16),
-                            onDeleted:
-                                () => setState(() => _specialties.remove(s)),
-                          ),
-                        )
-                        .toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+            ),
+            title: Text(
+              'My Info',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: TextButton(
+                  onPressed: _isSaving ? null : _save,
+                  child: Text(
+                    'Save',
+                    style: TextStyle(
+                      color: AppDesignSystem.warmGold,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -423,12 +528,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
 
   Widget _sectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          color: AppDesignSystem.onSurface,
+        title.toUpperCase(),
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          fontSize: 12,
+          letterSpacing: 1.2,
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
         ),
       ),
     );
@@ -437,9 +544,21 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      labelStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppDesignSystem.warmGold),
+      ),
       filled: true,
-      fillColor: AppDesignSystem.surfaceVariant,
+      fillColor: Colors.white.withValues(alpha: 0.4),
     );
   }
 

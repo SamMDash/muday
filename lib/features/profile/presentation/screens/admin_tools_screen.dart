@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -15,177 +16,130 @@ class AdminToolsScreen extends ConsumerWidget {
     final isSeller = authState.user?.isSeller == true;
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
-        elevation: 0,
-        title: Text(
-          isAdmin ? 'Admin Tools' : 'Seller Tools',
-          style: const TextStyle(
-            color: AppDesignSystem.onSurface,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppDesignSystem.onSurface),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Card
-              _buildHeaderCard(context, isAdmin, isSeller),
-              const SizedBox(height: 32),
-
-              // Common Tools (for both admin and seller)
-              if (isSeller || isAdmin) ...[
-                _buildSectionTitle(context, 'Product Management'),
-                const SizedBox(height: 16),
-                _buildToolCard(
-                  context,
-                  icon: Icons.add_circle_outline,
-                  title: 'Add New Product',
-                  description: 'Create and list a new product to your store',
-                  gradient: [Colors.green.shade400, Colors.green.shade600],
-                  onTap: () => context.pushNamed('addProduct'),
-                ),
-                const SizedBox(height: 12),
-                _buildToolCard(
-                  context,
-                  icon: Icons.inventory_2_outlined,
-                  title: 'Manage Products',
-                  description: 'Edit, update, or remove existing products',
-                  gradient: [Colors.blue.shade400, Colors.blue.shade600],
-                  onTap: () {
-                    if (isAdmin) {
-                      context.pushNamed('adminProductManagement');
-                    } else {
-                      context.pushNamed('manageProducts');
-                    }
-                  },
-                ),
-                const SizedBox(height: 32),
-              ],
-
-              // Admin-Only Tools
-              if (isAdmin) ...[
-                _buildSectionTitle(context, 'Admin Controls'),
-                const SizedBox(height: 16),
-                _buildToolCard(
-                  context,
-                  icon: Icons.people_outline,
-                  title: 'User Management',
-                  description: 'Manage user accounts, roles, and permissions',
-                  gradient: [Colors.purple.shade400, Colors.purple.shade600],
-                  onTap: () => context.pushNamed('adminUserManagement'),
-                ),
-                const SizedBox(height: 12),
-                _buildToolCard(
-                  context,
-                  icon: Icons.store_outlined,
-                  title: 'Seller Registration',
-                  description: 'Approve and manage seller accounts',
-                  gradient: [Colors.teal.shade400, Colors.teal.shade600],
-                  onTap: () => context.pushNamed('sellerRegistration'),
-                ),
-                const SizedBox(height: 12),
-                _buildToolCard(
-                  context,
-                  icon: Icons.analytics_outlined,
-                  title: 'Analytics & Reports',
-                  description: 'View platform statistics and detailed reports',
-                  gradient: [Colors.orange.shade400, Colors.orange.shade600],
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const ProfessionalAnalyticsDashboard(),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _buildToolCard(
-                  context,
-                  icon: Icons.shield_outlined,
-                  title: 'System Settings',
-                  description: 'Configure platform-wide settings and policies',
-                  gradient: [Colors.red.shade400, Colors.red.shade600],
-                  onTap: () => context.pushNamed('adminSettings'),
-                ),
-                const SizedBox(height: 32),
-              ],
-
-              // Quick Stats Section
-              _buildQuickStatsSection(context),
-              const SizedBox(height: 32),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderCard(BuildContext context, bool isAdmin, bool isSeller) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppDesignSystem.primary.withValues(alpha: 0.1),
-            AppDesignSystem.primary.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppDesignSystem.primary.withValues(alpha: 0.2),
-          width: 1,
-        ),
-      ),
-      child: Row(
+      extendBodyBehindAppBar: true,
+      body: Stack(
         children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [
-                  AppDesignSystem.primary,
-                  AppDesignSystem.primary.withValues(alpha: 0.7),
-                ],
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
               ),
             ),
-            child: Icon(
-              isAdmin ? Icons.admin_panel_settings : Icons.store,
-              color: AppDesignSystem.onPrimary,
-              size: 28,
-            ),
           ),
-          const SizedBox(width: 20),
-          Expanded(
+
+          SafeArea(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  isAdmin ? 'Admin Dashboard' : 'Seller Dashboard',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.primary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  isAdmin
-                      ? 'Full platform management access'
-                      : 'Manage your store and inventory',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
+                _buildAppBar(context, isAdmin),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Header Card
+                          _buildHeaderCard(context, isAdmin, isSeller),
+                          const SizedBox(height: 32),
+
+                          // Common Tools (for both admin and seller)
+                          if (isSeller || isAdmin) ...[
+                            _buildSectionTitle(context, 'PRODUCT MANAGEMENT'),
+                            const SizedBox(height: 16),
+                            _buildToolCard(
+                              context,
+                              icon: Icons.add_circle_outline,
+                              title: 'Add New Product',
+                              description: 'Create and list a new product to your store',
+                              color: Colors.green,
+                              onTap: () => context.pushNamed('addProduct'),
+                            ),
+                            const SizedBox(height: 12),
+                            _buildToolCard(
+                              context,
+                              icon: Icons.inventory_2_outlined,
+                              title: 'Manage Products',
+                              description: 'Edit, update, or remove existing products',
+                              color: Colors.blue,
+                              onTap: () {
+                                if (isAdmin) {
+                                  context.pushNamed('adminProductManagement');
+                                } else {
+                                  context.pushNamed('manageProducts');
+                                }
+                              },
+                            ),
+                            const SizedBox(height: 32),
+                          ],
+
+                          // Admin-Only Tools
+                          if (isAdmin) ...[
+                            _buildSectionTitle(context, 'ADMIN CONTROLS'),
+                            const SizedBox(height: 16),
+                            _buildToolCard(
+                              context,
+                              icon: Icons.people_outline,
+                              title: 'User Management',
+                              description: 'Manage user accounts, roles, and permissions',
+                              color: Colors.purple,
+                              onTap: () => context.pushNamed('adminUserManagement'),
+                            ),
+                            const SizedBox(height: 12),
+                            _buildToolCard(
+                              context,
+                              icon: Icons.store_outlined,
+                              title: 'Seller Registration',
+                              description: 'Approve and manage seller accounts',
+                              color: Colors.teal,
+                              onTap: () => context.pushNamed('sellerRegistration'),
+                            ),
+                            const SizedBox(height: 12),
+                            _buildToolCard(
+                              context,
+                              icon: Icons.analytics_outlined,
+                              title: 'Analytics & Reports',
+                              description: 'View platform statistics and detailed reports',
+                              color: Colors.orange,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => const ProfessionalAnalyticsDashboard(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _buildToolCard(
+                              context,
+                              icon: Icons.shield_outlined,
+                              title: 'System Settings',
+                              description: 'Configure platform-wide settings and policies',
+                              color: Colors.red,
+                              onTap: () => context.pushNamed('adminSettings'),
+                            ),
+                            const SizedBox(height: 32),
+                          ],
+
+                          // Quick Stats Section
+                          _buildQuickStatsSection(context),
+                          const SizedBox(height: 32),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -196,26 +150,119 @@ class AdminToolsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 24,
+  Widget _buildAppBar(BuildContext context, bool isAdmin) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
           decoration: BoxDecoration(
-            color: AppDesignSystem.primary,
-            borderRadius: BorderRadius.circular(2),
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+            ),
+            title: Text(
+              isAdmin ? 'Admin Tools' : 'Seller Tools',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ),
-        const SizedBox(width: 12),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppDesignSystem.onSurface,
+      ),
+    );
+  }
+
+  Widget _buildHeaderCard(BuildContext context, bool isAdmin, bool isSeller) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                ),
+                child: Icon(
+                  isAdmin ? Icons.admin_panel_settings_rounded : Icons.storefront_rounded,
+                  color: AppDesignSystem.warmGold,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isAdmin ? 'Admin Dashboard' : 'Seller Dashboard',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: AppDesignSystem.warmBrown,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isAdmin
+                          ? 'Full platform management access'
+                          : 'Manage your store and inventory',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+          letterSpacing: 1.2,
+        ),
+      ),
     );
   }
 
@@ -224,74 +271,73 @@ class AdminToolsScreen extends ConsumerWidget {
     required IconData icon,
     required String title,
     required String description,
-    required List<Color> gradient,
+    required Color color,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.outline, width: 1),
-            color: AppDesignSystem.surface,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                // Icon Container with Gradient
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: gradient,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    borderRadius: BorderRadius.circular(14),
+                    child: Icon(icon, color: color, size: 28),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 32),
-                ),
-                const SizedBox(width: 16),
-
-                // Text Content
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppDesignSystem.onSurface,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppDesignSystem.warmBrown,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                          height: 1.4,
+                        const SizedBox(height: 4),
+                        Text(
+                          description,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                            fontWeight: FontWeight.w500,
+                            height: 1.3,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-
-                // Arrow Icon
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: AppDesignSystem.primary,
-                ),
-              ],
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -336,33 +382,45 @@ class AdminToolsScreen extends ConsumerWidget {
     required String value,
     required IconData icon,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignSystem.outline, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: AppDesignSystem.primary, size: 20),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppDesignSystem.primary,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+              width: 1,
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: AppDesignSystem.warmGold, size: 24),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppDesignSystem.warmBrown,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

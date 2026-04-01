@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,114 +80,182 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.surface,
-      appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back, color: AppDesignSystem.primary),
-        ),
-        title: const Text(
-          'Settings',
-          style: TextStyle(
-            color: AppDesignSystem.onSurface,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/cart'),
-            icon: Stack(
-              children: [
-                const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: AppDesignSystem.primary,
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
                 ),
-                if (cartCount > 0)
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.error,
-                        borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context, cartCount),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    children: [
+                      _buildSectionLabel(context, 'Account'),
+                      _buildSettingItem(
+                        icon: Icons.person_outline,
+                        title: 'My Info',
+                        subtitle: 'Edit personal and profile details',
+                        onTap: () => context.push('/my-info'),
                       ),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
+                      _buildSettingItem(
+                        icon: Icons.lock_outline,
+                        title: 'Reset Password',
+                        subtitle: 'Update your account password',
+                        onTap: () => context.push('/reset-password'),
                       ),
-                      child: Text(
-                        '$cartCount',
-                        style: const TextStyle(
-                          color: AppDesignSystem.onError,
-                          fontSize: 10,
-                        ),
-                        textAlign: TextAlign.center,
+                      _buildSettingItem(
+                        icon: Icons.location_on_outlined,
+                        title: 'Saved Addresses',
+                        subtitle: 'Manage delivery addresses',
+                        onTap: () => context.push('/addresses'),
                       ),
-                    ),
+                      _buildSettingItem(
+                        icon: Icons.payment_outlined,
+                        title: 'Payment Methods',
+                        subtitle: 'Manage your saved cards',
+                        onTap: () => context.push('/payment-methods'),
+                      ),
+
+                      _buildSectionLabel(context, 'Preferences'),
+                      _buildSettingItem(
+                        icon: Icons.notifications_outlined,
+                        title: 'Push Notifications',
+                        subtitle: 'Choose which alerts you receive',
+                        onTap: () => context.push('/push-notifications'),
+                      ),
+                      _buildSettingItem(
+                        icon: Icons.public_outlined,
+                        title: 'Currency & Region',
+                        subtitle: 'Set your country, language, and currency',
+                        onTap: () => context.push('/country-region'),
+                      ),
+
+                      _buildPrivacyCard(),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          _buildSectionLabel(context, 'Account'),
-          _buildSettingItem(
-            icon: Icons.person_outline,
-            title: 'My Info',
-            subtitle: 'Edit personal and profile details',
-            onTap: () => context.push('/my-info'),
-          ),
-          _buildSettingItem(
-            icon: Icons.lock_outline,
-            title: 'Reset Password',
-            subtitle: 'Update your account password',
-            onTap: () => context.push('/reset-password'),
-          ),
-          _buildSettingItem(
-            icon: Icons.location_on_outlined,
-            title: 'Saved Addresses',
-            subtitle: 'Manage delivery addresses',
-            onTap: () => context.push('/addresses'),
-          ),
-          _buildSettingItem(
-            icon: Icons.payment_outlined,
-            title: 'Payment Methods',
-            subtitle: 'Manage your saved cards',
-            onTap: () => context.push('/payment-methods'),
-          ),
+    );
+  }
 
-          _buildSectionLabel(context, 'Preferences'),
-          _buildSettingItem(
-            icon: Icons.notifications_outlined,
-            title: 'Push Notifications',
-            subtitle: 'Choose which alerts you receive',
-            onTap: () => context.push('/push-notifications'),
+  Widget _buildAppBar(BuildContext context, int cartCount) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
           ),
-          _buildSettingItem(
-            icon: Icons.public_outlined,
-            title: 'Currency & Region',
-            subtitle: 'Set your country, language, and currency',
-            onTap: () => context.push('/country-region'),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+            ),
+            title: Text(
+              'Settings',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            actions: [
+              IconButton(
+                onPressed: () => context.go('/cart'),
+                icon: Stack(
+                  children: [
+                    const Icon(
+                      Icons.shopping_bag_outlined,
+                      color: AppDesignSystem.warmBrown,
+                    ),
+                    if (cartCount > 0)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmGold,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Text(
+                            '$cartCount',
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
 
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+  Widget _buildPrivacyCard() {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppDesignSystem.surfaceVariant,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
+              color: Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.security, color: AppDesignSystem.primary),
+                const Icon(Icons.security_outlined, color: AppDesignSystem.warmGold),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
@@ -196,8 +265,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         'Your Privacy Choices',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: AppDesignSystem.onSurface,
+                          fontWeight: FontWeight.w700,
+                          color: AppDesignSystem.warmBrown,
                         ),
                       ),
                       SizedBox(height: 2),
@@ -205,7 +274,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         'Control analytics and crash reporting',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppDesignSystem.onSurfaceVariant,
+                          color: AppDesignSystem.warmBrown,
                         ),
                       ),
                     ],
@@ -217,24 +286,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _isSavingPrivacyPreference
                           ? null
                           : _updatePrivacyPreference,
-                  activeThumbColor: AppDesignSystem.primary,
+                  activeColor: AppDesignSystem.warmGold,
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildSectionLabel(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
       child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: AppDesignSystem.onSurfaceVariant,
-          fontWeight: FontWeight.w700,
+        title.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+          fontWeight: FontWeight.w900,
+          letterSpacing: 1.2,
         ),
       ),
     );
@@ -250,42 +320,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: const BoxDecoration(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: AppDesignSystem.outlineVariant, width: 1),
+            bottom: BorderSide(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.1), 
+              width: 1,
+            ),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppDesignSystem.primary, size: 22),
-            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.05),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppDesignSystem.warmGold, size: 20),
+            ),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
-                      color: AppDesignSystem.onSurface,
+                      fontWeight: FontWeight.w700,
+                      color: AppDesignSystem.warmBrown,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppDesignSystem.onSurfaceVariant,
+                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
               ),
             ),
             trailing ??
-                const Icon(
-                  Icons.chevron_right,
-                  color: AppDesignSystem.onSurfaceVariant,
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                  size: 16,
                 ),
           ],
         ),

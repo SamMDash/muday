@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class HelpCenterScreen extends StatelessWidget {
   const HelpCenterScreen({super.key});
@@ -7,80 +9,185 @@ class HelpCenterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Help Center'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'HEY WE,\nHOW CAN WE HELP?',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: const [
-                Icon(Icons.local_shipping, size: 24),
-                SizedBox(width: 8),
-                Text(
-                  'Get help with a recent order',
-                  style: TextStyle(fontSize: 16),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'HOW CAN WE\nHELP YOU?',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                            color: AppDesignSystem.warmBrown,
+                            height: 1.1,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            const Icon(Icons.location_on_outlined, size: 20, color: AppDesignSystem.warmGold),
+                            const SizedBox(width: 12),
+                            Text(
+                              'Get help with a recent order',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppDesignSystem.warmBrown,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 40),
+                        _sectionHeader('SHORTCUTS'),
+                        const SizedBox(height: 16),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: const [
+                              _ShortcutCard(title: 'Track My Order', icon: Icons.local_shipping_outlined),
+                              SizedBox(width: 16),
+                              _ShortcutCard(title: 'Returns & Refunds', icon: Icons.assignment_return_outlined),
+                              SizedBox(width: 16),
+                              _ShortcutCard(title: 'Payments', icon: Icons.payment_outlined),
+                              SizedBox(width: 16),
+                              _ShortcutCard(title: 'Check Gift Card', icon: Icons.card_giftcard_outlined),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 40),
+                        _sectionHeader('FAQS'),
+                        const SizedBox(height: 12),
+                        const _FAQItem(title: 'Returns & Refunds', articles: 5),
+                        const _FAQItem(title: 'Shipping & Delivery', articles: 4),
+                        const _FAQItem(title: 'Order Tracking', articles: 3),
+                        const _FAQItem(title: 'Payments & Pricing', articles: 6),
+                        const SizedBox(height: 40),
+                        _sectionHeader('ACCOUNT'),
+                        const SizedBox(height: 12),
+                        _buildAccountTile(
+                          context,
+                          title: 'I want to edit my info',
+                          onTap: () => context.push('/my-info'),
+                        ),
+                        const SizedBox(height: 40),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'SHORTCUTS',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: const [
-                  _ShortcutCard(title: 'Track My Order'),
-                  SizedBox(width: 16),
-                  _ShortcutCard(title: 'Returns & Refunds'),
-                  SizedBox(width: 16),
-                  _ShortcutCard(title: 'Help with My Order'),
-                  SizedBox(width: 16),
-                  _ShortcutCard(title: 'Payments & General Questions'),
-                  SizedBox(width: 16),
-                  _ShortcutCard(title: 'Check Gift Card Balance'),
-                ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAccountTile(BuildContext context, {required String title, required VoidCallback onTap}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+          ),
+          child: ListTile(
+            title: Text(
+              title,
+              style: TextStyle(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'FAQS',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
+            onTap: onTap,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
             ),
-            const SizedBox(height: 16),
-            const _FAQItem(title: 'Returns', articles: 5),
-            const Divider(),
-            const _FAQItem(title: 'Shipping', articles: 4),
-            const Divider(),
-            const _FAQItem(title: 'Orders', articles: 3),
-            const Divider(),
-            const _FAQItem(title: 'Payments', articles: 6),
-            const SizedBox(height: 24),
-            const Text(
-              'ACCOUNT',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
             ),
-            const SizedBox(height: 16),
-            ListTile(
-              title: const Text('I want to edit my info'),
-              trailing: const Icon(Icons.arrow_forward_ios),
-              onTap: () => context.push('/my-info'),
+            title: Text(
+              'Help Center',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -89,37 +196,43 @@ class HelpCenterScreen extends StatelessWidget {
 
 class _ShortcutCard extends StatelessWidget {
   final String title;
+  final IconData icon;
 
-  const _ShortcutCard({required this.title});
+  const _ShortcutCard({required this.title, required this.icon});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 150,
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          width: 160,
+          padding: const EdgeInsets.all(20.0),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: AppDesignSystem.warmGold, size: 28),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14, 
+                  fontWeight: FontWeight.w900, 
+                  color: AppDesignSystem.warmBrown,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Icon(Icons.arrow_forward_rounded, size: 16, color: AppDesignSystem.warmGold),
+            ],
           ),
-          const Icon(Icons.arrow_forward, size: 16, color: Colors.black),
-        ],
+        ),
       ),
     );
   }
@@ -133,6 +246,37 @@ class _FAQItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(title: Text(title), trailing: Text('$articles Articles'));
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1))),
+      ),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          title,
+          style: TextStyle(
+            color: AppDesignSystem.warmBrown,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            '$articles Articles',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: AppDesignSystem.warmGold,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
