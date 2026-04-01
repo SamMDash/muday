@@ -164,8 +164,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       setState(() {
         _availableBrands = const [
           'HABESHA KEMIS',
-          'LEATHER',
           'CHIFFON',
+          'LEATHER',
           'JEWELLERY',
           'OTHERS',
         ];
@@ -208,8 +208,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           'WEDDING KEMIS',
           'CASUAL KEMIS',
         ],
-        'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
         'CHIFFON': const ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
+        'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
         'JEWELLERY': const ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
       };
 

@@ -703,13 +703,13 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                       left: 0,
                     ), // No additional padding here since we already have the SizedBox for spacing                    tabAlignment: TabAlignment.start, // Set alignment to start to ensure tabs start from left
                     labelStyle: AppDesignSystem.labelLarge.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
                     ),
                     unselectedLabelStyle: AppDesignSystem.labelMedium.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                       letterSpacing: 0.6,
                     ),
                     onTap: (index) {
@@ -1005,8 +1005,8 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
           style: TextStyle(
             color:
                 isSelected ? AppDesignSystem.onSurface : AppDesignSystem.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            fontSize: 19.5,
             letterSpacing: 0.3,
             height: 1.2,
           ),

@@ -311,7 +311,18 @@ class SellerService {
           rawBrands.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
       if (brands.isNotEmpty) {
-        return _buildCatalogItems(brands);
+        // Sort brands according to _preferredCategories
+        final sortedBrands = [...brands];
+        sortedBrands.sort((a, b) {
+          final indexA = _preferredCategories.indexOf(a.toUpperCase());
+          final indexB = _preferredCategories.indexOf(b.toUpperCase());
+          
+          if (indexA != -1 && indexB != -1) return indexA.compareTo(indexB);
+          if (indexA != -1) return -1;
+          if (indexB != -1) return 1;
+          return a.compareTo(b);
+        });
+        return _buildCatalogItems(sortedBrands);
       }
     } catch (e, stackTrace) {
       if (kDebugMode) {

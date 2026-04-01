@@ -36,6 +36,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   List<String> _brandNames = [];
 
   static const List<String> _preferredTabsOrder = [
+    'ALL',
     'HABESHA KEMIS',
     'CHIFFON',
     'LEATHER',
@@ -92,7 +93,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           initialIndex:
               selectedIndex >= 0
                   ? selectedIndex
-                  : (previousIndex < brands.length ? previousIndex : 0),
+                  : 0, // Default to 'ALL' (index 0)
         );
 
         _tabController!.addListener(_onTabChanged);
@@ -119,7 +120,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           initialIndex:
               selectedIndex >= 0
                   ? selectedIndex
-                  : (previousIndex < _brandNames.length ? previousIndex : 0),
+                  : 0, // Default to 'ALL' (index 0)
         );
 
         _tabController!.addListener(_onTabChanged);
@@ -139,9 +140,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     }
 
     final selectedCategory = _brandNames[index];
-    ref
-        .read(selectedPrimaryCategoryProvider.notifier)
-        .selectPrimaryCategory(selectedCategory);
+    if (selectedCategory != 'ALL') {
+      ref
+          .read(selectedPrimaryCategoryProvider.notifier)
+          .selectPrimaryCategory(selectedCategory);
+    }
   }
 
   List<String> _buildTabsFromServerCategories(List<String> rawCategories) {
@@ -809,6 +812,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   List<Product> _filterProductsForTab(List<Product> products, String tabName) {
     if (products.isEmpty) return const [];
+    if (tabName == 'ALL') return products;
 
     return products.where((product) {
       // Check both category and brand like home screen does
