@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -67,7 +68,20 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
           ),
         ],
       ),
-      body: _buildBody(wishlistState),
+      body: Stack(
+        children: [
+          // ── Ethiopian pattern background ──────────────────────────────────
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+              color: Colors.white.withValues(alpha: 0.85),
+              colorBlendMode: BlendMode.lighten,
+            ),
+          ),
+          _buildBody(wishlistState),
+        ],
+      ),
     );
   }
 
@@ -92,17 +106,26 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
-            ),
-            child: Icon(
-              Icons.favorite_border,
-              size: 40,
-              color: AppDesignSystem.primary.withValues(alpha: 0.5),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
+                  border: Border.all(
+                    color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                  ),
+                ),
+                child: Icon(
+                  Icons.favorite_border,
+                  size: 40,
+                  color: AppDesignSystem.primary.withValues(alpha: 0.5),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: AppDesignSystem.spaceMD),
@@ -110,6 +133,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
             'Loading your wishlist...',
             style: AppDesignSystem.bodyLarge.copyWith(
               color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: AppDesignSystem.spaceMD),
@@ -201,98 +225,115 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       },
       child: ListView(
         children: [
-          SizedBox(height: 100),
+          const SizedBox(height: 100),
           Center(
             child: Padding(
               padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 120,
-                    height: 120,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.surface,
-                      borderRadius: BorderRadius.circular(
-                        AppDesignSystem.spaceLG,
+                      color: Colors.white.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                      border: Border.all(
+                        color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                        width: 1.5,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 120,
+                          height: 120,
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.surface.withValues(alpha: 0.8),
+                            borderRadius: BorderRadius.circular(
+                              AppDesignSystem.spaceLG,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.favorite_border,
+                            size: 60,
+                            color: AppDesignSystem.primary.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceLG),
+                        Text(
+                          'Your wishlist is empty',
+                          style: AppDesignSystem.headlineMedium.copyWith(
+                            color: AppDesignSystem.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceMD),
+                        Text(
+                          'Save items you love for later and never miss out on your favorite pieces',
+                          style: AppDesignSystem.bodyLarge.copyWith(
+                            color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
+                            height: 1.5,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceXL),
+                        Container(
+                          width: double.infinity,
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: ElevatedButton.icon(
+                            onPressed: () => TabsScreen.navigateToTab(context, 0),
+                            icon: const Icon(Icons.shopping_bag_outlined),
+                            label: const Text('Start Shopping'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppDesignSystem.primary,
+                              foregroundColor: AppDesignSystem.onPrimary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppDesignSystem.spaceLG,
+                                vertical: AppDesignSystem.spaceMD,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignSystem.spaceMD,
+                                ),
+                              ),
+                              elevation: 2,
+                              shadowColor: AppDesignSystem.primary.withValues(
+                                alpha: 0.3,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceMD),
+                        TextButton.icon(
+                          onPressed:
+                              () => TabsScreen.navigateToTab(
+                                context,
+                                1,
+                              ), // Navigate to categories
+                          icon: const Icon(Icons.category_outlined),
+                          label: const Text('Browse Categories'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppDesignSystem.primary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppDesignSystem.spaceLG,
+                              vertical: AppDesignSystem.spaceMD,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.favorite_border,
-                      size: 60,
-                      color: AppDesignSystem.primary.withValues(alpha: 0.3),
-                    ),
                   ),
-                  const SizedBox(height: AppDesignSystem.spaceLG),
-                  Text(
-                    'Your wishlist is empty',
-                    style: AppDesignSystem.headlineMedium.copyWith(
-                      color: AppDesignSystem.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDesignSystem.spaceMD),
-                  Text(
-                    'Save items you love for later and never miss out on your favorite pieces',
-                    style: AppDesignSystem.bodyLarge.copyWith(
-                      color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDesignSystem.spaceXL),
-                  Container(
-                    width: double.infinity,
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    child: ElevatedButton.icon(
-                      onPressed: () => TabsScreen.navigateToTab(context, 0),
-                      icon: const Icon(Icons.shopping_bag_outlined),
-                      label: const Text('Start Shopping'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppDesignSystem.primary,
-                        foregroundColor: AppDesignSystem.onPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppDesignSystem.spaceLG,
-                          vertical: AppDesignSystem.spaceMD,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.spaceMD,
-                          ),
-                        ),
-                        elevation: 2,
-                        shadowColor: AppDesignSystem.primary.withValues(
-                          alpha: 0.3,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppDesignSystem.spaceMD),
-                  TextButton.icon(
-                    onPressed:
-                        () => TabsScreen.navigateToTab(
-                          context,
-                          1,
-                        ), // Navigate to categories
-                    icon: const Icon(Icons.category_outlined),
-                    label: const Text('Browse Categories'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppDesignSystem.primary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDesignSystem.spaceLG,
-                        vertical: AppDesignSystem.spaceMD,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

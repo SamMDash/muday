@@ -248,10 +248,10 @@ class ProductSection extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
                 border: Border.all(
-                  color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                  color: Colors.transparent,
                   width: 1.5,
                 ),
               ),

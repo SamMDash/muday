@@ -318,9 +318,9 @@ class EmptyRecommendationsWidget extends StatelessWidget {
       height: 200,
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(color: Colors.transparent),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
