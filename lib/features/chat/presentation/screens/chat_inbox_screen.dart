@@ -1,11 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';

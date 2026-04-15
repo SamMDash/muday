@@ -6,7 +6,6 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart'; // Updated import
-import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';

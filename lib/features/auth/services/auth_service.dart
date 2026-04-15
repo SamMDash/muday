@@ -12,6 +12,8 @@ import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/core/services/http/default_http_client.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:zemen/features/auth/services/wrappers/google_sign_in_wrapper.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
@@ -33,6 +35,7 @@ class AuthService extends StateNotifier<AuthState> {
   final _httpClient = DefaultHttpClient.instance;
 
   // Firebase Auth instance for social auth
+  final firebase_auth.FirebaseAuth _firebaseAuth = firebase_auth.FirebaseAuth.instance;
 
   // Configure Google Sign In with platform-specific settings
   final GoogleSignInWrapper _googleSignInWrapper = GoogleSignInWrapper();
@@ -1103,8 +1106,36 @@ class AuthService extends StateNotifier<AuthState> {
   /// Sign in with Google across all platforms
   Future<bool> signInWithGoogle() async {
     try {
-      _logger.d('🐛 Google sign-in initiated using safe wrapper');
+      _logger.d('Google sign-in initiated');
       state = AuthState.loading;
+
+      if (kIsWeb) {
+        final provider = firebase_auth.GoogleAuthProvider();
+        provider.addScope('email');
+        provider.setCustomParameters({'prompt': 'select_account'});
+
+        final userCredential = await _firebaseAuth.signInWithPopup(provider);
+        final user = userCredential.user;
+
+        if (user == null) {
+          state = AuthState.error('Failed to sign in with Google.');
+          return false;
+        }
+
+        final firebaseIdToken = await user.getIdToken();
+        if (firebaseIdToken == null || firebaseIdToken.isEmpty) {
+          state = AuthState.error('Failed to retrieve Firebase ID token.');
+          return false;
+        }
+
+        return await _authenticateWithBackend(
+          idToken: firebaseIdToken,
+          authProvider: 'google',
+          name: user.displayName ?? user.email ?? '',
+          email: user.email ?? '',
+          photoUrl: user.photoURL,
+        );
+      }
 
       // Use our custom wrapper that prevents "Future already completed" errors
       final result = await _googleSignInWrapper.signIn();
@@ -1297,6 +1328,99 @@ class AuthService extends StateNotifier<AuthState> {
         'error': e.toString(),
       });
 
+      return false;
+    }
+  }
+
+  /// Sign in with Apple
+  Future<bool> signInWithApple() async {
+    try {
+      _logger.d('Apple sign-in initiated');
+      state = AuthState.loading;
+
+      if (kIsWeb) {
+        final provider = firebase_auth.OAuthProvider('apple.com');
+        provider.addScope('email');
+        provider.addScope('name');
+
+        final userCredential = await _firebaseAuth.signInWithPopup(provider);
+        final user = userCredential.user;
+
+        if (user == null) {
+          state = AuthState.error('Failed to sign in with Apple.');
+          return false;
+        }
+
+        final firebaseIdToken = await user.getIdToken();
+        if (firebaseIdToken == null || firebaseIdToken.isEmpty) {
+          state = AuthState.error('Failed to retrieve Firebase ID token.');
+          return false;
+        }
+
+        return await _authenticateWithBackend(
+          idToken: firebaseIdToken,
+          authProvider: 'apple',
+          name: user.displayName ?? user.email ?? '',
+          email: user.email ?? '',
+          photoUrl: user.photoURL,
+        );
+      }
+
+      if (!await SignInWithApple.isAvailable()) {
+        state = AuthState.error(
+          'Apple sign-in is not available on this device.',
+        );
+        return false;
+      }
+
+      final appleCredential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      final idToken = appleCredential.identityToken;
+      if (idToken == null || idToken.isEmpty) {
+        state = AuthState.error('Failed to retrieve Apple ID token.');
+        return false;
+      }
+
+      final credential = firebase_auth.OAuthProvider('apple.com').credential(
+        idToken: idToken,
+        accessToken: appleCredential.authorizationCode,
+      );
+
+      final userCredential = await _firebaseAuth.signInWithCredential(credential);
+      final user = userCredential.user;
+      if (user == null) {
+        state = AuthState.error('Failed to sign in with Apple.');
+        return false;
+      }
+
+      final firebaseIdToken = await user.getIdToken();
+      if (firebaseIdToken == null || firebaseIdToken.isEmpty) {
+        state = AuthState.error('Failed to retrieve Firebase ID token.');
+        return false;
+      }
+
+      final displayName = user.displayName ??
+          '${appleCredential.givenName ?? ''} ${appleCredential.familyName ?? ''}'.trim();
+
+      return await _authenticateWithBackend(
+        idToken: firebaseIdToken,
+        authProvider: 'apple',
+        name: displayName.isNotEmpty ? displayName : user.email ?? '',
+        email: user.email ?? '',
+      );
+    } catch (e) {
+      _logger.e('Apple sign-in error: $e');
+      state = AuthState.error('Error signing in with Apple');
+      _logAnalyticsEvent('social_login', {
+        'provider': 'apple',
+        'success': 'false',
+        'error': e.toString(),
+      });
       return false;
     }
   }

@@ -6,7 +6,7 @@ import '../data/models/discount.dart';
 
 /// Service for handling discount/coupon operations
 class DiscountService {
-  static const String _discountsEndpoint = '${ApiConfig.baseUrl}/discounts';
+  static final String _discountsEndpoint = '${ApiConfig.baseUrl}/discounts';
 
   /// Validate a discount coupon code
   static Future<DiscountValidationResult> validateCoupon(

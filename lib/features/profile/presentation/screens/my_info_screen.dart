@@ -308,7 +308,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                           ),
                           const SizedBox(height: 16),
                           DropdownButtonFormField<String>(
-                            value: _selectedCategory,
+                            initialValue: _selectedCategory,
                             decoration: _inputDecoration('Business Category'),
                             items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                             onChanged: (val) => setState(() => _selectedCategory = val),

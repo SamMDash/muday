@@ -252,7 +252,7 @@ class _PushNotificationsScreenState
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              activeColor: AppDesignSystem.warmGold,
+              activeThumbColor: AppDesignSystem.warmGold,
               activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
               inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
               inactiveTrackColor: AppDesignSystem.warmCream,

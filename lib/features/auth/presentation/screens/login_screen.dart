@@ -2,14 +2,17 @@ import 'dart:async';
 import 'dart:io' show SocketException;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../services/auth_service.dart';
 import 'package:zemen/shared/widgets/app_logo.dart';
+import 'package:zemen/core/services/security/security_service.dart';
 
 final logger = Logger();
 
@@ -65,27 +68,18 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           );
 
       if (success && mounted) {
-        // Check if user has pending registration fee
         final authState = ref.read(authServiceProvider);
         if (authState.pendingRegistrationFee) {
-          // Navigate to registration fee screen instead of home
           GoRouter.of(context).go('/registration-fee');
         } else {
-          // Navigate to home if fee is already paid
           GoRouter.of(context).goNamed('home');
         }
       } else if (!success && mounted) {
         final error = ref.read(authServiceProvider).errorMessage;
-        if (error != null) {
-          setState(() {
-            _errorMessage = error;
-          });
-        } else {
-          setState(() {
-            _errorMessage =
-                "Login failed. Please check your credentials and try again.";
-          });
-        }
+        setState(() {
+          _errorMessage = error ??
+              "Login failed. Please check your credentials and try again.";
+        });
       }
     } catch (e) {
       if (!mounted) return;
@@ -114,6 +108,64 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         });
       }
     }
+  }
+
+  Future<void> _handleSocialSignIn(
+    Future<bool> Function() signInAction,
+  ) async {
+    setState(() {
+      _errorMessage = null;
+      _isLoading = true;
+    });
+
+    try {
+      final success = await signInAction();
+
+      if (success && mounted) {
+        final authState = ref.read(authServiceProvider);
+        if (authState.pendingRegistrationFee) {
+          GoRouter.of(context).go('/registration-fee');
+        } else {
+          GoRouter.of(context).goNamed('home');
+        }
+      } else if (mounted) {
+        final error = ref.read(authServiceProvider).errorMessage;
+        setState(() {
+          _errorMessage = error ?? 'Social sign in failed. Please try again.';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage =
+            'An unexpected error occurred during sign-in. Please try again.';
+      });
+      logger.e('Social login error: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    await _handleSocialSignIn(
+      () => ref.read(authServiceProvider.notifier).signInWithGoogle(),
+    );
+  }
+
+  Future<void> _signInWithApple() async {
+    await _handleSocialSignIn(
+      () => ref.read(authServiceProvider.notifier).signInWithApple(),
+    );
+  }
+
+  bool get _isAppleSignInSupported {
+    return kIsWeb ||
+      defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
   }
 
   @override
@@ -282,12 +334,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                     prefixIcon: Icon(Icons.email_outlined, color: _warmBrown.withValues(alpha: 0.70)),
                                   ),
                                   keyboardType: TextInputType.emailAddress,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter your email';
-                                    }
-                                    return null;
-                                  },
+                                  validator: (value) => SecurityService.validateEmail(value),
                                 ),
                                 const SizedBox(height: 16),
 
@@ -313,12 +360,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                   ),
                                   obscureText: _obscurePassword,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter your password';
-                                    }
-                                    return null;
-                                  },
+                                  validator: (value) => SecurityService.validatePassword(value),
                                 ),
                                 const SizedBox(height: 32),
 
@@ -401,6 +443,51 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 24),
+
+                                // Social login buttons
+                                SizedBox(
+                                  height: 52,
+                                  child: FilledButton.icon(
+                                    onPressed: _isLoading || authState.isLoading ? null : _signInWithGoogle,
+                                    icon: Container(
+                                      width: 24,
+                                      height: 24,
+                                      alignment: Alignment.center,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Text(
+                                        'G',
+                                        style: TextStyle(
+                                          color: Color(0xFF4285F4),
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                    label: const Text('Continue with Google'),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: const Color(0xFF4285F4),
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                if (_isAppleSignInSupported)
+                                  SizedBox(
+                                    height: 52,
+                                    child: SignInWithAppleButton(
+                                      onPressed: _isLoading || authState.isLoading ? () {} : _signInWithApple,
+                                      style: SignInWithAppleButtonStyle.black,
+                                      borderRadius: BorderRadius.circular(16),
+                                      text: 'Continue with Apple',
+                                    ),
+                                  ),
+                                if (_isAppleSignInSupported) const SizedBox(height: 24),
 
                                 // Register as Buyer Button
                                 SizedBox(

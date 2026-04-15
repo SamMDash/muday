@@ -174,7 +174,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                             _setAsDefault = value;
                                           });
                                         },
-                                        activeColor: AppDesignSystem.warmGold,
+                                        activeThumbColor: AppDesignSystem.warmGold,
                                         activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
                                         inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
                                       ),

@@ -5,7 +5,6 @@ import 'dart:ui';
 import '../providers/cart_provider.dart';
 import '../../data/models/discount.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
-import 'package:zemen/core/design/app_design_system.dart';
 
 /// Widget for entering and applying discount coupons
 class CouponInputWidget extends ConsumerStatefulWidget {

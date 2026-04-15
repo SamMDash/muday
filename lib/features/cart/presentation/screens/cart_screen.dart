@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'dart:ui';
 import 'package:go_router/go_router.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
