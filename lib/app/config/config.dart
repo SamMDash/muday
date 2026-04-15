@@ -1,35 +1,16 @@
 // Configuration file for environment-specific settings
 // This allows us to use different settings in development, staging, and production
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiConfig {
-  // Base URL for API requests that can be overridden at build time.
-  // On web, avoid browser localhost defaults by resolving a web-safe base URL.
-  static String get baseUrl {
-    const configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
-    if (configuredBaseUrl.isNotEmpty) {
-      return configuredBaseUrl;
-    }
-
-    if (!kIsWeb) {
-      return 'http://localhost:5000';
-    }
-
-    final webHost = Uri.base.host;
-    if (webHost == 'localhost' || webHost == '127.0.0.1') {
-      return 'http://localhost:5000';
-    }
-
-    final codespacesHostMatch = RegExp(
-      r'^(.*)-\d+\.app\.github\.dev$',
-    ).firstMatch(webHost);
-    if (codespacesHostMatch != null && codespacesHostMatch.groupCount >= 1) {
-      final hostPrefix = codespacesHostMatch.group(1)!;
-      return '${Uri.base.scheme}://$hostPrefix-5000.app.github.dev';
-    }
-
-    return Uri.base.origin;
-  }
+  // Base URL for API requests that can be overridden at build time
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    // defaultValue: 'https://zemen.up.railway.app',
+    defaultValue: 'https://server-ymon.onrender.com',
+    // defaultValue: 'http://localhost:5000',
+    // defaultValue: 'https://zemen-axguc0ckc7fvbyga.eastus-01.azurewebsites.net',
+    // defaultValue: 'https://zemen-fbgpfufucueefcgf.canadacentral-01.azurewebsites.net',
+  );
 
   // API version path component
   static const String apiVersion = '/api/v1';
