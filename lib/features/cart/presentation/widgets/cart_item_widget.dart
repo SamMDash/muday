@@ -421,37 +421,7 @@ class CartItemWidget extends ConsumerWidget {
     );
   }
 
-  void _showEditItemSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (BuildContext context) {
-        return _EditItemSheet(item: item);
-      },
-    );
-  }
 
-  Color _getColorFromName(String colorName) {
-    final name = colorName.toLowerCase();
-    if (name.contains('black')) return Colors.black;
-    if (name.contains('white')) return Colors.white;
-    if (name.contains('grey') || name.contains('gray')) return Colors.grey;
-    if (name.contains('blue')) return Colors.blue;
-    if (name.contains('red')) return Colors.red;
-    if (name.contains('green')) return Colors.green;
-    if (name.contains('yellow')) return Colors.yellow;
-    if (name.contains('pink')) return Colors.pink;
-    if (name.contains('purple') || name.contains('violet')) {
-      return Colors.purple;
-    }
-    if (name.contains('orange')) return Colors.orange;
-    if (name.contains('brown')) return Colors.brown;
-    return Colors.grey;
-  }
 }
 
 /// Edit item sheet with real product data integration

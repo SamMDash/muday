@@ -7,10 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../services/auth_service.dart';
 import 'package:zemen/shared/widgets/app_logo.dart';
+import 'package:zemen/shared/widgets/social_sign_in_buttons.dart';
 import 'package:zemen/core/services/security/security_service.dart';
 
 final logger = Logger();
@@ -128,9 +128,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
-  Future<void> _handleSocialSignIn(
-    Future<bool> Function() signInAction,
-  ) async {
+  Future<void> _handleSocialSignIn(Future<bool> Function() signInAction) async {
     setState(() {
       _errorMessage = null;
       _isLoading = true;
@@ -204,22 +202,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       hintStyle: TextStyle(color: _warmBrown.withValues(alpha: 0.50)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: _warmGold.withValues(alpha: 0.50),
-        ),
+        borderSide: BorderSide(color: _warmGold.withValues(alpha: 0.50)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: _warmBrown,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _warmBrown, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: Theme.of(context).colorScheme.error,
-        ),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -228,10 +219,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
           width: 1.5,
         ),
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        vertical: 18,
-        horizontal: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
     );
 
     return Scaffold(
@@ -264,12 +252,15 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
             ),
           ),
-          
+
           // ── Foreground Content ──
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 24.0,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -346,10 +337,16 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 // Name Field
                                 TextFormField(
                                   controller: _nameController,
-                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    color: _warmBrown,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                   decoration: inputDecoration.copyWith(
                                     hintText: 'Full Name',
-                                    prefixIcon: Icon(Icons.person_outline, color: _warmBrown.withValues(alpha: 0.70)),
+                                    prefixIcon: Icon(
+                                      Icons.person_outline,
+                                      color: _warmBrown.withValues(alpha: 0.70),
+                                    ),
                                   ),
                                   keyboardType: TextInputType.name,
                                   validator: (value) {
@@ -362,7 +359,9 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     if (value.length > 100) {
                                       return 'Name is too long (max 100 characters)';
                                     }
-                                    if (!RegExp(r"^[a-zA-Z\s'-]+$").hasMatch(value)) {
+                                    if (!RegExp(
+                                      r"^[a-zA-Z\s'-]+$",
+                                    ).hasMatch(value)) {
                                       return 'Name can only contain letters, spaces, hyphens, and apostrophes';
                                     }
                                     return null;
@@ -373,29 +372,45 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 // Email Field
                                 TextFormField(
                                   controller: _emailController,
-                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    color: _warmBrown,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                   decoration: inputDecoration.copyWith(
                                     hintText: 'Email Address',
-                                    prefixIcon: Icon(Icons.email_outlined, color: _warmBrown.withValues(alpha: 0.70)),
+                                    prefixIcon: Icon(
+                                      Icons.email_outlined,
+                                      color: _warmBrown.withValues(alpha: 0.70),
+                                    ),
                                   ),
                                   keyboardType: TextInputType.emailAddress,
-                                  validator: (value) => SecurityService.validateEmail(value),
+                                  validator:
+                                      (value) =>
+                                          SecurityService.validateEmail(value),
                                 ),
                                 const SizedBox(height: 16),
 
                                 // Password Field
                                 TextFormField(
                                   controller: _passwordController,
-                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    color: _warmBrown,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                   decoration: inputDecoration.copyWith(
                                     hintText: 'Password',
-                                    prefixIcon: Icon(Icons.lock_outline, color: _warmBrown.withValues(alpha: 0.70)),
+                                    prefixIcon: Icon(
+                                      Icons.lock_outline,
+                                      color: _warmBrown.withValues(alpha: 0.70),
+                                    ),
                                     suffixIcon: IconButton(
                                       icon: Icon(
                                         _obscurePassword
                                             ? Icons.visibility
                                             : Icons.visibility_off,
-                                        color: _warmBrown.withValues(alpha: 0.70),
+                                        color: _warmBrown.withValues(
+                                          alpha: 0.70,
+                                        ),
                                       ),
                                       onPressed: () {
                                         setState(() {
@@ -405,27 +420,40 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ),
                                   ),
                                   obscureText: _obscurePassword,
-                                  validator: (value) => SecurityService.validatePassword(value),
+                                  validator:
+                                      (value) =>
+                                          SecurityService.validatePassword(
+                                            value,
+                                          ),
                                 ),
                                 const SizedBox(height: 16),
 
                                 // Confirm Password Field
                                 TextFormField(
                                   controller: _confirmPasswordController,
-                                  style: const TextStyle(color: _warmBrown, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    color: _warmBrown,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                   decoration: inputDecoration.copyWith(
                                     hintText: 'Confirm Password',
-                                    prefixIcon: Icon(Icons.lock_reset, color: _warmBrown.withValues(alpha: 0.70)),
+                                    prefixIcon: Icon(
+                                      Icons.lock_reset,
+                                      color: _warmBrown.withValues(alpha: 0.70),
+                                    ),
                                     suffixIcon: IconButton(
                                       icon: Icon(
                                         _obscureConfirmPassword
                                             ? Icons.visibility
                                             : Icons.visibility_off,
-                                        color: _warmBrown.withValues(alpha: 0.70),
+                                        color: _warmBrown.withValues(
+                                          alpha: 0.70,
+                                        ),
                                       ),
                                       onPressed: () {
                                         setState(() {
-                                          _obscureConfirmPassword = !_obscureConfirmPassword;
+                                          _obscureConfirmPassword =
+                                              !_obscureConfirmPassword;
                                         });
                                       },
                                     ),
@@ -446,58 +474,72 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 // Register Button
                                 SizedBox(
                                   height: 52,
-                                  child: _isLoading || authState.isLoading
-                                      ? Center(
-                                          child: CircularProgressIndicator(
-                                            color: _warmBrown,
-                                          ),
-                                        )
-                                      : DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              colors: [_warmGold, _warmBrown],
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight,
+                                  child:
+                                      _isLoading || authState.isLoading
+                                          ? Center(
+                                            child: CircularProgressIndicator(
+                                              color: _warmBrown,
                                             ),
-                                            borderRadius: BorderRadius.circular(16),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: _warmGold.withValues(alpha: 0.40),
-                                                blurRadius: 16,
-                                                offset: const Offset(0, 6),
+                                          )
+                                          : DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [_warmGold, _warmBrown],
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
                                               ),
-                                            ],
-                                          ),
-                                          child: ElevatedButton(
-                                            onPressed: _register,
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.transparent,
-                                              shadowColor: Colors.transparent,
-                                              foregroundColor: Colors.white,
-                                              elevation: 0,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(16),
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: _warmGold.withValues(
+                                                    alpha: 0.40,
+                                                  ),
+                                                  blurRadius: 16,
+                                                  offset: const Offset(0, 6),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ElevatedButton(
+                                              onPressed: _register,
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    Colors.transparent,
+                                                shadowColor: Colors.transparent,
+                                                foregroundColor: Colors.white,
+                                                elevation: 0,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                ),
+                                              ),
+                                              child: const Text(
+                                                'Join',
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 0.5,
+                                                ),
                                               ),
                                             ),
-                                            child: const Text(
-                                              'Join',
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 0.5,
-                                              ),
-                                            ),
                                           ),
-                                        ),
                                 ),
 
                                 // Error Message
-                                if (_errorMessage != null || authState.errorMessage != null)
+                                if (_errorMessage != null ||
+                                    authState.errorMessage != null)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 16),
                                     child: Text(
-                                      _errorMessage ?? authState.errorMessage ?? '',
-                                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13, fontWeight: FontWeight.w500),
+                                      _errorMessage ??
+                                          authState.errorMessage ??
+                                          '',
+                                      style: TextStyle(
+                                        color:
+                                            Theme.of(context).colorScheme.error,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                       textAlign: TextAlign.center,
                                     ),
                                   ),
@@ -507,70 +549,51 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: Container(height: 1, color: _warmGold.withValues(alpha: 0.3)),
+                                      child: Container(
+                                        height: 1,
+                                        color: _warmGold.withValues(alpha: 0.3),
+                                      ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                      ),
                                       child: Text(
                                         'or continue with',
-                                        style: TextStyle(color: _warmBrown.withValues(alpha: 0.70), fontSize: 13, fontWeight: FontWeight.w500),
+                                        style: TextStyle(
+                                          color: _warmBrown.withValues(
+                                            alpha: 0.70,
+                                          ),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                     Expanded(
-                                      child: Container(height: 1, color: _warmGold.withValues(alpha: 0.3)),
+                                      child: Container(
+                                        height: 1,
+                                        color: _warmGold.withValues(alpha: 0.3),
+                                      ),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 24),
 
-                                SizedBox(
-                                  height: 52,
-                                  child: FilledButton.icon(
-                                    onPressed: _isLoading || authState.isLoading ? null : _signInWithGoogle,
-                                    icon: Container(
-                                      width: 24,
-                                      height: 24,
-                                      alignment: Alignment.center,
-                                      decoration: const BoxDecoration(
-                                        color: Colors.white,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Text(
-                                        'G',
-                                        style: TextStyle(
-                                          color: Color(0xFF4285F4),
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                    label: const Text('Continue with Google'),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFF4285F4),
-                                      foregroundColor: Colors.white,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                    ),
-                                  ),
+                                SocialSignInButtons(
+                                  isBusy: _isLoading || authState.isLoading,
+                                  showAppleButton: _isAppleSignInSupported,
+                                  onGooglePressed: _signInWithGoogle,
+                                  onApplePressed: _signInWithApple,
                                 ),
                                 const SizedBox(height: 12),
-                                if (_isAppleSignInSupported)
-                                  SizedBox(
-                                    height: 52,
-                                    child: SignInWithAppleButton(
-                                      onPressed: _isLoading || authState.isLoading ? () {} : _signInWithApple,
-                                      style: SignInWithAppleButtonStyle.black,
-                                      borderRadius: BorderRadius.circular(16),
-                                      text: 'Continue with Apple',
-                                    ),
-                                  ),
-                                if (_isAppleSignInSupported) const SizedBox(height: 12),
 
                                 // Login Link
                                 Center(
                                   child: TextButton(
-                                    onPressed: () => GoRouter.of(context).goNamed('login'),
+                                    onPressed:
+                                        () => GoRouter.of(
+                                          context,
+                                        ).goNamed('login'),
                                     style: TextButton.styleFrom(
                                       foregroundColor: _warmBrown,
                                     ),
@@ -578,9 +601,11 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                       text: TextSpan(
                                         text: "Already have an account? ",
                                         style: TextStyle(
-                                          color: _warmBrown.withValues(alpha: 0.70), 
-                                          fontSize: 14, 
-                                          fontWeight: FontWeight.w500
+                                          color: _warmBrown.withValues(
+                                            alpha: 0.70,
+                                          ),
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                         children: [
                                           TextSpan(

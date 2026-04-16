@@ -654,31 +654,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     }
   }
 
-  Future<void> _openSocialMedia(String platform, String handle) async {
-    String url;
-
-    // Remove @ if present
-    final cleanHandle = handle.startsWith('@') ? handle.substring(1) : handle;
-
-    switch (platform.toLowerCase()) {
-      case 'instagram':
-        url = 'https://instagram.com/$cleanHandle';
-        break;
-      case 'facebook':
-        url = 'https://facebook.com/$cleanHandle';
-        break;
-      case 'telegram':
-        url = 'https://t.me/$cleanHandle';
-        break;
-      default:
-        return;
-    }
-
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 
   Future<void> _followSeller(BuildContext context, String sellerId) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -694,49 +669,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     }
   }
 
-  Future<void> _reportSeller(BuildContext context, String sellerId) async {
-    final controller = TextEditingController();
-    final res = await showDialog<bool>(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text('Report Seller'),
-            content: TextField(
-              controller: controller,
-              maxLines: 3,
-              decoration: InputDecoration(hintText: 'Reason'),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text('Report'),
-              ),
-            ],
-          ),
-    );
-    if (res == true && controller.text.trim().isNotEmpty) {
-      final reportsCount = await SellerService.reportSeller(
-        sellerId,
-        controller.text.trim(),
-      );
-      if (!mounted || !context.mounted) return;
-
-      final messenger = ScaffoldMessenger.of(context);
-      if (reportsCount != null) {
-        // Refresh UI
-        ref.invalidate(sellerProfileProvider(sellerId));
-        messenger.showSnackBar(
-          SnackBar(content: Text('Reported • $reportsCount reports')),
-        );
-      } else {
-        messenger.showSnackBar(SnackBar(content: Text('Failed to report')));
-      }
-    }
-  }
 
   // Show an in-app dialog to message the seller using server-side contact endpoint
   Future<void> _messageSeller(BuildContext context, String sellerId) async {

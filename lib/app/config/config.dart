@@ -3,14 +3,17 @@
 
 class ApiConfig {
   // Base URL for API requests that can be overridden at build time
-  static const String baseUrl = String.fromEnvironment(
+  static const String _baseUrlValue = String.fromEnvironment(
     'API_BASE_URL',
-    // defaultValue: 'https://zemen.up.railway.app',
+     // defaultValue: 'https://zemen.up.railway.app',
     defaultValue: 'https://server-ymon.onrender.com',
     // defaultValue: 'http://localhost:5000',
     // defaultValue: 'https://zemen-axguc0ckc7fvbyga.eastus-01.azurewebsites.net',
     // defaultValue: 'https://zemen-fbgpfufucueefcgf.canadacentral-01.azurewebsites.net',
+  
   );
+
+  static String get baseUrl => _baseUrlValue.replaceAll(RegExp(r'/+$'), '');
 
   // API version path component
   static const String apiVersion = '/api/v1';

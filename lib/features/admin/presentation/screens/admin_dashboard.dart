@@ -633,8 +633,6 @@ Widget _buildProductsTable() {
                           DataCell(
                             Builder(
                               builder: (context) {
-                                final isSmallScreen =
-                                    MediaQuery.of(context).size.width < 600;
                                 final List<Widget> mainActions = [];
                                 if (product.status == 'pending') {
                                   mainActions.add(

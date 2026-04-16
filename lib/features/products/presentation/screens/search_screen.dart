@@ -72,7 +72,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   Future<void> _initializeTabController() async {
     final selectedPrimaryCategory = ref.read(selectedPrimaryCategoryProvider);
-    final previousIndex = _tabController?.index ?? 0;
 
     try {
       final rawCategories = await _productService.getCategories();
@@ -774,41 +773,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     );
   }
 
-  Widget _buildPagesSection(String tabName) {
-    final products = _filterProductsForTab(
-      ref.read(searchProvider).allProducts,
-      tabName,
-    );
-    final pages = _getPagesFromProducts(products, tabName);
-
-    return Column(
-      children:
-          pages.map((page) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.description_outlined,
-                    size: 16,
-                    color: Colors.grey[600],
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => _performSearch(page['title']!),
-                      child: Text(
-                        page['title']!,
-                        style: TextStyle(fontSize: 14, color: Colors.grey[800]),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-    );
-  }
 
   List<Product> _filterProductsForTab(List<Product> products, String tabName) {
     if (products.isEmpty) return const [];
@@ -859,27 +823,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         .length;
   }
 
-  List<Map<String, String>> _getPagesFromProducts(
-    List<Product> products,
-    String tabName,
-  ) {
-    final brands =
-        products
-            .map((p) => p.brand)
-            .where((b) => b.trim().isNotEmpty)
-            .toSet()
-            .take(3)
-            .toList();
-    if (brands.isEmpty) {
-      return [
-        {'title': '$tabName Collection'},
-        {'title': '$tabName New Arrivals'},
-        {'title': '$tabName Best Sellers'},
-      ];
-    }
-
-    return brands.map((brand) => {'title': '$brand Collection'}).toList();
-  }
 
   // ignore: unused_element
   Widget _buildProductGrid(List<Product> products) {
