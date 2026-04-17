@@ -5,12 +5,7 @@ class ApiConfig {
   // Base URL for API requests that can be overridden at build time
   static const String _baseUrlValue = String.fromEnvironment(
     'API_BASE_URL',
-     // defaultValue: 'https://zemen.up.railway.app',
     defaultValue: 'https://server-ymon.onrender.com',
-    // defaultValue: 'http://localhost:5000',
-    // defaultValue: 'https://zemen-axguc0ckc7fvbyga.eastus-01.azurewebsites.net',
-    // defaultValue: 'https://zemen-fbgpfufucueefcgf.canadacentral-01.azurewebsites.net',
-  
   );
 
   static String get baseUrl => _baseUrlValue.replaceAll(RegExp(r'/+$'), '');
@@ -39,7 +34,9 @@ class ApiConfig {
   static const int timeoutSeconds = 30;
 
   // Set to true to enable API request/response logging
-  static const bool enableLogging = true;
+  static const bool enableLogging =
+      String.fromEnvironment('ENABLE_API_LOGGING', defaultValue: 'false') ==
+      'true';
 
   // Helper method to construct URLs for endpoints not defined above
   static String getUrl(String endpoint) => '$apiUrl$endpoint';

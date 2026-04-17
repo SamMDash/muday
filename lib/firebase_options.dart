@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCF7i-xnsuxSvx1qtjp1qCNDszBohqc6Vg',
-    appId: '1:981941409293:android:b64781d5833e02ba346744',
+    appId: '1:981941409293:android:3a8e61e794413ed7346744',
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
@@ -60,7 +60,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyANqZTCu8PCWh9wO2nj_cznCuOXYpxGyxk',
-    appId: '1:981941409293:ios:f8a89152fdd66f5d346744',
+    appId: '1:981941409293:ios:c4a22721decfcd08346744',
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyANqZTCu8PCWh9wO2nj_cznCuOXYpxGyxk',
-    appId: '1:981941409293:ios:f8a89152fdd66f5d346744',
+    appId: '1:981941409293:ios:c4a22721decfcd08346744',
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
