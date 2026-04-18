@@ -61,17 +61,12 @@ jobs:
           "build-tools;36.0.0" \
           "ndk;28.2.13676358"
 
-    - name: Cache Flutter dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.pub-cache
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-        key: ${{ runner.os }}-flutter-gradle-${{ hashFiles('**/pubspec.lock', '**/*.gradle*', '**/gradle-wrapper.properties') }}
-        restore-keys: |
-          ${{ runner.os }}-flutter-gradle-
-          ${{ runner.os }}-flutter-
+    - name: Clean Gradle caches to save disk space
+      run: |
+        rm -rf ~/.gradle/caches
+        rm -rf ~/.gradle/wrapper/dists
+        rm -rf ~/.pub-cache/hosted
+        flutter clean
 
     - name: Get dependencies
       run: |
@@ -86,15 +81,15 @@ jobs:
         echo "keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}" >> android/key.properties
         echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" >> android/key.properties
 
-    - name: Build Release APK (64-bit)
+    - name: Build Release APK (64-bit) - Fast & Minimal
       run: |
         flutter build apk --release \
           --target-platform android-arm64 \
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }} \
           --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }} \
-          --obfuscate \
-          --split-debug-info=build/android-debug-info \
-          --no-tree-shake-icons
+          --no-minify
+      env:
+        GRADLE_OPTS: "-Xmx2G -XX:MaxMetaspaceSize=1G"
 
     - name: Sign APK
       uses: r0adkll/sign-android-release@v1

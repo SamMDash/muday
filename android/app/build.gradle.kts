@@ -48,12 +48,9 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
             
-            // Enable proguard
-            isMinifyEnabled = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android.txt"),
-                "proguard-rules.pro"
-            )
+            // Minification disabled for fast builds (use --no-minify in flutter build).
+            // Enable only when shipping to production requires size/security optimization.
+            isMinifyEnabled = false
         }
     }
 }

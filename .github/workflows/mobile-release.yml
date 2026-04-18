@@ -110,21 +110,28 @@ jobs:
         VERSION_CODE=$(date +%s)
         sed -i "s/flutter.versionCode=.*/flutter.versionCode=$VERSION_CODE/" android/local.properties
         
-    - name: Build Android App Bundle
+    - name: Clean Gradle caches to save disk space
+      run: |
+        rm -rf ~/.gradle/caches ~/.gradle/wrapper/dists
+        flutter clean
+        
+    - name: Build Android App Bundle - Fast & Minimal
       run: |
         flutter build appbundle --release \
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }} \
           --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }} \
-          --obfuscate \
-          --split-debug-info=build/android-debug-info
+          --no-minify
+      env:
+        GRADLE_OPTS: "-Xmx2G -XX:MaxMetaspaceSize=1G"
           
-    - name: Build Android APK
+    - name: Build Android APK - Fast & Minimal
       run: |
         flutter build apk --release \
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }} \
           --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }} \
-          --obfuscate \
-          --split-debug-info=build/android-debug-info
+          --no-minify
+      env:
+        GRADLE_OPTS: "-Xmx2G -XX:MaxMetaspaceSize=1G"
           
     - name: Sign APK
       uses: r0adkll/sign-android-release@v1
