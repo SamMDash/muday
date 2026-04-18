@@ -438,7 +438,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.12),
+                            fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.12),
                             contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
                           ),
                           onChanged: (value) {
@@ -708,20 +708,20 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
           colors: [
-            Theme.of(context).colorScheme.surface.withOpacity(0.85),
-            Theme.of(context).colorScheme.primary.withOpacity(0.07),
+            Theme.of(context).colorScheme.surface.withValues(alpha: 0.85),
+            Theme.of(context).colorScheme.primary.withValues(alpha: 0.07),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withValues(alpha: 0.07),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
         ],
-        border: Border.all(color: statusColor.withOpacity(0.18), width: 1.2),
+        border: Border.all(color: statusColor.withValues(alpha: 0.18), width: 1.2),
         backgroundBlendMode: BlendMode.overlay,
       ),
       child: Material(
@@ -766,7 +766,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.13),
+                        color: statusColor.withValues(alpha: 0.13),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
@@ -818,7 +818,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                     fontSize: 14,
                     color: Theme.of(
                       context,
-                    ).colorScheme.onSurface.withOpacity(0.85),
+                    ).colorScheme.onSurface.withValues(alpha: 0.85),
                   ),
                 ),
                 const Spacer(),

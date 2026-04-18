@@ -286,7 +286,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _isSavingPrivacyPreference
                           ? null
                           : _updatePrivacyPreference,
-                  activeColor: AppDesignSystem.warmGold,
+                  activeThumbColor: AppDesignSystem.warmGold,
                 ),
               ],
             ),
