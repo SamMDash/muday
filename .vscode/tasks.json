@@ -63,6 +63,19 @@
 			],
 			"isBackground": false,
 			"group": "build"
+		},
+		{
+			"label": "Build Release APK Split ABI",
+			"type": "shell",
+			"command": "flutter",
+			"args": [
+				"build",
+				"apk",
+				"--release",
+				"--split-per-abi"
+			],
+			"isBackground": false,
+			"group": "build"
 		}
 	]
 }

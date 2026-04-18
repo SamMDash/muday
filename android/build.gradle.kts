@@ -15,36 +15,26 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
-    project.evaluationDependsOn(":app")
 
-    fun fixNamespace(p: Project) {
-        if (p.hasProperty("android")) {
-            val android = p.extensions.findByName("android")
-            if (android is com.android.build.gradle.BaseExtension) {
-                if (android.namespace == null) {
-                    android.namespace = p.group.toString().takeIf { it.isNotEmpty() } ?: "dev.isar.isar_flutter_libs"
+    if (name == "isar_flutter_libs") {
+        plugins.withId("com.android.library") {
+            val androidExt = extensions.findByName("android") ?: return@withId
+            try {
+                val getNamespace = androidExt.javaClass.methods.firstOrNull {
+                    it.name == "getNamespace" && it.parameterCount == 0
                 }
-            }
-        }
-    }
+                val setNamespace = androidExt.javaClass.methods.firstOrNull {
+                    it.name == "setNamespace" && it.parameterCount == 1
+                }
 
-    if (state.executed) {
-        fixNamespace(this)
-    } else {
-        afterEvaluate {
-            fixNamespace(this)
-            
-            // Try to force compileSdkVersion to 35 for subprojects
-            if (hasProperty("android")) {
-                val android = extensions.findByName("android")
-                if (android is com.android.build.gradle.BaseExtension) {
-                    try {
-                        android.compileSdkVersion(36)
-                        android.defaultConfig.targetSdkVersion(36)
-                    } catch (e: Exception) {
-                        // Sometimes it's too late to set compileSdk
+                if (getNamespace != null && setNamespace != null) {
+                    val currentNamespace = getNamespace.invoke(androidExt) as? String
+                    if (currentNamespace.isNullOrBlank()) {
+                        setNamespace.invoke(androidExt, "dev.isar.isar_flutter_libs")
                     }
                 }
+            } catch (_: Exception) {
+                // Ignore: compatibility fallback for older third-party plugin builds.
             }
         }
     }
