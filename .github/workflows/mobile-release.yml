@@ -119,8 +119,7 @@ jobs:
       run: |
         flutter build appbundle --release \
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }} \
-          --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }} \
-          --no-minify
+          --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }}
       env:
         GRADLE_OPTS: "-Xmx2G -XX:MaxMetaspaceSize=1G"
           
@@ -128,8 +127,7 @@ jobs:
       run: |
         flutter build apk --release \
           --dart-define=API_BASE_URL=${{ secrets.PROD_API_URL }} \
-          --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }} \
-          --no-minify
+          --dart-define=STRIPE_PUBLISHABLE_KEY=${{ secrets.STRIPE_PUBLISHABLE_KEY }}
       env:
         GRADLE_OPTS: "-Xmx2G -XX:MaxMetaspaceSize=1G"
           
