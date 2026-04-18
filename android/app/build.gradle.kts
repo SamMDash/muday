@@ -49,8 +49,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             
             // Minification disabled for fast builds (use --no-minify in flutter build).
-            // Enable only when shipping to production requires size/security optimization.
+            // Resource shrinking must be disabled when minification is disabled.
             isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
