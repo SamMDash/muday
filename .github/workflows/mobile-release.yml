@@ -25,8 +25,7 @@ on:
         - production
 
 env:
-  FLUTTER_VERSION: '3.41.3'
-  JAVA_VERSION: '17'
+  JAVA_VERSION: '21'
   XCODE_VERSION: '15.2'
 
 jobs:
@@ -69,7 +68,7 @@ jobs:
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: stable
         
     - name: Setup Java
       uses: actions/setup-java@v4
@@ -79,6 +78,13 @@ jobs:
         
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
+
+    - name: Install Android SDK Components
+      run: |
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+          "platforms;android-36" \
+          "build-tools;36.0.0" \
+          "ndk;28.2.13676358"
       
     - name: Cache Flutter dependencies
       uses: actions/cache@v4
@@ -193,7 +199,7 @@ jobs:
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: stable
         
     - name: Setup Xcode
       uses: maxim-lobanov/setup-xcode@v1

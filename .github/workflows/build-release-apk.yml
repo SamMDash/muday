@@ -15,8 +15,7 @@ on:
           - 'true'
 
 env:
-  FLUTTER_VERSION: '3.41.3'
-  JAVA_VERSION: '17'
+  JAVA_VERSION: '21'
 
 jobs:
   build-apk:
@@ -40,7 +39,7 @@ jobs:
     - name: Setup Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: stable
 
     - name: Setup Java
       id: setup-java
@@ -57,7 +56,10 @@ jobs:
 
     - name: Install Android Build Tools
       run: |
-        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;29.0.3"
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+          "platforms;android-36" \
+          "build-tools;36.0.0" \
+          "ndk;28.2.13676358"
 
     - name: Cache Flutter dependencies
       uses: actions/cache@v4
