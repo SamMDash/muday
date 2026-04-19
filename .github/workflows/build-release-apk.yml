@@ -1,3 +1,4 @@
+## This workflow builds a release APK for the Zemen Android app when a new tag is pushed or when manually triggered.
 name: Build and Release APK
 
 on:
