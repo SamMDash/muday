@@ -50,7 +50,8 @@ android {
             keyAlias = keystoreProperties["keyAlias"] as String?
             keyPassword = keystoreProperties["keyPassword"] as String?
             val storePath = keystoreProperties["storeFile"] as String?
-            storeFile = if (storePath.isNullOrBlank()) null else file(storePath)
+            // Resolve relative paths from android/ where key.properties lives.
+            storeFile = if (storePath.isNullOrBlank()) null else rootProject.file(storePath)
             storePassword = keystoreProperties["storePassword"] as String?
         }
     }
