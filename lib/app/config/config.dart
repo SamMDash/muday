@@ -46,21 +46,28 @@ class ApiConfig {
 // SECURITY: OAuth credentials MUST be provided via environment variables
 // Never commit actual credentials to version control
 class OAuthConfig {
+  static const String _defaultGoogleWebClientId =
+      '981941409293-haok3kprcl1brnh4jf40auev9g912pni.apps.googleusercontent.com';
+  static const String _defaultGoogleAndroidClientId =
+      '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com';
+  static const String _defaultGoogleIosClientId =
+      '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com';
+
   // Google OAuth client IDs for different platforms
   // Set these via --dart-define or .env file (for development only)
   static const String googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue: '', // SECURITY: No default - must be provided at build time
+    defaultValue: _defaultGoogleWebClientId,
   );
 
   static const String googleAndroidClientId = String.fromEnvironment(
     'GOOGLE_ANDROID_CLIENT_ID',
-    defaultValue: '', // SECURITY: No default - must be provided at build time
+    defaultValue: _defaultGoogleAndroidClientId,
   );
 
   static const String googleIOSClientId = String.fromEnvironment(
     'GOOGLE_IOS_CLIENT_ID',
-    defaultValue: '', // SECURITY: No default - must be provided at build time
+    defaultValue: _defaultGoogleIosClientId,
   );
 
   // Validate that OAuth credentials are configured
