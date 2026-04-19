@@ -95,8 +95,6 @@ dependencies:
   logging: ^1.2.0
   flutter_colorpicker: ^1.1.0  # Full spectrum color picker
   syncfusion_flutter_charts: ^31.1.17
-  isar: ^3.1.0+1
-  isar_flutter_libs: ^3.1.0+1
 
 dev_dependencies:
   flutter_test:
@@ -107,7 +105,6 @@ dev_dependencies:
   mockito: ^5.4.4
   json_serializable: ^6.7.1
   build_runner: ^2.4.13
-  isar_generator: ^3.1.0+1
 
 flutter:
   uses-material-design: true

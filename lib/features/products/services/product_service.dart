@@ -51,7 +51,7 @@ class ProductService {
         final List<dynamic> productList = data['products'] ?? [];
         final parsedProducts = productList.map((json) => Product.fromJson(json)).toList();
         
-        // Cache to offline Isar database
+        // Cache to offline SQLite database
         _repository.syncProducts(parsedProducts).catchError((e) {
           logger.e('Failed to sync to offline db: $e');
         });
