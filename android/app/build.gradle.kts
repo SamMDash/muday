@@ -50,8 +50,8 @@ android {
             
             // Minification disabled for fast builds (use --no-minify in flutter build).
             // Resource shrinking must be disabled when minification is disabled.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 }
