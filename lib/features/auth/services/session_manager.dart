@@ -27,7 +27,7 @@ class AuthFailure implements Exception {
   static AuthFailure fromFirebase(Object e) {
     if (e is firebase_auth.FirebaseAuthException) {
       final message = (e.message ?? '').toLowerCase();
-      if (e.code == 'popup-closed-by-user' || message.contains('canceled')) {
+      if (e.code == 'popup-closed-by-user') {
         return const AuthFailure(
           'popup_closed',
           'Google sign-in was canceled.',
@@ -42,10 +42,10 @@ class AuthFailure implements Exception {
       }
 
       if (e.code == 'google-signin-failed' &&
-          (message.contains('reauth') || message.contains('canceled'))) {
+          (message.contains('reauth') || message.contains('account reauth'))) {
         return const AuthFailure(
-          'popup_closed',
-          'Google sign-in was canceled. Please try again.',
+          'google_reauth_failed',
+          'Google could not verify the selected account. Please try again.',
         );
       }
 

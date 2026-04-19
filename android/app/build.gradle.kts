@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import org.gradle.api.GradleException
 import java.util.Properties
 
 plugins {
@@ -58,12 +59,15 @@ android {
     
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
             isDebuggable = true
         }
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                throw GradleException(
+                    "Missing android/key.properties for release signing. Configure a release keystore and add its SHA-1/SHA-256 to Firebase Authentication before building release APKs."
+                )
             }
             isMinifyEnabled = true
             isShrinkResources = true

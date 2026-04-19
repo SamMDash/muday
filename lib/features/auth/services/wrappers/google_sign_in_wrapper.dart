@@ -145,19 +145,31 @@ class GoogleSignInWrapper {
   }
 
   Future<GoogleSignInAccount> _authenticateWithRetry() async {
-    try {
-      return await _googleSignIn.authenticate();
-    } catch (e) {
-      if (!_shouldRetryAfterReauthFailure(e)) rethrow;
-
-      _logger.w('Retrying Google sign-in after account reauth failure: $e');
-      await _googleSignIn.signOut();
+    const maxAttempts = 3;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        await _googleSignIn.disconnect();
-      } catch (disconnectError) {
-        _logger.w('Google disconnect failed during retry: $disconnectError');
+        return await _googleSignIn.authenticate();
+      } catch (e) {
+        if (!_shouldRetryAfterReauthFailure(e) || attempt == maxAttempts) {
+          rethrow;
+        }
+
+        _logger.w(
+          'Recoverable Google reauth failure (attempt $attempt/$maxAttempts): $e',
+        );
+        await _resetGoogleSessionForRetry();
       }
-      return _googleSignIn.authenticate();
+    }
+
+    throw StateError('Google authentication retry exhausted unexpectedly.');
+  }
+
+  Future<void> _resetGoogleSessionForRetry() async {
+    await _googleSignIn.signOut();
+    try {
+      await _googleSignIn.disconnect();
+    } catch (disconnectError) {
+      _logger.w('Google disconnect failed during retry: $disconnectError');
     }
   }
 
@@ -210,8 +222,12 @@ class GoogleSignInWrapper {
   String _getGoogleSignInErrorMessage(Object e) {
     if (e is GoogleSignInException) {
       final details = e.toString().toLowerCase();
-      if (details.contains('canceled') || details.contains('reauth failed')) {
-        return 'Google sign-in was canceled while reauthenticating the selected account. Please try again.';
+      if (details.contains('reauth failed') ||
+          details.contains('account reauth failed')) {
+        return 'Google could not verify the selected account. Please try again.';
+      }
+      if (details.contains('canceled')) {
+        return 'Google sign-in could not be completed. Please try again.';
       }
       if (details.contains('network')) {
         return 'Network error during Google sign-in. Please check your internet connection and try again.';

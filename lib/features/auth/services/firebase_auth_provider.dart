@@ -40,14 +40,6 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
   final firebase_auth.FirebaseAuth _firebaseAuth;
   final GoogleSignInWrapper _googleSignInWrapper;
 
-  bool _isUserCancelledGoogleFlow(String? message) {
-    if (message == null) return false;
-    final normalized = message.toLowerCase();
-    return normalized.contains('canceled') ||
-        normalized.contains('cancelled') ||
-        normalized.contains('popup-closed-by-user');
-  }
-
   @override
   Future<IdentityAuthResult> signInWithGoogle() async {
     if (kIsWeb) {
@@ -79,13 +71,9 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
 
     final result = await _googleSignInWrapper.signIn();
     if (!result.success || result.idToken == null || result.idToken!.isEmpty) {
-      final message = result.errorMessage;
       throw firebase_auth.FirebaseAuthException(
-        code:
-            _isUserCancelledGoogleFlow(message)
-                ? 'popup-closed-by-user'
-                : 'google-signin-failed',
-        message: message ?? 'Google sign-in failed.',
+        code: 'google-signin-failed',
+        message: result.errorMessage ?? 'Google sign-in failed.',
       );
     }
 
