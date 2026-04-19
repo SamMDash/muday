@@ -40,6 +40,14 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
   final firebase_auth.FirebaseAuth _firebaseAuth;
   final GoogleSignInWrapper _googleSignInWrapper;
 
+  bool _isUserCancelledGoogleFlow(String? message) {
+    if (message == null) return false;
+    final normalized = message.toLowerCase();
+    return normalized.contains('canceled') ||
+        normalized.contains('cancelled') ||
+        normalized.contains('popup-closed-by-user');
+  }
+
   @override
   Future<IdentityAuthResult> signInWithGoogle() async {
     if (kIsWeb) {
@@ -50,7 +58,8 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
       final userCredential = await _firebaseAuth.signInWithPopup(provider);
       final user = userCredential.user;
       final idToken = await user?.getIdToken();
-      final credential = userCredential.credential as firebase_auth.OAuthCredential?;
+      final credential =
+          userCredential.credential as firebase_auth.OAuthCredential?;
       if (user == null || idToken == null || idToken.isEmpty) {
         throw firebase_auth.FirebaseAuthException(
           code: 'google-signin-failed',
@@ -70,9 +79,13 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
 
     final result = await _googleSignInWrapper.signIn();
     if (!result.success || result.idToken == null || result.idToken!.isEmpty) {
+      final message = result.errorMessage;
       throw firebase_auth.FirebaseAuthException(
-        code: 'google-signin-failed',
-        message: result.errorMessage ?? 'Google sign-in failed.',
+        code:
+            _isUserCancelledGoogleFlow(message)
+                ? 'popup-closed-by-user'
+                : 'google-signin-failed',
+        message: message ?? 'Google sign-in failed.',
       );
     }
 
@@ -156,8 +169,10 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
       );
     }
 
-    final displayName = user.displayName ??
-        '${appleCredential.givenName ?? ''} ${appleCredential.familyName ?? ''}'.trim();
+    final displayName =
+        user.displayName ??
+        '${appleCredential.givenName ?? ''} ${appleCredential.familyName ?? ''}'
+            .trim();
 
     return IdentityAuthResult(
       idToken: idToken,

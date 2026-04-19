@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,9 +25,40 @@ class AuthFailure implements Exception {
   String toString() => message;
 
   static AuthFailure fromFirebase(Object e) {
-    if (e is Exception && e.toString().contains('popup-closed-by-user')) {
-      return const AuthFailure('popup_closed', 'Sign-in popup was closed.');
+    if (e is firebase_auth.FirebaseAuthException) {
+      final message = (e.message ?? '').toLowerCase();
+      if (e.code == 'popup-closed-by-user' || message.contains('canceled')) {
+        return const AuthFailure(
+          'popup_closed',
+          'Google sign-in was canceled.',
+        );
+      }
+
+      if (e.code == 'network-request-failed') {
+        return const AuthFailure(
+          'network_error',
+          'Network error. Please check your internet connection and try again.',
+        );
+      }
+
+      if (e.code == 'google-signin-failed' &&
+          (message.contains('reauth') || message.contains('canceled'))) {
+        return const AuthFailure(
+          'popup_closed',
+          'Google sign-in was canceled. Please try again.',
+        );
+      }
+
+      return AuthFailure(
+        e.code,
+        e.message ?? 'Authentication failed. Please try again.',
+      );
     }
+
+    if (e is Exception && e.toString().contains('popup-closed-by-user')) {
+      return const AuthFailure('popup_closed', 'Google sign-in was canceled.');
+    }
+
     return AuthFailure('firebase_error', e.toString());
   }
 
@@ -61,7 +93,8 @@ class SessionManager extends StateNotifier<AuthState> {
   Timer? _autoRefreshTimer;
   Future<bool>? _refreshInFlight;
 
-  bool _requiresRegistrationFee(User user) => user.role.toLowerCase() == 'buyer';
+  bool _requiresRegistrationFee(User user) =>
+      user.role.toLowerCase() == 'buyer';
 
   Future<void> _restoreSession() async {
     state = AuthState.loading;
@@ -76,7 +109,9 @@ class SessionManager extends StateNotifier<AuthState> {
       }
 
       if (rawUser != null) {
-        final user = User.fromJson(json.decode(rawUser) as Map<String, dynamic>);
+        final user = User.fromJson(
+          json.decode(rawUser) as Map<String, dynamic>,
+        );
         final expiry = await TokenStorage.getStoredTokenExpiry();
         state = AuthState(
           isLoading: true,
@@ -96,7 +131,8 @@ class SessionManager extends StateNotifier<AuthState> {
       final expiry = await TokenStorage.getStoredTokenExpiry();
       await _persistUser(profile);
 
-      final pendingFee = _requiresRegistrationFee(profile) && !profile.registrationFeePaid;
+      final pendingFee =
+          _requiresRegistrationFee(profile) && !profile.registrationFeePaid;
       state = AuthState(
         isAuthenticated: !pendingFee,
         user: profile,
@@ -165,22 +201,24 @@ class SessionManager extends StateNotifier<AuthState> {
 
     final token = await TokenStorage.getAccessToken();
     final expiry = await TokenStorage.getStoredTokenExpiry();
-    final user = _requiresRegistrationFee(session.user)
-        ? session.user
-        : User(
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email,
-          displayName: session.user.displayName,
-          role: session.user.role,
-          photoUrl: session.user.photoUrl,
-          sellerProfile: session.user.sellerProfile,
-          registrationFeePaid: true,
-        );
+    final user =
+        _requiresRegistrationFee(session.user)
+            ? session.user
+            : User(
+              id: session.user.id,
+              name: session.user.name,
+              email: session.user.email,
+              displayName: session.user.displayName,
+              role: session.user.role,
+              photoUrl: session.user.photoUrl,
+              sellerProfile: session.user.sellerProfile,
+              registrationFeePaid: true,
+            );
 
     await _persistUser(user);
 
-    final pendingFee = _requiresRegistrationFee(user) && !user.registrationFeePaid;
+    final pendingFee =
+        _requiresRegistrationFee(user) && !user.registrationFeePaid;
     state = AuthState(
       isAuthenticated: !pendingFee,
       user: user,
@@ -195,7 +233,10 @@ class SessionManager extends StateNotifier<AuthState> {
   Future<bool> login({required String email, required String password}) async {
     state = state.withLoading();
     try {
-      final session = await _authApiService.login(email: email, password: password);
+      final session = await _authApiService.login(
+        email: email,
+        password: password,
+      );
       await _applyBackendSession(session);
       _logEvent('login', {'method': 'email', 'success': 'true'});
       return true;
@@ -289,15 +330,13 @@ class SessionManager extends StateNotifier<AuthState> {
         photoUrl: identity.photoUrl,
       );
       await _applyBackendSession(session);
-      _logEvent('social_login', {
-        'provider': 'google',
-        'success': 'true',
-      });
+      _logEvent('social_login', {'provider': 'google', 'success': 'true'});
       return true;
     } catch (e) {
-      final failure = e is DioException
-          ? AuthFailure.fromBackend(e)
-          : AuthFailure.fromFirebase(e);
+      final failure =
+          e is DioException
+              ? AuthFailure.fromBackend(e)
+              : AuthFailure.fromFirebase(e);
       state = AuthState.error(failure.message);
       _logEvent('social_login', {
         'provider': 'google',
@@ -321,15 +360,13 @@ class SessionManager extends StateNotifier<AuthState> {
         photoUrl: identity.photoUrl,
       );
       await _applyBackendSession(session);
-      _logEvent('social_login', {
-        'provider': 'apple',
-        'success': 'true',
-      });
+      _logEvent('social_login', {'provider': 'apple', 'success': 'true'});
       return true;
     } catch (e) {
-      final failure = e is DioException
-          ? AuthFailure.fromBackend(e)
-          : AuthFailure.fromFirebase(e);
+      final failure =
+          e is DioException
+              ? AuthFailure.fromBackend(e)
+              : AuthFailure.fromFirebase(e);
       state = AuthState.error(failure.message);
       _logEvent('social_login', {
         'provider': 'apple',
@@ -365,7 +402,8 @@ class SessionManager extends StateNotifier<AuthState> {
         return false;
       }
 
-      final accessToken = (data['accessToken'] ?? data['token'] ?? '').toString();
+      final accessToken =
+          (data['accessToken'] ?? data['token'] ?? '').toString();
       final nextRefresh = data['refreshToken']?.toString();
       if (accessToken.isEmpty) {
         await TokenStorage.markRefreshFailure();
@@ -393,10 +431,7 @@ class SessionManager extends StateNotifier<AuthState> {
       return true;
     } catch (e) {
       await TokenStorage.markRefreshFailure();
-      _logEvent('token_refresh', {
-        'success': 'false',
-        'error': e.toString(),
-      });
+      _logEvent('token_refresh', {'success': 'false', 'error': e.toString()});
       return false;
     }
   }
@@ -422,7 +457,9 @@ class SessionManager extends StateNotifier<AuthState> {
     }
 
     state = AuthState.initial;
-    _logEvent('logout', {'reason': localOnly ? 'refresh_failed' : 'user_initiated'});
+    _logEvent('logout', {
+      'reason': localOnly ? 'refresh_failed' : 'user_initiated',
+    });
   }
 
   Future<bool> markRegistrationFeePaid() async {
@@ -522,8 +559,10 @@ class SessionManager extends StateNotifier<AuthState> {
     if (email != null) payload['email'] = email;
     if (photoUrl != null) payload['photoUrl'] = photoUrl;
     if (businessName != null) payload['businessName'] = businessName;
-    if (businessCategory != null) payload['businessCategory'] = businessCategory;
-    if (businessDescription != null) payload['businessDescription'] = businessDescription;
+    if (businessCategory != null)
+      payload['businessCategory'] = businessCategory;
+    if (businessDescription != null)
+      payload['businessDescription'] = businessDescription;
     if (website != null) payload['website'] = website;
     if (businessAddress != null) payload['businessAddress'] = businessAddress;
     if (socialMedia != null) payload['socialMedia'] = socialMedia;

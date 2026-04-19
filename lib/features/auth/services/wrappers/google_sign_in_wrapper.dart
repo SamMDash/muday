@@ -30,8 +30,8 @@ class GoogleSignInWrapper {
       final String? clientId =
           isApplePlatform
               ? (OAuthConfig.googleIOSClientId.isNotEmpty
-                    ? OAuthConfig.googleIOSClientId
-                    : null)
+                  ? OAuthConfig.googleIOSClientId
+                  : null)
               : null;
 
       final String? serverClientId =
@@ -152,6 +152,11 @@ class GoogleSignInWrapper {
 
       _logger.w('Retrying Google sign-in after account reauth failure: $e');
       await _googleSignIn.signOut();
+      try {
+        await _googleSignIn.disconnect();
+      } catch (disconnectError) {
+        _logger.w('Google disconnect failed during retry: $disconnectError');
+      }
       return _googleSignIn.authenticate();
     }
   }
