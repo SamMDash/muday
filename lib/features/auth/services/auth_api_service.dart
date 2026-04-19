@@ -104,26 +104,40 @@ class AuthApiService {
     required String provider,
     required String email,
     required String name,
+    String? accessToken,
     String? photoUrl,
   }) async {
+    final payload = <String, dynamic>{
+      'idToken': idToken,
+      'provider': provider,
+      'email': email,
+      'name': name,
+      'photoUrl': photoUrl,
+    };
+    if (accessToken != null && accessToken.isNotEmpty) {
+      payload['accessToken'] = accessToken;
+    }
+
     final response = await _httpClient.post(
       '$_baseUrl/social-login',
-      data: {
-        'idToken': idToken,
-        'provider': provider,
-        'email': email,
-        'name': name,
-        'photoUrl': photoUrl,
-      },
+      data: payload,
     );
 
-    final data = response.data as Map<String, dynamic>;
-    final userData =
-        (data['user'] as Map<String, dynamic>?) ?? Map<String, dynamic>.from(data);
+    if (response.statusCode == null || response.statusCode! < 200 || response.statusCode! >= 300) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        type: DioExceptionType.badResponse,
+        message: 'Social login failed.',
+      );
+    }
+
+    final data = Map<String, dynamic>.from(response.data as Map);
+    final userData = _extractUserPayload(data);
 
     return BackendAuthSession(
-      accessToken: (data['accessToken'] ?? data['token'] ?? '').toString(),
-      refreshToken: data['refreshToken']?.toString(),
+      accessToken: _extractToken(data),
+      refreshToken: _extractRefreshToken(data),
       user: User.fromJson(userData),
     );
   }
@@ -236,16 +250,21 @@ class AuthApiService {
   }
 
   BackendAuthSession _sessionFromResponse(Map<String, dynamic> data) {
-    final accessToken = (data['accessToken'] ?? data['token'] ?? '').toString();
-    final refreshToken = data['refreshToken']?.toString();
+    final authData = _extractAuthPayload(data);
+    final userData = _extractUserPayload(data);
+    final accessToken = _extractToken(data);
+    final refreshToken = _extractRefreshToken(data);
 
     final user = User(
-      id: (data['_id'] ?? data['id'] ?? '').toString(),
-      name: (data['name'] ?? '').toString(),
-      email: (data['email'] ?? '').toString(),
-      displayName: (data['name'] ?? '').toString(),
-      role: (data['role'] ?? 'buyer').toString(),
-      registrationFeePaid: data['registrationFeePaid'] as bool? ?? false,
+      id: (userData['_id'] ?? userData['id'] ?? authData['_id'] ?? authData['id'] ?? '').toString(),
+      name: (userData['name'] ?? authData['name'] ?? '').toString(),
+      email: (userData['email'] ?? authData['email'] ?? '').toString(),
+      displayName: (userData['name'] ?? authData['name'] ?? '').toString(),
+      role: (userData['role'] ?? authData['role'] ?? 'buyer').toString(),
+      registrationFeePaid:
+          (userData['registrationFeePaid'] as bool?) ??
+          (authData['registrationFeePaid'] as bool?) ??
+          false,
     );
 
     return BackendAuthSession(
@@ -253,5 +272,71 @@ class AuthApiService {
       refreshToken: refreshToken,
       user: user,
     );
+  }
+
+  Map<String, dynamic> _extractAuthPayload(Map<String, dynamic> data) {
+    final nested = data['data'];
+    if (nested is Map<String, dynamic>) {
+      return nested;
+    }
+    return data;
+  }
+
+  Map<String, dynamic> _extractUserPayload(Map<String, dynamic> data) {
+    final authData = _extractAuthPayload(data);
+
+    final directUser = authData['user'];
+    if (directUser is Map) {
+      return Map<String, dynamic>.from(directUser);
+    }
+
+    final rootUser = data['user'];
+    if (rootUser is Map) {
+      return Map<String, dynamic>.from(rootUser);
+    }
+
+    return authData;
+  }
+
+  String _extractToken(Map<String, dynamic> data) {
+    final authData = _extractAuthPayload(data);
+
+    final direct =
+        authData['accessToken'] ??
+        authData['token'] ??
+        data['accessToken'] ??
+        data['token'];
+    if (direct != null && direct.toString().isNotEmpty) {
+      return direct.toString();
+    }
+
+    final tokens = authData['tokens'] ?? data['tokens'];
+    if (tokens is Map<String, dynamic>) {
+      final nested = tokens['accessToken'] ?? tokens['token'];
+      if (nested != null && nested.toString().isNotEmpty) {
+        return nested.toString();
+      }
+    }
+
+    return '';
+  }
+
+  String? _extractRefreshToken(Map<String, dynamic> data) {
+    final authData = _extractAuthPayload(data);
+
+    final direct = authData['refreshToken'] ?? data['refreshToken'];
+    if (direct != null && direct.toString().isNotEmpty) {
+      return direct.toString();
+    }
+
+    final tokens = authData['tokens'] ?? data['tokens'];
+    if (tokens is Map<String, dynamic>) {
+      final nested = tokens['refreshToken'];
+      if (nested != null && nested.toString().isNotEmpty) {
+        return nested.toString();
+      }
+    }
+
+    return null;
   }
 }

@@ -282,6 +282,7 @@ class SessionManager extends StateNotifier<AuthState> {
       final identity = await _identityProvider.signInWithGoogle();
       final session = await _authApiService.exchangeSocialToken(
         idToken: identity.idToken,
+        accessToken: identity.accessToken,
         provider: identity.provider,
         email: identity.email,
         name: identity.displayName,
@@ -294,7 +295,7 @@ class SessionManager extends StateNotifier<AuthState> {
       });
       return true;
     } catch (e) {
-      final failure = e.toString().contains('backend')
+      final failure = e is DioException
           ? AuthFailure.fromBackend(e)
           : AuthFailure.fromFirebase(e);
       state = AuthState.error(failure.message);
@@ -313,6 +314,7 @@ class SessionManager extends StateNotifier<AuthState> {
       final identity = await _identityProvider.signInWithApple();
       final session = await _authApiService.exchangeSocialToken(
         idToken: identity.idToken,
+        accessToken: identity.accessToken,
         provider: identity.provider,
         email: identity.email,
         name: identity.displayName,
@@ -325,7 +327,7 @@ class SessionManager extends StateNotifier<AuthState> {
       });
       return true;
     } catch (e) {
-      final failure = e.toString().contains('backend')
+      final failure = e is DioException
           ? AuthFailure.fromBackend(e)
           : AuthFailure.fromFirebase(e);
       state = AuthState.error(failure.message);

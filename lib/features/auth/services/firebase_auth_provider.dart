@@ -8,6 +8,7 @@ import 'wrappers/google_sign_in_wrapper.dart';
 
 class IdentityAuthResult {
   final String idToken;
+  final String? accessToken;
   final String email;
   final String displayName;
   final String? photoUrl;
@@ -15,6 +16,7 @@ class IdentityAuthResult {
 
   const IdentityAuthResult({
     required this.idToken,
+    this.accessToken,
     required this.email,
     required this.displayName,
     required this.provider,
@@ -48,6 +50,7 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
       final userCredential = await _firebaseAuth.signInWithPopup(provider);
       final user = userCredential.user;
       final idToken = await user?.getIdToken();
+      final credential = userCredential.credential as firebase_auth.OAuthCredential?;
       if (user == null || idToken == null || idToken.isEmpty) {
         throw firebase_auth.FirebaseAuthException(
           code: 'google-signin-failed',
@@ -57,6 +60,7 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
 
       return IdentityAuthResult(
         idToken: idToken,
+        accessToken: credential?.accessToken,
         email: user.email ?? '',
         displayName: user.displayName ?? user.email ?? '',
         photoUrl: user.photoURL,
@@ -74,6 +78,7 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
 
     return IdentityAuthResult(
       idToken: result.idToken!,
+      accessToken: result.accessToken,
       email: result.email ?? '',
       displayName: result.displayName ?? result.email ?? '',
       photoUrl: result.photoUrl,

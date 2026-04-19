@@ -1,7 +1,11 @@
 import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:logger/logger.dart';
+
+import 'package:zemen/app/config/config.dart';
 
 /// Custom wrapper for Google Sign In to handle race conditions and prevent "Future already completed" errors
 class GoogleSignInWrapper {
@@ -19,7 +23,26 @@ class GoogleSignInWrapper {
   /// Initialize Google Sign In (must be called once before use)
   Future<void> _ensureInitialized() async {
     if (!_isInitialized) {
-      await _googleSignIn.initialize();
+      final isApplePlatform =
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS;
+
+      final String? clientId =
+          isApplePlatform
+              ? (OAuthConfig.googleIOSClientId.isNotEmpty
+                    ? OAuthConfig.googleIOSClientId
+                    : null)
+              : null;
+
+      final String? serverClientId =
+          OAuthConfig.googleWebClientId.isNotEmpty
+              ? OAuthConfig.googleWebClientId
+              : null;
+
+      await _googleSignIn.initialize(
+        clientId: clientId,
+        serverClientId: serverClientId,
+      );
       _isInitialized = true;
       _logger.d('GoogleSignIn initialized');
     }
@@ -33,6 +56,7 @@ class GoogleSignInWrapper {
         success: false,
         errorMessage: 'Sign in process already in progress',
         idToken: null,
+        accessToken: null,
         displayName: null,
         email: null,
         photoUrl: null,
@@ -46,8 +70,9 @@ class GoogleSignInWrapper {
       // Ensure GoogleSignIn is initialized
       await _ensureInitialized();
 
-      // Use the new authenticate API
-      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
+      // Use the new authenticate API and retry once when Google Play services
+      // returns account reauth errors that often surface as cancellation.
+      final GoogleSignInAccount googleUser = await _authenticateWithRetry();
 
       // Get Google authentication tokens (no await needed in v7.x)
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
@@ -70,6 +95,7 @@ class GoogleSignInWrapper {
             success: false,
             errorMessage: 'Failed to authenticate with Google',
             idToken: null,
+            accessToken: null,
             displayName: null,
             email: null,
             photoUrl: null,
@@ -83,6 +109,7 @@ class GoogleSignInWrapper {
           success: true,
           errorMessage: null,
           idToken: idToken,
+          accessToken: null,
           displayName: user.displayName,
           email: user.email,
           photoUrl: user.photoURL,
@@ -95,6 +122,7 @@ class GoogleSignInWrapper {
           success: false,
           errorMessage: errorMessage,
           idToken: null,
+          accessToken: null,
           displayName: null,
           email: null,
           photoUrl: null,
@@ -104,8 +132,9 @@ class GoogleSignInWrapper {
       _logger.e('Error in Google sign in wrapper: $e');
       return GoogleSignInResult(
         success: false,
-        errorMessage: e.toString(),
+        errorMessage: _getGoogleSignInErrorMessage(e),
         idToken: null,
+        accessToken: null,
         displayName: null,
         email: null,
         photoUrl: null,
@@ -113,6 +142,25 @@ class GoogleSignInWrapper {
     } finally {
       _isSigningIn = false;
     }
+  }
+
+  Future<GoogleSignInAccount> _authenticateWithRetry() async {
+    try {
+      return await _googleSignIn.authenticate();
+    } catch (e) {
+      if (!_shouldRetryAfterReauthFailure(e)) rethrow;
+
+      _logger.w('Retrying Google sign-in after account reauth failure: $e');
+      await _googleSignIn.signOut();
+      return _googleSignIn.authenticate();
+    }
+  }
+
+  bool _shouldRetryAfterReauthFailure(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('reauth failed') ||
+        message.contains('account reauth failed') ||
+        message.contains('google signin exception.canceled');
   }
 
   /// Sign out from Google
@@ -153,6 +201,21 @@ class GoogleSignInWrapper {
             "An error occurred during $provider sign-in. Please try again.";
     }
   }
+
+  String _getGoogleSignInErrorMessage(Object e) {
+    if (e is GoogleSignInException) {
+      final details = e.toString().toLowerCase();
+      if (details.contains('canceled') || details.contains('reauth failed')) {
+        return 'Google sign-in was canceled while reauthenticating the selected account. Please try again.';
+      }
+      if (details.contains('network')) {
+        return 'Network error during Google sign-in. Please check your internet connection and try again.';
+      }
+      return e.description ?? 'Google sign-in failed. Please try again.';
+    }
+
+    return e.toString();
+  }
 }
 
 /// Result class for Google Sign In operation
@@ -160,6 +223,7 @@ class GoogleSignInResult {
   final bool success;
   final String? errorMessage;
   final String? idToken;
+  final String? accessToken;
   final String? displayName;
   final String? email;
   final String? photoUrl;
@@ -168,6 +232,7 @@ class GoogleSignInResult {
     required this.success,
     required this.errorMessage,
     required this.idToken,
+    required this.accessToken,
     required this.displayName,
     required this.email,
     required this.photoUrl,
