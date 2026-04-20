@@ -559,10 +559,12 @@ class SessionManager extends StateNotifier<AuthState> {
     if (email != null) payload['email'] = email;
     if (photoUrl != null) payload['photoUrl'] = photoUrl;
     if (businessName != null) payload['businessName'] = businessName;
-    if (businessCategory != null)
+    if (businessCategory != null) {
       payload['businessCategory'] = businessCategory;
-    if (businessDescription != null)
+    }
+    if (businessDescription != null) {
       payload['businessDescription'] = businessDescription;
+    }
     if (website != null) payload['website'] = website;
     if (businessAddress != null) payload['businessAddress'] = businessAddress;
     if (socialMedia != null) payload['socialMedia'] = socialMedia;

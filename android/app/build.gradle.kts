@@ -19,6 +19,10 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+
 android {
     namespace = "com.hibir.zemen"
     compileSdk = flutter.compileSdkVersion
@@ -64,7 +68,7 @@ android {
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
-            } else {
+            } else if (isReleaseTaskRequested) {
                 throw GradleException(
                     "Missing android/key.properties for release signing. Configure a release keystore and add its SHA-1/SHA-256 to Firebase Authentication before building release APKs."
                 )

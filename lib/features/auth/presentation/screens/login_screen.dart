@@ -295,7 +295,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                  'Welcome Back',
+                                  'Welcome Back 1',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: _warmBrown,

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>981941409293-4vdsetel5o5fcia0pihjp9ublk7o5u6b.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.981941409293-4vdsetel5o5fcia0pihjp9ublk7o5u6b</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyANqZTCu8PCWh9wO2nj_cznCuOXYpxGyxk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>981941409293</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.hibir.zemen</string>
+	<key>PROJECT_ID</key>
+	<string>zemen-pro</string>
+	<key>STORAGE_BUCKET</key>
+	<string>zemen-pro.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:981941409293:ios:c4a22721decfcd08346744</string>
+</dict>
+</plist>

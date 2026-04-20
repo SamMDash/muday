@@ -1,11 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:logger/logger.dart';
-
-import 'package:zemen/app/config/config.dart';
 
 /// Custom wrapper for Google Sign In to handle race conditions and prevent "Future already completed" errors
 class GoogleSignInWrapper {
@@ -23,26 +20,10 @@ class GoogleSignInWrapper {
   /// Initialize Google Sign In (must be called once before use)
   Future<void> _ensureInitialized() async {
     if (!_isInitialized) {
-      final isApplePlatform =
-          defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS;
-
-      final String? clientId =
-          isApplePlatform
-              ? (OAuthConfig.googleIOSClientId.isNotEmpty
-                  ? OAuthConfig.googleIOSClientId
-                  : null)
-              : null;
-
-      final String? serverClientId =
-          OAuthConfig.googleWebClientId.isNotEmpty
-              ? OAuthConfig.googleWebClientId
-              : null;
-
-      await _googleSignIn.initialize(
-        clientId: clientId,
-        serverClientId: serverClientId,
-      );
+      // Let the platform-specific Firebase/Google config files supply client
+      // IDs. Passing explicit IDs here can override the generated values and
+      // trigger account reauth failures on Android.
+      await _googleSignIn.initialize();
       _isInitialized = true;
       _logger.d('GoogleSignIn initialized');
     }
@@ -70,8 +51,6 @@ class GoogleSignInWrapper {
       // Ensure GoogleSignIn is initialized
       await _ensureInitialized();
 
-      // Use the new authenticate API and retry once when Google Play services
-      // returns account reauth errors that often surface as cancellation.
       final GoogleSignInAccount googleUser = await _authenticateWithRetry();
 
       // Get Google authentication tokens (no await needed in v7.x)
@@ -145,23 +124,38 @@ class GoogleSignInWrapper {
   }
 
   Future<GoogleSignInAccount> _authenticateWithRetry() async {
-    const maxAttempts = 3;
-    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        return await _googleSignIn.authenticate();
-      } catch (e) {
-        if (!_shouldRetryAfterReauthFailure(e) || attempt == maxAttempts) {
-          rethrow;
-        }
-
-        _logger.w(
-          'Recoverable Google reauth failure (attempt $attempt/$maxAttempts): $e',
-        );
-        await _resetGoogleSessionForRetry();
-      }
+    final GoogleSignInAccount? restoredAccount =
+        await _googleSignIn.attemptLightweightAuthentication();
+    if (restoredAccount != null) {
+      return restoredAccount;
     }
 
-    throw StateError('Google authentication retry exhausted unexpectedly.');
+    try {
+      return await _googleSignIn.authenticate();
+    } on GoogleSignInException catch (error) {
+      if (!_shouldRetryAfterReauthFailure(error)) {
+        rethrow;
+      }
+
+      _logger.w(
+        'Google authenticate returned an account reauth failure; '
+        'resetting the session and trying lightweight authentication: $error',
+      );
+      await _resetGoogleSessionForRetry();
+
+      final GoogleSignInAccount? googleUser =
+          await _googleSignIn.attemptLightweightAuthentication();
+      if (googleUser != null) {
+        return googleUser;
+      }
+
+      throw GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+        description:
+            'Google could not verify the selected account. Please try again.',
+        details: error.details,
+      );
+    }
   }
 
   Future<void> _resetGoogleSessionForRetry() async {
@@ -174,10 +168,14 @@ class GoogleSignInWrapper {
   }
 
   bool _shouldRetryAfterReauthFailure(Object error) {
+    if (error is! GoogleSignInException ||
+        error.code != GoogleSignInExceptionCode.canceled) {
+      return false;
+    }
+
     final message = error.toString().toLowerCase();
     return message.contains('reauth failed') ||
-        message.contains('account reauth failed') ||
-        message.contains('google signin exception.canceled');
+        message.contains('account reauth failed');
   }
 
   /// Sign out from Google
