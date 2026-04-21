@@ -213,6 +213,13 @@ class AuthApiService {
     return User.fromJson(userData);
   }
 
+  Future<User> markRegistrationFeePaid({required String userId}) async {
+    return updateProfile(
+      userId: userId,
+      payload: const {'registrationFeePaid': true},
+    );
+  }
+
   Future<String?> uploadProfilePicture({
     required String userId,
     required XFile imageFile,

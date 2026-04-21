@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../services/auth_service.dart';
 
 class RegistrationFeeScreen extends ConsumerStatefulWidget {
@@ -19,6 +21,20 @@ class RegistrationFeeScreen extends ConsumerStatefulWidget {
 }
 
 class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
+  static const Color _surface = Color(0xFFFEF9E9);
+  static const Color _onSurface = Color(0xFF1D1C12);
+  static const Color _onSurfaceVariant = Color(0xFF59413F);
+  static const Color _surfaceContainerLow = Color(0xFFF8F4E4);
+  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
+  static const Color _surfaceContainerHigh = Color(0xFFECE8D8);
+  static const Color _primary = Color(0xFF7E000F);
+  static const Color _primaryContainer = Color(0xFFA11E22);
+  static const Color _secondary = Color(0xFF3C6934);
+  static const Color _secondaryContainer = Color(0xFFBAEDAB);
+  static const Color _tertiary = Color(0xFF735C00);
+  static const Color _onSecondaryContainer = Color(0xFF406D38);
+  static const Color _outlineVariant = Color(0xFFE1BFBB);
+
   bool _isProcessing = false;
   String? _errorMessage;
 
@@ -66,357 +82,470 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     }
   }
 
-  Future<void> _skipPayment() async {
-    // Show confirmation dialog
-    final shouldSkip = await showDialog<bool>(
+  Future<void> _openLink(String url) async {
+    final uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to open link right now.')),
+      );
+    }
+  }
+
+  Future<void> _continueWithoutPayment() async {
+    final shouldContinue = await showDialog<bool>(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Skip Payment?'),
-            content: const Text(
-              'You can complete the registration fee payment later. '
-              'Without paying the fee, you may have limited access to certain features.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Skip for Now'),
-              ),
-            ],
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Continue Without Payment?'),
+          content: const Text(
+            'You can continue to the app now, but full access features will stay limited until you complete payment.',
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Continue'),
+            ),
+          ],
+        );
+      },
     );
 
-    if (shouldSkip == true && mounted) {
-      // Navigate back to login or home
-      context.go('/');
+    if (shouldContinue != true || !mounted) {
+      return;
     }
+
+    final authService = ref.read(authServiceProvider.notifier);
+    final success = await authService.continueWithoutRegistrationFee();
+    if (!mounted) return;
+
+    if (success) {
+      context.go('/');
+      return;
+    }
+
+    setState(() {
+      _errorMessage = 'Unable to continue right now. Please try again.';
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-        ),
-        title: const Text(
-          'Complete Registration',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
+      backgroundColor: _surface,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
+        child: DefaultTextStyle(
+          style: GoogleFonts.manrope(color: _onSurface, fontSize: 14),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header section
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: _surfaceContainerHigh,
+                    shape: BoxShape.circle,
+                  ),
+                  padding: const EdgeInsets.all(12),
+                  child: ClipOval(
+                    child: Image.network(
+                      'https://lh3.googleusercontent.com/aida-public/AB6AXuCI4W1OjMu2OJAb4Ag2CLV4kc0_3D8Y3bUR0-WSmEUBL-t0YDUEAe-n80S_YSESQ3AYGvDW57Kff0_92DOinxVBSPO7_A9HfEE_g9-UVg4OrwZyv60CSLepP5ICX455XCpQedQjY-rGNQieLKy3j6rJcO2LXvkQP0PdPTmMouzJUGSjOUrNI_MEl1IeHkm-4SJnTgutsTGasSCRh-Vf4KJP3ttLPeXgf6Zhf9RviMQPXXUH2wdtLpYzf0Udli07XBdeZkkZActv1zY',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Direct Access to Zemen',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.notoSerif(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  color: _primary,
+                  height: 1.1,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  'Chat, negotiate, and buy directly from trusted Zemen sellers.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.manrope(
+                    fontSize: 16,
+                    color: _onSurfaceVariant,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              _benefitTile(
+                borderColor: _primary,
+                icon: Icons.forum_outlined,
+                iconColor: _tertiary,
+                title: 'Direct Chat',
+                description: 'Chat directly with sellers of any product.',
+              ),
+              const SizedBox(height: 8),
+              _benefitTile(
+                borderColor: _secondary,
+                icon: Icons.draw_outlined,
+                iconColor: _secondary,
+                title: 'Custom Items',
+                description: 'Order any custom items of your choice.',
+              ),
+              const SizedBox(height: 8),
+              _benefitTile(
+                borderColor: _tertiary,
+                icon: Icons.auto_awesome_outlined,
+                iconColor: _tertiary,
+                title: 'Exclusives',
+                description: 'Access member-only features.',
+              ),
+              const SizedBox(height: 8),
+              _benefitTile(
+                borderColor: _primary,
+                icon: Icons.verified_user_outlined,
+                iconColor: _primary,
+                title: 'Verified Integrity',
+                description: 'Buy from verified sellers.',
+              ),
+              const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: _surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(12),
+                  border: const Border(
+                    top: BorderSide(color: _primaryContainer, width: 2),
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.check_circle_outline,
-                      size: 48,
-                      color: Colors.green,
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _secondaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'YEARLY',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w700,
+                            color: _onSecondaryContainer,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text(
+                          '500 Birr',
+                          style: TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w700,
+                            color: _onSurface,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Text(
+                          '/ year',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: _onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Affordable local pricing',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: _tertiary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      widget.showRegistrationSuccess
-                          ? 'Account Created Successfully!'
-                          : 'Complete Membership Payment',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
+                    _unlockButton(),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'JOIN 12,400+ MEMBERS',
                       textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.showRegistrationSuccess
-                          ? 'Your account has been created. Complete the registration fee to unlock full access.'
-                          : 'Complete the registration fee to unlock full access.',
                       style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                        height: 1.5,
+                        fontSize: 9,
+                        color: _onSurfaceVariant,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w700,
                       ),
-                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 40),
-
-              // Fee breakdown
-              const Text(
-                'Registration Fee Breakdown',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey[300]!),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Registration Fee',
-                          style: TextStyle(fontSize: 14, color: Colors.grey),
-                        ),
-                        Text(
-                          '\$${widget.feeAmount.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ],
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 46,
+                child: OutlinedButton(
+                  onPressed: _isProcessing ? null : _continueWithoutPayment,
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: _outlineVariant.withValues(alpha: 0.9)),
+                    backgroundColor: _surfaceContainerLow,
+                    foregroundColor: _onSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Total Amount Due',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                          ),
-                        ),
-                        Text(
-                          '\$${widget.feeAmount.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ],
+                  ),
+                  child: Text(
+                    'Continue Without Payment',
+                    style: GoogleFonts.manrope(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
+                  ),
                 ),
               ),
-
-              const SizedBox(height: 40),
-
-              // What you get section
-              const Text(
-                'What You Get',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildFeatureItem(
-                icon: Icons.shopping_bag_outlined,
-                title: 'Full Access to Store',
-                description: 'Browse and purchase from our complete catalog',
-              ),
-              _buildFeatureItem(
-                icon: Icons.card_giftcard,
-                title: 'Member Benefits',
-                description: 'Exclusive discounts and special offers',
-              ),
-              _buildFeatureItem(
-                icon: Icons.support_agent,
-                title: 'Priority Support',
-                description: 'Get help whenever you need it',
-              ),
-
-              const SizedBox(height: 40),
-
-              // Error message
               if (_errorMessage != null) ...[
+                const SizedBox(height: 14),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.red[50],
+                    color: const Color(0xFFFFDAD6),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.red[300]!),
+                    border: Border.all(color: const Color(0xFFBA1A1A)),
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: Colors.red[700],
-                        size: 20,
-                      ),
-                      const SizedBox(width: 12),
+                      const Icon(Icons.error_outline, color: Color(0xFFBA1A1A), size: 18),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: TextStyle(
-                            color: Colors.red[700],
-                            fontSize: 13,
-                          ),
+                          style: const TextStyle(color: Color(0xFF93000A), fontSize: 12),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
               ],
-
-              // Action buttons
-              SizedBox(
+              const SizedBox(height: 20),
+              Container(
                 width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: _isProcessing ? null : _processPayment,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(27),
-                    ),
-                    elevation: 0,
-                    disabledBackgroundColor: Colors.grey[400],
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                decoration: BoxDecoration(
+                  color: _surfaceContainerLow,
+                  border: Border(
+                    top: BorderSide(color: _outlineVariant.withValues(alpha: 0.2)),
                   ),
-                  child:
-                      _isProcessing
-                          ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                            ),
-                          )
-                          : const Text(
-                            'Complete Payment',
+                ),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Payment will be charged to your account at purchase. Subscriptions auto-renew unless canceled 24h prior. Manage settings anytime.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 9,
+                        color: _tertiary,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: () => _openLink('https://zemen.com/terms'),
+                          child: Text(
+                            'Terms of Service'.toUpperCase(),
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 8,
+                              color: _tertiary.withValues(alpha: 0.6),
                               fontWeight: FontWeight.w600,
+                              letterSpacing: 0.6,
+                              decoration: TextDecoration.underline,
                             ),
                           ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Skip option
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: OutlinedButton(
-                  onPressed: _isProcessing ? null : _skipPayment,
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.grey),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(27),
+                        ),
+                        GestureDetector(
+                          onTap: () => _openLink('https://zemen.com/privacy'),
+                          child: Text(
+                            'Privacy Policy'.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 8,
+                              color: _tertiary.withValues(alpha: 0.6),
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.6,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    foregroundColor: Colors.black,
-                  ),
-                  child: const Text(
-                    'Pay Later',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '© 2024 Zemen'.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 8,
+                        color: _tertiary.withValues(alpha: 0.6),
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-
-              const SizedBox(height: 20),
-
-              // Terms and conditions
-              Text(
-                'By completing payment, you agree to our Terms of Service and Privacy Policy.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-
-              const SizedBox(height: 20),
             ],
+          ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildFeatureItem({
+  Widget _benefitTile({
+    required Color borderColor,
     required IconData icon,
+    required Color iconColor,
     required String title,
     required String description,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: _surfaceContainerLow,
+        borderRadius: BorderRadius.circular(8),
+        border: Border(left: BorderSide(color: borderColor, width: 4)),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, size: 20, color: Colors.black),
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, size: 24, color: iconColor),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: GoogleFonts.notoSerif(
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
+                    fontWeight: FontWeight.w700,
+                    color: _onSurface,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   description,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey[600],
-                    height: 1.4,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: _onSurfaceVariant,
+                    height: 1.2,
                   ),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _unlockButton() {
+    return SizedBox(
+      height: 50,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [_primary, _primaryContainer, _primary],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 6,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.transparent,
+                      const Color(0xFFE9C349).withValues(alpha: 0.12),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+              ),
+            ),
+            FilledButton(
+              onPressed: _isProcessing ? null : _processPayment,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                disabledBackgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                disabledForegroundColor: Colors.white70,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: _isProcessing
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : const Text(
+                      'Unlock Full Access',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

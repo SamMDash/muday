@@ -469,16 +469,22 @@ class SessionManager extends StateNotifier<AuthState> {
       return false;
     }
 
-    final updated = User(
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      displayName: user.displayName,
-      role: user.role,
-      photoUrl: user.photoUrl,
-      sellerProfile: user.sellerProfile,
-      registrationFeePaid: true,
-    );
+    User updated = user;
+    try {
+      updated = await _authApiService.markRegistrationFeePaid(userId: user.id);
+    } catch (e) {
+      _logger.w('Backend registration fee update failed, applying local state: $e');
+      updated = User(
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        displayName: user.displayName,
+        role: user.role,
+        photoUrl: user.photoUrl,
+        sellerProfile: user.sellerProfile,
+        registrationFeePaid: true,
+      );
+    }
 
     await _persistUser(updated);
     state = state.update(
@@ -486,6 +492,25 @@ class SessionManager extends StateNotifier<AuthState> {
         isAuthenticated: true,
         user: updated,
         pendingRegistrationFee: false,
+      ),
+    );
+    return true;
+  }
+
+  Future<bool> continueWithoutRegistrationFee() async {
+    final user = state.user;
+    if (user == null) {
+      state = AuthState.error('No user logged in');
+      return false;
+    }
+
+    await _persistUser(user);
+    state = state.update(
+      AuthStateUpdate(
+        isAuthenticated: true,
+        user: user,
+        pendingRegistrationFee: false,
+        errorMessage: null,
       ),
     );
     return true;

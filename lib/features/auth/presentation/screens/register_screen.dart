@@ -80,8 +80,12 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
       if (success) {
         if (mounted) {
-          // Navigate to registration fee screen instead of home
-          GoRouter.of(context).go('/registration-fee?fromRegister=true');
+          final authState = ref.read(authServiceProvider);
+          if (authState.pendingRegistrationFee) {
+            GoRouter.of(context).go('/registration-fee?fromRegister=true');
+          } else {
+            GoRouter.of(context).goNamed('home');
+          }
         }
       } else {
         if (mounted) {
