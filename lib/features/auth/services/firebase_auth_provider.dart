@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math';
 
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/foundation.dart';
+import 'package:crypto/crypto.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import 'wrappers/google_sign_in_wrapper.dart';
@@ -39,6 +42,19 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
 
   final firebase_auth.FirebaseAuth _firebaseAuth;
   final GoogleSignInWrapper _googleSignInWrapper;
+
+  String _generateNonce([int length = 32]) {
+    const charset =
+        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final random = Random.secure();
+    return List.generate(length, (_) => charset[random.nextInt(charset.length)])
+        .join();
+  }
+
+  String _sha256OfString(String input) {
+    final bytes = utf8.encode(input);
+    return sha256.convert(bytes).toString();
+  }
 
   @override
   Future<IdentityAuthResult> signInWithGoogle() async {
@@ -127,11 +143,15 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
       );
     }
 
+    final rawNonce = _generateNonce();
+    final nonce = _sha256OfString(rawNonce);
+
     final appleCredential = await SignInWithApple.getAppleIDCredential(
       scopes: const [
         AppleIDAuthorizationScopes.email,
         AppleIDAuthorizationScopes.fullName,
       ],
+      nonce: nonce,
     );
 
     final identityToken = appleCredential.identityToken;
@@ -144,7 +164,7 @@ class FirebaseAuthProviderImpl implements FirebaseAuthProvider {
 
     final credential = firebase_auth.OAuthProvider('apple.com').credential(
       idToken: identityToken,
-      accessToken: appleCredential.authorizationCode,
+      rawNonce: rawNonce,
     );
 
     final userCredential = await _firebaseAuth.signInWithCredential(credential);

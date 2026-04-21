@@ -5,7 +5,7 @@ class ApiConfig {
   // Base URL for API requests that can be overridden at build time
   static const String _baseUrlValue = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://server-ymon.onrender.com',
+    defaultValue: 'https://server-x07s.onrender.com',
   );
 
   static String get baseUrl => _baseUrlValue.replaceAll(RegExp(r'/+$'), '');
