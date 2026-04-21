@@ -124,12 +124,6 @@ class GoogleSignInWrapper {
   }
 
   Future<GoogleSignInAccount> _authenticateWithRetry() async {
-    final GoogleSignInAccount? restoredAccount =
-        await _googleSignIn.attemptLightweightAuthentication();
-    if (restoredAccount != null) {
-      return restoredAccount;
-    }
-
     try {
       return await _googleSignIn.authenticate();
     } on GoogleSignInException catch (error) {
@@ -139,22 +133,13 @@ class GoogleSignInWrapper {
 
       _logger.w(
         'Google authenticate returned an account reauth failure; '
-        'resetting the session and trying lightweight authentication: $error',
+        'resetting the session and retrying interactive authentication: $error',
       );
       await _resetGoogleSessionForRetry();
 
-      final GoogleSignInAccount? googleUser =
-          await _googleSignIn.attemptLightweightAuthentication();
-      if (googleUser != null) {
-        return googleUser;
-      }
-
-      throw GoogleSignInException(
-        code: GoogleSignInExceptionCode.canceled,
-        description:
-            'Google could not verify the selected account. Please try again.',
-        details: error.details,
-      );
+      // Retry with full interactive authentication after resetting stale
+      // account state. Some Android devices only recover with this path.
+      return await _googleSignIn.authenticate();
     }
   }
 
@@ -222,7 +207,7 @@ class GoogleSignInWrapper {
       final details = e.toString().toLowerCase();
       if (details.contains('reauth failed') ||
           details.contains('account reauth failed')) {
-        return 'Google could not verify the selected account. Please try again.';
+        return 'Google could not verify the selected account. Confirm Firebase Auth Google provider is enabled and Android SHA-1/SHA-256 fingerprints are registered for this app package.';
       }
       if (details.contains('canceled')) {
         return 'Google sign-in could not be completed. Please try again.';

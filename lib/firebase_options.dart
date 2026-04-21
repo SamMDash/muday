@@ -64,10 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
-    androidClientId:
-        '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
-    iosClientId:
-        '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
+    androidClientId: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
+    iosClientId: '981941409293-4vdsetel5o5fcia0pihjp9ublk7o5u6b.apps.googleusercontent.com',
     iosBundleId: 'com.hibir.zemen',
   );
 
@@ -77,20 +75,19 @@ class DefaultFirebaseOptions {
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     storageBucket: 'zemen-pro.firebasestorage.app',
-    androidClientId:
-        '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
-    iosClientId:
-        '981941409293-k28h61hh9d881m0j711eu64roo1nna1s.apps.googleusercontent.com',
+    androidClientId: '981941409293-a8pqllmtgefce1j30i476vg1pba0k538.apps.googleusercontent.com',
+    iosClientId: '981941409293-4vdsetel5o5fcia0pihjp9ublk7o5u6b.apps.googleusercontent.com',
     iosBundleId: 'com.hibir.zemen',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBCWECZ_Bky2-kTdeiSRhMUu9Q92tubTVU',
-    appId: '1:981941409293:web:2ac7fd8c63ec2527346744',
+    apiKey: 'AIzaSyATgfvi5KrUxQZmHh8ziyv7upcF8iqkTIY',
+    appId: '1:981941409293:web:a2477f0cdced3e54346744',
     messagingSenderId: '981941409293',
     projectId: 'zemen-pro',
     authDomain: 'zemen-pro.firebaseapp.com',
     storageBucket: 'zemen-pro.firebasestorage.app',
-    measurementId: 'G-VG04JNLK2L',
+    measurementId: 'G-Q043316QMY',
   );
+
 }
