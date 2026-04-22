@@ -5,6 +5,7 @@ import 'package:zemen/features/cart/data/models/discount.dart';
 import 'dart:convert';
 import 'package:uuid/uuid.dart';
 import 'package:http/http.dart' as http;
+import '../../../auth/services/auth_service.dart';
 import '../../../auth/utils/token_storage.dart';
 import '../../../../app/config/config.dart';
 import '../../utils/cart_storage.dart';
@@ -62,13 +63,15 @@ class CartState {
 final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((
   ref,
 ) {
-  return CartNotifier();
+  return CartNotifier(ref);
 });
 
 class CartNotifier extends StateNotifier<CartState> {
-  CartNotifier() : super(CartState()) {
+  CartNotifier(this._ref) : super(CartState()) {
     _loadInitialCart();
   }
+
+  final Ref _ref;
 
   // UUID for generating unique cart item IDs
   final _uuid = Uuid();
@@ -205,6 +208,14 @@ class CartNotifier extends StateNotifier<CartState> {
   // Add item to cart with CartItem directly
   Future<void> addToCart(CartItem item) async {
     try {
+      final authState = _ref.read(authServiceProvider);
+      if (!authState.isAuthenticated || authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+        state = state.copyWith(
+          error: 'Registration payment is required before adding items to cart.',
+        );
+        return;
+      }
+
       final token = await TokenStorage.getToken();
 
       // Always add to local storage first for immediate UI feedback
@@ -301,6 +312,14 @@ class CartNotifier extends StateNotifier<CartState> {
 
   // Add item to cart
   Future<void> addItem(Product product, int quantity) async {
+    final authState = _ref.read(authServiceProvider);
+    if (!authState.isAuthenticated || authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+      state = state.copyWith(
+        error: 'Registration payment is required before adding items to cart.',
+      );
+      return;
+    }
+
     final cartItem = CartItem(
       id: _uuid.v4(),
       productId: product.id,

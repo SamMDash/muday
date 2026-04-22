@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../cart/data/models/cart_item.dart';
+import '../../../auth/services/auth_service.dart';
 import '../../../auth/utils/token_storage.dart';
 import '../../../../app/config/config.dart';
 import '../../utils/wishlist_storage.dart';
@@ -23,14 +24,16 @@ class WishlistState {
 
 final wishlistProvider = StateNotifierProvider<WishlistNotifier, WishlistState>(
   (ref) {
-    return WishlistNotifier();
+    return WishlistNotifier(ref);
   },
 );
 
 class WishlistNotifier extends StateNotifier<WishlistState> {
-  WishlistNotifier() : super(WishlistState()) {
+  WishlistNotifier(this._ref) : super(WishlistState()) {
     _loadInitialWishlist();
   }
+
+  final Ref _ref;
 
   void clearError() {
     state = WishlistState(items: state.items);
@@ -137,6 +140,15 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   Future<void> addToWishlist(CartItem item) async {
     try {
+      final authState = _ref.read(authServiceProvider);
+      if (!authState.isAuthenticated || authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+        state = WishlistState(
+          error: 'Registration payment is required before saving items to your wishlist.',
+          items: state.items,
+        );
+        return;
+      }
+
       final token = await TokenStorage.getToken();
 
       // Always add to local storage first for immediate UI feedback
@@ -234,6 +246,15 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   Future<void> moveToCart(String itemId) async {
     try {
+      final authState = _ref.read(authServiceProvider);
+      if (!authState.isAuthenticated || authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+        state = WishlistState(
+          error: 'Registration payment is required before moving items to cart.',
+          items: state.items,
+        );
+        return;
+      }
+
       final token = await TokenStorage.getToken();
 
       if (token == null) {

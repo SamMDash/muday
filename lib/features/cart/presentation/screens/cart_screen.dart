@@ -7,6 +7,7 @@ import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
 import '../widgets/sticky_checkout_bar.dart';
 import '../../../auth/services/auth_service.dart';
+import '../../../auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import '../../data/models/cart_item.dart';
 import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import '../../../shell/presentation/screens/tabs_screen.dart';
@@ -33,6 +34,11 @@ class _CartScreenState extends ConsumerState<CartScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(cartProviderNotifier.notifier).fetchCart();
+      }
+    });
   }
 
   @override
@@ -50,7 +56,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-        !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated ||
+        authState.pendingRegistrationFee ||
+        authState.hasLimitedAccess;
 
     return Scaffold(
       body: Stack(
@@ -311,6 +319,58 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             ),
                             textAlign: TextAlign.center,
                           ),
+                            if (authState.hasLimitedAccess) ...[
+                              const SizedBox(height: AppDesignSystem.spaceLG),
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.05),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.lock_outline,
+                                          size: 18,
+                                          color: Colors.black,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Checkout is locked',
+                                          style: AppDesignSystem.labelLarge.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'You can keep browsing, but payment is required to place orders.',
+                                      style: AppDesignSystem.bodySmall.copyWith(
+                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: FilledButton(
+                                        onPressed: () async {
+                                          await showRegistrationFeeModalSheet(context);
+                                        },
+                                        child: const Text('Unlock Checkout'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           const SizedBox(height: AppDesignSystem.space2XL),
                           SizedBox(
                             width: double.infinity,

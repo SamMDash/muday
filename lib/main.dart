@@ -304,6 +304,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _globalSharedPreferences.getBool('seenOnboarding') ?? false;
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
+        final isCheckoutRoute = path.startsWith('/checkout/');
 
       if (authState.isLoading) {
         return isPublicRoute || isPendingFeeRoute ? null : '/login';
@@ -311,6 +312,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (authState.pendingRegistrationFee) {
         return isPendingFeeRoute ? null : '/registration-fee';
+      }
+
+      if (authState.hasLimitedAccess && isCheckoutRoute) {
+        return '/registration-fee';
       }
 
       if (isPendingFeeRoute) {

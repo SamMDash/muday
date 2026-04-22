@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -73,6 +75,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authServiceProvider);
     final cartCount = ref.watch(
       cartProviderNotifier.select(
         (state) => state.items.fold<int>(0, (sum, item) => sum + item.quantity),
@@ -132,13 +135,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         icon: Icons.location_on_outlined,
                         title: 'Saved Addresses',
                         subtitle: 'Manage delivery addresses',
-                        onTap: () => context.push('/addresses'),
+                        onTap: () {
+                          if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                            showRegistrationFeeModalSheet(context);
+                            return;
+                          }
+                          context.push('/addresses');
+                        },
                       ),
                       _buildSettingItem(
                         icon: Icons.payment_outlined,
                         title: 'Payment Methods',
                         subtitle: 'Manage your saved cards',
-                        onTap: () => context.push('/payment-methods'),
+                        onTap: () {
+                          if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                            showRegistrationFeeModalSheet(context);
+                            return;
+                          }
+                          context.push('/payment-methods');
+                        },
                       ),
 
                       _buildSectionLabel(context, 'Preferences'),

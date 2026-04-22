@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
@@ -34,6 +35,7 @@ class ShopScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final primaryAsync = ref.watch(primaryCategoryProvider);
+    final authState = ref.watch(authServiceProvider);
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -77,26 +79,38 @@ class ShopScreen extends ConsumerWidget {
                 return const _EmptyState(
                     message: 'No categories available.');
               }
-              return ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 20),
-                itemCount: primaryCategories.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final primary = primaryCategories[index];
-                  return _CategoryCard(
-                    item: primary,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              _SecondaryCategoryScreen(primary: primary),
-                        ),
-                      );
-                    },
-                  );
-                },
+              return Column(
+                children: [
+                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
+                    _ShopLimitedAccessBanner(
+                      isPendingFee: authState.pendingRegistrationFee,
+                    ),
+                  Expanded(
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 20,
+                      ),
+                      itemCount: primaryCategories.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: 14),
+                      itemBuilder: (context, index) {
+                        final primary = primaryCategories[index];
+                        return _CategoryCard(
+                          item: primary,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    _SecondaryCategoryScreen(primary: primary),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -198,6 +212,69 @@ class _CategoryCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ShopLimitedAccessBanner extends StatelessWidget {
+  final bool isPendingFee;
+
+  const _ShopLimitedAccessBanner({required this.isPendingFee});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isPendingFee ? 'Payment required to unlock buying' : 'Browse only mode',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'You can explore categories and products, but wishlist, add-to-cart, and checkout stay locked until payment is completed.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.black.withValues(alpha: 0.72),
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

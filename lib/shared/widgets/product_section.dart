@@ -65,6 +65,9 @@ class ProductSection extends ConsumerWidget {
   /// Passed through to [ProductGrid] for wishlist-like screens.
   final Function(dynamic)? onRemoveFavorite;
 
+  /// Optional callback invoked when a restricted action should be gated.
+  final VoidCallback? onRestrictedTap;
+
   /// Callback for the "Load More" button. Button is hidden when `null`.
   final VoidCallback? onLoadMore;
 
@@ -85,6 +88,7 @@ class ProductSection extends ConsumerWidget {
     this.createCartItemCallback,
     this.maxItems,
     this.onRemoveFavorite,
+    this.onRestrictedTap,
     this.onLoadMore,
     this.isLoadingMore = false,
     this.emptyMessage,
@@ -159,6 +163,7 @@ class ProductSection extends ConsumerWidget {
                   createCartItemCallback ?? ProductGrid.createDefaultCartItem,
               maxItems: maxItems,
               onRemoveFavorite: onRemoveFavorite,
+              onRestrictedTap: onRestrictedTap,
             ),
           ),
 

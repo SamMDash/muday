@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:go_router/go_router.dart';
 
 /// Enhanced sticky checkout bar with improved design and functionality
@@ -26,9 +27,12 @@ class StickyCheckoutBar extends ConsumerWidget {
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-        !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated ||
+        authState.pendingRegistrationFee ||
+        authState.hasLimitedAccess;
     final isLoggedInPendingPayment =
         authState.user != null && authState.pendingRegistrationFee;
+    final isLimitedAccess = authState.hasLimitedAccess;
 
     return ClipRect(
       child: BackdropFilter(
@@ -82,20 +86,19 @@ class StickyCheckoutBar extends ConsumerWidget {
                   onPressed:
                       isPreview
                           ? () {
-                            // Show dialog prompting to subscribe
+                            if (isLimitedAccess || isLoggedInPendingPayment) {
+                              showRegistrationFeeModalSheet(context);
+                              return;
+                            }
+
+                            // Show dialog prompting to sign in or register
                             showDialog(
                               context: context,
                               builder:
                                   (context) => AlertDialog(
-                                    title: Text(
-                                      isLoggedInPendingPayment
-                                          ? 'Subscription Required'
-                                          : 'Login Required',
-                                    ),
-                                    content: Text(
-                                      isLoggedInPendingPayment
-                                          ? 'Please complete your subscription payment to continue checkout.'
-                                          : 'Please login or register to continue checkout.',
+                                    title: const Text('Login Required'),
+                                    content: const Text(
+                                      'Please login or register to continue checkout.',
                                     ),
                                     actions: [
                                       TextButton(
@@ -105,17 +108,9 @@ class StickyCheckoutBar extends ConsumerWidget {
                                       FilledButton(
                                         onPressed: () {
                                           Navigator.pop(context);
-                                          context.push(
-                                            isLoggedInPendingPayment
-                                                ? '/registration-fee'
-                                                : '/register',
-                                          );
+                                          context.push('/register');
                                         },
-                                        child: Text(
-                                          isLoggedInPendingPayment
-                                              ? 'Subscribe'
-                                              : 'Register',
-                                        ),
+                                        child: const Text('Register'),
                                       ),
                                     ],
                                   ),

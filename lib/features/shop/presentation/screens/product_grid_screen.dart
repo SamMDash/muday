@@ -11,6 +11,7 @@ import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 
 class ProductGridScreen extends ConsumerStatefulWidget {
   final String brand;
@@ -222,6 +223,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   void _toggleWishlist(Product product) {
+    final authState = ref.read(authServiceProvider);
+    if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+      showRegistrationFeeModalSheet(context);
+      return;
+    }
+
     final wishlistNotifier = ref.read(wishlistProvider.notifier);
     final isInWishlist = ref.read(wishlistProvider).isInWishlist(product.id);
 
@@ -235,8 +242,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
     wishlistNotifier.addToWishlist(_toCartItem(product));
 
-    final authState = ref.read(authServiceProvider);
-    if (!authState.isAuthenticated) {
+    final postAddAuthState = ref.read(authServiceProvider);
+    if (!postAddAuthState.isAuthenticated) {
       LoginPromotionalSheet.show(context);
     }
 
@@ -246,11 +253,18 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   void _addToCart(Product product) {
+    final authState = ref.read(authServiceProvider);
+    if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+      showRegistrationFeeModalSheet(context);
+      return;
+    }
+
     AddToCartBottomSheet.show(context, product, currency: product.currency);
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authServiceProvider);
     final title =
         widget.subcategory?.isNotEmpty == true
             ? widget.subcategory!
@@ -290,6 +304,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               ? _buildErrorState()
               : Column(
                 children: [
+                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
+                    _buildLimitedAccessBanner(),
                   _buildTableOfContentsHeader(),
                   Expanded(
                     child: RefreshIndicator(
@@ -417,6 +433,52 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     );
   }
 
+  Widget _buildLimitedAccessBanner() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.85),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Browse mode active',
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppDesignSystem.warmBrown,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'You can explore products here, but wishlist and add-to-cart require payment.',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _browseChip(String label, _BrowseView view) {
     return ChoiceChip(
       label: Text(label),
@@ -485,13 +547,27 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               IconButton(
                 tooltip: 'Add to cart',
                 icon: const Icon(Icons.shopping_bag_outlined),
-                onPressed: () => _addToCart(product),
+                onPressed: () {
+                  final authState = ref.read(authServiceProvider);
+                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                    showRegistrationFeeModalSheet(context);
+                    return;
+                  }
+                  _addToCart(product);
+                },
               ),
               IconButton(
                 tooltip: 'Wishlist',
                 icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
                 color: isFavorite ? AppDesignSystem.error : null,
-                onPressed: () => _toggleWishlist(product),
+                onPressed: () {
+                  final authState = ref.read(authServiceProvider);
+                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                    showRegistrationFeeModalSheet(context);
+                    return;
+                  }
+                  _toggleWishlist(product);
+                },
               ),
             ],
           ),

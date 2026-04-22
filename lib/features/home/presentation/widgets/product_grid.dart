@@ -7,6 +7,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 
 /// A reusable grid component for displaying product cards across the app
@@ -29,6 +30,7 @@ class ProductGrid extends ConsumerWidget {
   final String? heroTagPrefix;
   final Function(dynamic)?
   onRemoveFavorite; // Custom remove callback for wishlist
+  final VoidCallback? onRestrictedTap;
 
   /// Creates a responsive product grid that can be reused across the app
   ///
@@ -52,6 +54,7 @@ class ProductGrid extends ConsumerWidget {
     this.physics,
     this.heroTagPrefix,
     this.onRemoveFavorite,
+    this.onRestrictedTap,
   });
 
   static List<String> _extractColors(dynamic product) {
@@ -213,6 +216,11 @@ class ProductGrid extends ConsumerWidget {
               final wishlistNotifier = ref.read(wishlistProvider.notifier);
               final authState = ref.read(authServiceProvider);
 
+              if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                await showRegistrationFeeModalSheet(context);
+                return;
+              }
+
               if (isInWishlist) {
                 if (onRemoveFavorite != null) {
                   onRemoveFavorite!(product);
@@ -240,6 +248,16 @@ class ProductGrid extends ConsumerWidget {
               }
             },
             onAddToCart: () {
+              final authState = ref.read(authServiceProvider);
+              if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                showRegistrationFeeModalSheet(context);
+                return;
+              }
+
+              if (onRestrictedTap != null) {
+                onRestrictedTap!.call();
+                return;
+              }
               AddToCartBottomSheet.show(
                 context,
                 product,
@@ -341,6 +359,11 @@ class ProductGrid extends ConsumerWidget {
                     );
                     final authState = ref.read(authServiceProvider);
 
+                    if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                      await showRegistrationFeeModalSheet(context);
+                      return;
+                    }
+
                     if (isInWishlist) {
                       if (onRemoveFavorite != null) {
                         onRemoveFavorite!(product);
@@ -370,6 +393,16 @@ class ProductGrid extends ConsumerWidget {
                     }
                   },
                   onAddToCart: () {
+                    final authState = ref.read(authServiceProvider);
+                    if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                      showRegistrationFeeModalSheet(context);
+                      return;
+                    }
+
+                    if (onRestrictedTap != null) {
+                      onRestrictedTap!.call();
+                      return;
+                    }
                     AddToCartBottomSheet.show(
                       context,
                       product,

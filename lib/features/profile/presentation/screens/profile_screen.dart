@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -16,6 +17,11 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  Future<void> _openRegistrationFeeGate() async {
+    if (!mounted) return;
+    await showRegistrationFeeModalSheet(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
@@ -492,6 +498,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           const SizedBox(height: 24),
 
+          if (authState.hasLimitedAccess) ...[
+            _buildLimitedAccessBanner(),
+            const SizedBox(height: 16),
+          ],
+
           // Menu Items in specialized glass cards
           _buildMenuSection([
             _buildMenuItem(
@@ -504,13 +515,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               context,
               icon: Icons.location_on_outlined,
               title: 'Saved Addresses',
-              onTap: () => context.push('/addresses'),
+              onTap: () {
+                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                  _openRegistrationFeeGate();
+                  return;
+                }
+                context.push('/addresses');
+              },
             ),
             _buildMenuItem(
               context,
               icon: Icons.payment_outlined,
               title: 'Payment Methods',
-              onTap: () => context.push('/payment-methods'),
+              onTap: () {
+                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                  _openRegistrationFeeGate();
+                  return;
+                }
+                context.push('/payment-methods');
+              },
             ),
           ]),
 
@@ -527,7 +550,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               context,
               icon: Icons.card_giftcard_outlined,
               title: 'Heritage Gift Cards',
-              onTap: () => context.push('/gift-cards'),
+              onTap: () {
+                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                  _openRegistrationFeeGate();
+                  return;
+                }
+                context.push('/gift-cards');
+              },
             ),
             _buildMenuItem(
               context,
@@ -632,6 +661,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
 
           const SizedBox(height: 48),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLimitedAccessBanner() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.85),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Limited access active',
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppDesignSystem.warmBrown,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Purchase-related profile actions are locked until you complete payment.',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

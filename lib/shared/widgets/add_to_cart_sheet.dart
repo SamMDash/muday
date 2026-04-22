@@ -4,6 +4,8 @@ import 'package:zemen/core/services/api/api_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -123,6 +125,8 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authServiceProvider);
+
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
       padding: const EdgeInsets.all(24),
@@ -304,7 +308,15 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 child: SizedBox(
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: _canAddToCart() ? _addToCart : null,
+                    onPressed: _canAddToCart()
+                        ? () {
+                            if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                              showRegistrationFeeModalSheet(context);
+                              return;
+                            }
+                            _addToCart();
+                          }
+                        : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           _canAddToCart() ? AppDesignSystem.primary : Colors.grey[300],
@@ -351,6 +363,12 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
   }
 
   void _addToCart() {
+    final authState = ref.read(authServiceProvider);
+    if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+      showRegistrationFeeModalSheet(context);
+      return;
+    }
+
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
     final prod = fullProduct ?? _convertToProduct(widget.product);
 

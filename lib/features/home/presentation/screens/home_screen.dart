@@ -75,6 +75,74 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await showRegistrationFeeModalSheet(context);
   }
 
+  Widget _buildTeaserLockOverlay({required String title}) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.04),
+                Colors.black.withValues(alpha: 0.12),
+              ],
+            ),
+          ),
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDesignSystem.spaceSM,
+                  vertical: AppDesignSystem.spaceXS,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.82),
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.lock_outline,
+                      size: AppDesignSystem.iconSizeSM,
+                      color: Colors.white,
+                    ),
+                    SizedBox(width: AppDesignSystem.spaceXS),
+                    Text(
+                      '$title locked',
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTeaserSection({
+    required Widget child,
+    required String title,
+    required bool isLimitedAccess,
+  }) {
+    if (!isLimitedAccess) return child;
+
+    return Stack(
+      children: [
+        child,
+        _buildTeaserLockOverlay(title: title),
+      ],
+    );
+  }
+
   /// Initializes product data on screen load.
   void _initializeData() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -635,42 +703,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     SubscriptionBanner(),
 
                     // Trending Report with real trending products for the active category
-                    TrendReport(
-                      trendingProducts: categoryProducts,
-                      activePrimaryCategory: brand.name,
-                      onProductTap: (product) {
-                        if (isLimitedAccess) {
-                          _openRegistrationFeeGate();
-                          return;
-                        }
-                        final productId = product.id ?? product.sId ?? '';
-                        if (productId.isNotEmpty) {
-                          context.push('/product/$productId');
-                        }
-                      },
+                    _buildTeaserSection(
+                      title: 'Trending',
+                      isLimitedAccess: isLimitedAccess,
+                      child: TrendReport(
+                        trendingProducts: categoryProducts,
+                        activePrimaryCategory: brand.name,
+                        onProductTap: (product) {
+                          if (isLimitedAccess) {
+                            _openRegistrationFeeGate();
+                            return;
+                          }
+                          final productId = product.id ?? product.sId ?? '';
+                          if (productId.isNotEmpty) {
+                            context.push('/product/$productId');
+                          }
+                        },
+                      ),
                     ),
 
                     // Category Spotlight Section
-                    CategorySpotlightSection(
-                      products: categoryProducts,
-                      activePrimaryCategory: brand.name,
-                      isRestrictedAccess: isLimitedAccess,
-                      onRestrictedTap: () {
-                        _openRegistrationFeeGate();
-                      },
+                    _buildTeaserSection(
+                      title: 'Categories',
+                      isLimitedAccess: isLimitedAccess,
+                      child: CategorySpotlightSection(
+                        products: categoryProducts,
+                        activePrimaryCategory: brand.name,
+                        isRestrictedAccess: isLimitedAccess,
+                        onRestrictedTap: () {
+                          _openRegistrationFeeGate();
+                        },
+                      ),
                     ),
 
                     // Social Proof Section
                     SocialProofSection(products: categoryProducts),
 
-                    HeroDealBanner(
-                      activePrimaryCategory: brand.name,
-                      onTap:
-                          isLimitedAccess
-                              ? () {
-                                _openRegistrationFeeGate();
-                              }
-                              : null,
+                    _buildTeaserSection(
+                      title: 'Hero deal',
+                      isLimitedAccess: isLimitedAccess,
+                      child: HeroDealBanner(
+                        activePrimaryCategory: brand.name,
+                        onTap:
+                            isLimitedAccess
+                                ? () {
+                                  _openRegistrationFeeGate();
+                                }
+                                : null,
+                      ),
                     ),
 
                     // Vacation banner removed
@@ -680,14 +760,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
               // Shop by Brand Section - now loads real sellers from API
               SliverToBoxAdapter(
-                child: ShopByBrandSection(
-                  maxItems: isPreview ? 4 : null,
-                  showSeeAll: !isPreview,
-                  activePrimaryCategory: brand.name,
-                  isRestrictedAccess: isLimitedAccess,
-                  onRestrictedTap: () {
-                    _openRegistrationFeeGate();
-                  },
+                child: _buildTeaserSection(
+                  title: 'Brands',
+                  isLimitedAccess: isLimitedAccess,
+                  child: ShopByBrandSection(
+                    maxItems: isPreview ? 4 : null,
+                    showSeeAll: !isPreview,
+                    activePrimaryCategory: brand.name,
+                    isRestrictedAccess: isLimitedAccess,
+                    onRestrictedTap: () {
+                      _openRegistrationFeeGate();
+                    },
+                  ),
                 ),
               ),
 

@@ -8,6 +8,7 @@ import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 import 'package:zemen/shared/widgets/product_section.dart';
 
@@ -322,7 +323,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
     final isPreview =
-        !authState.isAuthenticated || authState.pendingRegistrationFee;
+        !authState.isAuthenticated ||
+        authState.pendingRegistrationFee ||
+        authState.hasLimitedAccess;
 
     // Limit items in preview mode
     final displayItems =
@@ -335,6 +338,65 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       color: AppDesignSystem.primary,
       child: CustomScrollView(
         slivers: [
+          if (authState.hasLimitedAccess)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppDesignSystem.spaceMD,
+                  AppDesignSystem.spaceMD,
+                  AppDesignSystem.spaceMD,
+                  0,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.black.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.85),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.lock_outline,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Wishlist preview mode',
+                              style: AppDesignSystem.labelLarge.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'You can save items, but moving them to bag requires payment.',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -346,7 +408,16 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: OutlinedButton.icon(
-                  onPressed: displayItems.isEmpty ? null : _moveAllToCart,
+                  onPressed:
+                      displayItems.isEmpty
+                          ? null
+                          : () {
+                            if (authState.hasLimitedAccess) {
+                              showRegistrationFeeModalSheet(context);
+                              return;
+                            }
+                            _moveAllToCart();
+                          },
                   icon: const Icon(Icons.shopping_bag_outlined),
                   label: const Text('Move All To Bag'),
                 ),
@@ -364,6 +435,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 maxItems: displayItems.length,
                 createCartItemCallback: (item) => item as CartItem,
                 heroTagPrefix: 'wishlist',
+                  onRestrictedTap: () {
+                    showRegistrationFeeModalSheet(context);
+                  },
                 onRemoveFavorite: (product) {
                   _removeWithUndo(product as CartItem);
                 },
