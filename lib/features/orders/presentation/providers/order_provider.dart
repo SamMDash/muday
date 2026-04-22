@@ -111,10 +111,8 @@ class OrderNotifier extends StateNotifier<OrderState> {
   // Create a new order
   Future<OrderModel?> createOrder({
     required List<Map<String, dynamic>> orderItems,
-    required Map<String, dynamic> shippingAddress,
     required String paymentMethod,
     required double taxPrice,
-    required double shippingPrice,
     required double totalPrice,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
@@ -122,10 +120,8 @@ class OrderNotifier extends StateNotifier<OrderState> {
     try {
       final order = await _orderService.createOrder(
         orderItems: orderItems,
-        shippingAddress: shippingAddress,
         paymentMethod: paymentMethod,
         taxPrice: taxPrice,
-        shippingPrice: shippingPrice,
         totalPrice: totalPrice,
       );
 
@@ -147,26 +143,6 @@ class OrderNotifier extends StateNotifier<OrderState> {
       );
       return null;
     }
-  }
-
-  // Create order (alias to placeOrder for backward compatibility)
-  Future<OrderModel?> placeOrder({
-    required List<Map<String, dynamic>> orderItems,
-    required Map<String, dynamic> shippingAddress,
-    required String paymentMethod,
-    required double taxPrice,
-    required double shippingPrice,
-    required double totalPrice,
-  }) {
-    // Simply call the existing createOrder method
-    return createOrder(
-      orderItems: orderItems,
-      shippingAddress: shippingAddress,
-      paymentMethod: paymentMethod,
-      taxPrice: taxPrice,
-      shippingPrice: shippingPrice,
-      totalPrice: totalPrice,
-    );
   }
 
   // Update order to paid status

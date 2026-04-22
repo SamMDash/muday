@@ -251,13 +251,9 @@ class _PriceBreakdownSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Calculate breakdown with discount
-    final shipping = subtotal > 50 ? 0.0 : 9.99; // Free shipping over $50
     final taxableAmount = subtotal - discountAmount;
-    final tax =
-        taxableAmount > 0
-            ? ((taxableAmount + shipping) * 0.12)
-            : 0.0; // 12% tax
-    final finalTotal = taxableAmount + shipping + tax;
+    final tax = taxableAmount > 0 ? (taxableAmount * 0.12) : 0.0; // 12% tax
+    final finalTotal = taxableAmount + tax;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -315,16 +311,6 @@ class _PriceBreakdownSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
-                _buildBreakdownItem(
-                  shipping == 0 ? 'Shipping (Free)' : 'Shipping',
-                  shipping,
-                  subtitle:
-                      shipping == 0
-                          ? 'Orders over 50 Birr qualify for free shipping'
-                          : null,
-                  isFree: shipping == 0,
-                ),
-                const SizedBox(height: 12),
                 _buildBreakdownItem('Tax (12%)', tax),
                 const SizedBox(height: 16),
 
@@ -358,48 +344,6 @@ class _PriceBreakdownSheet extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 24),
-
-                // Delivery info
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.local_shipping_outlined,
-                        color: Colors.blue[700],
-                        size: 24,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Estimated Delivery',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.blue[800],
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '2-3 business days',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.blue[700],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
 
                 const SizedBox(height: 24),
 

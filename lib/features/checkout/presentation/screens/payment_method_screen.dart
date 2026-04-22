@@ -137,26 +137,16 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
               )
               .toList();
 
-      final shippingAddressMap = {
-        'address': '123 Main St',
-        'city': 'Anytown',
-        'postalCode': '12345',
-        'country': 'USA',
-      };
-
       final amount = widget.amount!;
       final taxPrice = amount * AppConstants.taxRate;
-      final shippingPrice = AppConstants.shippingCost;
       final totalPrice = amount;
 
       final orderResult = await ref
           .read(orderProvider.notifier)
           .createOrder(
             orderItems: orderItems,
-            shippingAddress: shippingAddressMap,
             paymentMethod: _selectedMethod!,
             taxPrice: taxPrice,
-            shippingPrice: shippingPrice,
             totalPrice: totalPrice,
           );
 
@@ -170,7 +160,6 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             value: totalPrice,
             currency: 'USD',
             itemCount: orderItems.length,
-            shipping: shippingPrice,
             tax: taxPrice,
           );
         } catch (e, stackTrace) {

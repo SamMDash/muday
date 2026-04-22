@@ -121,7 +121,7 @@ class Discount {
 }
 
 /// Enum for discount types
-enum DiscountType { percentage, fixed, freeShipping }
+enum DiscountType { percentage, fixed }
 
 /// Applied discount in cart with calculated amount
 class AppliedDiscount {

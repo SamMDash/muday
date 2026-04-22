@@ -171,11 +171,6 @@ class Coupon {
       case CouponType.fixedAmount:
         discount = value;
         break;
-      case CouponType.freeShipping:
-        // Free shipping discount would be calculated based on shipping cost
-        // This would typically be handled in the checkout process
-        discount = 0.0;
-        break;
       case CouponType.buyOneGetOne:
         // BOGO logic would need product-specific implementation
         // This is a placeholder for the discount calculation
@@ -198,8 +193,6 @@ class Coupon {
         return '${value.toInt()}% OFF';
       case CouponType.fixedAmount:
         return '\$${value.toStringAsFixed(2)} OFF';
-      case CouponType.freeShipping:
-        return 'FREE SHIPPING';
       case CouponType.buyOneGetOne:
         return 'BOGO';
     }
@@ -212,8 +205,6 @@ class Coupon {
         return Colors.green;
       case CouponType.fixedAmount:
         return Colors.blue;
-      case CouponType.freeShipping:
-        return Colors.orange;
       case CouponType.buyOneGetOne:
         return Colors.purple;
     }
@@ -271,7 +262,6 @@ class Coupon {
 enum CouponType {
   percentage, // 10% OFF
   fixedAmount, // $5 OFF
-  freeShipping, // FREE SHIPPING
   buyOneGetOne, // BOGO
 }
 

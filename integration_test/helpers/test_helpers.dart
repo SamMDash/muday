@@ -68,15 +68,6 @@ class TestHelpers {
     await tester.tap(find.byKey(const Key('checkoutButton')));
     await tester.pumpAndSettle();
 
-    // Fill shipping details
-    await tester.enterText(
-      find.byKey(const Key('addressField')),
-      '123 Main St',
-    );
-    await tester.enterText(find.byKey(const Key('cityField')), 'New York');
-    await tester.enterText(find.byKey(const Key('postalCodeField')), '10001');
-    await tester.enterText(find.byKey(const Key('countryField')), 'USA');
-
     // Continue to payment
     await tester.tap(find.byKey(const Key('continueToPaymentButton')));
     await tester.pumpAndSettle();

@@ -246,8 +246,6 @@ class ProductCardState extends ConsumerState<ProductCard>
                               reviewCount: widget.product!.reviewCount,
                               isAuthentic: true,
                               hasWarranty: widget.product!.isVerifiedSeller,
-                              isFreeShipping:
-                                  widget.product!.discountPercentage >= 20,
                               isFastDelivery:
                                   widget.product!.isNewArrival ||
                                   widget.product!.isBestseller,

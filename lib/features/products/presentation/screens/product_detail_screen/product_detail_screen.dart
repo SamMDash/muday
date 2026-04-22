@@ -182,13 +182,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     ),
                                   ),
                                 ),
-                              _ExpandableSection(
-                                title: 'Shipping & Returns',
-                                content: const Text(
-                                  'Standard delivery: 3-5 business days.\nReturn policy: 30-day returns on original items.',
-                                  style: AppDesignSystem.bodyMedium,
-                                ),
-                              ),
                               const SizedBox(height: 32),
                               _ReviewSection(product: product),
                               const SizedBox(height: 40),

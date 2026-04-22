@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/checkout/presentation/screens/shipping_address_screen.dart';
+import 'package:zemen/features/checkout/presentation/screens/payment_method_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 
 class CheckoutScreen extends ConsumerWidget {
@@ -145,18 +145,6 @@ class CheckoutScreen extends ConsumerWidget {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  const Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Shipping & Tax',
-                                        style: TextStyle(color: Colors.grey),
-                                      ),
-                                      Text('Calculated at next step'),
-                                    ],
-                                  ),
                                   const Divider(height: 24),
                                   Row(
                                     mainAxisAlignment:
@@ -206,7 +194,7 @@ class CheckoutScreen extends ConsumerWidget {
                         onPressed: () {
                           Navigator.of(
                             context,
-                          ).pushNamed(ShippingAddressScreen.routeName);
+                          ).pushNamed(PaymentMethodScreen.routeName);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).primaryColor,
@@ -215,7 +203,7 @@ class CheckoutScreen extends ConsumerWidget {
                           ),
                         ),
                         child: const Text(
-                          'Continue to Shipping',
+                          'Continue to Payment',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

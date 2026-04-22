@@ -306,7 +306,6 @@ class TrustIndicators extends StatelessWidget {
 class ProductTrustIndicators extends StatelessWidget {
   final bool isAuthentic;
   final bool hasWarranty;
-  final bool isFreeShipping;
   final bool isFastDelivery;
   final double rating;
   final int reviewCount;
@@ -317,7 +316,6 @@ class ProductTrustIndicators extends StatelessWidget {
     super.key,
     this.isAuthentic = true,
     this.hasWarranty = false,
-    this.isFreeShipping = false,
     this.isFastDelivery = false,
     required this.rating,
     required this.reviewCount,
@@ -339,12 +337,6 @@ class ProductTrustIndicators extends StatelessWidget {
           ),
         if (hasWarranty)
           _buildProductBadge('Warranty', Icons.security, AppDesignSystem.info),
-        if (isFreeShipping)
-          _buildProductBadge(
-            'Free Shipping',
-            Icons.local_shipping,
-            AppDesignSystem.primary,
-          ),
         if (isFastDelivery)
           _buildProductBadge(
             'Fast Delivery',

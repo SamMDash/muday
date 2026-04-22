@@ -16,7 +16,6 @@ import 'features/auth/services/auth_state.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
-import 'features/checkout/presentation/screens/shipping_address_screen.dart';
 import 'features/checkout/presentation/screens/payment_method_screen.dart';
 import 'features/checkout/presentation/screens/order_review_screen.dart';
 import 'features/checkout/presentation/screens/order_success_screen.dart';
@@ -514,11 +513,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       // Checkout Flow Routes
-      GoRoute(
-        path: '/checkout/shipping',
-        name: 'shipping',
-        builder: (context, state) => const ShippingAddressScreen(),
-      ),
       GoRoute(
         path: '/checkout/payment',
         name: 'payment',

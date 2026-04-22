@@ -103,11 +103,6 @@ class DiscountService {
       case DiscountType.fixed:
         discountAmount = discount.value;
         break;
-      case DiscountType.freeShipping:
-        // For now, assume shipping cost is fixed at 9.99
-        // This could be made configurable later
-        discountAmount = 9.99;
-        break;
     }
 
     // Apply maximum discount limit if set

@@ -78,8 +78,6 @@ class HelpCenterScreen extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: const [
-                              _ShortcutCard(title: 'Track My Order', icon: Icons.local_shipping_outlined),
-                              SizedBox(width: 16),
                               _ShortcutCard(title: 'Returns & Refunds', icon: Icons.assignment_return_outlined),
                               SizedBox(width: 16),
                               _ShortcutCard(title: 'Payments', icon: Icons.payment_outlined),
@@ -92,7 +90,6 @@ class HelpCenterScreen extends StatelessWidget {
                         _sectionHeader('FAQS'),
                         const SizedBox(height: 12),
                         const _FAQItem(title: 'Returns & Refunds', articles: 5),
-                        const _FAQItem(title: 'Shipping & Delivery', articles: 4),
                         const _FAQItem(title: 'Order Tracking', articles: 3),
                         const _FAQItem(title: 'Payments & Pricing', articles: 6),
                         const SizedBox(height: 40),

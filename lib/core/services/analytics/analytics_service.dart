@@ -383,7 +383,6 @@ class AnalyticsService {
     required String currency,
     required int itemCount,
     String? couponCode,
-    double? shipping,
     double? tax,
   }) async {
     await logEvent(
@@ -394,7 +393,6 @@ class AnalyticsService {
         'currency': currency,
         'items': itemCount,
         'coupon': couponCode ?? '',
-        'shipping': shipping ?? 0.0,
         'tax': tax ?? 0.0,
       },
     );

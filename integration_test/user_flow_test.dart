@@ -68,18 +68,9 @@ void main() {
       await tester.tap(find.byKey(const Key('checkoutButton')));
       await tester.pumpAndSettle();
 
-      // Checkout screen - Verify shipping address form is visible
+      // Checkout screen - Verify payment form is visible
       expect(find.byKey(const Key('checkoutScreen')), findsOneWidget);
-      expect(find.byKey(const Key('shippingAddressForm')), findsOneWidget);
-
-      // Fill shipping details
-      await tester.enterText(
-        find.byKey(const Key('addressField')),
-        '123 Main St',
-      );
-      await tester.enterText(find.byKey(const Key('cityField')), 'New York');
-      await tester.enterText(find.byKey(const Key('postalCodeField')), '10001');
-      await tester.enterText(find.byKey(const Key('countryField')), 'USA');
+      expect(find.byKey(const Key('paymentForm')), findsOneWidget);
 
       // Continue to payment
       await tester.tap(find.byKey(const Key('continueToPaymentButton')));

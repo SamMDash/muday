@@ -155,7 +155,7 @@ class _PushNotificationsScreenState
                       _buildGlassSwitchTile(
                         title: 'Order Updates',
                         subtitle: 'Status alerts for your purchases',
-                        icon: Icons.local_shipping_outlined,
+                        icon: Icons.shopping_bag_outlined,
                         value: prefs.orderUpdates,
                         onChanged: state.isUpdatingPreferences
                             ? null

@@ -26,14 +26,13 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   void initState() {
     super.initState();
 
-    // Calculate tax and shipping
+    // Calculate tax
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cartNotifier = ref.read(cartProviderNotifier.notifier);
       final checkoutNotifier = ref.read(checkoutProviderNotifier.notifier);
 
       final subtotal = cartNotifier.cartTotal;
       checkoutNotifier.calculateTax(subtotal);
-      checkoutNotifier.calculateShipping(subtotal);
     });
   }
 
@@ -46,11 +45,6 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       final cartNotifier = ref.read(cartProviderNotifier.notifier);
       final checkoutState = ref.read(checkoutProviderNotifier);
       final orderNotifier = ref.read(orderProvider.notifier);
-
-      // Verify we have required information
-      if (checkoutState.shippingAddress == null) {
-        throw Exception('Shipping address is required');
-      }
 
       if (checkoutState.paymentMethod == null) {
         throw Exception('Payment method is required');
@@ -77,14 +71,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       // Place the order
       final order = await orderNotifier.createOrder(
         orderItems: orderItems,
-        shippingAddress: checkoutState.shippingAddress!,
         paymentMethod: checkoutState.paymentMethod!,
         taxPrice: checkoutState.taxPrice,
-        shippingPrice: checkoutState.shippingPrice,
-        totalPrice:
-            cartNotifier.cartTotal +
-            checkoutState.taxPrice +
-            checkoutState.shippingPrice,
+        totalPrice: cartNotifier.cartTotal + checkoutState.taxPrice,
       );
 
       // Handle success
@@ -149,8 +138,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
 
     final subtotal = cartNotifier.cartTotal;
     final tax = checkoutState.taxPrice;
-    final shipping = checkoutState.shippingPrice;
-    final total = subtotal + tax + shipping;
+    final total = subtotal + tax;
 
     // Determine source currency from first cart item, or use USD
     final sourceCurrency =
@@ -265,38 +253,6 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                           ),
                           const Divider(height: 32),
 
-                          // Shipping Address
-                          const Text(
-                            'Shipping Address',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${checkoutState.shippingAddress!['address']}',
-                                  ),
-                                  Text(
-                                    '${checkoutState.shippingAddress!['city']}, '
-                                    '${checkoutState.shippingAddress!['state']} '
-                                    '${checkoutState.shippingAddress!['postalCode']}',
-                                  ),
-                                  Text(
-                                    '${checkoutState.shippingAddress!['country']}',
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
                           // Payment Method
                           const Text(
                             'Payment Method',
@@ -395,30 +351,6 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         tax,
                                         sourceCurrency: sourceCurrency,
                                       ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Shipping',
-                                        style: TextStyle(
-                                          color: Colors.grey[600],
-                                        ),
-                                      ),
-                                      shipping == 0
-                                          ? const Text(
-                                            'Free',
-                                            style: TextStyle(
-                                              color: AppDesignSystem.secondary,
-                                            ),
-                                          )
-                                          : PriceDisplay(
-                                            shipping,
-                                            sourceCurrency: sourceCurrency,
-                                          ),
                                     ],
                                   ),
                                   const Divider(height: 16),

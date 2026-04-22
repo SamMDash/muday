@@ -7,11 +7,9 @@ final _logger = Logger('OrderModel');
 class OrderModel {
   final String id;
   final List<OrderItem> orderItems;
-  final ShippingAddress shippingAddress;
   final String paymentMethod;
   final PaymentResult? paymentResult;
   final double taxPrice;
-  final double shippingPrice;
   final double totalPrice;
   final bool isPaid;
   final DateTime? paidAt;
@@ -24,11 +22,9 @@ class OrderModel {
   OrderModel({
     required this.id,
     required this.orderItems,
-    required this.shippingAddress,
     required this.paymentMethod,
     this.paymentResult,
     required this.taxPrice,
-    required this.shippingPrice,
     required this.totalPrice,
     required this.isPaid,
     this.paidAt,
@@ -53,7 +49,7 @@ class OrderModel {
   // Note: Use PriceDisplay widget for currency conversion instead of this getter
   String get formattedTotal => totalPrice.toStringAsFixed(2);
 
-  // Returns true if the status values match any of the shipping statuses
+  // Returns true if the order has tracking information
   bool get isShipped =>
       status.toLowerCase() == 'shipped' || trackingNumber != null;
 
@@ -125,16 +121,12 @@ class OrderModel {
       return OrderModel(
         id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
         orderItems: items,
-        shippingAddress: ShippingAddress.fromJson(
-          json['shippingAddress'] ?? {},
-        ),
         paymentMethod: json['paymentMethod'] ?? 'Not specified',
         paymentResult:
             json['paymentResult'] != null
                 ? PaymentResult.fromJson(json['paymentResult'])
                 : null,
         taxPrice: _parseDouble(json['taxPrice'], 0.0),
-        shippingPrice: _parseDouble(json['shippingPrice'], 0.0),
         totalPrice: _parseDouble(json['totalPrice'], 0.0),
         isPaid: json['isPaid'] ?? false,
         paidAt: paidAt,
@@ -151,10 +143,8 @@ class OrderModel {
       return OrderModel(
         id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
         orderItems: [],
-        shippingAddress: ShippingAddress.fromJson({}),
         paymentMethod: 'Not specified',
         taxPrice: 0.0,
-        shippingPrice: 0.0,
         totalPrice: 0.0,
         isPaid: false,
         isDelivered: false,
@@ -183,11 +173,9 @@ class OrderModel {
     return {
       '_id': id,
       'orderItems': orderItems.map((item) => item.toJson()).toList(),
-      'shippingAddress': shippingAddress.toJson(),
       'paymentMethod': paymentMethod,
       'paymentResult': paymentResult?.toJson(),
       'taxPrice': taxPrice,
-      'shippingPrice': shippingPrice,
       'totalPrice': totalPrice,
       'isPaid': isPaid,
       'paidAt': paidAt?.toIso8601String(),
@@ -203,11 +191,9 @@ class OrderModel {
   OrderModel copyWith({
     String? id,
     List<OrderItem>? orderItems,
-    ShippingAddress? shippingAddress,
     String? paymentMethod,
     PaymentResult? paymentResult,
     double? taxPrice,
-    double? shippingPrice,
     double? totalPrice,
     bool? isPaid,
     DateTime? paidAt,
@@ -220,11 +206,9 @@ class OrderModel {
     return OrderModel(
       id: id ?? this.id,
       orderItems: orderItems ?? this.orderItems,
-      shippingAddress: shippingAddress ?? this.shippingAddress,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       paymentResult: paymentResult ?? this.paymentResult,
       taxPrice: taxPrice ?? this.taxPrice,
-      shippingPrice: shippingPrice ?? this.shippingPrice,
       totalPrice: totalPrice ?? this.totalPrice,
       isPaid: isPaid ?? this.isPaid,
       paidAt: paidAt ?? this.paidAt,
@@ -309,91 +293,6 @@ class OrderItem {
       image: image ?? this.image,
       price: price ?? this.price,
       product: product ?? this.product,
-    );
-  }
-}
-
-class ShippingAddress {
-  final String address;
-  final String city;
-  final String postalCode;
-  final String country;
-  final String? state;
-  final String? phoneNumber;
-
-  ShippingAddress({
-    required this.address,
-    required this.city,
-    required this.postalCode,
-    required this.country,
-    this.state,
-    this.phoneNumber,
-  });
-
-  // Get full address as a formatted string
-  String get fullAddress {
-    final buffer = StringBuffer();
-    buffer.write(address);
-
-    if (city.isNotEmpty) {
-      buffer.write(', $city');
-    }
-
-    if (state != null && state!.isNotEmpty) {
-      buffer.write(', $state');
-    }
-
-    if (postalCode.isNotEmpty) {
-      buffer.write(', $postalCode');
-    }
-
-    if (country.isNotEmpty) {
-      buffer.write(', $country');
-    }
-
-    return buffer.toString();
-  }
-
-  // Factory constructor to create a ShippingAddress from JSON
-  factory ShippingAddress.fromJson(Map<String, dynamic> json) {
-    return ShippingAddress(
-      address: json['address']?.toString() ?? '',
-      city: json['city']?.toString() ?? '',
-      postalCode: json['postalCode']?.toString() ?? '',
-      country: json['country']?.toString() ?? '',
-      state: json['state']?.toString(),
-      phoneNumber: json['phoneNumber']?.toString(),
-    );
-  }
-
-  // Method to convert ShippingAddress to JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'address': address,
-      'city': city,
-      'postalCode': postalCode,
-      'country': country,
-      'state': state,
-      'phoneNumber': phoneNumber,
-    };
-  }
-
-  // Create a copy of this ShippingAddress with optional field updates
-  ShippingAddress copyWith({
-    String? address,
-    String? city,
-    String? postalCode,
-    String? country,
-    String? state,
-    String? phoneNumber,
-  }) {
-    return ShippingAddress(
-      address: address ?? this.address,
-      city: city ?? this.city,
-      postalCode: postalCode ?? this.postalCode,
-      country: country ?? this.country,
-      state: state ?? this.state,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
     );
   }
 }

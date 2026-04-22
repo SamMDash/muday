@@ -76,9 +76,6 @@ class AppConstants {
 
   // Order constants
   static const double taxRate = 0.05; // 5% tax rate
-  static const double shippingCost = 5.0; // $5 shipping fee
-  static const double freeShippingThreshold =
-      50.0; // Free shipping for orders over $50
 
   // Backward compatibility - deprecated key names (for legacy code)
   @Deprecated('Use accessTokenKey instead')

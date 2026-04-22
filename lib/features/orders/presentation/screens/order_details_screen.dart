@@ -253,8 +253,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             const SizedBox(height: 24),
             _buildOrderItems(),
             const SizedBox(height: 24),
-            _buildShippingInfo(),
-            const SizedBox(height: 24),
             _buildPaymentInfo(),
             const SizedBox(height: 24),
             _buildOrderSummary(),
@@ -431,10 +429,10 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               _order!.trackingNumber != null
                   ? 'Tracking: ${_order!.trackingNumber}'
                   : _order!.isPaid
-                  ? 'Preparing for shipment'
+                  ? 'Preparing order'
                   : 'Waiting for processing',
           isComplete: _order!.trackingNumber != null,
-          icon: Icons.local_shipping_outlined,
+          icon: Icons.inventory_2_outlined,
         ),
         _buildTimelineTile(
           title: 'Delivered',
@@ -624,63 +622,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     );
   }
 
-  Widget _buildShippingInfo() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Logistics',
-                    style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
-                  ),
-                  if (_order!.trackingNumber != null)
-                    TextButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.location_on_rounded, size: 18, color: AppDesignSystem.warmGold),
-                      label: Text('Track Live', style: TextStyle(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w800, fontSize: 12)),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildInfoRow(
-                title: 'Address',
-                value: _order!.shippingAddress.fullAddress,
-              ),
-              if (_order!.trackingNumber != null) ...[
-                const SizedBox(height: 12),
-                _buildInfoRow(
-                  title: 'Tracking #',
-                  value: _order!.trackingNumber!,
-                  isSelectable: true,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildPaymentInfo() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -742,11 +683,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               const SizedBox(height: 16),
               _buildSummaryRow('Net Items', _calculateItemsTotal()),
               _buildSummaryRow('Taxation', _order!.taxPrice),
-              _buildSummaryRow(
-                'Logistics Fee', 
-                _order!.shippingPrice, 
-                isFree: _order!.shippingPrice == 0
-              ),
               const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -15,7 +15,6 @@ import '../../services/recommendations_service.dart';
 import '../widgets/coupon_input_widget.dart';
 import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
-import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
@@ -213,8 +212,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 subtotal: cartState.subtotal,
                 discountAmount: cartState.discountAmount,
                 onCheckout: () {
-                  // Navigate to checkout shipping screen
-                  GoRouter.of(context).push('/checkout/shipping');
+                  // Navigate to checkout payment screen
+                  GoRouter.of(context).push('/checkout/payment');
                 },
               ),
             ),

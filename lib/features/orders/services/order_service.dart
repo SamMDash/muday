@@ -17,10 +17,8 @@ class OrderService {
   // Create a new order
   Future<OrderModel> createOrder({
     required List<Map<String, dynamic>> orderItems,
-    required Map<String, dynamic> shippingAddress,
     required String paymentMethod,
     required double taxPrice,
-    required double shippingPrice,
     required double totalPrice,
   }) async {
     try {
@@ -33,10 +31,8 @@ class OrderService {
 
       final orderData = {
         'orderItems': orderItems,
-        'shippingAddress': shippingAddress,
         'paymentMethod': paymentMethod,
         'taxPrice': taxPrice,
-        'shippingPrice': shippingPrice,
         'totalPrice': totalPrice,
       };
 
