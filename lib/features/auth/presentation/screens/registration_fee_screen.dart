@@ -276,7 +276,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         const SizedBox(width: 6),
                         const Text(
                           '/ year',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: _onSurfaceVariant,
                             fontWeight: FontWeight.w500,

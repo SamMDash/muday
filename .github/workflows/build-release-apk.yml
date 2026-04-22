@@ -66,6 +66,9 @@ jobs:
           EOF
 
       - name: Build APK
+        env:
+          _JAVA_OPTIONS: -Xmx4g
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
         run: |
           VERSION="${{ steps.version.outputs.tag }}"
           BUILD_NAME="${VERSION#v}"
