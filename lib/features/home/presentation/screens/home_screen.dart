@@ -20,6 +20,7 @@ import 'package:zemen/core/services/image_preloader.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
@@ -67,6 +68,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void _handleHistoryTap() {
     if (!mounted) return;
     context.push('/orders');
+  }
+
+  Future<void> _openRegistrationFeeGate() async {
+    if (!mounted) return;
+    await showRegistrationFeeModalSheet(context);
   }
 
   /// Initializes product data on screen load.
@@ -233,8 +239,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
     final brandsAsync = ref.watch(primaryCategoryProvider);
     final authState = ref.watch(authServiceProvider);
+    final isLimitedAccess = authState.hasLimitedAccess;
     final isPreview =
-        !authState.isAuthenticated || authState.pendingRegistrationFee;
+      !authState.isAuthenticated ||
+      authState.pendingRegistrationFee ||
+      isLimitedAccess;
 
     // Preload images for cached products
     _preloadImagesForCachedData(context);
@@ -259,6 +268,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 [], // Empty trend maps for cached content
                 isMobile,
                 isPreview,
+                isLimitedAccess,
               );
             } else {
               return _buildSkeletonContent(context, isMobile);
@@ -278,6 +288,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 [], // Empty trend maps for cached content
                 isMobile,
                 isPreview,
+                isLimitedAccess,
               );
             }
             return Scaffold(
@@ -326,6 +337,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               [],
               isMobile,
               isPreview,
+              isLimitedAccess,
             );
           },
         );
@@ -339,6 +351,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<Map<String, String>> trendMaps,
     bool isMobile,
     bool isPreview,
+    bool isLimitedAccess,
   ) {
     // If there are no brands yet, return a safe placeholder to avoid
     // constructing TabController/TabBarView with a zero-length list which
@@ -534,6 +547,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             trendMaps,
                             isMobile,
                             isPreview,
+                            isLimitedAccess,
                           ),
                     );
                   }).toList(),
@@ -561,6 +575,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     List<Map<String, String>> trendMaps,
     bool isMobile,
     bool isPreview,
+    bool isLimitedAccess,
   ) {
     // Generate a simple identifier for this tab content
     final String tabIdentifier =
@@ -577,7 +592,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       brand.name,
     );
     final shopDisplayProducts =
-        isPreview ? categoryProducts.take(6).toList() : categoryProducts;
+      isLimitedAccess
+        ? categoryProducts.take(3).toList()
+        : (isPreview ? categoryProducts.take(6).toList() : categoryProducts);
+    final allowedLimitedProductIds =
+      shopDisplayProducts.map((product) => product.id.toString()).toSet();
     final shopIsLoading = shopProductState.isLoading;
     final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
@@ -620,6 +639,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       trendingProducts: categoryProducts,
                       activePrimaryCategory: brand.name,
                       onProductTap: (product) {
+                        if (isLimitedAccess) {
+                          _openRegistrationFeeGate();
+                          return;
+                        }
                         final productId = product.id ?? product.sId ?? '';
                         if (productId.isNotEmpty) {
                           context.push('/product/$productId');
@@ -631,12 +654,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     CategorySpotlightSection(
                       products: categoryProducts,
                       activePrimaryCategory: brand.name,
+                      isRestrictedAccess: isLimitedAccess,
+                      onRestrictedTap: () {
+                        _openRegistrationFeeGate();
+                      },
                     ),
 
                     // Social Proof Section
                     SocialProofSection(products: categoryProducts),
 
-                    HeroDealBanner(activePrimaryCategory: brand.name),
+                    HeroDealBanner(
+                      activePrimaryCategory: brand.name,
+                      onTap:
+                          isLimitedAccess
+                              ? () {
+                                _openRegistrationFeeGate();
+                              }
+                              : null,
+                    ),
 
                     // Vacation banner removed
                   ],
@@ -649,6 +684,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   maxItems: isPreview ? 4 : null,
                   showSeeAll: !isPreview,
                   activePrimaryCategory: brand.name,
+                  isRestrictedAccess: isLimitedAccess,
+                  onRestrictedTap: () {
+                    _openRegistrationFeeGate();
+                  },
                 ),
               ),
 
@@ -691,7 +730,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                       TextButton(
                         onPressed:
-                            isPreview
+                            isLimitedAccess
+                                ? () {
+                                  _openRegistrationFeeGate();
+                                }
+                                : isPreview
                                 ? () {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
@@ -793,17 +836,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   product.id,
                                 ),
                                 onPress: () {
+                                  if (isLimitedAccess &&
+                                      !allowedLimitedProductIds.contains(
+                                        product.id.toString(),
+                                      )) {
+                                    _openRegistrationFeeGate();
+                                    return;
+                                  }
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
                                       builder:
                                           (context) => ProductDetailScreen(
                                             productId: product.id,
+                                            allowInLimitedAccess:
+                                                allowedLimitedProductIds
+                                                    .contains(
+                                                      product.id.toString(),
+                                                    ),
                                           ),
                                     ),
                                   );
                                 },
                                 onFavorite: () {
+                                  if (isLimitedAccess) {
+                                    _openRegistrationFeeGate();
+                                    return;
+                                  }
                                   final wishlistNotifier = ref.read(
                                     wishlistProvider.notifier,
                                   );
@@ -833,6 +892,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   }
                                 },
                                 onAddToCart: () {
+                                  if (isLimitedAccess) {
+                                    _openRegistrationFeeGate();
+                                    return;
+                                  }
                                   AddToCartBottomSheet.show(
                                     context,
                                     product,

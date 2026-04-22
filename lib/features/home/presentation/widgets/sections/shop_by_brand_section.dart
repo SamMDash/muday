@@ -16,12 +16,16 @@ class ShopByBrandSection extends ConsumerWidget {
   final int? maxItems;
   final bool showSeeAll;
   final String? activePrimaryCategory;
+  final bool isRestrictedAccess;
+  final VoidCallback? onRestrictedTap;
 
   const ShopByBrandSection({
     super.key,
     this.maxItems,
     this.showSeeAll = true,
     this.activePrimaryCategory,
+    this.isRestrictedAccess = false,
+    this.onRestrictedTap,
   });
 
   String _normalizePrimaryCategory(String raw) {
@@ -267,7 +271,11 @@ class ShopByBrandSection extends ConsumerWidget {
               itemCount: displaySellers.length,
               itemBuilder: (context, index) {
                 final seller = displaySellers[index];
-                return _SellerCardWidget(seller: seller);
+                return _SellerCardWidget(
+                  seller: seller,
+                  isRestrictedAccess: isRestrictedAccess,
+                  onRestrictedTap: onRestrictedTap,
+                );
               },
             ),
           ],
@@ -307,7 +315,13 @@ class ShopByBrandSection extends ConsumerWidget {
         ),
         if (showSeeAll)
           TextButton(
-            onPressed: () => context.push('/sellers'),
+            onPressed: () {
+              if (isRestrictedAccess) {
+                onRestrictedTap?.call();
+                return;
+              }
+              context.push('/sellers');
+            },
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
               minimumSize: Size.zero,
@@ -378,8 +392,14 @@ class ShopByBrandSection extends ConsumerWidget {
 /// Premium glassmorphism seller card with smooth animations
 class _SellerCardWidget extends StatefulWidget {
   final dynamic seller;
+  final bool isRestrictedAccess;
+  final VoidCallback? onRestrictedTap;
 
-  const _SellerCardWidget({required this.seller});
+  const _SellerCardWidget({
+    required this.seller,
+    this.isRestrictedAccess = false,
+    this.onRestrictedTap,
+  });
 
   @override
   State<_SellerCardWidget> createState() => _SellerCardWidgetState();
@@ -583,6 +603,10 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                   child: InkWell(
                     onTap: () {
                       try {
+                        if (widget.isRestrictedAccess) {
+                          widget.onRestrictedTap?.call();
+                          return;
+                        }
                         context.push('/seller/${seller.id}');
                       } catch (e, stack) {
                         LoggerService.logError(

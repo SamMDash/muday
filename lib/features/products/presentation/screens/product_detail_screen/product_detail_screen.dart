@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
+import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -24,8 +26,14 @@ import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
   final String? heroTag;
+  final bool allowInLimitedAccess;
 
-  const ProductDetailScreen({super.key, required this.productId, this.heroTag});
+  const ProductDetailScreen({
+    super.key,
+    required this.productId,
+    this.heroTag,
+    this.allowInLimitedAccess = false,
+  });
 
   @override
   ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -70,6 +78,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return products.where((p) => p.id != widget.productId).toList();
   }
 
+  bool _isAllowedInLimitedAccess() {
+    final products = ref.watch(productProvider).products;
+    final allowedIds =
+        products.take(3).map((product) => product.id.toString()).toSet();
+    return widget.allowInLimitedAccess || allowedIds.contains(widget.productId);
+  }
+
+  Future<void> _openRegistrationFeeGate(BuildContext context) async {
+    await showRegistrationFeeModalSheet(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -99,6 +118,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               }
 
               final product = snapshot.data!;
+              final authState = ref.watch(authServiceProvider);
+              final isLimitedAccess = authState.hasLimitedAccess;
+              final canAccessProduct =
+                  !isLimitedAccess || _isAllowedInLimitedAccess();
+
+              if (!canAccessProduct) {
+                return _buildLimitedAccessBlocked(product);
+              }
+
               return Stack(
                 children: [
                   CustomScrollView(
@@ -106,6 +134,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       _ImageGallery(
                         product: product,
                         currentImageIndex: _currentImageIndex,
+                        isLimitedAccess: isLimitedAccess,
+                        onRestrictedTap: () => _openRegistrationFeeGate(context),
                         onPageChanged: (index) =>
                             setState(() => _currentImageIndex = index),
                       ),
@@ -116,7 +146,21 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 24),
-                              _ProductInfo(product: product),
+                              _ProductInfo(
+                                product: product,
+                                isLimitedAccess: isLimitedAccess,
+                                onRestrictedTap:
+                                    () => _openRegistrationFeeGate(context),
+                              ),
+                              if (isLimitedAccess) const SizedBox(height: 10),
+                              if (isLimitedAccess)
+                                Text(
+                                  'Limited preview: complete payment to unlock full shopping actions.',
+                                  style: AppDesignSystem.bodySmall.copyWith(
+                                    color: AppDesignSystem.warmBrown,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               const SizedBox(height: 32),
                               _ExpandableSection(
                                 title: 'Product Details',
@@ -150,6 +194,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               const SizedBox(height: 40),
                               _RecommendationList(
                                 relatedProductsFuture: _relatedProductsFuture,
+                                isLimitedAccess: isLimitedAccess,
+                                onRestrictedTap:
+                                    () => _openRegistrationFeeGate(context),
                               ),
                               const SizedBox(
                                 height: 120,
@@ -160,7 +207,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ),
                     ],
                   ),
-                  _FloatingActions(product: product),
+                  _FloatingActions(
+                    product: product,
+                    isLimitedAccess: isLimitedAccess,
+                    onRestrictedTap: () => _openRegistrationFeeGate(context),
+                  ),
                 ],
               );
             },
@@ -171,7 +222,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         future: _productFuture,
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const SizedBox.shrink();
-          return _BottomBar(product: snapshot.data!);
+          final isLimitedAccess = ref.watch(authServiceProvider).hasLimitedAccess;
+          return _BottomBar(
+            product: snapshot.data!,
+            isLimitedAccess: isLimitedAccess,
+            onRestrictedTap: () => _openRegistrationFeeGate(context),
+          );
         },
       ),
 
@@ -201,17 +257,58 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
     );
   }
+
+  Widget _buildLimitedAccessBlocked(Product product) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.lock_outline, color: Colors.black, size: 48),
+            const SizedBox(height: 12),
+            Text(
+              '${product.name} is locked in limited mode',
+              textAlign: TextAlign.center,
+              style: AppDesignSystem.titleMedium.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Complete registration payment to access this product and all seller interactions.',
+              textAlign: TextAlign.center,
+              style: AppDesignSystem.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => _openRegistrationFeeGate(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Unlock Full Access'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ImageGallery extends StatelessWidget {
   final Product product;
   final int currentImageIndex;
   final ValueChanged<int> onPageChanged;
+  final bool isLimitedAccess;
+  final VoidCallback onRestrictedTap;
 
   const _ImageGallery({
     required this.product,
     required this.currentImageIndex,
     required this.onPageChanged,
+    required this.isLimitedAccess,
+    required this.onRestrictedTap,
   });
 
   @override
@@ -244,6 +341,10 @@ class _ImageGallery extends StatelessWidget {
                 ),
               ),
               onPressed: () {
+                if (isLimitedAccess) {
+                  onRestrictedTap();
+                  return;
+                }
                 final notifier = ref.read(wishlistProvider.notifier);
                 if (isInWishlist) {
                   notifier.removeFromWishlist(product.id);
@@ -259,13 +360,16 @@ class _ImageGallery extends StatelessWidget {
             backgroundColor: Colors.white70,
             child: Icon(Icons.ios_share, color: Colors.black, size: 20),
           ),
-          onPressed: () => SharePlus.instance.share(
-                ShareParams(
-                  text:
-                      'Check out this amazing product!\n\n${product.name}\nPrice: ${product.finalPrice.toStringAsFixed(2)} Birr\n\n${product.description}',
-                  subject: product.name,
-                ),
-              ),
+          onPressed:
+              isLimitedAccess
+                  ? onRestrictedTap
+                  : () => SharePlus.instance.share(
+                    ShareParams(
+                      text:
+                          'Check out this amazing product!\n\n${product.name}\nPrice: ${product.finalPrice.toStringAsFixed(2)} Birr\n\n${product.description}',
+                      subject: product.name,
+                    ),
+                  ),
         ),
         const SizedBox(width: 8),
       ],
@@ -320,8 +424,14 @@ class _ImageGallery extends StatelessWidget {
 
 class _ProductInfo extends StatelessWidget {
   final Product product;
+  final bool isLimitedAccess;
+  final VoidCallback onRestrictedTap;
 
-  const _ProductInfo({required this.product});
+  const _ProductInfo({
+    required this.product,
+    required this.isLimitedAccess,
+    required this.onRestrictedTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +459,10 @@ class _ProductInfo extends StatelessWidget {
         // Clickable Seller Link
         if (product.sellerId != null && product.sellerId!.isNotEmpty)
           GestureDetector(
-            onTap: () => context.push('/seller/${product.sellerId}'),
+            onTap:
+                isLimitedAccess
+                    ? onRestrictedTap
+                    : () => context.push('/seller/${product.sellerId}'),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -506,8 +619,14 @@ class _ReviewSection extends StatelessWidget {
 
 class _RecommendationList extends StatelessWidget {
   final Future<List<Product>> relatedProductsFuture;
+  final bool isLimitedAccess;
+  final VoidCallback onRestrictedTap;
 
-  const _RecommendationList({required this.relatedProductsFuture});
+  const _RecommendationList({
+    required this.relatedProductsFuture,
+    required this.isLimitedAccess,
+    required this.onRestrictedTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -532,7 +651,10 @@ class _RecommendationList extends StatelessWidget {
                     width: 180,
                     margin: const EdgeInsets.only(right: 16),
                     child: GestureDetector(
-                      onTap: () => context.push('/product/${related.id}'),
+                      onTap:
+                          isLimitedAccess
+                              ? onRestrictedTap
+                              : () => context.push('/product/${related.id}'),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -573,8 +695,14 @@ class _RecommendationList extends StatelessWidget {
 
 class _BottomBar extends ConsumerStatefulWidget {
   final Product product;
+  final bool isLimitedAccess;
+  final VoidCallback onRestrictedTap;
 
-  const _BottomBar({required this.product});
+  const _BottomBar({
+    required this.product,
+    required this.isLimitedAccess,
+    required this.onRestrictedTap,
+  });
 
   @override
   ConsumerState<_BottomBar> createState() => _BottomBarState();
@@ -635,6 +763,10 @@ class _BottomBarState extends ConsumerState<_BottomBar> {
                 onPressed:
                     widget.product.countInStock > 0
                         ? () async {
+                          if (widget.isLimitedAccess) {
+                            widget.onRestrictedTap();
+                            return;
+                          }
                           final item = ProductGrid.createDefaultCartItem(
                             widget.product,
                           ).copyWith(quantity: _quantity);
@@ -676,8 +808,14 @@ class _BottomBarState extends ConsumerState<_BottomBar> {
 
 class _FloatingActions extends ConsumerWidget {
   final Product product;
+  final bool isLimitedAccess;
+  final VoidCallback onRestrictedTap;
 
-  const _FloatingActions({required this.product});
+  const _FloatingActions({
+    required this.product,
+    required this.isLimitedAccess,
+    required this.onRestrictedTap,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -688,6 +826,10 @@ class _FloatingActions extends ConsumerWidget {
         children: [
           FloatingActionButton.small(
             onPressed: () {
+              if (isLimitedAccess) {
+                onRestrictedTap();
+                return;
+              }
               final authState = ref.read(authServiceProvider);
               if (!authState.isAuthenticated) {
                 LoginPromotionalSheet.show(context);
@@ -717,9 +859,16 @@ class _FloatingActions extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           FloatingActionButton.small(
-            onPressed: product.sellerPhone != null && product.sellerPhone!.isNotEmpty
-                ? () => launchUrl(Uri.parse('tel:${product.sellerPhone}'))
-                : null,
+            onPressed:
+                product.sellerPhone != null && product.sellerPhone!.isNotEmpty
+                    ? () {
+                      if (isLimitedAccess) {
+                        onRestrictedTap();
+                        return;
+                      }
+                      launchUrl(Uri.parse('tel:${product.sellerPhone}'));
+                    }
+                    : null,
             backgroundColor: Colors.white,
             foregroundColor: Colors.black,
             elevation: 4,

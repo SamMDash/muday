@@ -8,11 +8,13 @@ import '../../services/auth_service.dart';
 class RegistrationFeeScreen extends ConsumerStatefulWidget {
   final double feeAmount;
   final bool showRegistrationSuccess;
+  final bool isModalBottomSheet;
 
   const RegistrationFeeScreen({
     super.key,
     this.feeAmount = 9.99, // Default registration fee
     this.showRegistrationSuccess = false,
+    this.isModalBottomSheet = false,
   });
 
   @override
@@ -60,7 +62,11 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
         // Navigate to home after a short delay
         await Future.delayed(const Duration(milliseconds: 500));
         if (mounted) {
-          context.go('/');
+          if (widget.isModalBottomSheet) {
+            Navigator.of(context).pop(true);
+          } else {
+            context.go('/');
+          }
         }
       } else if (mounted) {
         setState(() {
@@ -123,7 +129,11 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     if (!mounted) return;
 
     if (success) {
-      context.go('/');
+      if (widget.isModalBottomSheet) {
+        Navigator.of(context).pop(true);
+      } else {
+        context.go('/');
+      }
       return;
     }
 

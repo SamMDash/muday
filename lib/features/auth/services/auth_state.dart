@@ -149,6 +149,17 @@ class AuthState {
     return tokenExpiry!.difference(DateTime.now()).inSeconds;
   }
 
+  /// User is logged in but has intentionally skipped fee payment.
+  bool get hasLimitedAccess {
+    final currentUser = user;
+    if (!isAuthenticated || currentUser == null) {
+      return false;
+    }
+    return currentUser.role.toLowerCase() == 'buyer' &&
+        !currentUser.registrationFeePaid &&
+        !pendingRegistrationFee;
+  }
+
   @override
   String toString() {
     return 'AuthState(isLoading: $isLoading, isAuthenticated: $isAuthenticated, '

@@ -90,11 +90,26 @@ class SessionManager extends StateNotifier<AuthState> {
   final AuthApiService _authApiService;
 
   static const String _userDataKey = 'user_data';
+  static const String _registrationFeeSkippedPrefix =
+      'registration_fee_skipped_';
   Timer? _autoRefreshTimer;
   Future<bool>? _refreshInFlight;
 
   bool _requiresRegistrationFee(User user) =>
       user.role.toLowerCase() == 'buyer';
+
+  String _registrationFeeSkippedKey(String userId) =>
+      '$_registrationFeeSkippedPrefix$userId';
+
+  Future<bool> _hasSkippedRegistrationFee(String userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_registrationFeeSkippedKey(userId)) ?? false;
+  }
+
+  Future<void> _setRegistrationFeeSkipped(String userId, bool skipped) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_registrationFeeSkippedKey(userId), skipped);
+  }
 
   Future<void> _restoreSession() async {
     state = AuthState.loading;
@@ -113,14 +128,18 @@ class SessionManager extends StateNotifier<AuthState> {
           json.decode(rawUser) as Map<String, dynamic>,
         );
         final expiry = await TokenStorage.getStoredTokenExpiry();
+        final skippedFee = await _hasSkippedRegistrationFee(user.id);
+        final pendingFee =
+            _requiresRegistrationFee(user) &&
+            !user.registrationFeePaid &&
+            !skippedFee;
         state = AuthState(
           isLoading: true,
-          isAuthenticated: true,
+          isAuthenticated: !pendingFee,
           user: user,
           token: accessToken,
           tokenExpiry: expiry,
-          pendingRegistrationFee:
-              _requiresRegistrationFee(user) && !user.registrationFeePaid,
+          pendingRegistrationFee: pendingFee,
         );
       }
 
@@ -131,8 +150,11 @@ class SessionManager extends StateNotifier<AuthState> {
       final expiry = await TokenStorage.getStoredTokenExpiry();
       await _persistUser(profile);
 
+      final skippedFee = await _hasSkippedRegistrationFee(profile.id);
       final pendingFee =
-          _requiresRegistrationFee(profile) && !profile.registrationFeePaid;
+          _requiresRegistrationFee(profile) &&
+          !profile.registrationFeePaid &&
+          !skippedFee;
       state = AuthState(
         isAuthenticated: !pendingFee,
         user: profile,
@@ -217,8 +239,11 @@ class SessionManager extends StateNotifier<AuthState> {
 
     await _persistUser(user);
 
+    final skippedFee = await _hasSkippedRegistrationFee(user.id);
     final pendingFee =
-        _requiresRegistrationFee(user) && !user.registrationFeePaid;
+        _requiresRegistrationFee(user) &&
+        !user.registrationFeePaid &&
+        !skippedFee;
     state = AuthState(
       isAuthenticated: !pendingFee,
       user: user,
@@ -487,6 +512,7 @@ class SessionManager extends StateNotifier<AuthState> {
     }
 
     await _persistUser(updated);
+    await _setRegistrationFeeSkipped(updated.id, false);
     state = state.update(
       AuthStateUpdate(
         isAuthenticated: true,
@@ -505,6 +531,7 @@ class SessionManager extends StateNotifier<AuthState> {
     }
 
     await _persistUser(user);
+    await _setRegistrationFeeSkipped(user.id, true);
     state = state.update(
       AuthStateUpdate(
         isAuthenticated: true,

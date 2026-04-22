@@ -14,11 +14,15 @@ import 'package:zemen/shared/widgets/skeleton_loading.dart';
 class CategorySpotlightSection extends ConsumerWidget {
   final List<dynamic>? products;
   final String? activePrimaryCategory;
+  final bool isRestrictedAccess;
+  final VoidCallback? onRestrictedTap;
 
   const CategorySpotlightSection({
     super.key,
     this.products,
     this.activePrimaryCategory,
+    this.isRestrictedAccess = false,
+    this.onRestrictedTap,
   });
 
   @override
@@ -228,6 +232,10 @@ class CategorySpotlightSection extends ConsumerWidget {
         // View all button
         TextButton(
           onPressed: () {
+            if (isRestrictedAccess) {
+              onRestrictedTap?.call();
+              return;
+            }
             SectionNavigator.navigateToSection(
               context,
               title:
@@ -311,6 +319,10 @@ class CategorySpotlightSection extends ConsumerWidget {
       isMobile: isMobile,
       onTap: () {
         try {
+          if (isRestrictedAccess) {
+            onRestrictedTap?.call();
+            return;
+          }
           final categoryProducts = _filterProductsByCategory(allProducts, name);
           if (categoryProducts.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
