@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'dart:ui';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -34,57 +33,54 @@ class CartItemWidget extends ConsumerWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-                width: 1,
-              ),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+              width: 1,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product image
-                _buildProductImage(),
-                const SizedBox(width: 16),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Product image
+              _buildProductImage(),
+              const SizedBox(width: 16),
 
-                // Product details
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildProductInfo(context),
-                      const SizedBox(height: 8),
-                      // Size/Color display
-                      if (item.color.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            item.color.first.toUpperCase(),
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: AppDesignSystem.warmBrown,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                              letterSpacing: 0.5,
-                            ),
+              // Product details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildProductInfo(context),
+                    const SizedBox(height: 8),
+                    // Size/Color display
+                    if (item.color.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          item.color.first.toUpperCase(),
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            color: AppDesignSystem.warmBrown,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                            letterSpacing: 0.5,
                           ),
                         ),
-                      const SizedBox(height: 12),
-                      _buildQuantityAndActions(cartNotifier, context),
-                    ],
-                  ),
+                      ),
+                    const SizedBox(height: 12),
+                    _buildQuantityAndActions(cartNotifier, context),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

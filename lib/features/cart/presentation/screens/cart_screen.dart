@@ -51,7 +51,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProviderNotifier);
     final cartNotifier = ref.read(cartProviderNotifier.notifier);
-    final recommendationPanelHeight = _getRecommendationPanelHeight(context);
 
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
@@ -176,31 +175,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
                       onRetry: () => cartNotifier.fetchCart(),
                     ),
                   ),
-
-                // Always show tabbed recommendations section
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _TabBarDelegate(
-                    tabController: _tabController,
-                    minHeight: 56,
-                    maxHeight: 56,
-                  ),
-                ),
-
-                // Tab content using consistent approach like wishlist
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: recommendationPanelHeight,
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildFavoritesTab(),
-                        _buildAddOnsTab(),
-                        _buildRecommendedTab(),
-                      ],
-                    ),
-                  ),
-                ),
 
                 // Subscription Banner for Preview Mode
                 if (isPreview)
@@ -506,64 +480,39 @@ class _CartScreenState extends ConsumerState<CartScreen>
         // Coupon input widget
         if (cartState.items.isNotEmpty) const CouponInputWidget(),
 
-        // Cart summary redesigned with glassmorphism
-        if (cartState.items.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildSummaryRow(
-                        'Subtotal',
-                        cartState.subtotal,
-                        isBold: false,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Shipping',
-                            style: AppDesignSystem.bodyMedium.copyWith(
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
-                            ),
-                          ),
-                          Text(
-                            'Calculated at checkout',
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: AppDesignSystem.warmGold,
-                              fontStyle: FontStyle.italic,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (cartState.appliedDiscount != null) ...[
-                        const Divider(height: 24, color: AppDesignSystem.warmGold),
-                        _buildSummaryRow(
-                          'Discount (${cartState.appliedDiscount!.discount.code})',
-                          -cartState.discountAmount,
-                          isDiscount: true,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
         const SizedBox(height: 16),
+
+        // Tab bar
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: TabBar(
+            controller: _tabController,
+            labelColor: AppDesignSystem.warmBrown,
+            unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+            indicatorColor: AppDesignSystem.warmGold,
+            indicatorWeight: 3,
+            labelStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w800),
+            unselectedLabelStyle: AppDesignSystem.labelMedium,
+            tabs: const [
+              Tab(text: 'Favorites'),
+              Tab(text: 'Add-Ons'),
+              Tab(text: 'Recommended'),
+            ],
+          ),
+        ),
+
+        // Tab content
+        SizedBox(
+          height: _getRecommendationPanelHeight(context),
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildFavoritesTab(),
+              _buildAddOnsTab(),
+              _buildRecommendedTab(),
+            ],
+          ),
+        ),
       ]),
     );
   }
@@ -634,29 +583,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
     );
   }
 
-  Widget _buildSummaryRow(String label, double value, {bool isBold = false, bool isDiscount = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: (isBold ? AppDesignSystem.titleSmall : AppDesignSystem.bodyMedium).copyWith(
-            color: AppDesignSystem.warmBrown.withValues(alpha: 0.8),
-            fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
-          ),
-        ),
-        PriceDisplay(
-          value,
-          sourceCurrency: 'ETB',
-          style: (isBold ? AppDesignSystem.titleSmall : AppDesignSystem.bodyMedium).copyWith(
-            color: isDiscount ? AppDesignSystem.error : AppDesignSystem.warmBrown,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ],
-    );
-  }
-
   /// Convert Product to CartItem for adding to cart
   CartItem _createCartItemFromProduct(dynamic product) {
     // If it's already a CartItem, return it as-is
@@ -686,62 +612,5 @@ class _CartScreenState extends ConsumerState<CartScreen>
       discount: realProduct.discount ?? 0.0,
       isNew: realProduct.isNew,
     );
-  }
-}
-
-/// Custom delegate for the tab bar header
-class _TabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabController tabController;
-  final double minHeight;
-  final double maxHeight;
-
-  _TabBarDelegate({
-    required this.tabController,
-    required this.minHeight,
-    required this.maxHeight,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          color: Colors.white.withValues(alpha: 0.6),
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            child: TabBar(
-              controller: tabController,
-              labelColor: AppDesignSystem.warmBrown,
-              unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
-              indicatorColor: AppDesignSystem.warmGold,
-              indicatorWeight: 3,
-              labelStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w800),
-              unselectedLabelStyle: AppDesignSystem.labelMedium,
-              tabs: const [
-                Tab(text: 'Favorites'),
-                Tab(text: 'Add-ons'),
-                Tab(text: 'Recommended'),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  double get maxExtent => maxHeight;
-
-  @override
-  double get minExtent => minHeight;
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
   }
 }
