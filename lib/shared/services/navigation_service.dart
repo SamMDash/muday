@@ -242,23 +242,6 @@ class NavigationService {
       );
     }
     return categories;
-
-    // Legacy server fallback code below - kept for reference but not used
-    /*
-    try {
-      // Try to get from server first
-      final brands = await _apiService.getBrands();
-      _cachedBrands = brands;
-      _lastFetched = DateTime.now();
-      return brands;
-    } catch (e) {
-      // Use simplified category structure as fallback
-      final categories = _simplifiedCategories.keys.toList();
-      _cachedBrands = categories;
-      _lastFetched = DateTime.now();
-      return categories;
-    }
-    */
   }
 
   /// Get secondary categories for a primary category - local first, server fallback
@@ -557,19 +540,6 @@ class NavigationService {
       );
     }
     return [];
-
-    // Legacy code below - kept for reference but not used for local data
-    /*
-    // Try new API first
-    final apiResults = await getTertiaryCategoriesFromAPI(
-      primaryCategory,
-      secondaryCategoryName,
-    );
-    if (apiResults.isNotEmpty) return apiResults;
-
-    // Fallback to legacy method
-    return getTertiaryCategoriesLegacy(primaryCategory, secondaryCategoryName);
-    */
   }
 
   /// Get flat list of all navigation items for a primary category

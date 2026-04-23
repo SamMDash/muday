@@ -823,16 +823,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         .length;
   }
 
-
-  // ignore: unused_element
-  Widget _buildProductGrid(List<Product> products) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: products.length,
-      itemBuilder: (context, index) => _buildProductCard(products[index]),
-    );
-  }
-
   Widget _buildBrandTab(String brandName, SearchState searchState) {
     // Determine if user is actively searching
     final isSearching = searchState.query.isNotEmpty;
