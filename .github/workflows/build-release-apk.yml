@@ -52,7 +52,7 @@ jobs:
       - name: Decode keystore
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         working-directory: android/app
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > release.jks
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
 
       - name: Create key.properties
         if: ${{ env.KEYSTORE_BASE64 != '' }}
@@ -62,7 +62,7 @@ jobs:
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          storeFile=app/release.jks
+          storeFile=app/zemen_release.keystore
           EOF
 
       - name: Build APK
