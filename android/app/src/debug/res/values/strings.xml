@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug flavor specific strings -->
+    <string name="app_name">zemen (Debug)</string>
+    <string name="app_flavor">debug</string>
+    <string name="firebase_environment">dev</string>
+    <string name="api_base_url">https://dev-api.zemen.com</string>
+</resources>

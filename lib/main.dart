@@ -48,6 +48,7 @@ import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added 
 import 'features/help/presentation/screens/help_center_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
+import 'core/config/flavor_init.dart'; // Added for flavor initialization
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
 
@@ -122,6 +123,9 @@ void main() async {
 Future<void> _initializeApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   _configureSilentLogging();
+
+  // CRITICAL: Initialize flavor BEFORE Firebase to ensure correct config is used
+  await initializeFlavor();
 
   // Initialize SharedPreferences first (needed by other services)
   await _initializeSharedPreferences();

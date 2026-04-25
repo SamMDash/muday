@@ -73,14 +73,14 @@ jobs:
           VERSION="${{ steps.version.outputs.tag }}"
           BUILD_NAME="${VERSION#v}"
           if [ -f "android/key.properties" ]; then
-            flutter build apk --release \
+            flutter build apk --release --flavor prod \
               --split-per-abi \
               --obfuscate \
               --split-debug-info=build/android-debug-info \
               --build-name="$BUILD_NAME" \
               --build-number="${{ github.run_number }}"
           else
-            flutter build apk --debug \
+            flutter build apk --debug --flavor debug \
               --build-name="$BUILD_NAME" \
               --build-number="${{ github.run_number }}"
           fi
@@ -88,13 +88,13 @@ jobs:
       - name: Rename APK
         run: |
           VERSION="${{ steps.version.outputs.tag }}"
-          if ls build/app/outputs/flutter-apk/app-*-release.apk >/dev/null 2>&1; then
-            for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-              abi=$(basename "$apk" | sed -E 's/app-(.*)-release.apk/\1/')
+          if ls build/app/outputs/flutter-apk/app-prod-release-*.apk >/dev/null 2>&1; then
+            for apk in build/app/outputs/flutter-apk/app-prod-release-*.apk; do
+              abi=$(basename "$apk" | sed 's/app-prod-release-\(.*\)\.apk/\1/')
               mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
             done
-          elif [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
-            mv build/app/outputs/flutter-apk/app-debug.apk \
+          elif [ -f "build/app/outputs/flutter-apk/app-debug-debug.apk" ]; then
+            mv build/app/outputs/flutter-apk/app-debug-debug.apk \
                build/app/outputs/flutter-apk/zemen-${VERSION}-debug.apk
           else
             echo "Release APK files not found."

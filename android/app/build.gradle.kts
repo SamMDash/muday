@@ -37,6 +37,8 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    flavorDimensions += "default"
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.hibir.zemen"
@@ -46,6 +48,23 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    productFlavors {
+        create("prod") {
+            dimension = "default"
+            applicationId = "com.hibir.zemen"
+            resValue("string", "app_name", "zemen")
+            resValue("string", "app_flavor", "production")
+        }
+        create("debug") {
+            dimension = "default"
+            applicationId = "com.hibir.zemen.debug"
+            applicationIdSuffix = ".debug"
+            resValue("string", "app_name", "zemen (Debug)")
+            resValue("string", "app_flavor", "debug")
+            versionNameSuffix = "-debug"
+        }
     }
 
     signingConfigs {
@@ -62,7 +81,6 @@ android {
     buildTypes {
         debug {
             isDebuggable = true
-            applicationIdSuffix = ".debug"
         }
         release {
             if (keystorePropertiesFile.exists()) {
