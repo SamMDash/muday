@@ -38,6 +38,9 @@ migrate_working_dir/
 .env.local
 .env.*.local
 
+# Android signing credentials (NEVER commit these)
+android/key.properties
+
 # Flutter folder
 flutter/
 
