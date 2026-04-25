@@ -46,17 +46,34 @@ android {
     }
 
     signingConfigs {
+        create("debug") {
+            storeFile = rootProject.file("app/zemen_debug.keystore")
+            storePassword = "android"
+            keyAlias = "zemen_debug"
+            keyPassword = "android"
+        }
+
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            val storePath = keystoreProperties["storeFile"] as String?
-            storeFile = if (storePath.isNullOrBlank()) null else rootProject.file(storePath)
-            storePassword = keystoreProperties["storePassword"] as String?
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties["keyAlias"] as String?
+                keyPassword = keystoreProperties["keyPassword"] as String?
+                val storePath = keystoreProperties["storeFile"] as String?
+                storeFile = if (storePath.isNullOrBlank()) null else rootProject.file(storePath)
+                storePassword = keystoreProperties["storePassword"] as String?
+            } else {
+                // Fallback for local builds if key.properties doesn't exist
+                storeFile = rootProject.file("app/zemen_release.keystore")
+                storePassword = "samuel@16"
+                keyAlias = "zemen_release"
+                keyPassword = "samuel@16"
+            }
         }
     }
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
+            
             // Changes package to com.hibir.zemen.debug for your Firebase Debug App
             applicationIdSuffix = ".debug"
             isDebuggable = true
@@ -68,13 +85,7 @@ android {
         }
 
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else if (isReleaseTaskRequested) {
-                throw GradleException("Missing key.properties for release build.")
-            } else {
-                null
-            }
+            signingConfig = signingConfigs.getByName("release")
 
             // Security and Optimization
             isMinifyEnabled = true
