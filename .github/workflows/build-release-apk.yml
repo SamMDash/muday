@@ -88,9 +88,9 @@ jobs:
       - name: Rename APK
         run: |
           VERSION="${{ steps.version.outputs.tag }}"
-          if ls build/app/outputs/flutter-apk/app-release-*.apk > /dev/null 2>&1; then
-            for apk in build/app/outputs/flutter-apk/app-release-*.apk; do
-              abi=$(basename "$apk" | sed 's/app-release-\(.*\)\.apk/\1/')
+          if ls build/app/outputs/flutter-apk/app-*-release.apk > /dev/null 2>&1; then
+            for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+              abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
               mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
             done
           elif [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
