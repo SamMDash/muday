@@ -1,0 +1,98 @@
+{
+  "project_info": {
+    "project_number": "653942563454",
+    "project_id": "zemen-ecommerce",
+    "storage_bucket": "zemen-ecommerce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653942563454:android:d880733e579739cd4dae2f",
+        "android_client_info": {
+          "package_name": "com.hibir.zemen"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "653942563454-snb5t89slg8otf3lnh4tbk0oh3nuerk7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hibir.zemen",
+            "certificate_hash": "b21055c12f772a697bbe3cfe7240482d31ef0c43"
+          }
+        },
+        {
+          "client_id": "653942563454-lt4uf216liq54kh16v2ht2p6emhpvfbl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCprr0f47-hJojqj-TYpsMXq9k77UoB2i8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "653942563454-lt4uf216liq54kh16v2ht2p6emhpvfbl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "653942563454-i3qdrh3mqp9sm5da4dleki844ed4p7pt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.hibir.zemen"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653942563454:android:f3eed7ac1f54fc314dae2f",
+        "android_client_info": {
+          "package_name": "com.hibir.zemen.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "653942563454-v2jp3ctocb1tvgvonmg00b2hifjkb2ve.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hibir.zemen.debug",
+            "certificate_hash": "5ef73a432adcb733caf1afa54478986c48ff97f8"
+          }
+        },
+        {
+          "client_id": "653942563454-lt4uf216liq54kh16v2ht2p6emhpvfbl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCprr0f47-hJojqj-TYpsMXq9k77UoB2i8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "653942563454-lt4uf216liq54kh16v2ht2p6emhpvfbl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "653942563454-i3qdrh3mqp9sm5da4dleki844ed4p7pt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.hibir.zemen"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

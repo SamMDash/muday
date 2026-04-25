@@ -3,7 +3,7 @@
 /// This file provides flavor detection and configuration based on the build variant.
 /// The flavor is determined by the Android build variant (prod/debug) at compile time.
 
-library flavor_config;
+library;
 
 enum AppFlavor { prod, debug }
 
