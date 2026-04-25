@@ -29,7 +29,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // Enable core library desugaring
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -37,34 +36,13 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
-    flavorDimensions += "default"
-
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Base Application ID
         applicationId = "com.hibir.zemen"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-    }
-
-    productFlavors {
-        create("prod") {
-            dimension = "default"
-            applicationId = "com.hibir.zemen"
-            resValue("string", "app_name", "zemen")
-            resValue("string", "app_flavor", "production")
-        }
-        create("debug") {
-            dimension = "default"
-            applicationId = "com.hibir.zemen.debug"
-            applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "zemen (Debug)")
-            resValue("string", "app_flavor", "debug")
-            versionNameSuffix = "-debug"
-        }
     }
 
     signingConfigs {
@@ -72,36 +50,51 @@ android {
             keyAlias = keystoreProperties["keyAlias"] as String?
             keyPassword = keystoreProperties["keyPassword"] as String?
             val storePath = keystoreProperties["storeFile"] as String?
-            // Resolve relative paths from android/ where key.properties lives.
             storeFile = if (storePath.isNullOrBlank()) null else rootProject.file(storePath)
             storePassword = keystoreProperties["storePassword"] as String?
         }
     }
-    
+
     buildTypes {
         debug {
+            // Changes package to com.hibir.zemen.debug for your Firebase Debug App
+            applicationIdSuffix = ".debug"
             isDebuggable = true
+            
+            // Environment specific strings for Debug
+            resValue("string", "app_name", "Zemen (Debug)")
+            resValue("string", "app_flavor", "development")
+            resValue("string", "firebase_environment", "debug")
+            resValue("string", "api_base_url", "https://api.zemen.com")
         }
+
         release {
-            if (keystorePropertiesFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
             } else if (isReleaseTaskRequested) {
-                throw GradleException(
-                    "Missing android/key.properties for release signing. Configure a release keystore and add its SHA-1/SHA-256 to Firebase Authentication before building release APKs."
-                )
+                throw GradleException("Missing key.properties for release build.")
+            } else {
+                null
             }
+
+            // Security and Optimization
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            
+            // Environment specific strings for Production
+            resValue("string", "app_name", "Zemen")
+            resValue("string", "app_flavor", "production")
+            resValue("string", "firebase_environment", "prod")
+            resValue("string", "api_base_url", "https://api.zemen.com")
         }
     }
 }
 
 dependencies {
-    // Add core library desugaring dependency
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.core:core:1.15.0")
 }

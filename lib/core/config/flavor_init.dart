@@ -3,7 +3,7 @@
 /// This module provides runtime detection of the current app flavor
 /// based on the package ID of the running application.
 
-library flavor_init;
+library;
 
 import 'package:flutter/foundation.dart';
 import 'flavor_config.dart';

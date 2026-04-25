@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Production flavor specific strings -->
-    <string name="app_name">zemen</string>
-    <string name="app_flavor">production</string>
-    <string name="firebase_environment">prod</string>
-    <string name="api_base_url">https://api.zemen.com</string>
-</resources>
