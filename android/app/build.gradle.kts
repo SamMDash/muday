@@ -63,7 +63,6 @@ android {
             
             // Environment specific strings for Debug
             resValue("string", "app_name", "Zemen (Debug)")
-            resValue("string", "app_flavor", "development")
             resValue("string", "firebase_environment", "debug")
             resValue("string", "api_base_url", "https://api.zemen.com")
         }
@@ -87,7 +86,6 @@ android {
             
             // Environment specific strings for Production
             resValue("string", "app_name", "Zemen")
-            resValue("string", "app_flavor", "production")
             resValue("string", "firebase_environment", "prod")
             resValue("string", "api_base_url", "https://api.zemen.com")
         }
