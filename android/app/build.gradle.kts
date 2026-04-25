@@ -46,7 +46,7 @@ android {
     }
 
     signingConfigs {
-        create("debug") {
+        getByName("debug") {
             storeFile = rootProject.file("app/zemen_debug.keystore")
             storePassword = "android"
             keyAlias = "zemen_debug"
