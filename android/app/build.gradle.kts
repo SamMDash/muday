@@ -47,7 +47,7 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            storeFile = rootProject.file("app/zemen_debug.keystore")
+            storeFile = file("zemen_debug.keystore")
             storePassword = "android"
             keyAlias = "zemen_debug"
             keyPassword = "android"
@@ -62,7 +62,7 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String?
             } else {
                 // Fallback for local builds if key.properties doesn't exist
-                storeFile = rootProject.file("app/zemen_release.keystore")
+                storeFile = file("zemen_release.keystore")
                 storePassword = "samuel@16"
                 keyAlias = "zemen_release"
                 keyPassword = "samuel@16"

@@ -62,7 +62,7 @@ jobs:
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          storeFile=app/zemen_release.keystore
+          storeFile=zemen_release.keystore
           EOF
 
       - name: Build APK
