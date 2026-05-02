@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dio/dio.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'core/design/app_design_system.dart';
 import 'features/auth/presentation/screens/onboarding_screen.dart';
@@ -48,6 +49,11 @@ import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added 
 import 'features/help/presentation/screens/help_center_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
+import 'package:zemen/app/config/config.dart';
+import 'package:zemen/core/persistence/local_persistence_manager.dart';
+import 'package:zemen/core/sync/offline_first_initializer.dart';
+import 'package:zemen/core/sync/sync_scheduler.dart';
+import 'package:zemen/shared/widgets/cache_management_widget.dart';
 
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
@@ -130,11 +136,45 @@ Future<void> _initializeApp() async {
   await _initializePathProvider();
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
+  await _initializeOfflineFirst();
   await _initializeAuth();
   final hasSeenOnboarding =
       _globalSharedPreferences.getBool('seenOnboarding') ?? false;
   appInitialLocation = hasSeenOnboarding ? '/login' : '/onboarding';
   await _initializeDataPreloading();
+}
+
+Future<void> _initializeOfflineFirst() async {
+  try {
+    final syncDio = Dio(
+      BaseOptions(
+        baseUrl: ApiConfig.baseUrl,
+        connectTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        receiveTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+        contentType: 'application/json',
+      ),
+    );
+
+    await OfflineFirstInitializer.initialize(
+      httpClient: syncDio,
+      cacheConfig: const CacheConfig(
+        productTtl: Duration(hours: 24),
+        profileTtl: Duration(hours: 1),
+        searchTtl: Duration(minutes: 30),
+      ),
+      syncConfig: const SyncSchedulerConfig(
+        syncInterval: Duration(minutes: 5),
+        syncOnConnect: true,
+        periodicSync: true,
+      ),
+    );
+
+    log('Offline-first services initialized successfully');
+  } catch (e) {
+    // Do not block startup if offline services fail; app should still boot.
+    log('Offline-first initialization failed, continuing startup: $e');
+  }
 }
 
 /// Initialize SharedPreferences globally for use by providers
@@ -547,6 +587,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/cache-management',
+        name: 'cacheManagement',
+        builder: (context, state) => const CacheManagementWidget(),
       ),
       GoRoute(
         path: '/my-info',

@@ -169,6 +169,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         subtitle: 'Set your country, language, and currency',
                         onTap: () => context.push('/country-region'),
                       ),
+                      _buildSettingItem(
+                        icon: Icons.offline_bolt_outlined,
+                        title: 'Offline Data & Cache',
+                        subtitle: 'View sync status and clear offline cache',
+                        onTap: () => context.push('/cache-management'),
+                      ),
 
                       _buildPrivacyCard(),
                     ],

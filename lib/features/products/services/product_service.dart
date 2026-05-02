@@ -33,6 +33,15 @@ class ProductService {
          client: client ?? http.Client(),
        );
 
+  /// Returns locally cached products for instant first paint.
+  Future<List<Product>> getCachedProducts() async {
+    try {
+      return await _repository.getCachedProducts();
+    } catch (_) {
+      return [];
+    }
+  }
+
   /// Fetch all products from the API
   /// Optional [page] and [limit] parameters for pagination
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {

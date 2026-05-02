@@ -51,13 +51,35 @@ class ProductNotifier extends StateNotifier<ProductState> {
     // If appending, use next page by default
     final fetchPage = append ? (_currentPage + 1) : page;
 
-    // Update loading state while preserving current products when appending
-    state = ProductState(
-      isLoading: true,
-      products: append ? state.products : const [],
-      currentPage: state.currentPage,
-      hasMore: state.hasMore,
-    );
+    final previousProducts = state.products;
+
+    // Local-first: show cached products immediately on initial page load.
+    if (!append && fetchPage == 1) {
+      final cachedProducts = await _productService.getCachedProducts();
+      if (cachedProducts.isNotEmpty) {
+        state = ProductState(
+          isLoading: true,
+          products: cachedProducts,
+          currentPage: state.currentPage,
+          hasMore: state.hasMore,
+        );
+      } else {
+        state = ProductState(
+          isLoading: true,
+          products: const [],
+          currentPage: state.currentPage,
+          hasMore: state.hasMore,
+        );
+      }
+    } else {
+      // Update loading state while preserving current products when appending
+      state = ProductState(
+        isLoading: true,
+        products: append ? state.products : const [],
+        currentPage: state.currentPage,
+        hasMore: state.hasMore,
+      );
+    }
 
     try {
       // Get the current user to determine what products to show
@@ -114,7 +136,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
     } catch (e) {
       state = ProductState(
         isLoading: false,
-        products: append ? state.products : const [],
+        products: state.products.isNotEmpty ? state.products : previousProducts,
         error: e.toString(),
         currentPage: state.currentPage,
         hasMore: state.hasMore,

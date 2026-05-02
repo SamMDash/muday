@@ -14,6 +14,7 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
+import 'package:zemen/shared/providers/offline_providers.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -62,6 +63,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
     final selectedIndex = navigationState.selectedTabIndex;
+    final isOffline = ref.watch(isOfflineProvider);
 
     // Listen for auth state changes and sync wishlist when user signs in
     ref.listen(authServiceProvider, (AuthState? previous, AuthState current) {
@@ -91,7 +93,34 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     });
 
     return Scaffold(
-      body: IndexedStack(index: selectedIndex, children: _screens),
+      body: Column(
+        children: [
+          if (isOffline)
+            Container(
+              width: double.infinity,
+              color: Colors.orange.shade700,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: const SafeArea(
+                bottom: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Offline mode: showing cached data',
+                        style: TextStyle(color: Colors.white, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: IndexedStack(index: selectedIndex, children: _screens),
+          ),
+        ],
+      ),
       bottomNavigationBar: const ShellNavigation(),
       floatingActionButton: _buildFloatingActionButton(),
     );

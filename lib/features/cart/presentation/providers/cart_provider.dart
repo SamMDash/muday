@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../../../auth/services/auth_service.dart';
 import '../../../auth/utils/token_storage.dart';
 import '../../../../app/config/config.dart';
+import '../../../../core/sync/sync_manager.dart';
 import '../../utils/cart_storage.dart';
 
 /// CartState holds the current state of the cart, including items, loading, and error info
@@ -72,9 +73,30 @@ class CartNotifier extends StateNotifier<CartState> {
   }
 
   final Ref _ref;
+  final SyncManager _syncManager = SyncManager.instance;
 
   // UUID for generating unique cart item IDs
   final _uuid = Uuid();
+
+  Future<void> _queueCartWrite({
+    required String endpoint,
+    required String method,
+    Map<String, dynamic>? data,
+    String? entityId,
+  }) async {
+    try {
+      await _syncManager.queueOperation(
+        endpoint: endpoint,
+        method: method,
+        data: data,
+        entityType: 'cart',
+        entityId: entityId,
+        priority: 1,
+      );
+    } catch (_) {
+      // Keep cart UX resilient even if queueing fails.
+    }
+  }
 
   /// Load cart on initialization - starts with local storage
   Future<void> _loadInitialCart() async {
@@ -244,10 +266,25 @@ class CartNotifier extends StateNotifier<CartState> {
         } else {
           // Server failed but local storage succeeded, that's okay
           // User will see the item locally and it will sync later
+          await _queueCartWrite(
+            endpoint: ApiConfig.cartUrl,
+            method: 'POST',
+            data: requestBody,
+            entityId: item.productId,
+          );
         }
       }
       // If not signed in, item is saved locally and will sync when they sign in
     } catch (e) {
+      final token = await TokenStorage.getToken();
+      if (token != null) {
+        await _queueCartWrite(
+          endpoint: ApiConfig.cartUrl,
+          method: 'POST',
+          data: {'productId': item.productId, 'qty': item.quantity},
+          entityId: item.productId,
+        );
+      }
       state = state.copyWith(error: e.toString());
     }
   }
@@ -302,10 +339,23 @@ class CartNotifier extends StateNotifier<CartState> {
         } else {
           // Server failed but local storage succeeded, that's okay
           // The item is removed locally and will sync later
+          await _queueCartWrite(
+            endpoint: '${ApiConfig.cartUrl}/$productId',
+            method: 'DELETE',
+            entityId: productId,
+          );
         }
       }
       // If not signed in, item is removed locally
     } catch (e) {
+      final token = await TokenStorage.getToken();
+      if (token != null) {
+        await _queueCartWrite(
+          endpoint: '${ApiConfig.cartUrl}/$id',
+          method: 'DELETE',
+          entityId: id,
+        );
+      }
       state = state.copyWith(error: e.toString());
     }
   }
@@ -364,9 +414,22 @@ class CartNotifier extends StateNotifier<CartState> {
         } else {
           // Server failed - try alternative clear method
           await _forceClearServerCart(token);
+          await _queueCartWrite(
+            endpoint: ApiConfig.cartUrl,
+            method: 'DELETE',
+            entityId: 'all',
+          );
         }
       }
     } catch (e) {
+      final token = await TokenStorage.getToken();
+      if (token != null) {
+        await _queueCartWrite(
+          endpoint: ApiConfig.cartUrl,
+          method: 'DELETE',
+          entityId: 'all',
+        );
+      }
       state = state.copyWith(error: e.toString());
     }
   }
@@ -462,9 +525,24 @@ class CartNotifier extends StateNotifier<CartState> {
           // The server will be synced on next fetchCart call
         } else {
           // Server failed but local storage succeeded, that's okay
+          await _queueCartWrite(
+            endpoint: '${ApiConfig.cartUrl}/${updatedItem.productId}',
+            method: 'PUT',
+            data: requestBody,
+            entityId: updatedItem.productId,
+          );
         }
       }
     } catch (e) {
+      final token = await TokenStorage.getToken();
+      if (token != null) {
+        await _queueCartWrite(
+          endpoint: '${ApiConfig.cartUrl}/${updatedItem.productId}',
+          method: 'PUT',
+          data: {'productId': updatedItem.productId, 'qty': updatedItem.quantity},
+          entityId: updatedItem.productId,
+        );
+      }
       state = state.copyWith(error: e.toString());
     }
   }

@@ -8,6 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:zemen/core/services/analytics/analytics_service.dart';
+import 'package:zemen/core/database/app_database.dart';
+import 'package:zemen/core/persistence/image_cache_manager.dart';
+import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/features/auth/services/auth_api_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
@@ -179,6 +182,11 @@ class SessionManager extends StateNotifier<AuthState> {
     await TokenStorage.deleteTokens();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userDataKey);
+
+    // Keep auth/session cleanup and offline data cleanup together on logout.
+    await AppDatabase.instance.clearAllUserData();
+    await LocalPersistenceManager.instance.clearAllCache();
+    await ImageCacheManager.instance.clearCache();
   }
 
   void _scheduleRefresh() {
