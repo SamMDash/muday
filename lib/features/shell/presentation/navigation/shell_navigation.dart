@@ -24,10 +24,7 @@ class ShellNavigation extends ConsumerWidget {
         fit: StackFit.passthrough,
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset('ethiopattern.png', fit: BoxFit.cover),
           ),
           Positioned.fill(
             child: Container(

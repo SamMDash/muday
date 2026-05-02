@@ -145,7 +145,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
+              'ethiopattern.png',
               fit: BoxFit.cover,
             ),
           ),
@@ -216,7 +216,7 @@ class StickyResponsiveNavigationDelegate
     // Full opacity to completely hide what's underneath
     final bool currentlyScrolled = isScrolled || shrinkOffset > 0;
     return Container(
-      color: AppDesignSystem.surface, // Ensure white background
+      color: Colors.transparent,
       child: ResponsiveNavigationHeader(
         tabController: tabController,
         onTabChanged: onTabChanged,
@@ -268,9 +268,18 @@ class CustomSliverAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      backgroundColor: AppDesignSystem.background,
-      surfaceTintColor: AppDesignSystem.background,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
+      flexibleSpace: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('ethiopattern.png', fit: BoxFit.cover),
+          Container(
+            color: AppDesignSystem.warmCream.withValues(alpha: 0.88),
+          ),
+        ],
+      ),
       title: Align(
         alignment: Alignment.centerLeft,
         child: SizedBox(height: 40, child: AppLogo(height: 40)),
@@ -444,34 +453,45 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
     return SizedBox(
       height: maxExtent,
       width: double.infinity,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppDesignSystem.surface, // Ensure white background
-          boxShadow:
-              currentlyScrolled
-                  ? [
-                    BoxShadow(
-                      color: AppDesignSystem.overlay,
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                  : null,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16.0,
-          vertical: _verticalPadding,
-        ),
-        child: AnimatedSearchBarWithHistory(
-          isScrolled: currentlyScrolled,
-          onHistoryTap: onHistoryTap,
-          child: CustomSearchBar(
-            showHistoryButton: false,
-            isScrolled: currentlyScrolled,
-            height: _inputHeight,
-            // We're not using widthFactor anymore
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset('ethiopattern.png', fit: BoxFit.cover),
           ),
-        ),
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppDesignSystem.warmCream.withValues(alpha: 0.90),
+                boxShadow:
+                    currentlyScrolled
+                        ? [
+                          BoxShadow(
+                            color: AppDesignSystem.overlay,
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                        : null,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: _verticalPadding,
+            ),
+            child: AnimatedSearchBarWithHistory(
+              isScrolled: currentlyScrolled,
+              onHistoryTap: onHistoryTap,
+              child: CustomSearchBar(
+                showHistoryButton: false,
+                isScrolled: currentlyScrolled,
+                height: _inputHeight,
+                // We're not using widthFactor anymore
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -503,9 +523,18 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Container(
-      color: AppDesignSystem.surface, // Ensure white background
-      child: child,
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset('ethiopattern.png', fit: BoxFit.cover),
+        ),
+        Positioned.fill(
+          child: Container(
+            color: AppDesignSystem.warmCream.withValues(alpha: 0.90),
+          ),
+        ),
+        child,
+      ],
     );
   }
 
@@ -567,7 +596,6 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     return Container(
       height: 55, // Reduced height
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
         boxShadow: [
           BoxShadow(
             color: AppDesignSystem.overlay,
@@ -576,13 +604,24 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.spaceXL,
-      ), // Reduced padding
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Stack(
         children: [
+          Positioned.fill(
+            child: Image.asset('ethiopattern.png', fit: BoxFit.cover),
+          ),
+          Positioned.fill(
+            child: Container(
+              color: AppDesignSystem.warmCream.withValues(alpha: 0.88),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceXL,
+            ), // Reduced padding
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
           // Logo on the left with subtle styling
           Container(
             padding: EdgeInsets.symmetric(
@@ -679,6 +718,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                 _buildCoolIconButton(Icons.person_outline),
                 _buildCoolIconButton(Icons.favorite_border),
                 _buildCoolIconButton(Icons.shopping_bag_outlined),
+              ],
+            ),
+          ),
               ],
             ),
           ),
