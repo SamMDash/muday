@@ -13,59 +13,83 @@ class ShellNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final navigationState = ref.watch(navigationStateProvider);
     final selectedIndex = navigationState.selectedTabIndex;
-    final theme = Theme.of(context);
 
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
 
     return Material(
       elevation: 8.0,
-      color: theme.scaffoldBackgroundColor,
-      child: SafeArea(
-        child: SizedBox(
-          height: 72.0,
-          child: Row(
-            children: [
-              _NavItem(
-                activeIcon: Icons.home,
-                inactiveIcon: Icons.home_outlined,
-                label: 'Home',
-                isSelected: selectedIndex == 0,
-                onTap: () => _selectTab(ref, 0),
-              ),
-              _NavItem(
-                activeIcon: Icons.storefront,
-                inactiveIcon: Icons.storefront_outlined,
-                label: 'Shop',
-                isSelected: selectedIndex == 1,
-                onTap: () => _selectTab(ref, 1),
-              ),
-              _NavItem(
-                activeIcon: Icons.shopping_bag,
-                inactiveIcon: Icons.shopping_bag_outlined,
-                label: 'Bag',
-                isSelected: selectedIndex == 2,
-                badgeCount: cartItemsCount,
-                onTap: () => _selectTab(ref, 2),
-              ),
-              _NavItem(
-                activeIcon: Icons.favorite,
-                inactiveIcon: Icons.favorite_border,
-                label: 'Wishlist',
-                isSelected: selectedIndex == 3,
-                badgeCount: wishlistItemsCount,
-                onTap: () => _selectTab(ref, 3),
-              ),
-              _NavItem(
-                activeIcon: Icons.person,
-                inactiveIcon: Icons.person_outline,
-                label: 'Me',
-                isSelected: selectedIndex == 4,
-                onTap: () => _selectTab(ref, 4),
-              ),
-            ],
+      color: Colors.transparent,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.90),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.98),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: SizedBox(
+              height: 72.0,
+              child: Row(
+                children: [
+                  _NavItem(
+                    activeIcon: Icons.home,
+                    inactiveIcon: Icons.home_outlined,
+                    label: 'Home',
+                    isSelected: selectedIndex == 0,
+                    onTap: () => _selectTab(ref, 0),
+                  ),
+                  _NavItem(
+                    activeIcon: Icons.storefront,
+                    inactiveIcon: Icons.storefront_outlined,
+                    label: 'Shop',
+                    isSelected: selectedIndex == 1,
+                    onTap: () => _selectTab(ref, 1),
+                  ),
+                  _NavItem(
+                    activeIcon: Icons.shopping_bag,
+                    inactiveIcon: Icons.shopping_bag_outlined,
+                    label: 'Bag',
+                    isSelected: selectedIndex == 2,
+                    badgeCount: cartItemsCount,
+                    onTap: () => _selectTab(ref, 2),
+                  ),
+                  _NavItem(
+                    activeIcon: Icons.favorite,
+                    inactiveIcon: Icons.favorite_border,
+                    label: 'Wishlist',
+                    isSelected: selectedIndex == 3,
+                    badgeCount: wishlistItemsCount,
+                    onTap: () => _selectTab(ref, 3),
+                  ),
+                  _NavItem(
+                    activeIcon: Icons.person,
+                    inactiveIcon: Icons.person_outline,
+                    label: 'Me',
+                    isSelected: selectedIndex == 4,
+                    onTap: () => _selectTab(ref, 4),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -100,12 +124,14 @@ class _NavItem extends StatelessWidget {
 
     final iconColor =
         isSelected
-            ? AppDesignSystem.secondary // Green active icon
+            ? AppDesignSystem
+                .secondary // Green active icon
             : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
 
     final textColor =
         isSelected
-            ? AppDesignSystem.secondary // Green active text
+            ? AppDesignSystem
+                .secondary // Green active text
             : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
 
     return Expanded(

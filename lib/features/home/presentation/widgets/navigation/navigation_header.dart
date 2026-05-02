@@ -4,25 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
-import '../../../../products/presentation/screens/search_screen.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/widgets/app_logo.dart';
 
 /// A minimalist search bar component with modern black and white design
-class CustomSearchBar extends StatefulWidget {
-  /// Callback when the notification icon is tapped
+class CustomSearchBar extends StatelessWidget {
   final VoidCallback? onNotificationTap;
-
-  /// Whether to show the history button
   final bool showHistoryButton;
-
-  /// Whether the parent container is scrolled
   final bool isScrolled;
-
-  /// Width factor for animated sizing (1.0 = full width)
   final double widthFactor;
-
-  /// Custom height for the search bar
   final double? height;
 
   const CustomSearchBar({
@@ -34,233 +24,168 @@ class CustomSearchBar extends StatefulWidget {
     this.height,
   });
 
-  @override
-  State<CustomSearchBar> createState() => _CustomSearchBarState();
-}
-
-class _CustomSearchBarState extends State<CustomSearchBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animationController;
-  bool _isHovering = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: AppDesignSystem.durationMedium,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  /// Updates the hover state with setState only when needed
-  void _updateHoverState(bool isHovering) {
-    if (_isHovering != isHovering) {
-      setState(() => _isHovering = isHovering);
-      if (isHovering) {
-        _animationController.forward();
-      } else {
-        _animationController.reverse();
-      }
-    }
+  void _openSearch(BuildContext context) {
+    context.push('/search');
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: AppDesignSystem.durationMedium,
-      width: double.infinity,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => _updateHoverState(true),
-        onExit: (_) => _updateHoverState(false),
+    final borderColor =
+        isScrolled
+            ? AppDesignSystem.onSurface.withValues(alpha: 0.18)
+            : AppDesignSystem.onSurface.withValues(alpha: 0.12);
+
+    return FractionallySizedBox(
+      widthFactor: widthFactor,
+      child: SizedBox(
+        height: height ?? 44,
         child: Material(
-          color: Colors.transparent,
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
           child: InkWell(
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const SearchScreen()),
-              );
-            },
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-            child: _buildSearchBarContainer(),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Builds the main search bar container with modern styling
-  Widget _buildSearchBarContainer() {
-    return AnimatedContainer(
-      duration: AppDesignSystem.durationMedium,
-      height: widget.height ?? 48, // Slightly taller for better touch
-      decoration: BoxDecoration(
-        color:
-            _isHovering
-                ? AppDesignSystem.surfaceVariant.withValues(alpha: 0.8)
-                : AppDesignSystem.surfaceVariant.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(28), // More rounded for modern look
-        border: Border.all(
-          color:
-              _isHovering
-                  ? Colors.black.withValues(alpha: 0.08)
-                  : Colors.transparent,
-          width: 1,
-        ),
-        boxShadow:
-            _isHovering
-                ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+            onTap: () => _openSearch(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                border: Border.all(color: borderColor),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.search,
+                    size: 18,
+                    color: AppDesignSystem.onSurfaceVariant,
                   ),
-                ]
-                : null,
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceMD),
-        child: _buildSearchBarContent(),
-      ),
-    );
-  }
-
-  /// Builds the content inside the search bar (icons and text)
-  Widget _buildSearchBarContent() {
-    return Row(
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          child: Icon(
-            Icons.search_rounded,
-            color:
-                _isHovering
-                    ? Colors.black.withValues(alpha: 0.7)
-                    : AppDesignSystem.onSurfaceVariant,
-            size: 20, // Slightly smaller for better proportion
-          ),
-        ),
-        SizedBox(width: AppDesignSystem.spaceSM),
-        Expanded(
-          child: AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 200),
-            style: TextStyle(
-              color:
-                  _isHovering
-                      ? Colors.black.withValues(alpha: 0.8)
-                      : AppDesignSystem.onSurfaceVariant,
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              letterSpacing: 0.2,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Search products',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (showHistoryButton) ...[
+                    const SizedBox(width: 8),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
+                      icon: const Icon(Icons.history_outlined, size: 18),
+                      color: AppDesignSystem.onSurfaceVariant,
+                      onPressed: () => context.push('/orders'),
+                    ),
+                  ],
+                  if (onNotificationTap != null) ...[
+                    const SizedBox(width: 4),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
+                      icon: const Icon(Icons.notifications_none, size: 18),
+                      color: AppDesignSystem.onSurfaceVariant,
+                      onPressed: onNotificationTap,
+                    ),
+                  ],
+                ],
+              ),
             ),
-            child: const Text(
-              'Search for products, brands and more',
-              overflow: TextOverflow.ellipsis,
-            ),
           ),
         ),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          child: Icon(
-            Icons.qr_code_scanner_rounded,
-            color:
-                _isHovering
-                    ? Colors.black.withValues(alpha: 0.6)
-                    : AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7),
-            size: 18,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-/// A custom sliver app bar for the mobile view with modern design
-class CustomSliverAppBar extends StatelessWidget {
-  /// Callback to notify when scroll state changes
-  final ValueChanged<bool> onScroll;
-
-  /// Callback when history is tapped
+class ResponsiveNavigationHeader extends ConsumerWidget {
+  final TabController tabController;
+  final Function(int)? onTabChanged;
+  final VoidCallback? onNotificationTap;
   final VoidCallback? onHistoryTap;
-
-  /// Whether to show the history button
   final bool showHistoryButton;
-
-  /// Whether the header is in scrolled state
   final bool isScrolled;
 
-  const CustomSliverAppBar({
+  const ResponsiveNavigationHeader({
     super.key,
-    required this.onScroll,
+    required this.tabController,
+    this.onTabChanged,
+    this.onNotificationTap,
     this.onHistoryTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return SliverAppBar(
-      backgroundColor: AppDesignSystem.background,
-      surfaceTintColor: AppDesignSystem.background,
-      elevation: 0,
-      title: _buildAppTitle(),
-      actions: _buildActions(),
-      floating: true,
-      snap: true,
-      onStretchTrigger: () async {
-        onScroll(false);
-      },
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth > 1024) {
+      return LargeScreenNavigationHeader(
+        tabController: tabController,
+        onTabChanged: onTabChanged,
+        onNotificationTap: onNotificationTap,
+        onHistoryTap: onHistoryTap,
+        showHistoryButton: showHistoryButton,
+        isScrolled: isScrolled,
+      );
+    }
 
-  /// Builds the app title with modern typography
-  Widget _buildAppTitle() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: SizedBox(height: 40, child: AppLogo(height: 40)),
-    );
-  }
-
-  /// Builds the action buttons for the app bar
-  List<Widget> _buildActions() {
-    return [
-      // History button that will slide to search bar on scroll
-      AnimatedOpacity(
-        opacity: isScrolled ? 0.0 : 1.0,
-        duration: const Duration(milliseconds: 400),
-        curve: isScrolled ? Curves.easeInBack : Curves.elasticOut,
-        child: AnimatedScale(
-          scale: isScrolled ? 0.8 : 1.0,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeInOutCubic,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                if (onHistoryTap != null) {
-                  onHistoryTap!();
-                }
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Icon(
-                  Icons.history,
-                  color: AppDesignSystem.onSurface,
-                  size: 20,
-                ),
-              ),
+    return Container(
+      color: Colors.transparent,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
             ),
           ),
-        ),
+          Positioned.fill(
+            child: Container(
+              color: AppDesignSystem.warmCream.withValues(alpha: 0.92),
+            ),
+          ),
+          Column(
+            children: [
+              SizedBox(
+                height: 45,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 4.0,
+                  ),
+                  child: AnimatedSearchBarWithHistory(
+                    isScrolled: isScrolled,
+                    onHistoryTap: onHistoryTap,
+                    child: CustomSearchBar(
+                      onNotificationTap: onNotificationTap,
+                      showHistoryButton: showHistoryButton,
+                      isScrolled: isScrolled,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 40,
+                child: NavigationSection(
+                  tabController: tabController,
+                  onTabChanged: onTabChanged,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-    ];
+    );
   }
 }
 
@@ -322,6 +247,71 @@ class StickyResponsiveNavigationDelegate
           oldDelegate.showHistoryButton != showHistoryButton;
     }
     return true;
+  }
+}
+
+/// A compact sliver app bar used by mobile home layout.
+class CustomSliverAppBar extends StatelessWidget {
+  final ValueChanged<bool> onScroll;
+  final VoidCallback? onHistoryTap;
+  final bool showHistoryButton;
+  final bool isScrolled;
+
+  const CustomSliverAppBar({
+    super.key,
+    required this.onScroll,
+    this.onHistoryTap,
+    this.showHistoryButton = false,
+    this.isScrolled = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverAppBar(
+      backgroundColor: AppDesignSystem.background,
+      surfaceTintColor: AppDesignSystem.background,
+      elevation: 0,
+      title: Align(
+        alignment: Alignment.centerLeft,
+        child: SizedBox(height: 40, child: AppLogo(height: 40)),
+      ),
+      actions: [
+        AnimatedOpacity(
+          opacity: isScrolled ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 400),
+          curve: isScrolled ? Curves.easeInBack : Curves.easeOut,
+          child: AnimatedScale(
+            scale: isScrolled ? 0.8 : 1.0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOutCubic,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  if (onHistoryTap != null) {
+                    onHistoryTap!();
+                  }
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Icon(
+                    Icons.history,
+                    color: AppDesignSystem.onSurface,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+      floating: true,
+      snap: true,
+      onStretchTrigger: () async {
+        onScroll(false);
+      },
+    );
   }
 }
 
@@ -528,77 +518,6 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
       true;
-}
-
-// ResponsiveNavigationHeader to handle different layouts based on screen size
-class ResponsiveNavigationHeader extends StatelessWidget {
-  final TabController tabController;
-  final Function(int)? onTabChanged;
-  final VoidCallback? onNotificationTap;
-  final VoidCallback? onHistoryTap;
-  final bool showHistoryButton;
-  final bool isScrolled;
-
-  const ResponsiveNavigationHeader({
-    super.key,
-    required this.tabController,
-    this.onTabChanged,
-    this.onNotificationTap,
-    this.onHistoryTap,
-    this.showHistoryButton = false,
-    this.isScrolled = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeScreen = screenWidth > 1024; // Adjust breakpoint as needed
-
-    if (isLargeScreen) {
-      return LargeScreenNavigationHeader(
-        tabController: tabController,
-        onTabChanged: onTabChanged,
-        onNotificationTap: onNotificationTap,
-        onHistoryTap: onHistoryTap,
-        showHistoryButton: showHistoryButton,
-        isScrolled: isScrolled,
-      );
-    } else {
-      // Mobile layout with white background
-      return Container(
-        color: AppDesignSystem.surface, // Ensure white background
-        child: Column(
-          children: [
-            SizedBox(
-              height: 45, // Reduced height
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 4.0,
-                ), // Reduced vertical padding
-                child: AnimatedSearchBarWithHistory(
-                  isScrolled: isScrolled,
-                  onHistoryTap: onHistoryTap,
-                  child: CustomSearchBar(
-                    onNotificationTap: onNotificationTap,
-                    showHistoryButton: showHistoryButton,
-                    isScrolled: isScrolled,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(
-              height: 40, // Reduced height
-              child: NavigationSection(
-                tabController: tabController,
-                onTabChanged: onTabChanged,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-  }
 }
 
 // LargeScreenNavigationHeader with logo, categories, and search in one row
@@ -1004,7 +923,9 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
           curve: Curves.easeOut,
           style: TextStyle(
             color:
-                isSelected ? AppDesignSystem.onSurface : AppDesignSystem.onSurfaceVariant,
+                isSelected
+                    ? AppDesignSystem.onSurface
+                    : AppDesignSystem.onSurfaceVariant,
             fontWeight: FontWeight.bold,
             fontSize: 17,
             letterSpacing: 0.3,
