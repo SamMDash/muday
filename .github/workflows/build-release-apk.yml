@@ -51,7 +51,8 @@ jobs:
 
       - name: Decode keystore
         if: ${{ env.KEYSTORE_BASE64 != '' }}
-        working-directory: android/app
+        working-directory: android
+        # Keystore is now decoded directly into the /android folder
         run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
 
       - name: Create key.properties
