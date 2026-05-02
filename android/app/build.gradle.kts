@@ -47,9 +47,9 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            storeFile = file("zemen_debug.keystore")
+            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
             storePassword = "android"
-            keyAlias = "zemen_debug"
+            keyAlias = "AndroidDebugKey"
             keyPassword = "android"
         }
 

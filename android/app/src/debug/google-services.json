@@ -14,7 +14,7 @@
       },
       "oauth_client": [
         {
-          "client_id": "653942563454-koseho1di135eoo0huv5p8h1eqggj064.apps.googleusercontent.com",
+          "client_id": "653942563454-0814l3qk3r0i27udi65l3pp8aduhpfc1.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.hibir.zemen",
@@ -37,13 +37,6 @@
             {
               "client_id": "653942563454-lt4uf216liq54kh16v2ht2p6emhpvfbl.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "653942563454-i3qdrh3mqp9sm5da4dleki844ed4p7pt.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.hibir.zemen"
-              }
             }
           ]
         }
@@ -58,11 +51,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "653942563454-mkg7953p35qkcbmqgisicdsjlbr7nk5a.apps.googleusercontent.com",
+          "client_id": "653942563454-2qkf4m0dmuq62ldmaul7gjofimp572fb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.hibir.zemen.debug",
-            "certificate_hash": "5f917b96b1c9ae2a5492c25ecc7c539f2ea2a82b"
+            "certificate_hash": "e062191e145d8cf5b95ca0f0c5c0725dca8b6ecb"
           }
         },
         {
@@ -81,13 +74,6 @@
             {
               "client_id": "653942563454-lt4uf216liq54kh16v2ht2p6emhpvfbl.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "653942563454-i3qdrh3mqp9sm5da4dleki844ed4p7pt.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.hibir.zemen"
-              }
             }
           ]
         }

@@ -14,7 +14,7 @@ class GoogleSignInWrapper {
   bool _isSigningIn = false;
   bool _isInitialized = false;
 
-  // Use GoogleSignIn singleton instance (v7.x API)
+  // Configure GoogleSignIn with server client ID for proper authentication
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
   /// Initialize Google Sign In (must be called once before use)
@@ -53,7 +53,7 @@ class GoogleSignInWrapper {
 
       final GoogleSignInAccount googleUser = await _authenticateWithRetry();
 
-      // Get Google authentication tokens (no await needed in v7.x)
+      // Get Google authentication tokens
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
       // Create Firebase credential using the ID token directly
