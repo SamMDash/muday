@@ -21,6 +21,12 @@ class AuthGate extends ConsumerWidget {
     // Use the new unified auth service instead of the old auth provider
     final authState = ref.watch(authServiceProvider);
 
+    if (authState.isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     // If authenticated, show the child content
     if (authState.isAuthenticated) {
       return child;

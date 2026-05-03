@@ -115,7 +115,6 @@ class SessionManager extends StateNotifier<AuthState> {
   }
 
   Future<void> _restoreSession() async {
-    state = AuthState.loading;
     try {
       final prefs = await SharedPreferences.getInstance();
       final rawUser = prefs.getString(_userDataKey);
@@ -126,50 +125,78 @@ class SessionManager extends StateNotifier<AuthState> {
         return;
       }
 
+      User? cachedUser;
+      final expiry = await TokenStorage.getStoredTokenExpiry();
+      final skippedFee =
+          rawUser == null
+              ? false
+              : await _hasSkippedRegistrationFee(
+                User.fromJson(json.decode(rawUser) as Map<String, dynamic>).id,
+              );
+
       if (rawUser != null) {
-        final user = User.fromJson(
-          json.decode(rawUser) as Map<String, dynamic>,
-        );
-        final expiry = await TokenStorage.getStoredTokenExpiry();
-        final skippedFee = await _hasSkippedRegistrationFee(user.id);
-        final pendingFee =
-            _requiresRegistrationFee(user) &&
-            !user.registrationFeePaid &&
-            !skippedFee;
-        state = AuthState(
-          isLoading: true,
-          isAuthenticated: !pendingFee,
-          user: user,
+        cachedUser = User.fromJson(json.decode(rawUser) as Map<String, dynamic>);
+        state = _buildRestoredState(
+          cachedUser,
           token: accessToken,
-          tokenExpiry: expiry,
-          pendingRegistrationFee: pendingFee,
+          expiry: expiry,
+          skippedFee: skippedFee,
+          isLoading: true,
         );
       }
 
-      await _ensureValidSession();
+      if (!await _ensureValidSession()) {
+        return;
+      }
 
-      final profile = await _authApiService.fetchProfile();
-      final token = await TokenStorage.getAccessToken();
-      final expiry = await TokenStorage.getStoredTokenExpiry();
-      await _persistUser(profile);
+      try {
+        final profile = await _authApiService.fetchProfile();
+        final token = await TokenStorage.getAccessToken();
+        final refreshedExpiry = await TokenStorage.getStoredTokenExpiry();
+        final profileSkippedFee = await _hasSkippedRegistrationFee(profile.id);
+        await _persistUser(profile);
+        state = _buildRestoredState(
+          profile,
+          token: token,
+          expiry: refreshedExpiry,
+          skippedFee: profileSkippedFee,
+        );
+      } catch (e) {
+        if (cachedUser == null) {
+          rethrow;
+        }
 
-      final skippedFee = await _hasSkippedRegistrationFee(profile.id);
-      final pendingFee =
-          _requiresRegistrationFee(profile) &&
-          !profile.registrationFeePaid &&
-          !skippedFee;
-      state = AuthState(
-        isAuthenticated: !pendingFee,
-        user: profile,
-        token: token,
-        tokenExpiry: expiry,
-        pendingRegistrationFee: pendingFee,
-      );
+        _logger.w('Using cached auth session after profile fetch failed: $e');
+        state = state.update(const AuthStateUpdate(isLoading: false));
+      }
+
       _scheduleRefresh();
     } catch (e) {
       _logger.e('Session restore error: $e');
       state = AuthState.error('Session restore failed. Please sign in again.');
     }
+  }
+
+  AuthState _buildRestoredState(
+    User user, {
+    required String? token,
+    required DateTime? expiry,
+    required bool skippedFee,
+    bool isLoading = false,
+  }) {
+    final pendingFee =
+        _requiresRegistrationFee(user) &&
+        !user.registrationFeePaid &&
+        !skippedFee;
+
+    return AuthState(
+      isLoading: isLoading,
+      isAuthenticated: !pendingFee,
+      user: user,
+      token: token,
+      tokenExpiry: expiry,
+      pendingRegistrationFee: pendingFee,
+    );
   }
 
   Future<void> _persistUser(User user) async {

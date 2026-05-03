@@ -8,6 +8,7 @@ import 'features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/startup_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
@@ -138,9 +139,7 @@ Future<void> _initializeApp() async {
   await _initializeNotifications(firebaseInitialized);
   await _initializeOfflineFirst();
   await _initializeAuth();
-  final hasSeenOnboarding =
-      _globalSharedPreferences.getBool('seenOnboarding') ?? false;
-  appInitialLocation = hasSeenOnboarding ? '/login' : '/onboarding';
+  appInitialLocation = '/startup';
   await _initializeDataPreloading();
 }
 
@@ -296,6 +295,7 @@ String appInitialLocation = '/';
 
 /// Routes that don't require authentication
 const Set<String> publicRoutes = {
+  '/startup',
   '/onboarding',
   '/login',
   '/register',
@@ -344,10 +344,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           _globalSharedPreferences.getBool('seenOnboarding') ?? false;
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
-        final isCheckoutRoute = path.startsWith('/checkout/');
+      final isCheckoutRoute = path.startsWith('/checkout/');
 
       if (authState.isLoading) {
-        return isPublicRoute || isPendingFeeRoute ? null : '/login';
+        return path == '/startup' ? null : '/startup';
+      }
+
+      if (path == '/startup') {
+        if (authState.pendingRegistrationFee) {
+          return '/registration-fee';
+        }
+        if (authState.isAuthenticated) {
+          return '/';
+        }
+        return hasSeenOnboarding ? '/login' : '/onboarding';
       }
 
       if (authState.pendingRegistrationFee) {
@@ -387,6 +397,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/startup',
+        name: 'startup',
+        builder: (context, state) => const StartupScreen(),
+      ),
       GoRoute(
         path: '/',
         name: 'home',
