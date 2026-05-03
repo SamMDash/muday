@@ -439,16 +439,10 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   Widget _buildAppBar(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
           ),
           child: AppBar(
             backgroundColor: Colors.transparent,
@@ -457,11 +451,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               onPressed: () => context.pop(),
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
             ),
+            centerTitle: true,
             title: Text(
-              'My Info',
+              'MY INFO',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.warmBrown,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2.0,
               ),
             ),
             actions: [
@@ -470,11 +466,12 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                 child: TextButton(
                   onPressed: _isSaving ? null : _save,
                   child: Text(
-                    'Save',
+                    'SAVE',
                     style: TextStyle(
                       color: AppDesignSystem.warmGold,
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
+                      letterSpacing: 1.0,
                     ),
                   ),
                 ),

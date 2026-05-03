@@ -38,8 +38,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
 
     return Scaffold(
       backgroundColor: AppDesignSystem.lightTheme.scaffoldBackgroundColor,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
@@ -80,7 +81,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               colorBlendMode: BlendMode.lighten,
             ),
           ),
-          _buildBody(wishlistState),
+          SafeArea(child: _buildBody(wishlistState)),
         ],
       ),
     );

@@ -59,6 +59,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         authState.hasLimitedAccess;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           // Background Pattern Layer
@@ -86,81 +87,99 @@ class _CartScreenState extends ConsumerState<CartScreen>
           ),
 
           // Main scrollable content with pull-to-refresh
-          RefreshIndicator(
-            onRefresh: () async {
-              await cartNotifier.fetchCart();
-            },
-            child: CustomScrollView(
-              slivers: [
-                // App Bar with Glassmorphism
-                SliverAppBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  floating: true,
-                  pinned: true,
-                  automaticallyImplyLeading: false,
-                  flexibleSpace: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.4),
-                          border: Border(
-                            bottom: BorderSide(
-                              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                              width: 1,
-                            ),
+          SafeArea(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await cartNotifier.fetchCart();
+              },
+              child: CustomScrollView(
+                slivers: [
+                  // App Bar with Glassmorphism
+                  SliverAppBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    floating: true,
+                    pinned: true,
+                    automaticallyImplyLeading: false,
+                    flexibleSpace: ClipRect(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            color: Colors.transparent,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  title: Text(
-                    cartState.items.isEmpty
-                        ? 'CURATED BAG'
-                        : 'CURATED BAG (${cartState.items.length})',
-                    style: AppDesignSystem.titleMedium.copyWith(
-                      color: AppDesignSystem.warmBrown,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5,
-                      fontSize: 18,
-                    ),
-                  ),
-                  centerTitle: true,
-                  actions: [
-                    // Clean cart button redesigned
-                    if (cartState.items.isNotEmpty)
-                      IconButton(
-                        onPressed: () async {
-                          final shouldClear = await showDialog<bool>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              backgroundColor: AppDesignSystem.warmCream,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                              title: Text('Clear Selection', style: AppDesignSystem.titleMedium),
-                              content: Text('Would you like to empty your curated selection?', style: AppDesignSystem.bodyMedium),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.of(context).pop(false),
-                                  child: Text('Keep', style: TextStyle(color: AppDesignSystem.warmBrown)),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.of(context).pop(true),
-                                  child: const Text('Clear', style: TextStyle(color: AppDesignSystem.error)),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (shouldClear == true) {
-                            await cartNotifier.clearCart();
-                          }
-                        },
-                        icon: const Icon(Icons.delete_sweep_rounded, color: AppDesignSystem.warmBrown),
-                        tooltip: 'Clear Cart',
+                    title: Text(
+                      cartState.items.isEmpty
+                          ? 'CURATED BAG'
+                          : 'CURATED BAG (${cartState.items.length})',
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        color: AppDesignSystem.warmBrown,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.5,
+                        fontSize: 18,
                       ),
-                    const SizedBox(width: 8),
-                  ],
-                ),
+                    ),
+                    centerTitle: true,
+                    actions: [
+                      // Clean cart button redesigned
+                      if (cartState.items.isNotEmpty)
+                        IconButton(
+                          onPressed: () async {
+                            final shouldClear = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                backgroundColor: AppDesignSystem.warmCream,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                title: Text(
+                                  'Clear Selection',
+                                  style: AppDesignSystem.titleMedium,
+                                ),
+                                content: Text(
+                                  'Would you like to empty your curated selection?',
+                                  style: AppDesignSystem.bodyMedium,
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed:
+                                        () => Navigator.of(context).pop(false),
+                                    child: Text(
+                                      'Keep',
+                                      style: TextStyle(
+                                        color: AppDesignSystem.warmBrown,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed:
+                                        () => Navigator.of(context).pop(true),
+                                    child: const Text(
+                                      'Clear',
+                                      style: TextStyle(
+                                        color: AppDesignSystem.error,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (shouldClear == true) {
+                              await cartNotifier.clearCart();
+                            }
+                          },
+                          icon: const Icon(
+                            Icons.delete_sweep_rounded,
+                            color: AppDesignSystem.warmBrown,
+                          ),
+                          tooltip: 'Clear Cart',
+                        ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
                 // Cart content
                 cartState.items.isEmpty
                     ? _buildEmptyCartSliver()
@@ -188,16 +207,17 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
 
-                // Bottom padding for checkout bar (only when cart has items)
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height:
-                        cartState.items.isNotEmpty
-                            ? 100
-                            : 20, // Reduced from 120 to 100 since checkout bar is now shorter
-                  ), // Space for sticky checkout bar or just padding
-                ),
-              ],
+                  // Bottom padding for checkout bar (only when cart has items)
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height:
+                          cartState.items.isNotEmpty
+                              ? 100
+                              : 20, // Reduced from 120 to 100 since checkout bar is now shorter
+                    ), // Space for sticky checkout bar or just padding
+                  ),
+                ],
+              ),
             ),
           ),
 

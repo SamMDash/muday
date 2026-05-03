@@ -27,6 +27,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final authState = ref.watch(authServiceProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           // Background Pattern Layer
@@ -53,15 +54,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
 
-          Column(
-            children: [
-              _buildAppBar(authState),
-              Expanded(
-                child: authState.isAuthenticated
-                    ? _buildAuthenticatedProfile(context, ref, authState)
-                    : _buildUnauthenticatedProfile(context),
-              ),
-            ],
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(authState),
+                Expanded(
+                  child: authState.isAuthenticated
+                      ? _buildAuthenticatedProfile(context, ref, authState)
+                      : _buildUnauthenticatedProfile(context),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -71,17 +74,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildAppBar(AuthState authState) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
           ),
           child: AppBar(
             backgroundColor: Colors.transparent,

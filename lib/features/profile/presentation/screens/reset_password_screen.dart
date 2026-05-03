@@ -142,16 +142,10 @@ class ResetPasswordScreen extends ConsumerWidget {
   Widget _buildAppBar(BuildContext context, int cartCount) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
           ),
           child: AppBar(
             backgroundColor: Colors.transparent,
@@ -160,50 +154,29 @@ class ResetPasswordScreen extends ConsumerWidget {
               onPressed: () => context.pop(),
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
             ),
+            centerTitle: true,
             title: Text(
-              'Reset Password',
+              'RESET PASSWORD',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.warmBrown,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2.0,
               ),
             ),
             actions: [
               IconButton(
-                onPressed: () => context.go('/cart'),
-                icon: Stack(
-                  children: [
-                    const Icon(
-                      Icons.shopping_bag_outlined,
-                      color: AppDesignSystem.warmBrown,
-                    ),
-                    if (cartCount > 0)
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.warmGold,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 16,
-                            minHeight: 16,
-                          ),
-                          child: Text(
-                            '$cartCount',
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                  ],
+                onPressed: () => context.push('/cart'),
+                icon: Badge(
+                  backgroundColor: AppDesignSystem.warmGold,
+                  label: Text(
+                    cartCount > 99 ? '99+' : '$cartCount',
+                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
+                  ),
+                  isLabelVisible: cartCount > 0,
+                  child: const Icon(Icons.shopping_bag_outlined, color: AppDesignSystem.warmBrown),
                 ),
               ),
+              const SizedBox(width: 8),
             ],
           ),
         ),
