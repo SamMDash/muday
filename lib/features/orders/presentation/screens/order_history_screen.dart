@@ -10,6 +10,7 @@ import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/widgets/custom_error_widget.dart';
 
 class OrderHistoryScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-history';
@@ -179,50 +180,31 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   }
 
   Widget _buildOrdersList(OrderHistoryState orderHistoryState) {
+    final showOfflineNotice = orderHistoryState.isOffline;
+
     if (orderHistoryState.error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Text(
-                orderHistoryState.error ?? 'An error occurred',
-                style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: () {
-                ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
-              },
-              icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppDesignSystem.warmGold,
-                foregroundColor: Colors.black87,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ],
-        ),
+      return CustomErrorWidget(
+        message: orderHistoryState.error ?? 'An error occurred',
+        icon: showOfflineNotice ? Icons.wifi_off : Icons.error_outline,
+        onRetry: () {
+          ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+        },
       );
     }
 
     final orders = orderHistoryState.orders;
 
     if (orders.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (showOfflineNotice) _buildOfflineNotice(),
+          const SizedBox(height: 40),
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
             Icon(
               Icons.shopping_bag_outlined,
               size: 80,
@@ -278,15 +260,55 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 ),
               ),
             ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       );
     }
 
-    return ListView.builder(
+    return ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: orders.length,
-      itemBuilder: (ctx, i) => _buildOrderItem(orders[i]),
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        if (showOfflineNotice) ...[
+          _buildOfflineNotice(),
+          const SizedBox(height: 16),
+        ],
+        ...orders.map(_buildOrderItem),
+      ],
+    );
+  }
+
+  Widget _buildOfflineNotice() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.orange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.wifi_off, color: Colors.orange),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'No internet connection. Showing saved orders only.',
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              ref.read(orderHistoryProvider.notifier).fetchOrderHistory();
+            },
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
     );
   }
 

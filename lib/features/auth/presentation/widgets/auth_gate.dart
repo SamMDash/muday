@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../services/auth_service.dart';
-import '../screens/login_signup_screen.dart';
+import '../screens/login_screen.dart';
 
 /// AuthGate widget
 ///
@@ -18,23 +18,26 @@ class AuthGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Use the new unified auth service instead of the old auth provider
+    final authService = ref.read(authServiceProvider.notifier);
     final authState = ref.watch(authServiceProvider);
 
-    if (authState.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
+    return FutureBuilder<void>(
+      future: authService.restoreComplete,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done || authState.isLoading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-    // If authenticated, show the child content
-    if (authState.isAuthenticated) {
-      return child;
-    }
+        if (authState.isAuthenticated) {
+          return child;
+        }
 
-    // If not authenticated, show the login/signup screen
-    return LoginSignupScreen(
-      message: message ?? 'Please log in or sign up to continue',
+        return LoginScreen(
+          initialEmail: authState.user?.email,
+        );
+      },
     );
   }
 }

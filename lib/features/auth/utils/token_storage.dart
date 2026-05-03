@@ -139,7 +139,10 @@ class TokenStorage {
     try {
       final expiry = await getStoredTokenExpiry();
       if (expiry == null) {
-        return true; // No expiry means treat as expired
+        // If we have a persisted token but cannot decode an expiry, keep the
+        // session alive and let the backend reject it later if needed.
+        final token = await getAccessToken();
+        return token == null || token.isEmpty;
       }
 
       // Add some buffer (30 seconds) to prevent edge cases

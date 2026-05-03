@@ -84,13 +84,14 @@ class SessionManager extends StateNotifier<AuthState> {
     AuthApiService? authApiService,
   }) : _identityProvider = identityProvider ?? FirebaseAuthProviderImpl(),
        _authApiService = authApiService ?? AuthApiService(),
-       super(AuthState.initial) {
-    _restoreSession();
+       super(AuthState.loading) {
+    unawaited(_restoreSession());
   }
 
   final ModuleLogger _logger = AppLogger.getModuleLogger('SessionManager');
   final FirebaseAuthProvider _identityProvider;
   final AuthApiService _authApiService;
+  final Completer<void> _restoreCompleter = Completer<void>();
 
   static const String _userDataKey = 'user_data';
   static const String _registrationFeeSkippedPrefix =
@@ -100,6 +101,8 @@ class SessionManager extends StateNotifier<AuthState> {
 
   bool _requiresRegistrationFee(User user) =>
       user.role.toLowerCase() == 'buyer';
+
+  Future<void> get restoreComplete => _restoreCompleter.future;
 
   String _registrationFeeSkippedKey(String userId) =>
       '$_registrationFeeSkippedPrefix$userId';
@@ -119,13 +122,28 @@ class SessionManager extends StateNotifier<AuthState> {
       final prefs = await SharedPreferences.getInstance();
       final rawUser = prefs.getString(_userDataKey);
       final accessToken = await TokenStorage.getAccessToken();
+      User? cachedUser;
 
       if (accessToken == null || accessToken.isEmpty) {
+        if (rawUser != null) {
+          cachedUser = User.fromJson(
+            json.decode(rawUser) as Map<String, dynamic>,
+          );
+          final skippedFee = await _hasSkippedRegistrationFee(cachedUser.id);
+          state = _buildRestoredState(
+            cachedUser,
+            token: null,
+            expiry: null,
+            skippedFee: skippedFee,
+          );
+          _scheduleRefresh();
+          return;
+        }
+
         state = AuthState.initial;
         return;
       }
 
-      User? cachedUser;
       final expiry = await TokenStorage.getStoredTokenExpiry();
       final skippedFee =
           rawUser == null
@@ -145,7 +163,19 @@ class SessionManager extends StateNotifier<AuthState> {
         );
       }
 
-      if (!await _ensureValidSession()) {
+      final hasValidSession = await _ensureValidSession(
+        preserveCachedSession: true,
+      );
+      if (!hasValidSession) {
+        if (cachedUser != null) {
+          state = _buildRestoredState(
+            cachedUser,
+            token: accessToken,
+            expiry: expiry,
+            skippedFee: skippedFee,
+          );
+          _scheduleRefresh();
+        }
         return;
       }
 
@@ -174,6 +204,10 @@ class SessionManager extends StateNotifier<AuthState> {
     } catch (e) {
       _logger.e('Session restore error: $e');
       state = AuthState.error('Session restore failed. Please sign in again.');
+    } finally {
+      if (!_restoreCompleter.isCompleted) {
+        _restoreCompleter.complete();
+      }
     }
   }
 
@@ -232,14 +266,16 @@ class SessionManager extends StateNotifier<AuthState> {
     });
   }
 
-  Future<bool> _ensureValidSession() async {
+  Future<bool> _ensureValidSession({bool preserveCachedSession = false}) async {
     final hasToken = (await TokenStorage.getAccessToken()) != null;
     if (!hasToken) return false;
 
     if (await TokenStorage.isTokenExpired()) {
       final refreshed = await refreshToken();
       if (!refreshed) {
-        await logout(localOnly: true);
+        if (!preserveCachedSession) {
+          await logout(localOnly: true);
+        }
         return false;
       }
     }

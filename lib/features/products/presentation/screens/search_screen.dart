@@ -11,6 +11,7 @@ import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:zemen/shared/widgets/network_retry.dart';
 // ...existing code...
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -30,6 +31,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   List<String> _searchSuggestions = [];
   bool _isLoadingSuggestions = false;
   Timer? _debounceTimer;
+
+  String? _loadError;
 
   // Tab controller for category tabs - will be initialized dynamically
   TabController? _tabController;
@@ -98,6 +101,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         _tabController!.addListener(_onTabChanged);
       });
     } catch (e) {
+      setState(() {
+        _loadError = e.toString();
+      });
       final products = ref.read(searchProvider).allProducts;
       final brandsFromProducts = _buildTabsFromProducts(products);
 
@@ -203,11 +209,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       }
     } catch (e) {
       AppLogger.error('Error loading products', e);
-      // Show error to user
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load products: ${e.toString()}')),
-        );
+        setState(() {
+          _loadError = e.toString();
+        });
       }
     }
   }
@@ -319,7 +324,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                 child: _searchController.text.isNotEmpty && _searchSuggestions.isNotEmpty
                     ? _buildSuggestionsList()
                     : _tabController == null
-                        ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                        ? (_brandNames.isEmpty && _loadError != null
+                            ? NetworkRetry(
+                                title: 'Failed to load products',
+                                message: _loadError,
+                                onRetry: () {
+                                  setState(() {
+                                    _loadError = null;
+                                  });
+                                  _initializeTabController();
+                                  _loadProducts();
+                                },
+                              )
+                            : const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)))
                         : TabBarView(
                             controller: _tabController!,
                             children: _brandNames.map((brand) => _buildBrandTab(brand, searchState)).toList(),

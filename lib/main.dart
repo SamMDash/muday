@@ -59,8 +59,7 @@ import 'package:zemen/shared/widgets/cache_management_widget.dart';
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
 
-// Create a global ProviderContainer to persist state during hot reloads
-final providerContainer = ProviderContainer();
+// ProviderContainer will be created at app launch so preload runs in same container
 
 // Global SharedPreferences instance (initialized in _initializeApp)
 late SharedPreferences _globalSharedPreferences;
@@ -228,7 +227,7 @@ Future<void> _initializeNotifications(bool firebaseInitialized) async {
 /// Initialize authentication state
 Future<void> _initializeAuth() async {
   try {
-    await _preloadAuthState();
+    // Auth preload will be executed after ProviderContainer is created
   } catch (e) {
     log('Auth preload failed - will initialize on demand: $e');
   }
@@ -249,12 +248,20 @@ Future<void> _initializeDataPreloading() async {
 
 /// Launch the main application
 void _launchApp() {
+  // Create a ProviderContainer with the SharedPreferences override so all
+  // providers (including auth) run in the same container used by the app.
+  final providerContainer = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_globalSharedPreferences),
+    ],
+  );
+
+  // Preload auth state inside the same container (timeout to avoid blocking)
+  _preloadAuthState(providerContainer).ignore();
+
   runApp(
-    ProviderScope(
-      overrides: [
-        // Override the SharedPreferences provider with the initialized instance
-        sharedPreferencesProvider.overrideWithValue(_globalSharedPreferences),
-      ],
+    UncontrolledProviderScope(
+      container: providerContainer,
       child: MyApp(),
     ),
   );
@@ -269,24 +276,21 @@ void _launchMinimalApp() {
 }
 
 // Function to preload authentication state with timeout
-Future<void> _preloadAuthState() async {
+Future<void> _preloadAuthState(ProviderContainer container) async {
   log('Preloading authentication state...');
 
   try {
-    // Add timeout to prevent hanging
-    await Future.delayed(Duration(milliseconds: 100))
-        .timeout(
-          Duration(seconds: 5), // 5 second timeout
-        )
+    // Small delay before triggering providers, with timeout to avoid hangs
+    await Future.delayed(const Duration(milliseconds: 100))
+        .timeout(const Duration(seconds: 5))
         .then((_) async {
-          // Use the provider container to read the auth service provider
-          // This will trigger the auth service initialization
-          providerContainer.read(authServiceProvider.notifier);
-          log('Authentication state initialized');
-        });
+      // Read the auth provider in the same container to trigger session restore
+      container.read(authServiceProvider.notifier);
+      log('Authentication state initialization triggered');
+    });
   } catch (e) {
     log('Authentication preload timeout or error: $e');
-    // This is acceptable - auth will initialize on first use
+    // Auth will initialize on first use if preload failed
   }
 }
 
@@ -726,7 +730,8 @@ class MyApp extends ConsumerWidget {
               ),
             );
           };
-          return child ?? Container();
+
+          return child ?? const SizedBox.shrink();
         },
       );
     } catch (e) {

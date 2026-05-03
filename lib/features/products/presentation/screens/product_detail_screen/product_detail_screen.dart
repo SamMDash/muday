@@ -1,3 +1,5 @@
+import 'dart:io' show SocketException;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -11,6 +13,7 @@ import 'package:zemen/features/products/presentation/providers/product_provider.
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/widgets/custom_error_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:share_plus/share_plus.dart';
@@ -112,7 +115,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return SkeletonLoading.productDetail(context);
               } else if (snapshot.hasError) {
-                return _buildErrorDisplay(snapshot.error.toString());
+                return _buildErrorDisplay(snapshot.error);
               } else if (!snapshot.hasData) {
                 return const Center(child: Text('Product not found'));
               }
@@ -227,28 +230,31 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildErrorDisplay(String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, color: Colors.black, size: 60),
-          const SizedBox(height: 16),
-          const Text('Error loading product details', style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Text(error, style: const TextStyle(color: Colors.grey)),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () => setState(() {
-              _productFuture = _fetchProductDetails();
-              _initRelatedProducts();
-            }),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
-            child: const Text('Retry'),
-          ),
-        ],
-      ),
+  Widget _buildErrorDisplay(Object? error) {
+    final isNoInternet = _isNetworkError(error);
+    final message =
+        isNoInternet
+            ? 'No internet connection. Check your network and try again.'
+            : 'We could not load this product right now.';
+
+    return CustomErrorWidget(
+      message: message,
+      icon: isNoInternet ? Icons.wifi_off : Icons.error_outline,
+      onRetry: () => setState(() {
+        _productFuture = _fetchProductDetails();
+        _initRelatedProducts();
+      }),
     );
+  }
+
+  bool _isNetworkError(Object? error) {
+    if (error == null) return false;
+    final text = error.toString().toLowerCase();
+    return error is SocketException ||
+        text.contains('socketexception') ||
+        text.contains('failed host lookup') ||
+        text.contains('network') ||
+        text.contains('connection');
   }
 
   Widget _buildLimitedAccessBlocked(Product product) {

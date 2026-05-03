@@ -168,7 +168,18 @@ class AuthApiService {
       '$_baseUrl/profile',
       options: Options(headers: await TokenStorage.getAuthHeaders()),
     );
-    return User.fromJson(Map<String, dynamic>.from(response.data as Map));
+
+    final data = Map<String, dynamic>.from(response.data as Map);
+    final userData = _extractUserPayload(data);
+    final user = User.fromJson(userData);
+    final hasUsableIdentity =
+        user.id.isNotEmpty || user.email.isNotEmpty || user.name.isNotEmpty;
+
+    if (!hasUsableIdentity) {
+      throw const FormatException('Invalid profile payload received from backend.');
+    }
+
+    return user;
   }
 
   Future<List<User>> getAllUsers() async {
