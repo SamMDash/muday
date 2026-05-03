@@ -109,21 +109,7 @@ class AppLogo extends StatelessWidget {
       );
     }
 
-    final child = pngAt(0);
-
-    if (kDebugMode) {
-      return Container(
-        height: displayHeight,
-        padding: EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: const Color(0x00FFFFFF),
-          border: Border.all(color: const Color(0xFF00AAFF), width: 1),
-        ),
-        child: Center(child: child),
-      );
-    }
-
-    return child;
+    return pngAt(0);
   }
 
   // Attempt to precache the PNG fallback; returns normally on success and throws

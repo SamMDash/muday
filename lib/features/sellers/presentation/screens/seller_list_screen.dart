@@ -70,17 +70,11 @@ class SellerListScreen extends ConsumerWidget {
   Widget _buildAppBar(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
           ),
           child: AppBar(
             backgroundColor: Colors.transparent,

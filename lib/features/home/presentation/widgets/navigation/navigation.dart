@@ -72,29 +72,16 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
       _scrollToSelected(selectedSecondaryCategory);
     });
 
-    return Stack(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Positioned.fill(
-          child: Image.asset(
-            'assets/images/ethiopian_pattern_bg.jpg',
-            fit: BoxFit.cover,
-          ),
-        ),
-        Positioned.fill(
-          child: Container(color: Colors.white.withValues(alpha: 0.90)),
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Secondary Categories (modernized)
-            _buildSecondaryCategories(context, ref),
+        // Secondary Categories (modernized)
+        _buildSecondaryCategories(context, ref),
 
-            // Tertiary Categories
-            if (widget.showTertiaryCategories &&
-                selectedSecondaryCategory != null)
-              _buildTertiaryCategories(context, ref),
-          ],
-        ),
+        // Tertiary Categories
+        if (widget.showTertiaryCategories &&
+            selectedSecondaryCategory != null)
+          _buildTertiaryCategories(context, ref),
       ],
     );
   }

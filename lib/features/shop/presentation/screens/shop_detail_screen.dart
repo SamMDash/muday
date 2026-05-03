@@ -23,9 +23,11 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(widget.category),
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         foregroundColor: Colors.white,
       ),
       body: Stack(
@@ -41,40 +43,42 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
           ),
 
           // ── Main Content ──────────────────────────────────────────────────
-          FutureBuilder<List<CatalogItem>>(
-            future: NavigationService.getTertiaryCategories(
-              widget.brand,
-              widget.category,
+          SafeArea(
+            child: FutureBuilder<List<CatalogItem>>(
+              future: NavigationService.getTertiaryCategories(
+                widget.brand,
+                widget.category,
+              ),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.error, size: 64, color: Colors.red),
+                        const SizedBox(height: 16),
+                        Text('Error loading subcategories: ${snapshot.error}'),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () => setState(() {}), // Trigger rebuild
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final subcategories = snapshot.data ?? [];
+
+                return subcategories.isEmpty
+                    ? _buildNoSubcategoriesMessage()
+                    : _buildSubcategoryList(subcategories);
+              },
             ),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (snapshot.hasError) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.error, size: 64, color: Colors.red),
-                      const SizedBox(height: 16),
-                      Text('Error loading subcategories: ${snapshot.error}'),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () => setState(() {}), // Trigger rebuild
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              final subcategories = snapshot.data ?? [];
-
-              return subcategories.isEmpty
-                  ? _buildNoSubcategoriesMessage()
-                  : _buildSubcategoryList(subcategories);
-            },
           ),
         ],
       ),

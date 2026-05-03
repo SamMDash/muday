@@ -272,7 +272,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         titleSpacing: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,26 +301,28 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           ),
 
           // ── Main Content ──────────────────────────────────────────────────
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _error != null
-              ? _buildErrorState()
-              : Column(
-                children: [
-                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
-                    _buildLimitedAccessBanner(),
-                  _buildTableOfContentsHeader(),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: _loadProducts,
-                      child:
-                          _visibleProducts.isEmpty
-                              ? _buildEmptyState()
-                              : _buildTextOnlyProductList(),
+          SafeArea(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                ? _buildErrorState()
+                : Column(
+                  children: [
+                    if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
+                      _buildLimitedAccessBanner(),
+                    _buildTableOfContentsHeader(),
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: _loadProducts,
+                        child:
+                            _visibleProducts.isEmpty
+                                ? _buildEmptyState()
+                                : _buildTextOnlyProductList(),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+          ),
         ],
       ),
     );

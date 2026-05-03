@@ -88,6 +88,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   Widget _buildErrorState(BuildContext context, Object error) {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -96,72 +97,85 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppDesignSystem.space2XL),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: EdgeInsets.all(AppDesignSystem.spaceXL),
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.errorContainer.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.error_outline_rounded,
-                  size: 80,
-                  color: AppDesignSystem.error,
-                ),
-              ),
-              SizedBox(height: AppDesignSystem.spaceXL),
-              Text(
-                'Something went wrong',
-                style: AppDesignSystem.headlineSmall.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: AppDesignSystem.onBackground,
-                ),
-              ),
-              SizedBox(height: AppDesignSystem.spaceMD),
-              Text(
-                'We encountered an error while loading this profile. Please try again or explore other brands.',
-                style: AppDesignSystem.bodyLarge.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: AppDesignSystem.space2XL),
-              Row(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: Container(color: Colors.white.withValues(alpha: 0.9)),
+          ),
+          Center(
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.space2XL),
+              child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  OutlinedButton(
-                    onPressed: () => context.pop(),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppDesignSystem.spaceXL,
-                        vertical: AppDesignSystem.spaceMD,
-                      ),
-                      side: BorderSide(color: AppDesignSystem.outline),
+                  Container(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXL),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.errorContainer.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
                     ),
-                    child: const Text('Go Back'),
+                    child: Icon(
+                      Icons.error_outline_rounded,
+                      size: 80,
+                      color: AppDesignSystem.error,
+                    ),
                   ),
-                  SizedBox(width: AppDesignSystem.spaceMD),
-                  FilledButton(
-                    onPressed: () => ref.invalidate(sellerProfileProvider(widget.sellerId)),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppDesignSystem.primary,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppDesignSystem.spaceXL,
-                        vertical: AppDesignSystem.spaceMD,
-                      ),
+                  SizedBox(height: AppDesignSystem.spaceXL),
+                  Text(
+                    'Something went wrong',
+                    style: AppDesignSystem.headlineSmall.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: AppDesignSystem.onBackground,
                     ),
-                    child: const Text('Retry'),
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'We encountered an error while loading this profile. Please try again or explore other brands.',
+                    style: AppDesignSystem.bodyLarge.copyWith(
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: AppDesignSystem.space2XL),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => context.pop(),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppDesignSystem.spaceXL,
+                            vertical: AppDesignSystem.spaceMD,
+                          ),
+                          side: BorderSide(color: AppDesignSystem.outline),
+                        ),
+                        child: const Text('Go Back'),
+                      ),
+                      SizedBox(width: AppDesignSystem.spaceMD),
+                      FilledButton(
+                        onPressed: () => ref.invalidate(sellerProfileProvider(widget.sellerId)),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppDesignSystem.spaceXL,
+                            vertical: AppDesignSystem.spaceMD,
+                          ),
+                        ),
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -169,6 +183,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   Widget _buildNotFoundState(BuildContext context) {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -177,78 +192,91 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppDesignSystem.space2XL),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: EdgeInsets.all(AppDesignSystem.spaceXL),
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.storefront_outlined,
-                  size: 80,
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
-                ),
-              ),
-              SizedBox(height: AppDesignSystem.spaceXL),
-              Text(
-                'COLLECTION UNAVAILABLE',
-                style: AppDesignSystem.headlineSmall.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2.5,
-                  color: AppDesignSystem.warmBrown,
-                ),
-              ),
-              SizedBox(height: AppDesignSystem.spaceMD),
-              Text(
-                'This exclusive boutique may have relocated or is temporarily offline. Continue your journey with our other curated artisans.',
-                style: AppDesignSystem.bodyLarge.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                  height: 1.6,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: AppDesignSystem.space2XL),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => context.pop(),
-                  icon: const Icon(Icons.auto_awesome, size: 18),
-                  label: const Text('DISCOVER OTHER BRANDS'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppDesignSystem.warmBrown,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                    ),
-                    textStyle: AppDesignSystem.labelLarge.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: AppDesignSystem.spaceMD),
-              TextButton(
-                onPressed: () => context.go('/'),
-                child: Text(
-                  'RETURN TO MARKETPLACE',
-                  style: AppDesignSystem.labelLarge.copyWith(
-                    color: AppDesignSystem.warmGold,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ),
-            ],
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
+          Positioned.fill(
+            child: Container(color: Colors.white.withValues(alpha: 0.9)),
+          ),
+          Center(
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.space2XL),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXL),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.storefront_outlined,
+                      size: 80,
+                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceXL),
+                  Text(
+                    'COLLECTION UNAVAILABLE',
+                    style: AppDesignSystem.headlineSmall.copyWith(
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2.5,
+                      color: AppDesignSystem.warmBrown,
+                    ),
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'This exclusive boutique may have relocated or is temporarily offline. Continue your journey with our other curated artisans.',
+                    style: AppDesignSystem.bodyLarge.copyWith(
+                      color: AppDesignSystem.onSurfaceVariant,
+                      height: 1.6,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: AppDesignSystem.space2XL),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => context.pop(),
+                      icon: const Icon(Icons.auto_awesome, size: 18),
+                      label: const Text('DISCOVER OTHER BRANDS'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppDesignSystem.warmBrown,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                        ),
+                        textStyle: AppDesignSystem.labelLarge.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: AppDesignSystem.spaceMD),
+                  TextButton(
+                    onPressed: () => context.go('/'),
+                    child: Text(
+                      'RETURN TO MARKETPLACE',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        color: AppDesignSystem.warmGold,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -533,19 +533,7 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Image.asset('ethiopattern.png', fit: BoxFit.cover),
-        ),
-        Positioned.fill(
-          child: Container(
-            color: AppDesignSystem.warmCream.withValues(alpha: 0.90),
-          ),
-        ),
-        child,
-      ],
-    );
+    return child;
   }
 
   @override
@@ -632,19 +620,11 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-          // Logo on the left with subtle styling
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceMD,
-              vertical: AppDesignSystem.spaceSM,
-            ),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              border: Border.all(
-                color: AppDesignSystem.surfaceVariant,
-                width: 1,
-              ),
+          // Logo on the left with minimalist styling
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceSM,
+              vertical: AppDesignSystem.spaceXS,
             ),
             child: SizedBox(height: 28, child: AppLogo(height: 28)),
           ),

@@ -315,7 +315,7 @@ class _ImageGallery extends StatelessWidget {
     return SliverAppBar(
       expandedHeight: MediaQuery.of(context).size.height * 0.55,
       pinned: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       automaticallyImplyLeading: false,
       leading: IconButton(

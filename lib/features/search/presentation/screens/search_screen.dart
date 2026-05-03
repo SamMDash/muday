@@ -296,105 +296,116 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text('Search Products', style: AppDesignSystem.titleLarge),
         centerTitle: true,
       ),
-      body: Column(
+      body: Stack(
         children: [
-          // Search bar and controls
-          Container(
-            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+          // ── Ethiopian pattern background ──────────────────────────────────
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+              color: Colors.white.withValues(alpha: 0.85),
+              colorBlendMode: BlendMode.lighten,
             ),
+          ),
+          SafeArea(
             child: Column(
               children: [
-                // Search input
-                SearchBarWidget(
-                  controller: _searchController,
-                  onSubmitted: _onSearchSubmitted,
-                  hintText: 'Search for products...',
-                ),
-
-                SizedBox(height: AppDesignSystem.spaceSM),
-
-                _buildBrandCategorySelectors(),
-
-                SizedBox(height: AppDesignSystem.spaceSM),
-
-                // Filter and sort controls
-                Row(
-                  children: [
-                    // Results count
-                    Expanded(
-                      child: Text(
-                        _currentResult != null
-                            ? '${_currentResult!.totalCount} results'
-                            : _query.isEmpty
-                            ? 'Enter search query'
-                            : 'Search products',
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
+                // Search bar and controls
+                Container(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                  ),
+                  child: Column(
+                    children: [
+                      // Search input
+                      SearchBarWidget(
+                        controller: _searchController,
+                        onSubmitted: _onSearchSubmitted,
+                        hintText: 'Search for products...',
                       ),
-                    ),
 
-                    // Filter button
-                    OutlinedButton.icon(
-                      onPressed: _showFilters,
-                      icon: Icon(
-                        Icons.filter_list,
-                        size: AppDesignSystem.iconSizeSM,
-                      ),
-                      label: Text(
-                        _filters.hasActiveFilters
-                            ? 'Filters (${_filters.activeFilterCount})'
-                            : 'Filters',
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor:
-                            _filters.hasActiveFilters
-                                ? AppDesignSystem.primary
-                                : AppDesignSystem.onSurfaceVariant,
-                        side: BorderSide(
-                          color:
+                      SizedBox(height: AppDesignSystem.spaceSM),
+
+                      _buildBrandCategorySelectors(),
+
+                      SizedBox(height: AppDesignSystem.spaceSM),
+
+                      // Filter and sort controls
+                      Row(
+                        children: [
+                          // Results count
+                          Expanded(
+                            child: Text(
+                              _currentResult != null
+                                  ? '${_currentResult!.totalCount} results'
+                                  : _query.isEmpty
+                                  ? 'Enter search query'
+                                  : 'Search products',
+                              style: AppDesignSystem.bodyMedium.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+
+                          // Filter button
+                          OutlinedButton.icon(
+                            onPressed: _showFilters,
+                            icon: Icon(
+                              Icons.filter_list,
+                              size: AppDesignSystem.iconSizeSM,
+                            ),
+                            label: Text(
                               _filters.hasActiveFilters
-                                  ? AppDesignSystem.primary
-                                  : AppDesignSystem.outline,
-                        ),
-                      ),
-                    ),
+                                  ? 'Filters (${_filters.activeFilterCount})'
+                                  : 'Filters',
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor:
+                                  _filters.hasActiveFilters
+                                      ? AppDesignSystem.primary
+                                      : AppDesignSystem.onSurfaceVariant,
+                              side: BorderSide(
+                                color:
+                                    _filters.hasActiveFilters
+                                        ? AppDesignSystem.primary
+                                        : AppDesignSystem.outline,
+                              ),
+                              backgroundColor: Colors.white.withValues(alpha: 0.3),
+                            ),
+                          ),
 
-                    SizedBox(width: AppDesignSystem.spaceSM),
+                          SizedBox(width: AppDesignSystem.spaceSM),
 
-                    // Sort button
-                    OutlinedButton.icon(
-                      onPressed: _showSort,
-                      icon: Icon(Icons.sort, size: AppDesignSystem.iconSizeSM),
-                      label: const Text('Sort'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppDesignSystem.onSurfaceVariant,
-                        side: BorderSide(color: AppDesignSystem.outline),
+                          // Sort button
+                          OutlinedButton.icon(
+                            onPressed: _showSort,
+                            icon: Icon(Icons.sort, size: AppDesignSystem.iconSizeSM),
+                            label: const Text('Sort'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppDesignSystem.onSurfaceVariant,
+                              side: BorderSide(color: AppDesignSystem.outline),
+                              backgroundColor: Colors.white.withValues(alpha: 0.3),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+
+                // Search results
+                Expanded(child: _buildSearchResults()),
               ],
             ),
           ),
-
-          // Search results
-          Expanded(child: _buildSearchResults()),
         ],
       ),
     );

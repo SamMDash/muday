@@ -212,17 +212,11 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   Widget _buildAppBar(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
           ),
           child: AppBar(
             backgroundColor: Colors.transparent,
@@ -259,10 +253,10 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   Widget _buildSearchAndFilters() {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           padding: const EdgeInsets.all(16),
-          color: Colors.white.withValues(alpha: 0.2),
+          color: Colors.transparent,
           child: Column(
             children: [
               // Search Bar

@@ -39,9 +39,9 @@ class ShopScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      extendBodyBehindAppBar: false,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         title: const Text(
@@ -67,52 +67,54 @@ class ShopScreen extends ConsumerWidget {
           ),
 
           // ── Category list ─────────────────────────────────────────────────
-          primaryAsync.when(
-            loading: () =>
-                const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => _ErrorState(
-              title: 'Failed to load categories',
-              onRetry: () => ref.invalidate(primaryCategoryProvider),
-            ),
-            data: (primaryCategories) {
-              if (primaryCategories.isEmpty) {
-                return const _EmptyState(
-                    message: 'No categories available.');
-              }
-              return Column(
-                children: [
-                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
-                    _ShopLimitedAccessBanner(
-                      isPendingFee: authState.pendingRegistrationFee,
-                    ),
-                  Expanded(
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 20,
+          SafeArea(
+            child: primaryAsync.when(
+              loading: () =>
+                  const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => _ErrorState(
+                title: 'Failed to load categories',
+                onRetry: () => ref.invalidate(primaryCategoryProvider),
+              ),
+              data: (primaryCategories) {
+                if (primaryCategories.isEmpty) {
+                  return const _EmptyState(
+                      message: 'No categories available.');
+                }
+                return Column(
+                  children: [
+                    if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
+                      _ShopLimitedAccessBanner(
+                        isPendingFee: authState.pendingRegistrationFee,
                       ),
-                      itemCount: primaryCategories.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 14),
-                      itemBuilder: (context, index) {
-                        final primary = primaryCategories[index];
-                        return _CategoryCard(
-                          item: primary,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    _SecondaryCategoryScreen(primary: primary),
-                              ),
-                            );
-                          },
-                        );
-                      },
+                    Expanded(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 20,
+                        ),
+                        itemCount: primaryCategories.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: 14),
+                        itemBuilder: (context, index) {
+                          final primary = primaryCategories[index];
+                          return _CategoryCard(
+                            item: primary,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      _SecondaryCategoryScreen(primary: primary),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -292,8 +294,9 @@ class _SecondaryCategoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         title: Text(
@@ -315,55 +318,57 @@ class _SecondaryCategoryScreen extends StatelessWidget {
               colorBlendMode: BlendMode.lighten,
             ),
           ),
-          FutureBuilder<List<CatalogItem>>(
-            future: NavigationService.getSecondaryCategories(primary.name),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
+          SafeArea(
+            child: FutureBuilder<List<CatalogItem>>(
+              future: NavigationService.getSecondaryCategories(primary.name),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-              if (snapshot.hasError) {
-                return _ErrorState(
-                  title: 'Failed to load subcategories',
-                  onRetry: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          _SecondaryCategoryScreen(primary: primary),
+                if (snapshot.hasError) {
+                  return _ErrorState(
+                    title: 'Failed to load subcategories',
+                    onRetry: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            _SecondaryCategoryScreen(primary: primary),
+                      ),
                     ),
-                  ),
-                );
-              }
-
-              final secondary = snapshot.data ?? [];
-              if (secondary.isEmpty) {
-                return const _EmptyState(
-                    message: 'No subcategories available.');
-              }
-
-              return ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 20),
-                itemCount: secondary.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final sub = secondary[index];
-                  return _SubCategoryCard(
-                    name: sub.name,
-                    description: sub.description,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => _TertiaryOrProductScreen(
-                            primaryName: primary.name,
-                            secondaryName: sub.name,
-                          ),
-                        ),
-                      );
-                    },
                   );
-                },
-              );
-            },
+                }
+
+                final secondary = snapshot.data ?? [];
+                if (secondary.isEmpty) {
+                  return const _EmptyState(
+                      message: 'No subcategories available.');
+                }
+
+                return ListView.separated(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 20),
+                  itemCount: secondary.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 14),
+                  itemBuilder: (context, index) {
+                    final sub = secondary[index];
+                    return _SubCategoryCard(
+                      name: sub.name,
+                      description: sub.description,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => _TertiaryOrProductScreen(
+                              primaryName: primary.name,
+                              secondaryName: sub.name,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -479,8 +484,9 @@ class _TertiaryOrProductScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: AppDesignSystem.background,
+          extendBodyBehindAppBar: true,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: Colors.transparent,
             elevation: 0,
             centerTitle: true,
             title: Text(
@@ -502,29 +508,31 @@ class _TertiaryOrProductScreen extends StatelessWidget {
                   colorBlendMode: BlendMode.lighten,
                 ),
               ),
-              ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 20),
-                itemCount: tertiary.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final item = tertiary[index];
-                  return _SubCategoryCard(
-                    name: item.name,
-                    description: item.description,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ProductGridScreen(
-                            brand: primaryName,
-                            category: secondaryName,
-                            subcategory: item.name,
+              SafeArea(
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 20),
+                  itemCount: tertiary.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 14),
+                  itemBuilder: (context, index) {
+                    final item = tertiary[index];
+                    return _SubCategoryCard(
+                      name: item.name,
+                      description: item.description,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ProductGridScreen(
+                              brand: primaryName,
+                              category: secondaryName,
+                              subcategory: item.name,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ],
           ),
