@@ -179,7 +179,11 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        GoRouter.of(context).goNamed('home');
+        if (authState.pendingRegistrationFee) {
+          GoRouter.of(context).go('/registration-fee');
+        } else {
+          GoRouter.of(context).goNamed('home');
+        }
       });
     }
 

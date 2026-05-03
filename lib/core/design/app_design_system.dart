@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Central design system and theme configuration for the entire application.
 /// This is the single source of truth for all design tokens, colors, typography,
@@ -643,12 +644,17 @@ class AppDesignSystem {
     onSurfaceVariant: onSurfaceVariant,
   );
 
-  static AppBarTheme get _lightAppBarTheme => AppBarTheme(
+  static AppBarTheme get _lightAppBarTheme => const AppBarTheme(
     backgroundColor: surface,
     foregroundColor: onSurface,
     elevation: 0,
     centerTitle: true,
     titleTextStyle: titleLarge,
+    systemOverlayStyle: SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark, // Dark icons for Android
+      statusBarBrightness: Brightness.light, // Dark icons for iOS
+    ),
   );
 
   static ElevatedButtonThemeData get _lightElevatedButtonTheme =>

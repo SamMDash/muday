@@ -206,7 +206,10 @@ class ShopByBrandSection extends ConsumerWidget {
                 )
                 .toList();
 
-    if (filteredSellers.isEmpty) {
+    // If filtered list is empty, use global top sellers as fallback
+    final displaySellersList = filteredSellers.isEmpty ? sellers : filteredSellers;
+
+    if (displaySellersList.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(
           horizontal: AppDesignSystem.spaceLG,
@@ -229,8 +232,8 @@ class ShopByBrandSection extends ConsumerWidget {
     final spacing = AppDesignSystem.spaceMD;
     final displaySellers =
         maxItems != null
-            ? filteredSellers.take(maxItems!).toList()
-            : filteredSellers;
+            ? displaySellersList.take(maxItems!).toList()
+            : displaySellersList;
 
     return ClipRRect(
       child: BackdropFilter(

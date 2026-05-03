@@ -225,7 +225,7 @@ class SessionManager extends StateNotifier<AuthState> {
 
     return AuthState(
       isLoading: isLoading,
-      isAuthenticated: !pendingFee,
+      isAuthenticated: token != null && token.isNotEmpty,
       user: user,
       token: token,
       tokenExpiry: expiry,
@@ -316,7 +316,7 @@ class SessionManager extends StateNotifier<AuthState> {
         !user.registrationFeePaid &&
         !skippedFee;
     state = AuthState(
-      isAuthenticated: !pendingFee,
+      isAuthenticated: token != null && token.isNotEmpty,
       user: user,
       token: token,
       tokenExpiry: expiry,
@@ -365,6 +365,7 @@ class SessionManager extends StateNotifier<AuthState> {
         businessCategory: businessCategory,
       );
       await _applyBackendSession(session);
+      state = state.update(const AuthStateUpdate(isNewUser: true));
       _logEvent('sign_up', {'method': 'email', 'success': 'true'});
       return true;
     } catch (e) {
@@ -396,6 +397,7 @@ class SessionManager extends StateNotifier<AuthState> {
         businessImages: businessImages,
       );
       await _applyBackendSession(session);
+      state = state.update(const AuthStateUpdate(isNewUser: true));
       _logEvent('sign_up', {
         'method': 'seller_registration',
         'success': 'true',
@@ -426,7 +428,7 @@ class SessionManager extends StateNotifier<AuthState> {
         name: identity.displayName,
         email: identity.email,
         displayName: identity.displayName,
-        role: 'customer', // Default role
+        role: 'buyer', // Default role for new users
         photoUrl: identity.photoUrl,
         registrationFeePaid: false,
       );
