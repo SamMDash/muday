@@ -488,9 +488,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
           ),
           // Main content
-          SafeArea(
-            child: NestedScrollView(
-              headerSliverBuilder: (context, innerBoxIsScrolled) {
+          NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
                 // Update scroll state directly - don't schedule it for later
                 _isScrolled = innerBoxIsScrolled;
 
@@ -610,11 +609,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               ),
                             ),
                         data:
-                            (brandCategories) => _buildTabContent(
+                            (categories) => _buildTabContent(
                               context,
                               brand,
-                              brandCategories,
-                              trendMaps,
+                              categories,
+                              [], // trendMaps
                               isMobile,
                               isPreview,
                               isLimitedAccess,
@@ -623,7 +622,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     }).toList(),
               ),
             ),
-          ),
         ],
       ),
       bottomNavigationBar:

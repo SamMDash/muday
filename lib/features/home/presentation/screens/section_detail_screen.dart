@@ -307,12 +307,8 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                                 child: Container(
                                   height: 48,
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.6),
-                                    borderRadius: BorderRadius.circular(24),
-                                    border: Border.all(
-                                      color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-                                      width: 1,
-                                    ),
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
                                   ),
                                   child: TextField(
                                     controller: _searchController,
@@ -324,7 +320,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                                       ),
                                       prefixIcon: const Icon(
                                         Icons.search,
-                                        color: AppDesignSystem.warmBrown,
+                                        color: AppDesignSystem.onSurfaceVariant,
                                         size: 22,
                                       ),
                                       border: InputBorder.none,

@@ -269,9 +269,8 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
               Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
                 ),
                 child: TextField(
                   controller: _searchController,
@@ -280,7 +279,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                   decoration: InputDecoration(
                     hintText: 'Search for heritage brands...',
                     hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.5)),
-                    prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.warmGold, size: 20),
+                    prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant, size: 20),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   ),

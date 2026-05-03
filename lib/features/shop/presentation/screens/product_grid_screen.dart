@@ -348,22 +348,35 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 ),
               ),
             ),
-          TextField(
-            controller: _searchController,
-            onChanged: (_) => setState(_applyLocalFilters),
-            decoration: InputDecoration(
-              hintText: 'Find by name, brand, category, section, tag',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon:
-                  _searchController.text.isNotEmpty
-                      ? IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(_applyLocalFilters);
-                        },
-                        icon: const Icon(Icons.clear),
-                      )
-                      : null,
+          Container(
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(_applyLocalFilters),
+              decoration: InputDecoration(
+                hintText: 'Find by name, brand, category, section, tag',
+                hintStyle: AppDesignSystem.bodyMedium.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.6),
+                ),
+                prefixIcon: const Icon(Icons.search, color: AppDesignSystem.onSurfaceVariant),
+                suffixIcon:
+                    _searchController.text.isNotEmpty
+                        ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(_applyLocalFilters);
+                          },
+                          icon: const Icon(Icons.clear, color: AppDesignSystem.onSurfaceVariant),
+                        )
+                        : null,
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              style: AppDesignSystem.bodyMedium,
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceSM),

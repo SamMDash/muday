@@ -30,26 +30,21 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor =
-        isScrolled
-            ? AppDesignSystem.onSurface.withValues(alpha: 0.18)
-            : AppDesignSystem.onSurface.withValues(alpha: 0.12);
-
     return FractionallySizedBox(
       widthFactor: widthFactor,
       child: SizedBox(
         height: height ?? 44,
         child: Material(
-          color: AppDesignSystem.surface,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
             onTap: () => _openSearch(context),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                border: Border.all(color: borderColor),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
+                color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
               ),
               child: Row(
                 children: [
@@ -154,34 +149,37 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
               color: AppDesignSystem.warmCream.withValues(alpha: 0.92),
             ),
           ),
-          Column(
-            children: [
-              SizedBox(
-                height: 45,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 4.0,
-                  ),
-                  child: AnimatedSearchBarWithHistory(
-                    isScrolled: isScrolled,
-                    onHistoryTap: onHistoryTap,
-                    child: CustomSearchBar(
-                      onNotificationTap: onNotificationTap,
-                      showHistoryButton: showHistoryButton,
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 45,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 4.0,
+                    ),
+                    child: AnimatedSearchBarWithHistory(
                       isScrolled: isScrolled,
+                      onHistoryTap: onHistoryTap,
+                      child: CustomSearchBar(
+                        onNotificationTap: onNotificationTap,
+                        showHistoryButton: showHistoryButton,
+                        isScrolled: isScrolled,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(
-                height: 40,
-                child: NavigationSection(
-                  tabController: tabController,
-                  onTabChanged: onTabChanged,
+                SizedBox(
+                  height: 40,
+                  child: NavigationSection(
+                    tabController: tabController,
+                    onTabChanged: onTabChanged,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -232,9 +230,10 @@ class StickyResponsiveNavigationDelegate
   double get maxExtent {
     final view = PlatformDispatcher.instance.views.first;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
+    final topPadding = view.padding.top / view.devicePixelRatio;
     return screenWidth > 1024
-        ? 55.0
-        : 85.0; // Reduced heights: 85 = 45 (search) + 40 (tabs)
+        ? 55.0 + topPadding
+        : 85.0 + topPadding; // Added topPadding to include status bar area
   }
 
   @override
@@ -475,19 +474,22 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: _verticalPadding,
-            ),
-            child: AnimatedSearchBarWithHistory(
-              isScrolled: currentlyScrolled,
-              onHistoryTap: onHistoryTap,
-              child: CustomSearchBar(
-                showHistoryButton: false,
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: _verticalPadding,
+              ),
+              child: AnimatedSearchBarWithHistory(
                 isScrolled: currentlyScrolled,
-                height: _inputHeight,
-                // We're not using widthFactor anymore
+                onHistoryTap: onHistoryTap,
+                child: CustomSearchBar(
+                  showHistoryButton: false,
+                  isScrolled: currentlyScrolled,
+                  height: _inputHeight,
+                  // We're not using widthFactor anymore
+                ),
               ),
             ),
           ),
@@ -497,10 +499,18 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  double get maxExtent => _totalHeight;
+  double get maxExtent {
+    final view = PlatformDispatcher.instance.views.first;
+    final topPadding = view.padding.top / view.devicePixelRatio;
+    return _totalHeight + topPadding;
+  }
 
   @override
-  double get minExtent => _totalHeight;
+  double get minExtent {
+    final view = PlatformDispatcher.instance.views.first;
+    final topPadding = view.padding.top / view.devicePixelRatio;
+    return _totalHeight + topPadding;
+  }
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {

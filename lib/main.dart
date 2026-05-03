@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'core/design/app_design_system.dart';
 import 'features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
-import 'features/auth/presentation/screens/startup_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
@@ -116,6 +117,18 @@ void _configureSilentLogging() {
 }
 
 void main() async {
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // Make status bar transparent
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ),
+  );
+
   try {
     await _initializeApp();
     _launchApp();
@@ -127,7 +140,6 @@ void main() async {
 
 /// Initialize all app services and configurations
 Future<void> _initializeApp() async {
-  WidgetsFlutterBinding.ensureInitialized();
   _configureSilentLogging();
 
   // Initialize SharedPreferences first (needed by other services)
@@ -138,7 +150,7 @@ Future<void> _initializeApp() async {
   await _initializeNotifications(firebaseInitialized);
   await _initializeOfflineFirst();
   await _initializeAuth();
-  appInitialLocation = '/startup';
+  appInitialLocation = '/';
   await _initializeDataPreloading();
 }
 
@@ -299,7 +311,6 @@ String appInitialLocation = '/';
 
 /// Routes that don't require authentication
 const Set<String> publicRoutes = {
-  '/startup',
   '/onboarding',
   '/login',
   '/register',
@@ -351,17 +362,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isCheckoutRoute = path.startsWith('/checkout/');
 
       if (authState.isLoading) {
-        return path == '/startup' ? null : '/startup';
+        return null;
       }
 
-      if (path == '/startup') {
+      // If we are at root and not authenticated, decide where to go
+      if (path == '/') {
         if (authState.pendingRegistrationFee) {
           return '/registration-fee';
         }
-        if (authState.isAuthenticated) {
-          return '/';
+        if (!authState.isAuthenticated) {
+          return hasSeenOnboarding ? '/login' : '/onboarding';
         }
-        return hasSeenOnboarding ? '/login' : '/onboarding';
+        return null; // Stay at root (TabsScreen)
       }
 
       if (authState.pendingRegistrationFee) {
@@ -401,11 +413,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/startup',
-        name: 'startup',
-        builder: (context, state) => const StartupScreen(),
-      ),
       GoRoute(
         path: '/',
         name: 'home',
@@ -688,6 +695,19 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Remove splash screen once auth state is loaded
+    ref.listen<AuthState>(authServiceProvider, (previous, next) {
+      if (!next.isLoading) {
+        FlutterNativeSplash.remove();
+      }
+    });
+
+    // Check initial state
+    final authState = ref.watch(authServiceProvider);
+    if (!authState.isLoading) {
+      FlutterNativeSplash.remove();
+    }
+
     try {
       final isDarkMode = ref.watch(isDarkModeProvider);
       final router = ref.watch(routerProvider);
