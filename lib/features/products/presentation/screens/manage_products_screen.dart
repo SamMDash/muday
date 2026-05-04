@@ -24,10 +24,13 @@ class ManageProductsScreen extends ConsumerStatefulWidget {
 class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   bool _isLoading = false;
   List<Product> _products = [];
+  List<Product> _allProducts = []; // Keep full list for searching/filtering
   // Store all products for statistics
   String? _error;
   String _selectedStatus = 'all'; // Default to showing all products
+  String _searchQuery = '';
   final ProductService _productService = ProductService();
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -105,37 +108,27 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   .toList() ??
               [];
 
+          // Store a master copy for local filtering/search
+          _allProducts = allProducts;
+
+          // Apply status/search filtering for display
+          _applyFilters();
+
+          logger.i('Applied filters; displaying ${_products.length} products');
+
           logger.i('Parsed ${allProducts.length} products');
 
           // Log status information for debugging
-          for (final product in allProducts.take(5)) {
+          for (final product in _allProducts.take(5)) {
             // Log first 5 products for debugging
             logger.i(
               'Product: ${product.name}, Status: ${product.status}, Mapped: ${_mapServerStatus(product.status)}',
             );
           }
 
-          // Store all products for statistics
-
-          // Apply status filtering for display
-          if (_selectedStatus != 'all') {
-            _products =
-                allProducts.where((product) {
-                  // Map server status to our expected status
-                  String mappedStatus = _mapServerStatus(product.status);
-                  return mappedStatus == _selectedStatus;
-                }).toList();
-            logger.i(
-              'Filtered to ${_products.length} products with status: $_selectedStatus',
-            );
-          } else {
-            _products = allProducts;
-            logger.i('Showing all ${_products.length} products');
-          }
-
           // Update the provider with loaded products
           final notifier = ref.read(productManagementProvider.notifier);
-          notifier.loadProducts(allProducts);
+          notifier.loadProducts(_allProducts);
 
           _isLoading = false;
         });
@@ -388,6 +381,32 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         });
       }
     }
+  }
+
+  void _applyFilters() {
+    // Start from the master list
+    List<Product> filtered = List<Product>.from(_allProducts);
+
+    // Status filter
+    if (_selectedStatus != 'all') {
+      filtered = filtered.where((product) {
+        return _mapServerStatus(product.status) == _selectedStatus;
+      }).toList();
+    }
+
+    // Search filter (matches name or description)
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      filtered = filtered.where((product) {
+        final name = product.name.toLowerCase();
+        final desc = product.description.toLowerCase();
+        return name.contains(q) || desc.contains(q);
+      }).toList();
+    }
+
+    setState(() {
+      _products = filtered;
+    });
   }
 
   @override

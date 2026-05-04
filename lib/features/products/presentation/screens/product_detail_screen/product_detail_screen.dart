@@ -602,7 +602,23 @@ class _ReviewSection extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(
-            onPressed: () {}, // TODO: Navigation to all reviews
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => Scaffold(
+                    appBar: AppBar(title: const Text('Reviews')),
+                    body: SafeArea(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: ReviewsSection(productId: product.id),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Colors.black),
               foregroundColor: Colors.black,

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/subscription/data/models/subscription_model.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/core/services/api/api_service.dart';
+import 'package:zemen/app/config/config.dart';
 
 /// State class for subscription management
 class SubscriptionState {
@@ -98,33 +100,44 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
   /// Fetch subscription from backend
   Future<void> _fetchSubscription() async {
     try {
-      // TODO: Implement API call to fetch subscription
-      // For now, assume authenticated users without pending fees have basic subscription
       final authState = ref.read(authServiceProvider);
 
-      if (authState.user != null) {
-        final subscription = SubscriptionModel(
-          id: 'sub_${authState.user!.id}',
-          userId: authState.user!.id,
-          tier: SubscriptionTier.basic,
-          startDate: DateTime.now(),
-          expiryDate: DateTime.now().add(const Duration(days: 365)),
-          isActive: true,
-          features: const {
-            'unlimited_products': true,
-            'unlimited_search': true,
-            'checkout_enabled': true,
-            'orders_enabled': true,
-            'wishlist_enabled': true,
-          },
-        );
-
-        state = SubscriptionState(subscription: subscription, isLoading: false);
-      } else {
+      if (authState.user == null) {
         state = SubscriptionState(
           subscription: SubscriptionModel.preview(),
           isLoading: false,
         );
+        return;
+      }
+
+      // Call backend API to get subscription for current user
+      final api = ref.read(apiServiceProvider);
+      final url = ApiConfig.getUrl('/subscriptions/me');
+      final response = await api.get(url);
+
+      if (response.statusCode == 200) {
+        dynamic payload = response.data;
+        Map<String, dynamic> data;
+
+        if (payload is Map && payload.containsKey('data')) {
+          data = Map<String, dynamic>.from(payload['data'] as Map);
+        } else if (payload is Map && payload.containsKey('subscription')) {
+          data = Map<String, dynamic>.from(payload['subscription'] as Map);
+        } else if (payload is Map) {
+          data = Map<String, dynamic>.from(payload);
+        } else {
+          throw Exception('Unexpected subscription response format');
+        }
+
+        try {
+          final subscription = SubscriptionModel.fromJson(data);
+          state = SubscriptionState(subscription: subscription, isLoading: false);
+        } catch (e, stack) {
+          LoggerService.logError('Failed to parse subscription', error: e, stackTrace: stack);
+          state = SubscriptionState(subscription: SubscriptionModel.preview(), isLoading: false, errorMessage: 'Failed to parse subscription');
+        }
+      } else {
+        throw Exception('Failed to fetch subscription: ${response.statusCode}');
       }
     } catch (e, stack) {
       LoggerService.logError(
