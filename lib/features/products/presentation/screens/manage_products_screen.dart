@@ -41,6 +41,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   /// Map server status to our expected status
   String _mapServerStatus(String serverStatus) {
     switch (serverStatus.toLowerCase()) {
@@ -112,7 +118,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           _allProducts = allProducts;
 
           // Apply status/search filtering for display
-          _applyFilters();
+          _products = _applyFilters();
 
           logger.i('Applied filters; displaying ${_products.length} products');
 
@@ -383,7 +389,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     }
   }
 
-  void _applyFilters() {
+  List<Product> _applyFilters() {
     // Start from the master list
     List<Product> filtered = List<Product>.from(_allProducts);
 
@@ -404,9 +410,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       }).toList();
     }
 
-    setState(() {
-      _products = filtered;
-    });
+    return filtered;
   }
 
   @override
@@ -449,6 +453,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                       // Search field
                       Expanded(
                         child: TextField(
+                          controller: _searchController,
                           decoration: InputDecoration(
                             hintText: 'Search products...',
                             prefixIcon: const Icon(Icons.search),
@@ -461,7 +466,10 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                             contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
                           ),
                           onChanged: (value) {
-                            // TODO: Implement search logic
+                            setState(() {
+                              _searchQuery = value.trim();
+                              _products = _applyFilters();
+                            });
                           },
                         ),
                       ),
