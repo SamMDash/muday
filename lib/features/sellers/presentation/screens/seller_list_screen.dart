@@ -239,7 +239,10 @@ class SellerListScreen extends ConsumerWidget {
               border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
             ),
             child: InkWell(
-              onTap: () => context.push('/seller/${seller.id}'),
+              onTap: () => context.pushNamed(
+                'sellerProfile',
+                pathParameters: {'id': seller.id.trim()},
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

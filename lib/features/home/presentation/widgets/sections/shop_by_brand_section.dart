@@ -601,28 +601,37 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                 ),
 
                 // Click Overlay
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      try {
-                        if (widget.isRestrictedAccess) {
-                          widget.onRestrictedTap?.call();
-                          return;
+                Positioned.fill(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        try {
+                          if (widget.isRestrictedAccess) {
+                            widget.onRestrictedTap?.call();
+                            return;
+                          }
+                          final sellerId = seller.id.toString().trim();
+                          if (sellerId.isEmpty) {
+                            return;
+                          }
+                          context.pushNamed(
+                            'sellerProfile',
+                            pathParameters: {'id': sellerId},
+                          );
+                        } catch (e, stack) {
+                          LoggerService.logError(
+                            'ShopByBrandSection: Navigation failed',
+                            error: e,
+                            stackTrace: stack,
+                          );
                         }
-                        context.push('/seller/${seller.id}');
-                      } catch (e, stack) {
-                        LoggerService.logError(
-                          'ShopByBrandSection: Navigation failed',
-                          error: e,
-                          stackTrace: stack,
-                        );
-                      }
-                    },
-                    splashColor: AppDesignSystem.warmGold.withValues(
-                      alpha: 0.1,
+                      },
+                      splashColor: AppDesignSystem.warmGold.withValues(
+                        alpha: 0.1,
+                      ),
+                      highlightColor: Colors.transparent,
                     ),
-                    highlightColor: Colors.transparent,
                   ),
                 ),
               ],

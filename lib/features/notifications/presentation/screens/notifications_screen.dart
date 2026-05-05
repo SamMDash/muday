@@ -259,7 +259,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     final sellerId = item.data['sellerId']?.toString();
     if (sellerId != null && sellerId.isNotEmpty) {
-      context.push('/seller/$sellerId');
+      context.pushNamed(
+        'sellerProfile',
+        pathParameters: {'id': sellerId.trim()},
+      );
       return;
     }
   }

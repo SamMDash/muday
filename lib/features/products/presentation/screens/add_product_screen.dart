@@ -574,6 +574,21 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return 'Keep going! You\'re making progress';
   }
 
+  String _getStepSubtitle(int step) {
+    switch (step) {
+      case 0:
+        return 'Add the product details customers need to understand the item.';
+      case 1:
+        return 'Set the price, currency, and selling strategy.';
+      case 2:
+        return 'Upload clear photos and make the listing visual.';
+      case 3:
+        return 'Review the final listing before you save or publish.';
+      default:
+        return 'Complete each step to publish your product.';
+    }
+  }
+
   Widget _buildResponsiveFormPair({
     required Widget first,
     required Widget second,
@@ -846,6 +861,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _getStepSubtitle(_currentStep),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: AppDesignSystem.onSurfaceVariant,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           ClipRRect(
@@ -1998,15 +2022,34 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 size: 24,
               ),
               const SizedBox(width: 12),
-              Text(
-                isValid ? 'Product Ready to Publish!' : 'Product Validation',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color:
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
                       isValid
-                          ? AppDesignSystem.success
-                          : AppDesignSystem.warning,
+                          ? 'Product Ready to Publish!'
+                          : 'Product Validation',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color:
+                            isValid
+                                ? AppDesignSystem.success
+                                : AppDesignSystem.warning,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isValid
+                          ? 'Everything is complete. You can publish now.'
+                          : 'Tap any item below to jump to the missing step.',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -2016,26 +2059,31 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             'Basic Information',
             hasBasicInfo,
             'Name, manufacturer, and description required',
+            step: 0,
           ),
           _buildValidationItem(
             'Valid Price',
             hasValidPrice,
             'Price must be a valid number',
+            step: 1,
           ),
           _buildValidationItem(
             'Brand Selected',
             hasBrand,
             'Select a product brand',
+            step: 0,
           ),
           _buildValidationItem(
             'Category Selected',
             hasCategory,
             'Select a category under the selected brand',
+            step: 0,
           ),
           _buildValidationItem(
             'Product Photos',
             hasImages,
             'At least one product photo is required',
+            step: 2,
           ),
         ],
       ),
@@ -2043,8 +2091,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   /// Build individual validation item
-  Widget _buildValidationItem(String label, bool isValid, String requirement) {
-    return Padding(
+  Widget _buildValidationItem(
+    String label,
+    bool isValid,
+    String requirement, {
+    int? step,
+  }) {
+    final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
@@ -2080,8 +2133,24 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ],
             ),
           ),
+          if (step != null && !isValid)
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 12,
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
         ],
       ),
+    );
+
+    if (step == null || isValid) {
+      return content;
+    }
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _goToStep(step),
+      child: content,
     );
   }
 

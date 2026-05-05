@@ -612,7 +612,10 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: () => context.push('/seller/${seller.id}'),
+                onTap: () => context.pushNamed(
+                  'sellerProfile',
+                  pathParameters: {'id': seller.id.trim()},
+                ),
                 borderRadius: BorderRadius.circular(20),
                 child: IntrinsicHeight(
                   child: Row(

@@ -456,12 +456,15 @@ class _ProductInfo extends StatelessWidget {
         const SizedBox(height: 12),
 
         // Clickable Seller Link
-        if (product.sellerId != null && product.sellerId!.isNotEmpty)
+        if (product.sellerId != null && product.sellerId!.trim().isNotEmpty)
           GestureDetector(
             onTap:
                 isLimitedAccess
                     ? onRestrictedTap
-                    : () => context.push('/seller/${product.sellerId}'),
+                    : () => context.pushNamed(
+                      'sellerProfile',
+                      pathParameters: {'id': product.sellerId!.trim()},
+                    ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
