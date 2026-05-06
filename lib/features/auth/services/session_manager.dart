@@ -420,29 +420,24 @@ class SessionManager extends StateNotifier<AuthState> {
     try {
       final identity = await _identityProvider.signInWithGoogle();
 
-      // For Google Sign-In, we use Firebase Authentication directly
-      // without custom backend verification
-      // Create a backend session using the identity data from Firebase
-      final backendUser = User(
-        id: 'firebase_${identity.email}', // Use email as unique ID since we don't have Firebase UID
-        name: identity.displayName,
+      // Exchange the Firebase idToken with the backend to get a valid session
+      final session = await _authApiService.exchangeSocialToken(
+        idToken: identity.idToken,
+        accessToken: identity.accessToken,
+        provider: identity.provider,
         email: identity.email,
-        displayName: identity.displayName,
-        role: 'buyer', // Default role for new users
+        name: identity.displayName,
         photoUrl: identity.photoUrl,
-        registrationFeePaid: false,
-      );
-
-      final session = BackendAuthSession(
-        accessToken: identity.idToken,
-        user: backendUser,
       );
 
       await _applyBackendSession(session);
       _logEvent('social_login', {'provider': 'google', 'success': 'true'});
       return true;
     } catch (e) {
-      final failure = AuthFailure.fromFirebase(e);
+      final failure =
+          e is DioException
+              ? AuthFailure.fromBackend(e)
+              : AuthFailure.fromFirebase(e);
       state = AuthState.error(failure.message);
       _logEvent('social_login', {
         'provider': 'google',

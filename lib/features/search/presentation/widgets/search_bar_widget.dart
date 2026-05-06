@@ -48,9 +48,8 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
       children: [
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-            border: Border.all(color: AppDesignSystem.outline),
-            color: AppDesignSystem.surface,
+            borderRadius: BorderRadius.circular(24),
+            color: Colors.white.withValues(alpha: 0.15),
           ),
           child: TextField(
             controller: widget.controller,

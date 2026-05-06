@@ -652,6 +652,23 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                   ),
                                   if (seller.isVerified)
                                     const Icon(Icons.verified_rounded, size: 16, color: AppDesignSystem.warmGold),
+                                                                      if (seller.registrationType == 'self-registered' && seller.approvalStatus == 'pending')
+                                                                        Container(
+                                                                          margin: const EdgeInsets.only(left: 6),
+                                                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                                          decoration: BoxDecoration(
+                                                                            color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                                                                            borderRadius: BorderRadius.circular(4),
+                                                                          ),
+                                                                          child: Text(
+                                                                            'Pending',
+                                                                            style: AppDesignSystem.labelSmall.copyWith(
+                                                                              color: AppDesignSystem.warmGold,
+                                                                              fontWeight: FontWeight.w700,
+                                                                              fontSize: 10,
+                                                                            ),
+                                                                          ),
+                                                                        ),
                                 ],
                               ),
                               const SizedBox(height: 4),

@@ -212,8 +212,9 @@ class SellerService {
   /// Get seller profile by ID with products
   static Future<SellerProfile?> getSellerProfile(String sellerId) async {
     try {
+      final encodedId = Uri.encodeComponent(sellerId);
       final response = await _apiService.get(
-        ApiConfig.getUrl('/sellers/$sellerId'),
+        ApiConfig.getUrl('/sellers/$encodedId'),
       );
       final data = response.data;
 
@@ -221,7 +222,41 @@ class SellerService {
         return SellerProfile.fromJson(data);
       }
       return null;
-    } catch (e) {
+    } catch (e, stack) {
+      if (kDebugMode) {
+        AppLogger.error('SellerService.getSellerProfile failed for id: $sellerId', e, stack);
+      }
+
+      // Attempt to return a cached seller profile if available so the
+      // UI can still open a seller page when the backend is temporarily failing.
+      try {
+        // Ensure cache is populated where possible
+        if (_cachedSellers == null || !_isCacheValid()) {
+          // Try a best-effort population from preferred categories
+          await getAllSellers();
+        }
+
+        for (final entry in (_cachedSellers ?? {}).entries) {
+          SellerItem? found;
+          for (final s in entry.value) {
+            if (s.id.toString().trim() == sellerId.toString().trim()) {
+              found = s;
+              break;
+            }
+          }
+          if (found != null) {
+            return SellerProfile(
+              seller: found,
+              products: const [],
+              followersCount: 0,
+              reportsCount: 0,
+            );
+          }
+        }
+      } catch (_) {
+        // ignore fallback errors
+      }
+
       return null;
     }
   }
@@ -415,6 +450,10 @@ class SellerItem {
   final String businessLocation;
   final String email;
   final String phone;
+  // Seller registration & approval status
+  final String registrationType; // 'admin' or 'self-registered'
+  final String approvalStatus; // 'pending', 'approved', or 'rejected'
+  final String? approvalRejectionReason; // Reason if rejected
 
   SellerItem({
     required this.id,
@@ -435,6 +474,9 @@ class SellerItem {
     this.businessLocation = 'Unknown',
     this.email = 'contact@store.com',
     this.phone = '+1-555-0123',
+    this.registrationType = 'admin',
+    this.approvalStatus = 'approved',
+    this.approvalRejectionReason,
   });
 
   factory SellerItem.fromJson(Map<String, dynamic> json) {
@@ -509,6 +551,9 @@ class SellerItem {
       businessLocation: json['businessLocation'] ?? location,
       email: json['email'] ?? '',
       phone: businessAddress['phone'] ?? json['phone'] ?? '',
+      registrationType: json['registrationType'] ?? 'admin',
+      approvalStatus: json['approvalStatus'] ?? 'approved',
+      approvalRejectionReason: json['approvalRejectionReason'],
     );
   }
 

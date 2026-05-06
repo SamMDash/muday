@@ -466,6 +466,45 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                               '(Elite Collection)',
                               style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
                             ),
+                            if (seller.registrationType == 'self-registered' && seller.approvalStatus != 'approved')
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: seller.approvalStatus == 'pending'
+                                        ? AppDesignSystem.warmGold.withValues(alpha: 0.15)
+                                        : Colors.red.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        seller.approvalStatus == 'pending'
+                                            ? Icons.schedule_rounded
+                                            : Icons.cancel_rounded,
+                                        size: 12,
+                                        color: seller.approvalStatus == 'pending'
+                                            ? AppDesignSystem.warmGold
+                                            : Colors.red,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        seller.approvalStatus == 'pending'
+                                            ? 'Pending Verification'
+                                            : 'Verification Rejected',
+                                        style: AppDesignSystem.labelSmall.copyWith(
+                                          color: seller.approvalStatus == 'pending'
+                                              ? AppDesignSystem.warmGold
+                                              : Colors.red,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ],

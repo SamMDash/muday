@@ -45,6 +45,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void initState() {
     super.initState();
 
+    // Always reset to "all" category when search screen opens
+    _selectedBrand = null;
+    _selectedCategory = null;
+    _filters = const SearchFilters(); // Reset all filters
+
     // Initialize with provided values
     if (widget.initialQuery != null) {
       _query = widget.initialQuery!;
