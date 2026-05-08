@@ -51,11 +51,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "653942563454-4q6sd365j4knrfc4g4fumk4d94vd4t9j.apps.googleusercontent.com",
+          "client_id": "653942563454-7ps2krhbcfotd6nso2efa5pbq95eb77b.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.hibir.zemen.debug",
-            "certificate_hash": "3149b1a57f25bf7c6511e3a0464d458b6455d285"
+            "certificate_hash": "aabf743e9ec2c205f2ccce2f2d14d65857a8c818"
           }
         },
         {

@@ -49,6 +49,7 @@ import 'features/notifications/presentation/screens/push_notifications_screen.da
 import 'features/notifications/presentation/screens/notify_me_list_screen.dart'; // Added import for NotifyMeListScreen
 import 'features/profile/presentation/screens/gift_cards_screen.dart'; // Added import for GiftCardsScreen
 import 'features/help/presentation/screens/help_center_screen.dart';
+import 'shared/presentation/screens/legal_document_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 import 'package:zemen/app/config/config.dart';
@@ -687,6 +688,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/help-center',
         name: 'helpCenter',
         builder: (context, state) => const HelpCenterScreen(),
+      ),
+      // Legal document routes (deep links)
+      GoRoute(
+        path: '/legal/privacy',
+        name: 'privacyPolicy',
+        builder: (context, state) => const LegalDocumentScreen(
+          assetPath: 'assets/legal/privacy_policy.md',
+          title: 'Privacy Policy',
+        ),
+      ),
+      GoRoute(
+        path: '/legal/about',
+        name: 'about',
+        builder: (context, state) => const LegalDocumentScreen(
+          assetPath: 'assets/legal/about.md',
+          title: 'About',
+        ),
+      ),
+      GoRoute(
+        path: '/legal/terms',
+        name: 'termsOfService',
+        builder: (context, state) => const LegalDocumentScreen(
+          assetPath: 'assets/legal/terms_of_service.md',
+          title: 'Terms of Service',
+        ),
       ),
     ],
   );

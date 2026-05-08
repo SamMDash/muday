@@ -393,7 +393,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                       alignment: WrapAlignment.center,
                       children: [
                         GestureDetector(
-                          onTap: () => _openLink('https://zemen.com/terms'),
+                          onTap: () => context.push('/legal/terms'),
                           child: Text(
                             'Terms of Service'.toUpperCase(),
                             style: TextStyle(
@@ -406,7 +406,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                           ),
                         ),
                         GestureDetector(
-                          onTap: () => _openLink('https://zemen.com/privacy'),
+                          onTap: () => context.push('/legal/privacy'),
                           child: Text(
                             'Privacy Policy'.toUpperCase(),
                             style: TextStyle(
