@@ -390,6 +390,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                                   )
                                 : null,
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           onSubmitted: _onSearchSubmitted,

@@ -17,6 +17,7 @@ import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/services/auth_state.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
 import 'features/checkout/presentation/screens/payment_method_screen.dart';
@@ -144,6 +145,17 @@ void main() async {
 /// Initialize all app services and configurations
 Future<void> _initializeApp() async {
   _configureSilentLogging();
+
+  // Initialize Supabase for backend services (optional migration target)
+  try {
+    await Supabase.initialize(
+      url: 'https://ulfgvytuwqztuvtlkdgv.supabase.co',
+      anonKey: 'sb_publishable_2qeyAh3bO5Cod3tpabD7qg_hpxrlqyk',
+    );
+    log('Supabase initialized successfully');
+  } catch (e) {
+    log('Supabase initialization failed - continuing startup: $e');
+  }
 
   // Initialize SharedPreferences first (needed by other services)
   await _initializeSharedPreferences();

@@ -379,6 +379,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                         )
                         : null,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
               style: AppDesignSystem.bodyMedium,

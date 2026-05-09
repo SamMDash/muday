@@ -90,6 +90,7 @@ dependencies:
   logging: ^1.2.0
   flutter_colorpicker: ^1.1.0  # Full spectrum color picker
   syncfusion_flutter_charts: ^31.1.17
+  supabase_flutter: ^2.12.4
 
 dev_dependencies:
   flutter_test:
