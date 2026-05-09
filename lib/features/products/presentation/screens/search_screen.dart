@@ -368,7 +368,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       child: Container(
                         height: 48,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
                         ),
                         child: TextField(
@@ -377,11 +377,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                           style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
                           decoration: InputDecoration(
                             hintText: 'Search heritage designs...',
-                            hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.5)),
-                            prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant),
+                            hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7)),
+                            prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant),
                             suffixIcon: _searchController.text.isNotEmpty
                                 ? IconButton(
-                                    icon: const Icon(Icons.close_rounded, size: 20, color: AppDesignSystem.warmBrown),
+                                    icon: Icon(Icons.close_rounded, size: 20, color: AppDesignSystem.onSurfaceVariant),
                                     onPressed: () {
                                       _searchController.clear();
                                       _searchSuggestions.clear();

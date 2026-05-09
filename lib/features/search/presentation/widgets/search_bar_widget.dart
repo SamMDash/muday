@@ -48,8 +48,8 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
       children: [
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
+            color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
           ),
           child: TextField(
             controller: widget.controller,
@@ -64,24 +64,23 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 color: AppDesignSystem.onSurfaceVariant,
                 size: AppDesignSystem.iconSizeMD,
               ),
-              suffixIcon:
-                  widget.controller.text.isNotEmpty
-                      ? IconButton(
-                        onPressed: () {
-                          widget.controller.clear();
-                          widget.onSubmitted('');
-                        },
-                        icon: Icon(
-                          Icons.clear,
-                          color: AppDesignSystem.onSurfaceVariant,
-                          size: AppDesignSystem.iconSizeSM,
-                        ),
-                      )
-                      : null,
+              suffixIcon: widget.controller.text.isNotEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        widget.controller.clear();
+                        widget.onSubmitted('');
+                      },
+                      icon: Icon(
+                        Icons.clear,
+                        color: AppDesignSystem.onSurfaceVariant,
+                        size: AppDesignSystem.iconSizeSM,
+                      ),
+                    )
+                  : null,
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceMD,
-                vertical: AppDesignSystem.spaceSM,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
               ),
             ),
             style: AppDesignSystem.bodyMedium,

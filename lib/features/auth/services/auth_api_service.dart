@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:zemen/app/config/config.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/core/services/http/default_http_client.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/features/profile/data/models/user.dart';
@@ -26,6 +27,7 @@ class AuthApiService {
     : _httpClient = httpClient ?? DefaultHttpClient.instance;
 
   final DefaultHttpClient _httpClient;
+  final ModuleLogger _logger = AppLogger.getModuleLogger('AuthApiService');
   final String _baseUrl = ApiConfig.authUrl;
 
   Future<BackendAuthSession> login({
@@ -107,6 +109,11 @@ class AuthApiService {
     String? accessToken,
     String? photoUrl,
   }) async {
+    _logger.i(
+      'Exchanging social token with backend: provider=$provider, '
+      'idTokenLength=${idToken.length}, email=$email',
+    );
+
     final payload = <String, dynamic>{
       'idToken': idToken,
       'provider': provider,
@@ -118,12 +125,26 @@ class AuthApiService {
       payload['accessToken'] = accessToken;
     }
 
-    final response = await _httpClient.post(
-      '$_baseUrl/social-login',
-      data: payload,
-    );
+    Response response;
+    try {
+      response = await _httpClient.post(
+        '$_baseUrl/social-login',
+        data: payload,
+      );
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final data = e.response?.data;
+      _logger.e(
+        'Social token exchange failed: status=$status, data=$data',
+        error: e,
+      );
+      rethrow;
+    }
+
+    _logger.i('Social token exchange response status: ${response.statusCode}');
 
     if (response.statusCode == null || response.statusCode! < 200 || response.statusCode! >= 300) {
+      _logger.w('Unexpected social-login response: status=${response.statusCode}, body=${response.data}');
       throw DioException(
         requestOptions: response.requestOptions,
         response: response,

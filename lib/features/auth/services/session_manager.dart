@@ -418,7 +418,12 @@ class SessionManager extends StateNotifier<AuthState> {
   Future<bool> signInWithGoogle() async {
     state = state.withLoading();
     try {
+      _logger.i('Google sign-in started');
       final identity = await _identityProvider.signInWithGoogle();
+      _logger.i(
+        'Google identity acquired: email=${identity.email}, '
+        'provider=${identity.provider}, idTokenLength=${identity.idToken.length}',
+      );
 
       // Exchange the Firebase idToken with the backend to get a valid session
       final session = await _authApiService.exchangeSocialToken(
@@ -431,9 +436,11 @@ class SessionManager extends StateNotifier<AuthState> {
       );
 
       await _applyBackendSession(session);
+      _logger.i('Google sign-in completed successfully');
       _logEvent('social_login', {'provider': 'google', 'success': 'true'});
       return true;
     } catch (e) {
+      _logger.e('Google sign-in failed in SessionManager', error: e);
       final failure =
           e is DioException
               ? AuthFailure.fromBackend(e)

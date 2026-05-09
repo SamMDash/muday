@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
@@ -53,20 +54,34 @@ class GoogleSignInWrapper {
 
       final GoogleSignInAccount googleUser = await _authenticateWithRetry();
 
-      // Get Google authentication tokens
+      // Get Google authentication tokens (getter is synchronous in this plugin)
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
-      // Create Firebase credential using the ID token directly
-      final credential = firebase_auth.GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-        // Note: accessToken may not be available in GoogleSignIn 7.x
-      );
+      final String? idToken = googleAuth.idToken;
+
+      if (idToken == null || idToken.isEmpty) {
+        // No ID token available — this commonly indicates a configuration issue
+        // (missing SHA fingerprints or incorrect client IDs). Provide a clear
+        // actionable error message for the developer/user.
+        return GoogleSignInResult(
+          success: false,
+          errorMessage:
+              'Google did not return an ID token. Ensure your Android SHA-1/256 fingerprints are registered and google-services.json / GoogleService-Info.plist match the Firebase project.',
+          idToken: null,
+          accessToken: null,
+          displayName: googleUser.displayName,
+          email: googleUser.email,
+          photoUrl: googleUser.photoUrl,
+        );
+      }
+
+      // Create Firebase credential using the ID token
+      final firebase_auth.AuthCredential credential =
+          firebase_auth.GoogleAuthProvider.credential(idToken: idToken);
 
       // Sign in to Firebase
       try {
-        final userCredential = await _firebaseAuth.signInWithCredential(
-          credential,
-        );
+        final userCredential = await _firebaseAuth.signInWithCredential(credential);
         final user = userCredential.user;
 
         if (user == null) {
@@ -81,8 +96,9 @@ class GoogleSignInWrapper {
           );
         }
 
-        // Get id token for backend authentication (use Firebase token)
-        final idToken = await user.getIdToken();
+        // Force refresh so backend gets a fresh Firebase token.
+        final idToken = await user.getIdToken(true);
+        _logTokenClaimsForDebug(idToken);
 
         return GoogleSignInResult(
           success: true,
@@ -121,6 +137,43 @@ class GoogleSignInWrapper {
     } finally {
       _isSigningIn = false;
     }
+  }
+
+  void _logTokenClaimsForDebug(String? idToken) {
+    if (idToken == null || idToken.isEmpty) {
+      _logger.w('Firebase ID token is empty after Google sign-in');
+      return;
+    }
+
+    try {
+      final parts = idToken.split('.');
+      if (parts.length != 3) {
+        _logger.w('Firebase ID token has unexpected JWT format');
+        return;
+      }
+
+      final payload = _decodeBase64Url(parts[1]);
+      final Map<String, dynamic> claims =
+          jsonDecode(payload) as Map<String, dynamic>;
+
+      _logger.i(
+        'Firebase token claims: '
+        'aud=${claims['aud']}, '
+        'iss=${claims['iss']}, '
+        'sub=${claims['sub']}, '
+        'provider=${claims['firebase'] is Map ? (claims['firebase'] as Map)['sign_in_provider'] : 'unknown'}',
+      );
+    } catch (e) {
+      _logger.w('Failed to decode Firebase ID token claims: $e');
+    }
+  }
+
+  String _decodeBase64Url(String input) {
+    var normalized = input.replaceAll('-', '+').replaceAll('_', '/');
+    while (normalized.length % 4 != 0) {
+      normalized += '=';
+    }
+    return utf8.decode(base64.decode(normalized));
   }
 
   Future<GoogleSignInAccount> _authenticateWithRetry() async {

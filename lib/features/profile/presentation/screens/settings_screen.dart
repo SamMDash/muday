@@ -8,6 +8,10 @@ import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/core/persistence/local_persistence_manager.dart';
+import 'package:zemen/core/persistence/image_cache_manager.dart';
+import 'package:zemen/core/database/app_database.dart';
+import 'package:zemen/core/sync/connectivity_handler.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -19,11 +23,33 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _privacyChoicesEnabled = true;
   bool _isSavingPrivacyPreference = false;
+  bool _isProcessing = false;
 
   @override
   void initState() {
     super.initState();
     _loadPrivacyPreference();
+  }
+
+  /// Stat row widget (reused locally)
+  Widget _statRow(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: AppDesignSystem.bodyMedium),
+          Text(value, style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  /// Format bytes to human readable
+  String _formatBytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
   }
 
   Future<void> _loadPrivacyPreference() async {
@@ -169,11 +195,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         subtitle: 'Set your country, language, and currency',
                         onTap: () => context.push('/country-region'),
                       ),
-                      _buildSettingItem(
-                        icon: Icons.offline_bolt_outlined,
-                        title: 'Offline Data & Cache',
-                        subtitle: 'View sync status and clear offline cache',
-                        onTap: () => context.push('/cache-management'),
+                      _buildSectionLabel(context, 'Offline Data & Cache'),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: _buildOfflineCacheCard(),
                       ),
 
                       _buildPrivacyCard(),
@@ -186,6 +211,139 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildOfflineCacheCard() {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: Future.wait([
+        LocalPersistenceManager.instance.getCacheStats(),
+        AppDatabase.instance.getDatabaseStats(),
+      ]).then((list) => {
+        'cache': list[0],
+        'db': list[1],
+      }),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Card(
+            child: Padding(
+              padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+
+        final cache = (snapshot.data?['cache'] ?? {}) as Map<String, dynamic>;
+        final db = (snapshot.data?['db'] ?? {}) as Map<String, dynamic>;
+        final hitRate = ((cache['hitRate'] as double? ?? 0.0) * 100).toStringAsFixed(1);
+        final totalEntries = cache['totalEntries'] ?? 0;
+        final totalSize = cache['totalSizeBytes'] ?? 0;
+        final pendingSync = db['pendingSync'] ?? 0;
+        final isOnline = ConnectivityHandler.instance.isOnline;
+
+        return Card(
+          child: Padding(
+            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isOnline ? AppDesignSystem.success : AppDesignSystem.error,
+                      ),
+                    ),
+                    SizedBox(width: AppDesignSystem.spaceSM),
+                    Text(
+                      isOnline ? 'Online' : 'Offline',
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        color: isOnline ? AppDesignSystem.success : AppDesignSystem.error,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text('Pending sync: $pendingSync', style: AppDesignSystem.bodySmall),
+                  ],
+                ),
+                SizedBox(height: AppDesignSystem.spaceMD),
+                _statRow('Cache Hit Rate', '$hitRate%'),
+                _statRow('Cached Entries', '$totalEntries'),
+                _statRow('Cache Size', _formatBytes(totalSize as int? ?? 0)),
+                SizedBox(height: AppDesignSystem.spaceMD),
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _isProcessing ? null : _clearImageCache,
+                      icon: const Icon(Icons.image),
+                      label: const Text('Clear Image Cache'),
+                      style: ElevatedButton.styleFrom(backgroundColor: AppDesignSystem.warmGold),
+                    ),
+                    SizedBox(width: AppDesignSystem.spaceSM),
+                    OutlinedButton.icon(
+                      onPressed: _isProcessing ? null : _clearAllOfflineData,
+                      icon: const Icon(Icons.delete_sweep),
+                      label: const Text('Clear All Data'),
+                      style: OutlinedButton.styleFrom(foregroundColor: AppDesignSystem.error),
+                    ),
+                    if (_isProcessing) ...[
+                      SizedBox(width: AppDesignSystem.spaceSM),
+                      SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    ]
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _clearImageCache() async {
+    setState(() => _isProcessing = true);
+    try {
+      await ImageCacheManager.instance.clearCache();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Image cache cleared')));
+      setState(() {});
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  Future<void> _clearAllOfflineData() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear All Offline Data?'),
+        content: const Text('This will remove cached products, cart items, wishlist and search history.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Clear All', style: TextStyle(color: Colors.red))),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      await AppDatabase.instance.clearAllUserData();
+      await LocalPersistenceManager.instance.clearAllCache();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('All offline data cleared')));
+      setState(() {});
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
   }
 
   Widget _buildAppBar(BuildContext context, int cartCount) {
