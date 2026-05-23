@@ -156,7 +156,7 @@ serve(async (req: Request) => {
         console.log("Updating registration fee for user:", userId);
         
         await supabase
-          .from('users')
+          .from('buyer_profiles')
           .update({
             registration_fee_paid: true,
             registration_payment_method: 'telebirr',

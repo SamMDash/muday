@@ -33,8 +33,8 @@ serve(async (req) => {
     }
 
     const { data: profile, error: profileError } = await supabase
-      .from('users')
-      .select('*')
+      .from('profiles')
+      .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -56,25 +56,45 @@ serve(async (req) => {
       'User';
 
     const { data: insertedProfile, error: insertError } = await supabase
-      .from('users')
+      .from('profiles')
       .insert({
         id: user.id,
         email: user.email,
         name,
         display_name: name,
         role: 'buyer',
-        registration_fee_paid: false,
         created_at: new Date().toISOString(),
       })
-      .select('*')
-      .single();
+      .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
+      .maybeSingle();
 
     if (insertError) {
       throw insertError;
     }
 
+    // Initialize buyer_profile
+    try {
+      await supabase.from('buyer_profiles').insert({
+        id: user.id,
+        registration_fee_paid: false,
+      });
+    } catch (_) {
+      // Ignore if already exists
+    }
+
+    // Refetch to get the fully populated profile with joins
+    const { data: finalProfile, error: finalError } = await supabase
+      .from('profiles')
+      .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
+      .eq('id', user.id)
+      .single();
+
+    if (finalError) {
+      throw finalError;
+    }
+
     return new Response(
-      JSON.stringify({ success: true, user: insertedProfile }),
+      JSON.stringify({ success: true, user: finalProfile }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
