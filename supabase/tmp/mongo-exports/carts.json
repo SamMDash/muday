@@ -1,0 +1,100 @@
+[
+  {
+    "_id": "69ac44329823e8e28a5e9e39",
+    "user": "6842eae1b40f63bb8a88aa05",
+    "cartItems": [
+      {
+        "product": "69ad46408aaa0a0e1a0cadc3",
+        "qty": 1,
+        "_id": "69d9d6354b251f3daa850338"
+      }
+    ],
+    "updatedAt": "2026-03-07T15:28:50.844Z",
+    "__v": 33,
+    "discountAmount": 0
+  },
+  {
+    "_id": "69ad13b24c3e0915de6264bb",
+    "user": "69ad13a04c3e0915de6264a7",
+    "cartItems": [],
+    "updatedAt": "2026-03-08T06:14:10.137Z",
+    "__v": 2,
+    "discountAmount": 0
+  },
+  {
+    "_id": "69ad4a0c8aaa0a0e1a0caf67",
+    "user": "69ad4a008aaa0a0e1a0caf5f",
+    "cartItems": [],
+    "discountAmount": 0,
+    "updatedAt": "2026-03-08T10:06:04.130Z",
+    "__v": 0
+  },
+  {
+    "_id": "69ad4bc78aaa0a0e1a0cb053",
+    "user": "69ad4bc28aaa0a0e1a0cb043",
+    "cartItems": [],
+    "discountAmount": 0,
+    "updatedAt": "2026-03-08T10:13:27.523Z",
+    "__v": 6
+  },
+  {
+    "_id": "69b2c867aed0924af2b598dc",
+    "user": "69b2c852aed0924af2b598c2",
+    "cartItems": [],
+    "discountAmount": 0,
+    "updatedAt": "2026-03-12T14:06:31.006Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c656176a251967fe28a8a5",
+    "user": "69c655fb6a251967fe28a87c",
+    "cartItems": [
+      {
+        "product": "69ad61978aaa0a0e1a0cb68e",
+        "qty": 1,
+        "_id": "69c7f6655d418a5f9e8e14d6"
+      }
+    ],
+    "discountAmount": 0,
+    "updatedAt": "2026-03-27T10:04:07.401Z",
+    "__v": 1
+  },
+  {
+    "_id": "69e78b9c7224a5f121878cf8",
+    "user": "69e610442cb01a0241599075",
+    "cartItems": [
+      {
+        "product": "69ad5d438aaa0a0e1a0cb520",
+        "qty": 1,
+        "_id": "69fe8a99d6365f350d8d0d50"
+      }
+    ],
+    "discountAmount": 0,
+    "updatedAt": "2026-04-21T14:37:16.728Z",
+    "__v": 9
+  },
+  {
+    "_id": "69e798f29fd988dbf2ad823b",
+    "user": "69e798ea9fd988dbf2ad822f",
+    "cartItems": [],
+    "discountAmount": 0,
+    "updatedAt": "2026-04-21T15:34:10.130Z",
+    "__v": 0
+  },
+  {
+    "_id": "69ecc03def457f4777e926ef",
+    "user": "69ecc034ef457f4777e926dc",
+    "cartItems": [],
+    "discountAmount": 0,
+    "updatedAt": "2026-04-25T13:23:09.005Z",
+    "__v": 0
+  },
+  {
+    "_id": "69fcbb19baf68a9a6bb2830f",
+    "user": "69fcbb15baf68a9a6bb282fe",
+    "cartItems": [],
+    "discountAmount": 0,
+    "updatedAt": "2026-05-07T16:17:29.626Z",
+    "__v": 0
+  }
+]

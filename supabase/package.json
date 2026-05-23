@@ -1,0 +1,15 @@
+{
+  "name": "zemen-supabase-migration",
+  "version": "1.0.0",
+  "description": "Helper scripts to migrate data from MongoDB to Supabase",
+  "main": "index.js",
+  "scripts": {
+    "export": "node scripts/exportMongoCollections.js",
+    "import": "node scripts/importToSupabase.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "mongoose": "^8.0.0",
+    "uuid": "^9.0.1"
+  }
+}

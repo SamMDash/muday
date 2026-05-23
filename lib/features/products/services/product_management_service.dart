@@ -1,0 +1,164 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/app/config/config.dart';
+
+final logger = AppLogger.getModuleLogger('ProductMgmt');
+
+final productManagementServiceProvider = Provider<ProductManagementService>((
+  ref,
+) {
+  return ProductManagementService(
+    client: Supabase.instance.client,
+    productService: ref.read(productServiceProvider),
+  );
+});
+
+class ProductManagementService {
+  final SupabaseClient _client;
+
+  ProductManagementService({
+    SupabaseClient? client,
+    ProductService? productService,
+  }) : _client = client ?? Supabase.instance.client;
+
+  /// Add a new product
+  Future<Product> addProduct(Map<String, dynamic> productData) async {
+    try {
+      final user = _client.auth.currentUser;
+      if (user == null) throw Exception('Not authenticated');
+
+      // Ensure the product is set to pending status when created
+      productData['status'] = 'pending';
+      productData['seller_id'] = user.id;
+
+      final response =
+          await _client.from('products').insert(productData).select().single();
+      return Product.fromJson(response);
+    } catch (e) {
+      logger.e('Add product error in Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Update an existing product
+  Future<Product> updateProduct(
+    String productId,
+    Map<String, dynamic> productData,
+  ) async {
+    try {
+      final response =
+          await _client
+              .from('products')
+              .update(productData)
+              .eq('id', productId)
+              .select()
+              .single();
+      return Product.fromJson(response);
+    } catch (e) {
+      logger.e('Update product error in Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Delete a product
+  Future<bool> deleteProduct(String productId) async {
+    try {
+      await _client.from('products').delete().eq('id', productId);
+      return true;
+    } catch (e) {
+      logger.e('Delete product error in Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Update product status (approve/reject)
+  Future<Product> updateProductStatus(
+    String productId,
+    String status, [
+    String? rejectionReason,
+  ]) async {
+    try {
+      final data = {
+        'status': status,
+        if (rejectionReason != null) 'rejection_reason': rejectionReason,
+        if (status == 'approved')
+          'approved_at': DateTime.now().toIso8601String(),
+      };
+
+      final response =
+          await _client
+              .from('products')
+              .update(data)
+              .eq('id', productId)
+              .select()
+              .single();
+      return Product.fromJson(response);
+    } catch (e) {
+      logger.e('Update product status error in Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Get seller products
+  Future<List<Product>> getSellerProducts(String sellerId) async {
+    try {
+      final response = await _client
+          .from('products')
+          .select()
+          .eq('seller_id', sellerId)
+          .order('created_at', ascending: false);
+
+      final List<dynamic> data = response;
+      return data.map((json) => Product.fromJson(json)).toList();
+    } catch (e) {
+      logger.e('Error fetching seller products from Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Upload image to Cloudinary
+  Future<String> uploadProductImage(File file) async {
+    try {
+      final cloudName = CloudinaryConfig.cloudName;
+      final uploadPreset = CloudinaryConfig.productUploadPreset;
+      
+      if (cloudName.isEmpty) {
+        throw Exception('Cloudinary Cloud Name is not configured in .env');
+      }
+
+      final url = Uri.parse('https://api.cloudinary.com/v1_1/$cloudName/image/upload');
+      
+      final request = http.MultipartRequest('POST', url)
+        ..fields['upload_preset'] = uploadPreset
+        ..files.add(await http.MultipartFile.fromPath('file', file.path));
+
+      final response = await request.send();
+      final responseData = await response.stream.toBytes();
+      final responseString = String.fromCharCodes(responseData);
+      final jsonResponse = jsonDecode(responseString);
+
+      if (response.statusCode == 200) {
+        // We can store the full secure_url or just the public_id
+        // Storing the full URL is safer for cross-platform compatibility
+        return jsonResponse['secure_url'];
+      } else {
+        throw Exception('Cloudinary upload failed: ${jsonResponse['error']['message']}');
+      }
+    } catch (e) {
+      logger.e('Error uploading product image to Cloudinary: $e');
+      rethrow;
+    }
+  }
+
+  Future<String> uploadProductImageFromXFile(XFile xFile) async {
+    return await uploadProductImage(File(xFile.path));
+  }
+}
+

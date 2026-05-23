@@ -1,0 +1,468 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/cart/data/models/cart_item.dart';
+import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/marketing/data/models/coupon_models.dart';
+import 'package:zemen/features/marketing/services/marketing_service.dart';
+import 'package:uuid/uuid.dart';
+import '../../../auth/services/auth_service.dart';
+import '../../../../core/sync/sync_manager.dart';
+import '../../utils/cart_storage.dart';
+import '../../services/cart_service.dart';
+
+/// CartState holds the current state of the cart, including items, loading, and error info
+class CartState {
+  final List<CartItem> items;
+  final CouponApplication? appliedCoupon;
+  final bool isLoading;
+  final String? error;
+
+  CartState({
+    this.items = const [],
+    this.appliedCoupon,
+    this.isLoading = false,
+    this.error,
+  });
+
+  CartState copyWith({
+    List<CartItem>? items,
+    CouponApplication? appliedCoupon,
+    bool? isLoading,
+    String? error,
+  }) {
+    return CartState(
+      items: items ?? this.items,
+      appliedCoupon: appliedCoupon ?? this.appliedCoupon,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+    );
+  }
+
+  double get subtotal =>
+      items.fold(0, (sum, item) => sum + (item.price * item.quantity));
+
+  double get discountAmount => appliedCoupon?.discountAmount ?? 0;
+
+  double get total => subtotal - discountAmount;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CartState &&
+          runtimeType == other.runtimeType &&
+          items == other.items &&
+          appliedCoupon == other.appliedCoupon &&
+          isLoading == other.isLoading &&
+          error == other.error;
+
+  @override
+  int get hashCode => Object.hash(items, appliedCoupon, isLoading, error);
+}
+
+// Provider for CartService
+final cartServiceProvider = Provider<CartService>((ref) {
+  return CartService();
+});
+
+// Creating the provider
+final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((
+  ref,
+) {
+  final cartService = ref.watch(cartServiceProvider);
+  return CartNotifier(ref, cartService);
+});
+
+class CartNotifier extends StateNotifier<CartState> {
+  CartNotifier(this._ref, this._cartService) : super(CartState()) {
+    _loadInitialCart();
+  }
+
+  final Ref _ref;
+  final CartService _cartService;
+  final SyncManager _syncManager = SyncManager.instance;
+
+  // UUID for generating unique cart item IDs
+  final _uuid = Uuid();
+
+  /// Load cart on initialization - starts with local storage
+  Future<void> _loadInitialCart() async {
+    try {
+      final localItems = await CartStorage.getLocalCart();
+      if (localItems.isNotEmpty) {
+        state = CartState(items: localItems);
+      }
+      // Then try to fetch from server to sync
+      await fetchCart();
+    } catch (e) {
+      state = state.copyWith(error: 'Failed to load cart: $e');
+    }
+  }
+
+  // Get cart items
+  List<CartItem> get cartItems => state.items;
+
+  // Get cart total
+  double get cartTotal => state.total;
+
+  // Fetch cart data from Supabase or local storage
+  Future<void> fetchCart() async {
+    // Don't set isLoading if we already have items to prevent UI flicker
+    if (state.items.isEmpty) {
+      state = state.copyWith(isLoading: true);
+    }
+
+    try {
+      final authState = _ref.read(authServiceProvider);
+
+      if (!authState.isAuthenticated) {
+        // User not signed in - just use local storage
+        final localItems = await CartStorage.getLocalCart();
+        final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
+        state = CartState(items: cleanItems, isLoading: false);
+        return;
+      }
+
+      final cartData = await _cartService.getCart();
+
+      if (cartData != null && cartData['cart_items'] != null) {
+        final cartItems = cartData['cart_items'] as List;
+
+        final serverItems =
+            cartItems
+                .map((json) {
+                  try {
+                    // Map Supabase fields to CartItem
+                    return CartItem.fromJson({
+                      ...json,
+                      'id': json['id'] ?? _uuid.v4(),
+                      'productId': json['product_id'],
+                      'quantity': json['qty'],
+                    });
+                  } catch (e) {
+                    return null;
+                  }
+                })
+                .whereType<CartItem>()
+                .toList();
+
+        // Filter out corrupted server items
+        final cleanServerItems = _filterCorruptedItems(serverItems);
+
+        // Merge server items with local items
+        final mergedItems = await _mergeWithServerCart(
+          cleanServerItems,
+        );
+
+        state = CartState(items: mergedItems);
+
+        // Update local storage with merged items
+        await CartStorage.saveLocalCart(mergedItems);
+      } else {
+        // No server items, just use local items
+        final localItems = await CartStorage.getLocalCart();
+        final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
+        state = CartState(items: cleanItems);
+      }
+    } catch (e) {
+      // Fall back to local storage
+      final localItems = await CartStorage.getLocalCart();
+      final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
+      state = state.copyWith(items: cleanItems, isLoading: false);
+    }
+  }
+
+  /// Add item to cart
+  Future<void> addItem(Product product, {int quantity = 1}) async {
+    final authState = _ref.read(authServiceProvider);
+    
+    // Update local state first for instant UI response
+    final existingIndex = state.items.indexWhere(
+      (item) => item.productId == product.id,
+    );
+
+    List<CartItem> updatedItems = List.from(state.items);
+
+    if (existingIndex != -1) {
+      final existingItem = updatedItems[existingIndex];
+      updatedItems[existingIndex] = existingItem.copyWith(
+        quantity: existingItem.quantity + quantity,
+      );
+    } else {
+      updatedItems.add(
+        CartItem(
+          id: _uuid.v4(),
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: quantity,
+          imageUrl: product.imageUrl,
+          description: product.description,
+          category: product.category,
+          brand: product.brand,
+          countInStock: product.countInStock,
+          numReviews: product.numReviews,
+          rating: product.rating,
+          manufacturer: product.manufacturer,
+          discount: product.discountPercentage,
+          isNew: product.isNew,
+          color: const [],
+          images: product.images,
+        ),
+      );
+    }
+
+    state = state.copyWith(items: updatedItems);
+    await CartStorage.saveLocalCart(updatedItems);
+
+    // Sync with Supabase if authenticated
+    if (authState.isAuthenticated) {
+      try {
+        await _cartService.addToCart(product.id, quantity);
+      } catch (e) {
+        // Queue for background sync if online sync fails
+        await _queueCartWrite(
+          endpoint: 'cart/add',
+          method: 'POST',
+          data: {'productId': product.id, 'quantity': quantity},
+        );
+      }
+    }
+  }
+
+  /// Remove item from cart
+  Future<void> removeItem(String productId) async {
+    final authState = _ref.read(authServiceProvider);
+    
+    final updatedItems = state.items.where(
+      (item) => item.productId != productId,
+    ).toList();
+
+    state = state.copyWith(items: updatedItems);
+    await CartStorage.saveLocalCart(updatedItems);
+
+    if (authState.isAuthenticated) {
+      try {
+        await _cartService.removeFromCart(productId);
+      } catch (e) {
+        await _queueCartWrite(
+          endpoint: 'cart/remove',
+          method: 'DELETE',
+          data: {'productId': productId},
+        );
+      }
+    }
+  }
+
+  /// Update item quantity
+  Future<void> updateQuantity(String productId, int quantity) async {
+    final authState = _ref.read(authServiceProvider);
+    
+    final updatedItems = state.items.map((item) {
+      if (item.productId == productId) {
+        return item.copyWith(quantity: quantity);
+      }
+      return item;
+    }).where((item) => item.quantity > 0).toList();
+
+    state = state.copyWith(items: updatedItems);
+    await CartStorage.saveLocalCart(updatedItems);
+
+    if (authState.isAuthenticated) {
+      try {
+        await _cartService.updateQuantity(productId, quantity);
+      } catch (e) {
+        await _queueCartWrite(
+          endpoint: 'cart/update',
+          method: 'PUT',
+          data: {'productId': productId, 'quantity': quantity},
+        );
+      }
+    }
+  }
+
+  /// Increase quantity by 1
+  Future<void> increaseQuantity(String productId) async {
+    final item = state.items.firstWhere((item) => item.productId == productId);
+    await updateQuantity(productId, item.quantity + 1);
+  }
+
+  /// Decrease quantity by 1
+  Future<void> decreaseQuantity(String productId) async {
+    final item = state.items.firstWhere((item) => item.productId == productId);
+    if (item.quantity > 1) {
+      await updateQuantity(productId, item.quantity - 1);
+    } else {
+      await removeItem(productId);
+    }
+  }
+
+  /// Remove item from cart (alias for compatibility)
+  Future<void> removeFromCart(String productId) async {
+    await removeItem(productId);
+  }
+
+  /// Add item to cart (compatibility alias for CartItem)
+  Future<void> addToCart(CartItem item) async {
+    // Convert CartItem to Product-like data for addItem
+    final authState = _ref.read(authServiceProvider);
+    
+    final updatedItems = List<CartItem>.from(state.items);
+    final index = updatedItems.indexWhere((i) => i.productId == item.productId);
+    
+    if (index != -1) {
+      updatedItems[index] = updatedItems[index].copyWith(
+        quantity: updatedItems[index].quantity + item.quantity,
+      );
+    } else {
+      updatedItems.add(item);
+    }
+
+    state = state.copyWith(items: updatedItems);
+    await CartStorage.saveLocalCart(updatedItems);
+
+    if (authState.isAuthenticated) {
+      try {
+        await _cartService.addToCart(item.productId, item.quantity);
+      } catch (e) {
+        await _queueCartWrite(
+          endpoint: 'cart/add',
+          method: 'POST',
+          data: {'productId': item.productId, 'quantity': item.quantity},
+        );
+      }
+    }
+  }
+
+  /// Clear cart
+  Future<void> clearCart() async {
+    final authState = _ref.read(authServiceProvider);
+    
+    state = state.copyWith(items: []);
+    await CartStorage.saveLocalCart([]);
+
+    if (authState.isAuthenticated) {
+      try {
+        await _cartService.clearCart();
+      } catch (e) {
+        await _queueCartWrite(
+          endpoint: 'cart/clear',
+          method: 'DELETE',
+        );
+      }
+    }
+  }
+
+  /// Apply a discount coupon
+  Future<void> applyCoupon(String code) async {
+    state = state.copyWith(isLoading: true);
+    
+    try {
+      final authState = _ref.read(authServiceProvider);
+      if (!authState.isAuthenticated) {
+        state = state.copyWith(isLoading: false, error: 'Authentication required to apply coupons');
+        return;
+      }
+
+      // We'll use MarketingService for coupon validation
+      final marketingService = MarketingService.instance;
+      final result = await marketingService.applyCoupon(
+        couponCode: code,
+        orderValue: state.subtotal,
+        productIds: state.items.map((e) => e.productId).toList(),
+        userId: authState.user!.id,
+      );
+
+      if (result.isSuccessful) {
+        state = state.copyWith(
+          isLoading: false,
+          appliedCoupon: result,
+          error: null,
+        );
+      } else {
+        state = state.copyWith(isLoading: false, error: result.errorMessage);
+      }
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: 'Failed to apply coupon');
+    }
+  }
+
+  /// Remove applied discount
+  void removeCoupon() {
+    state = state.copyWith(appliedCoupon: null);
+  }
+
+  /// Sync local cart items to server after login
+  Future<void> syncLocalCartToServer() async {
+    final authState = _ref.read(authServiceProvider);
+    if (!authState.isAuthenticated) return;
+
+    try {
+      // Get current local items
+      final localItems = state.items;
+      if (localItems.isEmpty) return;
+
+      // Push all items to server
+      for (final item in localItems) {
+        await _cartService.addToCart(item.productId, item.quantity);
+      }
+      
+      // Refresh cart from server to get the final merged state
+      await fetchCart();
+    } catch (e) {
+      // If sync fails, it will be handled by fetchCart fallback or next attempt
+    }
+  }
+
+  List<CartItem> _filterCorruptedItems(List<CartItem> items) {
+    return items.where((item) => 
+      item.productId.isNotEmpty && 
+      item.name.isNotEmpty && 
+      item.price >= 0 && 
+      item.quantity > 0
+    ).toList();
+  }
+
+  Future<List<CartItem>> _mergeWithServerCart(List<CartItem> serverItems) async {
+    final localItems = await CartStorage.getLocalCart();
+    final Map<String, CartItem> merged = {};
+
+    // Add server items first
+    for (final item in serverItems) {
+      merged[item.productId] = item;
+    }
+
+    // Add local items, overriding or merging quantities
+    for (final item in localItems) {
+      if (merged.containsKey(item.productId)) {
+        // If both have it, take the higher quantity or merge logic
+        final serverItem = merged[item.productId]!;
+        if (item.quantity > serverItem.quantity) {
+          merged[item.productId] = item;
+        }
+      } else {
+        merged[item.productId] = item;
+      }
+    }
+
+    return merged.values.toList();
+  }
+
+  Future<void> _queueCartWrite({
+    required String endpoint,
+    required String method,
+    Map<String, dynamic>? data,
+    String? entityId,
+  }) async {
+    try {
+      await _syncManager.queueOperation(
+        endpoint: endpoint,
+        method: method,
+        data: data,
+        entityType: 'cart',
+        entityId: entityId,
+        priority: 1,
+      );
+    } catch (_) {
+      // Keep cart UX resilient even if queueing fails.
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Copy this file to key.properties (do NOT commit key.properties)
+storePassword=samuel@16
+keyPassword=samuel@16
+keyAlias=zemen_release_alias
+storeFile=zemen_release.keystore

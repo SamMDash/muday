@@ -1,0 +1,366 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../models/navigation_model.dart';
+import '../../features/products/data/models/product.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+
+/// Seller Service for marketplace navigation
+/// Handles Supabase calls to fetch sellers (users with role 'seller')
+class SellerService {
+  static final SupabaseClient _client = Supabase.instance.client;
+  
+  static const List<String> _preferredCategories = [
+    'HABESHA KEMIS',
+    'CHIFFON',
+    'LEATHER',
+    'JEWELLERY',
+  ];
+
+  static List<String> get supportedCategories => List.unmodifiable(
+    _preferredCategories,
+  );
+
+  static String normalizeCategoryForComparison(String raw) {
+    final value = raw.trim().toLowerCase();
+    if (value.isEmpty) return 'OTHERS';
+    if (value.contains('habesha') || value.contains('kemis')) {
+      return 'HABESHA KEMIS';
+    }
+    if (value.contains('chiffon')) {
+      return 'CHIFFON';
+    }
+    if (value.contains('leather')) {
+      return 'LEATHER';
+    }
+    if (value.contains('jewell') ||
+        value.contains('jewel') ||
+        value.contains('jewelry')) {
+      return 'JEWELLERY';
+    }
+    return 'OTHERS';
+  }
+
+  /// Get sellers by category from Supabase 'profiles' table
+  static Future<CategorySellersResult> getSellersByCategoryResult(
+    String category,
+  ) async {
+    final categoryUpper = category.toUpperCase();
+
+    try {
+      // Query profiles table for role='seller' and matching business category in seller_profiles
+      final response = await _client
+          .from('profiles')
+          .select('*, seller_profile:seller_profiles!inner(*)')
+          .eq('role', 'seller')
+          .eq('seller_profiles.business_category', categoryUpper);
+
+      final List<dynamic> data = response;
+      final sellers = data.map((s) => SellerItem.fromJson(s)).toList();
+
+      return CategorySellersResult(
+        sellers: sellers,
+        category: categoryUpper,
+        requestedCategory: categoryUpper,
+        isFallback: false,
+      );
+    } catch (e) {
+      AppLogger.getModuleLogger('SellerService').e('Error fetching sellers: $e');
+      return CategorySellersResult(
+        sellers: [],
+        category: categoryUpper,
+        requestedCategory: categoryUpper,
+        isFallback: true,
+      );
+    }
+  }
+
+  /// Get sellers by category
+  static Future<List<SellerItem>> getSellersByCategory(String category) async {
+    final result = await getSellersByCategoryResult(category);
+    return result.sellers;
+  }
+
+  /// Get all sellers across all categories
+  static Future<Map<String, List<SellerItem>>> getAllSellers() async {
+    final categories = _preferredCategories;
+    final Map<String, List<SellerItem>> allSellers = {};
+
+    for (final category in categories) {
+      try {
+        final sellers = await getSellersByCategory(category);
+        allSellers[category] = sellers;
+      } catch (e) {
+        allSellers[category] = [];
+      }
+    }
+
+    return allSellers;
+  }
+
+  /// Get top featured sellers from Supabase
+  static Future<List<SellerItem>> getTopSellers({int limit = 6}) async {
+    try {
+      final response = await _client
+          .from('profiles')
+          .select('*, seller_profile:seller_profiles(*)')
+          .eq('role', 'seller')
+          .limit(limit);
+
+      final List<dynamic> data = response;
+      return data.map((s) => SellerItem.fromJson(s)).toList();
+    } catch (e) {
+      AppLogger.getModuleLogger('SellerService').e('Error fetching top sellers: $e');
+      return [];
+    }
+  }
+
+  /// Get seller profile by ID with products from Supabase
+  static Future<SellerProfile?> getSellerProfile(String sellerId) async {
+    try {
+      // 1. Fetch seller info
+      final sellerResponse = await _client
+          .from('profiles')
+          .select('*, seller_profile:seller_profiles(*)')
+          .eq('id', sellerId)
+          .single();
+
+      final seller = SellerItem.fromJson(sellerResponse);
+
+      // 2. Fetch seller's products
+      final productsResponse = await _client
+          .from('products')
+          .select()
+          .eq('seller_id', sellerId)
+          .eq('status', 'approved');
+
+      final List<dynamic> productsData = productsResponse;
+      final products = productsData.map((p) => Product.fromJson(p)).toList();
+
+      return SellerProfile(
+        seller: seller,
+        products: products,
+        followersCount: (sellerResponse['seller_profile']?['followers_count'] ??
+            sellerResponse['seller_profile']?['followersCount'] ??
+            0),
+        reportsCount: (sellerResponse['seller_profile']?['reports_count'] ??
+            sellerResponse['seller_profile']?['reportsCount'] ??
+            0),
+      );
+    } catch (e) {
+      AppLogger.getModuleLogger('SellerService').e('Error fetching seller profile: $e');
+      return null;
+    }
+  }
+
+  /// Follow a seller in Supabase
+  static Future<int?> followSeller(String sellerId) async {
+    try {
+      final user = _client.auth.currentUser;
+      if (user == null) return null;
+
+      // This is a placeholder for a more complex follow logic (e.g., a follows table)
+      // For now, we'll just mock success if the user is authenticated
+      return 1; 
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Contact seller via Supabase (Placeholder)
+  static Future<bool> contactSeller(
+    String sellerId, {
+    required String subject,
+    required String message,
+    String? fromEmail,
+  }) async {
+    try {
+      // In a real Supabase app, you might insert into a 'contact_requests' table
+      // and have an Edge Function send the email.
+      await _client.from('chat_messages').insert({
+        'receiver_id': sellerId,
+        'message': '$subject: $message',
+        'sender_id': _client.auth.currentUser?.id,
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Report a seller in Supabase
+  static Future<int?> reportSeller(String sellerId, String reason) async {
+    try {
+      // Logic for reporting a seller (e.g., inserting into a reports table)
+      return 1;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Clear cache (Placeholder for compatibility)
+  static void clearCache() {
+    // No-op for now as we don't have a static cache in this implementation
+  }
+
+  /// Get categories with seller counts from Supabase
+  static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
+    // In Supabase, we can just return our preferred categories for now
+    return _preferredCategories.asMap().entries.map((entry) {
+      final index = entry.key;
+      final category = entry.value;
+
+      return CatalogItem(
+        id: category.toLowerCase().replaceAll(' ', '-'),
+        name: category,
+        isSelected: index == 0,
+        categoryType: 'primary',
+      );
+    }).toList();
+  }
+}
+
+/// Seller profile model with products and additional data
+class SellerProfile {
+  final SellerItem seller;
+  final List<Product> products;
+  final int followersCount;
+  final int reportsCount;
+
+  SellerProfile({
+    required this.seller,
+    required this.products,
+    required this.followersCount,
+    required this.reportsCount,
+  });
+
+  factory SellerProfile.fromJson(Map<String, dynamic> json) {
+    return SellerProfile(
+      seller: SellerItem.fromJson(json['seller'] ?? json),
+      products:
+          (json['products'] as List? ?? [])
+              .map((p) => Product.fromJson(p))
+              .toList(),
+      followersCount: json['followersCount'] ?? 0,
+      reportsCount: json['reportsCount'] ?? 0,
+    );
+  }
+}
+
+class CategorySellersResult {
+  final List<SellerItem> sellers;
+  final String category;
+  final String requestedCategory;
+  final bool isFallback;
+
+  const CategorySellersResult({
+    required this.sellers,
+    required this.category,
+    required this.requestedCategory,
+    required this.isFallback,
+  });
+}
+
+/// Simplified Seller Item Model for Marketplace
+class SellerItem {
+  final String id;
+  final String name;
+  final String? shopName;
+  final String? imageUrl;
+  final double rating;
+  final int totalSales;
+  final String? category;
+  final bool isVerified;
+
+  // Added missing fields for UI compatibility
+  final List<String> businessImages;
+  final String businessName;
+  final String registrationType;
+  final String approvalStatus;
+  final List<String> specialties;
+  final DateTime? joinedMarketplaceAt;
+  final String? businessDescription;
+  final String businessCategory;
+  final String businessType;
+  final String email;
+  final Map<String, String> businessAddress;
+  final String phone;
+  final String businessLocation;
+  final int establishedYear;
+
+  SellerItem({
+    required this.id,
+    required this.name,
+    this.shopName,
+    this.imageUrl,
+    this.rating = 0.0,
+    this.totalSales = 0,
+    this.category,
+    this.isVerified = false,
+    this.businessImages = const [],
+    this.businessName = '',
+    this.registrationType = 'self-registered',
+    this.approvalStatus = 'approved',
+    this.specialties = const [],
+    this.joinedMarketplaceAt,
+    this.businessDescription,
+    this.businessCategory = '',
+    this.businessType = 'Retail',
+    this.email = '',
+    this.businessAddress = const {},
+    this.phone = '',
+    this.businessLocation = 'Unknown',
+    this.establishedYear = 2024,
+  });
+
+  factory SellerItem.fromJson(Map<String, dynamic> json) {
+    final profile = json['seller_profile'] as Map<String, dynamic>? ?? {};
+    
+    // Address can be 'businessAddress' or 'business_address'
+    final addressRaw = profile['businessAddress'] ?? profile['business_address'];
+    final address = addressRaw is Map<String, dynamic> ? addressRaw : <String, dynamic>{};
+    
+    String location = 'Unknown';
+    if (address['city']?.isNotEmpty == true) {
+      location = address['city']!;
+      if (address['region']?.isNotEmpty == true) {
+        location += ', ${address['region']}';
+      }
+    }
+
+    final String bName = (profile['shopName'] ?? 
+                           profile['shop_name'] ?? 
+                           profile['businessName'] ?? 
+                           profile['business_name'] ?? 
+                           json['display_name'] ?? 
+                           json['name'] ?? 
+                           'Unknown Shop').toString();
+
+    return SellerItem(
+      id: json['id']?.toString() ?? '',
+      name: (json['display_name'] ?? json['name'] ?? 'Unknown Seller').toString(),
+      shopName: bName,
+      imageUrl: (json['photo_url'] ?? profile['logoUrl'] ?? profile['logo_url'])?.toString(),
+      rating: ((profile['rating'] ?? 0.0) as num).toDouble(),
+      totalSales: ((profile['totalSales'] ?? profile['total_sales'] ?? 0) as num).toInt(),
+      category: (profile['businessCategory'] ?? profile['business_category'])?.toString(),
+      isVerified: profile['isVerified'] == true || profile['is_verified'] == true,
+      businessImages: (profile['businessImages'] as List? ?? profile['business_images'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      businessName: bName,
+      registrationType: (profile['registrationType'] ?? profile['registration_type'])?.toString() ?? 'self-registered',
+      approvalStatus: (profile['approvalStatus'] ?? profile['approval_status'])?.toString() ?? 'approved',
+      specialties: (profile['specialties'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      joinedMarketplaceAt: json['created_at'] != null ? DateTime.parse(json['created_at'].toString()) : null,
+      businessDescription: (profile['businessDescription'] ?? profile['business_description'])?.toString(),
+      businessCategory: (profile['businessCategory'] ?? profile['business_category'])?.toString() ?? '',
+      businessType: (profile['businessType'] ?? profile['business_type'])?.toString() ?? 'Retail',
+      email: json['email']?.toString() ?? '',
+      businessAddress: address.map((key, value) => MapEntry(key, value?.toString() ?? '')),
+      phone: json['phone']?.toString() ?? address['phone']?.toString() ?? '',
+      businessLocation: location,
+      establishedYear: (profile['establishedYear'] ?? profile['established_year']) != null 
+          ? ((profile['establishedYear'] ?? profile['established_year']) as num).toInt() 
+          : 2024,
+    );
+  }
+}

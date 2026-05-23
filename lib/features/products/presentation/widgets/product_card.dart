@@ -1,0 +1,597 @@
+﻿import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
+import '../../../../core/design/app_design_system.dart';
+import '../../data/models/product.dart';
+import '../../../sellers/presentation/widgets/trust_indicators.dart';
+
+class ProductCard extends ConsumerStatefulWidget {
+  final String id;
+  final String name;
+  final String description;
+  final double price;
+  final String category;
+  final List<String> images;
+  final String brand;
+  final int countInStock;
+  final double rating;
+  final int numReviews;
+  final String manufacturer;
+  final double? discount;
+  final VoidCallback onPress;
+  final VoidCallback? onRemove;
+  final String imageUrl;
+  final String? heroTag;
+
+  final Product? product;
+  final bool showTrustIndicators;
+  final bool showSellerInfo;
+  final VoidCallback? onFavorite;
+  final bool isFavorite;
+  final bool isNew;
+  final VoidCallback? onAddToCart;
+
+  const ProductCard({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.price,
+    required this.imageUrl,
+    required this.category,
+    required this.images,
+    required this.brand,
+    required this.countInStock,
+    required this.rating,
+    required this.numReviews,
+    required this.manufacturer,
+    this.discount,
+    required this.onPress,
+    this.onRemove,
+    this.heroTag,
+    this.product,
+    this.showTrustIndicators = false,
+    this.showSellerInfo = false,
+    this.onFavorite,
+    this.isFavorite = false,
+    this.isNew = false,
+    this.onAddToCart,
+    super.key,
+  });
+
+  ProductCard.fromProduct({
+    required Product product,
+    required VoidCallback onPress,
+    VoidCallback? onFavorite,
+    bool isFavorite = false,
+    bool showTrustIndicators = true,
+    bool showSellerInfo = false,
+    String? heroTag,
+    bool isNew = false,
+    VoidCallback? onAddToCart,
+    Key? key,
+  }) : this(
+         key: key,
+         id: product.id,
+         name: product.name,
+         description: product.description,
+         price: product.price,
+         imageUrl: product.imageUrl,
+         category: product.category,
+         images:
+             product.images.isNotEmpty ? product.images : [product.imageUrl],
+         brand: product.brand,
+         countInStock: product.stock,
+         rating: product.rating,
+         numReviews: product.reviewCount,
+         manufacturer: product.manufacturer,
+         discount: product.discountPercentage,
+         onPress: onPress,
+         heroTag: heroTag,
+         product: product,
+         showTrustIndicators: showTrustIndicators,
+         showSellerInfo: showSellerInfo,
+         onFavorite: onFavorite,
+         isFavorite: isFavorite,
+         isNew: isNew,
+         onAddToCart: onAddToCart,
+       );
+
+  @override
+  ProductCardState createState() => ProductCardState();
+}
+
+class ProductCardState extends ConsumerState<ProductCard>
+    with SingleTickerProviderStateMixin {
+  bool _isHovered = false;
+  int _currentImageIndex = 0;
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  List<String> get _imageList {
+    if (widget.images.isNotEmpty) {
+      return widget.images.where((e) => e.trim().isNotEmpty).toList();
+    }
+    if (widget.imageUrl.trim().isNotEmpty) {
+      return [widget.imageUrl];
+    }
+    return const [];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _nextImage() {
+    final images = _imageList;
+    if (images.length <= 1) return;
+    setState(() {
+      _currentImageIndex = (_currentImageIndex + 1) % images.length;
+    });
+  }
+
+  void _previousImage() {
+    final images = _imageList;
+    if (images.length <= 1) return;
+    setState(() {
+      _currentImageIndex =
+          (_currentImageIndex - 1 + images.length) % images.length;
+    });
+  }
+
+  double _calculateOriginalPrice() {
+    final d = widget.discount ?? 0;
+    if (d <= 0 || d >= 100) return widget.price;
+    return widget.price / (1 - (d / 100));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final isSmallScreen = screenSize.width < 768;
+    final hasMouse = RendererBinding.instance.mouseTracker.mouseIsConnected;
+    final showQuickActions = !hasMouse || _isHovered;
+    final hasDiscount = (widget.discount ?? 0) > 0;
+
+    final availableWidth = screenSize.width / (isSmallScreen ? 2 : 3);
+    final calculatedCardHeight = availableWidth / 0.48;
+    final imageHeight = calculatedCardHeight * 0.75;
+
+    return RepaintBoundary(
+      child: MouseRegion(
+        onEnter: (_) {
+          _controller.forward();
+          if (!_isHovered) {
+            setState(() => _isHovered = true);
+          }
+        },
+        onExit: (_) {
+          _controller.reverse();
+          if (_isHovered) {
+            setState(() => _isHovered = false);
+          }
+        },
+        child: GestureDetector(
+          onTap: widget.onPress,
+          child: ScaleTransition(
+            scale: _scaleAnimation,
+            child: Card(
+              elevation: 3,
+              shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildImageSection(
+                      imageHeight,
+                      hasDiscount,
+                      showQuickActions,
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.brand.toUpperCase(),
+                            style: AppDesignSystem.titleSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                              color: AppDesignSystem.warmBrown,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.name,
+                            style: AppDesignSystem.titleMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
+                          _buildPriceSection(hasDiscount),
+                          if (!isSmallScreen &&
+                              widget.showTrustIndicators &&
+                              widget.product != null) ...[
+                            const SizedBox(height: 2),
+                            ProductTrustIndicators(
+                              rating: widget.product!.rating,
+                              reviewCount: widget.product!.reviewCount,
+                              isAuthentic: true,
+                              hasWarranty: widget.product!.isVerifiedSeller,
+                              isFastDelivery:
+                                  widget.product!.isNewArrival ||
+                                  widget.product!.isBestseller,
+                              isNewArrival: widget.product!.isNewArrival,
+                              isBestseller: widget.product!.isBestseller,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageSection(
+    double imageHeight,
+    bool hasDiscount,
+    bool showQuickActions,
+  ) {
+    final images = _imageList;
+    final safeIndex =
+        images.isEmpty ? 0 : _currentImageIndex.clamp(0, images.length - 1);
+
+    return Stack(
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity < -120) {
+              _nextImage();
+            } else if (velocity > 120) {
+              _previousImage();
+            }
+          },
+          child: _buildProductImage(imageHeight, images, safeIndex),
+        ),
+        if (images.length > 1)
+          Positioned.fill(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (safeIndex > 0)
+                  Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                    child: _buildNavButton(
+                      icon: Icons.chevron_left,
+                      onTap: _previousImage,
+                    ),
+                  ),
+                const Spacer(),
+                if (safeIndex < images.length - 1)
+                  Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                    child: _buildNavButton(
+                      icon: Icons.chevron_right,
+                      onTap: _nextImage,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (images.length > 1)
+          Positioned(
+            bottom: showQuickActions ? 36 : AppDesignSystem.spaceXS,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                images.length,
+                (index) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  width: index == safeIndex ? 8 : 6,
+                  height: index == safeIndex ? 8 : 6,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color:
+                        index == safeIndex
+                            ? AppDesignSystem.primary
+                            : AppDesignSystem.outline.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Positioned(
+          top: AppDesignSystem.spaceXS,
+          left: AppDesignSystem.spaceXS,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.isNew) _buildBadge('NEW', AppDesignSystem.primary),
+            ],
+          ),
+        ),
+        if (hasDiscount)
+          Positioned(
+            top: AppDesignSystem.spaceXS,
+            right: AppDesignSystem.spaceXS,
+            child: _buildBadge(
+              '-${widget.discount!.toStringAsFixed(0)}%',
+              AppDesignSystem.error,
+            ),
+          ),
+        if (widget.onAddToCart != null || widget.onFavorite != null)
+          Positioned(
+            left: AppDesignSystem.spaceXS,
+            right: AppDesignSystem.spaceXS,
+            bottom: AppDesignSystem.spaceXS,
+            child: _buildQuickActionsRow(showQuickActions),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildProductImage(
+    double imageHeight,
+    List<String> images,
+    int index,
+  ) {
+    final imageUrl = images.isNotEmpty ? images[index] : '';
+    final resolvedUrl = normalizeImageUrlForDisplay(imageUrl);
+
+    return SizedBox(
+      height: imageHeight,
+      width: double.infinity,
+      child:
+          imageUrl.isEmpty
+              ? _buildImagePlaceholder()
+              : CachedNetworkImage(
+                imageUrl: resolvedUrl,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => _buildImageShimmer(),
+                errorWidget: (context, url, error) => _buildImagePlaceholder(),
+              ),
+    );
+  }
+
+  Widget _buildImageShimmer() {
+    return Shimmer.fromColors(
+      baseColor: AppDesignSystem.surfaceVariant,
+      highlightColor: AppDesignSystem.surface,
+      child: Container(color: AppDesignSystem.surfaceVariant),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      color: AppDesignSystem.surfaceVariant,
+      child: Center(
+        child: Icon(
+          Icons.image_outlined,
+          color: AppDesignSystem.onSurfaceVariant,
+          size: AppDesignSystem.iconSizeXL,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionsRow(bool visible) {
+    return AnimatedSlide(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      offset: visible ? Offset.zero : const Offset(0, 0.15),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        opacity: visible ? 1.0 : 0.0,
+        child: IgnorePointer(
+          ignoring: !visible,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (widget.onAddToCart != null)
+                _buildActionButton(
+                  icon: Icons.shopping_bag_outlined,
+                  onPressed: widget.onAddToCart,
+                  color: AppDesignSystem.primary,
+                )
+              else
+                const SizedBox(width: 28),
+              if (widget.onFavorite != null)
+                _buildActionButton(
+                  icon:
+                      widget.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                  onPressed: widget.onFavorite,
+                  color:
+                      widget.isFavorite
+                          ? AppDesignSystem.error
+                          : AppDesignSystem.onSurfaceVariant,
+                )
+              else
+                const SizedBox(width: 28),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required Color color,
+  }) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(icon, color: color, size: 16),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+        style: IconButton.styleFrom(
+          backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.95),
+          side: BorderSide(
+            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDesignSystem.space1),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPriceSection(bool hasDiscount) {
+    if (widget.product != null) {
+      final productHasDiscount = widget.product!.discountPercentage > 0;
+      final originalPrice = widget.product!.price;
+      final discountedPrice =
+          productHasDiscount
+              ? originalPrice * (1 - widget.product!.discountPercentage / 100)
+              : originalPrice;
+
+      return Row(
+        children: [
+          PriceDisplay(
+            discountedPrice,
+            sourceCurrency: widget.product!.currency,
+            style: AppDesignSystem.bodyLarge.copyWith(
+              fontWeight: FontWeight.bold,
+              color:
+                  productHasDiscount
+                      ? AppDesignSystem.error
+                      : AppDesignSystem.onSurface,
+            ),
+          ),
+          if (productHasDiscount) ...[
+            SizedBox(width: AppDesignSystem.spaceXS),
+            PriceDisplay(
+              originalPrice,
+              sourceCurrency: widget.product!.currency,
+              style: AppDesignSystem.bodySmall.copyWith(
+                decoration: TextDecoration.lineThrough,
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        if (hasDiscount) ...[
+          PriceDisplay(
+            _calculateOriginalPrice(),
+            sourceCurrency: 'ETB',
+            style: AppDesignSystem.bodySmall.copyWith(
+              decoration: TextDecoration.lineThrough,
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(width: AppDesignSystem.spaceXS),
+        ],
+        PriceDisplay(
+          widget.price,
+          sourceCurrency: 'ETB',
+          style: AppDesignSystem.bodyLarge.copyWith(
+            fontWeight: FontWeight.bold,
+            color: AppDesignSystem.primary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNavButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppDesignSystem.background.withValues(alpha: 0.8),
+      borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+        child: Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          child: Icon(icon, size: 20, color: AppDesignSystem.primary),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBadge(String text, Color color) {
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppDesignSystem.spaceSM,
+          vertical: AppDesignSystem.spaceXS - 2,
+        ),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+          boxShadow: [
+            BoxShadow(
+              color: AppDesignSystem.overlay,
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Text(
+          text,
+          semanticsLabel: text,
+          style: AppDesignSystem.labelSmall.copyWith(
+            color: AppDesignSystem.onPrimary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+      ),
+    );
+  }
+}

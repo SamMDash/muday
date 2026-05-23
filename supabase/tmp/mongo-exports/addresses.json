@@ -1,0 +1,18 @@
+[
+  {
+    "_id": "69cca6fc77ac62d93c4baba6",
+    "user": "6842eae1b40f63bb8a88aa05",
+    "fullName": "Samuel Mengistu",
+    "phoneNumber": "+251946071202",
+    "addressLine1": "Kebele 18",
+    "addressLine2": "",
+    "city": "Gondar",
+    "state": "Amhara",
+    "postalCode": "6200",
+    "country": "Ethiopia",
+    "isDefault": true,
+    "createdAt": "2026-04-01T05:02:52.968Z",
+    "updatedAt": "2026-04-01T05:02:52.968Z",
+    "__v": 0
+  }
+]

@@ -1,0 +1,145 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/products/utils/product_filter.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+
+class ProductState {
+  final bool isLoading;
+  final List<Product> products;
+  final String? error;
+
+  /// Current page in pagination (1-based)
+  final int currentPage;
+
+  /// Whether more pages are available
+  final bool hasMore;
+
+  ProductState({
+    this.isLoading = false,
+    this.products = const [],
+    this.error,
+    this.currentPage = 1,
+    this.hasMore = true,
+  });
+
+  ProductState copyWith({
+    bool? isLoading,
+    List<Product>? products,
+    String? error,
+    int? currentPage,
+    bool? hasMore,
+  }) {
+    return ProductState(
+      isLoading: isLoading ?? this.isLoading,
+      products: products ?? this.products,
+      error: error,
+      currentPage: currentPage ?? this.currentPage,
+      hasMore: hasMore ?? this.hasMore,
+    );
+  }
+}
+
+final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
+  ref,
+) {
+  final productService = ref.watch(productServiceProvider);
+  return ProductNotifier(productService, ref);
+});
+
+class ProductNotifier extends StateNotifier<ProductState> {
+  final ProductService _productService;
+  final Ref _ref;
+
+  // Track internal page for pagination
+  int _currentPage = 1;
+
+  ProductNotifier(this._productService, this._ref) : super(ProductState());
+
+  /// Fetch products. Supports pagination via [page] and [append].
+  /// If [append] is true, fetched products are appended to existing list.
+  Future<void> fetchProducts({
+    ProductFilter? filter,
+    int page = 1,
+    int limit = 20,
+    bool append = false,
+  }) async {
+    // If appending, use next page by default
+    final fetchPage = append ? (_currentPage + 1) : page;
+
+    // Local-first: show cached products immediately on initial page load.
+    if (!append && fetchPage == 1) {
+      final cachedProducts = await _productService.getCachedProducts();
+      if (cachedProducts.isNotEmpty) {
+        state = state.copyWith(
+          isLoading: true,
+          products: cachedProducts,
+        );
+      } else {
+        state = state.copyWith(
+          isLoading: true,
+          products: const [],
+        );
+      }
+    } else {
+      // Update loading state while preserving current products when appending
+      state = state.copyWith(
+        isLoading: true,
+        products: append ? state.products : const [],
+      );
+    }
+
+    try {
+      // Get the current user to determine what products to show
+      final authState = _ref.read(authServiceProvider);
+      final user = authState.user;
+
+      // Create filter for approved products only (unless user is admin)
+      ProductFilter effectiveFilter = filter ?? ProductFilter();
+
+      // If user is not an admin, only show approved products
+      if (user == null || !user.isAdmin) {
+        effectiveFilter = effectiveFilter.copyWith(status: 'approved');
+      }
+
+      final result = await _productService.fetchProducts(
+        filter: effectiveFilter,
+        page: fetchPage,
+        limit: limit,
+      );
+
+      final List<Product> newProducts = result['products'] as List<Product>;
+      
+      _currentPage = fetchPage;
+      
+      state = state.copyWith(
+        isLoading: false,
+        products: append ? [...state.products, ...newProducts] : newProducts,
+        currentPage: _currentPage,
+        hasMore: newProducts.length == limit,
+        error: null,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  /// Search products with a keyword
+  Future<void> searchProducts(String keyword) async {
+    await fetchProducts(filter: ProductFilter(searchQuery: keyword));
+  }
+
+  /// Filter products by category
+  Future<void> filterByCategory(String categoryId) async {
+    await fetchProducts(filter: ProductFilter(categoryIds: [categoryId]));
+  }
+
+  /// Reset products list
+  void reset() {
+    _currentPage = 1;
+    state = ProductState();
+  }
+}

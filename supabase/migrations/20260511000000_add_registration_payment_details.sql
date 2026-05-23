@@ -1,0 +1,1 @@
+-- Empty migration: registration details are consolidated directly into buyer_profiles in 20260510000000_initial_schema.sql

@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
+import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
+import 'package:zemen/features/home/presentation/screens/home_screen.dart';
+import 'package:zemen/features/shop/presentation/screens/shop_screen.dart';
+import 'package:zemen/features/wishlist/presentation/screens/wishlist_screen.dart';
+import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
+import 'package:zemen/features/profile/presentation/screens/profile_screen.dart';
+import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/providers/offline_providers.dart';
+
+/// Main shell screen that contains the navigation and content screens
+class ShellScreen extends ConsumerStatefulWidget {
+  const ShellScreen({super.key});
+
+  /// Static method to navigate to a specific tab
+  static void navigateToTab(BuildContext context, int tabIndex) {
+    final ref = ProviderScope.containerOf(context);
+    ref.read(navigationStateProvider.notifier).setSelectedTab(tabIndex);
+  }
+
+  @override
+  ConsumerState<ShellScreen> createState() => _ShellScreenState();
+}
+
+class _ShellScreenState extends ConsumerState<ShellScreen> {
+  bool _hasSignedIn = false; // Track if user has recently signed in
+  final List<Widget> _screens = [
+    const HomeScreen(),
+    const ShopScreen(),
+    const CartScreen(),
+    const WishlistScreen(),
+    const ProfileScreen(),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch cart, wishlist, and notifications data when shell initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(cartProviderNotifier.notifier).fetchCart();
+      ref.read(wishlistProvider.notifier).fetchWishlist();
+      ref.read(notificationProvider.notifier).initialize();
+      ref.read(chatProvider.notifier).initialize();
+
+      final authState = ref.read(authServiceProvider);
+      if (authState.isAuthenticated) {
+        ref
+            .read(notificationProvider.notifier)
+            .syncPushTokenForAuthenticatedUser();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigationState = ref.watch(navigationStateProvider);
+    final selectedIndex = navigationState.selectedTabIndex;
+    final isOffline = ref.watch(isOfflineProvider);
+
+    // Listen for auth state changes and sync wishlist when user signs in
+    ref.listen(authServiceProvider, (AuthState? previous, AuthState current) {
+      if (previous != null &&
+          !previous.isAuthenticated &&
+          current.isAuthenticated &&
+          !_hasSignedIn) {
+        // User just signed in, sync local data to server and fetch notifications
+        _hasSignedIn = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(wishlistProvider.notifier).syncLocalWishlistToServer();
+          ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
+          ref.read(notificationProvider.notifier).initialize();
+          ref.read(chatProvider.notifier).initialize();
+          ref
+              .read(notificationProvider.notifier)
+              .syncPushTokenForAuthenticatedUser();
+        });
+      } else if (previous != null &&
+          previous.isAuthenticated &&
+          !current.isAuthenticated) {
+        // User signed out, reset the flag
+        _hasSignedIn = false;
+        ref.read(notificationProvider.notifier).unregisterCurrentDeviceToken();
+        ref.read(chatProvider.notifier).reset();
+      }
+    });
+
+    return Scaffold(
+      body: Column(
+        children: [
+          if (isOffline)
+            Container(
+              width: double.infinity,
+              color: Colors.orange.shade700,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: const SafeArea(
+                bottom: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Offline mode: showing cached data',
+                        style: TextStyle(color: Colors.white, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: IndexedStack(index: selectedIndex, children: _screens),
+          ),
+        ],
+      ),
+      bottomNavigationBar: const ShellNavigation(),
+      floatingActionButton: _buildFloatingActionButton(),
+    );
+  }
+
+  Widget? _buildFloatingActionButton() {
+    final authState = ref.watch(authServiceProvider);
+    final user = authState.user;
+
+    // Only show FloatingActionButton for sellers and admins
+    if (user?.isSeller == true || user?.isAdmin == true) {
+      return FloatingActionButton(
+        onPressed: () {
+          context.pushNamed('addProduct');
+        },
+        tooltip: 'Add Product',
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        child: const Icon(Icons.add),
+      );
+    }
+
+    return null; // Return null to hide the button
+  }
+}

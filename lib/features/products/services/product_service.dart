@@ -1,0 +1,279 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/data/models/fetch_parameters.dart';
+import 'package:zemen/features/products/utils/product_filter.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/features/products/data/repositories/product_repository.dart';
+
+final logger = AppLogger.getModuleLogger('ProductService');
+
+final productServiceProvider = Provider<ProductService>((ref) {
+  return ProductService(client: Supabase.instance.client);
+});
+
+/// Unified ProductService for managing product-related operations using Supabase
+class ProductService {
+  final SupabaseClient _client;
+  final ProductRepository _repository = ProductRepository();
+
+  ProductService({SupabaseClient? client})
+    : _client = client ?? Supabase.instance.client;
+
+  /// Returns locally cached products for instant first paint.
+  Future<List<Product>> getCachedProducts() async {
+    try {
+      return await _repository.getCachedProducts();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Fetch all products from Supabase
+  Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
+    try {
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+
+      final response = await _client
+          .from('products')
+          .select('*')
+          .range(from, to)
+          .order('created_at', ascending: false);
+
+      final List<dynamic> data = response;
+      final products = data.map((json) => Product.fromJson(json)).toList();
+
+      // Cache to offline SQLite database
+      _repository.syncProducts(products).catchError((e) {
+        logger.e('Failed to sync to offline db: $e');
+      });
+
+      return products;
+    } catch (e) {
+      logger.e('Exception in getProducts: $e, falling back to offline cache');
+      try {
+        final cached = await _repository.getCachedProducts();
+        if (cached.isNotEmpty) return cached;
+      } catch (dbError) {
+        logger.e('Offline cache failed: $dbError');
+      }
+      throw Exception('Failed to load products: $e');
+    }
+  }
+
+  /// Fetch products with filtering, pagination, and caching
+  Future<Map<String, dynamic>> fetchProducts({
+    ProductFilter? filter,
+    int page = 1,
+    int limit = 20,
+    bool useCache = true,
+  }) async {
+    try {
+      dynamic query = _client.from('products').select('*');
+
+      // Apply filters
+      if (filter != null) {
+        if (filter.searchQuery != null && filter.searchQuery!.isNotEmpty) {
+          query = query.ilike('name', '%${filter.searchQuery}%');
+        }
+        if (filter.categoryIds != null && filter.categoryIds!.isNotEmpty) {
+          query = query.in_('category', filter.categoryIds!);
+        }
+        if (filter.brandIds != null && filter.brandIds!.isNotEmpty) {
+          query = query.in_('brand', filter.brandIds!);
+        }
+        if (filter.onSaleOnly == true) {
+          query = query.eq('is_on_sale', true);
+        }
+        if (filter.status != null && filter.status!.isNotEmpty) {
+          query = query.eq('status', filter.status!);
+        }
+        if (filter.minPrice != null) {
+          query = query.gte('price', filter.minPrice!);
+        }
+        if (filter.maxPrice != null) {
+          query = query.lte('price', filter.maxPrice!);
+        }
+      }
+
+      // Pagination
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+
+      final response = await query
+          .range(from, to)
+          .order('created_at', ascending: false)
+          .count(CountOption.exact);
+
+      final List<dynamic> data = response.data;
+      final products = data.map((json) => Product.fromJson(json)).toList();
+
+      // Get total count from response
+      int total = response.count ?? products.length;
+
+      // Sync with local repository
+      _repository.syncProducts(products).catchError((e) => logger.e(e));
+
+      return {
+        'products': products,
+        'page': page,
+        'pages': (total / limit).ceil(),
+        'total': total,
+      };
+    } catch (e) {
+      logger.e(
+        'Error fetching products from Supabase: $e, falling back to cache',
+      );
+      final cached = await _repository.getCachedProducts();
+      if (cached.isNotEmpty) {
+        return {
+          'products': cached,
+          'page': 1,
+          'pages': 1,
+          'total': cached.length,
+        };
+      }
+      rethrow;
+    }
+  }
+
+  // Missing methods for compatibility
+  Future<List<String>> getMainCategories({bool useCache = true}) async {
+    final response = await _client.from('products').select('category');
+    final List<dynamic> data = response;
+    final categories = data.map((item) => item['category'] as String).toSet().toList();
+    if (categories.isEmpty) {
+      return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
+    }
+    return categories;
+  }
+
+  Future<List<String>> getSubCategories({
+    String? brand,
+    String? category,
+    bool useCache = true,
+  }) async {
+    final fallback = <String, List<String>>{
+      'HABESHA KEMIS': const ['TRADITIONAL DRESS', 'CULTURAL ACCESSORIES', 'WEDDING KEMIS', 'CASUAL KEMIS'],
+      'CHIFFON': const ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
+      'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
+      'JEWELLERY': const ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
+    };
+    
+    if (brand != null && fallback.containsKey(brand)) {
+      return fallback[brand]!;
+    }
+    return [category ?? brand ?? 'GENERAL'];
+  }
+
+  Future<void> clearCache() async {
+    // SQLite cache cleanup
+  }
+
+  Future<List<String>> getCategories() async {
+    return await getMainCategories();
+  }
+
+  Future<List<String>> getSearchSuggestions(String query) async {
+    final response = await _client
+        .from('products')
+        .select('name')
+        .ilike('name', '%$query%')
+        .limit(5);
+    final List<dynamic> data = response;
+    return data.map((item) => item['name'] as String).toList();
+  }
+
+  Future<Map<String, List<String>>> getBrandCategoryMap({bool useCache = true}) async {
+    final response = await _client.from('products').select('brand, category');
+    final List<dynamic> data = response;
+    Map<String, List<String>> map = {};
+    for (var item in data) {
+      final brand = item['brand'] as String;
+      final category = item['category'] as String;
+      if (!map.containsKey(category)) map[category] = [];
+      if (!map[category]!.contains(brand)) map[category]!.add(brand);
+    }
+    return map;
+  }
+
+  Future<Map<String, dynamic>> searchProductsAdvanced(
+    ProductFilter filter,
+  ) async {
+    return await fetchProducts(filter: filter);
+  }
+
+  /// Fetch products with parameters object (preferred method)
+  Future<Map<String, dynamic>> fetchProductsWithParams(
+    FetchParameters params,
+  ) async {
+    return fetchProducts(
+      filter: params.filter,
+      page: params.page,
+      limit: params.limit,
+    );
+  }
+
+  /// Fetch a single product by ID
+  Future<Product> fetchProductById(String id, {bool useCache = true}) async {
+    try {
+      final response =
+          await _client.from('products').select('*').eq('id', id).single();
+      return Product.fromJson(response);
+    } catch (e) {
+      logger.e('Error fetching product from Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Fetch products on sale
+  Future<List<Product>> fetchOnSaleProducts({int limit = 10}) async {
+    try {
+      final result = await fetchProducts(
+        filter: ProductFilter(onSaleOnly: true),
+        limit: limit,
+      );
+      return (result['products'] as List<Product>);
+    } catch (e) {
+      logger.w('fetchOnSaleProducts failed, returning empty list: $e');
+      return [];
+    }
+  }
+
+  /// Fetch products by category
+  Future<List<Product>> fetchProductsByCategory(
+    String categoryId, {
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final result = await fetchProducts(
+      filter: ProductFilter(categoryIds: [categoryId]),
+      page: page,
+      limit: limit,
+    );
+    return (result['products'] as List<Product>);
+  }
+
+  Future<Map<String, dynamic>> getProductOptions() async {
+    final categories = await getCategories();
+    final brands = await getBrandCategoryMap();
+    
+    // Default options for fields we don't have distinct tables for yet
+    return {
+      'categories': categories,
+      'brands': brands.values.expand((e) => e).toSet().toList(),
+      'sizes': ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'Free Size', '28', '30', '32', '34', '36', '38', '40', '42', '44'],
+      'colors': ['Black', 'White', 'Red', 'Blue', 'Green', 'Yellow', 'Orange', 'Purple', 'Pink', 'Brown', 'Gray', 'Navy', 'Beige', 'Maroon', 'Gold', 'Silver'],
+      'materials': ['Cotton', 'Polyester', 'Denim', 'Leather', 'Silk', 'Wool', 'Linen', 'Spandex', 'Nylon', 'Canvas'],
+      'styles': ['Casual', 'Formal', 'Business', 'Sporty', 'Trendy', 'Classic', 'Vintage', 'Minimalist', 'Urban'],
+      'sections': ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Underwear', 'Sleepwear', 'Activewear', 'Swimwear'],
+      'occasions': ['Everyday', 'Work', 'Party', 'Wedding', 'Date Night', 'Vacation', 'Sports', 'Gym', 'Travel'],
+      'tags': ['New Arrival', 'Bestseller', 'Sale', 'Limited Edition', 'Eco-friendly', 'Handmade', 'Premium', 'Local'],
+    };
+  }
+
+  void dispose() {
+    // No-op for compatibility
+  }
+}

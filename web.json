@@ -1,0 +1,13 @@
+{
+    "web": {
+        "client_id": "22249591320-emkoltn6jo8ivusiqrg0q2dkmv53h1at.apps.googleusercontent.com",
+        "project_id": "hibir-zemen",
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "client_secret": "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",
+        "javascript_origins": [
+            "https://zemen.com"
+        ]
+    }
+}

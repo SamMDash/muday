@@ -1,0 +1,319 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/notifications/data/models/notification_preferences_model.dart';
+import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+
+class PushNotificationsScreen extends ConsumerStatefulWidget {
+  const PushNotificationsScreen({super.key});
+
+  @override
+  ConsumerState<PushNotificationsScreen> createState() =>
+      _PushNotificationsScreenState();
+}
+
+class _PushNotificationsScreenState
+    extends ConsumerState<PushNotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(notificationProvider.notifier).fetchPreferences();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(notificationProvider);
+    final prefs = state.preferences;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(20.0),
+                    children: [
+                      // Status Header card
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: (prefs.allowPushNotifications ? AppDesignSystem.warmGold : AppDesignSystem.warmBrown).withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    prefs.allowPushNotifications
+                                        ? Icons.notifications_active_rounded
+                                        : Icons.notifications_off_rounded,
+                                    color: prefs.allowPushNotifications
+                                        ? AppDesignSystem.warmGold
+                                        : AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        prefs.allowPushNotifications
+                                            ? "Notifications Active"
+                                            : "Notifications Disabled",
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppDesignSystem.warmBrown,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        prefs.allowPushNotifications
+                                            ? "You're opted in to receive cultural updates"
+                                            : "Turn on notifications to stay updated",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 32),
+                      _sectionHeader('GENERAL SETTINGS'),
+                      _buildGlassSwitchTile(
+                        title: 'Push Notifications',
+                        subtitle: 'Enable or disable all notifications',
+                        icon: Icons.notifications_none_rounded,
+                        value: prefs.allowPushNotifications,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(allowPushNotifications: value)),
+                      ),
+                      _buildGlassSwitchTile(
+                        title: 'Pause All',
+                        subtitle: 'Temporarily silence updates',
+                        icon: Icons.do_not_disturb_on_outlined,
+                        value: prefs.pauseAll,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(pauseAll: value)),
+                      ),
+
+                      const SizedBox(height: 24),
+                      _sectionHeader('CONTENT UPDATES'),
+                      _buildGlassSwitchTile(
+                        title: 'Order Updates',
+                        subtitle: 'Status alerts for your purchases',
+                        icon: Icons.shopping_bag_outlined,
+                        value: prefs.orderUpdates,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(orderUpdates: value)),
+                      ),
+                      _buildGlassSwitchTile(
+                        title: 'Promotions',
+                        subtitle: 'Exclusive deals and cultural gems',
+                        icon: Icons.auto_awesome_outlined,
+                        value: prefs.promotions,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(promotions: value)),
+                      ),
+                      _buildGlassSwitchTile(
+                        title: 'Restock Alerts',
+                        subtitle: 'When your favorites return',
+                        icon: Icons.inventory_2_outlined,
+                        value: prefs.restockAlerts,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(restockAlerts: value)),
+                      ),
+                      _buildGlassSwitchTile(
+                        title: 'Security Alerts',
+                        subtitle: 'Critical account activity',
+                        icon: Icons.shield_outlined,
+                        value: prefs.securityAlerts,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(securityAlerts: value)),
+                      ),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 12),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassSwitchTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+            ),
+            child: SwitchListTile(
+              secondary: Icon(icon, color: AppDesignSystem.warmGold, size: 22),
+              title: Text(
+                title,
+                style: TextStyle(
+                  color: AppDesignSystem.warmBrown,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+              subtitle: Text(
+                subtitle,
+                style: TextStyle(
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              activeThumbColor: AppDesignSystem.warmGold,
+              activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+              inactiveTrackColor: AppDesignSystem.warmCream,
+              value: value,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.4),
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+            ),
+            title: Text(
+              'Push Notifications',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _updatePreferences(NotificationPreferencesModel next) async {
+    final ok = await ref
+        .read(notificationProvider.notifier)
+        .updatePreferences(next);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Notification settings updated'
+              : 'Failed to update notification settings',
+        ),
+        backgroundColor: ok ? AppDesignSystem.success : AppDesignSystem.error,
+      ),
+    );
+  }
+}
