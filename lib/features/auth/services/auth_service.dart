@@ -1,14 +1,461 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-export 'auth_state.dart';
-import 'auth_state.dart';
-import 'session_manager.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
-/// Provider kept for backwards compatibility with existing UI imports.
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState, User;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:zemen/core/services/analytics/analytics_service.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/features/auth/services/auth_api_service.dart';
+import 'package:zemen/features/auth/services/auth_state.dart';
+import 'package:zemen/features/auth/services/identity_provider.dart';
+import 'package:zemen/features/auth/services/supabase_auth_provider.dart';
+import 'package:zemen/features/auth/services/local_storage_service.dart';
+import 'package:zemen/features/profile/data/models/user.dart' as model;
+
+export 'auth_state.dart';
+
+class AuthFailure implements Exception {
+  final String code;
+  final String message;
+
+  const AuthFailure(this.code, this.message);
+
+  @override
+  String toString() => message;
+
+  static AuthFailure fromSupabase(Object e) {
+    if (e is AuthException) {
+      return AuthFailure(e.statusCode ?? 'auth_error', e.message);
+    }
+    return AuthFailure('error', e.toString());
+  }
+}
+
+/// Provider of the application's authentication state.
 final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) {
   return AuthService();
 });
 
-/// Compatibility wrapper so existing imports and usages stay unchanged.
-class AuthService extends SessionManager {
-  AuthService() : super();
+/// Service managing user sessions, logins, registrations, and account states.
+class AuthService extends StateNotifier<AuthState> {
+  AuthService({
+    IdentityProvider? identityProvider,
+    AuthApiService? authApiService,
+    LocalStorageService? localStorageService,
+  }) : _identityProvider = identityProvider ?? SupabaseAuthProvider(),
+       _authApiService = authApiService ?? AuthApiService(),
+       _localStorageService = localStorageService ?? LocalStorageService(),
+       super(AuthState.loading) {
+    _initSupabaseListener();
+  }
+
+  final ModuleLogger _logger = AppLogger.getModuleLogger('AuthService');
+  final IdentityProvider _identityProvider;
+  final AuthApiService _authApiService;
+  final LocalStorageService _localStorageService;
+  final _client = Supabase.instance.client;
+
+  /// Set to true when a registration flow is in progress so that
+  /// [_handleSignIn] can include [isNewUser: true] in the resulting state.
+  bool _pendingNewUser = false;
+
+  bool _requiresRegistrationFee(model.User user) =>
+      user.role.toLowerCase() == 'buyer';
+
+  void _initSupabaseListener() {
+    try {
+      _client.auth.onAuthStateChange.listen((data) async {
+        final event = data.event;
+        final session = data.session;
+
+        if (event == AuthChangeEvent.signedIn ||
+            event == AuthChangeEvent.tokenRefreshed) {
+          if (session != null) {
+            await _handleSignIn(session, forceRefresh: true);
+          }
+        } else if (event == AuthChangeEvent.signedOut) {
+          await _handleSignOut();
+        } else if (event == AuthChangeEvent.initialSession) {
+          if (session != null) {
+            await _handleSignIn(session, forceRefresh: true);
+          } else {
+            state = AuthState.initial;
+          }
+        }
+      }, onError: (e) {
+        _logger.e('Supabase auth listener error: $e');
+        state = AuthState.initial;
+      });
+
+      // Safety timeout: If no initial session event is received within 7 seconds, 
+      // assume no session and transition out of loading state.
+      Future.delayed(const Duration(seconds: 7), () {
+        if (state.isLoading) {
+          _logger.w('Initial session timeout - forcing initial state');
+          state = AuthState.initial;
+        }
+      });
+    } catch (e) {
+      _logger.e('Failed to initialize Supabase listener: $e');
+      state = AuthState.initial;
+    }
+  }
+
+  Future<void> _handleSignIn(Session session, {bool forceRefresh = false}) async {
+    final isNewUser = _pendingNewUser;
+    _pendingNewUser = false;
+    try {
+      model.User profile;
+      if (forceRefresh) {
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+      profile = await _authApiService.fetchProfile(session.user.id, forceRefresh);
+      
+      await _localStorageService.persistUser(profile);
+
+      final skippedFee = await _localStorageService.hasSkippedRegistrationFee(profile.id);
+      final pendingFee =
+          _requiresRegistrationFee(profile) &&
+          !profile.registrationFeePaid &&
+          !skippedFee;
+
+      state = AuthState(
+        isAuthenticated: true,
+        user: profile,
+        token: session.accessToken,
+        tokenExpiry: DateTime.fromMillisecondsSinceEpoch(
+          session.expiresAt! * 1000,
+        ),
+        pendingRegistrationFee: pendingFee,
+        isNewUser: isNewUser,
+      );
+    } catch (e) {
+      _logger.e('Error syncing user profile: $e');
+      // Propagate critical sync errors to the UI instead of falling back to a silent buyer object
+      state = AuthState.error('Authentication sync failed: $e');
+    }
+  }
+
+  Future<void> _handleSignOut() async {
+    await _localStorageService.clearLocalData();
+    state = AuthState.initial;
+  }
+
+  Future<bool> login({required String email, required String password}) async {
+    state = state.withLoading();
+    try {
+      // Trigger login in API. The onAuthStateChange stream handles the session setup/fetching.
+      await _authApiService.login(
+        email: email,
+        password: password,
+      );
+      _logEvent('login', {'method': 'email', 'success': 'true'});
+      return true;
+    } catch (e) {
+      final failure = AuthFailure.fromSupabase(e);
+      state = AuthState.error(failure.message);
+      _logEvent('login', {
+        'method': 'email',
+        'success': 'false',
+        'error': failure.code,
+      });
+      return false;
+    }
+  }
+
+  Future<bool> register({
+    required String name,
+    required String email,
+    required String password,
+    String role = 'buyer',
+    String? businessCategory,
+  }) async {
+    state = state.withLoading();
+    _pendingNewUser = true;
+    try {
+      await _authApiService.register(
+        name: name,
+        email: email,
+        password: password,
+        role: role,
+        businessCategory: businessCategory,
+      );
+      // Stream listener handles state update with isNewUser: true via _pendingNewUser flag
+      _logEvent('sign_up', {'method': 'email', 'success': 'true'});
+      return true;
+    } catch (e) {
+      _pendingNewUser = false;
+      final failure = AuthFailure.fromSupabase(e);
+      state = AuthState.error(failure.message);
+      return false;
+    }
+  }
+
+  Future<bool> logout({bool localOnly = false}) async {
+    try {
+      if (!localOnly) {
+        await _client.auth.signOut();
+      } else {
+        await _handleSignOut();
+      }
+      return true;
+    } catch (e) {
+      _logger.e('Logout error: $e');
+      return false;
+    }
+  }
+
+  /// Sign in with phone number via OTP (SMS)
+  Future<bool> signInWithPhone(String phoneNumber) async {
+    state = state.withLoading();
+    try {
+      await _authApiService.signInWithPhone(phoneNumber);
+      _logEvent('phone_signin_requested', {'success': 'true'});
+      return true;
+    } catch (e) {
+      final failure = AuthFailure.fromSupabase(e);
+      state = AuthState.error(failure.message);
+      _logEvent('phone_signin_requested', {
+        'success': 'false',
+        'error': failure.code,
+      });
+      return false;
+    }
+  }
+
+  /// Verify OTP from SMS to complete phone sign-in
+  Future<bool> verifyPhoneOtp({
+    required String phoneNumber,
+    required String otp,
+  }) async {
+    state = state.withLoading();
+    try {
+      await _authApiService.verifyPhoneOtp(
+        phoneNumber: phoneNumber,
+        otp: otp,
+      );
+      _logEvent('phone_signin_verified', {'success': 'true'});
+      return true;
+    } catch (e) {
+      final failure = AuthFailure.fromSupabase(e);
+      state = AuthState.error(failure.message);
+      _logEvent('phone_signin_verified', {
+        'success': 'false',
+        'error': failure.code,
+      });
+      return false;
+    }
+  }
+
+  void _logEvent(String name, Map<String, dynamic> params) {
+    AnalyticsService.instance.logEvent(name, parameters: params);
+  }
+
+  Future<void> skipRegistrationFee() async {
+    final user = state.user;
+    if (user != null) {
+      await _localStorageService.setRegistrationFeeSkipped(user.id, true);
+      state = state.update(
+        const AuthStateUpdate(pendingRegistrationFee: false),
+      );
+    }
+  }
+
+  Future<bool> signInWithGoogle() async {
+    state = state.withLoading();
+    try {
+      await _identityProvider.signInWithGoogle();
+      return true;
+    } catch (e) {
+      state = AuthState.error(e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> signInWithApple() async {
+    state = state.withLoading();
+    try {
+      await _identityProvider.signInWithApple();
+      return true;
+    } catch (e) {
+      state = AuthState.error(e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> updateProfile({
+    String? name,
+    String? email,
+    String? photoUrl,
+    String? businessName,
+    String? businessCategory,
+    String? businessDescription,
+    String? website,
+    Map<String, dynamic>? businessAddress,
+    Map<String, dynamic>? socialMedia,
+    List<String>? specialties,
+  }) async {
+    try {
+      final user = state.user;
+      if (user == null) return false;
+
+      final Map<String, dynamic> updates = {};
+      if (name != null) updates['name'] = name;
+      if (email != null) updates['email'] = email;
+      if (photoUrl != null) updates['photo_url'] = photoUrl;
+
+      if (user.isSeller) {
+        final Map<String, dynamic> sellerProfile = Map<String, dynamic>.from(
+          user.sellerProfile ?? {},
+        );
+        if (businessName != null) {
+          sellerProfile['businessName'] = businessName;
+        }
+        if (businessCategory != null) {
+          sellerProfile['businessCategory'] = businessCategory;
+        }
+        if (businessDescription != null) {
+          sellerProfile['businessDescription'] = businessDescription;
+        }
+        if (website != null) {
+          sellerProfile['website'] = website;
+        }
+        if (businessAddress != null) {
+          sellerProfile['businessAddress'] = businessAddress;
+        }
+        if (socialMedia != null) {
+          sellerProfile['socialMedia'] = socialMedia;
+        }
+        if (specialties != null) {
+          sellerProfile['specialties'] = specialties;
+        }
+        updates['seller_profile'] = sellerProfile;
+      }
+
+      await _authApiService.updateProfile(updates);
+      final updatedUser = await _authApiService.fetchProfile(user.id);
+      await _localStorageService.persistUser(updatedUser);
+      state = state.update(AuthStateUpdate(user: updatedUser));
+      return true;
+    } catch (e) {
+      _logger.e('Update profile error: $e');
+      return false;
+    }
+  }
+
+  Future<String> uploadProfilePicture(dynamic file) async {
+    try {
+      String path;
+      if (file is XFile) {
+        path = file.path;
+      } else if (file is File) {
+        path = file.path;
+      } else if (file is String) {
+        path = file;
+      } else {
+        throw Exception('Unsupported file type');
+      }
+
+      final url = await _authApiService.uploadProfilePicture(path);
+      if (state.user != null) {
+        final updatedUser = await _authApiService.fetchProfile(state.user!.id);
+        await _localStorageService.persistUser(updatedUser);
+        state = state.update(AuthStateUpdate(user: updatedUser));
+      }
+      return url;
+    } catch (e) {
+      _logger.e('Upload profile picture error: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<model.User>> getAllUsers() async {
+    return await _authApiService.getAllUsers();
+  }
+
+  Future<void> updateUserRole(String userId, String role) async {
+    await _authApiService.updateUserRole(userId, role);
+  }
+
+  Future<void> deleteUser(String userId) async {
+    await _authApiService.deleteUser(userId);
+  }
+
+  Future<bool> markRegistrationFeePaid({
+    String? userId,
+    String? paymentMethod,
+    String? transactionId,
+  }) async {
+    final id = userId ?? state.user?.id;
+    if (id == null) return false;
+
+    try {
+      await _authApiService.markRegistrationFeePaid(
+        id,
+        paymentMethod: paymentMethod,
+        transactionId: transactionId,
+      );
+      final updatedUser = await _authApiService.fetchProfile(id, true);
+      await _localStorageService.persistUser(updatedUser);
+      if (state.user?.id == id) {
+        state = state.update(
+          AuthStateUpdate(user: updatedUser, pendingRegistrationFee: false),
+        );
+      }
+      return true;
+    } catch (e) {
+      _logger.e('Mark registration fee paid error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> continueWithoutRegistrationFee() async {
+    try {
+      await skipRegistrationFee();
+      return true;
+    } catch (e) {
+      _logger.e('Continue without registration fee error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> registerSeller({
+    required String name,
+    required String email,
+    required String password,
+    required Map<String, dynamic> sellerProfile,
+  }) async {
+    state = state.withLoading();
+    _pendingNewUser = true;
+    try {
+      await _authApiService.registerSeller(
+        name: name,
+        email: email,
+        password: password,
+        sellerProfile: sellerProfile,
+      );
+      // Stream listener handles state update with isNewUser: true via _pendingNewUser flag
+      return true;
+    } catch (e) {
+      _pendingNewUser = false;
+      final failure = AuthFailure.fromSupabase(e);
+      state = AuthState.error(failure.message);
+      return false;
+    }
+  }
+
+  Future<bool> refreshToken() async {
+    try {
+      final response = await _client.auth.refreshSession();
+      return response.session != null;
+    } catch (e) {
+      _logger.e('Token refresh error: $e');
+      return false;
+    }
+  }
+
+  bool get restoreComplete => state.status != AuthStatus.loading;
 }

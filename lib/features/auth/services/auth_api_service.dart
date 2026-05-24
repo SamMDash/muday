@@ -27,7 +27,9 @@ class AuthApiService {
 
   final SupabaseClient _client;
 
-  Future<BackendAuthSession> login({
+  /// Signs in via email/password. Profile loading and state updates are handled
+  /// exclusively by the [AuthService] stream listener on [onAuthStateChange].
+  Future<void> login({
     required String email,
     required String password,
   }) async {
@@ -37,17 +39,11 @@ class AuthApiService {
     if (response.user == null || response.session == null) {
       throw supabase.AuthException('Login failed', statusCode: '401');
     }
-
-    final userProfile = await fetchProfile(response.user!.id);
-
-    return BackendAuthSession(
-      accessToken: response.session!.accessToken,
-      refreshToken: response.session!.refreshToken,
-      user: userProfile,
-    );
   }
 
-  Future<BackendAuthSession> register({
+  /// Registers a new buyer account. Profile loading is handled by the
+  /// [AuthService] stream listener once the session is established.
+  Future<void> register({
     required String name,
     required String email,
     required String password,
@@ -67,27 +63,16 @@ class AuthApiService {
     if (response.user == null) {
       throw supabase.AuthException('Registration failed', statusCode: '400');
     }
-
-    // After signup, Supabase might not return a session if email confirmation is enabled.
-    // However, we should still create a user profile in our 'users' table if not handled by a trigger.
-    // In this migration, we assume a trigger or manual insertion.
-
-    final userProfile = await fetchProfile(response.user!.id);
-
-    return BackendAuthSession(
-      accessToken: response.session?.accessToken ?? '',
-      refreshToken: response.session?.refreshToken,
-      user: userProfile,
-    );
   }
 
-  Future<BackendAuthSession> registerSeller({
+  /// Registers a new seller account. Profile loading is handled by the
+  /// [AuthService] stream listener once the session is established.
+  Future<void> registerSeller({
     required String name,
     required String email,
     required String password,
     required Map<String, dynamic> sellerProfile,
-    dynamic
-    businessImages, // Not used directly here, handled via Storage if needed
+    dynamic businessImages, // Not used directly here, handled via Storage if needed
   }) async {
     final supabase.AuthResponse response = await _client.auth.signUp(
       email: email,
@@ -101,38 +86,6 @@ class AuthApiService {
         statusCode: '400',
       );
     }
-
-    final userProfile = await fetchProfile(response.user!.id);
-
-    return BackendAuthSession(
-      accessToken: response.session?.accessToken ?? '',
-      refreshToken: response.session?.refreshToken,
-      user: userProfile,
-    );
-  }
-
-  Future<BackendAuthSession> exchangeSocialToken({
-    required String idToken,
-    required String provider,
-    required String email,
-    required String name,
-    String? accessToken,
-    String? photoUrl,
-  }) async {
-    // Social login is handled by SupabaseAuthProvider directly.
-    // This method is kept for compatibility if needed.
-    final session = _client.auth.currentSession;
-    if (session == null || _client.auth.currentUser == null) {
-      throw supabase.AuthException('Social login session not found');
-    }
-
-    final userProfile = await fetchProfile(_client.auth.currentUser!.id);
-
-    return BackendAuthSession(
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-      user: userProfile,
-    );
   }
 
   Future<void> logout(String? refreshToken) async {
