@@ -17,9 +17,13 @@ class ShellNavigation extends ConsumerWidget {
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Material(
       elevation: 8.0,
-      color: Colors.transparent,
+      color: isDark 
+          ? AppDesignSystem.darkSurface.withValues(alpha: 0.9) 
+          : Colors.white.withValues(alpha: 0.9),
       child: Stack(
         fit: StackFit.passthrough,
         children: [

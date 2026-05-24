@@ -21,6 +21,30 @@ class User {
   factory User.fromJson(Map<String, dynamic> json) {
     // Use proper logger instead of print statements
     final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
+
+    // Safely extract seller profile (can be a Map or a List containing a Map)
+    Map<String, dynamic>? sellerProfileMap;
+    final rawSeller = json['seller_profile'] ?? json['seller_profiles'] ?? json['sellerProfile'] ?? json['sellerProfiles'];
+    if (rawSeller is Map) {
+      sellerProfileMap = Map<String, dynamic>.from(rawSeller);
+    } else if (rawSeller is List && rawSeller.isNotEmpty) {
+      sellerProfileMap = Map<String, dynamic>.from(rawSeller.first);
+    }
+
+    // Safely extract buyer profile or registration fee status (can be a Map or a List containing a Map)
+    bool isPaid = false;
+    final rawBuyer = json['buyer_profile'] ?? json['buyer_profiles'] ?? json['buyerProfile'] ?? json['buyerProfiles'];
+    dynamic rawRegPaid;
+    if (rawBuyer is Map) {
+      rawRegPaid = rawBuyer['registration_fee_paid'];
+    } else if (rawBuyer is List && rawBuyer.isNotEmpty) {
+      rawRegPaid = rawBuyer.first['registration_fee_paid'];
+    }
+    
+    // Fallbacks if not found under buyer profile
+    rawRegPaid ??= json['registration_fee_paid'] ?? json['registrationFeePaid'];
+    isPaid = _parseBool(rawRegPaid);
+
     return User(
       id: id,
       name: (json['name'] ?? json['full_name'])?.toString() ?? '',
@@ -35,13 +59,8 @@ class User {
       role: json['role']?.toString() ?? 'buyer',
       photoUrl: (json['photo_url'] ?? json['photoUrl'] ?? json['avatar_url'])
           ?.toString(),
-      sellerProfile: (json['seller_profile'] ?? json['sellerProfile'])
-          as Map<String, dynamic>?,
-      registrationFeePaid: _parseBool(
-        json['buyer_profile']?['registration_fee_paid'] ??
-        json['registration_fee_paid'] ??
-        json['registrationFeePaid'],
-      ),
+      sellerProfile: sellerProfileMap,
+      registrationFeePaid: isPaid,
     );
   }
 

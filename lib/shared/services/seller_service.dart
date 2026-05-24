@@ -312,7 +312,14 @@ class SellerItem {
   });
 
   factory SellerItem.fromJson(Map<String, dynamic> json) {
-    final profile = json['seller_profile'] as Map<String, dynamic>? ?? {};
+    // Safely extract seller profile (can be a Map or a List containing a Map)
+    Map<String, dynamic> profile = {};
+    final rawSeller = json['seller_profile'] ?? json['seller_profiles'] ?? json['sellerProfile'] ?? json['sellerProfiles'];
+    if (rawSeller is Map) {
+      profile = Map<String, dynamic>.from(rawSeller);
+    } else if (rawSeller is List && rawSeller.isNotEmpty) {
+      profile = Map<String, dynamic>.from(rawSeller.first);
+    }
     
     // Address can be 'businessAddress' or 'business_address'
     final addressRaw = profile['businessAddress'] ?? profile['business_address'];

@@ -453,12 +453,35 @@ class AuthApiService {
     String? paymentMethod,
     String? transactionId,
   }) async {
-    await _client.from('buyer_profiles').upsert({
-      'id': userId,
+    final updateData = {
       'registration_fee_paid': true,
       'registration_payment_method': paymentMethod,
       'registration_transaction_id': transactionId,
       'registration_paid_at': DateTime.now().toIso8601String(),
-    });
+    };
+
+    try {
+      // First try update (since row should be initialized on signup under standard conditions)
+      // This only requires UPDATE permission on the existing row
+      final response = await _client
+          .from('buyer_profiles')
+          .update(updateData)
+          .eq('id', userId)
+          .select();
+
+      if (response == null || (response as List).isEmpty) {
+        // If update returned empty, it means the row does not exist yet. Try to insert it.
+        await _client.from('buyer_profiles').insert({
+          'id': userId,
+          ...updateData,
+        });
+      }
+    } catch (e) {
+      // Fallback: If both fail, attempt direct upsert as a last resort
+      await _client.from('buyer_profiles').upsert({
+        'id': userId,
+        ...updateData,
+      });
+    }
   }
 }

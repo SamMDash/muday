@@ -30,6 +30,10 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final onSurfaceColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final onSurfaceVariantColor = isDark ? AppDesignSystem.darkOnSurfaceVariant : AppDesignSystem.onSurfaceVariant;
+
     return FractionallySizedBox(
       widthFactor: widthFactor,
       child: SizedBox(
@@ -44,21 +48,21 @@ class CustomSearchBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
-                color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
+                color: onSurfaceColor.withValues(alpha: 0.08),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.search,
                     size: 18,
-                    color: AppDesignSystem.onSurfaceVariant,
+                    color: onSurfaceVariantColor,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Search products',
                       style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
+                        color: onSurfaceVariantColor,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -74,7 +78,7 @@ class CustomSearchBar extends StatelessWidget {
                         height: 32,
                       ),
                       icon: const Icon(Icons.history_outlined, size: 18),
-                      color: AppDesignSystem.onSurfaceVariant,
+                      color: onSurfaceVariantColor,
                       onPressed: () => context.push('/orders'),
                     ),
                   ],
@@ -88,7 +92,7 @@ class CustomSearchBar extends StatelessWidget {
                         height: 32,
                       ),
                       icon: const Icon(Icons.notifications_none, size: 18),
-                      color: AppDesignSystem.onSurfaceVariant,
+                      color: onSurfaceVariantColor,
                       onPressed: onNotificationTap,
                     ),
                   ],
@@ -134,8 +138,12 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
       );
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      color: Colors.transparent,
+      color: isDark 
+          ? AppDesignSystem.darkSurface.withValues(alpha: 0.92) 
+          : AppDesignSystem.warmCream.withValues(alpha: 0.92),
       child: Stack(
         children: [
           Positioned.fill(
@@ -144,7 +152,6 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
               fit: BoxFit.cover,
             ),
           ),
-          // Removed the warmCream overlay to make the pattern fully visible like the tabs
           SafeArea(
             bottom: false,
             child: Column(
@@ -262,8 +269,13 @@ class CustomSliverAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final onSurfaceColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+
     return SliverAppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: isDark 
+          ? AppDesignSystem.darkSurface.withValues(alpha: 0.92) 
+          : AppDesignSystem.warmCream.withValues(alpha: 0.92),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       flexibleSpace: Image.asset('assets/images/ethiopattern.png', fit: BoxFit.cover),
@@ -293,7 +305,7 @@ class CustomSliverAppBar extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: Icon(
                     Icons.history,
-                    color: AppDesignSystem.onSurface,
+                    color: onSurfaceColor,
                     size: 20,
                   ),
                 ),
@@ -438,11 +450,18 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
     final view = PlatformDispatcher.instance.views.first;
     final topPadding = view.padding.top / view.devicePixelRatio;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       height: maxExtent,
       width: double.infinity,
       child: Stack(
         children: [
+          Positioned.fill(
+            child: Container(
+              color: isDark ? AppDesignSystem.darkSurface.withValues(alpha: 0.92) : AppDesignSystem.warmCream.withValues(alpha: 0.92),
+            ),
+          ),
           Positioned.fill(
             child: Image.asset(
               'assets/images/ethiopattern.png',
@@ -703,6 +722,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     spacing: 2, // Reduced horizontal space between icons
                     children: [
                       _buildCoolIconButton(
+                        context,
                         Icons.history_outlined,
                         onTap:
                             onHistoryTap ??
@@ -710,9 +730,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                               context.push('/orders');
                             },
                       ),
-                      _buildCoolIconButton(Icons.person_outline),
-                      _buildCoolIconButton(Icons.favorite_border),
-                      _buildCoolIconButton(Icons.shopping_bag_outlined),
+                      _buildCoolIconButton(context, Icons.person_outline),
+                      _buildCoolIconButton(context, Icons.favorite_border),
+                      _buildCoolIconButton(context, Icons.shopping_bag_outlined),
                     ],
                   ),
                 ),
@@ -725,31 +745,36 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   }
 
   // Helper method to create cool styled icon buttons
-  Widget _buildCoolIconButton(IconData icon, {VoidCallback? onTap}) {
+  Widget _buildCoolIconButton(BuildContext context, IconData icon, {VoidCallback? onTap}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
+    final borderCol = isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border;
+    final iconColor = isDark ? AppDesignSystem.darkOnSurfaceVariant : AppDesignSystem.onSurfaceVariant;
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
       child: Material(
-        color: AppDesignSystem.surface, // Ensure white background
+        color: surfaceColor, // Ensure adaptive background
         child: InkWell(
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
           onTap: onTap,
-          hoverColor: AppDesignSystem.surfaceVariant,
-          focusColor: AppDesignSystem.surfaceVariant,
+          hoverColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+          focusColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
           splashColor: AppDesignSystem.primary.withValues(alpha: 0.08),
           child: Container(
             padding: EdgeInsets.all(AppDesignSystem.spaceSM),
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface, // Ensure white background
+              color: surfaceColor, // Ensure adaptive background
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
               border: Border.all(
-                color: AppDesignSystem.surfaceVariant,
+                color: borderCol,
                 width: 0.5,
               ),
             ),
             child: Icon(
               icon,
               size: AppDesignSystem.iconSizeSM,
-              color: AppDesignSystem.onSurfaceVariant,
+              color: iconColor,
             ),
           ),
         ),
@@ -950,6 +975,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
   /// Builds a modern tab with improved styling
   Widget _buildModernTab(CatalogItem brand) {
     final isSelected = _tabController.index == _brands.indexOf(brand);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Tab(
       height: 44, // Explicit tab height
@@ -961,8 +987,8 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
           style: TextStyle(
             color:
                 isSelected
-                    ? AppDesignSystem.onSurface
-                    : AppDesignSystem.onSurfaceVariant,
+                    ? (isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface)
+                    : (isDark ? AppDesignSystem.darkOnSurfaceVariant : AppDesignSystem.onSurfaceVariant),
             fontWeight: FontWeight.bold,
             fontSize: 17,
             letterSpacing: 0.3,
