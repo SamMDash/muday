@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:gotrue/gotrue.dart' as gotrue;
 import 'package:supabase_flutter/supabase_flutter.dart'
     hide User, AuthResponse, AuthException;
 import 'package:supabase_flutter/supabase_flutter.dart'
@@ -142,7 +143,7 @@ class AuthApiService {
 
   /// Creates a profile from Supabase Auth metadata using atomic upsert
   /// Handles the case where auth user exists but profile doesn't
-  Future<User> createProfileFromAuth(AuthUser authUser) async {
+  Future<User> createProfileFromAuth(gotrue.User authUser) async {
     final name = authUser.userMetadata?['name']?.toString() ??
         authUser.userMetadata?['full_name']?.toString() ??
         authUser.email?.split('@').first ??
