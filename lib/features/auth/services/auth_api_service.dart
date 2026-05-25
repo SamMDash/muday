@@ -140,6 +140,42 @@ class AuthApiService {
     return session;
   }
 
+  /// Creates a profile from Supabase Auth metadata using atomic upsert
+  /// Handles the case where auth user exists but profile doesn't
+  Future<User> createProfileFromAuth(AuthUser authUser) async {
+    final name = authUser.userMetadata?['name']?.toString() ??
+        authUser.userMetadata?['full_name']?.toString() ??
+        authUser.email?.split('@').first ??
+        'User';
+
+    final newProfile = {
+      'id': authUser.id,
+      'email': authUser.email,
+      'name': name,
+      'display_name': name,
+      'role': 'buyer',
+      'created_at': DateTime.now().toIso8601String(),
+    };
+
+    // Upsert profiles table (single atomic operation)
+    await _client.from('profiles').upsert(newProfile);
+
+    // Upsert buyer_profiles (single atomic operation, no need for try-catch)
+    await _client.from('buyer_profiles').upsert({
+      'id': authUser.id,
+      'registration_fee_paid': false,
+    });
+
+    // Fetch the complete profile with all relations
+    final response = await _client
+        .from('profiles')
+        .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
+        .eq('id', authUser.id)
+        .single();
+    
+    return User.fromJson(response);
+  }
+
   Future<User> fetchProfile([String? userId, bool forceRefresh = false]) async {
     final id = userId ?? _client.auth.currentUser?.id;
     if (id == null) throw supabase.AuthException('Not authenticated');
@@ -162,40 +198,7 @@ class AuthApiService {
       final directResponse = await query.single();
       return User.fromJson(directResponse);
     } catch (e) {
-      // If profile doesn't exist, create it from auth metadata
-      final currentUser = _client.auth.currentUser;
-      if (currentUser != null && currentUser.id == id) {
-        final name =
-            currentUser.userMetadata?['full_name']?.toString() ??
-            currentUser.userMetadata?['name']?.toString() ??
-            currentUser.email?.split('@').first ??
-            'User';
-
-        final newUser = {
-          'id': id,
-          'email': currentUser.email,
-          'name': name,
-          'display_name': name,
-          'role': 'buyer',
-        };
-
-        await _client.from('profiles').insert(newUser);
-
-        try {
-          await _client.from('buyer_profiles').insert({
-            'id': id,
-            'registration_fee_paid': false,
-          });
-        } catch (_) {}
-
-        // Fetch again to ensure we get the full object
-        final response = await _client
-            .from('profiles')
-            .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
-            .eq('id', id)
-            .single();
-        return User.fromJson(response);
-      }
+      // If profile doesn't exist, throw and let the caller handle profile creation
       rethrow;
     }
   }
@@ -413,28 +416,10 @@ class AuthApiService {
       'registration_paid_at': DateTime.now().toIso8601String(),
     };
 
-    try {
-      // First try update (since row should be initialized on signup under standard conditions)
-      // This only requires UPDATE permission on the existing row
-      final response = await _client
-          .from('buyer_profiles')
-          .update(updateData)
-          .eq('id', userId)
-          .select();
-
-      if (response == null || (response as List).isEmpty) {
-        // If update returned empty, it means the row does not exist yet. Try to insert it.
-        await _client.from('buyer_profiles').insert({
-          'id': userId,
-          ...updateData,
-        });
-      }
-    } catch (e) {
-      // Fallback: If both fail, attempt direct upsert as a last resort
-      await _client.from('buyer_profiles').upsert({
-        'id': userId,
-        ...updateData,
-      });
-    }
+    // Use upsert for atomic insert-or-update (no try-catch needed)
+    await _client.from('buyer_profiles').upsert({
+      'id': userId,
+      ...updateData,
+    });
   }
 }
