@@ -104,6 +104,8 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  /// Handles sign-in: if profile exists, log in; if not, create it
+  /// This implements the "upsert" pattern for profiles
   Future<void> _handleSignIn(Session session, {bool forceRefresh = false}) async {
     final isNewUser = _pendingNewUser;
     _pendingNewUser = false;
@@ -112,7 +114,15 @@ class AuthService extends StateNotifier<AuthState> {
       if (forceRefresh) {
         await Future.delayed(const Duration(milliseconds: 500));
       }
-      profile = await _authApiService.fetchProfile(session.user.id, forceRefresh);
+      
+      // Attempt to fetch existing profile
+      try {
+        profile = await _authApiService.fetchProfile(session.user.id, forceRefresh);
+      } catch (e) {
+        // If profile doesn't exist, create it from auth metadata
+        _logger.i('Profile not found, creating new one for user: ${session.user.id}');
+        profile = await _authApiService.createProfileFromAuth(session.user);
+      }
       
       await _localStorageService.persistUser(profile);
 
