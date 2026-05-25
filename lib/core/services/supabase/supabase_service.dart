@@ -49,9 +49,10 @@ class SupabaseService {
     return await query;
   }
 
-  /// Generic method to insert data into a table
-  Future<void> insert(String table, Map<String, dynamic> data) async {
-    await client.from(table).insert(data);
+  /// Generic method to upsert data into a table
+  /// (insert if new, update if exists by ID)
+  Future<void> upsert(String table, Map<String, dynamic> data) async {
+    await client.from(table).upsert(data);
   }
 
   /// Generic method to update data in a table
