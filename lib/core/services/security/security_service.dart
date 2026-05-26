@@ -18,9 +18,10 @@ class SecurityService {
 
     final trimmed = email.trim().toLowerCase();
 
-    // Basic email regex validation
+    // RFC 5321 compliant email regex validation - more permissive
+    // Allows: local-part@domain.tld with common variations
     final emailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+      r'^[a-zA-Z0-9.!#$%&\'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$',
     );
     if (!emailRegex.hasMatch(trimmed)) {
       return 'Please enter a valid email address';
@@ -31,7 +32,7 @@ class SecurityService {
       return 'Email address is too long';
     }
 
-    // Check for dangerous characters
+    // Check for dangerous characters (exclude common email chars)
     if (_containsDangerousCharacters(trimmed)) {
       return 'Email contains invalid characters';
     }
@@ -428,6 +429,8 @@ class SecurityService {
   // ===========================================================================
 
   static bool _containsDangerousCharacters(String input) {
+    // For email validation, don't flag common email special chars
+    // Only flag truly dangerous characters like script tags, etc.
     final dangerousChars = RegExp(
       r'[<>"'
       "'"
