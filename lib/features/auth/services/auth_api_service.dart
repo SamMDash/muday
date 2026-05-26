@@ -142,38 +142,45 @@ class AuthApiService {
 
   /// Creates a profile from Supabase Auth metadata using atomic upsert
   /// Handles the case where auth user exists but profile doesn't
+  /// First checks if profile exists, only creates if it doesn't
   Future<User> createProfileFromAuth(AuthUser authUser) async {
-    final name = authUser.userMetadata?['name']?.toString() ??
-        authUser.userMetadata?['full_name']?.toString() ??
-        authUser.email?.split('@').first ??
-        'User';
+    // First, try to fetch existing profile
+    try {
+      return await fetchProfile(authUser.id);
+    } catch (e) {
+      // Profile doesn't exist, create it
+      final name = authUser.userMetadata?['name']?.toString() ??
+          authUser.userMetadata?['full_name']?.toString() ??
+          authUser.email?.split('@').first ??
+          'User';
 
-    final newProfile = {
-      'id': authUser.id,
-      'email': authUser.email,
-      'name': name,
-      'display_name': name,
-      'role': 'buyer',
-      'created_at': DateTime.now().toIso8601String(),
-    };
+      final newProfile = {
+        'id': authUser.id,
+        'email': authUser.email,
+        'name': name,
+        'display_name': name,
+        'role': 'buyer',
+        'created_at': DateTime.now().toIso8601String(),
+      };
 
-    // Upsert profiles table (single atomic operation)
-    await _client.from('profiles').upsert(newProfile);
+      // Upsert profiles table (single atomic operation)
+      await _client.from('profiles').upsert(newProfile);
 
-    // Upsert buyer_profiles (single atomic operation, no need for try-catch)
-    await _client.from('buyer_profiles').upsert({
-      'id': authUser.id,
-      'registration_fee_paid': false,
-    });
+      // Upsert buyer_profiles (single atomic operation, no need for try-catch)
+      await _client.from('buyer_profiles').upsert({
+        'id': authUser.id,
+        'registration_fee_paid': false,
+      });
 
-    // Fetch the complete profile with all relations
-    final response = await _client
-        .from('profiles')
-        .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
-        .eq('id', authUser.id)
-        .single();
-    
-    return User.fromJson(response);
+      // Fetch the complete profile with all relations
+      final response = await _client
+          .from('profiles')
+          .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
+          .eq('id', authUser.id)
+          .single();
+      
+      return User.fromJson(response);
+    }
   }
 
   Future<User> fetchProfile([String? userId, bool forceRefresh = false]) async {
@@ -243,10 +250,12 @@ class AuthApiService {
       }
 
       if (sellerProfileData.containsKey('businessName')) {
-        sellerUpdates['business_name'] = sellerProfileData['businessName'];
+        sellerUpdates['business_name'] =
+            sellerProfileData['businessName'];
       }
       if (sellerProfileData.containsKey('business_name')) {
-        sellerUpdates['business_name'] = sellerProfileData['business_name'];
+        sellerUpdates['business_name'] =
+            sellerProfileData['business_name'];
       }
 
       if (sellerProfileData.containsKey('logoUrl')) {
