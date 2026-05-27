@@ -5,7 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     hide User, AuthResponse, AuthException;
 import 'package:supabase_flutter/supabase_flutter.dart'
     as supabase
-    show AuthResponse, AuthException;
+    show AuthResponse, AuthException, User;
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:flutter/foundation.dart';
@@ -144,7 +144,7 @@ class AuthApiService {
   /// Creates a profile from Supabase Auth metadata using atomic upsert
   /// Handles the case where auth user exists but profile doesn't
   /// First checks if profile exists, only creates if it doesn't
-  Future<User> createProfileFromAuth(AuthUser authUser) async {
+  Future<User> createProfileFromAuth(supabase.User authUser) async {
     // First, try to fetch existing profile
     try {
       return await fetchProfile(authUser.id);
