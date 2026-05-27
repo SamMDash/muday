@@ -109,7 +109,10 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         setState(() {
           List<Product> allProducts =
               (result['products'] as List<dynamic>?)
-                  ?.map((item) => Product.fromJson(item))
+                  ?.map((item) {
+                    if (item is Product) return item;
+                    return Product.fromJson(Map<String, dynamic>.from(item as Map));
+                  })
                   .toList() ??
               [];
 

@@ -76,7 +76,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
       final fetched =
           (result['products'] as List<dynamic>? ?? [])
-              .map((item) => Product.fromJson(item as Map<String, dynamic>))
+              .map((item) {
+                if (item is Product) return item;
+                return Product.fromJson(item as Map<String, dynamic>);
+              })
               .toList();
 
       final scoped = fetched.where(_matchesScreenContext).toList();

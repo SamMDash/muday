@@ -84,7 +84,10 @@ class DataPreloader {
 
       final products =
           (result['products'] as List<dynamic>?)
-              ?.map((item) => Product.fromJson(item))
+              ?.map((item) {
+                if (item is Product) return item;
+                return Product.fromJson(Map<String, dynamic>.from(item as Map));
+              })
               .toList() ??
           [];
 
@@ -117,7 +120,10 @@ class DataPreloader {
 
       final products =
           (result['products'] as List<dynamic>?)
-              ?.map((item) => Product.fromJson(item))
+              ?.map((item) {
+                if (item is Product) return item;
+                return Product.fromJson(Map<String, dynamic>.from(item as Map));
+              })
               .toList() ??
           [];
 

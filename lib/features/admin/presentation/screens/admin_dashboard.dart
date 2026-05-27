@@ -766,7 +766,15 @@ Future<List<_SampleProduct>> _fetchDashboardProducts([int _ = 0]) async {
   final rawProducts = (result['products'] as List<dynamic>? ?? []);
 
   return rawProducts
-      .map((item) => Product.fromJson(Map<String, dynamic>.from(item)))
+      .map((item) {
+        if (item is Product) {
+          return item;
+        } else if (item is Map) {
+          return Product.fromJson(Map<String, dynamic>.from(item));
+        } else {
+          throw Exception('Unexpected product type: ${item.runtimeType}');
+        }
+      })
       .map(_SampleProduct.fromProduct)
       .toList();
 }

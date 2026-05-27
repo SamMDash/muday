@@ -449,7 +449,10 @@ Future<BannerSelection> fetchDailySelection(
     if (pool.isEmpty) {
       final allProductsResult = await productService.fetchProducts(limit: limit);
       final allProducts = (allProductsResult['products'] as List?)
-              ?.map((json) => Product.fromJson(json as Map<String, dynamic>))
+              ?.map((item) {
+                if (item is Product) return item;
+                return Product.fromJson(item as Map<String, dynamic>);
+              })
               .toList() ?? [];
       
       pool = activePrimaryCategory == null

@@ -72,7 +72,10 @@ class SearchService {
 
       final products =
           (result['products'] as List<dynamic>?)
-              ?.map((item) => Product.fromJson(item))
+              ?.map((item) {
+                if (item is Product) return item;
+                return Product.fromJson(Map<String, dynamic>.from(item as Map));
+              })
               .toList() ??
           [];
 
@@ -207,7 +210,10 @@ class SearchService {
       final result = await _productService.fetchProducts(limit: 1000);
       final products =
           (result['products'] as List<dynamic>?)
-              ?.map((item) => Product.fromJson(item))
+              ?.map((item) {
+                if (item is Product) return item;
+                return Product.fromJson(Map<String, dynamic>.from(item as Map));
+              })
               .toList() ??
           [];
 
