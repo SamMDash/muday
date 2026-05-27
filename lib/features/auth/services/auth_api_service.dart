@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthResponse, AuthException;
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/app/config/config.dart';
+import 'package:flutter/foundation.dart';
 
 class BackendAuthSession {
   final String accessToken;
@@ -188,16 +189,23 @@ class AuthApiService {
     if (id == null) throw supabase.AuthException('Not authenticated');
 
     try {
-      final response = await _client.functions.invoke('user-profile');
-      if (response.status == 200 && response.data is Map) {
-        final payload = Map<String, dynamic>.from(response.data as Map);
-        final userData = payload['user'];
-        if (userData is Map) {
-          return User.fromJson(Map<String, dynamic>.from(userData));
+      // Attempt to fetch profile via the user-profile edge function
+      try {
+        final response = await _client.functions.invoke('user-profile');
+        if (response.status == 200 && response.data is Map) {
+          final payload = Map<String, dynamic>.from(response.data as Map);
+          final userData = payload['user'];
+          if (userData is Map) {
+            return User.fromJson(Map<String, dynamic>.from(userData));
+          }
         }
+      } catch (edgeFunctionException) {
+        // Log the error and fall back to a direct database query
+        // (Happens when the edge function is not deployed or not running locally)
+        debugPrint('Edge function user-profile invocation failed, falling back to direct query: $edgeFunctionException');
       }
 
-      // Fallback to a direct read when the edge function is unavailable.
+      // Fallback to a direct read when the edge function is unavailable or fails.
       final query = _client
           .from('profiles')
           .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
