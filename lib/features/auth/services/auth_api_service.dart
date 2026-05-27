@@ -34,8 +34,9 @@ class AuthApiService {
     required String email,
     required String password,
   }) async {
+    final cleanEmail = email.trim().toLowerCase();
     final supabase.AuthResponse response = await _client.auth
-        .signInWithPassword(email: email, password: password);
+        .signInWithPassword(email: cleanEmail, password: password);
 
     if (response.user == null || response.session == null) {
       throw supabase.AuthException('Login failed', statusCode: '401');
@@ -51,8 +52,9 @@ class AuthApiService {
     required String role,
     String? businessCategory,
   }) async {
+    final cleanEmail = email.trim().toLowerCase();
     final supabase.AuthResponse response = await _client.auth.signUp(
-      email: email,
+      email: cleanEmail,
       password: password,
       data: {
         'name': name,
@@ -75,8 +77,9 @@ class AuthApiService {
     required Map<String, dynamic> sellerProfile,
     dynamic businessImages, // Not used directly here, handled via Storage if needed
   }) async {
+    final cleanEmail = email.trim().toLowerCase();
     final supabase.AuthResponse response = await _client.auth.signUp(
-      email: email,
+      email: cleanEmail,
       password: password,
       data: {'name': name, 'role': 'seller', 'seller_profile': sellerProfile},
     );
