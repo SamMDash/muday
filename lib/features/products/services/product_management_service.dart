@@ -28,18 +28,94 @@ class ProductManagementService {
     ProductService? productService,
   }) : _client = client ?? Supabase.instance.client;
 
+  /// Prepares product data by mapping camelCase keys to snake_case and filtering
+  /// to only include columns that exist in the database table to prevent insertion failures.
+  Map<String, dynamic> _prepareProductData(Map<String, dynamic> rawData) {
+    final keyMappings = {
+      'pricingStrategy': 'pricing_strategy',
+      'countInStock': 'count_in_stock',
+      'thumbnailUrl': 'thumbnail_url',
+      'isNewArrival': 'is_new_arrival',
+      'isBestseller': 'is_bestseller',
+      'isOnSale': 'is_on_sale',
+      'careInstructions': 'care_instructions',
+      'rejectionReason': 'rejection_reason',
+      'sellerId': 'seller_id',
+      'sellerPhone': 'seller_phone',
+      'sellerWebsite': 'seller_website',
+      'sellerInstagram': 'seller_instagram',
+      'createdAt': 'created_at',
+      'updatedAt': 'updated_at',
+    };
+
+    final Map<String, dynamic> converted = {};
+    rawData.forEach((key, value) {
+      final mappedKey = keyMappings[key] ?? key;
+      converted[mappedKey] = value;
+    });
+
+    final allowedColumns = {
+      'id',
+      'name',
+      'description',
+      'price',
+      'currency',
+      'category',
+      'brand',
+      'manufacturer',
+      'pricing_strategy',
+      'section',
+      'material',
+      'style',
+      'occasion',
+      'specifications',
+      'care_instructions',
+      'features',
+      'images',
+      'thumbnail_url',
+      'count_in_stock',
+      'rating',
+      'num_reviews',
+      'tags',
+      'discount',
+      'status',
+      'seller_id',
+      'rejection_reason',
+      'sku',
+      'slug',
+      'is_new_arrival',
+      'is_bestseller',
+      'is_on_sale',
+      'created_at',
+      'updated_at',
+    };
+
+    final prepared = <String, dynamic>{};
+    converted.forEach((key, value) {
+      if (allowedColumns.contains(key)) {
+        prepared[key] = value;
+      } else {
+        logger.w('Filtered out invalid/non-existent product column: $key');
+      }
+    });
+
+    return prepared;
+  }
+
   /// Add a new product
   Future<Product> addProduct(Map<String, dynamic> productData) async {
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw Exception('Not authenticated');
 
+      final preparedData = _prepareProductData(productData);
+
       // Ensure the product is set to pending status when created
-      productData['status'] = 'pending';
-      productData['seller_id'] = user.id;
+      preparedData['status'] = 'pending';
+      preparedData['seller_id'] = user.id;
 
       final response =
-          await _client.from('products').insert(productData).select().single();
+          await _client.from('products').insert(preparedData).select().single();
       return Product.fromJson(response);
     } catch (e) {
       logger.e('Add product error in Supabase: $e');
@@ -53,10 +129,11 @@ class ProductManagementService {
     Map<String, dynamic> productData,
   ) async {
     try {
+      final preparedData = _prepareProductData(productData);
       final response =
           await _client
               .from('products')
-              .update(productData)
+              .update(preparedData)
               .eq('id', productId)
               .select()
               .single();

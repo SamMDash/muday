@@ -1328,6 +1328,43 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     validator: ProductFormValidators.validatePrice,
                     required: true,
                   ),
+                  const SizedBox(height: 16),
+                  _buildResponsiveFormPair(
+                    first: EnhancedTextFormField(
+                      controller: _stockController,
+                      label: 'Stock Quantity',
+                      hint: 'e.g. 10',
+                      helperText: ProductFormValidators.getValidationHint(
+                        'stock',
+                      ),
+                      prefixIcon: const Icon(Icons.inventory_2_outlined),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      validator: ProductFormValidators.validateStock,
+                      required: true,
+                    ),
+                    second: EnhancedTextFormField(
+                      controller: _discountController,
+                      label: 'Discount (%)',
+                      hint: 'Optional: 0 to 100',
+                      helperText: ProductFormValidators.getValidationHint(
+                        'discount',
+                      ),
+                      prefixIcon: const Icon(Icons.percent_outlined),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d+\.?\d{0,2}'),
+                        ),
+                      ],
+                      validator: ProductFormValidators.validateDiscount,
+                      required: false,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -2336,7 +2373,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           .read(productManagementProvider.notifier)
           .addProduct(productData);
 
-      if (product != null && mounted) {
+      if (product == null) {
+        final errorMsg = ref.read(productManagementProvider).errorMessage ?? 'Unknown error occurred during upload';
+        throw Exception(errorMsg);
+      }
+
+      if (mounted) {
         setState(() {
           _publishingStatusText =
               'Product published successfully. Redirecting...';

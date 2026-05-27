@@ -444,6 +444,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (authState.isAuthenticated && isPublicRoute) {
+        if (path == '/seller-registration' && authState.user?.isAdmin == true) {
+          return null;
+        }
         return '/';
       }
 
