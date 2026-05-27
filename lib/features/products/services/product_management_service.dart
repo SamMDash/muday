@@ -165,8 +165,6 @@ class ProductManagementService {
       final data = {
         'status': status,
         if (rejectionReason != null) 'rejection_reason': rejectionReason,
-        if (status == 'approved')
-          'approved_at': DateTime.now().toIso8601String(),
       };
 
       final response =
