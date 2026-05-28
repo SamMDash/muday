@@ -32,7 +32,7 @@ class CustomSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurfaceColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
-    final onSurfaceVariantColor = isDark ? AppDesignSystem.darkOnSurfaceVariant : AppDesignSystem.onSurfaceVariant;
+    
 
     return FractionallySizedBox(
       widthFactor: widthFactor,
@@ -55,14 +55,14 @@ class CustomSearchBar extends StatelessWidget {
                   Icon(
                     Icons.search,
                     size: 18,
-                    color: onSurfaceVariantColor,
+                    color: onSurfaceColor,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Search products',
                       style: AppDesignSystem.bodyMedium.copyWith(
-                        color: onSurfaceVariantColor,
+                        color: onSurfaceColor,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -78,7 +78,7 @@ class CustomSearchBar extends StatelessWidget {
                         height: 32,
                       ),
                       icon: const Icon(Icons.history_outlined, size: 18),
-                      color: onSurfaceVariantColor,
+                      color: onSurfaceColor,
                       onPressed: () => context.push('/orders'),
                     ),
                   ],
@@ -92,7 +92,7 @@ class CustomSearchBar extends StatelessWidget {
                         height: 32,
                       ),
                       icon: const Icon(Icons.notifications_none, size: 18),
-                      color: onSurfaceVariantColor,
+                      color: onSurfaceColor,
                       onPressed: onNotificationTap,
                     ),
                   ],
@@ -416,7 +416,7 @@ class _AnimatedSearchBarWithHistoryState
             child: const Icon(
               Icons.history,
               size: 18,
-              color: AppDesignSystem.onSurfaceVariant,
+              color: Theme.of(context).brightness == Brightness.dark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface,
             ),
           ),
         ),
@@ -458,14 +458,11 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Container(
-              color: isDark ? AppDesignSystem.darkSurface.withValues(alpha: 0.92) : AppDesignSystem.warmCream.withValues(alpha: 0.92),
-            ),
-          ),
-          Positioned.fill(
             child: Image.asset(
-              'assets/images/ethiopattern.png',
+              'assets/images/ethiopian_pattern_bg.jpg',
               fit: BoxFit.cover,
+              color: (isDark ? AppDesignSystem.darkSurface : Colors.white).withValues(alpha: 0.85),
+              colorBlendMode: BlendMode.lighten,
             ),
           ),
           Positioned.fill(
@@ -749,7 +746,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
     final borderCol = isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border;
-    final iconColor = isDark ? AppDesignSystem.darkOnSurfaceVariant : AppDesignSystem.onSurfaceVariant;
+    final iconColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),

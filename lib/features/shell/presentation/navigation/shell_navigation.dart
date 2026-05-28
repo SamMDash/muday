@@ -111,12 +111,12 @@ class _NavItem extends StatelessWidget {
 
     final iconColor =
         isSelected
-            ? AppDesignSystem.secondary // Green active icon
+            ? AppDesignSystem.primary // Use primary gold for active icon
             : (isDark ? Colors.white : Colors.black);
 
     final textColor =
         isSelected
-            ? AppDesignSystem.secondary // Green active text
+            ? AppDesignSystem.primary // Use primary gold for active text
             : (isDark ? Colors.white : Colors.black);
 
     return Expanded(

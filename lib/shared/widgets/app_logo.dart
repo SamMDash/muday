@@ -41,7 +41,7 @@ class AppLogo extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.contain,
           child: Text(
-            'ZEMEN NOVA',
+            'ADEY',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -76,7 +76,7 @@ class AppLogo extends StatelessWidget {
           return SvgPicture.asset(
             assetPath,
             height: displayHeight,
-            semanticsLabel: 'Zemen Nova',
+            semanticsLabel: 'ADEY',
             fit: BoxFit.contain,
             placeholderBuilder:
                 (context) => SizedBox(
