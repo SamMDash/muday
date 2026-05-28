@@ -413,7 +413,7 @@ class _AnimatedSearchBarWithHistoryState
             width: 36,
             height: 36,
             alignment: Alignment.center,
-            child: const Icon(
+            child: Icon(
               Icons.history,
               size: 18,
               color: Theme.of(context).brightness == Brightness.dark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface,
