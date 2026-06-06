@@ -95,9 +95,19 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       }
     } catch (e) {
       final localItems = await WishlistStorage.getLocalWishlist();
+      final fallbackItems = state.items.isNotEmpty ? state.items : localItems;
+
+      // If there are no items to show, treat fetch failures as an empty state
+      // instead of an error screen. This keeps an empty wishlist from looking
+      // like a broken connection.
+      if (fallbackItems.isEmpty) {
+        state = WishlistState(items: const [], isLoading: false);
+        return;
+      }
+
       state = WishlistState(
         error: 'Connection error',
-        items: state.items.isNotEmpty ? state.items : localItems,
+        items: fallbackItems,
       );
     }
   }

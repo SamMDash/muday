@@ -121,10 +121,13 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
       builder: (context, cachedSnapshot) {
         final cachedProducts = cachedSnapshot.data ?? [];
 
-        // Use cached products if available, otherwise use fresh products
-        final displayProducts =
-            cachedProducts.isNotEmpty ? cachedProducts : productState.products;
-        final isLoading = cachedProducts.isEmpty && productState.isLoading;
+        // Prefer live provider products so "Load more" appends into the
+        // visible list. Fall back to cached preloaded products only when
+        // provider has no products yet.
+        final displayProducts = productState.products.isNotEmpty
+          ? productState.products
+          : (cachedProducts.isNotEmpty ? cachedProducts : []);
+        final isLoading = productState.isLoading && productState.products.isEmpty;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,8 +157,9 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
             // Load more button
             Center(
               child: LoadMoreButton(
-                isLoading: widget.isLoadingMore,
-                onPressed: widget.onLoadMore,
+                  isLoading: widget.isLoadingMore,
+                  hasMore: productState.hasMore,
+                  onPressed: widget.onLoadMore,
               ),
             ),
 

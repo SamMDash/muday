@@ -365,6 +365,19 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  /// Updates the currently authenticated user's password.
+  Future<bool> updatePassword(String newPassword) async {
+    try {
+      final response = await _client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      return response.user != null;
+    } catch (e) {
+      _logger.e('Update password error: $e');
+      return false;
+    }
+  }
+
   Future<String> uploadProfilePicture(dynamic file) async {
     try {
       String path;

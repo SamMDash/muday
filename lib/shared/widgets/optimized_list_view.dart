@@ -47,6 +47,7 @@ class OptimizedListView<T> extends StatelessWidget {
     }
 
     return ListView.builder(
+      cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
       controller: controller,
       padding: padding,
       physics: physics,
@@ -54,7 +55,6 @@ class OptimizedListView<T> extends StatelessWidget {
       scrollDirection: scrollDirection,
       reverse: reverse,
       itemCount: items.length,
-      cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
       addAutomaticKeepAlives: addAutomaticKeepAlives,
       addRepaintBoundaries: addRepaintBoundaries,
       addSemanticIndexes: addSemanticIndexes,
@@ -121,6 +121,7 @@ class OptimizedGridView<T> extends StatelessWidget {
     }
 
     return GridView.builder(
+      cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
       controller: controller,
       padding: padding,
       physics: physics,
@@ -129,7 +130,6 @@ class OptimizedGridView<T> extends StatelessWidget {
       reverse: reverse,
       gridDelegate: gridDelegate,
       itemCount: items.length,
-      cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
       addAutomaticKeepAlives: addAutomaticKeepAlives,
       addRepaintBoundaries: addRepaintBoundaries,
       addSemanticIndexes: addSemanticIndexes,

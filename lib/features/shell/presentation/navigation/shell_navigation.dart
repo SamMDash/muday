@@ -32,7 +32,7 @@ class ShellNavigation extends ConsumerWidget {
           ),
           SafeArea(
             child: SizedBox(
-              height: 54.0, // Increased by 25% (from 72.0)
+              height: 60.0, // Increased by 25% (from 72.0)
               child: Row(
                 children: [
                   _NavItem(
@@ -109,15 +109,9 @@ class _NavItem extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final iconColor =
-        isSelected
-            ? AppDesignSystem.primary // Use primary gold for active icon
-            : (isDark ? Colors.white : Colors.black);
-
-    final textColor =
-        isSelected
-            ? AppDesignSystem.primary // Use primary gold for active text
-            : (isDark ? Colors.white : Colors.black);
+    // Unselected items should always be white per design request.
+    final iconColor = isSelected ? AppDesignSystem.primary : Colors.white;
+    final textColor = isSelected ? AppDesignSystem.primary : Colors.white;
 
     return Expanded(
       child: InkWell(
@@ -145,7 +139,7 @@ class _NavItem extends StatelessWidget {
                     color: textColor,
                     shadows: [
                       Shadow(
-                        color: isDark ? Colors.black : Colors.white,
+                        color: textColor == Colors.white ? Colors.black : Colors.white,
                         offset: const Offset(0.5, 0.5),
                         blurRadius: 1.0,
                       ),

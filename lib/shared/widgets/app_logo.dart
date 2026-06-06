@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 class AppLogo extends StatelessWidget {
   final double? height;
   final String assetPath;
+  final Color? color;
   // Common exported PNG fallback (script places PNGs here)
   // Try multiple exported PNG sizes (some platforms may prefer larger/smaller
   // variants). We attempt each in order and fall back to the SVG when all
@@ -22,6 +23,7 @@ class AppLogo extends StatelessWidget {
     super.key,
     this.height,
     this.assetPath = 'assets/images/zemen_nova_logo.svg',
+    this.color,
   });
 
   @override
@@ -45,7 +47,7 @@ class AppLogo extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0b1220),
+              color: color ?? const Color(0xFF0b1220),
               letterSpacing: 1.2,
             ),
           ),
@@ -109,7 +111,16 @@ class AppLogo extends StatelessWidget {
       );
     }
 
-    return pngAt(0);
+    final logo = pngAt(0);
+    if (color == null) return logo;
+    // Apply color tint to PNG/SVG if a color is provided. For SVG the
+    // SvgPicture.asset call below will receive the color via its 'color'
+    // parameter when reached through the errorBuilder chain. For PNGs we
+    // apply a color filter via Image.asset's color/colorBlendMode.
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(color!, BlendMode.srcIn),
+      child: logo,
+    );
   }
 
   // Attempt to precache the PNG fallback; returns normally on success and throws

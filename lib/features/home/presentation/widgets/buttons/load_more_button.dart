@@ -7,11 +7,13 @@ import '../../../../../shared/services/logger_service.dart';
 class LoadMoreButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
+  final bool hasMore;
 
   const LoadMoreButton({
     super.key,
     required this.onPressed,
     this.isLoading = false,
+    this.hasMore = true,
   });
 
   @override
@@ -38,20 +40,19 @@ class LoadMoreButton extends StatelessWidget {
               duration: AppDesignSystem.animationFast,
               child: OutlinedButton(
                 key: ValueKey<bool>(isLoading),
-                onPressed:
-                    isLoading
-                        ? null
-                        : () {
-                          try {
-                            if (onPressed != null) onPressed!();
-                          } catch (e, stack) {
-                            LoggerService.logError(
-                              'LoadMoreButton: Error on load more',
-                              error: e,
-                              stackTrace: stack,
-                            );
-                          }
-                        },
+                onPressed: (isLoading || !hasMore)
+                    ? null
+                    : () {
+                        try {
+                          if (onPressed != null) onPressed!();
+                        } catch (e, stack) {
+                          LoggerService.logError(
+                            'LoadMoreButton: Error on load more',
+                            error: e,
+                            stackTrace: stack,
+                          );
+                        }
+                      },
                 style: OutlinedButton.styleFrom(
                   backgroundColor: AppDesignSystem.surfaceVariant,
                   foregroundColor: AppDesignSystem.primary,
@@ -72,20 +73,22 @@ class LoadMoreButton extends StatelessWidget {
                 child:
                     isLoading
                         ? SizedBox(
-                          width: isMobile ? 14 : 16,
-                          height: isMobile ? 14 : 16,
-                          child: CircularProgressIndicator(
-                            color: AppDesignSystem.primary,
-                            strokeWidth: 2,
-                          ),
-                        )
+                            width: isMobile ? 14 : 16,
+                            height: isMobile ? 14 : 16,
+                            child: CircularProgressIndicator(
+                              color: AppDesignSystem.primary,
+                              strokeWidth: 2,
+                            ),
+                          )
                         : Text(
-                          "Load more",
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.primary,
+                            hasMore ? 'Load more' : 'No more products',
+                            style: AppDesignSystem.bodyMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: hasMore
+                                  ? AppDesignSystem.primary
+                                  : AppDesignSystem.onSurfaceVariant,
+                            ),
                           ),
-                        ),
               ),
             ),
           ),

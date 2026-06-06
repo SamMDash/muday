@@ -84,7 +84,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             centerTitle: true,
             automaticallyImplyLeading: false,
             title: Text(
-              authState.isAuthenticated ? 'MY HERITAGE' : 'JOIN ZEMEN',
+              authState.isAuthenticated ? 'ADEY' : 'JOIN ADEY',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.warmBrown,
                 fontWeight: FontWeight.w900,
@@ -186,7 +186,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       const SizedBox(height: 24),
                       Text(
-                        'THE HERITAGE AWAITS',
+                        'THE MAGIC AWAITS',
                         textAlign: TextAlign.center,
                         style: AppDesignSystem.titleLarge.copyWith(
                           fontWeight: FontWeight.w900,
@@ -232,7 +232,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
                             ),
                             child: Text(
-                              'SIGN IN TO ZEMEN',
+                              'SIGN IN TO ADEY',
                               style: AppDesignSystem.labelLarge.copyWith(
                                 fontWeight: FontWeight.w900,
                                 color: Colors.black87,
@@ -544,7 +544,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _buildMenuItem(
               context,
               icon: Icons.card_giftcard_outlined,
-              title: 'Heritage Gift Cards',
+              title: 'Adey Gift Cards',
               onTap: () {
                 if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
                   _openRegistrationFeeGate();
@@ -556,7 +556,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _buildMenuItem(
               context,
               icon: Icons.chat_bubble_outline_rounded,
-              title: 'Heritage Messages',
+              title: 'Adey Messages',
               onTap: () => context.push('/chats'),
               trailing: Consumer(
                 builder: (context, ref, _) {
@@ -574,7 +574,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _buildMenuItem(
               context,
               icon: Icons.settings_outlined,
-              title: 'Platform Settings',
+              title: 'Settings',
               onTap: () => context.push('/settings'),
             ),
             _buildMenuItem(
@@ -587,9 +587,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _buildMenuItem(
                 context,
                 icon: authState.user?.isAdmin == true ? Icons.admin_panel_settings_outlined : Icons.store_outlined,
-                title: authState.user?.isAdmin == true ? 'Admin Management' : 'Heritage Studio',
+                title: authState.user?.isAdmin == true ? 'Admin Management' : 'Adey Studio',
                 onTap: () => context.push('/admin-tools'),
-                badge: 'ELITE',
+                badge: 'ADMIN ONLY',
               ),
           ]),
 
@@ -645,7 +645,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               icon: const Icon(Icons.logout_rounded, color: AppDesignSystem.error, size: 20),
               label: Text(
-                'SIGN OUT OF ZEMEN',
+                'SIGN OUT OF ADEY',
                 style: AppDesignSystem.labelLarge.copyWith(
                   fontWeight: FontWeight.w900,
                   color: AppDesignSystem.error,
@@ -833,7 +833,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           backgroundColor: AppDesignSystem.warmCream,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Text(
-            'HERITAGE LOGOUT',
+            'ADEY LOGOUT',
             style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.0),
           ),
           content: Text(

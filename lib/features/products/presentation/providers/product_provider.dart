@@ -112,12 +112,23 @@ class ProductNotifier extends StateNotifier<ProductState> {
       );
 
       final List<Product> newProducts = result['products'] as List<Product>;
-      
+
       _currentPage = fetchPage;
-      
+
+      // If appending, merge while removing duplicates by `id` to avoid
+      // showing already-seen products when pages overlap or API returns
+      // duplicates. Preserve order: existing items first, then new ones.
+      final merged = append ? [...state.products, ...newProducts] : newProducts;
+      final Map<String, Product> uniqueById = {};
+      for (final p in merged) {
+        final key = p.id.toString();
+        if (!uniqueById.containsKey(key)) uniqueById[key] = p;
+      }
+      final deduped = uniqueById.values.toList();
+
       state = state.copyWith(
         isLoading: false,
-        products: append ? [...state.products, ...newProducts] : newProducts,
+        products: deduped,
         currentPage: _currentPage,
         hasMore: newProducts.length == limit,
         error: null,

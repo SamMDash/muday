@@ -6,6 +6,7 @@ import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
 import 'package:zemen/features/home/presentation/utils/section_navigator.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
@@ -39,6 +40,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   late TabController _tabController;
   bool _isLoadingMore = false;
   bool _isScrolled = false; // Track scroll state
+  // Home screen load-more behaviour
+  static const int _homeLoadBatchSize = 12; // how many items to load per "Load more"
+  static const int _homeMaxItems = 48; // maximum items to keep in home before opening full list
   // Create persistent maps to store keys for each tab
   final Map<String, GlobalKey> _tabKeys = {};
   @override
@@ -219,16 +223,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
   }
 
-  void _loadMoreProducts() {
-    // Trigger product fetch and show loading state while running
+  // Legacy unscoped loader removed; use brand-scoped `_loadMoreProductsForBrand` instead.
+
+  /// Load more products specifically for a brand (primary category).
+  void _loadMoreProductsForBrand(String brandName) {
+    final notifier = ref.read(productProvider.notifier);
+    final state = ref.read(productProvider);
+
+    // Determine if provider has more pages for the requested filter.
+    if (!state.hasMore) {
+      // Button will be disabled by UI; nothing to do.
+      return;
+    }
+
+    // If we've already loaded enough items for home, open the full list instead
+    final brandProducts = _filterProductsForPrimaryCategory(state.products, brandName);
+    if (brandProducts.length >= _homeMaxItems) {
+      SectionNavigator.navigateToSection(
+        context,
+        title: 'Shop the Latest',
+        products: state.products,
+        createCartItemCallback: ProductGrid.createDefaultCartItem,
+      );
+      return;
+    }
+
     setState(() => _isLoadingMore = true);
-    // Fetch more products from the product provider. This will refresh the
-    // product list; the provider may implement pagination in the future.
-    ref.read(productProvider.notifier).fetchProducts(append: true).whenComplete(
-      () {
-        if (mounted) setState(() => _isLoadingMore = false);
-      },
-    );
+    notifier
+        .fetchProducts(
+          append: true,
+          limit: _homeLoadBatchSize,
+          filter: ProductFilter(brandIds: [brandName], status: 'approved'),
+        )
+        .whenComplete(() {
+      if (mounted) setState(() => _isLoadingMore = false);
+    });
   }
 
   String _normalizePrimaryCategory(String raw) {
@@ -1018,7 +1047,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                       child: LoadMoreButton(
                         isLoading: _isLoadingMore,
-                        onPressed: _loadMoreProducts,
+                        hasMore: shopProductState.hasMore,
+                        onPressed: () => _loadMoreProductsForBrand(brand.name),
                       ),
                     ),
                   ),

@@ -19,9 +19,6 @@ class MockLocalStorage extends LocalStorage {
   Future<void> persistSession(String session) async {}
 
   @override
-  Future<void> removeSession() async {}
-
-  @override
   Future<bool> hasAccessToken() async => false;
 
   @override

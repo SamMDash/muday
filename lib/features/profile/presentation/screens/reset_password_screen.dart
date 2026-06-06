@@ -1,38 +1,91 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/core/design/app_design_system.dart';
-import '../../../auth/services/auth_service.dart';
-import '../../../cart/presentation/providers/cart_provider.dart';
 
-class ResetPasswordScreen extends ConsumerWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+
+class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authServiceProvider);
-    final userEmail = authState.user?.email ?? 'your-email@example.com';
+  ConsumerState<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+}
 
-    final cartCount = ref.watch(
-      cartProviderNotifier.select(
-        (state) => state.items.fold<int>(0, (sum, item) => sum + item.quantity),
-      ),
-    );
+class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _changePassword() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSaving = true);
+    try {
+      final updated = await ref
+          .read(authServiceProvider.notifier)
+          .updatePassword(_newPasswordController.text.trim());
+
+      if (!mounted) return;
+
+      if (updated) {
+        _newPasswordController.clear();
+        _confirmPasswordController.clear();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Password updated successfully')),
+        );
+        context.pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to update password')),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update password: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authServiceProvider);
+    final user = authState.user;
+
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Reset Password')),
+        body: const Center(
+          child: Text('Sign in first to change your password.'),
+        ),
+      );
+    }
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
           Positioned.fill(
             child: Image.asset(
               'assets/images/ethiopian_pattern_bg.jpg',
               fit: BoxFit.cover,
             ),
           ),
-
-          // Gradient Veil for readability
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -47,87 +100,95 @@ class ResetPasswordScreen extends ConsumerWidget {
               ),
             ),
           ),
-
           SafeArea(
             child: Column(
               children: [
-                _buildAppBar(context, cartCount),
+                _buildAppBar(context),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 20),
-                        
-                        // Main Title
-                        Text(
-                          'WE SENT A RESET LINK\nTO YOUR EMAIL.',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w900,
-                            color: AppDesignSystem.warmBrown,
-                            height: 1.1,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        // Description
-                        RichText(
-                          text: TextSpan(
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
-                              height: 1.6,
-                              fontWeight: FontWeight.w500,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 16),
+                          Text(
+                            'Change Password',
+                            style: AppDesignSystem.headlineMedium.copyWith(
+                              color: AppDesignSystem.warmBrown,
+                              fontWeight: FontWeight.w900,
                             ),
-                            children: [
-                              const TextSpan(
-                                text: 'The link to reset your password has been sent to\n',
-                              ),
-                              TextSpan(
-                                text: userEmail,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppDesignSystem.warmGold,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Set a new password for ${user.email}.',
+                            style: AppDesignSystem.bodyLarge.copyWith(
+                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+                          _buildField(
+                            controller: _newPasswordController,
+                            label: 'New Password',
+                            obscureText: true,
+                            validator: (value) {
+                              final text = value?.trim() ?? '';
+                              if (text.isEmpty) {
+                                return 'New password is required';
+                              }
+                              if (text.length < 8) {
+                                return 'Password must be at least 8 characters';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          _buildField(
+                            controller: _confirmPasswordController,
+                            label: 'Confirm Password',
+                            obscureText: true,
+                            validator: (value) {
+                              final text = value?.trim() ?? '';
+                              if (text.isEmpty) {
+                                return 'Please confirm your password';
+                              }
+                              if (text != _newPasswordController.text.trim()) {
+                                return 'Passwords do not match';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: _isSaving ? null : _changePassword,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppDesignSystem.warmGold,
+                                foregroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-
-                        const Spacer(),
-
-                        // Close Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () => context.pop(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppDesignSystem.warmGold,
-                              foregroundColor: Colors.black,
-                              padding: const EdgeInsets.symmetric(vertical: 18),
-                              elevation: 2,
-                              shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text(
-                              'CLOSE',
-                              style: TextStyle(
-                                fontSize: 14, 
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                              ),
+                              child: _isSaving
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : const Text(
+                                      'UPDATE PASSWORD',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 1.1,
+                                      ),
+                                    ),
                             ),
                           ),
-                        ),
-
-                        const SizedBox(height: 40),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -139,46 +200,55 @@ class ResetPasswordScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAppBar(BuildContext context, int cartCount) {
+  Widget _buildAppBar(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+        child: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            onPressed: () => context.pop(),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: AppDesignSystem.warmBrown,
+              size: 20,
             ),
-            centerTitle: true,
-            title: Text(
-              'RESET PASSWORD',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.0,
-              ),
-            ),
-            actions: [
-              IconButton(
-                onPressed: () => context.push('/cart'),
-                icon: Badge(
-                  backgroundColor: AppDesignSystem.warmGold,
-                  label: Text(
-                    cartCount > 99 ? '99+' : '$cartCount',
-                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
-                  ),
-                  isLabelVisible: cartCount > 0,
-                  child: const Icon(Icons.shopping_bag_outlined, color: AppDesignSystem.warmBrown),
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
           ),
+          centerTitle: true,
+          title: Text(
+            'RESET PASSWORD',
+            style: AppDesignSystem.titleMedium.copyWith(
+              color: AppDesignSystem.warmBrown,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2.0,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+    required String? Function(String?) validator,
+    bool obscureText = false,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscureText,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.6),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppDesignSystem.warmGold),
         ),
       ),
     );
