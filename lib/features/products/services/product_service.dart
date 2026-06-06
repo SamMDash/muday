@@ -141,13 +141,21 @@ class ProductService {
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
     try {
-      final response = await _client.from('products').select('category');
+      final response = await _client.from('products').select('brand');
       final List<dynamic> data = response;
-      final categories = data.map((item) => item['category'] as String).toSet().toList();
-      if (categories.isEmpty) {
+      final brands = data
+          .map((item) => (item['brand'] as String?)?.trim().toUpperCase())
+          .where((brand) => brand != null && brand.isNotEmpty)
+          .cast<String>()
+          .toSet()
+          .toList();
+      if (brands.isEmpty) {
         return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
       }
-      return categories;
+      if (!brands.contains('OTHERS')) {
+        brands.add('OTHERS');
+      }
+      return brands;
     } catch (e) {
       logger.e('Error fetching main categories, using fallback: $e');
       return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];

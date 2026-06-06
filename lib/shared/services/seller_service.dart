@@ -13,6 +13,7 @@ class SellerService {
     'CHIFFON',
     'LEATHER',
     'JEWELLERY',
+    'OTHERS',
   ];
 
   static List<String> get supportedCategories => List.unmodifiable(

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 
@@ -57,11 +56,10 @@ class AuthService extends StateNotifier<AuthState> {
   /// Pre-seeds [initialState] and deliberately skips [_initSupabaseListener]
   /// so no WebSocket connections or pending timers are created.
   @visibleForTesting
-  AuthService.forTesting(AuthState initialState)
+  AuthService.forTesting(super.initialState)
       : _identityProvider = _NoOpIdentityProvider(),
         _authApiService = _NoOpAuthApiService(),
-        _localStorageService = LocalStorageService(),
-        super(initialState);
+        _localStorageService = LocalStorageService();
 
   final ModuleLogger _logger = AppLogger.getModuleLogger('AuthService');
   final IdentityProvider _identityProvider;

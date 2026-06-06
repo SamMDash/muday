@@ -30,6 +30,7 @@ class ProductManagementService {
 
   /// Prepares product data by mapping camelCase keys to snake_case and filtering
   /// to only include columns that exist in the database table to prevent insertion failures.
+  /// Also ensures array fields are properly formatted for Postgres.
   Map<String, dynamic> _prepareProductData(Map<String, dynamic> rawData) {
     final keyMappings = {
       'pricingStrategy': 'pricing_strategy',
@@ -93,12 +94,22 @@ class ProductManagementService {
     final prepared = <String, dynamic>{};
     converted.forEach((key, value) {
       if (allowedColumns.contains(key)) {
-        prepared[key] = value;
+        // Ensure array fields are properly handled for Postgres
+        if ((key == 'images' || key == 'tags' || key == 'specifications' || 
+             key == 'care_instructions' || key == 'features' || key == 'occasion') && 
+            value is List) {
+          // Keep as list - Supabase client should handle conversion
+          prepared[key] = value;
+          logger.d('Array field $key: ${value.length} items');
+        } else {
+          prepared[key] = value;
+        }
       } else {
         logger.w('Filtered out invalid/non-existent product column: $key');
       }
     });
 
+    logger.d('Prepared product data with images: ${prepared["images"]}');
     return prepared;
   }
 

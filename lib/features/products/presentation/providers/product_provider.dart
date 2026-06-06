@@ -58,17 +58,19 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
   /// Fetch products. Supports pagination via [page] and [append].
   /// If [append] is true, fetched products are appended to existing list.
+  /// If [useCache] is false, cached products are ignored and fresh data is fetched.
   Future<void> fetchProducts({
     ProductFilter? filter,
     int page = 1,
     int limit = 20,
     bool append = false,
+    bool useCache = true,
   }) async {
     // If appending, use next page by default
     final fetchPage = append ? (_currentPage + 1) : page;
 
-    // Local-first: show cached products immediately on initial page load.
-    if (!append && fetchPage == 1) {
+    // Local-first: show cached products immediately on initial page load (if useCache is true).
+    if (!append && fetchPage == 1 && useCache) {
       final cachedProducts = await _productService.getCachedProducts();
       if (cachedProducts.isNotEmpty) {
         state = state.copyWith(
@@ -106,6 +108,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
         filter: effectiveFilter,
         page: fetchPage,
         limit: limit,
+        useCache: useCache,
       );
 
       final List<Product> newProducts = result['products'] as List<Product>;

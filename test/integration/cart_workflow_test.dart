@@ -18,7 +18,7 @@ import '../helpers/mock_supabase.dart';
 class FakeAuthService extends AuthService {
   /// Delegates to [AuthService.forTesting] which skips the Supabase
   /// WebSocket listener and the 7-second fallback timer.
-  FakeAuthService(AuthState initialState) : super.forTesting(initialState);
+  FakeAuthService(super.initialState) : super.forTesting();
 }
 
 /// A no-op [RecommendationsService] that returns empty lists for all calls.

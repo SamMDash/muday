@@ -236,8 +236,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             ),
           );
 
-          // Refresh the main product provider to update home screen
-          ref.read(productProvider.notifier).fetchProducts();
+          // Refresh the main product provider to update home screen - bypass cache to get fresh data
+          await ref.read(productProvider.notifier).fetchProducts(useCache: false);
 
           // Reload products to ensure consistency
           await _loadProducts();
@@ -360,8 +360,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             ),
           );
 
-          // Refresh the main product provider to update home screen
-          ref.read(productProvider.notifier).fetchProducts();
+          // Refresh the main product provider to update home screen - bypass cache to get fresh data
+          await ref.read(productProvider.notifier).fetchProducts(useCache: false);
 
           // Reload products to ensure consistency
           await _loadProducts();

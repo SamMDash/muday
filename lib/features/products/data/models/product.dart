@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:convert';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// A model class representing a product in the e-commerce application.
@@ -388,9 +389,30 @@ class Product {
   /// Helper to resolve product images with full URLs
   static List<String> _resolveProductImages(Map<String, dynamic> json) {
     final rawImages = json['images'];
+    
+    // Handle when images is already a List
     if (rawImages is List) {
-      return rawImages.map((img) => normalizeImageUrlForDisplay(img.toString())).toList();
+      return rawImages
+          .map((img) => normalizeImageUrlForDisplay(img.toString()))
+          .toList();
     }
+    
+    // Handle when images is a JSON-encoded string (e.g., '["url1","url2"]')
+    if (rawImages is String && rawImages.isNotEmpty) {
+      try {
+        // Try to parse as JSON array
+        final decoded = jsonDecode(rawImages);
+        if (decoded is List) {
+          return decoded
+              .map((img) => normalizeImageUrlForDisplay(img.toString()))
+              .toList();
+        }
+      } catch (e) {
+        // If JSON parsing fails, treat as single image URL
+        return [normalizeImageUrlForDisplay(rawImages)];
+      }
+    }
+    
     return [];
   }
 

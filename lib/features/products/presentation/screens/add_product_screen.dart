@@ -37,7 +37,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // _materialController removed
 
   // Enhanced product information controllers
-  final _brandController = TextEditingController();
   final _manufacturerController = TextEditingController();
 
   // Advanced pricing controllers (kept for draft compatibility)
@@ -51,10 +50,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // Enhanced brand selection (brand serves as primary category)
   String? _selectedBrand; // Selected brand/category from dropdown
-  bool _isCustomBrand = false; // Whether user selected custom brand option
   String? _selectedCategory;
-  bool _isCustomCategory = false;
-  final _customCategoryController = TextEditingController();
   bool _isLoadingBrandCategory = false;
   List<String> _availableBrands = const [];
   List<String> _availableCategories = const [];
@@ -120,7 +116,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _priceController,
       _stockController,
       _skuController,
-      _brandController,
       _manufacturerController,
       _wholeSalePriceController,
       _bulkPrice1Controller,
@@ -129,7 +124,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _bulkQuantity2Controller,
       _bulkPrice3Controller,
       _bulkQuantity3Controller,
-      _customCategoryController,
     ];
 
     for (final controller in controllers) {
@@ -145,15 +139,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isLoadingBrandCategory = true;
     });
 
+    const homeBrands = [
+      'HABESHA KEMIS',
+      'CHIFFON',
+      'LEATHER',
+      'JEWELLERY',
+      'OTHERS',
+    ];
+
     try {
-      final service = ref.read(productServiceProvider);
-      final brands = await service.getMainCategories(useCache: false);
-
-      if (!mounted) return;
-
-      setState(() {
-        _availableBrands = brands;
-      });
+      // Always show home brands - they are the primary catalog structure
+      _availableBrands = homeBrands;
 
       if (_selectedBrand != null && _selectedBrand!.isNotEmpty) {
         await _loadCategoriesForBrand(_selectedBrand!);
@@ -161,27 +157,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     } catch (e) {
       AppLogger.debug('Failed to load brand/category options: $e');
       if (!mounted) return;
-      setState(() {
-        _availableBrands = const [
-          'HABESHA KEMIS',
-          'CHIFFON',
-          'LEATHER',
-          'JEWELLERY',
-          'OTHERS',
-        ];
-      });
+      _availableBrands = homeBrands;
     } finally {
       if (mounted) {
         setState(() {
           _isLoadingBrandCategory = false;
+          _availableBrands = _availableBrands.isEmpty ? homeBrands : _availableBrands;
         });
       }
     }
   }
 
   Future<void> _loadCategoriesForBrand(String brand) async {
-    if (brand == 'CUSTOM') return;
-
     try {
       final service = ref.read(productServiceProvider);
       final categories = await service.getSubCategories(
@@ -359,12 +346,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       if (normalizedDraftBrand.isNotEmpty &&
           _availableBrands.contains(normalizedDraftBrand)) {
         _selectedBrand = normalizedDraftBrand;
-        _isCustomBrand = false;
-        _brandController.text = normalizedDraftBrand;
-      } else if ((draft.brand ?? '').trim().isNotEmpty) {
-        _selectedBrand = 'CUSTOM';
-        _isCustomBrand = true;
-        _brandController.text = draft.brand!.trim();
+      } else if (normalizedDraftBrand.isNotEmpty) {
+        _selectedBrand = 'OTHERS';
       }
       _manufacturerController.text = draft.manufacturer ?? '';
       _skuController.text = draft.sku ?? '';
@@ -379,7 +362,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // for image persistence if needed.
     });
 
-    if (_selectedBrand != null && _selectedBrand != 'CUSTOM') {
+if (_selectedBrand != null) {
       _loadCategoriesForBrand(_selectedBrand!);
     }
 
@@ -417,10 +400,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       name: _nameController.text,
       description: _descriptionController.text,
       price: _priceController.text.isNotEmpty ? _priceController.text : null,
-      brand:
-          _brandController.text.isNotEmpty
-              ? _brandController.text
-              : _selectedBrand,
+      brand: _selectedBrand,
       manufacturer:
           _manufacturerController.text.isNotEmpty
               ? _manufacturerController.text
@@ -450,18 +430,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   String? _effectiveBrand() {
-    if (_isCustomBrand) {
-      final custom = _brandController.text.trim();
-      return custom.isEmpty ? null : custom.toUpperCase();
-    }
     return _selectedBrand;
   }
 
   String? _effectiveCategory() {
-    if (_isCustomCategory) {
-      final custom = _customCategoryController.text.trim();
-      return custom.isEmpty ? null : custom.toUpperCase();
-    }
     return _selectedCategory;
   }
 
@@ -713,7 +685,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // material controller removed
 
     // Enhanced product information controllers
-    _brandController.dispose();
     _manufacturerController.dispose();
     _stockController.dispose();
 
@@ -725,7 +696,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _bulkQuantity2Controller.dispose();
     _bulkPrice3Controller.dispose();
     _bulkQuantity3Controller.dispose();
-    _customCategoryController.dispose();
     // tax controller removed
 
     // Dispose auto-save timer
@@ -1467,19 +1437,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             helperText:
                                 'Home/Search tabs are built from brands',
                             prefixIcon: const Icon(Icons.category_outlined),
-                            suffixIcon:
-                                _isLoadingBrandCategory
-                                    ? const Padding(
-                                      padding: EdgeInsets.all(12),
-                                      child: SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
+                            suffixIcon: _isLoadingBrandCategory
+                                ? const Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
                                       ),
-                                    )
-                                    : null,
+                                    ),
+                                  )
+                                : null,
                             filled: true,
                             border: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(
@@ -1494,26 +1463,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 child: Text(brand),
                               ),
                             ),
-                            const DropdownMenuItem<String>(
-                              value: 'CUSTOM',
-                              child: Text('Custom Brand'),
-                            ),
                           ],
                           onChanged: (value) async {
                             setState(() {
                               _selectedBrand = value;
-                              _isCustomBrand = value == 'CUSTOM';
-                              _isCustomCategory = false;
                               _selectedCategory = null;
                               _availableCategories = const [];
-                              if (!_isCustomBrand) {
-                                _brandController.text = value ?? '';
-                              }
                             });
 
-                            if (value != null &&
-                                value.isNotEmpty &&
-                                value != 'CUSTOM') {
+                            if (value != null && value.isNotEmpty) {
                               await _loadCategoriesForBrand(value);
                             }
                           },
@@ -1521,33 +1479,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return 'Brand is required';
                             }
-                            if (value == 'CUSTOM' &&
-                                _brandController.text.trim().isEmpty) {
-                              return 'Custom brand is required';
-                            }
                             return null;
                           },
                         ),
-                        if (_isCustomBrand) ...[
-                          const SizedBox(height: 8),
-                          EnhancedTextFormField(
-                            controller: _brandController,
-                            label: 'Custom Brand Name',
-                            hint: 'Enter custom brand name',
-                            helperText:
-                                'Custom brands are saved after product publish',
-                            prefixIcon: const Icon(Icons.edit),
-                            validator: (value) {
-                              if (_isCustomBrand) {
-                                return ProductFormValidators.validateBrand(
-                                  value,
-                                );
-                              }
-                              return null;
-                            },
-                            required: _isCustomBrand,
-                          ),
-                        ],
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedCategory,
@@ -1569,55 +1503,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                 child: Text(category),
                               ),
                             ),
-                            const DropdownMenuItem<String>(
-                              value: 'CUSTOM',
-                              child: Text('Custom Category'),
-                            ),
                           ],
                           onChanged: (value) {
                             setState(() {
-                              _isCustomCategory = value == 'CUSTOM';
-                              _selectedCategory =
-                                  _isCustomCategory ? null : value;
-                              if (!_isCustomCategory) {
-                                _customCategoryController.clear();
-                              }
+                              _selectedCategory = value;
                             });
                           },
                           validator: (value) {
-                            if (_isCustomCategory) {
-                              if (_customCategoryController.text
-                                  .trim()
-                                  .isEmpty) {
-                                return 'Custom category is required';
-                              }
-                              return null;
-                            }
                             if (value == null || value.trim().isEmpty) {
                               return 'Category is required';
                             }
                             return null;
                           },
                         ),
-                        if (_isCustomCategory) ...[
-                          const SizedBox(height: 8),
-                          EnhancedTextFormField(
-                            controller: _customCategoryController,
-                            label: 'Custom Category Name',
-                            hint: 'Enter category under selected brand',
-                            helperText:
-                                'Custom categories are stored under this brand',
-                            prefixIcon: const Icon(Icons.edit_note_outlined),
-                            validator: (value) {
-                              if (_isCustomCategory &&
-                                  (value == null || value.trim().isEmpty)) {
-                                return 'Custom category is required';
-                              }
-                              return null;
-                            },
-                            required: _isCustomCategory,
-                          ),
-                        ],
                       ],
                     ),
                     second: TextFormField(
@@ -2201,9 +2099,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     }
 
     final brandPrefix =
-        _brandController.text.trim().isNotEmpty
-            ? safePrefix(_brandController.text, 'PRD')
-            : safePrefix(_selectedBrand ?? '', 'PRD');
+        safePrefix(_selectedBrand ?? '', 'PRD');
     final namePrefix =
         _nameController.text.trim().isNotEmpty
             ? safePrefix(_nameController.text, 'ITM')
@@ -2392,9 +2288,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _isPublishing = false;
         });
 
-        // Clear form after successful submission
-        _clearForm();
-
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
@@ -2419,6 +2312,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ),
         );
         if (!mounted) return;
+
+        // Clear form after dialog closes but before navigation
+        _clearForm();
 
         // Navigate to manage products screen after successful addition
         try {
@@ -2467,15 +2363,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // countInStock cleared elsewhere or removed
     _discountController.clear();
     _skuController.clear();
-    _brandController.clear();
     _stockController.clear();
     setState(() {
       _selectedBrand = null;
-      _isCustomBrand = false;
       _selectedCategory = null;
-      _isCustomCategory = false;
       _availableCategories = const [];
-      _customCategoryController.clear();
       _isNewArrival = true;
       _isBestseller = false;
       _isOnSale = false;
