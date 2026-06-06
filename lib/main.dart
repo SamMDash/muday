@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'core/design/app_design_system.dart';
 import 'features/auth/presentation/screens/onboarding_screen.dart';
@@ -124,18 +123,7 @@ void _configureSilentLogging() {
 }
 
 void main() async {
-  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-
-  // Initialize environment variables
-  try {
-    // Check if the .env file exists in assets before loading
-    await dotenv.load(fileName: ".env");
-    log('Environment variables loaded from .env');
-  } catch (e) {
-    log('Notice: .env file not found or failed to load ($e). Using fallback values.');
-    // This is expected if .env wasn't bundled or --dart-define is preferred
-  }
+  WidgetsFlutterBinding.ensureInitialized();
 
   // Make status bar transparent with dark icons for light background
   SystemChrome.setSystemUIOverlayStyle(
@@ -148,21 +136,145 @@ void main() async {
     ),
   );
 
-  try {
-    await _initializeApp();
-    _launchApp();
-  } catch (e, stack) {
-    log('Critical initialization error: $e');
-    debugPrint('Stack trace: $stack');
-    _launchMinimalApp();
-    // Ensure splash is removed even on error
-    FlutterNativeSplash.remove();
+  runApp(const ProviderScope(child: StartupApp()));
+
+}
+
+class StartupApp extends StatefulWidget {
+  const StartupApp({super.key});
+
+  @override
+  State<StartupApp> createState() => _StartupAppState();
+}
+
+class _StartupAppState extends State<StartupApp> {
+  ProviderContainer? _providerContainer;
+  Object? _startupError;
+  StackTrace? _startupStackTrace;
+  bool _isBootstrapping = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrapApp();
+  }
+
+  @override
+  void dispose() {
+    _providerContainer?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _bootstrapApp() async {
+    try {
+      // Add a minimum delay so the full-screen manual splash is visible
+      final minimumDelay = Future.delayed(const Duration(seconds: 2));
+
+      await _initializeApp();
+
+      final providerContainer = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(_globalSharedPreferences),
+        ],
+      );
+
+      await _preloadAuthState(providerContainer);
+      await minimumDelay;
+
+      if (!mounted) {
+        providerContainer.dispose();
+        return;
+      }
+
+      setState(() {
+        _providerContainer = providerContainer;
+        _isBootstrapping = false;
+      });
+    } catch (e, stack) {
+      log('Critical initialization error: $e');
+      if (!mounted) return;
+      setState(() {
+        _startupError = e;
+        _startupStackTrace = stack;
+        _isBootstrapping = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_startupError != null) {
+      return MaterialApp(
+        title: AppConstants.appName,
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error, size: 48, color: Colors.red),
+                SizedBox(height: 16),
+                Text('App initialization failed'),
+                SizedBox(height: 8),
+                Text('Please restart the app'),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_isBootstrapping || _providerContainer == null) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppDesignSystem.lightTheme,
+        home: const ManualSplashScreen(),
+      );
+    }
+
+    return UncontrolledProviderScope(
+      container: _providerContainer!,
+      child: const MyApp(),
+    );
+  }
+}
+
+class ManualSplashScreen extends StatelessWidget {
+  const ManualSplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: ColoredBox(
+        color: Colors.black,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Center(
+              child: Image.asset(
+                'assets/images/splash.jpg',
+                width: constraints.maxWidth,
+                fit: BoxFit.fitWidth,
+                alignment: Alignment.center,
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 
 /// Initialize all app services and configurations
 Future<void> _initializeApp() async {
   _configureSilentLogging();
+
+  // Load environment variables first
+  try {
+    await dotenv.load(fileName: ".env");
+    log('Environment variables loaded successfully');
+  } catch (e) {
+    log('Failed to load .env file: $e');
+  }
 
   // Initialize Supabase for backend services (optional migration target)
   try {
@@ -777,81 +889,17 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   @override
-  void initState() {
-    super.initState();
-    // Safety timeout to remove splash screen if initialization hangs
-    Future.delayed(const Duration(seconds: 10), () {
-      if (mounted) {
-        FlutterNativeSplash.remove();
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // Remove splash screen once auth state is loaded
-    ref.listen<AuthState>(authServiceProvider, (previous, next) {
-      if (!next.isLoading) {
-        FlutterNativeSplash.remove();
-      }
-    });
-
     // Check initial state
     final authState = ref.watch(authServiceProvider);
     
-    // If auth state is still loading, show a loading indicator to prevent white screen
+    // If auth state is still loading, keep showing the manual splash screen.
     if (authState.isLoading) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppDesignSystem.lightTheme,
-        home: Scaffold(
-          backgroundColor: Colors.black,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              Container(color: Colors.black),
-              Center(
-                child: Image.asset(
-                  'assets/images/splash.jpg',
-                  width: double.infinity,
-                  fit: BoxFit.fitWidth,
-                  alignment: Alignment.center,
-                ),
-              ),
-              Positioned(
-                bottom: 48,
-                left: 24,
-                right: 24,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(color: Colors.white),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Loading Zemen...',
-                      style: AppDesignSystem.headlineSmall.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Preparing your shopping experience',
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        home: const ManualSplashScreen(),
       );
-    }
-
-    if (!authState.isLoading) {
-      FlutterNativeSplash.remove();
     }
 
     try {

@@ -48,12 +48,12 @@ class CustomSearchBar extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/ethiopian_pattern_bg.jpg',
-                    fit: BoxFit.cover,
-                  ),
+                  // Image.asset(
+                  //   'assets/images/ethiopian_pattern_bg.jpg',
+                  //   fit: BoxFit.cover,
+                  // ),
                   Container(
-                    color: onSurfaceColor.withValues(alpha: 0.08),
+                    color: onSurfaceColor.withValues(alpha: 0.05),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

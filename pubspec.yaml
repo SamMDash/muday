@@ -214,7 +214,5 @@ flutter:
 
 flutter_native_splash:
   color: "#000000"
-  background_image: assets/images/splash.jpg
   android_12:
     color: "#000000"
-    image: assets/images/splash.jpg

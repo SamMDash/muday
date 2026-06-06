@@ -47,8 +47,7 @@ class OptimizedListView<T> extends StatelessWidget {
     }
 
     return ListView.builder(
-      cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
-      controller: controller,
+      scrollCacheExtent: ScrollCacheExtent.pixels(PerformanceUtility.getOptimalCacheExtent(context)), controller: controller,
       padding: padding,
       physics: physics,
       shrinkWrap: shrinkWrap,
@@ -121,8 +120,7 @@ class OptimizedGridView<T> extends StatelessWidget {
     }
 
     return GridView.builder(
-      cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
-      controller: controller,
+      scrollCacheExtent: ScrollCacheExtent.pixels(PerformanceUtility.getOptimalCacheExtent(context)), controller: controller,
       padding: padding,
       physics: physics,
       shrinkWrap: shrinkWrap,

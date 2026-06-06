@@ -47,25 +47,25 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
-	<!-- Supabase OAuth URL schemes for deep linking -->
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLName</key>
-			<string>zemen-auth</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>zemen</string>
-			</array>
-		</dict>
-	</array>
-	<!-- Allow queries to URL schemes -->
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>https</string>
-		<string>http</string>
-	</array>
+		<!-- Supabase OAuth URL schemes for deep linking -->
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLName</key>
+				<string>zemen-auth</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>zemen</string>
+				</array>
+			</dict>
+		</array>
+		<!-- Allow queries to URL schemes -->
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>https</string>
+			<string>http</string>
+		</array>
 	</dict>
 </plist>
