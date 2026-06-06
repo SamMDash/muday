@@ -1,124 +1,60 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'helpers/mock_supabase.dart';
 
-// Generate mocks for testing
-@GenerateMocks([http.Client])
-import 'product_service_test.mocks.dart';
+class ThrowingSupabaseClient extends Fake implements SupabaseClient {
+  @override
+  SupabaseQueryBuilder from(String table) {
+    throw Exception('Supabase connection failure');
+  }
+}
 
 void main() {
-  // Initialize Flutter binding for tests
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ProductService Tests', () {
     late ProductService productService;
-    late MockClient mockClient;
+    late FakeSupabaseClient mockClient;
 
     setUp(() {
-      mockClient = MockClient();
-      productService = ProductService();
+      mockClient = FakeSupabaseClient({
+        'products': [
+          {'category': 'HABESHA KEMIS', 'brand': 'Brand1'},
+          {'category': 'CHIFFON', 'brand': 'Brand2'},
+        ]
+      });
+      productService = ProductService(client: mockClient);
     });
 
     test(
-      'getProductOptions should fallback to individual endpoints on 500 error',
+      'getProductOptions should retrieve correct options when Supabase returns data',
       () async {
-        // Mock the main endpoint to return 500 error
-        when(
-          mockClient.get(
-            Uri.parse('https://test-api.com/products/options'),
-            headers: anyNamed('headers'),
-          ),
-        ).thenAnswer((_) async => http.Response('Internal Server Error', 500));
+        final result = await productService.getProductOptions();
 
-        // Mock individual endpoints to return default data
-        when(
-          mockClient.get(
-            Uri.parse('https://test-api.com/products/categories'),
-            headers: anyNamed('headers'),
-          ),
-        ).thenAnswer(
-          (_) async => http.Response('["Category1", "Category2"]', 200),
-        );
-
-        when(
-          mockClient.get(
-            Uri.parse('https://test-api.com/products/brands'),
-            headers: anyNamed('headers'),
-          ),
-        ).thenAnswer((_) async => http.Response('["Brand1", "Brand2"]', 200));
-
-        // Mock all other individual endpoints to return empty arrays
-        final endpoints = [
-          'sizes',
-          'colors',
-          'materials',
-          'main-categories',
-          'sub-categories',
-          'sections',
-          'styles',
-          'occasions',
-          'tags',
-        ];
-
-        for (final endpoint in endpoints) {
-          when(
-            mockClient.get(
-              Uri.parse('https://test-api.com/products/$endpoint'),
-              headers: anyNamed('headers'),
-            ),
-          ).thenAnswer((_) async => http.Response('[]', 200));
-        }
-
-        // Mock hierarchical categories endpoint
-        when(
-          mockClient.get(
-            Uri.parse('https://test-api.com/products/hierarchical-categories'),
-            headers: anyNamed('headers'),
-          ),
-        ).thenAnswer((_) async => http.Response('{}', 200));
-
-        try {
-          final result = await productService.getProductOptions();
-
-          // Should not throw an exception and should return fallback data
-          expect(result, isA<Map<String, dynamic>>());
-          expect(result['categories'], isNotEmpty);
-          expect(result['brands'], isNotEmpty);
-        } catch (e) {
-          // If endpoints also fail, it should return default options
-          // and not crash the app
-          fail('ProductService should not throw exception when endpoints fail');
-        }
+        expect(result, isA<Map<String, dynamic>>());
+        expect(result['categories'], containsAll(['HABESHA KEMIS', 'CHIFFON']));
+        expect(result['brands'], containsAll(['Brand1', 'Brand2']));
+        expect(result['sizes'], isNotEmpty);
+        expect(result['colors'], isNotEmpty);
       },
     );
 
     test(
-      'getProductOptions should return default options when all endpoints fail',
+      'getProductOptions should return fallback values when Supabase query fails',
       () async {
-        // Mock all endpoints to fail
-        when(
-          mockClient.get(any, headers: anyNamed('headers')),
-        ).thenThrow(Exception('Network error'));
+        // Use a throwing client to simulate a database failure
+        final errorService = ProductService(client: ThrowingSupabaseClient());
 
         try {
-          final result = await productService.getProductOptions();
+          final result = await errorService.getProductOptions();
 
-          // Should return default options structure
+          // Should fallback to default options structure and values instead of crashing
           expect(result, isA<Map<String, dynamic>>());
-          expect(result.containsKey('categories'), isTrue);
-          expect(result.containsKey('brands'), isTrue);
-          expect(result.containsKey('sizes'), isTrue);
-          expect(result.containsKey('colors'), isTrue);
-
-          // Default fallback should contain some predefined values
-          expect(result['categories'], isA<List>());
-          expect(result['brands'], isA<List>());
+          expect(result['categories'], contains('HABESHA KEMIS'));
+          expect(result['brands'], isNotEmpty);
         } catch (e) {
-          fail(
-            'ProductService should not throw exception even when all endpoints fail',
-          );
+          fail('ProductService should gracefully return default options when query fails');
         }
       },
     );

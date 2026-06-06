@@ -140,13 +140,18 @@ class ProductService {
 
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
-    final response = await _client.from('products').select('category');
-    final List<dynamic> data = response;
-    final categories = data.map((item) => item['category'] as String).toSet().toList();
-    if (categories.isEmpty) {
+    try {
+      final response = await _client.from('products').select('category');
+      final List<dynamic> data = response;
+      final categories = data.map((item) => item['category'] as String).toSet().toList();
+      if (categories.isEmpty) {
+        return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
+      }
+      return categories;
+    } catch (e) {
+      logger.e('Error fetching main categories, using fallback: $e');
       return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
     }
-    return categories;
   }
 
   Future<List<String>> getSubCategories({
@@ -186,16 +191,26 @@ class ProductService {
   }
 
   Future<Map<String, List<String>>> getBrandCategoryMap({bool useCache = true}) async {
-    final response = await _client.from('products').select('brand, category');
-    final List<dynamic> data = response;
-    Map<String, List<String>> map = {};
-    for (var item in data) {
-      final brand = item['brand'] as String;
-      final category = item['category'] as String;
-      if (!map.containsKey(category)) map[category] = [];
-      if (!map[category]!.contains(brand)) map[category]!.add(brand);
+    try {
+      final response = await _client.from('products').select('brand, category');
+      final List<dynamic> data = response;
+      Map<String, List<String>> map = {};
+      for (var item in data) {
+        final brand = item['brand'] as String;
+        final category = item['category'] as String;
+        if (!map.containsKey(category)) map[category] = [];
+        if (!map[category]!.contains(brand)) map[category]!.add(brand);
+      }
+      return map;
+    } catch (e) {
+      logger.e('Error fetching brand category map, using fallback: $e');
+      return {
+        'HABESHA KEMIS': ['TRADITIONAL DRESS', 'CULTURAL ACCESSORIES', 'WEDDING KEMIS', 'CASUAL KEMIS'],
+        'CHIFFON': ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
+        'LEATHER': ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
+        'JEWELLERY': ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
+      };
     }
-    return map;
   }
 
   Future<Map<String, dynamic>> searchProductsAdvanced(

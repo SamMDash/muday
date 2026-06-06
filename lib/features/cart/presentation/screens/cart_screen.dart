@@ -17,6 +17,8 @@ import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
 import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
+import 'package:zemen/features/cart/services/cart_validation_service.dart';
+import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -232,8 +234,46 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 subtotal: cartState.subtotal,
                 discountAmount: cartState.discountAmount,
                 onCheckout: () {
-                  // Navigate to checkout payment screen
-                  GoRouter.of(context).push('/checkout/payment');
+                  final validationAsync = ref.read(cartValidationProvider);
+                  validationAsync.when(
+                    data: (result) {
+                      if (result.isValid) {
+                        // Navigate to checkout payment screen
+                        GoRouter.of(context).push('/checkout/payment');
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(
+                              'Please resolve stock warnings in your bag before checking out.',
+                            ),
+                            backgroundColor: AppDesignSystem.error,
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    loading: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: const Text(
+                            'Validating stock, please wait...',
+                          ),
+                          backgroundColor: AppDesignSystem.warmBrown,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      );
+                    },
+                    error: (err, stack) {
+                      // Fallback: assume ok but warn
+                      GoRouter.of(context).push('/checkout/payment');
+                    },
+                  );
                 },
               ),
             ),
@@ -439,6 +479,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
         if (cartState.isLoading)
           ...List.generate(3, (index) => const CartItemShimmer()),
 
+        // Validation Banner
+        _buildValidationBanner(ref),
+
         // Sync notification - only show if user is not authenticated
         if (!authState.isAuthenticated &&
             !cartState.isLoading &&
@@ -630,6 +673,36 @@ class _CartScreenState extends ConsumerState<CartScreen>
       manufacturer: realProduct.manufacturer,
       discount: realProduct.discount ?? 0.0,
       isNew: realProduct.isNew,
+    );
+  }
+
+  Widget _buildValidationBanner(WidgetRef ref) {
+    final validationAsync = ref.watch(cartValidationProvider);
+    return validationAsync.maybeWhen(
+      data: (result) {
+        if (result.isValid) return const SizedBox.shrink();
+        return CartValidationBanner(
+          validationResult: result,
+          onFixQuantities: () async {
+            // Auto-adjust quantities for all exceeded/out of stock items
+            final cartNotifier = ref.read(cartProviderNotifier.notifier);
+            for (final invalid in result.invalidItems) {
+              if (invalid.isOutOfStock) {
+                await cartNotifier.removeFromCart(invalid.item.productId);
+              } else if (invalid.exceedsStock) {
+                // We want to update quantity to available stock
+                await cartNotifier.updateQuantity(
+                  invalid.item.productId,
+                  invalid.availableStock,
+                );
+              }
+            }
+            // Trigger validation fetch again
+            ref.invalidate(cartValidationProvider);
+          },
+        );
+      },
+      orElse: () => const SizedBox.shrink(),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState, User;
@@ -51,6 +52,16 @@ class AuthService extends StateNotifier<AuthState> {
        super(AuthState.loading) {
     _initSupabaseListener();
   }
+
+  /// Named constructor for use in tests only.
+  /// Pre-seeds [initialState] and deliberately skips [_initSupabaseListener]
+  /// so no WebSocket connections or pending timers are created.
+  @visibleForTesting
+  AuthService.forTesting(AuthState initialState)
+      : _identityProvider = _NoOpIdentityProvider(),
+        _authApiService = _NoOpAuthApiService(),
+        _localStorageService = LocalStorageService(),
+        super(initialState);
 
   final ModuleLogger _logger = AppLogger.getModuleLogger('AuthService');
   final IdentityProvider _identityProvider;
@@ -468,4 +479,22 @@ class AuthService extends StateNotifier<AuthState> {
   }
 
   bool get restoreComplete => state.status != AuthStatus.loading;
+}
+
+/// A no-op [IdentityProvider] used only by [AuthService.forTesting].
+class _NoOpIdentityProvider implements IdentityProvider {
+  @override
+  Future<IdentityAuthResult> signInWithGoogle() => throw UnimplementedError();
+
+  @override
+  Future<IdentityAuthResult> signInWithApple() => throw UnimplementedError();
+
+  @override
+  Future<void> signOut() async {}
+}
+
+/// A no-op [AuthApiService] used only by [AuthService.forTesting].
+/// Passes a dummy SupabaseClient placeholder so no real network calls fire.
+class _NoOpAuthApiService extends AuthApiService {
+  _NoOpAuthApiService() : super(client: Supabase.instance.client);
 }

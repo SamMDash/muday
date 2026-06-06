@@ -8,6 +8,8 @@ import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/cart/services/cart_validation_service.dart';
+import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
 
 /// Individual cart item widget that displays product information,
 /// quantity controls, and actions like "Move to Wishlist"
@@ -78,6 +80,7 @@ class CartItemWidget extends ConsumerWidget {
                       ),
                     const SizedBox(height: 12),
                     _buildQuantityAndActions(cartNotifier, ref, context),
+                    _buildStockWarning(ref),
                   ],
                 ),
               ),
@@ -85,6 +88,23 @@ class CartItemWidget extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStockWarning(WidgetRef ref) {
+    final validationAsync = ref.watch(cartValidationProvider);
+    return validationAsync.maybeWhen(
+      data: (result) {
+        final itemResult = result.itemResults.firstWhere(
+          (r) => r.item.productId == item.productId,
+          orElse: () => CartItemValidationResult(
+            item: item,
+            availableStock: item.countInStock,
+          ),
+        );
+        return CartItemStockWarning(validationResult: itemResult);
+      },
+      orElse: () => const SizedBox.shrink(),
     );
   }
 
