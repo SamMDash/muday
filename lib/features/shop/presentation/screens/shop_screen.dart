@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
@@ -355,6 +356,11 @@ class _SecondaryCategoryScreen extends StatelessWidget {
                       name: sub.name,
                       description: sub.description,
                       onTap: () {
+                        final authState = ProviderScope.containerOf(context).read(authServiceProvider);
+                        if (authState.pendingRegistrationFee && index > 0) {
+                          context.push('/registration-fee');
+                          return;
+                        }
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => _TertiaryOrProductScreen(
@@ -520,6 +526,11 @@ class _TertiaryOrProductScreen extends StatelessWidget {
                       name: item.name,
                       description: item.description,
                       onTap: () {
+                        final authState = ProviderScope.containerOf(context).read(authServiceProvider);
+                        if (authState.pendingRegistrationFee && index > 0) {
+                          context.push('/registration-fee');
+                          return;
+                        }
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => ProductGridScreen(

@@ -86,7 +86,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
       // If strict scope gives zero results, fallback to all approved products
       // so this page remains useful as a browsing TOC.
-      final effectiveProducts = scoped.isNotEmpty ? scoped : fetched;
+      var effectiveProducts = scoped.isNotEmpty ? scoped : fetched;
+
+      final authState = ref.read(authServiceProvider);
+      if (authState.pendingRegistrationFee) {
+        if (effectiveProducts.length > 3) {
+          effectiveProducts = effectiveProducts.sublist(0, 3);
+        }
+      }
 
       if (!mounted) return;
       setState(() {

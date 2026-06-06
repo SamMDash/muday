@@ -525,7 +525,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // If we are at root and not authenticated, decide where to go
       if (path == '/') {
         if (authState.pendingRegistrationFee) {
-          return '/registration-fee';
+          return null; // Allow browsing root (TabsScreen)
         }
         if (!authState.isAuthenticated) {
           return hasSeenOnboarding ? '/login' : '/onboarding';
@@ -534,6 +534,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (authState.pendingRegistrationFee) {
+        if (path == '/search' || path.startsWith('/product')) {
+          return null; // Allow browsing products
+        }
         return isPendingFeeRoute ? null : '/registration-fee';
       }
 

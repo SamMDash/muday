@@ -48,10 +48,6 @@ class CustomSearchBar extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Image.asset(
-                  //   'assets/images/ethiopian_pattern_bg.jpg',
-                  //   fit: BoxFit.cover,
-                  // ),
                   Container(
                     color: onSurfaceColor.withValues(alpha: 0.05),
                   ),

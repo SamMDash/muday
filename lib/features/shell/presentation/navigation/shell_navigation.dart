@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
 /// Navigation component that handles the bottom tab bar
@@ -40,14 +42,14 @@ class ShellNavigation extends ConsumerWidget {
                     inactiveIcon: Icons.home_outlined,
                     label: 'Home',
                     isSelected: selectedIndex == 0,
-                    onTap: () => _selectTab(ref, 0),
+                    onTap: () => _selectTab(context, ref, 0),
                   ),
                   _NavItem(
                     activeIcon: Icons.storefront,
                     inactiveIcon: Icons.storefront_outlined,
                     label: 'Shop',
                     isSelected: selectedIndex == 1,
-                    onTap: () => _selectTab(ref, 1),
+                    onTap: () => _selectTab(context, ref, 1),
                   ),
                   _NavItem(
                     activeIcon: Icons.shopping_bag,
@@ -55,7 +57,7 @@ class ShellNavigation extends ConsumerWidget {
                     label: 'Bag',
                     isSelected: selectedIndex == 2,
                     badgeCount: cartItemsCount,
-                    onTap: () => _selectTab(ref, 2),
+                    onTap: () => _selectTab(context, ref, 2),
                   ),
                   _NavItem(
                     activeIcon: Icons.favorite,
@@ -63,14 +65,14 @@ class ShellNavigation extends ConsumerWidget {
                     label: 'Wishlist',
                     isSelected: selectedIndex == 3,
                     badgeCount: wishlistItemsCount,
-                    onTap: () => _selectTab(ref, 3),
+                    onTap: () => _selectTab(context, ref, 3),
                   ),
                   _NavItem(
                     activeIcon: Icons.person,
                     inactiveIcon: Icons.person_outline,
                     label: 'Me',
                     isSelected: selectedIndex == 4,
-                    onTap: () => _selectTab(ref, 4),
+                    onTap: () => _selectTab(context, ref, 4),
                   ),
                 ],
               ),
@@ -81,7 +83,7 @@ class ShellNavigation extends ConsumerWidget {
     );
   }
 
-  void _selectTab(WidgetRef ref, int index) {
+  void _selectTab(BuildContext context, WidgetRef ref, int index) {
     ref.read(navigationStateProvider.notifier).setSelectedTab(index);
   }
 }
