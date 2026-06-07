@@ -30,19 +30,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _loadPrivacyPreference();
   }
 
-  /// Stat row widget (reused locally)
-  Widget _statRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: AppDesignSystem.bodyMedium),
-          Text(value, style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
-  }
 
   /// Format bytes to human readable
   String _formatBytes(int bytes) {
@@ -190,10 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onTap: () => context.push('/country-region'),
                       ),
                       _buildSectionLabel(context, 'Offline Data & Cache'),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: _buildOfflineCacheCard(),
-                      ),
+                      _buildOfflineCacheSection(),
 
                       _buildPrivacyCard(),
                     ],
@@ -207,7 +191,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildOfflineCacheCard() {
+  Widget _buildOfflineCacheSection() {
     return FutureBuilder<Map<String, dynamic>>(
       future: Future.wait([
         LocalPersistenceManager.instance.getCacheStats(),
@@ -217,79 +201,72 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         'db': list[1],
       }),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Card(
-            child: Padding(
-              padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-              child: const Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
-
+        final isOnline = ConnectivityHandler.instance.isOnline;
         final cache = (snapshot.data?['cache'] ?? {}) as Map<String, dynamic>;
         final db = (snapshot.data?['db'] ?? {}) as Map<String, dynamic>;
-        final hitRate = ((cache['hitRate'] as double? ?? 0.0) * 100).toStringAsFixed(1);
         final totalEntries = cache['totalEntries'] ?? 0;
-        final totalSize = cache['totalSizeBytes'] ?? 0;
+        final totalSize = _formatBytes(cache['totalSizeBytes'] as int? ?? 0);
         final pendingSync = db['pendingSync'] ?? 0;
-        final isOnline = ConnectivityHandler.instance.isOnline;
 
-        return Card(
-          child: Padding(
-            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isOnline ? AppDesignSystem.success : AppDesignSystem.error,
-                      ),
-                    ),
-                    SizedBox(width: AppDesignSystem.spaceSM),
-                    Text(
-                      isOnline ? 'Online' : 'Offline',
-                      style: AppDesignSystem.titleMedium.copyWith(
-                        color: isOnline ? AppDesignSystem.success : AppDesignSystem.error,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text('Pending sync: $pendingSync', style: AppDesignSystem.bodySmall),
-                  ],
+        return Column(
+          children: [
+            // Connectivity status row
+            _buildSettingItem(
+              icon: isOnline ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+              title: isOnline ? 'Online' : 'Offline',
+              subtitle: pendingSync > 0
+                  ? '$pendingSync item(s) pending sync'
+                  : 'Everything is up to date',
+              onTap: () {},
+              trailing: Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isOnline ? AppDesignSystem.success : AppDesignSystem.error,
                 ),
-                SizedBox(height: AppDesignSystem.spaceMD),
-                _statRow('Cache Hit Rate', '$hitRate%'),
-                _statRow('Cached Entries', '$totalEntries'),
-                _statRow('Cache Size', _formatBytes(totalSize as int? ?? 0)),
-                SizedBox(height: AppDesignSystem.spaceMD),
-                Row(
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: _isProcessing ? null : _clearImageCache,
-                      icon: const Icon(Icons.image),
-                      label: const Text('Clear Image Cache'),
-                      style: ElevatedButton.styleFrom(backgroundColor: AppDesignSystem.warmGold),
-                    ),
-                    SizedBox(width: AppDesignSystem.spaceSM),
-                    OutlinedButton.icon(
-                      onPressed: _isProcessing ? null : _clearAllOfflineData,
-                      icon: const Icon(Icons.delete_sweep),
-                      label: const Text('Clear All Data'),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppDesignSystem.error),
-                    ),
-                    if (_isProcessing) ...[
-                      SizedBox(width: AppDesignSystem.spaceSM),
-                      SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                    ]
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
+            // Cache size info row
+            if (snapshot.hasData)
+              _buildSettingItem(
+                icon: Icons.storage_outlined,
+                title: 'Cache',
+                subtitle: '$totalEntries entries • $totalSize',
+                onTap: () {},
+                trailing: const SizedBox.shrink(),
+              ),
+            // Clear image cache action
+            _buildSettingItem(
+              icon: Icons.image_outlined,
+              title: 'Clear Image Cache',
+              subtitle: 'Free up space used by cached images',
+              onTap: _isProcessing ? () {} : _clearImageCache,
+              trailing: _isProcessing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                      size: 16,
+                    ),
+            ),
+            // Clear all offline data action
+            _buildSettingItem(
+              icon: Icons.delete_sweep_outlined,
+              title: 'Clear All Offline Data',
+              subtitle: 'Remove cached products, cart & search history',
+              onTap: _isProcessing ? () {} : _clearAllOfflineData,
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppDesignSystem.error.withValues(alpha: 0.5),
+                size: 16,
+              ),
+            ),
+          ],
         );
       },
     );

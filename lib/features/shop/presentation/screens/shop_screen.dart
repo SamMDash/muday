@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/shared/services/navigation_service.dart';
+import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 
 import 'product_grid_screen.dart';
 
@@ -83,10 +83,10 @@ class ShopScreen extends ConsumerWidget {
                 }
                 return Column(
                   children: [
-                    if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
-                      _ShopLimitedAccessBanner(
-                        isPendingFee: authState.pendingRegistrationFee,
-                      ),
+                    // if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
+                    //   _ShopLimitedAccessBanner(
+                    //     isPendingFee: authState.pendingRegistrationFee,
+                    //   ),
                     Expanded(
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(
@@ -286,13 +286,14 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Secondary Category Screen
 // ---------------------------------------------------------------------------
-class _SecondaryCategoryScreen extends StatelessWidget {
+class _SecondaryCategoryScreen extends ConsumerWidget {
   final CatalogItem primary;
 
   const _SecondaryCategoryScreen({required this.primary});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authServiceProvider);
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       extendBodyBehindAppBar: true,
@@ -356,9 +357,8 @@ class _SecondaryCategoryScreen extends StatelessWidget {
                       name: sub.name,
                       description: sub.description,
                       onTap: () {
-                        final authState = ProviderScope.containerOf(context).read(authServiceProvider);
-                        if (authState.pendingRegistrationFee && index > 0) {
-                          context.push('/registration-fee');
+                        if ((authState.pendingRegistrationFee || authState.hasLimitedAccess) && index > 0) {
+                          showRegistrationFeeModalSheet(context);
                           return;
                         }
                         Navigator.of(context).push(
@@ -458,7 +458,7 @@ class _SubCategoryCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Tertiary or Product Screen
 // ---------------------------------------------------------------------------
-class _TertiaryOrProductScreen extends StatelessWidget {
+class _TertiaryOrProductScreen extends ConsumerWidget {
   final String primaryName;
   final String secondaryName;
 
@@ -468,7 +468,8 @@ class _TertiaryOrProductScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authServiceProvider);
     return FutureBuilder<List<CatalogItem>>(
       future: NavigationService.getTertiaryCategories(
         primaryName,
@@ -526,9 +527,8 @@ class _TertiaryOrProductScreen extends StatelessWidget {
                       name: item.name,
                       description: item.description,
                       onTap: () {
-                        final authState = ProviderScope.containerOf(context).read(authServiceProvider);
-                        if (authState.pendingRegistrationFee && index > 0) {
-                          context.push('/registration-fee');
+                        if ((authState.pendingRegistrationFee || authState.hasLimitedAccess) && index > 0) {
+                          showRegistrationFeeModalSheet(context);
                           return;
                         }
                         Navigator.of(context).push(

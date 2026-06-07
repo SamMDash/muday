@@ -5,6 +5,7 @@ class User {
   final String displayName;
   final String role;
   final String? photoUrl; // Adding optional photo URL field
+  final String? phoneNumber; // Phone number for all users
   final Map<String, dynamic>? sellerProfile; // Seller-specific profile data
   final bool registrationFeePaid; // Registration fee payment status
 
@@ -15,6 +16,7 @@ class User {
     required this.displayName,
     required this.role,
     this.photoUrl, // Optional parameter for profile photo
+    this.phoneNumber, // Optional phone number
     this.sellerProfile, // Optional seller profile data
     this.registrationFeePaid = false, // Default to not paid
   });
@@ -29,6 +31,20 @@ class User {
       sellerProfileMap = Map<String, dynamic>.from(rawSeller);
     } else if (rawSeller is List && rawSeller.isNotEmpty) {
       sellerProfileMap = Map<String, dynamic>.from(rawSeller.first);
+    }
+
+    // Convert snake_case keys in sellerProfile to camelCase for consistency
+    if (sellerProfileMap != null) {
+      final convertedMap = <String, dynamic>{};
+      sellerProfileMap.forEach((key, value) {
+        // Convert snake_case to camelCase
+        final camelKey = key.replaceAllMapped(
+          RegExp(r'_([a-z])'),
+          (match) => match.group(1)!.toUpperCase(),
+        );
+        convertedMap[camelKey] = value;
+      });
+      sellerProfileMap = convertedMap;
     }
 
     // Safely extract buyer profile or registration fee status (can be a Map or a List containing a Map)
@@ -59,6 +75,7 @@ class User {
       role: json['role']?.toString() ?? 'buyer',
       photoUrl: (json['photo_url'] ?? json['photoUrl'] ?? json['avatar_url'])
           ?.toString(),
+      phoneNumber: (json['phone_number'] ?? json['phoneNumber'])?.toString(),
       sellerProfile: sellerProfileMap,
       registrationFeePaid: isPaid,
     );
@@ -84,6 +101,7 @@ class User {
       'displayName': displayName,
       'role': role,
       'photoUrl': photoUrl, // Added photoUrl field
+      'phoneNumber': phoneNumber,
       'sellerProfile': sellerProfile,
       'registrationFeePaid': registrationFeePaid,
     };

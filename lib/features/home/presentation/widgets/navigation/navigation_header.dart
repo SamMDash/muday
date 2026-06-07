@@ -32,13 +32,14 @@ class CustomSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurfaceColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final surfaceColor = isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
 
     return FractionallySizedBox(
       widthFactor: widthFactor,
       child: SizedBox(
         height: height ?? 44,
         child: Material(
-          color: Colors.transparent,
+          color: surfaceColor,
           borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
@@ -272,6 +273,7 @@ class CustomSliverAppBar extends StatelessWidget {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      toolbarHeight: 48,
       flexibleSpace: Image.asset('assets/images/ethiopattern.png', fit: BoxFit.cover),
       title: Align(
         alignment: Alignment.centerLeft,
@@ -413,9 +415,10 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final bool isScrolled;
   final VoidCallback? onHistoryTap;
 
-  static const double _inputHeight = 48.0;
-  static const double _verticalPadding = 6.0;
-  static const double _totalHeight = _inputHeight + (_verticalPadding * 2);
+  static const double _inputHeight = 44.0;
+  static const double _verticalPadding = 2.0;
+  static const double _extraBottomSpace = 25.0; // Added for extra space below search bar
+  static const double _totalHeight = _inputHeight + (_verticalPadding * 2) + _extraBottomSpace;
 
   StickySearchBarDelegate({
     required this.child,
@@ -448,7 +451,7 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
               left: 16.0,
               right: 16.0,
               top: isScrolled ? topPadding + _verticalPadding : _verticalPadding,
-              bottom: _verticalPadding,
+              bottom: _verticalPadding + _extraBottomSpace,
             ),
             child: AnimatedSearchBarWithHistory(
               isScrolled: isScrolled,

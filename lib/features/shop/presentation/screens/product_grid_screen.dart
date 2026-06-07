@@ -89,7 +89,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       var effectiveProducts = scoped.isNotEmpty ? scoped : fetched;
 
       final authState = ref.read(authServiceProvider);
-      if (authState.pendingRegistrationFee) {
+      if (authState.pendingRegistrationFee || authState.hasLimitedAccess) {
         if (effectiveProducts.length > 3) {
           effectiveProducts = effectiveProducts.sublist(0, 3);
         }
@@ -319,7 +319,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 : Column(
                   children: [
                     if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
-                      _buildLimitedAccessBanner(),
+                      // _buildLimitedAccessBanner(),
                     _buildTableOfContentsHeader(),
                     Expanded(
                       child: RefreshIndicator(
@@ -356,12 +356,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 color: AppDesignSystem.info.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
               ),
-              child: Text(
-                'Showing broader catalog so you can navigate easily from here.',
-                style: AppDesignSystem.bodySmall.copyWith(
-                  color: AppDesignSystem.info,
-                ),
-              ),
+              // child: Text(
+              //   'Showing broader catalog so you can navigate easily from here.',
+              //   style: AppDesignSystem.bodySmall.copyWith(
+              //     color: AppDesignSystem.info,
+              //   ),
+              // ),
             ),
           Container(
             height: 48,
@@ -523,14 +523,21 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   Widget _buildTextOnlyProductList() {
+    final authState = ref.watch(authServiceProvider);
+    final isRestricted = authState.hasLimitedAccess || authState.pendingRegistrationFee;
+
     return ListView.separated(
-      itemCount: _visibleProducts.length,
+      itemCount: _visibleProducts.length + (isRestricted ? 1 : 0),
       separatorBuilder:
           (_, __) => Divider(
             height: 1,
             color: AppDesignSystem.outline.withValues(alpha: 0.35),
           ),
       itemBuilder: (context, index) {
+        if (isRestricted && index == _visibleProducts.length) {
+          return _buildUnlockCatalogPrompt();
+        }
+
         final product = _visibleProducts[index];
         final isFavorite = ref.watch(wishlistProvider).isInWishlist(product.id);
 
@@ -610,6 +617,57 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildUnlockCatalogPrompt() {
+    return Container(
+      margin: EdgeInsets.all(AppDesignSystem.spaceMD),
+      padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.warmCream,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusXL),
+        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.2)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(Icons.lock_outline, size: 40, color: AppDesignSystem.primary),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Text(
+            'Unlock Full Catalog',
+            style: AppDesignSystem.titleMedium.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppDesignSystem.primary,
+            ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceXS),
+          Text(
+            'Pay the registration fee to browse all products and continue shopping.',
+            textAlign: TextAlign.center,
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceMD),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () {
+                showRegistrationFeeModalSheet(context);
+              },
+              child: const Text('Pay Registration Fee'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

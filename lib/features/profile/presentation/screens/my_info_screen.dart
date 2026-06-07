@@ -20,13 +20,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _personalPhoneController = TextEditingController();
 
   final _businessNameController = TextEditingController();
   final _businessDescriptionController = TextEditingController();
   final _streetController = TextEditingController();
   final _cityController = TextEditingController();
   final _regionController = TextEditingController();
-  final _phoneController = TextEditingController();
+  final _businessPhoneController = TextEditingController();
   final _instagramController = TextEditingController();
   final _facebookController = TextEditingController();
   final _telegramController = TextEditingController();
@@ -56,6 +57,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
 
     _nameController.text = user.name;
     _emailController.text = user.email;
+    _personalPhoneController.text = user.phoneNumber ?? '';
 
     if (user.isSeller) {
       final sellerProfile = user.sellerProfile ?? {};
@@ -73,7 +75,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       _streetController.text = '${address?['street'] ?? ''}';
       _cityController.text = '${address?['city'] ?? ''}';
       _regionController.text = '${address?['region'] ?? ''}';
-      _phoneController.text = '${address?['phone'] ?? ''}';
+      _businessPhoneController.text = '${address?['phone'] ?? ''}';
 
       final social = sellerProfile['socialMedia'] as Map<String, dynamic>?;
       _instagramController.text = '${social?['instagram'] ?? ''}';
@@ -104,12 +106,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _personalPhoneController.dispose();
     _businessNameController.dispose();
     _businessDescriptionController.dispose();
     _streetController.dispose();
     _cityController.dispose();
     _regionController.dispose();
-    _phoneController.dispose();
+    _businessPhoneController.dispose();
     _instagramController.dispose();
     _facebookController.dispose();
     _telegramController.dispose();
@@ -170,6 +173,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       final success = await auth.updateProfile(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
+        phoneNumber: _personalPhoneController.text.trim().isEmpty ? null : _personalPhoneController.text.trim(),
         businessName:
             user.isSeller ? _businessNameController.text.trim() : null,
         businessCategory:
@@ -187,7 +191,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                   'street': _streetController.text.trim(),
                   'city': _cityController.text.trim(),
                   'region': _regionController.text.trim(),
-                  'phone': _phoneController.text.trim(),
+                  'phone': _businessPhoneController.text.trim(),
                 }
                 : null,
         socialMedia:
@@ -207,6 +211,10 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           const SnackBar(content: Text('Profile updated successfully')),
         );
         context.pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to update profile')),
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -298,6 +306,12 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                             return null;
                           },
                         ),
+                        const SizedBox(height: 16),
+                        _textField(
+                          controller: _personalPhoneController,
+                          label: 'Phone Number',
+                          keyboardType: TextInputType.phone,
+                        ),
 
                         if (user.isSeller) ...[
                           const SizedBox(height: 32),
@@ -352,8 +366,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                           ),
                           const SizedBox(height: 16),
                           _textField(
-                            controller: _phoneController,
-                            label: 'Phone',
+                            controller: _businessPhoneController,
+                            label: 'Business Phone',
                             keyboardType: TextInputType.phone,
                           ),
 

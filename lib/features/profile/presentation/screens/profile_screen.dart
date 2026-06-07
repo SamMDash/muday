@@ -556,7 +556,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _buildMenuItem(
               context,
               icon: Icons.chat_bubble_outline_rounded,
-              title: 'Adey Messages',
+              title: 'Messages',
               onTap: () => context.push('/chats'),
               trailing: Consumer(
                 builder: (context, ref, _) {

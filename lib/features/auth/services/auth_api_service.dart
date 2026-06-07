@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthResponse, AuthException, User;
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/app/config/config.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
 class BackendAuthSession {
@@ -27,6 +28,7 @@ class AuthApiService {
     : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
+  final ModuleLogger _logger = AppLogger.getModuleLogger('AuthApiService');
 
   /// Signs in via email/password. Profile loading and state updates are handled
   /// exclusively by the [AuthService] stream listener on [onAuthStateChange].
@@ -225,6 +227,8 @@ class AuthApiService {
     final user = _client.auth.currentUser;
     if (user == null) throw supabase.AuthException('Not authenticated');
 
+    _logger.i('Updating profile with data: $data');
+
     // Extract core profile keys
     final Map<String, dynamic> profileUpdates = {};
     if (data.containsKey('name')) profileUpdates['name'] = data['name'];
@@ -238,6 +242,12 @@ class AuthApiService {
     if (data.containsKey('photoUrl')) {
       profileUpdates['photo_url'] = data['photoUrl'];
     }
+    if (data.containsKey('phone_number')) {
+      profileUpdates['phone_number'] = data['phone_number'];
+    }
+    if (data.containsKey('phoneNumber')) {
+      profileUpdates['phone_number'] = data['phoneNumber'];
+    }
     if (data.containsKey('role')) profileUpdates['role'] = data['role'];
     if (data.containsKey('notification_preferences')) {
       profileUpdates['notification_preferences'] =
@@ -245,12 +255,14 @@ class AuthApiService {
     }
 
     if (profileUpdates.isNotEmpty) {
+      _logger.i('Updating profiles table with: $profileUpdates');
       await _client.from('profiles').update(profileUpdates).eq('id', user.id);
     }
 
     // Extract seller profile updates if present
     final sellerProfileData = data['seller_profile'] ?? data['sellerProfile'];
     if (sellerProfileData is Map<String, dynamic>) {
+      _logger.i('Processing seller profile data: $sellerProfileData');
       // Map JSON properties to strongly-typed Postgres columns
       final Map<String, dynamic> sellerUpdates = {};
       if (sellerProfileData.containsKey('shopName')) {
@@ -328,6 +340,15 @@ class AuthApiService {
       if (sellerProfileData.containsKey('business_images')) {
         sellerUpdates['business_images'] = sellerProfileData['business_images'];
       }
+      if (sellerProfileData.containsKey('website')) {
+        sellerUpdates['website'] = sellerProfileData['website'];
+      }
+      if (sellerProfileData.containsKey('socialMedia')) {
+        sellerUpdates['social_media'] = sellerProfileData['socialMedia'];
+      }
+      if (sellerProfileData.containsKey('social_media')) {
+        sellerUpdates['social_media'] = sellerProfileData['social_media'];
+      }
 
       // Also allow any dynamic fields that are standard
       sellerProfileData.forEach((key, val) {
@@ -354,6 +375,8 @@ class AuthApiService {
             'established_year',
             'followers_count',
             'reports_count',
+            'website',
+            'social_media',
           };
           if (allowedColumns.contains(snakeKey)) {
             sellerUpdates[snakeKey] = val;
@@ -362,10 +385,35 @@ class AuthApiService {
       });
 
       if (sellerUpdates.isNotEmpty) {
-        await _client.from('seller_profiles').upsert({
-          'id': user.id,
-          ...sellerUpdates,
-        });
+        _logger.i('Updating seller_profiles with: $sellerUpdates');
+        // First, check if seller profile exists
+        final existingProfile = await _client
+            .from('seller_profiles')
+            .select()
+            .eq('id', user.id)
+            .maybeSingle();
+        
+        if (existingProfile == null) {
+          // Need to insert a new profile with all required NOT NULL fields
+          _logger.i('Creating new seller profile for user ${user.id}');
+          // Get user's profile data for defaults
+          final userProfile = await _client
+              .from('profiles')
+              .select('name, display_name')
+              .eq('id', user.id)
+              .single();
+          
+          await _client.from('seller_profiles').insert({
+            'id': user.id,
+            'shop_name': userProfile['display_name'] ?? userProfile['name'] ?? 'Unknown Shop',
+            'business_name': userProfile['display_name'] ?? userProfile['name'] ?? 'Unknown Business',
+            ...sellerUpdates,
+          });
+        } else {
+          // Update existing profile
+          _logger.i('Updating existing seller profile for user ${user.id}');
+          await _client.from('seller_profiles').update(sellerUpdates).eq('id', user.id);
+        }
       }
     }
   }

@@ -376,7 +376,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                           focusNode: _searchFocusNode,
                           style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
                           decoration: InputDecoration(
-                            hintText: 'Search heritage designs...',
+                            hintText: 'Search Designs...',
                             hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7)),
                             prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant),
                             suffixIcon: _searchController.text.isNotEmpty

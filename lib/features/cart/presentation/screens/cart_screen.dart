@@ -16,7 +16,6 @@ import '../widgets/coupon_input_widget.dart';
 import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
 import 'package:zemen/shared/widgets/product_section.dart';
-import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 import 'package:zemen/features/cart/services/cart_validation_service.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
 
@@ -196,18 +195,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                     ),
                   ),
 
-                // Subscription Banner for Preview Mode
-                if (isPreview)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: const SubscriptionBanner(
-                        title: 'Subscribe to Checkout',
-                        message:
-                            'Create an account and subscribe to complete your purchase and enjoy exclusive benefits.',
-                      ),
-                    ),
-                  ),
+
 
                   // Bottom padding for checkout bar (only when cart has items)
                   SliverToBoxAdapter(
@@ -344,9 +332,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                           ),
                           const SizedBox(height: AppDesignSystem.spaceSM),
                           Text(
-                            authState.isAuthenticated
-                                ? 'Ready to add some cultural elegance to your collection?'
-                                : 'Sign in to sync your curated items across devices',
+                            'Ready to add some cultural elegance to your collection?',
                             style: AppDesignSystem.bodyMedium.copyWith(
                               color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
                             ),
@@ -439,20 +425,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                               ),
                             ),
                           ),
-                          if (!authState.isAuthenticated) ...[
-                            const SizedBox(height: AppDesignSystem.spaceMD),
-                            TextButton(
-                              onPressed: () => context.goNamed('login'),
-                              child: Text(
-                                'Sign In to Continue',
-                                style: AppDesignSystem.labelMedium.copyWith(
-                                  color: AppDesignSystem.warmBrown,
-                                  fontWeight: FontWeight.w700,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ],
+
                         ],
                       ),
                     ),
@@ -482,59 +455,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         // Validation Banner
         _buildValidationBanner(ref),
 
-        // Sync notification - only show if user is not authenticated
-        if (!authState.isAuthenticated &&
-            !cartState.isLoading &&
-            cartState.error == null)
-          Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.blue[50],
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.blue[100]!),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.info_outline, color: Colors.blue[700]),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Wrap(
-                    alignment: WrapAlignment.start,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        "Don't lose your bag! ",
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.blue[800],
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          GoRouter.of(context).goNamed('login');
-                        },
-                        child: Text(
-                          'Sign in',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.blue[700],
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        ' to sync it to your account.',
-                        style: TextStyle(fontSize: 14, color: Colors.blue[800]),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+
 
         // Cart items
         ...cartState.items.map<Widget>((item) => CartItemWidget(item: item)),
@@ -544,37 +465,40 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
         const SizedBox(height: 16),
 
-        // Tab bar
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          child: TabBar(
-            controller: _tabController,
-            labelColor: AppDesignSystem.warmBrown,
-            unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
-            indicatorColor: AppDesignSystem.warmGold,
-            indicatorWeight: 3,
-            labelStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w800),
-            unselectedLabelStyle: AppDesignSystem.labelMedium,
-            tabs: const [
-              Tab(text: 'Favorites'),
-              Tab(text: 'Add-Ons'),
-              Tab(text: 'Recommended'),
-            ],
+        // Tab bar and product recommendations — only for paid users
+        if (!authState.hasLimitedAccess && !authState.pendingRegistrationFee) ...[
+          // Tab bar
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            child: TabBar(
+              controller: _tabController,
+              labelColor: AppDesignSystem.warmBrown,
+              unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+              indicatorColor: AppDesignSystem.warmGold,
+              indicatorWeight: 3,
+              labelStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w800),
+              unselectedLabelStyle: AppDesignSystem.labelMedium,
+              tabs: const [
+                Tab(text: 'Favorites'),
+                Tab(text: 'Add-Ons'),
+                Tab(text: 'Recommended'),
+              ],
+            ),
           ),
-        ),
 
-        // Tab content
-        SizedBox(
-          height: _getRecommendationPanelHeight(context),
-          child: TabBarView(
-            controller: _tabController,
-            children: [
-              _buildFavoritesTab(),
-              _buildAddOnsTab(),
-              _buildRecommendedTab(),
-            ],
+          // Tab content
+          SizedBox(
+            height: _getRecommendationPanelHeight(context),
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildFavoritesTab(),
+                _buildAddOnsTab(),
+                _buildRecommendedTab(),
+              ],
+            ),
           ),
-        ),
+        ],
       ]),
     );
   }

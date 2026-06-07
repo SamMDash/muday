@@ -308,6 +308,7 @@ class AuthService extends StateNotifier<AuthState> {
   Future<bool> updateProfile({
     String? name,
     String? email,
+    String? phoneNumber,
     String? photoUrl,
     String? businessName,
     String? businessCategory,
@@ -324,7 +325,8 @@ class AuthService extends StateNotifier<AuthState> {
       final Map<String, dynamic> updates = {};
       if (name != null) updates['name'] = name;
       if (email != null) updates['email'] = email;
-      if (photoUrl != null) updates['photo_url'] = photoUrl;
+      if (phoneNumber != null) updates['phoneNumber'] = phoneNumber;
+      if (photoUrl != null) updates['photoUrl'] = photoUrl;
 
       if (user.isSeller) {
         final Map<String, dynamic> sellerProfile = Map<String, dynamic>.from(
