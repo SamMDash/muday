@@ -223,7 +223,9 @@ class Product {
             json['seller_phone']?.toString() ??
             businessAddressMap?['phone']?.toString() ??
             sellerMap?['phoneNumber']?.toString() ??
-            sellerMap?['phone_number']?.toString(),
+            sellerMap?['phone_number']?.toString() ??
+            json['phoneNumber']?.toString() ??
+            json['phone_number']?.toString(),
         sellerWebsite:
           json['sellerWebsite']?.toString() ??
           json['seller_website']?.toString() ??

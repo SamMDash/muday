@@ -37,12 +37,21 @@ class ProductService {
 
       final response = await _client
           .from('products')
-          .select('*')
+          .select('*, profiles!seller_id(*), seller_profiles!id(*)')
           .range(from, to)
           .order('created_at', ascending: false);
 
       final List<dynamic> data = response;
-      final products = data.map((json) => Product.fromJson(json)).toList();
+      final products =
+          data.map((json) {
+            // Combine the JSON for Product.fromJson
+            final combinedJson = <String, dynamic>{
+              ...json as Map<String, dynamic>,
+              'seller': json['profiles'],
+              'sellerProfile': json['seller_profiles'],
+            };
+            return Product.fromJson(combinedJson);
+          }).toList();
 
       // Cache to offline SQLite database
       _repository.syncProducts(products).catchError((e) {
@@ -70,7 +79,9 @@ class ProductService {
     bool useCache = true,
   }) async {
     try {
-      dynamic query = _client.from('products').select('*');
+      dynamic query = _client
+          .from('products')
+          .select('*, profiles!seller_id(*), seller_profiles!id(*)');
 
       // Apply filters
       if (filter != null) {
@@ -107,7 +118,16 @@ class ProductService {
           .count(CountOption.exact);
 
       final List<dynamic> data = response.data;
-      final products = data.map((json) => Product.fromJson(json)).toList();
+      final products =
+          data.map((json) {
+            // Combine the JSON for Product.fromJson
+            final combinedJson = <String, dynamic>{
+              ...json as Map<String, dynamic>,
+              'seller': json['profiles'],
+              'sellerProfile': json['seller_profiles'],
+            };
+            return Product.fromJson(combinedJson);
+          }).toList();
 
       // Get total count from response
       int total = response.count ?? products.length;
@@ -143,12 +163,13 @@ class ProductService {
     try {
       final response = await _client.from('products').select('brand');
       final List<dynamic> data = response;
-      final brands = data
-          .map((item) => (item['brand'] as String?)?.trim().toUpperCase())
-          .where((brand) => brand != null && brand.isNotEmpty)
-          .cast<String>()
-          .toSet()
-          .toList();
+      final brands =
+          data
+              .map((item) => (item['brand'] as String?)?.trim().toUpperCase())
+              .where((brand) => brand != null && brand.isNotEmpty)
+              .cast<String>()
+              .toSet()
+              .toList();
       if (brands.isEmpty) {
         return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
       }
@@ -168,12 +189,17 @@ class ProductService {
     bool useCache = true,
   }) async {
     final fallback = <String, List<String>>{
-      'HABESHA KEMIS': const ['TRADITIONAL DRESS', 'CULTURAL ACCESSORIES', 'WEDDING KEMIS', 'CASUAL KEMIS'],
+      'HABESHA KEMIS': const [
+        'TRADITIONAL DRESS',
+        'CULTURAL ACCESSORIES',
+        'WEDDING KEMIS',
+        'CASUAL KEMIS',
+      ],
       'CHIFFON': const ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
       'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
       'JEWELLERY': const ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
     };
-    
+
     if (brand != null && fallback.containsKey(brand)) {
       return fallback[brand]!;
     }
@@ -198,7 +224,9 @@ class ProductService {
     return data.map((item) => item['name'] as String).toList();
   }
 
-  Future<Map<String, List<String>>> getBrandCategoryMap({bool useCache = true}) async {
+  Future<Map<String, List<String>>> getBrandCategoryMap({
+    bool useCache = true,
+  }) async {
     try {
       final response = await _client.from('products').select('brand, category');
       final List<dynamic> data = response;
@@ -213,7 +241,12 @@ class ProductService {
     } catch (e) {
       logger.e('Error fetching brand category map, using fallback: $e');
       return {
-        'HABESHA KEMIS': ['TRADITIONAL DRESS', 'CULTURAL ACCESSORIES', 'WEDDING KEMIS', 'CASUAL KEMIS'],
+        'HABESHA KEMIS': [
+          'TRADITIONAL DRESS',
+          'CULTURAL ACCESSORIES',
+          'WEDDING KEMIS',
+          'CASUAL KEMIS',
+        ],
         'CHIFFON': ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
         'LEATHER': ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
         'JEWELLERY': ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
@@ -242,8 +275,18 @@ class ProductService {
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
     try {
       final response =
-          await _client.from('products').select('*').eq('id', id).single();
-      return Product.fromJson(response);
+          await _client
+                  .from('products')
+                  .select('*, profiles!seller_id(*), seller_profiles!id(*)')
+                  .eq('id', id)
+                  .single()
+              as Map<String, dynamic>;
+      final combinedJson = <String, dynamic>{
+        ...response,
+        'seller': response['profiles'],
+        'sellerProfile': response['seller_profiles'],
+      };
+      return Product.fromJson(combinedJson);
     } catch (e) {
       logger.e('Error fetching product from Supabase: $e');
       rethrow;
@@ -281,18 +324,103 @@ class ProductService {
   Future<Map<String, dynamic>> getProductOptions() async {
     final categories = await getCategories();
     final brands = await getBrandCategoryMap();
-    
+
     // Default options for fields we don't have distinct tables for yet
     return {
       'categories': categories,
       'brands': brands.values.expand((e) => e).toSet().toList(),
-      'sizes': ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'Free Size', '28', '30', '32', '34', '36', '38', '40', '42', '44'],
-      'colors': ['Black', 'White', 'Red', 'Blue', 'Green', 'Yellow', 'Orange', 'Purple', 'Pink', 'Brown', 'Gray', 'Navy', 'Beige', 'Maroon', 'Gold', 'Silver'],
-      'materials': ['Cotton', 'Polyester', 'Denim', 'Leather', 'Silk', 'Wool', 'Linen', 'Spandex', 'Nylon', 'Canvas'],
-      'styles': ['Casual', 'Formal', 'Business', 'Sporty', 'Trendy', 'Classic', 'Vintage', 'Minimalist', 'Urban'],
-      'sections': ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Underwear', 'Sleepwear', 'Activewear', 'Swimwear'],
-      'occasions': ['Everyday', 'Work', 'Party', 'Wedding', 'Date Night', 'Vacation', 'Sports', 'Gym', 'Travel'],
-      'tags': ['New Arrival', 'Bestseller', 'Sale', 'Limited Edition', 'Eco-friendly', 'Handmade', 'Premium', 'Local'],
+      'sizes': [
+        'XXS',
+        'XS',
+        'S',
+        'M',
+        'L',
+        'XL',
+        'XXL',
+        'XXXL',
+        'Free Size',
+        '28',
+        '30',
+        '32',
+        '34',
+        '36',
+        '38',
+        '40',
+        '42',
+        '44',
+      ],
+      'colors': [
+        'Black',
+        'White',
+        'Red',
+        'Blue',
+        'Green',
+        'Yellow',
+        'Orange',
+        'Purple',
+        'Pink',
+        'Brown',
+        'Gray',
+        'Navy',
+        'Beige',
+        'Maroon',
+        'Gold',
+        'Silver',
+      ],
+      'materials': [
+        'Cotton',
+        'Polyester',
+        'Denim',
+        'Leather',
+        'Silk',
+        'Wool',
+        'Linen',
+        'Spandex',
+        'Nylon',
+        'Canvas',
+      ],
+      'styles': [
+        'Casual',
+        'Formal',
+        'Business',
+        'Sporty',
+        'Trendy',
+        'Classic',
+        'Vintage',
+        'Minimalist',
+        'Urban',
+      ],
+      'sections': [
+        'Tops',
+        'Bottoms',
+        'Dresses',
+        'Outerwear',
+        'Underwear',
+        'Sleepwear',
+        'Activewear',
+        'Swimwear',
+      ],
+      'occasions': [
+        'Everyday',
+        'Work',
+        'Party',
+        'Wedding',
+        'Date Night',
+        'Vacation',
+        'Sports',
+        'Gym',
+        'Travel',
+      ],
+      'tags': [
+        'New Arrival',
+        'Bestseller',
+        'Sale',
+        'Limited Edition',
+        'Eco-friendly',
+        'Handmade',
+        'Premium',
+        'Local',
+      ],
     };
   }
 

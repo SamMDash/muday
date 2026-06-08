@@ -2,12 +2,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/navigation_model.dart';
 import '../../features/products/data/models/product.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// Seller Service for marketplace navigation
 /// Handles Supabase calls to fetch sellers (users with role 'seller')
 class SellerService {
   static final SupabaseClient _client = Supabase.instance.client;
-  
+
   static const List<String> _preferredCategories = [
     'HABESHA KEMIS',
     'CHIFFON',
@@ -16,9 +17,8 @@ class SellerService {
     'OTHERS',
   ];
 
-  static List<String> get supportedCategories => List.unmodifiable(
-    _preferredCategories,
-  );
+  static List<String> get supportedCategories =>
+      List.unmodifiable(_preferredCategories);
 
   static String normalizeCategoryForComparison(String raw) {
     final value = raw.trim().toLowerCase();
@@ -64,7 +64,9 @@ class SellerService {
         isFallback: false,
       );
     } catch (e) {
-      AppLogger.getModuleLogger('SellerService').e('Error fetching sellers: $e');
+      AppLogger.getModuleLogger(
+        'SellerService',
+      ).e('Error fetching sellers: $e');
       return CategorySellersResult(
         sellers: [],
         category: categoryUpper,
@@ -109,7 +111,9 @@ class SellerService {
       final List<dynamic> data = response;
       return data.map((s) => SellerItem.fromJson(s)).toList();
     } catch (e) {
-      AppLogger.getModuleLogger('SellerService').e('Error fetching top sellers: $e');
+      AppLogger.getModuleLogger(
+        'SellerService',
+      ).e('Error fetching top sellers: $e');
       return [];
     }
   }
@@ -118,11 +122,12 @@ class SellerService {
   static Future<SellerProfile?> getSellerProfile(String sellerId) async {
     try {
       // 1. Fetch seller info
-      final sellerResponse = await _client
-          .from('profiles')
-          .select('*, seller_profile:seller_profiles(*)')
-          .eq('id', sellerId)
-          .single();
+      final sellerResponse =
+          await _client
+              .from('profiles')
+              .select('*, seller_profile:seller_profiles(*)')
+              .eq('id', sellerId)
+              .single();
 
       final seller = SellerItem.fromJson(sellerResponse);
 
@@ -139,15 +144,19 @@ class SellerService {
       return SellerProfile(
         seller: seller,
         products: products,
-        followersCount: (sellerResponse['seller_profile']?['followers_count'] ??
-            sellerResponse['seller_profile']?['followersCount'] ??
-            0),
-        reportsCount: (sellerResponse['seller_profile']?['reports_count'] ??
-            sellerResponse['seller_profile']?['reportsCount'] ??
-            0),
+        followersCount:
+            (sellerResponse['seller_profile']?['followers_count'] ??
+                sellerResponse['seller_profile']?['followersCount'] ??
+                0),
+        reportsCount:
+            (sellerResponse['seller_profile']?['reports_count'] ??
+                sellerResponse['seller_profile']?['reportsCount'] ??
+                0),
       );
     } catch (e) {
-      AppLogger.getModuleLogger('SellerService').e('Error fetching seller profile: $e');
+      AppLogger.getModuleLogger(
+        'SellerService',
+      ).e('Error fetching seller profile: $e');
       return null;
     }
   }
@@ -160,7 +169,7 @@ class SellerService {
 
       // This is a placeholder for a more complex follow logic (e.g., a follows table)
       // For now, we'll just mock success if the user is authenticated
-      return 1; 
+      return 1;
     } catch (e) {
       return null;
     }
@@ -315,17 +324,23 @@ class SellerItem {
   factory SellerItem.fromJson(Map<String, dynamic> json) {
     // Safely extract seller profile (can be a Map or a List containing a Map)
     Map<String, dynamic> profile = {};
-    final rawSeller = json['seller_profile'] ?? json['seller_profiles'] ?? json['sellerProfile'] ?? json['sellerProfiles'];
+    final rawSeller =
+        json['seller_profile'] ??
+        json['seller_profiles'] ??
+        json['sellerProfile'] ??
+        json['sellerProfiles'];
     if (rawSeller is Map) {
       profile = Map<String, dynamic>.from(rawSeller);
     } else if (rawSeller is List && rawSeller.isNotEmpty) {
       profile = Map<String, dynamic>.from(rawSeller.first);
     }
-    
+
     // Address can be 'businessAddress' or 'business_address'
-    final addressRaw = profile['businessAddress'] ?? profile['business_address'];
-    final address = addressRaw is Map<String, dynamic> ? addressRaw : <String, dynamic>{};
-    
+    final addressRaw =
+        profile['businessAddress'] ?? profile['business_address'];
+    final address =
+        addressRaw is Map<String, dynamic> ? addressRaw : <String, dynamic>{};
+
     String location = 'Unknown';
     if (address['city']?.isNotEmpty == true) {
       location = address['city']!;
@@ -334,41 +349,92 @@ class SellerItem {
       }
     }
 
-    final String bName = (profile['shopName'] ?? 
-                           profile['shop_name'] ?? 
-                           profile['businessName'] ?? 
-                           profile['business_name'] ?? 
-                           json['display_name'] ?? 
-                           json['name'] ?? 
-                           'Unknown Shop').toString();
+    final String bName =
+        (profile['shopName'] ??
+                profile['shop_name'] ??
+                profile['businessName'] ??
+                profile['business_name'] ??
+                json['display_name'] ??
+                json['name'] ??
+                'Unknown Shop')
+            .toString();
+
+    // Extract and normalize image URL
+    final rawImageUrl =
+        (json['photo_url'] ?? profile['logoUrl'] ?? profile['logo_url'])
+            ?.toString();
+    final normalizedImageUrl =
+        rawImageUrl != null && rawImageUrl.isNotEmpty
+            ? normalizeImageUrlForDisplay(rawImageUrl)
+            : null;
+
+    // Extract and normalize business images
+    final rawBusinessImages =
+        profile['businessImages'] as List? ??
+        profile['business_images'] as List? ??
+        [];
+    final normalizedBusinessImages =
+        rawBusinessImages
+            .where((img) => img != null && img.toString().isNotEmpty)
+            .map((img) => normalizeImageUrlForDisplay(img.toString()))
+            .toList();
 
     return SellerItem(
       id: json['id']?.toString() ?? '',
-      name: (json['display_name'] ?? json['name'] ?? 'Unknown Seller').toString(),
+      name:
+          (json['display_name'] ?? json['name'] ?? 'Unknown Seller').toString(),
       shopName: bName,
-      imageUrl: (json['photo_url'] ?? profile['logoUrl'] ?? profile['logo_url'])?.toString(),
+      imageUrl: normalizedImageUrl,
       rating: ((profile['rating'] ?? 0.0) as num).toDouble(),
-      totalSales: ((profile['totalSales'] ?? profile['total_sales'] ?? 0) as num).toInt(),
-      category: (profile['businessCategory'] ?? profile['business_category'])?.toString(),
-      isVerified: profile['isVerified'] == true || profile['is_verified'] == true,
-      businessImages: (profile['businessImages'] as List? ?? profile['business_images'] as List? ?? [])
-          .map((e) => e.toString())
-          .toList(),
+      totalSales:
+          ((profile['totalSales'] ?? profile['total_sales'] ?? 0) as num)
+              .toInt(),
+      category:
+          (profile['businessCategory'] ?? profile['business_category'])
+              ?.toString(),
+      isVerified:
+          profile['isVerified'] == true || profile['is_verified'] == true,
+      businessImages: normalizedBusinessImages,
       businessName: bName,
-      registrationType: (profile['registrationType'] ?? profile['registration_type'])?.toString() ?? 'self-registered',
-      approvalStatus: (profile['approvalStatus'] ?? profile['approval_status'])?.toString() ?? 'approved',
-      specialties: (profile['specialties'] as List?)?.map((e) => e.toString()).toList() ?? [],
-      joinedMarketplaceAt: json['created_at'] != null ? DateTime.parse(json['created_at'].toString()) : null,
-      businessDescription: (profile['businessDescription'] ?? profile['business_description'])?.toString(),
-      businessCategory: (profile['businessCategory'] ?? profile['business_category'])?.toString() ?? '',
-      businessType: (profile['businessType'] ?? profile['business_type'])?.toString() ?? 'Retail',
+      registrationType:
+          (profile['registrationType'] ?? profile['registration_type'])
+              ?.toString() ??
+          'self-registered',
+      approvalStatus:
+          (profile['approvalStatus'] ?? profile['approval_status'])
+              ?.toString() ??
+          'approved',
+      specialties:
+          (profile['specialties'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      joinedMarketplaceAt:
+          json['created_at'] != null
+              ? DateTime.parse(json['created_at'].toString())
+              : null,
+      businessDescription:
+          (profile['businessDescription'] ?? profile['business_description'])
+              ?.toString(),
+      businessCategory:
+          (profile['businessCategory'] ?? profile['business_category'])
+              ?.toString() ??
+          '',
+      businessType:
+          (profile['businessType'] ?? profile['business_type'])?.toString() ??
+          'Retail',
       email: json['email']?.toString() ?? '',
-      businessAddress: address.map((key, value) => MapEntry(key, value?.toString() ?? '')),
+      businessAddress: address.map(
+        (key, value) => MapEntry(key, value?.toString() ?? ''),
+      ),
       phone: json['phone']?.toString() ?? address['phone']?.toString() ?? '',
       businessLocation: location,
-      establishedYear: (profile['establishedYear'] ?? profile['established_year']) != null 
-          ? ((profile['establishedYear'] ?? profile['established_year']) as num).toInt() 
-          : 2024,
+      establishedYear:
+          (profile['establishedYear'] ?? profile['established_year']) != null
+              ? ((profile['establishedYear'] ?? profile['established_year'])
+                      as num)
+                  .toInt()
+              : 2024,
     );
   }
 }
