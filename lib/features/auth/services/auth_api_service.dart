@@ -32,10 +32,7 @@ class AuthApiService {
 
   /// Signs in via email/password. Profile loading and state updates are handled
   /// exclusively by the [AuthService] stream listener on [onAuthStateChange].
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     final cleanEmail = email.trim().toLowerCase();
     final supabase.AuthResponse response = await _client.auth
         .signInWithPassword(email: cleanEmail, password: password);
@@ -47,7 +44,8 @@ class AuthApiService {
 
   /// Registers a new buyer account. Profile loading is handled by the
   /// [AuthService] stream listener once the session is established.
-  Future<void> register({
+  /// Returns (success, needsEmailConfirmation)
+  Future<(bool, bool)> register({
     required String name,
     required String email,
     required String password,
@@ -55,18 +53,42 @@ class AuthApiService {
     String? businessCategory,
   }) async {
     final cleanEmail = email.trim().toLowerCase();
-    final supabase.AuthResponse response = await _client.auth.signUp(
-      email: cleanEmail,
-      password: password,
-      data: {
-        'name': name,
-        'role': role,
-        if (businessCategory != null) 'businessCategory': businessCategory,
-      },
-    );
+    _logger.i('Calling _client.auth.signUp with email: $cleanEmail');
+    try {
+      final supabase.AuthResponse response = await _client.auth.signUp(
+        email: cleanEmail,
+        password: password,
+        emailRedirectTo: 'zemen://auth',
+        data: {
+          'name': name,
+          'role': role,
+          if (businessCategory != null) 'businessCategory': businessCategory,
+        },
+      );
+      _logger.i('=== _client.auth.signUp response ===');
+      _logger.i('response.user: ${response.user}');
+      _logger.i('response.user?.email: ${response.user?.email}');
+      _logger.i('response.user?.id: ${response.user?.id}');
+      _logger.i('response.session: ${response.session}');
 
-    if (response.user == null) {
-      throw supabase.AuthException('Registration failed', statusCode: '400');
+      if (response.user == null) {
+        _logger.e('Registration failed: response.user is null');
+        throw supabase.AuthException('Registration failed', statusCode: '400');
+      }
+
+      final needsEmailConfirmation = response.session == null;
+      if (needsEmailConfirmation) {
+        _logger.i(
+          'SignUp successful, but email confirmation required (session is null)',
+        );
+      }
+
+      return (true, needsEmailConfirmation);
+    } catch (e) {
+      _logger.e('=== _client.auth.signUp threw error ===');
+      _logger.e('Error type: ${e.runtimeType}');
+      _logger.e('Error message: $e');
+      rethrow;
     }
   }
 
@@ -77,7 +99,8 @@ class AuthApiService {
     required String email,
     required String password,
     required Map<String, dynamic> sellerProfile,
-    dynamic businessImages, // Not used directly here, handled via Storage if needed
+    dynamic
+    businessImages, // Not used directly here, handled via Storage if needed
   }) async {
     final cleanEmail = email.trim().toLowerCase();
     final supabase.AuthResponse response = await _client.auth.signUp(
@@ -155,7 +178,8 @@ class AuthApiService {
       return await fetchProfile(authUser.id);
     } catch (e) {
       // Profile doesn't exist, create it
-      final name = authUser.userMetadata?['name']?.toString() ??
+      final name =
+          authUser.userMetadata?['name']?.toString() ??
           authUser.userMetadata?['full_name']?.toString() ??
           authUser.email?.split('@').first ??
           'User';
@@ -179,12 +203,15 @@ class AuthApiService {
       });
 
       // Fetch the complete profile with all relations
-      final response = await _client
-          .from('profiles')
-          .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
-          .eq('id', authUser.id)
-          .single();
-      
+      final response =
+          await _client
+              .from('profiles')
+              .select(
+                '*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)',
+              )
+              .eq('id', authUser.id)
+              .single();
+
       return User.fromJson(response);
     }
   }
@@ -207,13 +234,17 @@ class AuthApiService {
       } catch (edgeFunctionException) {
         // Log the error and fall back to a direct database query
         // (Happens when the edge function is not deployed or not running locally)
-        debugPrint('Edge function user-profile invocation failed, falling back to direct query: $edgeFunctionException');
+        debugPrint(
+          'Edge function user-profile invocation failed, falling back to direct query: $edgeFunctionException',
+        );
       }
 
       // Fallback to a direct read when the edge function is unavailable or fails.
       final query = _client
           .from('profiles')
-          .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
+          .select(
+            '*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)',
+          )
           .eq('id', id);
       final directResponse = await query.single();
       return User.fromJson(directResponse);
@@ -273,12 +304,10 @@ class AuthApiService {
       }
 
       if (sellerProfileData.containsKey('businessName')) {
-        sellerUpdates['business_name'] =
-            sellerProfileData['businessName'];
+        sellerUpdates['business_name'] = sellerProfileData['businessName'];
       }
       if (sellerProfileData.containsKey('business_name')) {
-        sellerUpdates['business_name'] =
-            sellerProfileData['business_name'];
+        sellerUpdates['business_name'] = sellerProfileData['business_name'];
       }
 
       if (sellerProfileData.containsKey('logoUrl')) {
@@ -387,32 +416,43 @@ class AuthApiService {
       if (sellerUpdates.isNotEmpty) {
         _logger.i('Updating seller_profiles with: $sellerUpdates');
         // First, check if seller profile exists
-        final existingProfile = await _client
-            .from('seller_profiles')
-            .select()
-            .eq('id', user.id)
-            .maybeSingle();
-        
+        final existingProfile =
+            await _client
+                .from('seller_profiles')
+                .select()
+                .eq('id', user.id)
+                .maybeSingle();
+
         if (existingProfile == null) {
           // Need to insert a new profile with all required NOT NULL fields
           _logger.i('Creating new seller profile for user ${user.id}');
           // Get user's profile data for defaults
-          final userProfile = await _client
-              .from('profiles')
-              .select('name, display_name')
-              .eq('id', user.id)
-              .single();
-          
+          final userProfile =
+              await _client
+                  .from('profiles')
+                  .select('name, display_name')
+                  .eq('id', user.id)
+                  .single();
+
           await _client.from('seller_profiles').insert({
             'id': user.id,
-            'shop_name': userProfile['display_name'] ?? userProfile['name'] ?? 'Unknown Shop',
-            'business_name': userProfile['display_name'] ?? userProfile['name'] ?? 'Unknown Business',
+            'shop_name':
+                userProfile['display_name'] ??
+                userProfile['name'] ??
+                'Unknown Shop',
+            'business_name':
+                userProfile['display_name'] ??
+                userProfile['name'] ??
+                'Unknown Business',
             ...sellerUpdates,
           });
         } else {
           // Update existing profile
           _logger.i('Updating existing seller profile for user ${user.id}');
-          await _client.from('seller_profiles').update(sellerUpdates).eq('id', user.id);
+          await _client
+              .from('seller_profiles')
+              .update(sellerUpdates)
+              .eq('id', user.id);
         }
       }
     }
@@ -431,12 +471,15 @@ class AuthApiService {
       }
 
       final file = File(filePath);
-      final url = Uri.parse('https://api.cloudinary.com/v1_1/$cloudName/image/upload');
-      
-      final request = http.MultipartRequest('POST', url)
-        ..fields['upload_preset'] = uploadPreset
-        ..fields['public_id'] = 'avatar_${user.id}'
-        ..files.add(await http.MultipartFile.fromPath('file', file.path));
+      final url = Uri.parse(
+        'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
+      );
+
+      final request =
+          http.MultipartRequest('POST', url)
+            ..fields['upload_preset'] = uploadPreset
+            ..fields['public_id'] = 'avatar_${user.id}'
+            ..files.add(await http.MultipartFile.fromPath('file', file.path));
 
       final response = await request.send();
       final responseData = await response.stream.toBytes();
@@ -448,7 +491,9 @@ class AuthApiService {
         await updateProfile({'photo_url': imageUrl});
         return imageUrl;
       } else {
-        throw Exception('Cloudinary upload failed: ${jsonResponse['error']['message']}');
+        throw Exception(
+          'Cloudinary upload failed: ${jsonResponse['error']['message']}',
+        );
       }
     } catch (e) {
       throw Exception('Error uploading profile picture to Cloudinary: $e');
@@ -457,9 +502,11 @@ class AuthApiService {
 
   // Admin Methods
   Future<List<User>> getAllUsers() async {
-    final response = await _client.from('profiles').select(
-      '*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)',
-    );
+    final response = await _client
+        .from('profiles')
+        .select(
+          '*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)',
+        );
     final List<dynamic> data = response;
     return data.map((u) => User.fromJson(u)).toList();
   }
@@ -485,9 +532,6 @@ class AuthApiService {
     };
 
     // Use upsert for atomic insert-or-update (no try-catch needed)
-    await _client.from('buyer_profiles').upsert({
-      'id': userId,
-      ...updateData,
-    });
+    await _client.from('buyer_profiles').upsert({'id': userId, ...updateData});
   }
 }

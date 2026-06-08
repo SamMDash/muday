@@ -18,23 +18,14 @@ class SecurityService {
 
     final trimmed = email.trim().toLowerCase();
 
-    // RFC 5321 compliant email regex validation - more permissive
-    // Allows: local-part@domain.tld with common variations
-    final emailRegex = RegExp(
-      r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$",
-    );
-    if (!emailRegex.hasMatch(trimmed)) {
+    // Super permissive check: just need at least one @ and one . after it
+    if (!trimmed.contains('@') || !trimmed.split('@')[1].contains('.')) {
       return 'Please enter a valid email address';
     }
 
-    // Length validation
+    // Length validation (RFC 5321 maximum length)
     if (trimmed.length > 254) {
       return 'Email address is too long';
-    }
-
-    // Check for dangerous characters (exclude common email chars)
-    if (_containsDangerousCharacters(trimmed)) {
-      return 'Email contains invalid characters';
     }
 
     return null;

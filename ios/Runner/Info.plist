@@ -67,5 +67,10 @@
 			<string>https</string>
 			<string>http</string>
 		</array>
+		<!-- Add associated domains for universal links -->
+		<key>Associated Domains</key>
+		<array>
+			<string>applinks:samuelmedia.tech</string>
+		</array>
 	</dict>
 </plist>

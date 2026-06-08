@@ -35,7 +35,9 @@ class AuthFailure implements Exception {
 }
 
 /// Provider of the application's authentication state.
-final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((ref) {
+final authServiceProvider = StateNotifierProvider<AuthService, AuthState>((
+  ref,
+) {
   return AuthService();
 });
 
@@ -57,9 +59,9 @@ class AuthService extends StateNotifier<AuthState> {
   /// so no WebSocket connections or pending timers are created.
   @visibleForTesting
   AuthService.forTesting(super.initialState)
-      : _identityProvider = _NoOpIdentityProvider(),
-        _authApiService = _NoOpAuthApiService(),
-        _localStorageService = LocalStorageService();
+    : _identityProvider = _NoOpIdentityProvider(),
+      _authApiService = _NoOpAuthApiService(),
+      _localStorageService = LocalStorageService();
 
   final ModuleLogger _logger = AppLogger.getModuleLogger('AuthService');
   final IdentityProvider _identityProvider;
@@ -76,30 +78,33 @@ class AuthService extends StateNotifier<AuthState> {
 
   void _initSupabaseListener() {
     try {
-      _client.auth.onAuthStateChange.listen((data) async {
-        final event = data.event;
-        final session = data.session;
+      _client.auth.onAuthStateChange.listen(
+        (data) async {
+          final event = data.event;
+          final session = data.session;
 
-        if (event == AuthChangeEvent.signedIn ||
-            event == AuthChangeEvent.tokenRefreshed) {
-          if (session != null) {
-            await _handleSignIn(session, forceRefresh: true);
+          if (event == AuthChangeEvent.signedIn ||
+              event == AuthChangeEvent.tokenRefreshed) {
+            if (session != null) {
+              await _handleSignIn(session, forceRefresh: true);
+            }
+          } else if (event == AuthChangeEvent.signedOut) {
+            await _handleSignOut();
+          } else if (event == AuthChangeEvent.initialSession) {
+            if (session != null) {
+              await _handleSignIn(session, forceRefresh: true);
+            } else {
+              state = AuthState.initial;
+            }
           }
-        } else if (event == AuthChangeEvent.signedOut) {
-          await _handleSignOut();
-        } else if (event == AuthChangeEvent.initialSession) {
-          if (session != null) {
-            await _handleSignIn(session, forceRefresh: true);
-          } else {
-            state = AuthState.initial;
-          }
-        }
-      }, onError: (e) {
-        _logger.e('Supabase auth listener error: $e');
-        state = AuthState.initial;
-      });
+        },
+        onError: (e) {
+          _logger.e('Supabase auth listener error: $e');
+          state = AuthState.initial;
+        },
+      );
 
-      // Safety timeout: If no initial session event is received within 7 seconds, 
+      // Safety timeout: If no initial session event is received within 7 seconds,
       // assume no session and transition out of loading state.
       Future.delayed(const Duration(seconds: 7), () {
         if (state.isLoading) {
@@ -115,7 +120,10 @@ class AuthService extends StateNotifier<AuthState> {
 
   /// Handles sign-in: if profile exists, log in; if not, create it
   /// This implements the "upsert" pattern for profiles
-  Future<void> _handleSignIn(Session session, {bool forceRefresh = false}) async {
+  Future<void> _handleSignIn(
+    Session session, {
+    bool forceRefresh = false,
+  }) async {
     final isNewUser = _pendingNewUser;
     _pendingNewUser = false;
     try {
@@ -123,19 +131,26 @@ class AuthService extends StateNotifier<AuthState> {
       if (forceRefresh) {
         await Future.delayed(const Duration(milliseconds: 500));
       }
-      
+
       // Attempt to fetch existing profile
       try {
-        profile = await _authApiService.fetchProfile(session.user.id, forceRefresh);
+        profile = await _authApiService.fetchProfile(
+          session.user.id,
+          forceRefresh,
+        );
       } catch (e) {
         // If profile doesn't exist, create it from auth metadata
-        _logger.i('Profile not found, creating new one for user: ${session.user.id}');
+        _logger.i(
+          'Profile not found, creating new one for user: ${session.user.id}',
+        );
         profile = await _authApiService.createProfileFromAuth(session.user);
       }
-      
+
       await _localStorageService.persistUser(profile);
 
-      final skippedFee = await _localStorageService.hasSkippedRegistrationFee(profile.id);
+      final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
+        profile.id,
+      );
       final pendingFee =
           _requiresRegistrationFee(profile) &&
           !profile.registrationFeePaid &&
@@ -167,10 +182,7 @@ class AuthService extends StateNotifier<AuthState> {
     state = state.withLoading();
     try {
       // Trigger login in API. The onAuthStateChange stream handles the session setup/fetching.
-      await _authApiService.login(
-        email: email,
-        password: password,
-      );
+      await _authApiService.login(email: email, password: password);
       _logEvent('login', {'method': 'email', 'success': 'true'});
       return true;
     } catch (e) {
@@ -185,7 +197,7 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
-  Future<bool> register({
+  Future<(bool, bool)> register({
     required String name,
     required String email,
     required String password,
@@ -195,21 +207,34 @@ class AuthService extends StateNotifier<AuthState> {
     state = state.withLoading();
     _pendingNewUser = true;
     try {
-      await _authApiService.register(
+      _logger.i('Calling _authApiService.register for email: $email');
+      final (success, needsEmailConfirmation) = await _authApiService.register(
         name: name,
         email: email,
         password: password,
         role: role,
         businessCategory: businessCategory,
       );
-      // Stream listener handles state update with isNewUser: true via _pendingNewUser flag
+      // Stream listener handles state update with isNewUser: true via _pendingNewUser flag if session exists
       _logEvent('sign_up', {'method': 'email', 'success': 'true'});
-      return true;
+      // If email confirmation is needed, reset state back to initial since we won't get a session from Supabase!
+      if (needsEmailConfirmation) {
+        _pendingNewUser = false;
+        state = AuthState.initial;
+      }
+      return (success, needsEmailConfirmation);
     } catch (e) {
+      _logger.e(
+        'Auth service register error: $e',
+        stackTrace: StackTrace.current,
+      );
       _pendingNewUser = false;
       final failure = AuthFailure.fromSupabase(e);
+      _logger.e(
+        'Auth failure code: ${failure.code}, message: ${failure.message}',
+      );
       state = AuthState.error(failure.message);
-      return false;
+      return (false, false);
     }
   }
 
@@ -252,10 +277,7 @@ class AuthService extends StateNotifier<AuthState> {
   }) async {
     state = state.withLoading();
     try {
-      await _authApiService.verifyPhoneOtp(
-        phoneNumber: phoneNumber,
-        otp: otp,
-      );
+      await _authApiService.verifyPhoneOtp(phoneNumber: phoneNumber, otp: otp);
       _logEvent('phone_signin_verified', {'success': 'true'});
       return true;
     } catch (e) {
@@ -269,8 +291,12 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
-  void _logEvent(String name, Map<String, dynamic> params) {
-    AnalyticsService.instance.logEvent(name, parameters: params);
+  void _logEvent(String name, Map<String, dynamic> params) async {
+    try {
+      await AnalyticsService.instance.logEvent(name, parameters: params);
+    } catch (e) {
+      _logger.e('Failed to log analytics event: $e');
+    }
   }
 
   Future<void> skipRegistrationFee() async {

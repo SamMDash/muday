@@ -552,6 +552,17 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   }
 
   Widget _buildBusinessLogo(SellerItem seller) {
+    // Try to get an image from:
+    // 1. businessImages (first one if available)
+    // 2. imageUrl (seller logo)
+    // 3. Fallback to icon
+    String? displayImageUrl;
+    if (seller.businessImages.isNotEmpty) {
+      displayImageUrl = seller.businessImages[0];
+    } else if (seller.imageUrl != null && seller.imageUrl!.isNotEmpty) {
+      displayImageUrl = seller.imageUrl;
+    }
+
     return Container(
       width: 64,
       height: 64,
@@ -563,10 +574,12 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: seller.businessImages.length > 1
+        child: displayImageUrl != null
             ? CachedNetworkImage(
-                imageUrl: normalizeImageUrlForDisplay(seller.businessImages[1]),
+                imageUrl: normalizeImageUrlForDisplay(displayImageUrl),
                 fit: BoxFit.cover,
+                placeholder: (context, url) => const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
+                errorWidget: (context, url, error) => const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
               )
             : const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
       ),

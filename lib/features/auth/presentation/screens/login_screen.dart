@@ -158,9 +158,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authServiceProvider);
 
     if (authState.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (authState.isAuthenticated) {
@@ -234,18 +232,13 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
           // ── Foreground Content ──
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24.0,
-                  vertical: 24.0,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Brand logo floating above the card
-                    Center(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  // Brand logo floating above the card
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24.0),
+                    child: Center(
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -261,269 +254,273 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                         child: AppLogo(height: 54),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                  ),
 
-                    // Glassmorphic Card
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(28),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                        child: Container(
-                          padding: const EdgeInsets.all(28.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(28),
-                            border: Border.all(
-                              color: _warmGold.withValues(alpha: 0.30),
-                              width: 1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: _warmBrown.withValues(alpha: 0.12),
-                                blurRadius: 32,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
+                  // Glassmorphic Card spanning 100% width
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(36),
+                      topRight: Radius.circular(36),
+                    ),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28.0,
+                          vertical: 32.0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(36),
+                            topRight: Radius.circular(36),
                           ),
-                          child: Form(
-                            key: _formKey,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  'Welcome Back',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: _warmBrown,
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.1,
-                                    letterSpacing: -0.3,
-                                  ),
+                          border: Border.all(
+                            color: _warmGold.withValues(alpha: 0.30),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _warmBrown.withValues(alpha: 0.12),
+                              blurRadius: 32,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Welcome Back',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: _warmBrown,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.1,
+                                  letterSpacing: -0.3,
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Sign in to your Zemen account',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: _warmBrown.withValues(alpha: 0.72),
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w400,
-                                  ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Sign in to your Zemen account',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: _warmBrown.withValues(alpha: 0.72),
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w400,
                                 ),
-                                const SizedBox(height: 32),
+                              ),
+                              const SizedBox(height: 32),
 
-                                // Email Field
-                                TextFormField(
-                                  controller: _emailController,
-                                  style: const TextStyle(
-                                    color: _warmBrown,
-                                    fontWeight: FontWeight.w500,
+                              // Email Field
+                              TextFormField(
+                                controller: _emailController,
+                                style: const TextStyle(
+                                  color: _warmBrown,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                decoration: inputDecoration.copyWith(
+                                  hintText: 'Email Address',
+                                  prefixIcon: Icon(
+                                    Icons.email_outlined,
+                                    color: _warmBrown.withValues(alpha: 0.70),
                                   ),
-                                  decoration: inputDecoration.copyWith(
-                                    hintText: 'Email Address',
-                                    prefixIcon: Icon(
-                                      Icons.email_outlined,
+                                ),
+                                keyboardType: TextInputType.emailAddress,
+                                validator:
+                                    (value) =>
+                                        SecurityService.validateEmail(value),
+                              ),
+                              const SizedBox(height: 16),
+
+                              // Password Field
+                              TextFormField(
+                                controller: _passwordController,
+                                style: const TextStyle(
+                                  color: _warmBrown,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                decoration: inputDecoration.copyWith(
+                                  hintText: 'Password',
+                                  prefixIcon: Icon(
+                                    Icons.lock_outline,
+                                    color: _warmBrown.withValues(alpha: 0.70),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility
+                                          : Icons.visibility_off,
                                       color: _warmBrown.withValues(alpha: 0.70),
                                     ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _obscurePassword = !_obscurePassword;
+                                      });
+                                    },
                                   ),
-                                  keyboardType: TextInputType.emailAddress,
-                                  validator:
-                                      (value) =>
-                                          SecurityService.validateEmail(value),
                                 ),
-                                const SizedBox(height: 16),
+                                obscureText: _obscurePassword,
+                                validator:
+                                    (value) =>
+                                        SecurityService.validatePassword(value),
+                              ),
+                              const SizedBox(height: 32),
 
-                                // Password Field
-                                TextFormField(
-                                  controller: _passwordController,
-                                  style: const TextStyle(
-                                    color: _warmBrown,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  decoration: inputDecoration.copyWith(
-                                    hintText: 'Password',
-                                    prefixIcon: Icon(
-                                      Icons.lock_outline,
-                                      color: _warmBrown.withValues(alpha: 0.70),
+                              // Login Button
+                              SizedBox(
+                                height: 52,
+                                child:
+                                    _isLoading || authState.isLoading
+                                        ? Center(
+                                          child: CircularProgressIndicator(
+                                            color: _warmBrown,
+                                          ),
+                                        )
+                                        : DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(
+                                              colors: [_warmGold, _warmBrown],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: _warmGold.withValues(
+                                                  alpha: 0.40,
+                                                ),
+                                                blurRadius: 16,
+                                                offset: const Offset(0, 6),
+                                              ),
+                                            ],
+                                          ),
+                                          child: ElevatedButton(
+                                            onPressed: _login,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              shadowColor: Colors.transparent,
+                                              foregroundColor: Colors.white,
+                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
+                                              ),
+                                            ),
+                                            child: const Text(
+                                              'Sign In',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                              ),
+
+                              // Error Message
+                              if (_errorMessage != null ||
+                                  authState.errorMessage != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16),
+                                  child: Text(
+                                    _errorMessage ??
+                                        authState.errorMessage ??
+                                        '',
+                                    style: TextStyle(
+                                      color:
+                                          Theme.of(context).colorScheme.error,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
                                     ),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _obscurePassword
-                                            ? Icons.visibility
-                                            : Icons.visibility_off,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              const SizedBox(height: 24),
+
+                              // Divider
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      height: 1,
+                                      color: _warmGold.withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    child: Text(
+                                      "New to Zemen?",
+                                      style: TextStyle(
                                         color: _warmBrown.withValues(
                                           alpha: 0.70,
                                         ),
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          _obscurePassword = !_obscurePassword;
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                  obscureText: _obscurePassword,
-                                  validator:
-                                      (value) =>
-                                          SecurityService.validatePassword(
-                                            value,
-                                          ),
-                                ),
-                                const SizedBox(height: 32),
-
-                                // Login Button
-                                SizedBox(
-                                  height: 52,
-                                  child:
-                                      _isLoading || authState.isLoading
-                                          ? Center(
-                                            child: CircularProgressIndicator(
-                                              color: _warmBrown,
-                                            ),
-                                          )
-                                          : DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
-                                                colors: [_warmGold, _warmBrown],
-                                                begin: Alignment.topLeft,
-                                                end: Alignment.bottomRight,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: _warmGold.withValues(
-                                                    alpha: 0.40,
-                                                  ),
-                                                  blurRadius: 16,
-                                                  offset: const Offset(0, 6),
-                                                ),
-                                              ],
-                                            ),
-                                            child: ElevatedButton(
-                                              onPressed: _login,
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor:
-                                                    Colors.transparent,
-                                                shadowColor: Colors.transparent,
-                                                foregroundColor: Colors.white,
-                                                elevation: 0,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(16),
-                                                ),
-                                              ),
-                                              child: const Text(
-                                                'Sign In',
-                                                style: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.5,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                ),
-
-                                // Error Message
-                                if (_errorMessage != null ||
-                                    authState.errorMessage != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 16),
-                                    child: Text(
-                                      _errorMessage ??
-                                          authState.errorMessage ??
-                                          '',
-                                      style: TextStyle(
-                                        color:
-                                            Theme.of(context).colorScheme.error,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
                                       ),
-                                      textAlign: TextAlign.center,
                                     ),
                                   ),
-                                const SizedBox(height: 24),
+                                  Expanded(
+                                    child: Container(
+                                      height: 1,
+                                      color: _warmGold.withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 24),
 
-                                // Divider
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Container(
-                                        height: 1,
-                                        color: _warmGold.withValues(alpha: 0.3),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                      ),
-                                      child: Text(
-                                        "New to Zemen?",
-                                        style: TextStyle(
-                                          color: _warmBrown.withValues(
-                                            alpha: 0.70,
-                                          ),
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Container(
-                                        height: 1,
-                                        color: _warmGold.withValues(alpha: 0.3),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 24),
+                              SocialSignInButtons(
+                                isBusy: _isLoading || authState.isLoading,
+                                showAppleButton: _isAppleSignInSupported,
+                                onGooglePressed: _signInWithGoogle,
+                                onApplePressed: _signInWithApple,
+                              ),
+                              const SizedBox(height: 24),
 
-                                SocialSignInButtons(
-                                  isBusy: _isLoading || authState.isLoading,
-                                  showAppleButton: _isAppleSignInSupported,
-                                  onGooglePressed: _signInWithGoogle,
-                                  onApplePressed: _signInWithApple,
-                                ),
-                                const SizedBox(height: 24),
-
-                                // Register as Buyer Button
-                                SizedBox(
-                                  height: 52,
-                                  child: OutlinedButton(
-                                    onPressed: () {
-                                      GoRouter.of(context).goNamed('register');
-                                    },
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: _warmBrown,
-                                      side: BorderSide(
-                                        color: _warmGold.withValues(
-                                          alpha: 0.60,
-                                        ),
-                                        width: 1.5,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
+                              // Register as Buyer Button
+                              SizedBox(
+                                height: 52,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    GoRouter.of(context).goNamed('register');
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: _warmBrown,
+                                    side: BorderSide(
+                                      color: _warmGold.withValues(alpha: 0.60),
+                                      width: 1.5,
                                     ),
-                                    child: const Text(
-                                      'Create an Account',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Create an Account',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

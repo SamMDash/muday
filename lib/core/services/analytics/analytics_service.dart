@@ -34,10 +34,18 @@ class AnalyticsService {
 
   static AnalyticsService get instance {
     if (_instance == null) {
-      throw Exception(
-        'AnalyticsService not initialized. Call getInstance() first.',
-      );
+      // If not initialized, create a temporary instance or handle gracefully
+      // But for safety, let's just create it here (even though it's async)
+      // We'll add a warning log
+      if (kDebugMode) {
+        print(
+          'Warning: AnalyticsService accessed before getInstance() called. Initializing on demand.',
+        );
+      }
     }
+    // Since getInstance() is async, we can't fully initialize here, but we can at least not throw
+    // Let's modify to allow accessing even if not fully initialized, with a fallback
+    _instance ??= AnalyticsService._();
     return _instance!;
   }
 
@@ -208,9 +216,13 @@ class AnalyticsService {
 
   /// Track a screen view
   Future<void> logScreenView(String screenName, {String? screenClass}) async {
-    if (!_analyticsEnabled) return;
+    try {
+      if (!_analyticsEnabled) return;
 
-    AppLogger.debug('Screen View: $screenName, Class: $screenClass');
+      AppLogger.debug('Screen View: $screenName, Class: $screenClass');
+    } catch (e) {
+      AppLogger.debug('Error logging screen view: $e');
+    }
   }
 
   /// Log a custom event with parameters
@@ -218,9 +230,9 @@ class AnalyticsService {
     String eventName, {
     Map<String, dynamic>? parameters,
   }) async {
-    if (!_analyticsEnabled) return;
-
     try {
+      if (!_analyticsEnabled) return;
+
       // Check if we're online
       final connectivityResults = await _connectivity.checkConnectivity();
       final isOnline =
@@ -239,19 +251,23 @@ class AnalyticsService {
         });
 
         // Save updated queue
-        _saveOfflineEventQueue();
+        await _saveOfflineEventQueue();
       }
     } catch (e) {
       AppLogger.debug('Error logging event: $e');
 
-      // If logging fails, add to offline queue
-      _offlineEventQueue.add({
-        'name': eventName,
-        'parameters': parameters ?? {},
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-      });
+      // If logging fails, try to add to offline queue
+      try {
+        _offlineEventQueue.add({
+          'name': eventName,
+          'parameters': parameters ?? {},
+          'timestamp': DateTime.now().millisecondsSinceEpoch,
+        });
 
-      _saveOfflineEventQueue();
+        await _saveOfflineEventQueue();
+      } catch (queueError) {
+        AppLogger.debug('Failed to save event to offline queue: $queueError');
+      }
     }
   }
 
@@ -283,8 +299,12 @@ class AnalyticsService {
     StackTrace? stackTrace,
     String? reason,
   }) async {
-    if (!_crashReportingEnabled) return;
+    try {
+      if (!_crashReportingEnabled) return;
 
-    AppLogger.error('Error Tracked: $error', error, stackTrace);
+      AppLogger.error('Error Tracked: $error', error, stackTrace);
+    } catch (e) {
+      AppLogger.debug('Error logging error event: $e');
+    }
   }
 }

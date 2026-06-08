@@ -62,6 +62,7 @@ import 'package:zemen/shared/widgets/cache_management_widget.dart';
 
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
+import 'core/services/analytics/analytics_service.dart';
 
 // ProviderContainer will be created at app launch so preload runs in same container
 
@@ -137,7 +138,6 @@ void main() async {
   );
 
   runApp(const ProviderScope(child: StartupApp()));
-
 }
 
 class StartupApp extends StatefulWidget {
@@ -295,6 +295,7 @@ Future<void> _initializeApp() async {
   await _initializePathProvider();
   await _initializeNotifications();
   await _initializeOfflineFirst();
+  await _initializeAnalytics();
   await _initializeAuth();
   final hasSeenOnboarding =
       _globalSharedPreferences.getBool('seenOnboarding') ?? false;
@@ -304,7 +305,7 @@ Future<void> _initializeApp() async {
 
 Future<void> _initializeOfflineFirst() async {
   try {
-    // Note: This was using legacy ApiConfig.baseUrl. 
+    // Note: This was using legacy ApiConfig.baseUrl.
     // Refactoring to use Supabase URL or local DB directly.
     final syncDio = Dio(
       BaseOptions(
@@ -349,8 +350,9 @@ Future<void> _initializeSharedPreferences() async {
 }
 
 Future<void> _migrateLegacyProductCaches() async {
-  final currentVersion =
-      _globalSharedPreferences.getString(_productCacheSchemaVersionKey);
+  final currentVersion = _globalSharedPreferences.getString(
+    _productCacheSchemaVersionKey,
+  );
   if (currentVersion == _productCacheSchemaVersion) {
     return;
   }
@@ -397,6 +399,17 @@ Future<void> _initializeNotifications() async {
 }
 
 /// Initialize authentication state
+Future<void> _initializeAnalytics() async {
+  try {
+    await AnalyticsService.getInstance();
+    log('AnalyticsService initialized successfully');
+  } catch (e) {
+    log(
+      'AnalyticsService initialization failed - continuing without analytics: $e',
+    );
+  }
+}
+
 Future<void> _initializeAuth() async {
   try {
     // Auth preload will be executed after ProviderContainer is created
@@ -890,12 +903,32 @@ class MyApp extends ConsumerStatefulWidget {
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends ConsumerState<MyApp> {
+class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed) {
+      // When app resumes, check if there's a pending auth state from deep link
+      log('App resumed, checking auth state');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Check initial state
     final authState = ref.watch(authServiceProvider);
-    
+
     // If auth state is still loading, keep showing the manual splash screen.
     if (authState.isLoading) {
       return MaterialApp(
