@@ -37,21 +37,12 @@ class ProductService {
 
       final response = await _client
           .from('products')
-          .select('*, profiles!seller_id(*), seller_profiles!id(*)')
+          .select('*')
           .range(from, to)
           .order('created_at', ascending: false);
 
       final List<dynamic> data = response;
-      final products =
-          data.map((json) {
-            // Combine the JSON for Product.fromJson
-            final combinedJson = <String, dynamic>{
-              ...json as Map<String, dynamic>,
-              'seller': json['profiles'],
-              'sellerProfile': json['seller_profiles'],
-            };
-            return Product.fromJson(combinedJson);
-          }).toList();
+      final products = data.map((json) => Product.fromJson(json)).toList();
 
       // Cache to offline SQLite database
       _repository.syncProducts(products).catchError((e) {
@@ -79,9 +70,7 @@ class ProductService {
     bool useCache = true,
   }) async {
     try {
-      dynamic query = _client
-          .from('products')
-          .select('*, profiles!seller_id(*), seller_profiles!id(*)');
+      dynamic query = _client.from('products').select('*');
 
       // Apply filters
       if (filter != null) {
@@ -118,16 +107,7 @@ class ProductService {
           .count(CountOption.exact);
 
       final List<dynamic> data = response.data;
-      final products =
-          data.map((json) {
-            // Combine the JSON for Product.fromJson
-            final combinedJson = <String, dynamic>{
-              ...json as Map<String, dynamic>,
-              'seller': json['profiles'],
-              'sellerProfile': json['seller_profiles'],
-            };
-            return Product.fromJson(combinedJson);
-          }).toList();
+      final products = data.map((json) => Product.fromJson(json)).toList();
 
       // Get total count from response
       int total = response.count ?? products.length;
@@ -275,18 +255,41 @@ class ProductService {
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
     try {
       final response =
-          await _client
-                  .from('products')
-                  .select('*, profiles!seller_id(*), seller_profiles!id(*)')
-                  .eq('id', id)
-                  .single()
-              as Map<String, dynamic>;
-      final combinedJson = <String, dynamic>{
-        ...response,
-        'seller': response['profiles'],
-        'sellerProfile': response['seller_profiles'],
-      };
-      return Product.fromJson(combinedJson);
+          await _client.from('products').select('*').eq('id', id).single();
+
+      Map<String, dynamic> productJson = response;
+
+      // Fetch seller profile (profiles and seller_profiles) if seller_id exists
+      final sellerId = response['seller_id'] as String?;
+      if (sellerId != null && sellerId.isNotEmpty) {
+        try {
+          final profiles =
+              await _client
+                  .from('profiles')
+                  .select('*')
+                  .eq('id', sellerId)
+                  .maybeSingle();
+          final sellerProfiles =
+              await _client
+                  .from('seller_profiles')
+                  .select('*')
+                  .eq('id', sellerId)
+                  .maybeSingle();
+
+          if (profiles != null) {
+            productJson = {...productJson, 'seller': profiles};
+          }
+          if (sellerProfiles != null) {
+            productJson = {...productJson, 'sellerProfile': sellerProfiles};
+          }
+        } catch (sellerFetchError) {
+          logger.w(
+            'Failed to fetch seller profile for product $id: $sellerFetchError',
+          );
+        }
+      }
+
+      return Product.fromJson(productJson);
     } catch (e) {
       logger.e('Error fetching product from Supabase: $e');
       rethrow;

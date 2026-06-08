@@ -225,11 +225,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Widget _buildErrorDisplay(Object? error) {
+    // Log the error!
+    Logger().e('Product detail error', error: error, stackTrace: StackTrace.current);
+    
     final isNoInternet = _isNetworkError(error);
     final message =
         isNoInternet
             ? 'No internet connection. Check your network and try again.'
-            : 'We could not load this product right now.';
+            : 'We could not load this product right now. Error: ${error.toString().substring(0, 100)}';
 
     return CustomErrorWidget(
       message: message,
