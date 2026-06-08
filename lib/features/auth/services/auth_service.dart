@@ -482,7 +482,7 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
-  Future<bool> registerSeller({
+  Future<(bool, bool)> registerSeller({
     required String name,
     required String email,
     required String password,
@@ -491,19 +491,32 @@ class AuthService extends StateNotifier<AuthState> {
     state = state.withLoading();
     _pendingNewUser = true;
     try {
-      await _authApiService.registerSeller(
+      final (success, needsEmailConfirmation) = await _authApiService.registerSeller(
         name: name,
         email: email,
         password: password,
         sellerProfile: sellerProfile,
       );
-      // Stream listener handles state update with isNewUser: true via _pendingNewUser flag
-      return true;
+      // Stream listener handles state update with isNewUser: true via _pendingNewUser flag if session exists
+      _logEvent('sign_up', {'method': 'email', 'role': 'seller', 'success': 'true'});
+      // If email confirmation is needed, reset state back to initial since we won't get a session from Supabase!
+      if (needsEmailConfirmation) {
+        _pendingNewUser = false;
+        state = AuthState.initial;
+      }
+      return (success, needsEmailConfirmation);
     } catch (e) {
+      _logger.e(
+        'Auth service register seller error: $e',
+        stackTrace: StackTrace.current,
+      );
       _pendingNewUser = false;
       final failure = AuthFailure.fromSupabase(e);
+      _logger.e(
+        'Auth failure code: ${failure.code}, message: ${failure.message}',
+      );
       state = AuthState.error(failure.message);
-      return false;
+      return (false, false);
     }
   }
 

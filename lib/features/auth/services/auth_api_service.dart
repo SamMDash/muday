@@ -94,7 +94,8 @@ class AuthApiService {
 
   /// Registers a new seller account. Profile loading is handled by the
   /// [AuthService] stream listener once the session is established.
-  Future<void> registerSeller({
+  /// Returns (success, needsEmailConfirmation)
+  Future<(bool, bool)> registerSeller({
     required String name,
     required String email,
     required String password,
@@ -103,17 +104,36 @@ class AuthApiService {
     businessImages, // Not used directly here, handled via Storage if needed
   }) async {
     final cleanEmail = email.trim().toLowerCase();
-    final supabase.AuthResponse response = await _client.auth.signUp(
-      email: cleanEmail,
-      password: password,
-      data: {'name': name, 'role': 'seller', 'seller_profile': sellerProfile},
-    );
-
-    if (response.user == null) {
-      throw supabase.AuthException(
-        'Seller registration failed',
-        statusCode: '400',
+    _logger.i('Calling _client.auth.signUp for seller with email: $cleanEmail');
+    try {
+      final supabase.AuthResponse response = await _client.auth.signUp(
+        email: cleanEmail,
+        password: password,
+        emailRedirectTo: 'zemen://auth',
+        data: {'name': name, 'role': 'seller', 'seller_profile': sellerProfile},
       );
+      _logger.i('=== _client.auth.signUp (seller) response ===');
+      _logger.i('response.user: ${response.user}');
+      _logger.i('response.session: ${response.session}');
+
+      if (response.user == null) {
+        _logger.e('Seller registration failed: response.user is null');
+        throw supabase.AuthException('Seller registration failed', statusCode: '400');
+      }
+
+      final needsEmailConfirmation = response.session == null;
+      if (needsEmailConfirmation) {
+        _logger.i(
+          'Seller signUp successful, but email confirmation required (session is null)',
+        );
+      }
+
+      return (true, needsEmailConfirmation);
+    } catch (e) {
+      _logger.e('=== _client.auth.signUp (seller) threw error ===');
+      _logger.e('Error type: ${e.runtimeType}');
+      _logger.e('Error message: $e');
+      rethrow;
     }
   }
 

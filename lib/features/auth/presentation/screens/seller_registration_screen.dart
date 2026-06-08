@@ -71,8 +71,9 @@ class _SellerRegistrationScreenState
   };
   bool _includeBusinessHours = false;
 
-  final List<String> _businessCategories =
-      List<String>.unmodifiable(SellerService.supportedCategories);
+  final List<String> _businessCategories = List<String>.unmodifiable(
+    SellerService.supportedCategories,
+  );
 
   final List<String> _ethiopianRegions = [
     'Addis Ababa',
@@ -168,30 +169,63 @@ class _SellerRegistrationScreenState
         if (_includeBusinessHours) 'businessHours': _businessHours,
       };
 
-      final success = await authService.registerSeller(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-        sellerProfile: sellerProfileData,
-      );
+      final (success, needsEmailConfirmation) = await authService
+          .registerSeller(
+            name: _nameController.text.trim(),
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+            sellerProfile: sellerProfileData,
+          );
 
       if (success && mounted) {
-        // Invalidate the top sellers provider to refresh the shop by brand section
-        ref.invalidate(topSellersProvider);
+        // First, stop loading
+        setState(() {
+          _isLoading = false;
+        });
+        if (needsEmailConfirmation) {
+          // Show dialog after the frame completes
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder:
+                    (context) => AlertDialog(
+                      title: const Text('Check Your Email'),
+                      content: Text(
+                        'We\'ve sent a confirmation email to ${_emailController.text}. Please click the link to verify your seller account.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            context.goNamed('login');
+                          },
+                          child: const Text('Got it'),
+                        ),
+                      ],
+                    ),
+              );
+            }
+          });
+        } else {
+          // Invalidate the top sellers provider to refresh the shop by brand section
+          ref.invalidate(topSellersProvider);
 
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Registration successful! Welcome to Zemen Marketplace',
+          // Show success message
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Registration successful! Welcome to Zemen Marketplace',
+              ),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 3),
             ),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
-          ),
-        );
+          );
 
-        // Navigate to home or dashboard
-        GoRouter.of(context).goNamed('home');
+          // Navigate to home or dashboard
+          GoRouter.of(context).goNamed('home');
+        }
       } else if (mounted) {
         final error = ref.read(authServiceProvider).errorMessage;
         _showError(error ?? 'Registration failed. Please try again.');
