@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -70,29 +69,17 @@ class CategorySpotlightSection extends ConsumerWidget {
 
         final isMobile = AppDesignSystem.isMobile(context);
 
-        return ClipRRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              margin: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.getResponsiveValue(
-                  context,
-                  mobile: AppDesignSystem.spaceLG,
-                  tablet: AppDesignSystem.spaceXL,
-                  desktop: AppDesignSystem.space2XL,
-                ),
-              ),
-              padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.4),
-                border: Border.symmetric(
-                  horizontal: BorderSide(
-                    color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: Column(
+        return Container(
+          margin: EdgeInsets.symmetric(
+            horizontal: AppDesignSystem.getResponsiveValue(
+              context,
+              mobile: AppDesignSystem.spaceLG,
+              tablet: AppDesignSystem.spaceXL,
+              desktop: AppDesignSystem.space2XL,
+            ),
+          ),
+          padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
@@ -114,9 +101,7 @@ class CategorySpotlightSection extends ConsumerWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   },
 );
 }

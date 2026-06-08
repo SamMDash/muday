@@ -39,6 +39,8 @@ class Product {
   final String? sellerPhone; // Seller phone number for direct contact
   final String? sellerWebsite;
   final String? sellerInstagram;
+  final String? sellerFacebook;
+  final String? sellerTelegram;
   final String? rejectionReason; // Reason for rejection if rejected
   final String? sku; // NEW: Product SKU
   final DateTime? createdAt; // NEW: Creation timestamp
@@ -107,6 +109,8 @@ class Product {
     this.sellerPhone,
     this.sellerWebsite,
     this.sellerInstagram,
+    this.sellerFacebook,
+    this.sellerTelegram,
     this.rejectionReason,
     this.sku,
     this.createdAt,
@@ -149,6 +153,13 @@ class Product {
               ? businessAddress
               : (businessAddress is Map
                   ? Map<String, dynamic>.from(businessAddress)
+                  : null);
+      final socialMedia = sellerProfileMap?['socialMedia'];
+      final socialMediaMap =
+          socialMedia is Map<String, dynamic>
+              ? socialMedia
+              : (socialMedia is Map
+                  ? Map<String, dynamic>.from(socialMedia)
                   : null);
 
       // Robust ID parsing
@@ -210,12 +221,25 @@ class Product {
         sellerPhone:
             json['sellerPhone']?.toString() ??
             json['seller_phone']?.toString() ??
-            businessAddressMap?['phone']?.toString(),
+            businessAddressMap?['phone']?.toString() ??
+            sellerMap?['phoneNumber']?.toString() ??
+            sellerMap?['phone_number']?.toString(),
         sellerWebsite:
           json['sellerWebsite']?.toString() ??
           json['seller_website']?.toString() ??
           sellerProfileMap?['website']?.toString(),
-        sellerInstagram: json['sellerInstagram']?.toString() ?? json['seller_instagram']?.toString(),
+        sellerInstagram:
+          json['sellerInstagram']?.toString() ??
+          json['seller_instagram']?.toString() ??
+          socialMediaMap?['instagram']?.toString(),
+        sellerFacebook:
+          json['sellerFacebook']?.toString() ??
+          json['seller_facebook']?.toString() ??
+          socialMediaMap?['facebook']?.toString(),
+        sellerTelegram:
+          json['sellerTelegram']?.toString() ??
+          json['seller_telegram']?.toString() ??
+          socialMediaMap?['telegram']?.toString(),
         rejectionReason: (json['rejectionReason'] ?? json['rejection_reason'])?.toString(),
         sku: json['sku']?.toString(),
         createdAt:
@@ -276,6 +300,8 @@ class Product {
       'sellerPhone': sellerPhone,
       'sellerWebsite': sellerWebsite,
       'sellerInstagram': sellerInstagram,
+      'sellerFacebook': sellerFacebook,
+      'sellerTelegram': sellerTelegram,
       'rejectionReason': rejectionReason,
       'sku': sku,
       'createdAt': createdAt?.toIso8601String(),
@@ -315,6 +341,8 @@ class Product {
     String? sellerPhone,
     String? sellerWebsite,
     String? sellerInstagram,
+    String? sellerFacebook,
+    String? sellerTelegram,
     String? rejectionReason,
     String? sku,
     DateTime? createdAt,
@@ -345,17 +373,23 @@ class Product {
       discount: discount ?? this.discount,
       reviews: reviews ?? this.reviews,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      // preserve isNewArrival via isNew param for backward compat
       isNewArrival: isNew ?? isNewArrival,
       status: status ?? this.status,
       sellerId: sellerId ?? this.sellerId,
       sellerPhone: sellerPhone ?? this.sellerPhone,
       sellerWebsite: sellerWebsite ?? this.sellerWebsite,
       sellerInstagram: sellerInstagram ?? this.sellerInstagram,
+      sellerFacebook: sellerFacebook ?? this.sellerFacebook,
+      sellerTelegram: sellerTelegram ?? this.sellerTelegram,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       sku: sku ?? this.sku,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      originalPrice: originalPrice,
+      isBestseller: isBestseller,
+      isOnSale: isOnSale,
+      sellerName: sellerName,
+      isVerifiedSeller: isVerifiedSeller,
     );
   }
 

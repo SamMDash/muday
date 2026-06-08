@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
@@ -235,29 +234,17 @@ class ShopByBrandSection extends ConsumerWidget {
             ? displaySellersList.take(maxItems!).toList()
             : displaySellersList;
 
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.5),
-            border: Border.symmetric(
-              horizontal: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                width: 1,
-              ),
-            ),
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDesignSystem.getResponsiveValue(
-              context,
-              mobile: AppDesignSystem.spaceLG,
-              tablet: AppDesignSystem.spaceXL,
-              desktop: AppDesignSystem.space2XL,
-            ),
-            vertical: AppDesignSystem.spaceLG,
-          ),
-          child: Column(
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.getResponsiveValue(
+          context,
+          mobile: AppDesignSystem.spaceLG,
+          tablet: AppDesignSystem.spaceXL,
+          desktop: AppDesignSystem.space2XL,
+        ),
+        vertical: AppDesignSystem.spaceLG,
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionHeader(context),
@@ -271,21 +258,19 @@ class ShopByBrandSection extends ConsumerWidget {
               mainAxisSpacing: spacing,
               childAspectRatio: 0.85,
             ),
-              itemCount: displaySellers.length,
-              itemBuilder: (context, index) {
-                final seller = displaySellers[index];
-                return _SellerCardWidget(
-                  seller: seller,
-                  isRestrictedAccess: isRestrictedAccess,
-                  onRestrictedTap: onRestrictedTap,
-                );
-              },
-            ),
-          ],
-        ),
+            itemCount: displaySellers.length,
+            itemBuilder: (context, index) {
+              final seller = displaySellers[index];
+              return _SellerCardWidget(
+                seller: seller,
+                isRestrictedAccess: isRestrictedAccess,
+                onRestrictedTap: onRestrictedTap,
+              );
+            },
+          ),
+        ],
       ),
-    ),
-  );
+    );
 }
 
   Widget _buildSectionHeader(BuildContext context) {

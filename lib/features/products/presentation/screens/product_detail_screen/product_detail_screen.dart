@@ -794,6 +794,25 @@ class _BottomBar extends ConsumerWidget {
     );
   }
 
+  String _formatPhoneNumber(String phone) {
+    // Remove all non-digit characters
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    
+    // Handle Ethiopian numbers
+    if (digits.startsWith('09')) {
+      // Local Ethiopian number: 09xxxxxxxx → replace 0 with +251
+      return '+251${digits.substring(1)}';
+    } else if (digits.startsWith('251')) {
+      // Already has country code without +: 251xxxxxxxx → add +
+      return '+$digits';
+    } else if (digits.startsWith('9') && digits.length == 9) {
+      // Only 9xxxxxxx → add +251
+      return '+251$digits';
+    }
+    // Return digits only if we can't format for Ethiopia
+    return digits;
+  }
+
   Future<void> _handleCall(BuildContext context) async {
     if (isLimitedAccess) {
       onRestrictedTap();
@@ -808,7 +827,8 @@ class _BottomBar extends ConsumerWidget {
       return;
     }
 
-    final uri = Uri(scheme: 'tel', path: phone);
+    final formattedPhone = _formatPhoneNumber(phone);
+    final uri = Uri(scheme: 'tel', path: formattedPhone);
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -927,11 +947,12 @@ class _BottomBar extends ConsumerWidget {
       return;
     }
 
-    final digitsOnly = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    // Format phone number, then remove the '+' for wa.me
+    final formattedPhone = _formatPhoneNumber(phone).replaceAll('+', '');
     final message = Uri.encodeComponent(
       'Hello, I am interested in ${product.name}.',
     );
-    final uri = Uri.parse('https://wa.me/$digitsOnly?text=$message');
+    final uri = Uri.parse('https://wa.me/$formattedPhone?text=$message');
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

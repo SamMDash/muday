@@ -38,14 +38,14 @@ class BannerBase extends StatelessWidget {
     final isMobile = screenWidth <= 768;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
-    // Calculate responsive height to ensure visibility
+    // Calculate responsive height to ensure visibility (increased by 30%)
     double bannerHeight;
     if (isMobile) {
-      bannerHeight = screenWidth * 1.1; // Mobile: taller aspect ratio
+      bannerHeight = screenWidth * 1.43; // Mobile: 1.1 * 1.3 ≈ 1.43
     } else if (isTablet) {
-      bannerHeight = screenWidth * 0.6; // Tablet: medium aspect ratio
+      bannerHeight = screenWidth * 0.78; // Tablet: 0.6 * 1.3 = 0.78
     } else {
-      bannerHeight = screenWidth * 0.4; // Desktop: wider aspect ratio
+      bannerHeight = screenWidth * 0.52; // Desktop: 0.4 * 1.3 = 0.52
     }
 
     // isMobile handled inside _BannerContent where needed

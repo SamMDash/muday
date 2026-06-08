@@ -66,11 +66,11 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
 
     double height;
     if (isMobile) {
-      height = screenWidth * 1.3;
+      height = screenWidth * 1.69; // 1.3 * 1.3
     } else if (isTablet) {
-      height = screenWidth * 0.8;
+      height = screenWidth * 1.04; // 0.8 * 1.3
     } else {
-      height = screenWidth * 0.5;
+      height = screenWidth * 0.65; // 0.5 * 1.3
     }
 
     if (_isLoading) {
