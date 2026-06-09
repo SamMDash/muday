@@ -786,6 +786,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'addProduct',
         builder: (context, state) => const AddProductScreen(),
       ),
+      GoRoute(
+        path: '/edit-product/:id',
+        name: 'editProduct',
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          return AddProductScreen(productId: productId);
+        },
+      ),
       // Profile Related Routes
       GoRoute(
         path: '/settings',

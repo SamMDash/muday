@@ -43,6 +43,47 @@ class ProductNotificationHelper {
     _logger.d('Notification tapped: ${response.payload}');
   }
 
+  /// Show a general notification
+  static Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+    String? channelId,
+    String? channelName,
+    String? channelDescription,
+    Color? color,
+  }) async {
+    await init();
+
+    try {
+      final AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+        channelId ?? 'zemen_notifications',
+        channelName ?? 'Zemen Notifications',
+        channelDescription: channelDescription ?? 'Notifications from Zemen app',
+        importance: Importance.high,
+        priority: Priority.high,
+        color: color ?? const Color(0xFFD4AF37), // AppDesignSystem.warmGold
+      );
+
+      const NotificationDetails platformDetails = NotificationDetails(
+        android: androidDetails,
+        iOS: DarwinNotificationDetails(),
+      );
+
+      await _notifications.show(
+        id,
+        title,
+        body,
+        platformDetails,
+        payload: payload,
+      );
+    } catch (e) {
+      _logger.e('Error showing notification: $e');
+    }
+  }
+
   /// Show a notification for product approval
   static Future<void> showProductApprovedNotification(Product product) async {
     await init();

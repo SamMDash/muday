@@ -137,7 +137,18 @@ class SupabaseAuthProvider implements IdentityProvider {
     await _ensureGoogleInitialized();
 
     const scopes = ['email', 'openid', 'profile'];
-    final googleAccount = await _googleSignIn.authenticate(scopeHint: scopes);
+    GoogleSignInAccount? googleAccount;
+    try {
+      googleAccount = await _googleSignIn.authenticate(scopeHint: scopes);
+    } on GoogleSignInException catch (e) {
+      // Handle user cancellation silently
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        debugPrint('Google sign in canceled by user');
+        // Throw a specific exception to signal cancellation
+        throw const UserCanceledSignInException();
+      }
+      rethrow;
+    }
 
     final googleAuth = googleAccount.authentication;
     final idToken = googleAuth.idToken;
@@ -220,13 +231,28 @@ class SupabaseAuthProvider implements IdentityProvider {
     final rawNonce = _generateNonce();
     final hashedNonce = _sha256OfString(rawNonce);
 
-    final credential = await SignInWithApple.getAppleIDCredential(
-      scopes: const [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
-      nonce: hashedNonce,
-    );
+    AuthorizationCredentialAppleID? credential;
+    try {
+      credential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: hashedNonce,
+      );
+    } catch (e) {
+      // Check if it's a cancellation error
+      if (e is SignInWithAppleAuthorizationException && e.code == AuthorizationErrorCode.canceled) {
+        debugPrint('Apple sign in canceled by user');
+        throw const UserCanceledSignInException();
+      }
+      // For web and other platforms, check if it's a cancellation
+      if (e.toString().toLowerCase().contains('cancel')) {
+        debugPrint('Apple sign in canceled by user');
+        throw const UserCanceledSignInException();
+      }
+      rethrow;
+    }
 
     final idToken = credential.identityToken;
     if (idToken == null || idToken.isEmpty) {

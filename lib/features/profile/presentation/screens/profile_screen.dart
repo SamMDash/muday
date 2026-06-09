@@ -7,6 +7,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -432,7 +433,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           height: 72,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: AppDesignSystem.ethiopianGradient,
+                            gradient: (authState.user?.photoUrl ?? '').isEmpty
+                                ? AppDesignSystem.ethiopianGradient
+                                : null,
                             boxShadow: [
                               BoxShadow(
                                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -440,19 +443,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 offset: const Offset(0, 4),
                               ),
                             ],
+                            image: (authState.user?.photoUrl ?? '').isNotEmpty
+                                ? DecorationImage(
+                                    image: NetworkImage(
+                                      normalizeImageUrlForDisplay(authState.user!.photoUrl!),
+                                    ),
+                                    fit: BoxFit.cover,
+                                  )
+                                : null,
                           ),
-                          child: Center(
-                            child: Text(
-                              authState.user != null && authState.user!.name.isNotEmpty
-                                  ? authState.user!.name[0].toUpperCase()
-                                  : 'U',
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
+                          child: (authState.user?.photoUrl ?? '').isEmpty
+                              ? Center(
+                                  child: Text(
+                                    authState.user != null && authState.user!.name.isNotEmpty
+                                        ? authState.user!.name[0].toUpperCase()
+                                        : 'U',
+                                    style: const TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : null,
                         ),
                         const SizedBox(width: 20),
                         Expanded(

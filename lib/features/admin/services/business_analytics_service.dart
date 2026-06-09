@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import '../data/models/analytics_models.dart';
 
 final logger = AppLogger.getModuleLogger('AnalyticsService');
 
@@ -29,12 +30,13 @@ class BusinessAnalyticsService {
   }
 
   /// Get sales trends
-  Future<List<Map<String, dynamic>>> getSalesTrends({String? timeRange}) async {
+  Future<List<DailySales>> getSalesTrends({String? timeRange}) async {
     try {
       final response = await _client.rpc('get_sales_trends', params: {
         'time_range': timeRange ?? '30d',
       });
-      return List<Map<String, dynamic>>.from(response);
+      final List<dynamic> data = List<dynamic>.from(response ?? []);
+      return data.map((e) => DailySales.fromJson(Map<String, dynamic>.from(e))).toList();
     } catch (e) {
       logger.e('Error fetching sales trends from Supabase: $e');
       return [];
@@ -42,12 +44,14 @@ class BusinessAnalyticsService {
   }
 
   /// Get top selling products
-  Future<List<Map<String, dynamic>>> getTopSellingProducts({int limit = 5}) async {
+  Future<List<TopProduct>> getTopSellingProducts({int limit = 5}) async {
     try {
       final response = await _client.rpc('get_top_selling_products', params: {
         'p_limit': limit,
       });
-      return List<Map<String, dynamic>>.from(response);
+      final List<dynamic> data = List<dynamic>.from(response);
+      return data.map((e) => TopProduct.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
     } catch (e) {
       logger.e('Error fetching top products from Supabase: $e');
       return [];

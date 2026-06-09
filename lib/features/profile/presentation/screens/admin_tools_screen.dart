@@ -122,15 +122,6 @@ class AdminToolsScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            _buildToolCard(
-                              context,
-                              icon: Icons.shield_outlined,
-                              title: 'System Settings',
-                              description: 'Configure platform-wide settings and policies',
-                              color: Colors.red,
-                              onTap: () => context.pushNamed('adminSettings'),
-                            ),
                             const SizedBox(height: 32),
                           ],
 
@@ -357,7 +348,7 @@ class AdminToolsScreen extends ConsumerWidget {
               child: _buildStatCard(
                 context,
                 label: 'Active Tools',
-                value: '5+',
+                value: '4',
                 icon: Icons.build_circle_outlined,
               ),
             ),

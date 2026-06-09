@@ -29,6 +29,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final FocusNode _emailFocusNode = FocusNode();
+  final FocusNode _passwordFocusNode = FocusNode();
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
@@ -201,6 +203,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       backgroundColor: _warmCream,
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           // ── Background Pattern ──
@@ -233,6 +236,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           // ── Foreground Content ──
           SafeArea(
             child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 24.0),
               child: Column(
                 children: [
                   // Brand logo floating above the card
@@ -290,6 +295,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         child: Form(
                           key: _formKey,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -319,6 +325,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                               // Email Field
                               TextFormField(
                                 controller: _emailController,
+                                focusNode: _emailFocusNode,
                                 style: const TextStyle(
                                   color: _warmBrown,
                                   fontWeight: FontWeight.w500,
@@ -331,6 +338,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 ),
                                 keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) {
+                                  FocusScope.of(context).requestFocus(_passwordFocusNode);
+                                },
                                 validator:
                                     (value) =>
                                         SecurityService.validateEmail(value),
@@ -340,6 +351,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                               // Password Field
                               TextFormField(
                                 controller: _passwordController,
+                                focusNode: _passwordFocusNode,
                                 style: const TextStyle(
                                   color: _warmBrown,
                                   fontWeight: FontWeight.w500,
@@ -365,6 +377,10 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 ),
                                 obscureText: _obscurePassword,
+                                textInputAction: TextInputAction.done,
+                                onFieldSubmitted: (_) {
+                                  _login();
+                                },
                                 validator:
                                     (value) =>
                                         SecurityService.validatePassword(value),
@@ -533,6 +549,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 }

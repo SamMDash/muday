@@ -1,4 +1,8 @@
 
+class UserCanceledSignInException implements Exception {
+  const UserCanceledSignInException();
+}
+
 class IdentityAuthResult {
   final String idToken;
   final String? accessToken;

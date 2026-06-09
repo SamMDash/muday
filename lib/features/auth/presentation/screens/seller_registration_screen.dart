@@ -189,22 +189,93 @@ class _SellerRegistrationScreenState
               showDialog(
                 context: context,
                 barrierDismissible: false,
-                builder:
-                    (context) => AlertDialog(
-                      title: const Text('Check Your Email'),
-                      content: Text(
-                        'We\'ve sent a confirmation email to ${_emailController.text}. Please click the link to verify your seller account.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            context.goNamed('login');
-                          },
-                          child: const Text('Got it'),
+                builder: (context) => AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    title: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.primary
+                                .withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.email_outlined,
+                            color: AppDesignSystem.primary,
+                            size: 28),
+                        ),
+                        const SizedBox(width: 16),
+                        Text(
+                          'Check Your Email',
+                          style: TextStyle(
+                            color: AppDesignSystem.onBackground,
+                            fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'We\'ve sent a confirmation email to:',
+                          style: TextStyle(
+                            color: AppDesignSystem.onBackground
+                                .withValues(alpha: 0.8)),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.primary
+                                .withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12)),
+                          child: Text(
+                            _emailController.text.trim(),
+                            style: TextStyle(
+                              color: AppDesignSystem.onBackground,
+                              fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Please click the link in the email to verify your Zemen seller account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
+                          style: TextStyle(
+                            color: AppDesignSystem.onBackground
+                                .withValues(alpha: 0.75),
+                            height: 1.5),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      FilledButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          context.goNamed('login');
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 14),
+                        ),
+                        child: const Text(
+                          'Got it',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16),
+                        ),
+                      ),
+                    ],
+                  ),
               );
             }
           });
@@ -644,6 +715,7 @@ class _SellerRegistrationScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: AppDesignSystem.background,
         elevation: 0,
@@ -662,8 +734,13 @@ class _SellerRegistrationScreenState
             // Form Content
             Expanded(
               child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                child: Form(key: _formKey, child: _buildStepContent()),
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: _buildStepContent(),
+                ),
               ),
             ),
 

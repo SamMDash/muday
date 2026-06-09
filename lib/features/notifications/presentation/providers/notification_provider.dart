@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/notifications/data/models/notification_item_model.dart';
 import 'package:zemen/features/notifications/data/models/notification_preferences_model.dart';
+import 'package:zemen/features/products/utils/product_notification_helper.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 
 class NotificationService {
   final SupabaseClient _client;
+  RealtimeChannel? _realtimeChannel;
+  final Set<String> _processedNotificationIds = {};
 
   NotificationService({SupabaseClient? client}) : _client = client ?? Supabase.instance.client;
 
@@ -32,6 +35,11 @@ class NotificationService {
 
     final List<dynamic> data = response;
     final list = data.map((e) => NotificationItemModel.fromJson(e)).toList();
+
+    // Track processed IDs to avoid duplicate local notifications
+    for (var item in list) {
+      _processedNotificationIds.add(item.id);
+    }
 
     return NotificationPageResult(
       notifications: list,
@@ -75,6 +83,48 @@ class NotificationService {
 
   Future<void> deleteNotification(String notificationId) async {
     await _client.from('notifications').delete().eq('id', notificationId);
+    _processedNotificationIds.remove(notificationId);
+  }
+
+  /// Subscribe to realtime notifications
+  void subscribeToNotifications({
+    required String userId,
+    required Function(NotificationItemModel) onNewNotification,
+  }) {
+    // Unsubscribe from any existing channel
+    unsubscribeFromNotifications();
+
+    _realtimeChannel = _client
+        .channel('public:notifications')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'notifications',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: userId,
+          ),
+          callback: (payload) {
+            try {
+              final newNotification = NotificationItemModel.fromJson(payload.newRecord);
+              
+              // Only show local notification if we haven't processed this one before
+              if (!_processedNotificationIds.contains(newNotification.id)) {
+                _processedNotificationIds.add(newNotification.id);
+                onNewNotification(newNotification);
+              }
+            } catch (e) {
+              print('Error processing realtime notification: $e');
+            }
+          },
+        )
+        .subscribe();
+  }
+
+  void unsubscribeFromNotifications() {
+    _realtimeChannel?.unsubscribe();
+    _realtimeChannel = null;
   }
 
   Future<NotificationPreferencesModel> getPreferences() async {
@@ -190,16 +240,61 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
   final NotificationService _service;
   final Ref _ref;
+  String? _currentUserId;
 
   Future<void> initialize() async {
     final authState = _ref.read(authServiceProvider);
     if (!authState.isAuthenticated) return;
+
+    // Unsubscribe from previous user's notifications
+    if (_currentUserId != null && _currentUserId != authState.user!.id) {
+      _service.unsubscribeFromNotifications();
+    }
+
+    _currentUserId = authState.user!.id;
 
     await Future.wait([
       fetchNotifications(),
       fetchUnreadCount(),
       fetchPreferences(),
     ]);
+
+    // Subscribe to realtime notifications
+    _service.subscribeToNotifications(
+      userId: _currentUserId!,
+      onNewNotification: _handleNewNotification,
+    );
+  }
+
+  void _handleNewNotification(NotificationItemModel notification) {
+    // Add to the list
+    final updatedList = [notification, ...state.notifications];
+    
+    // Update unread count
+    final newUnreadCount = state.unreadCount + 1;
+    
+    state = state.copyWith(
+      notifications: updatedList,
+      unreadCount: newUnreadCount,
+    );
+
+    // Show local notification if allowed
+    if (state.preferences.allowPushNotifications) {
+      _showLocalNotification(notification);
+    }
+  }
+
+  Future<void> _showLocalNotification(NotificationItemModel item) async {
+    try {
+      await ProductNotificationHelper.showNotification(
+        id: item.id.hashCode,
+        title: item.title,
+        body: item.body,
+        payload: item.id,
+      );
+    } catch (e) {
+      print('Error showing local notification: $e');
+    }
   }
 
   Future<void> fetchNotifications() async {
@@ -306,22 +401,26 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> syncPushTokenForAuthenticatedUser() async {
-    // Placeholder for push token sync logic
-    // In a real app, we would get the FCM token and save it to Supabase
     try {
       final user = _ref.read(authServiceProvider).user;
       if (user == null) return;
       
-      // We could store this in public.users.push_token
-      // For now just log it or do a no-op to satisfy the shell_screen requirement
+      // Initialize ProductNotificationHelper
+      await ProductNotificationHelper.init();
     } catch (_) {}
   }
 
   Future<void> unregisterCurrentDeviceToken() async {
-    // Placeholder for unregistering push token
     try {
-      // Logic to remove token from server on logout
+      _service.unsubscribeFromNotifications();
+      _currentUserId = null;
     } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _service.unsubscribeFromNotifications();
+    super.dispose();
   }
 
   Future<void> toggleUnreadOnly(bool unreadOnly) async {

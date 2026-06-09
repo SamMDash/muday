@@ -11,6 +11,7 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Added import for TabsScreen navigation
 import 'package:zemen/shared/widgets/app_logo.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class HeaderWidget extends ConsumerWidget {
   final Function(bool) onSearchFocus;
@@ -270,6 +271,7 @@ class HeaderWidget extends ConsumerWidget {
             authState.isAuthenticated && authState.user?.name != null
                 ? authState.user!.name[0].toUpperCase()
                 : '';
+        final bool hasPhoto = (authState.user?.photoUrl ?? '').isNotEmpty;
 
         return GestureDetector(
           onTap: () {
@@ -307,7 +309,7 @@ class HeaderWidget extends ConsumerWidget {
             margin: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               gradient:
-                  authState.isAuthenticated
+                  authState.isAuthenticated && !hasPhoto
                       ? AppDesignSystem.ethiopianGradient
                       : null,
               color:
@@ -324,12 +326,20 @@ class HeaderWidget extends ConsumerWidget {
                   offset: const Offset(0, 2),
                 ),
               ],
+              image: hasPhoto
+                  ? DecorationImage(
+                      image: NetworkImage(
+                        normalizeImageUrlForDisplay(authState.user!.photoUrl!),
+                      ),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
             ),
             width: 40,
             height: 40,
             child: Center(
               child:
-                  authState.isAuthenticated
+                  authState.isAuthenticated && !hasPhoto
                       ? Text(
                         avatarText,
                         style: TextStyle(
@@ -338,11 +348,13 @@ class HeaderWidget extends ConsumerWidget {
                           color: Colors.white,
                         ),
                       )
-                      : Icon(
+                      : !authState.isAuthenticated
+                      ? Icon(
                         Icons.person_outline,
                         size: 20,
                         color: theme.colorScheme.onSurface,
-                      ),
+                      )
+                      : null,
             ),
           ),
         );

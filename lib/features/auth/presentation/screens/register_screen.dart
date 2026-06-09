@@ -31,6 +31,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  final FocusNode _nameFocusNode = FocusNode();
+  final FocusNode _emailFocusNode = FocusNode();
+  final FocusNode _passwordFocusNode = FocusNode();
+  final FocusNode _confirmPasswordFocusNode = FocusNode();
   bool _isLoading = false;
   String? _errorMessage;
   bool _obscurePassword = true;
@@ -101,25 +105,112 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                 showDialog(
                   context: context,
                   barrierDismissible: false,
-                  builder:
-                      (context) => AlertDialog(
-                        title: const Text('Check Your Email'),
-                        content: Text(
-                          'We\'ve sent a confirmation email to ${_emailController.text}. Please click the link to verify your account.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                              context.goNamed('login');
-                            },
-                            child: const Text('Got it'),
+                  builder: (context) => AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    title: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _warmGold.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
                           ),
-                        ],
+                          child: Icon(
+                            Icons.email_outlined,
+                            color: _warmBrown,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Text(
+                          'Check Your Email',
+                          style: TextStyle(
+                            color: _warmBrown,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'We\'ve sent a confirmation email to:',
+                          style: TextStyle(
+                            color: _warmBrown.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 16,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _warmGold.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _emailController.text,
+                            style: const TextStyle(
+                              color: _warmBrown,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Please click the link in the email to verify your Zemen account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
+                          style: TextStyle(
+                            color: _warmBrown.withValues(alpha: 0.75),
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      FilledButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          context.goNamed('login');
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _warmBrown,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 14,
+                          ),
+                        ),
+                        child: const Text(
+                          'Got it',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
                       ),
+                    ],
+                  ),
                 );
               }
             });
+          } else {
+            // Auto-login case - show success and navigate
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Welcome to Zemen!'),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 3),
+              ),
+            );
+            // Navigate to home (handled by auth state listener)
           }
         }
       } else {
@@ -264,6 +355,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     return Scaffold(
       backgroundColor: _warmCream,
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           // ── Background Pattern ──
@@ -296,6 +388,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
           // ── Foreground Content ──
           SafeArea(
             child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 24.0),
               child: Column(
                 children: [
                   // Brand logo floating above the card
@@ -353,6 +447,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                         child: Form(
                           key: _formKey,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -382,6 +477,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Name Field
                               TextFormField(
                                 controller: _nameController,
+                                focusNode: _nameFocusNode,
                                 style: const TextStyle(
                                   color: _warmBrown,
                                   fontWeight: FontWeight.w500,
@@ -394,6 +490,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   ),
                                 ),
                                 keyboardType: TextInputType.name,
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) {
+                                  FocusScope.of(context).requestFocus(_emailFocusNode);
+                                },
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Please enter your name';
@@ -417,6 +517,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Email Field
                               TextFormField(
                                 controller: _emailController,
+                                focusNode: _emailFocusNode,
                                 style: const TextStyle(
                                   color: _warmBrown,
                                   fontWeight: FontWeight.w500,
@@ -429,6 +530,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   ),
                                 ),
                                 keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) {
+                                  FocusScope.of(context).requestFocus(_passwordFocusNode);
+                                },
                                 validator:
                                     (value) =>
                                         SecurityService.validateEmail(value),
@@ -438,6 +543,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Password Field
                               TextFormField(
                                 controller: _passwordController,
+                                focusNode: _passwordFocusNode,
                                 style: const TextStyle(
                                   color: _warmBrown,
                                   fontWeight: FontWeight.w500,
@@ -463,6 +569,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   ),
                                 ),
                                 obscureText: _obscurePassword,
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) {
+                                  FocusScope.of(context).requestFocus(_confirmPasswordFocusNode);
+                                },
                                 validator:
                                     (value) =>
                                         SecurityService.validatePassword(value),
@@ -472,6 +582,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Confirm Password Field
                               TextFormField(
                                 controller: _confirmPasswordController,
+                                focusNode: _confirmPasswordFocusNode,
                                 style: const TextStyle(
                                   color: _warmBrown,
                                   fontWeight: FontWeight.w500,
@@ -498,6 +609,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   ),
                                 ),
                                 obscureText: _obscureConfirmPassword,
+                                textInputAction: TextInputAction.done,
+                                onFieldSubmitted: (_) {
+                                  _register();
+                                },
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Please confirm your password';
@@ -680,6 +795,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _nameFocusNode.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    _confirmPasswordFocusNode.dispose();
     super.dispose();
   }
 }

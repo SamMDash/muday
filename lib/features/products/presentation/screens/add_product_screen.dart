@@ -18,7 +18,9 @@ import '../widgets/addproducts/form_validators.dart';
 import '../widgets/addproducts/product_preview_widget.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
-  const AddProductScreen({super.key});
+  const AddProductScreen({super.key, this.productId});
+
+  final String? productId;
 
   @override
   ConsumerState<AddProductScreen> createState() => _AddProductScreenState();
@@ -88,13 +90,65 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     _draftId = const Uuid().v4();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Check for recent draft and offer recovery
-      _checkForRecentDraft();
+      // Check if we're editing an existing product
+      if (widget.productId != null) {
+        _loadExistingProduct(widget.productId!);
+      } else {
+        // Check for recent draft and offer recovery
+        _checkForRecentDraft();
+      }
       _loadBrandCategoryOptions();
     });
 
     // Initialize auto-save functionality
     _initializeAutoSave();
+  }
+
+  Future<void> _loadExistingProduct(String productId) async {
+    try {
+      setState(() {
+        _isPublishing = true;
+        _publishingStatusText = 'Loading product data...';
+      });
+      final productService = ref.read(productServiceProvider);
+      final products = await productService.getProducts(
+        filter: ProductFilter()..productId = productId,
+        useCache: false,
+      );
+      if (products['products'] != null && products['products'].isNotEmpty) {
+        final product = products['products'].first as Product;
+        // Prefill all fields
+        setState(() {
+          _nameController.text = product.name;
+          _descriptionController.text = product.description;
+          _priceController.text = product.price.toString();
+          _stockController.text = product.stockCount.toString();
+          _selectedCurrency = product.currency;
+          _selectedBrand = product.brand;
+          _selectedCategory = product.category;
+          _isNewArrival = product.isNewArrival;
+          _isBestseller = product.isBestseller;
+          _isOnSale = product.isOnSale;
+          _discountController.text = product.discountPercentage?.toString() ?? '';
+          _skuController.text = product.sku ?? '';
+          _manufacturerController.text = product.manufacturer ?? '';
+          // For images: we'll need to handle existing images later
+          // For now, just mark as loading complete
+          _isPublishing = false;
+        });
+      }
+    } catch (e) {
+      AppLogger.error('Error loading product: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load product: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    }
   }
 
   void _initializeAutoSave() {

@@ -314,6 +314,11 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       await _identityProvider.signInWithGoogle();
       return true;
+    } on UserCanceledSignInException {
+      // User canceled - no error, just reset to initial state
+      debugPrint('Google sign in canceled by user');
+      state = AuthState.initial;
+      return false;
     } catch (e) {
       state = AuthState.error(e.toString());
       return false;
@@ -325,6 +330,11 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       await _identityProvider.signInWithApple();
       return true;
+    } on UserCanceledSignInException {
+      // User canceled - no error, just reset to initial state
+      debugPrint('Apple sign in canceled by user');
+      state = AuthState.initial;
+      return false;
     } catch (e) {
       state = AuthState.error(e.toString());
       return false;

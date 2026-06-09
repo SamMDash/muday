@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import '../../data/models/analytics_models.dart';
 import '../../services/business_analytics_service.dart';
@@ -64,11 +66,21 @@ class _ProfessionalAnalyticsDashboardState
 
     try {
       final service = BusinessAnalyticsService.instance;
-      final data = await service.getDashboardData();
+      
+      // Load all required data in parallel
+      final results = await Future.wait([
+        service.getDashboardData(),
+        service.getSalesTrends(),
+        service.getTopSellingProducts(),
+      ]);
+      
+      final data = results[0] as Map<String, dynamic>;
+      final salesTrends = results[1] as List<DailySales>;
+      final topProducts = results[2] as List<TopProduct>;
 
       // Parse dashboard data
-      // You may need to adjust these mappings based on the actual API response structure
       final summary = data['summary'] ?? {};
+      
       final salesAnalytics = SalesAnalytics(
         totalRevenue: summary['totalRevenue']?.toDouble() ?? 0,
         monthlyRevenue: summary['monthlyRevenue']?.toDouble() ?? 0,
@@ -79,15 +91,23 @@ class _ProfessionalAnalyticsDashboardState
         averageOrderValue: summary['avgOrderValue']?.toDouble() ?? 0,
         conversionRate:
             double.tryParse(summary['conversionRate']?.toString() ?? '') ?? 0,
-        dailySalesHistory: [],
+        dailySalesHistory: salesTrends,
         monthlySalesHistory: [],
-        topProducts:
-            (data['topProducts'] as List?)
-                ?.map((e) => TopProduct.fromJson(e))
-                .toList() ??
-            [],
+        topProducts: topProducts.isNotEmpty ? topProducts : (data['topProducts'] as List?)?.map((e) => TopProduct.fromJson(e)).toList() ?? [],
         categorySales: [],
       );
+      // Calculate traffic source percentages
+      final userAcquisition = data['userAcquisition'] as Map? ?? {};
+      final totalTraffic = userAcquisition.values.fold<int>(0, (sum, val) => sum + (val as int));
+      final trafficSources = userAcquisition.entries.map(
+        (e) => TrafficSource(
+          source: e.key,
+          users: e.value as int,
+          percentage: totalTraffic > 0 ? (e.value as int) / totalTraffic * 100 : 0,
+          color: _getTrafficColor(e.key),
+        ),
+      ).toList();
+      
       final userAnalytics = UserAnalytics(
         totalUsers: summary['totalUsers'] ?? 0,
         activeUsers: summary['activeUsers'] ?? 0,
@@ -96,18 +116,7 @@ class _ProfessionalAnalyticsDashboardState
         bounceRate: 0,
         averageSessionDuration: Duration.zero,
         engagementData: [],
-        trafficSources:
-            (data['userAcquisition'] as Map?)?.entries
-                .map(
-                  (e) => TrafficSource(
-                    source: e.key,
-                    users: e.value,
-                    percentage: 0,
-                    color: Colors.blue,
-                  ),
-                )
-                .toList() ??
-            [],
+        trafficSources: trafficSources,
       );
       final inventoryAnalytics = InventoryAnalytics(
         totalProducts: summary['totalProducts'] ?? 0,
@@ -641,16 +650,59 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildSalesChart() {
+    if (_salesAnalytics?.dailySalesHistory.isEmpty ?? true) {
+      return Card(
+        child: Container(
+          height: 300,
+          padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+          child: Center(
+            child: Text(
+              'No sales data available',
+              style: AppDesignSystem.bodyLarge.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Card(
       child: Container(
         height: 300,
         padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-        child: const Center(
-          child: Text(
-            'Sales Chart\n(Integration with charting library needed)',
-            textAlign: TextAlign.center,
-            style: AppDesignSystem.bodyLarge,
+        child: SfCartesianChart(
+          title: ChartTitle(text: 'Sales Trend'),
+          legend: const Legend(isVisible: true),
+          primaryXAxis: DateTimeAxis(
+            title: AxisTitle(text: 'Date'),
+            dateFormat: DateFormat.MMMd(),
+            intervalType: DateTimeIntervalType.days,
+            majorGridLines: const MajorGridLines(width: 0),
           ),
+          primaryYAxis: NumericAxis(
+            title: AxisTitle(text: 'Revenue'),
+            numberFormat: NumberFormat.simpleCurrency(decimalDigits: 0),
+          ),
+          tooltipBehavior: TooltipBehavior(enable: true),
+          series: <CartesianSeries>[
+            LineSeries<DailySales, DateTime>(
+              name: 'Revenue',
+              dataSource: _salesAnalytics!.dailySalesHistory,
+              xValueMapper: (DailySales sales, _) => sales.date,
+              yValueMapper: (DailySales sales, _) => sales.revenue,
+              color: AppDesignSystem.primary,
+              markerSettings: const MarkerSettings(isVisible: true),
+            ),
+            ColumnSeries<DailySales, DateTime>(
+              name: 'Orders',
+              dataSource: _salesAnalytics!.dailySalesHistory,
+              xValueMapper: (DailySales sales, _) => sales.date,
+              yValueMapper: (DailySales sales, _) => sales.orders,
+              color: Colors.green.shade400,
+              opacity: 0.7,
+            ),
+          ],
         ),
       ),
     );
@@ -1041,6 +1093,23 @@ class _ProfessionalAnalyticsDashboardState
         return Icons.link;
       default:
         return Icons.public;
+    }
+  }
+
+  Color _getTrafficColor(String source) {
+    switch (source.toLowerCase()) {
+      case 'direct':
+        return Colors.blue.shade400;
+      case 'search':
+        return Colors.green.shade400;
+      case 'social':
+        return Colors.purple.shade400;
+      case 'email':
+        return Colors.orange.shade400;
+      case 'referral':
+        return Colors.teal.shade400;
+      default:
+        return Colors.grey.shade400;
     }
   }
 
