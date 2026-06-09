@@ -11,6 +11,8 @@ import '../../presentation/providers/product_management_provider.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_service.dart';
 import '../../services/product_draft_service.dart';
+import '../../data/models/product.dart';
+import '../../utils/product_filter.dart';
 import 'package:uuid/uuid.dart';
 import 'drafts_screen.dart';
 import '../widgets/addproducts/enhanced_image_uploader.dart';
@@ -111,32 +113,30 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _publishingStatusText = 'Loading product data...';
       });
       final productService = ref.read(productServiceProvider);
-      final products = await productService.getProducts(
-        filter: ProductFilter()..productId = productId,
+      final product = await productService.fetchProductById(
+        productId,
         useCache: false,
       );
-      if (products['products'] != null && products['products'].isNotEmpty) {
-        final product = products['products'].first as Product;
-        // Prefill all fields
-        setState(() {
-          _nameController.text = product.name;
-          _descriptionController.text = product.description;
-          _priceController.text = product.price.toString();
-          _stockController.text = product.stockCount.toString();
-          _selectedCurrency = product.currency;
-          _selectedBrand = product.brand;
-          _selectedCategory = product.category;
-          _isNewArrival = product.isNewArrival;
-          _isBestseller = product.isBestseller;
-          _isOnSale = product.isOnSale;
-          _discountController.text = product.discountPercentage?.toString() ?? '';
-          _skuController.text = product.sku ?? '';
-          _manufacturerController.text = product.manufacturer ?? '';
-          // For images: we'll need to handle existing images later
-          // For now, just mark as loading complete
-          _isPublishing = false;
-        });
-      }
+      // Prefill all fields
+      setState(() {
+        _nameController.text = product.name;
+        _descriptionController.text = product.description;
+        _priceController.text = product.price.toString();
+        _stockController.text =
+            product.countInStock.toString(); // product uses countInStock
+        _selectedCurrency = product.currency;
+        _selectedBrand = product.brand;
+        _selectedCategory = product.category;
+        _isNewArrival = product.isNewArrival;
+        _isBestseller = product.isBestseller;
+        _isOnSale = product.isOnSale;
+        _discountController.text = product.discountPercentage?.toString() ?? '';
+        _skuController.text = product.sku ?? '';
+        _manufacturerController.text = product.manufacturer ?? '';
+        // For images: we'll need to handle existing images later
+        // For now, just mark as loading complete
+        _isPublishing = false;
+      });
     } catch (e) {
       AppLogger.error('Error loading product: $e');
       if (mounted) {
@@ -216,7 +216,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       if (mounted) {
         setState(() {
           _isLoadingBrandCategory = false;
-          _availableBrands = _availableBrands.isEmpty ? homeBrands : _availableBrands;
+          _availableBrands =
+              _availableBrands.isEmpty ? homeBrands : _availableBrands;
         });
       }
     }
@@ -416,7 +417,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // for image persistence if needed.
     });
 
-if (_selectedBrand != null) {
+    if (_selectedBrand != null) {
       _loadCategoriesForBrand(_selectedBrand!);
     }
 
@@ -1363,9 +1364,7 @@ if (_selectedBrand != null) {
                       ),
                       prefixIcon: const Icon(Icons.inventory_2_outlined),
                       keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       validator: ProductFormValidators.validateStock,
                       required: true,
                     ),
@@ -1491,18 +1490,19 @@ if (_selectedBrand != null) {
                             helperText:
                                 'Home/Search tabs are built from brands',
                             prefixIcon: const Icon(Icons.category_outlined),
-                            suffixIcon: _isLoadingBrandCategory
-                                ? const Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
+                            suffixIcon:
+                                _isLoadingBrandCategory
+                                    ? const Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       ),
-                                    ),
-                                  )
-                                : null,
+                                    )
+                                    : null,
                             filled: true,
                             border: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(
@@ -2152,8 +2152,7 @@ if (_selectedBrand != null) {
       return normalized.substring(0, maxLen).toUpperCase();
     }
 
-    final brandPrefix =
-        safePrefix(_selectedBrand ?? '', 'PRD');
+    final brandPrefix = safePrefix(_selectedBrand ?? '', 'PRD');
     final namePrefix =
         _nameController.text.trim().isNotEmpty
             ? safePrefix(_nameController.text, 'ITM')
@@ -2324,7 +2323,9 @@ if (_selectedBrand != null) {
           .addProduct(productData);
 
       if (product == null) {
-        final errorMsg = ref.read(productManagementProvider).errorMessage ?? 'Unknown error occurred during upload';
+        final errorMsg =
+            ref.read(productManagementProvider).errorMessage ??
+            'Unknown error occurred during upload';
         throw Exception(errorMsg);
       }
 

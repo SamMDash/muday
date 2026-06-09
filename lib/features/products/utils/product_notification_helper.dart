@@ -67,10 +67,10 @@ class ProductNotificationHelper {
         color: color ?? const Color(0xFFD4AF37), // AppDesignSystem.warmGold
       );
 
-      const NotificationDetails platformDetails = NotificationDetails(
-        android: androidDetails,
-        iOS: DarwinNotificationDetails(),
-      );
+      final NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: const DarwinNotificationDetails(),
+    );
 
       await _notifications.show(
         id,
@@ -99,10 +99,10 @@ class ProductNotificationHelper {
             color: Colors.green,
           );
 
-      const NotificationDetails platformDetails = NotificationDetails(
-        android: androidDetails,
-        iOS: DarwinNotificationDetails(),
-      );
+      final NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: const DarwinNotificationDetails(),
+    );
 
       await _notifications.show(
         product.hashCode, // Use product hashcode for unique notification ID
@@ -131,10 +131,10 @@ class ProductNotificationHelper {
             color: Colors.red,
           );
 
-      const NotificationDetails platformDetails = NotificationDetails(
-        android: androidDetails,
-        iOS: DarwinNotificationDetails(),
-      );
+      final NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: const DarwinNotificationDetails(),
+    );
 
       final String rejectionMessage =
           product.rejectionReason != null && product.rejectionReason!.isNotEmpty
