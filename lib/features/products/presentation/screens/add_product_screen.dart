@@ -130,7 +130,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _isNewArrival = product.isNewArrival;
         _isBestseller = product.isBestseller;
         _isOnSale = product.isOnSale;
-        _discountController.text = product.discountPercentage?.toString() ?? '';
+        _discountController.text = product.discountPercentage.toString() ?? '';
         _skuController.text = product.sku ?? '';
         _manufacturerController.text = product.manufacturer ?? '';
         // For images: we'll need to handle existing images later
