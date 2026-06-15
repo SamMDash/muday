@@ -175,18 +175,20 @@ jobs:
           EOF
 
       # ====================================================================
-      # FIX: Initialize the missing Podfile and scale targets to iOS 14.0+
+      # FIX: Force Deployment Target directly inside the existing Podfile
       # ====================================================================
-      - name: Auto-Generate and Configure iOS Podfile
+      - name: Configure Existing iOS Podfile Targets
         run: |
           cd ios
-          # Force CocoaPods to initialize a fresh Podfile template
-          pod init
           
-          # Set global platform to iOS 14.0 to satisfy connectivity_plus
-          sed -i '' "s/# platform :ios, '9.0'/platform :ios, '14.0'/g" Podfile
+          # If a platform definition exists, update it to 14.0, otherwise prepend it
+          if grep -q "platform :ios" Podfile; then
+            sed -i '' "s/platform :ios, .*/platform :ios, '14.0'/g" Podfile
+          else
+            echo "platform :ios, '14.0'" | cat - Podfile > temp && mv temp Podfile
+          fi
           
-          # Inject the post-install target enforcement loop to the bottom of the Podfile
+          # Safely append the post-install script block to ensure all plugin targets scale up to 14.0
           cat << 'EOF' >> Podfile
 
           post_install do |installer|
@@ -218,7 +220,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: build/ios/ipa-release/zemen-*.ipa        
+          path: build/ios/ipa-release/zemen-*.ipa
+                  
   # ==========================================================
   # JOB 3: PUBLISH GITHUB RELEASE
   # ==========================================================
