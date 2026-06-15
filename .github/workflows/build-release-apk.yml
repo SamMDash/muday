@@ -175,12 +175,29 @@ jobs:
           EOF
 
       # ====================================================================
-      # FIX: Force Deployment Target to iOS 14.0 minimum for modern plugins
+      # FIX: Initialize the missing Podfile and scale targets to iOS 14.0+
       # ====================================================================
-      - name: Bump iOS Deployment Target
+      - name: Auto-Generate and Configure iOS Podfile
         run: |
-          sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" ios/Podfile
-          sed -i '' "s/config.build_settings\['IPHONEOS_DEPLOYMENT_TARGET'\] = '13.0'/config.build_settings\['IPHONEOS_DEPLOYMENT_TARGET'\] = '14.0'/g" ios/Podfile
+          cd ios
+          # Force CocoaPods to initialize a fresh Podfile template
+          pod init
+          
+          # Set global platform to iOS 14.0 to satisfy connectivity_plus
+          sed -i '' "s/# platform :ios, '9.0'/platform :ios, '14.0'/g" Podfile
+          
+          # Inject the post-install target enforcement loop to the bottom of the Podfile
+          cat << 'EOF' >> Podfile
+
+          post_install do |installer|
+            installer.pods_project.targets.each do |target|
+              flutter_additional_ios_build_settings(target)
+              target.build_configurations.each do |config|
+                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
+              end
+            end
+          end
+          EOF
 
       - name: Build Unsigned IPA Archive
         run: |
@@ -201,8 +218,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: build/ios/ipa-release/zemen-*.ipa
-          
+          path: build/ios/ipa-release/zemen-*.ipa        
   # ==========================================================
   # JOB 3: PUBLISH GITHUB RELEASE
   # ==========================================================
