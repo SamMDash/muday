@@ -175,41 +175,29 @@ jobs:
           EOF
 
       # ====================================================================
-      # FIX: Supply a structured Podfile with the proper Flutter helper macros
+      # FIX STEP 1: Let Flutter generate the standard Podfile and podhelper.rb
       # ====================================================================
-      - name: Configure Clean iOS Podfile Targets
+      - name: Run Build Configuration Dry Run
+        run: flutter build ios --config-only --no-codesign
+
+      # ====================================================================
+      # FIX STEP 2: Safely update deployment targets in the official file
+      # ====================================================================
+      - name: Adjust Target Settings for Modern Plugins
         run: |
-          cat << 'EOF' > ios/Podfile
-          # Native Flutter helper script entry point
-          flutter_local_path = File.join('..', '.flutter', 'flutter_export_environment.sh')
-          if File.exist?(flutter_local_path)
-            # Standard path
-          elsif File.exist?(File.join('Flutter', 'flutter_export_environment.sh'))
-            flutter_local_path = File.join('Flutter', 'flutter_export_environment.sh')
-          end
+          cd ios
+          # Update the default platform deployment settings to iOS 14.0
+          sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+          sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+          sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
           
-          # Load Flutter engine integration macros
-          load File.join(File.dirname(File.realpath(__FILE__)), 'Flutter', 'podhelper.rb')
+          # Inject target matching requirements into the post_install configuration loop
+          sed -i '' "s/flutter_additional_ios_build_settings(target)/flutter_additional_ios_build_settings(target)\n      target.build_configurations.each do |config|\n        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'\n      end/g" Podfile
 
-          platform :ios, '14.0'
-
-          target 'Runner' do
-            use_frameworks!
-            use_modular_headers!
-
-            flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
-          end
-
-          post_install do |installer|
-            installer.pods_project.targets.each do |target|
-              flutter_additional_ios_build_settings(target)
-              target.build_configurations.each do |config|
-                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
-              end
-            end
-          end
-          EOF
-
+      # ====================================================================
+      # FIX STEP 3: Execute standard archiving pipelines cleanly
+      # ====================================================================
       - name: Build Unsigned IPA Archive
         run: |
           VERSION="${{ steps.version_ios.outputs.tag }}"
