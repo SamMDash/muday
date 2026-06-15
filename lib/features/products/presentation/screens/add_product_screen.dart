@@ -11,8 +11,6 @@ import '../../presentation/providers/product_management_provider.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_service.dart';
 import '../../services/product_draft_service.dart';
-import '../../data/models/product.dart';
-import '../../utils/product_filter.dart';
 import 'package:uuid/uuid.dart';
 import 'drafts_screen.dart';
 import '../widgets/addproducts/enhanced_image_uploader.dart';
