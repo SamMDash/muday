@@ -133,11 +133,10 @@ jobs:
           name: android-apks
           path: build/app/outputs/flutter-apk/zemen-*.apk
 
-  # ==========================================================
+# ==========================================================
   # JOB 2: BUILD IOS UNSIGNED IPA (Runs on macOS)
   # ==========================================================
   build-ios:
-    # Runs automatically on tag push, OR if explicitly checked during manual trigger
     if: ${{ github.event_name == 'push' || inputs.build_ios == true }}
     runs-on: macos-latest
     steps:
@@ -175,6 +174,15 @@ jobs:
           CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
           CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
           EOF
+
+      # ==========================================================
+      # FIX: Pre-generate configuration files & native targets
+      # ==========================================================
+      - name: Initialize iOS Native Project Structure
+        run: |
+          flutter build ios --config-only
+          cd ios
+          pod install
 
       - name: Build Unsigned IPA
         run: |
