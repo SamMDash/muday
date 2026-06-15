@@ -175,7 +175,40 @@ jobs:
           EOF
 
       # ====================================================================
-      # Direct build execution: The committed Podfile now configures everything
+      # STEP 1: Let Flutter naturally generate Podfile and Flutter/podhelper.rb
+      # ====================================================================
+      - name: Pre-Generate iOS Build Environments
+        run: flutter build ios --config-only --no-codesign
+
+      # ====================================================================
+      # STEP 2: Safely append the iOS 14.0 deployment targeting blocks
+      # ====================================================================
+      - name: Force Target Configurations
+        run: |
+          cd ios
+          
+          # Force the global platform target to 14.0
+          sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+          sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+          sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+          
+          # Inject target configuration parameters into the post_install loop
+          cat << 'EOF' >> Podfile
+
+          # Target parameter enforcement hook
+          post_install do |installer|
+            installer.pods_project.targets.each do |target|
+              flutter_additional_ios_build_settings(target)
+              target.build_configurations.each do |config|
+                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
+              end
+            end
+          end
+          EOF
+
+      # ====================================================================
+      # STEP 3: Execute standard archiving pipelines cleanly
       # ====================================================================
       - name: Build Unsigned IPA Archive
         run: |
