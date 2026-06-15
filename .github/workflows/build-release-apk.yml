@@ -175,16 +175,13 @@ jobs:
           CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
           EOF
 
-      # ==========================================================
-      # FIX: Pre-generate configuration files & native targets
-      # ==========================================================
-      - name: Initialize iOS Native Project Structure
-        run: |
-          flutter build ios --config-only --no-codesign
-          cd ios
-          pod install
+      # ====================================================================
+      # STANDARD CI APPROACH: Let Flutter build the framework natively first
+      # ====================================================================
+      - name: Pre-Build iOS Framework
+        run: flutter build ios --no-codesign
 
-      - name: Build Unsigned IPA
+      - name: Build Unsigned IPA Archive
         run: |
           VERSION="${{ steps.version_ios.outputs.tag }}"
           BUILD_NAME="${VERSION#v}"
@@ -204,7 +201,6 @@ jobs:
         with:
           name: ios-ipa
           path: build/ios/ipa-release/zemen-*.ipa
-
   # ==========================================================
   # JOB 3: PUBLISH GITHUB RELEASE
   # ==========================================================
