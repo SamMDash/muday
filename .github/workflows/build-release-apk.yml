@@ -175,11 +175,22 @@ jobs:
           EOF
 
       # ====================================================================
-      # FIX: Supply a clean, tailored Podfile to prevent multiple hook crashes
+      # FIX: Supply a structured Podfile with the proper Flutter helper macros
       # ====================================================================
       - name: Configure Clean iOS Podfile Targets
         run: |
           cat << 'EOF' > ios/Podfile
+          # Native Flutter helper script entry point
+          flutter_local_path = File.join('..', '.flutter', 'flutter_export_environment.sh')
+          if File.exist?(flutter_local_path)
+            # Standard path
+          elsif File.exist?(File.join('Flutter', 'flutter_export_environment.sh'))
+            flutter_local_path = File.join('Flutter', 'flutter_export_environment.sh')
+          end
+          
+          # Load Flutter engine integration macros
+          load File.join(File.dirname(File.realpath(__FILE__)), 'Flutter', 'podhelper.rb')
+
           platform :ios, '14.0'
 
           target 'Runner' do
@@ -218,8 +229,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: build/ios/ipa-release/zemen-*.ipa
-                  
+          path: build/ios/ipa-release/zemen-*.ipa        
   # ==========================================================
   # JOB 3: PUBLISH GITHUB RELEASE
   # ==========================================================
