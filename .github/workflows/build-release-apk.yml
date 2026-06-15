@@ -26,7 +26,6 @@ jobs:
   # JOB 1: BUILD ANDROID APKs (Runs on Linux)
   # ==========================================================
   build-android:
-    # Runs automatically on tag push, OR if explicitly checked during manual trigger
     if: ${{ github.event_name == 'push' || inputs.build_android == true }}
     runs-on: ubuntu-latest
     outputs:
@@ -133,7 +132,7 @@ jobs:
           name: android-apks
           path: build/app/outputs/flutter-apk/zemen-*.apk
 
-# ==========================================================
+  # ==========================================================
   # JOB 2: BUILD IOS UNSIGNED IPA (Runs on macOS)
   # ==========================================================
   build-ios:
@@ -175,12 +174,6 @@ jobs:
           CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
           EOF
 
-      # ====================================================================
-      # STANDARD CI APPROACH: Let Flutter build the framework natively first
-      # ====================================================================
-      - name: Pre-Build iOS Framework
-        run: flutter build ios --no-codesign
-
       - name: Build Unsigned IPA Archive
         run: |
           VERSION="${{ steps.version_ios.outputs.tag }}"
@@ -201,12 +194,12 @@ jobs:
         with:
           name: ios-ipa
           path: build/ios/ipa-release/zemen-*.ipa
+
   # ==========================================================
   # JOB 3: PUBLISH GITHUB RELEASE
   # ==========================================================
   publish-release:
     runs-on: ubuntu-latest
-    # This job runs if AT LEAST ONE compilation job finishes successfully
     if: ${{ always() && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
     needs: [build-android, build-ios]
     permissions:
