@@ -20,6 +20,11 @@ on:
         type: boolean
         required: true
         default: true
+      build_web:
+        description: 'Build and Deploy Web Application'
+        type: boolean
+        required: true
+        default: true
 
 jobs:
   # ==========================================================
@@ -174,26 +179,17 @@ jobs:
           CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
           EOF
 
-      # ====================================================================
-      # STEP 1: Let Flutter naturally generate Podfile and Flutter/podhelper.rb
-      # ====================================================================
       - name: Pre-Generate iOS Build Environments
         run: flutter build ios --config-only --no-codesign
 
-      # ====================================================================
-      # STEP 2: Safely append the iOS 14.0 deployment targeting blocks
-      # ====================================================================
       - name: Force Target Configurations
         run: |
           cd ios
-          
-          # Force the global platform target to 14.0
           sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
           sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
           sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
           sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
           
-          # Inject target configuration parameters into the post_install loop
           cat << 'EOF' >> Podfile
 
           # Target parameter enforcement hook
@@ -207,9 +203,6 @@ jobs:
           end
           EOF
 
-      # ====================================================================
-      # STEP 3: Execute standard archiving pipelines cleanly
-      # ====================================================================
       - name: Build Unsigned IPA Archive
         run: |
           VERSION="${{ steps.version_ios.outputs.tag }}"
@@ -230,8 +223,53 @@ jobs:
         with:
           name: ios-ipa
           path: build/ios/ipa-release/zemen-*.ipa        
+
   # ==========================================================
-  # JOB 3: PUBLISH GITHUB RELEASE
+  # JOB 3: BUILD AND DEPLOY WEB (Runs on Linux)
+  # ==========================================================
+  deploy-web:
+    if: ${{ github.event_name == 'push' || inputs.build_web == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Create .env from secrets
+        run: |
+          cat > .env << 'EOF'
+          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+          GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+          CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+          EOF
+
+      - name: Build Web Application
+        run: flutter build web --release
+
+      - name: Deploy to GitHub Pages Branch
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: build/web
+
+  # ==========================================================
+  # JOB 4: PUBLISH GITHUB RELEASE
   # ==========================================================
   publish-release:
     runs-on: ubuntu-latest
