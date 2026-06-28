@@ -1,320 +1,320 @@
 name: Build and Release App
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
-  workflow_dispatch:
-    inputs:
-      tag_name:
-        description: 'Release tag (e.g. v1.0.0)'
-        required: true
-        default: 'v1.0.0'
-      build_android:
-        description: 'Build Android APK'
-        type: boolean
-        required: true
-        default: true
-      build_ios:
-        description: 'Build iOS Unsigned IPA'
-        type: boolean
-        required: true
-        default: true
-      build_web:
-        description: 'Build and Deploy Web Application'
-        type: boolean
-        required: true
-        default: true
+    push:
+        tags:
+            - "v*.*.*"
+    workflow_dispatch:
+        inputs:
+            tag_name:
+                description: "Release tag (e.g. v1.0.0)"
+                required: true
+                default: "v1.0.0"
+            build_android:
+                description: "Build Android APK"
+                type: boolean
+                required: true
+                default: true
+            build_ios:
+                description: "Build iOS Unsigned IPA"
+                type: boolean
+                required: true
+                default: true
+            build_web:
+                description: "Build and Deploy Web Application"
+                type: boolean
+                required: true
+                default: true
 
 jobs:
-  # ==========================================================
-  # JOB 1: BUILD ANDROID APKs (Runs on Linux)
-  # ==========================================================
-  build-android:
-    if: ${{ github.event_name == 'push' || inputs.build_android == true }}
-    runs-on: ubuntu-latest
-    outputs:
-      tag_name: ${{ steps.version.outputs.tag }}
-    env:
-      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Determine version
-        id: version
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Get Flutter dependencies
-        run: flutter pub get
-
-      - name: Create .env from secrets
-        run: |
-          cat > .env << 'EOF'
-          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-          GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-          GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-          CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-          CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
-          EOF
-
-      - name: Decode keystore
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
-        working-directory: android
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
-
-      - name: Create key.properties
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
-        working-directory: android
-        run: |
-          cat > key.properties << 'EOF'
-          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
-          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          storeFile=zemen_release.keystore
-          EOF
-
-      - name: Build APK
+    # ==========================================================
+    # JOB 1: BUILD ANDROID APKs (Runs on Linux)
+    # ==========================================================
+    build-android:
+        if: ${{ github.event_name == 'push' || inputs.build_android == true }}
+        runs-on: ubuntu-latest
+        outputs:
+            tag_name: ${{ steps.version.outputs.tag }}
         env:
-          _JAVA_OPTIONS: -Xmx4g
-          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
-        run: |
-          VERSION="${{ steps.version.outputs.tag }}"
-          BUILD_NAME="${VERSION#v}"
-          if [ -f "android/key.properties" ]; then
-            flutter build apk --release \
-              --split-per-abi \
-              --obfuscate \
-              --split-debug-info=build/android-debug-info \
-              --build-name="$BUILD_NAME" \
-              --build-number="${{ github.run_number }}"
-          else
-            flutter build apk --debug \
-              --build-name="$BUILD_NAME" \
-              --build-number="${{ github.run_number }}"
-          fi
+            KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-      - name: Rename APK
-        run: |
-          VERSION="${{ steps.version.outputs.tag }}"
-          if ls build/app/outputs/flutter-apk/app-*-release.apk > /dev/null 2>&1; then
-            for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-              abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
-              mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
-            done
-          elif [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
-            mv build/app/outputs/flutter-apk/app-debug.apk \
-               build/app/outputs/flutter-apk/zemen-${VERSION}-debug.apk
-          else
-            echo "Release APK files not found."
-            exit 1
-          fi
+            - name: Determine version
+              id: version
+              run: |
+                  if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+                    echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+                  fi
 
-      - name: Upload APKs to Workflow Storage
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-apks
-          path: build/app/outputs/flutter-apk/zemen-*.apk
+            - name: Set up Java 17
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: "17"
 
-  # ==========================================================
-  # JOB 2: BUILD IOS UNSIGNED IPA (Runs on macOS)
-  # ==========================================================
-  build-ios:
-    if: ${{ github.event_name == 'push' || inputs.build_ios == true }}
-    runs-on: macos-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Set up Flutter
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: true
 
-      - name: Determine version for iOS standalone run
-        id: version_ios
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
+            - name: Get Flutter dependencies
+              run: flutter pub get
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+            - name: Create .env from secrets
+              run: |
+                  cat > .env << 'EOF'
+                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+                  EOF
 
-      - name: Get Flutter dependencies
-        run: flutter pub get
+            - name: Decode keystore
+              if: ${{ env.KEYSTORE_BASE64 != '' }}
+              working-directory: android
+              run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
 
-      - name: Create .env from secrets
-        run: |
-          cat > .env << 'EOF'
-          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-          GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-          GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-          CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-          CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
-          EOF
+            - name: Create key.properties
+              if: ${{ env.KEYSTORE_BASE64 != '' }}
+              working-directory: android
+              run: |
+                  cat > key.properties << 'EOF'
+                  storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+                  keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+                  storeFile=zemen_release.keystore
+                  EOF
 
-      - name: Pre-Generate iOS Build Environments
-        run: flutter build ios --config-only --no-codesign
+            - name: Build APK
+              env:
+                  _JAVA_OPTIONS: -Xmx4g
+                  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
+              run: |
+                  VERSION="${{ steps.version.outputs.tag }}"
+                  BUILD_NAME="${VERSION#v}"
+                  if [ -f "android/key.properties" ]; then
+                    flutter build apk --release \
+                      --split-per-abi \
+                      --obfuscate \
+                      --split-debug-info=build/android-debug-info \
+                      --build-name="$BUILD_NAME" \
+                      --build-number="${{ github.run_number }}"
+                  else
+                    flutter build apk --debug \
+                      --build-name="$BUILD_NAME" \
+                      --build-number="${{ github.run_number }}"
+                  fi
 
-      - name: Force Target Configurations
-        run: |
-          cd ios
-          sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
-          sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
-          sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
-          sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
-          
-          cat << 'EOF' >> Podfile
+            - name: Rename APK
+              run: |
+                  VERSION="${{ steps.version.outputs.tag }}"
+                  if ls build/app/outputs/flutter-apk/app-*-release.apk > /dev/null 2>&1; then
+                    for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+                      abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
+                      mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
+                    done
+                  elif [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
+                    mv build/app/outputs/flutter-apk/app-debug.apk \
+                       build/app/outputs/flutter-apk/zemen-${VERSION}-debug.apk
+                  else
+                    echo "Release APK files not found."
+                    exit 1
+                  fi
 
-          # Target parameter enforcement hook
-          post_install do |installer|
-            installer.pods_project.targets.each do |target|
-              flutter_additional_ios_build_settings(target)
-              target.build_configurations.each do |config|
-                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
-              end
-            end
-          end
-          EOF
+            - name: Upload APKs to Workflow Storage
+              uses: actions/upload-artifact@v4
+              with:
+                  name: android-apks
+                  path: build/app/outputs/flutter-apk/zemen-*.apk
 
-      - name: Build Unsigned IPA Archive
-        run: |
-          VERSION="${{ steps.version_ios.outputs.tag }}"
-          BUILD_NAME="${VERSION#v}"
-          flutter build ipa --no-codesign --build-name="$BUILD_NAME" --build-number="${{ github.run_number }}"
+    # ==========================================================
+    # JOB 2: BUILD IOS UNSIGNED IPA (Runs on macOS)
+    # ==========================================================
+    build-ios:
+        if: ${{ github.event_name == 'push' || inputs.build_ios == true }}
+        runs-on: macos-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-      - name: Package and Rename IPA
-        run: |
-          VERSION="${{ steps.version_ios.outputs.tag }}"
-          mkdir -p Payload
-          mv build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
-          zip -r "zemen-${VERSION}-unsigned.ipa" Payload
-          mkdir -p build/ios/ipa-release
-          mv "zemen-${VERSION}-unsigned.ipa" build/ios/ipa-release/
+            - name: Determine version for iOS standalone run
+              id: version_ios
+              run: |
+                  if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+                    echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+                  fi
 
-      - name: Upload IPA to Workflow Storage
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa
-          path: build/ios/ipa-release/zemen-*.ipa        
+            - name: Set up Flutter
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: true
 
-  # ==========================================================
-  # JOB 3: BUILD AND DEPLOY WEB (Runs on Linux)
-  # ==========================================================
-  deploy-web:
-    if: ${{ github.event_name == 'push' || inputs.build_web == true }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Get Flutter dependencies
+              run: flutter pub get
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+            - name: Create .env from secrets
+              run: |
+                  cat > .env << 'EOF'
+                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+                  EOF
 
-      - name: Get Flutter dependencies
-        run: flutter pub get
+            - name: Pre-Generate iOS Build Environments
+              run: flutter build ios --config-only --no-codesign
 
-      - name: Create .env from secrets
-        run: |
-          cat > .env << 'EOF'
-          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-          GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-          GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-          CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-          CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
-          EOF
+            - name: Force Target Configurations
+              run: |
+                  cd ios
+                  sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+                  sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+                  sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+                  sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
 
-      - name: Build Web Application
-        run: flutter build web --release
+                  cat << 'EOF' >> Podfile
 
-      - name: Deploy to GitHub Pages Branch
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          branch: gh-pages
-          folder: build/web
+                  # Target parameter enforcement hook
+                  post_install do |installer|
+                    installer.pods_project.targets.each do |target|
+                      flutter_additional_ios_build_settings(target)
+                      target.build_configurations.each do |config|
+                        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
+                      end
+                    end
+                  end
+                  EOF
 
-  # ==========================================================
-  # JOB 4: PUBLISH GITHUB RELEASE
-  # ==========================================================
-  publish-release:
-    runs-on: ubuntu-latest
-    if: ${{ always() && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
-    needs: [build-android, build-ios]
-    permissions:
-      contents: write
-    steps:
-      - name: Create working directory
-        run: mkdir release-artifacts
+            - name: Build Unsigned IPA Archive
+              run: |
+                  VERSION="${{ steps.version_ios.outputs.tag }}"
+                  BUILD_NAME="${VERSION#v}"
+                  flutter build ipa --no-codesign --build-name="$BUILD_NAME" --build-number="${{ github.run_number }}"
 
-      - name: Download Android Artifacts
-        if: ${{ needs.build-android.result == 'success' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: android-apks
-          path: release-artifacts
+            - name: Package and Rename IPA
+              run: |
+                  VERSION="${{ steps.version_ios.outputs.tag }}"
+                  mkdir -p Payload
+                  mv build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
+                  zip -r "zemen-${VERSION}-unsigned.ipa" Payload
+                  mkdir -p build/ios/ipa-release
+                  mv "zemen-${VERSION}-unsigned.ipa" build/ios/ipa-release/
 
-      - name: Download iOS Artifacts
-        if: ${{ needs.build-ios.result == 'success' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: ios-ipa
-          path: release-artifacts
+            - name: Upload IPA to Workflow Storage
+              uses: actions/upload-artifact@v4
+              with:
+                  name: ios-ipa
+                  path: build/ios/ipa-release/zemen-*.ipa
 
-      - name: Determine Final Release Tag
-        id: final_version
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
+    # ==========================================================
+    # JOB 3: BUILD AND DEPLOY WEB (Runs on Linux)
+    # ==========================================================
+    deploy-web:
+        if: ${{ github.event_name == 'push' || inputs.build_web == true }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.final_version.outputs.tag }}
-          name: Zemen ${{ steps.final_version.outputs.tag }}
-          body: |
-            ### Zemen App Release Matrix
-            
-            This release asset payload was dynamically compiled based on selection.
+            - name: Set up Flutter
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: true
 
-            * Compiled Android: `${{ needs.build-android.result == 'success' }}`
-            * Compiled iOS: `${{ needs.build-ios.result == 'success' }}`
-          files: release-artifacts/*
-          draft: false
+            - name: Get Flutter dependencies
+              run: flutter pub get
+
+            - name: Create .env from secrets
+              run: |
+                  cat > .env << 'EOF'
+                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+                  EOF
+
+            - name: Build Web Application
+              run: flutter build web --release --base-href /zemen-flutter/
+
+            - name: Deploy to GitHub Pages Branch
+              uses: JamesIves/github-pages-deploy-action@v4
+              with:
+                  branch: gh-pages
+                  folder: build/web
+
+    # ==========================================================
+    # JOB 4: PUBLISH GITHUB RELEASE
+    # ==========================================================
+    publish-release:
+        runs-on: ubuntu-latest
+        if: ${{ always() && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
+        needs: [build-android, build-ios]
+        permissions:
+            contents: write
+        steps:
+            - name: Create working directory
+              run: mkdir release-artifacts
+
+            - name: Download Android Artifacts
+              if: ${{ needs.build-android.result == 'success' }}
+              uses: actions/download-artifact@v4
+              with:
+                  name: android-apks
+                  path: release-artifacts
+
+            - name: Download iOS Artifacts
+              if: ${{ needs.build-ios.result == 'success' }}
+              uses: actions/download-artifact@v4
+              with:
+                  name: ios-ipa
+                  path: release-artifacts
+
+            - name: Determine Final Release Tag
+              id: final_version
+              run: |
+                  if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+                    echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Create or Update GitHub Release
+              uses: softprops/action-gh-release@v2
+              with:
+                  tag_name: ${{ steps.final_version.outputs.tag }}
+                  name: Zemen ${{ steps.final_version.outputs.tag }}
+                  body: |
+                      ### Zemen App Release Matrix
+
+                      This release asset payload was dynamically compiled based on selection.
+
+                      * Compiled Android: `${{ needs.build-android.result == 'success' }}`
+                      * Compiled iOS: `${{ needs.build-ios.result == 'success' }}`
+                  files: release-artifacts/*
+                  draft: false
