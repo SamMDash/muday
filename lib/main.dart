@@ -192,6 +192,7 @@ class _StartupAppState extends State<StartupApp> {
       });
     } catch (e, stack) {
       log('Critical initialization error: $e');
+      log('$stack');
       if (!mounted) return;
       setState(() {
         _startupError = e;
@@ -205,18 +206,45 @@ class _StartupAppState extends State<StartupApp> {
   Widget build(BuildContext context) {
     if (_startupError != null) {
       return MaterialApp(
+        debugShowCheckedModeBanner: false,
         title: AppConstants.appName,
         home: Scaffold(
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error, size: 48, color: Colors.red),
-                SizedBox(height: 16),
-                Text('App initialization failed'),
-                SizedBox(height: 8),
-                Text('Please restart the app'),
-              ],
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Center(
+                        child: Icon(Icons.error, size: 48, color: Colors.red),
+                      ),
+                      const SizedBox(height: 16),
+                      const Center(
+                        child: Text(
+                          'App initialization failed',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Error: $_startupError',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      if (kDebugMode && _startupStackTrace != null) ...[
+                        const SizedBox(height: 12),
+                        SelectableText(
+                          _startupStackTrace.toString(),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
