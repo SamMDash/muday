@@ -260,7 +260,15 @@ jobs:
               run: flutter pub get
 
             - name: Build Web Application
-              run: flutter build web --release --base-href /zemen-flutter/
+              run: |
+                  flutter build web --release \
+                    --base-href /zemen-flutter/ \
+                    --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+                    --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+                    --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }} \
+                    --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
+                    --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
+                    --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
 
             - name: Deploy to GitHub Pages Branch
               uses: JamesIves/github-pages-deploy-action@v4

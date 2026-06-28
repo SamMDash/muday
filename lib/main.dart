@@ -269,11 +269,13 @@ Future<void> _initializeApp() async {
   _configureSilentLogging();
 
   // Load environment variables first
-  try {
-    await dotenv.load(fileName: ".env");
-    log('Environment variables loaded successfully');
-  } catch (e) {
-    log('Failed to load .env file: $e');
+  if (!kIsWeb) {
+    try {
+      await dotenv.load(fileName: ".env");
+      log('Environment variables loaded successfully');
+    } catch (e) {
+      log('Failed to load .env file: $e');
+    }
   }
 
   // Initialize Supabase for backend services (optional migration target)
