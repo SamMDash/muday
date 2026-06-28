@@ -39,7 +39,8 @@ class ListDisplay<T> extends StatelessWidget {
     // Create appropriate list based on scrollability
     return scrollable
         ? ListView.builder(
-          scrollCacheExtent: ScrollCacheExtent.pixels(PerformanceUtility.getOptimalCacheExtent(context)), shrinkWrap: true,
+          scrollCacheExtent: const ScrollCacheExtent.viewport(1.0),
+          shrinkWrap: true,
           physics: const ClampingScrollPhysics(),
           itemCount: displayItems.length,
           addAutomaticKeepAlives: true,

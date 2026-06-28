@@ -16,7 +16,7 @@ typedef ConnectivityStatusCallback = void Function(ConnectivityStatus status);
 typedef OnlineCallback = Future<void> Function();
 
 /// Manages network connectivity state and provides automatic retry mechanisms
-/// 
+///
 /// Features:
 /// - Real-time connectivity monitoring
 /// - Automatic sync trigger on reconnect
@@ -110,6 +110,7 @@ class ConnectivityHandler {
         return ConnectivityStatus.offline;
       case ConnectivityResult.other:
       case ConnectivityResult.bluetooth:
+      case ConnectivityResult.satellite:
         return ConnectivityStatus.unknown;
     }
   }
