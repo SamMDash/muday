@@ -242,9 +242,6 @@ jobs:
                   channel: stable
                   cache: true
 
-            - name: Get Flutter dependencies
-              run: flutter pub get
-
             - name: Create .env from secrets
               run: |
                   cat > .env << 'EOF'
@@ -259,6 +256,9 @@ jobs:
                   CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
                   EOF
 
+            - name: Get Flutter dependencies
+              run: flutter pub get
+
             - name: Build Web Application
               run: flutter build web --release --base-href /zemen-flutter/
 
@@ -267,6 +267,7 @@ jobs:
               with:
                   branch: gh-pages
                   folder: build/web
+                  clean: true
 
     # ==========================================================
     # JOB 4: PUBLISH GITHUB RELEASE
