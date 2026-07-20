@@ -42,7 +42,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   List<Product> _allProducts = [];
   List<Product> _visibleProducts = [];
   bool _isLoading = true;
-  bool _usingFallbackScope = false;
   String? _error;
 
   _BrowseView _browseView = _BrowseView.all;
@@ -64,12 +63,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     setState(() {
       _isLoading = true;
       _error = null;
-      _usingFallbackScope = false;
     });
 
     try {
       final result = await _productService.fetchProducts(
         filter: ProductFilter(status: 'approved'),
+        exactBrand: widget.brand,
+        exactCategory: widget.category,
+        exactSection: widget.subcategory,
         page: 1,
         limit: 250,
       );
@@ -82,11 +83,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               })
               .toList();
 
-      final scoped = fetched.where(_matchesScreenContext).toList();
-
-      // If strict scope gives zero results, fallback to all approved products
-      // so this page remains useful as a browsing TOC.
-      var effectiveProducts = scoped.isNotEmpty ? scoped : fetched;
+      final effectiveProducts = fetched.where(_matchesScreenContext).toList();
 
       final authState = ref.read(authServiceProvider);
       if (authState.pendingRegistrationFee || authState.hasLimitedAccess) {
@@ -98,7 +95,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       if (!mounted) return;
       setState(() {
         _allProducts = effectiveProducts;
-        _usingFallbackScope = scoped.isEmpty;
         _applyLocalFilters();
         _isLoading = false;
       });
@@ -126,23 +122,16 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     final pBrand = _normalize(product.brand);
     final pCategory = _normalize(product.category);
     final pSection = _normalize(product.section);
+    final pTags = product.tags.map(_normalize).toSet();
 
-    final matchesBrand =
-        brand.isEmpty ||
-        pBrand.contains(brand) ||
-        pCategory.contains(brand) ||
-        pSection.contains(brand);
+    final matchesBrand = brand.isEmpty || pBrand == brand;
 
-    final matchesCategory =
-        category.isEmpty ||
-        pCategory.contains(category) ||
-        pSection.contains(category);
+    final matchesCategory = category.isEmpty || pCategory == category;
 
     final matchesSubcategory =
-        subcategory.isEmpty ||
-        pSection.contains(subcategory) ||
-        pCategory.contains(subcategory) ||
-        product.tags.any((t) => _normalize(t).contains(subcategory));
+      subcategory.isEmpty ||
+      pSection == subcategory ||
+      pTags.contains(subcategory);
 
     return matchesBrand && matchesCategory && matchesSubcategory;
   }
@@ -345,24 +334,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_usingFallbackScope)
-            Container(
-              margin: EdgeInsets.only(bottom: AppDesignSystem.spaceSM),
-              padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceSM,
-                vertical: AppDesignSystem.spaceXS,
-              ),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.info.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-              ),
-              // child: Text(
-              //   'Showing broader catalog so you can navigate easily from here.',
-              //   style: AppDesignSystem.bodySmall.copyWith(
-              //     color: AppDesignSystem.info,
-              //   ),
-              // ),
-            ),
           Container(
             height: 48,
             decoration: BoxDecoration(

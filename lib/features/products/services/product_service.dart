@@ -65,6 +65,9 @@ class ProductService {
   /// Fetch products with filtering, pagination, and caching
   Future<Map<String, dynamic>> fetchProducts({
     ProductFilter? filter,
+    String? exactBrand,
+    String? exactCategory,
+    String? exactSection,
     int page = 1,
     int limit = 20,
     bool useCache = true,
@@ -76,6 +79,15 @@ class ProductService {
       if (filter != null) {
         if (filter.searchQuery != null && filter.searchQuery!.isNotEmpty) {
           query = query.ilike('name', '%${filter.searchQuery}%');
+        }
+        if (exactBrand != null && exactBrand.isNotEmpty) {
+          query = query.ilike('brand', exactBrand);
+        }
+        if (exactCategory != null && exactCategory.isNotEmpty) {
+          query = query.ilike('category', exactCategory);
+        }
+        if (exactSection != null && exactSection.isNotEmpty) {
+          query = query.ilike('section', exactSection);
         }
         if (filter.categoryIds != null && filter.categoryIds!.isNotEmpty) {
           query = query.in_('category', filter.categoryIds!);
