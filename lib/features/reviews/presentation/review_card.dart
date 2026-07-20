@@ -518,6 +518,49 @@ class _ReviewCardState extends State<ReviewCard> {
                 ),
               ),
 
+              if (_review.sellerReply != null && _review.sellerReply!.trim().isNotEmpty) ...[
+                SizedBox(height: AppDesignSystem.spaceMD),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+                    border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.2)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.storefront_outlined,
+                            size: AppDesignSystem.iconSizeSM,
+                            color: AppDesignSystem.primary,
+                          ),
+                          SizedBox(width: AppDesignSystem.spaceXS),
+                          Text(
+                            'Seller reply',
+                            style: AppDesignSystem.labelMedium.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppDesignSystem.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceXS),
+                      Text(
+                        _review.sellerReply!.trim(),
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.onSurface,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
               SizedBox(height: AppDesignSystem.spaceMD),
 
               // Actions

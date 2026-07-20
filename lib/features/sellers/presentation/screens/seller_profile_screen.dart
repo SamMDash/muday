@@ -396,26 +396,13 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.3),
-                        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.5)),
+                        border: Border.all(color: AppDesignSystem.success.withValues(alpha: 0.4)),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.verified_rounded, size: 16, color: AppDesignSystem.warmGold),
-                          const SizedBox(width: 8),
-                          Text(
-                            'CERTIFIED ARTISAN',
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: AppDesignSystem.warmBrown,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: const SellerVerificationBadge(),
                     ),
                   ),
                 ),
@@ -453,56 +440,55 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                           style: AppDesignSystem.headlineSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
                         ),
                         const SizedBox(height: 6),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             const Icon(Icons.star_rounded, size: 16, color: AppDesignSystem.warmGold),
-                            const SizedBox(width: 4),
                             Text(
                               '4.8',
                               style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppDesignSystem.warmBrown),
                             ),
-                            const SizedBox(width: 8),
                             Text(
                               '(Elite Collection)',
                               style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
                             ),
+                            if (seller.isVerified) const SellerVerificationBadge(compact: true),
                             if (seller.registrationType == 'self-registered' && seller.approvalStatus != 'approved')
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: seller.approvalStatus == 'pending'
-                                        ? AppDesignSystem.warmGold.withValues(alpha: 0.15)
-                                        : Colors.red.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        seller.approvalStatus == 'pending'
-                                            ? Icons.schedule_rounded
-                                            : Icons.cancel_rounded,
-                                        size: 12,
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: seller.approvalStatus == 'pending'
+                                      ? AppDesignSystem.warmGold.withValues(alpha: 0.15)
+                                      : Colors.red.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      seller.approvalStatus == 'pending'
+                                          ? Icons.schedule_rounded
+                                          : Icons.cancel_rounded,
+                                      size: 12,
+                                      color: seller.approvalStatus == 'pending'
+                                          ? AppDesignSystem.warmGold
+                                          : Colors.red,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      seller.approvalStatus == 'pending'
+                                          ? 'Pending Verification'
+                                          : 'Verification Rejected',
+                                      style: AppDesignSystem.labelSmall.copyWith(
                                         color: seller.approvalStatus == 'pending'
                                             ? AppDesignSystem.warmGold
                                             : Colors.red,
+                                        fontWeight: FontWeight.w700,
                                       ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        seller.approvalStatus == 'pending'
-                                            ? 'Pending Verification'
-                                            : 'Verification Rejected',
-                                        style: AppDesignSystem.labelSmall.copyWith(
-                                          color: seller.approvalStatus == 'pending'
-                                              ? AppDesignSystem.warmGold
-                                              : Colors.red,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                           ],

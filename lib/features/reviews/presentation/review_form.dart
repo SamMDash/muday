@@ -39,7 +39,7 @@ class ReviewFormState extends State<ReviewForm> {
   final _titleController = TextEditingController();
   final _commentController = TextEditingController();
 
-  late final ReviewService _reviewService;
+  ReviewService? _reviewService;
 
   double _rating = 0.0;
   bool _isSubmitting = false;
@@ -52,6 +52,7 @@ class ReviewFormState extends State<ReviewForm> {
 
     // Initialize the ReviewService asynchronously
     ReviewService.create().then((service) {
+      if (!mounted) return;
       setState(() {
         _reviewService = service;
       });
@@ -93,11 +94,13 @@ class ReviewFormState extends State<ReviewForm> {
     });
 
     try {
+      final reviewService = _reviewService ?? await ReviewService.create();
+      _reviewService ??= reviewService;
       Review review;
 
       // Either edit existing review or submit new one
       if (_isEditing) {
-        await _reviewService.editReview(
+        await reviewService.editReview(
           reviewId: widget.existingReview!.id,
           title: _titleController.text,
           comment: _commentController.text,
@@ -110,7 +113,7 @@ class ReviewFormState extends State<ReviewForm> {
           rating: _rating,
         );
       } else {
-        review = await _reviewService.submitReview(
+        review = await reviewService.submitReview(
           productId: widget.productId,
           title: _titleController.text,
           comment: _commentController.text,

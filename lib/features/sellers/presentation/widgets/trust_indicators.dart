@@ -1,6 +1,47 @@
 import 'package:flutter/material.dart';
 import '../../../../core/design/app_design_system.dart';
 
+class SellerVerificationBadge extends StatelessWidget {
+  const SellerVerificationBadge({super.key, this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final horizontalPadding = compact ? 8.0 : 12.0;
+    final verticalPadding = compact ? 4.0 : 6.0;
+    final iconSize = compact ? 12.0 : 14.0;
+    final textStyle = compact
+        ? AppDesignSystem.labelSmall.copyWith(
+            color: AppDesignSystem.success,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.4,
+          )
+        : AppDesignSystem.labelMedium.copyWith(
+            color: AppDesignSystem.success,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+          );
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.success.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppDesignSystem.success.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_rounded, size: iconSize, color: AppDesignSystem.success),
+          SizedBox(width: compact ? 4 : 6),
+          Text('Verified Seller', style: textStyle),
+        ],
+      ),
+    );
+  }
+}
+
 /// Professional trust indicators for sellers and products
 class TrustIndicators extends StatelessWidget {
   final bool isVerified;
@@ -43,7 +84,7 @@ class TrustIndicators extends StatelessWidget {
       runSpacing: AppDesignSystem.spaceXS,
       children: [
         if (isVerified)
-          _buildTrustBadge('Verified', Icons.verified, AppDesignSystem.success),
+          const SellerVerificationBadge(compact: true),
         if (rating >= 4.0)
           _buildTrustBadge(
             '${rating.toStringAsFixed(1)}★',

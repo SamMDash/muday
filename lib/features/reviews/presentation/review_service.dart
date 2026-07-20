@@ -89,17 +89,15 @@ class ReviewService {
     } catch (e) {
       logger.e('Error getting review stats from Supabase: $e');
       // Fallback: manual calculation or return empty
-      return {'rating': 0.0, 'numReviews': 0};
+      return {
+        'averageRating': 0.0,
+        'totalReviews': 0,
+        'ratingCounts': {'5': 0, '4': 0, '3': 0, '2': 0, '1': 0},
+      };
     }
   }
 
   Future<void> markReviewHelpful(String reviewId) async {
-    // Implementation for marking review as helpful
-    // Could update a 'helpful_marked_by' JSONB column or a separate table
-    final user = _client.auth.currentUser;
-    if (user == null) return;
-    
-    // Simplified: increment helpful count
     await _client.rpc('increment_review_helpful_count', params: {'r_id': reviewId});
   }
 
@@ -108,16 +106,16 @@ class ReviewService {
   }
 
   Future<void> replyToReview(String reviewId, String reply) async {
-    // Implementation for replying to a review (seller/admin only)
-    await _client.from('reviews').update({'seller_reply': reply}).eq('id', reviewId);
+    await _client.rpc('set_review_reply', params: {
+      'r_id': reviewId,
+      'reply_text': reply,
+    });
   }
 
   Future<void> reportReview(String reviewId, String reason) async {
-    // Implementation for reporting a review
-    await _client.from('notifications').insert({
-      'title': 'Review Reported',
-      'body': 'Review $reviewId reported for: $reason',
-      'type': 'system',
+    await _client.rpc('report_review', params: {
+      'r_id': reviewId,
+      'reason': reason,
     });
   }
 

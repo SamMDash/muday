@@ -21,6 +21,9 @@ class Review {
   /// Review content/comment
   final String comment;
 
+  /// Optional seller reply to the review
+  final String? sellerReply;
+
   /// User's profile image URL (optional)
   final String? userImage;
 
@@ -48,6 +51,7 @@ class Review {
     required this.rating,
     required this.title,
     required this.comment,
+    this.sellerReply,
     this.userImage,
     required this.createdAt,
     required this.updatedAt,
@@ -69,6 +73,7 @@ class Review {
               : ((json['rating'] as num?)?.toDouble() ?? 0.0),
       title: json['title']?.toString() ?? '',
       comment: json['comment']?.toString() ?? '',
+        sellerReply: json['sellerReply']?.toString() ?? json['seller_reply']?.toString(),
       userImage:
           (json['userImage'] ?? json['user_image'])?.toString(),
       createdAt:
@@ -97,6 +102,7 @@ class Review {
       'rating': rating,
       'title': title,
       'comment': comment,
+      'sellerReply': sellerReply,
       'userImage': userImage,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
@@ -115,6 +121,7 @@ class Review {
     double? rating,
     String? title,
     String? comment,
+    String? sellerReply,
     String? userImage,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -130,6 +137,7 @@ class Review {
       rating: rating ?? this.rating,
       title: title ?? this.title,
       comment: comment ?? this.comment,
+      sellerReply: sellerReply ?? this.sellerReply,
       userImage: userImage ?? this.userImage,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

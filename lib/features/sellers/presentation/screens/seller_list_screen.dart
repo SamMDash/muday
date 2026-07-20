@@ -7,6 +7,7 @@ import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../../../../shared/utils/image_url_resolver.dart';
+import '../widgets/trust_indicators.dart';
 
 /// Seller List Screen - displays all sellers in a specific category
 class SellerListScreen extends ConsumerWidget {
@@ -280,8 +281,7 @@ class SellerListScreen extends ConsumerWidget {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              if (seller.isVerified)
-                                const Icon(Icons.verified_rounded, size: 14, color: AppDesignSystem.warmGold),
+                                  if (seller.isVerified) const SellerVerificationBadge(compact: true),
                                                           if (seller.registrationType == 'self-registered' && seller.approvalStatus == 'pending')
                                                             Container(
                                                               margin: const EdgeInsets.only(left: 6),

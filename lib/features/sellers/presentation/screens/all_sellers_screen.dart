@@ -8,6 +8,7 @@ import '../../../../shared/services/logger_service.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../../../../shared/utils/image_url_resolver.dart';
 import '../../../../shared/providers/navigation_providers.dart';
+import '../widgets/trust_indicators.dart';
 
 /// All Sellers Screen - displays all sellers with search and filtering
 class AllSellersScreen extends ConsumerStatefulWidget {
@@ -656,8 +657,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  if (seller.isVerified)
-                                    const Icon(Icons.verified_rounded, size: 16, color: AppDesignSystem.warmGold),
+                                  if (seller.isVerified) const SellerVerificationBadge(compact: true),
                                                                       if (seller.registrationType == 'self-registered' && seller.approvalStatus == 'pending')
                                                                         Container(
                                                                           margin: const EdgeInsets.only(left: 6),

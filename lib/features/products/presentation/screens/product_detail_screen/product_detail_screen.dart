@@ -751,7 +751,7 @@ class _BottomBar extends ConsumerWidget {
           children: [
             Expanded(
               child: ElevatedButton(
-                onPressed: () => _handleCall(context),
+                onPressed: () => _showCallChannelChooser(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
@@ -816,12 +816,84 @@ class _BottomBar extends ConsumerWidget {
     return digits;
   }
 
-  Future<void> _handleCall(BuildContext context) async {
+  Future<void> _showCallChannelChooser(BuildContext context) async {
     if (isLimitedAccess) {
       onRestrictedTap();
       return;
     }
 
+    final choice = await showModalBottomSheet<_CallChannel>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Choose call channel',
+                  style: AppDesignSystem.titleLarge.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Call the seller directly or continue on WhatsApp.',
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: Colors.grey[700],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Colors.black,
+                    child: Icon(Icons.call, color: Colors.white),
+                  ),
+                  title: const Text('Phone Call'),
+                  subtitle: const Text('Open the phone dialer'),
+                  onTap: () => Navigator.pop(sheetContext, _CallChannel.phone),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFF25D366),
+                    child: Icon(Icons.call, color: Colors.white),
+                  ),
+                  title: const Text('WhatsApp Call'),
+                  subtitle: const Text('Open WhatsApp with a call request message'),
+                  onTap: () => Navigator.pop(sheetContext, _CallChannel.whatsapp),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (choice == null || !context.mounted) {
+      return;
+    }
+
+    switch (choice) {
+      case _CallChannel.phone:
+        await _handleCall(context);
+        break;
+      case _CallChannel.whatsapp:
+        await _openWhatsAppCall(context);
+        break;
+    }
+  }
+
+  Future<void> _handleCall(BuildContext context) async {
     final phone = product.sellerPhone?.trim();
     if (phone == null || phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -963,6 +1035,30 @@ class _BottomBar extends ConsumerWidget {
       );
     }
   }
+
+  Future<void> _openWhatsAppCall(BuildContext context) async {
+    final phone = product.sellerPhone?.trim();
+    if (phone == null || phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seller WhatsApp number is unavailable')),
+      );
+      return;
+    }
+
+    final formattedPhone = _formatPhoneNumber(phone).replaceAll('+', '');
+    final message = Uri.encodeComponent(
+      'Hello, I would like to call you about ${product.name}.',
+    );
+    final uri = Uri.parse('https://wa.me/$formattedPhone?text=$message');
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open WhatsApp')),
+      );
+    }
+  }
 }
+
+enum _CallChannel { phone, whatsapp }
 
 enum _ChatChannel { inApp, whatsapp }
