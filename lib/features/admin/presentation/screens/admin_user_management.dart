@@ -1326,6 +1326,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   void _showRoleChangeDialog(User user) {
     final roles = ['buyer', 'seller', 'admin'];
     String selectedRole = user.role;
+    bool markSellerVerified = true;
 
     showDialog(
       context: context,
@@ -1336,24 +1337,39 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               title: Text('Change role for ${user.name}'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
-                children:
-                    roles
-                        .map(
-                          (role) => Padding(
-                            padding: const EdgeInsets.only(bottom: AppDesignSystem.spaceSM),
-                            child: ChoiceChip(
-                              selected: selectedRole == role,
-                              onSelected: (_) {
-                                setState(() {
-                                  selectedRole = role;
-                                });
-                              },
-                              showCheckmark: false,
-                              label: Text(role.toUpperCase()),
-                            ),
-                          ),
-                        )
-                        .toList(),
+                children: [
+                  ...roles.map(
+                    (role) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppDesignSystem.spaceSM),
+                      child: ChoiceChip(
+                        selected: selectedRole == role,
+                        onSelected: (_) {
+                          setState(() {
+                            selectedRole = role;
+                          });
+                        },
+                        showCheckmark: false,
+                        label: Text(role.toUpperCase()),
+                      ),
+                    ),
+                  ),
+                  if (selectedRole == 'seller') ...[
+                    const SizedBox(height: AppDesignSystem.spaceSM),
+                    CheckboxListTile(
+                      value: markSellerVerified,
+                      onChanged: (value) {
+                        setState(() {
+                          markSellerVerified = value ?? true;
+                        });
+                      },
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Mark as verified immediately'),
+                      subtitle: const Text(
+                        'Admin-created sellers can be verified right away; others can stay pending for review.',
+                      ),
+                    ),
+                  ],
+                ],
               ),
               actions: [
                 TextButton(
@@ -1363,7 +1379,11 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                 FilledButton(
                   onPressed: () async {
                     Navigator.of(context).pop();
-                    await _updateUserRole(user.id, selectedRole);
+                    await _updateUserRole(
+                      user.id,
+                      selectedRole,
+                      markVerified: markSellerVerified,
+                    );
                   },
                   child: const Text('Save'),
                 ),
@@ -1401,7 +1421,11 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     );
   }
 
-  Future<void> _updateUserRole(String userId, String role) async {
+  Future<void> _updateUserRole(
+    String userId,
+    String role, {
+    bool markVerified = true,
+  }) async {
     logger.i('Updating user role - userId: $userId, role: $role');
 
     setState(() {
@@ -1410,7 +1434,11 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
     try {
       final authService = ref.read(authServiceProvider.notifier);
-      await authService.updateUserRole(userId, role);
+      await authService.updateUserRole(
+        userId,
+        role,
+        markVerified: markVerified,
+      );
 
       await _loadUsers();
       await _refreshSellerCaches();

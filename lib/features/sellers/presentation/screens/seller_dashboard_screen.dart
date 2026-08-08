@@ -12,6 +12,29 @@ class SellerDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
+    final sellerProfile = user?.sellerProfile;
+    final isVerified =
+        sellerProfile?['isVerified'] == true ||
+        sellerProfile?['isVerified'] == 'true';
+    final approvalStatus =
+        (sellerProfile?['approvalStatus'] ?? sellerProfile?['approval_status'])
+            ?.toString()
+            .toLowerCase();
+    final verificationTitle = isVerified
+        ? 'Verified Seller'
+        : (approvalStatus == 'rejected'
+              ? 'Verification Rejected'
+              : 'Verification Pending');
+    final verificationSubtitle = isVerified
+        ? 'Your account is verified and customers will see the verification badge.'
+        : (approvalStatus == 'rejected'
+              ? 'Please contact support to update your documents and try again.'
+              : 'Your seller account is under review. This usually takes 1-2 business days.');
+    final verificationColor = isVerified
+        ? AppDesignSystem.success
+        : (approvalStatus == 'rejected'
+              ? AppDesignSystem.error
+              : AppDesignSystem.warning);
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -165,29 +188,36 @@ class SellerDashboardScreen extends ConsumerWidget {
               width: double.infinity,
               padding: EdgeInsets.all(AppDesignSystem.spaceMD),
               decoration: BoxDecoration(
-                color: AppDesignSystem.warning.withValues(alpha: 0.1),
+                color: verificationColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppDesignSystem.space2),
                 border: Border.all(
-                  color: AppDesignSystem.warning.withValues(alpha: 0.3),
+                  color: verificationColor.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.pending_outlined, color: AppDesignSystem.warning),
+                  Icon(
+                    isVerified
+                        ? Icons.verified_outlined
+                        : (approvalStatus == 'rejected'
+                              ? Icons.block_outlined
+                              : Icons.pending_outlined),
+                    color: verificationColor,
+                  ),
                   SizedBox(width: AppDesignSystem.spaceSM),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Verification Pending',
+                          verificationTitle,
                           style: AppDesignSystem.titleSmall.copyWith(
-                            color: AppDesignSystem.warning,
+                            color: verificationColor,
                           ),
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Your seller account is under review. This usually takes 1-2 business days.',
+                          verificationSubtitle,
                           style: AppDesignSystem.bodySmall,
                         ),
                       ],

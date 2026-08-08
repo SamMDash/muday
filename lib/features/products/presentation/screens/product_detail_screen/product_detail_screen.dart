@@ -869,7 +869,7 @@ class _BottomBar extends ConsumerWidget {
                     child: Icon(Icons.call, color: Colors.white),
                   ),
                   title: const Text('WhatsApp Call'),
-                  subtitle: const Text('Open WhatsApp with a call request message'),
+                  subtitle: const Text('Open WhatsApp directly with the seller'),
                   onTap: () => Navigator.pop(sheetContext, _CallChannel.whatsapp),
                 ),
               ],
@@ -1046,10 +1046,7 @@ class _BottomBar extends ConsumerWidget {
     }
 
     final formattedPhone = _formatPhoneNumber(phone).replaceAll('+', '');
-    final message = Uri.encodeComponent(
-      'Hello, I would like to call you about ${product.name}.',
-    );
-    final uri = Uri.parse('https://wa.me/$formattedPhone?text=$message');
+    final uri = Uri.parse('https://wa.me/$formattedPhone');
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

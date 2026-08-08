@@ -159,6 +159,9 @@ class _SellerRegistrationScreenState
         'businessLicense': _businessLicenseController.text.trim(),
         'establishedYear': _establishedYear,
         'specialties': _specialties,
+        'registrationType': 'self-registered',
+        'approvalStatus': 'pending',
+        'isVerified': false,
         'socialMedia': {
           'instagram': _instagramController.text.trim(),
           'facebook': _facebookController.text.trim(),

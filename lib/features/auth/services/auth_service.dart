@@ -446,8 +446,16 @@ class AuthService extends StateNotifier<AuthState> {
     return await _authApiService.getAllUsers();
   }
 
-  Future<void> updateUserRole(String userId, String role) async {
-    await _authApiService.updateUserRole(userId, role);
+  Future<void> updateUserRole(
+    String userId,
+    String role, {
+    bool? markVerified,
+  }) async {
+    await _authApiService.updateUserRole(
+      userId,
+      role,
+      markVerified: markVerified,
+    );
   }
 
   Future<void> deleteUser(String userId) async {

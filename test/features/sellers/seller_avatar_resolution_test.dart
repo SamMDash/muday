@@ -28,5 +28,37 @@ void main() {
       expect(seller.primaryImageUrl, 'https://cdn.example.com/logo.png');
       expect(seller.businessImages, ['https://cdn.example.com/store.jpg']);
     });
+
+    test('maps self-registered sellers to pending verification', () {
+      final seller = SellerItem.fromJson({
+        'id': 'seller-3',
+        'display_name': 'Pending Seller',
+        'seller_profile': {
+          'registrationType': 'self-registered',
+          'approvalStatus': 'pending',
+          'isVerified': false,
+        },
+      });
+
+      expect(seller.isVerified, isFalse);
+      expect(seller.registrationType, 'self-registered');
+      expect(seller.approvalStatus, 'pending');
+    });
+
+    test('maps admin-created sellers to verified status', () {
+      final seller = SellerItem.fromJson({
+        'id': 'seller-4',
+        'display_name': 'Verified Seller',
+        'seller_profile': {
+          'registrationType': 'admin-created',
+          'approvalStatus': 'approved',
+          'isVerified': true,
+        },
+      });
+
+      expect(seller.isVerified, isTrue);
+      expect(seller.registrationType, 'admin-created');
+      expect(seller.approvalStatus, 'approved');
+    });
   });
 }

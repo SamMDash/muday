@@ -103,6 +103,13 @@ class AuthApiService {
     dynamic
     businessImages, // Not used directly here, handled via Storage if needed
   }) async {
+    final normalizedSellerProfile = Map<String, dynamic>.from(sellerProfile);
+    normalizedSellerProfile['registrationType'] =
+        normalizedSellerProfile['registrationType'] ?? 'self-registered';
+    normalizedSellerProfile['approvalStatus'] =
+        normalizedSellerProfile['approvalStatus'] ?? 'pending';
+    normalizedSellerProfile['isVerified'] =
+        normalizedSellerProfile['isVerified'] ?? false;
     final cleanEmail = email.trim().toLowerCase();
     _logger.i('Calling _client.auth.signUp for seller with email: $cleanEmail');
     try {
@@ -110,7 +117,11 @@ class AuthApiService {
         email: cleanEmail,
         password: password,
         emailRedirectTo: 'zemen://auth',
-        data: {'name': name, 'role': 'seller', 'seller_profile': sellerProfile},
+        data: {
+          'name': name,
+          'role': 'seller',
+          'seller_profile': normalizedSellerProfile,
+        },
       );
       _logger.i('=== _client.auth.signUp (seller) response ===');
       _logger.i('response.user: ${response.user}');
@@ -520,6 +531,47 @@ class AuthApiService {
     }
   }
 
+  Future<void> updateSellerVerification({
+    required String userId,
+    required bool isVerified,
+    required String approvalStatus,
+    required String registrationType,
+  }) async {
+    final profile =
+        await _client
+            .from('profiles')
+            .select('name, display_name')
+            .eq('id', userId)
+            .maybeSingle();
+
+    final shopName =
+        profile?['display_name']?.toString() ??
+        profile?['name']?.toString() ??
+        'Unknown Shop';
+
+    final updateData = {
+      'id': userId,
+      'shop_name': shopName,
+      'business_name': shopName,
+      'is_verified': isVerified,
+      'approval_status': approvalStatus,
+      'registration_type': registrationType,
+    };
+
+    final existingProfile =
+        await _client
+            .from('seller_profiles')
+            .select('id')
+            .eq('id', userId)
+            .maybeSingle();
+
+    if (existingProfile == null) {
+      await _client.from('seller_profiles').insert(updateData);
+    } else {
+      await _client.from('seller_profiles').update(updateData).eq('id', userId);
+    }
+  }
+
   // Admin Methods
   Future<List<User>> getAllUsers() async {
     final response = await _client
@@ -531,8 +583,22 @@ class AuthApiService {
     return data.map((u) => User.fromJson(u)).toList();
   }
 
-  Future<void> updateUserRole(String userId, String role) async {
+  Future<void> updateUserRole(
+    String userId,
+    String role, {
+    bool? markVerified,
+  }) async {
     await _client.from('profiles').update({'role': role}).eq('id', userId);
+
+    if (role.toLowerCase() == 'seller') {
+      final verified = markVerified ?? true;
+      await updateSellerVerification(
+        userId: userId,
+        isVerified: verified,
+        approvalStatus: verified ? 'approved' : 'pending',
+        registrationType: verified ? 'admin-created' : 'promoted',
+      );
+    }
   }
 
   Future<void> deleteUser(String userId) async {
