@@ -72,7 +72,15 @@ class Seller {
   });
 
   factory Seller.fromJson(Map<String, dynamic> json) {
-    final sellerProfile = json['sellerProfile'] as Map<String, dynamic>?;
+    final sellerProfileData =
+        json['sellerProfile'] ??
+        json['seller_profile'] ??
+        json['sellerProfiles'] ??
+        json['seller_profiles'];
+    final sellerProfile =
+        sellerProfileData is Map
+            ? Map<String, dynamic>.from(sellerProfileData)
+            : null;
     final businessAddress =
         sellerProfile?['businessAddress'] as Map<String, dynamic>?;
     final socialMedia = sellerProfile?['socialMedia'] as Map<String, dynamic>?;
@@ -110,12 +118,7 @@ class Seller {
       city: businessAddress?['city']?.toString(),
       region: businessAddress?['region']?.toString(),
       phone: businessAddress?['phone']?.toString(),
-      businessImages:
-          sellerProfile?['businessImages'] != null
-              ? (sellerProfile!['businessImages'] as List)
-                  .map((img) => normalizeImageUrlForDisplay(img.toString()))
-                  .toList()
-              : [],
+      businessImages: resolveSellerImageList(json, profile: sellerProfile),
       instagram: socialMedia?['instagram']?.toString(),
       facebook: socialMedia?['facebook']?.toString(),
       telegram: socialMedia?['telegram']?.toString(),
@@ -237,7 +240,8 @@ class Seller {
   String? get location =>
       city != null && region != null ? '$city, $region' : city ?? region;
   String? get description => businessDescription;
-  String? get photoUrl =>
+  String? get photoUrl => primaryImageUrl;
+  String? get primaryImageUrl =>
       businessImages.isNotEmpty ? businessImages.first : null;
   List<String> get categories => [businessCategory];
 }

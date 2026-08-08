@@ -587,13 +587,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   }
 
   Widget _buildSellerCard(SellerItem seller) {
-    // Try to get seller image from businessImages first, then imageUrl (logo)
-    String? sellerImage;
-    if (seller.businessImages.isNotEmpty) {
-      sellerImage = seller.businessImages[0];
-    } else if (seller.imageUrl != null && seller.imageUrl!.isNotEmpty) {
-      sellerImage = seller.imageUrl;
-    }
+    final sellerImage = seller.primaryImageUrl;
 
     return Container(
       decoration: BoxDecoration(

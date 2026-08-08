@@ -420,8 +420,7 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
   @override
   Widget build(BuildContext context) {
     final seller = widget.seller;
-    final sellerImage =
-        seller.businessImages.isNotEmpty ? seller.businessImages.first : null;
+    final sellerImage = seller.primaryImageUrl;
 
     return MouseRegion(
       onEnter: (_) {

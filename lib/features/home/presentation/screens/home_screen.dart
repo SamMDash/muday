@@ -305,13 +305,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return fromBrand == selected;
   }
 
-  List<dynamic> _filterProductsForPrimaryCategory(
-    List<dynamic> products,
-    String primaryCategory,
-  ) {
-    return products
-        .where((product) => _matchesPrimaryCategory(product, primaryCategory))
-        .toList();
+  List<dynamic> _filterProductsForActiveContext(
+    List<dynamic> products, {
+      required String primaryCategory,
+      String? secondaryCategory,
+      String? tertiaryCategory,
+    }) {
+    return products.where((product) {
+      if (product is! Product) {
+        return false;
+      }
+
+      return ProductFilter.matchesCategoryContext(
+        product,
+        brand: primaryCategory,
+        category: secondaryCategory,
+        subcategory: tertiaryCategory,
+      );
+    }).toList();
   }
 
   @override
@@ -690,9 +701,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     // Precompute Shop The Latest section state (used by subsequent slivers)
     final shopProductState = ref.watch(productProvider);
-    final categoryProducts = _filterProductsForPrimaryCategory(
+    final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
+    final selectedTertiaryCategory = ref.watch(selectedTertiaryCategoryProvider);
+
+    final categoryProducts = _filterProductsForActiveContext(
       shopProductState.products,
-      brand.name,
+      primaryCategory: brand.name,
+      secondaryCategory: selectedSecondaryCategory,
+      tertiaryCategory: selectedTertiaryCategory,
     );
     final shopDisplayProducts =
         isLimitedAccess

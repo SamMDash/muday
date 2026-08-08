@@ -321,6 +321,9 @@ class SellerItem {
     this.establishedYear = 2024,
   });
 
+  String? get primaryImageUrl =>
+      imageUrl ?? (businessImages.isNotEmpty ? businessImages.first : null);
+
   factory SellerItem.fromJson(Map<String, dynamic> json) {
     // Safely extract seller profile (can be a Map or a List containing a Map)
     Map<String, dynamic> profile = {};
@@ -359,32 +362,21 @@ class SellerItem {
                 'Unknown Shop')
             .toString();
 
-    // Extract and normalize image URL
-    final rawImageUrl =
-        (json['photo_url'] ?? profile['logoUrl'] ?? profile['logo_url'])
-            ?.toString();
-    final normalizedImageUrl =
-        rawImageUrl != null && rawImageUrl.isNotEmpty
-            ? normalizeImageUrlForDisplay(rawImageUrl)
-            : null;
+    // Resolve the seller's primary image using a standard fallback chain.
+    final resolvedImageUrl = resolveSellerImageUrl(json, profile: profile);
 
-    // Extract and normalize business images
-    final rawBusinessImages =
-        profile['businessImages'] as List? ??
-        profile['business_images'] as List? ??
-        [];
-    final normalizedBusinessImages =
-        rawBusinessImages
-            .where((img) => img != null && img.toString().isNotEmpty)
-            .map((img) => normalizeImageUrlForDisplay(img.toString()))
-            .toList();
+    // Extract and normalize business images from the most common payload shapes.
+    final normalizedBusinessImages = resolveSellerImageList(
+      json,
+      profile: profile,
+    );
 
     return SellerItem(
       id: json['id']?.toString() ?? '',
       name:
           (json['display_name'] ?? json['name'] ?? 'Unknown Seller').toString(),
       shopName: bName,
-      imageUrl: normalizedImageUrl,
+      imageUrl: resolvedImageUrl,
       rating: ((profile['rating'] ?? 0.0) as num).toDouble(),
       totalSales:
           ((profile['totalSales'] ?? profile['total_sales'] ?? 0) as num)

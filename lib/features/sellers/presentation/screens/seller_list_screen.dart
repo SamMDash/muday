@@ -255,9 +255,9 @@ class SellerListScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         border: Border(bottom: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1))),
                       ),
-                      child: seller.businessImages.isNotEmpty
+                      child: seller.primaryImageUrl != null
                           ? CachedNetworkImage(
-                              imageUrl: normalizeImageUrlForDisplay(seller.businessImages.first),
+                              imageUrl: seller.primaryImageUrl!,
                               fit: BoxFit.cover,
                             )
                           : const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmBrown, size: 40),

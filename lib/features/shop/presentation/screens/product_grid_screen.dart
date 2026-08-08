@@ -68,9 +68,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     try {
       final result = await _productService.fetchProducts(
         filter: ProductFilter(status: 'approved'),
-        exactBrand: widget.brand,
-        exactCategory: widget.category,
-        exactSection: widget.subcategory,
         page: 1,
         limit: 250,
       );
@@ -115,25 +112,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   String _normalize(String value) => value.trim().toLowerCase();
 
   bool _matchesScreenContext(Product product) {
-    final brand = _normalize(widget.brand);
-    final category = _normalize(widget.category);
-    final subcategory = _normalize(widget.subcategory ?? '');
-
-    final pBrand = _normalize(product.brand);
-    final pCategory = _normalize(product.category);
-    final pSection = _normalize(product.section);
-    final pTags = product.tags.map(_normalize).toSet();
-
-    final matchesBrand = brand.isEmpty || pBrand == brand;
-
-    final matchesCategory = category.isEmpty || pCategory == category;
-
-    final matchesSubcategory =
-      subcategory.isEmpty ||
-      pSection == subcategory ||
-      pTags.contains(subcategory);
-
-    return matchesBrand && matchesCategory && matchesSubcategory;
+    return ProductFilter.matchesCategoryContext(
+      product,
+      brand: widget.brand,
+      category: widget.category,
+      subcategory: widget.subcategory,
+    );
   }
 
   void _applyLocalFilters() {

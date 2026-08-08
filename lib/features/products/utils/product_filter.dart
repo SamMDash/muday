@@ -135,6 +135,139 @@ class ProductFilter {
     );
   }
 
+  static String _normalizeValue(String? value) {
+    if (value == null) return '';
+    return value.trim().toLowerCase();
+  }
+
+  static String _canonicalToken(String token) {
+    final cleaned = token.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '');
+    if (cleaned.isEmpty) return '';
+
+    final aliases = {
+      'jewelry': 'jewel',
+      'jewellery': 'jewel',
+      'jewel': 'jewel',
+      'jewels': 'jewel',
+      'accessories': 'accessory',
+      'accessory': 'accessory',
+      'dresses': 'dress',
+      'dress': 'dress',
+      'shoes': 'shoe',
+      'shoe': 'shoe',
+      'bags': 'bag',
+      'bag': 'bag',
+      'scarves': 'scarf',
+      'scarf': 'scarf',
+      'wear': 'wear',
+      'traditional': 'traditional',
+      'cultural': 'cultural',
+      'ceremonial': 'ceremonial',
+      'habesha': 'habesha',
+      'kemis': 'kemis',
+      'necklaces': 'necklace',
+      'necklace': 'necklace',
+      'earrings': 'earring',
+      'earring': 'earring',
+      'bracelets': 'bracelet',
+      'bracelet': 'bracelet',
+      'rings': 'ring',
+      'ring': 'ring',
+    };
+
+    if (aliases.containsKey(cleaned)) return aliases[cleaned]!;
+
+    if (cleaned.endsWith('ies') && cleaned.length > 4) {
+      return '${cleaned.substring(0, cleaned.length - 3)}y';
+    }
+
+    if (cleaned.endsWith('s') && cleaned.length > 3) {
+      return cleaned.substring(0, cleaned.length - 1);
+    }
+
+    return cleaned;
+  }
+
+  static bool _valueMatches(String? candidate, String? target) {
+    if (target == null || target.trim().isEmpty) return true;
+    if (candidate == null || candidate.trim().isEmpty) return false;
+
+    final normalizedCandidate = _normalizeValue(candidate);
+    final normalizedTarget = _normalizeValue(target);
+
+    if (normalizedCandidate == normalizedTarget) return true;
+
+    final candidateTokens = normalizedCandidate
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .map(_canonicalToken)
+        .where((token) => token.isNotEmpty)
+        .toSet();
+    final targetTokens = normalizedTarget
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .map(_canonicalToken)
+        .where((token) => token.isNotEmpty)
+        .toSet();
+
+    if (candidateTokens.isEmpty || targetTokens.isEmpty) return false;
+
+    final targetHasTraditionalContext = targetTokens.contains('traditional') ||
+        targetTokens.contains('habesha') ||
+        targetTokens.contains('kemis') ||
+        targetTokens.contains('wear');
+    final candidateHasTraditionalContext = candidateTokens.contains('traditional') ||
+        candidateTokens.contains('habesha') ||
+        candidateTokens.contains('kemis') ||
+        candidateTokens.contains('cultural') ||
+        candidateTokens.contains('ceremonial');
+    if (targetHasTraditionalContext && candidateHasTraditionalContext) {
+      return true;
+    }
+
+    final targetHasAccessoryContext = targetTokens.contains('accessory') ||
+        targetTokens.contains('jewel') ||
+        targetTokens.contains('bag') ||
+        targetTokens.contains('shoe') ||
+        targetTokens.contains('scarf');
+    final candidateHasAccessoryContext = candidateTokens.contains('accessory') ||
+        candidateTokens.contains('jewel') ||
+        candidateTokens.contains('bag') ||
+        candidateTokens.contains('shoe') ||
+        candidateTokens.contains('scarf');
+    if (targetHasAccessoryContext && candidateHasAccessoryContext) {
+      return true;
+    }
+
+    return targetTokens.any(candidateTokens.contains);
+  }
+
+  static bool matchesCategoryContext(
+    Product product, {
+      String? brand,
+      String? category,
+      String? subcategory,
+    }) {
+    final brandMatches = (brand == null || brand.trim().isEmpty) ||
+        _valueMatches(product.brand, brand) ||
+        _valueMatches(product.category, brand);
+
+    final categoryMatches = (category == null || category.trim().isEmpty) ||
+        _valueMatches(product.category, category) ||
+        _valueMatches(product.section, category) ||
+        _valueMatches(product.brand, category) ||
+        product.tags.any((tag) => _valueMatches(tag, category));
+
+    final subcategoryMatches = (subcategory == null || subcategory.trim().isEmpty) ||
+        _valueMatches(product.section, subcategory) ||
+        _valueMatches(product.category, subcategory) ||
+        product.tags.any((tag) => _valueMatches(tag, subcategory));
+
+    return brandMatches && categoryMatches && subcategoryMatches;
+  }
+
   /// Filter products by category
   static List<Product> filterByCategory(
     List<Product> products,
