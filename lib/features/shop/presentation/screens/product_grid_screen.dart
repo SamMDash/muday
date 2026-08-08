@@ -80,7 +80,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               })
               .toList();
 
-      final effectiveProducts = fetched.where(_matchesScreenContext).toList();
+      var effectiveProducts = fetched.where(_matchesScreenContext).toList();
 
       final authState = ref.read(authServiceProvider);
       if (authState.pendingRegistrationFee || authState.hasLimitedAccess) {

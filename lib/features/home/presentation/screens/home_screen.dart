@@ -9,6 +9,7 @@ import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/home/presentation/controllers/home_scroll_manager.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
@@ -303,6 +304,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       (product.brand ?? '').toString(),
     );
     return fromBrand == selected;
+  }
+
+  List<dynamic> _filterProductsForPrimaryCategory(
+    List<dynamic> products,
+    String primaryCategory,
+  ) {
+    return _filterProductsForActiveContext(
+      products,
+      primaryCategory: primaryCategory,
+    );
   }
 
   List<dynamic> _filterProductsForActiveContext(
