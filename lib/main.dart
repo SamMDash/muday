@@ -724,6 +724,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/p/:id',
+        name: 'productDetailShort',
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          return ProductDetailScreen(productId: productId);
+        },
+      ),
+      GoRoute(
         path: '/product/:id/chat',
         name: 'productChat',
         builder: (context, state) {

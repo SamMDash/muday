@@ -91,6 +91,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     await showRegistrationFeeModalSheet(context);
   }
 
+  String _buildProductShareUrl(Product product) {
+    return 'https://muday.com/product/${product.id}';
+  }
+
+  Future<void> _shareProduct(Product product) async {
+    final shareUrl = _buildProductShareUrl(product);
+    final shareText =
+        'Check out ${product.name} on Muday.\n\n$shareUrl\n\nOpen in the app if installed, or on the web if not.';
+
+    await SharePlus.instance.share(
+      ShareParams(
+        text: shareText,
+        subject: 'Check out ${product.name} on Muday',
+        uri: Uri.parse(shareUrl),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -359,13 +377,7 @@ class _ImageGallery extends StatelessWidget {
           onPressed:
               isLimitedAccess
                   ? onRestrictedTap
-                  : () => SharePlus.instance.share(
-                    ShareParams(
-                      text:
-                          'Check out this amazing product!\n\n${product.name}\nPrice: ${product.finalPrice.toStringAsFixed(2)} Birr\n\n${product.description}',
-                      subject: product.name,
-                    ),
-                  ),
+                  : () => _shareProduct(product),
         ),
         const SizedBox(width: 8),
       ],

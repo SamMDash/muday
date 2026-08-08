@@ -49,10 +49,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Handle custom scheme -->
+                <!-- Handle custom scheme for in-app product links -->
+                <data android:scheme="zemen" android:host="product" />
                 <data android:scheme="zemen" android:host="auth" />
-                <!-- Handle your domain (for App Links) -->
-                <data android:scheme="https" android:host="samuelmedia.tech" />
+                <!-- Handle the public website domain for app links -->
+                <data android:scheme="https" android:host="muday.com" android:pathPrefix="/product/" />
+                <data android:scheme="https" android:host="muday.com" android:pathPrefix="/p/" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
