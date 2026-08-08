@@ -185,7 +185,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   ),
                                 ),
                               const SizedBox(height: 32),
-                              _ReviewSection(product: product),
+                              ReviewSection(product: product),
                               const SizedBox(height: 40),
                               _RecommendationList(
                                 relatedProductsFuture: _relatedProductsFuture,
@@ -595,14 +595,14 @@ class _ExpandableSection extends StatelessWidget {
   }
 }
 
-class _ReviewSection extends StatelessWidget {
+class ReviewSection extends StatelessWidget {
   final Product product;
 
-  const _ReviewSection({required this.product});
+  const ReviewSection({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
-    if (product.numReviews == 0) return const SizedBox.shrink();
+    if (product.id.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

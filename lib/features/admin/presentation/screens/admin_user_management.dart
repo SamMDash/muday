@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
@@ -197,62 +198,113 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     }
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: AppDesignSystem.backgroundVariant,
-      appBar: AppBar(
-        title: const Text(
-          'User Management',
-          style: AppDesignSystem.headlineMedium,
-        ),
-        backgroundColor: AppDesignSystem.surface,
-        foregroundColor: AppDesignSystem.onSurface,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadUsers,
-            tooltip: 'Refresh users',
+      appBar: _buildAppBar(context),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (value) {
-              switch (value) {
-                case 'refresh':
-                  _loadUsers();
-                  break;
-                case 'clear_filters':
-                  _clearFilters();
-                  break;
-              }
-            },
-            itemBuilder:
-                (context) => [
-                  const PopupMenuItem(
-                    value: 'refresh',
-                    child: Row(
-                      children: [
-                        Icon(Icons.refresh_rounded),
-                        SizedBox(width: AppDesignSystem.spaceSM),
-                        Text('Refresh users'),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'clear_filters',
-                    enabled: _hasActiveFilters,
-                    child: const Row(
-                      children: [
-                        Icon(Icons.filter_alt_off_rounded),
-                        SizedBox(width: AppDesignSystem.spaceSM),
-                        Text('Clear filters'),
-                      ],
-                    ),
-                  ),
-                ],
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.86),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.96),
+                  ],
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: AppDesignSystem.spaceSM),
+          SafeArea(child: _buildBody(context)),
         ],
       ),
-      body: _buildBody(context),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(kToolbarHeight),
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.38),
+              border: Border(
+                bottom: BorderSide(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
+                  width: 1,
+                ),
+              ),
+            ),
+            child: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              title: Text(
+                'User Management',
+                style: AppDesignSystem.titleMedium.copyWith(
+                  color: AppDesignSystem.warmBrown,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              foregroundColor: AppDesignSystem.warmBrown,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: _loadUsers,
+                  tooltip: 'Refresh users',
+                ),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'refresh':
+                        _loadUsers();
+                        break;
+                      case 'clear_filters':
+                        _clearFilters();
+                        break;
+                    }
+                  },
+                  itemBuilder:
+                      (context) => [
+                        const PopupMenuItem(
+                          value: 'refresh',
+                          child: Row(
+                            children: [
+                              Icon(Icons.refresh_rounded),
+                              SizedBox(width: AppDesignSystem.spaceSM),
+                              Text('Refresh users'),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'clear_filters',
+                          enabled: _hasActiveFilters,
+                          child: const Row(
+                            children: [
+                              Icon(Icons.filter_alt_off_rounded),
+                              SizedBox(width: AppDesignSystem.spaceSM),
+                              Text('Clear filters'),
+                            ],
+                          ),
+                        ),
+                      ],
+                ),
+                const SizedBox(width: AppDesignSystem.spaceSM),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -269,7 +321,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       onRefresh: _loadUsers,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           _buildHeaderCard(),
           const SizedBox(height: AppDesignSystem.spaceMD),
@@ -309,69 +361,64 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   }
 
   Widget _buildHeaderCard() {
-    return Card(
-      elevation: AppDesignSystem.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: const BorderSide(color: AppDesignSystem.outline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-        child: Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppDesignSystem.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusXL),
-              ),
-              child: const Icon(
-                Icons.groups_rounded,
-                color: AppDesignSystem.primary,
-                size: AppDesignSystem.iconSizeLG,
-              ),
+    return _buildGlassCard(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(16),
             ),
-            const SizedBox(width: AppDesignSystem.spaceMD),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Manage platform users',
-                    style: AppDesignSystem.titleLarge.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppDesignSystem.spaceXS),
-                  Text(
-                    'Search by name, email, or phone. Filter by role and buyer payment status.',
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+            child: const Icon(
+              Icons.groups_rounded,
+              color: AppDesignSystem.warmBrown,
+              size: 24,
             ),
-            const SizedBox(width: AppDesignSystem.spaceMD),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceMD,
-                vertical: AppDesignSystem.spaceSM,
-              ),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-              ),
-              child: Text(
-                '${_filteredUsers.length} shown',
-                style: AppDesignSystem.labelLarge.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
+          ),
+          const SizedBox(width: AppDesignSystem.spaceMD),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Manage platform users',
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppDesignSystem.warmBrown,
+                  ),
                 ),
+                const SizedBox(height: AppDesignSystem.spaceXS),
+                Text(
+                  'Search by name, email, or phone. Filter by role and buyer payment status.',
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppDesignSystem.spaceSM),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spaceMD,
+              vertical: AppDesignSystem.spaceSM,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+            ),
+            child: Text(
+              '${_filteredUsers.length} shown',
+              style: AppDesignSystem.labelLarge.copyWith(
+                color: AppDesignSystem.warmBrown,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -420,80 +467,63 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       ),
     ];
 
-    final cardWidth =
-        AppDesignSystem.is2XL(context)
-            ? 220.0
-            : AppDesignSystem.isXL(context)
-            ? 190.0
-            : 170.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final crossAxisCount = width < 600 ? 2 : width < 1000 ? 3 : 5;
 
-    return Wrap(
-      spacing: AppDesignSystem.spaceMD,
-      runSpacing: AppDesignSystem.spaceMD,
-      children:
-          cards
-              .map(
-                (card) => SizedBox(
-                  width: cardWidth,
-                  child: _buildSummaryCard(card),
-                ),
-              )
-              .toList(),
+        return GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: crossAxisCount,
+          crossAxisSpacing: AppDesignSystem.spaceMD,
+          mainAxisSpacing: AppDesignSystem.spaceMD,
+          childAspectRatio: width < 600 ? 1.05 : 1.15,
+          children: cards.map((card) => _buildSummaryCard(card)).toList(),
+        );
+      },
     );
   }
 
   Widget _buildSummaryCard(_UserStatCardData data) {
-    return Card(
-      elevation: AppDesignSystem.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: BorderSide(color: data.color.withValues(alpha: 0.15)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: data.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              ),
-              child: Icon(data.icon, color: data.color, size: AppDesignSystem.iconSizeMD),
+    return _buildGlassCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: data.color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(height: AppDesignSystem.spaceSM),
-            Text(
-              data.label,
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
+            child: Icon(data.icon, color: data.color, size: 20),
+          ),
+          const SizedBox(height: AppDesignSystem.spaceSM),
+          Text(
+            data.label,
+            style: AppDesignSystem.bodySmall.copyWith(
+              color: AppDesignSystem.warmBrown.withValues(alpha: 0.72),
             ),
-            const SizedBox(height: AppDesignSystem.spaceXS),
-            Text(
-              data.value.toString(),
-              style: AppDesignSystem.headlineSmall.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppDesignSystem.onSurface,
-              ),
+          ),
+          const SizedBox(height: AppDesignSystem.spaceXS),
+          Text(
+            data.value.toString(),
+            style: AppDesignSystem.headlineSmall.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppDesignSystem.warmBrown,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildFilterCard() {
-    return Card(
-      elevation: AppDesignSystem.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: const BorderSide(color: AppDesignSystem.outline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-        child: Column(
+    return _buildGlassCard(
+      padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -659,6 +689,31 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassCard({
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+    double radius = 20,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.38),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
+              width: 1,
+            ),
+          ),
+          child: child,
         ),
       ),
     );
