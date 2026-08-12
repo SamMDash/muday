@@ -31,7 +31,7 @@ class IOSScreenCaptureProtection {
   /// changed by this protection layer.
   static Stream<bool> get isCaptured {
     if (!isSupported) {
-      return const Stream<bool>.value(false);
+      return Stream<bool>.value(false);
     }
 
     return _controller.stream;

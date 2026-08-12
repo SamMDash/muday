@@ -524,73 +524,124 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     return _buildGlassCard(
       padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.tune_rounded,
-                  color: AppDesignSystem.primary,
-                  size: AppDesignSystem.iconSizeMD,
-                ),
-                const SizedBox(width: AppDesignSystem.spaceSM),
-                Text(
-                  'Filters',
-                  style: AppDesignSystem.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
-                if (_hasActiveFilters)
-                  TextButton.icon(
-                    onPressed: _clearFilters,
-                    icon: const Icon(Icons.filter_alt_off_rounded),
-                    label: const Text('Clear filters'),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            TextField(
-              controller: _searchController,
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-              },
-              decoration: InputDecoration(
-                hintText: 'Search users by name, email, or phone',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon:
-                    _searchQuery.isNotEmpty
-                        ? IconButton(
-                          onPressed: () {
-                            setState(() {
-                              _searchController.clear();
-                              _searchQuery = '';
-                            });
-                          },
-                          icon: const Icon(Icons.clear_rounded),
-                        )
-                        : null,
-                filled: true,
-                fillColor: AppDesignSystem.surfaceContainer,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                  borderSide: BorderSide(color: AppDesignSystem.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                  borderSide: const BorderSide(color: AppDesignSystem.primary),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.tune_rounded,
+                color: AppDesignSystem.primary,
+                size: AppDesignSystem.iconSizeMD,
+              ),
+              const SizedBox(width: AppDesignSystem.spaceSM),
+              Text(
+                'Filters',
+                style: AppDesignSystem.titleMedium.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              const Spacer(),
+              if (_hasActiveFilters)
+                TextButton.icon(
+                  onPressed: _clearFilters,
+                  icon: const Icon(Icons.filter_alt_off_rounded),
+                  label: const Text('Clear filters'),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppDesignSystem.spaceMD),
+          TextField(
+            controller: _searchController,
+            onChanged: (value) {
+              setState(() {
+                _searchQuery = value;
+              });
+            },
+            decoration: InputDecoration(
+              hintText: 'Search users by name, email, or phone',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon:
+                  _searchQuery.isNotEmpty
+                      ? IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _searchController.clear();
+                            _searchQuery = '';
+                          });
+                        },
+                        icon: const Icon(Icons.clear_rounded),
+                      )
+                      : null,
+              filled: true,
+              fillColor: AppDesignSystem.surfaceContainer,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                borderSide: BorderSide(color: AppDesignSystem.outline),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                borderSide: const BorderSide(color: AppDesignSystem.primary),
+              ),
             ),
+          ),
+          const SizedBox(height: AppDesignSystem.spaceMD),
+          Text(
+            'Role',
+            style: AppDesignSystem.labelLarge.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppDesignSystem.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppDesignSystem.spaceSM),
+          Wrap(
+            spacing: AppDesignSystem.spaceSM,
+            runSpacing: AppDesignSystem.spaceSM,
+            children: [
+              _buildRoleChip(
+                label: 'All',
+                icon: Icons.all_inclusive_rounded,
+                selected: _roleFilter == UserRoleFilter.all,
+                color: AppDesignSystem.primary,
+                onSelected: () {
+                  setState(() {
+                    _roleFilter = UserRoleFilter.all;
+                    _paymentFilter = BuyerPaymentFilter.all;
+                  });
+                },
+              ),
+              _buildRoleChip(
+                label: 'Seller',
+                icon: Icons.storefront_rounded,
+                selected: _roleFilter == UserRoleFilter.seller,
+                color: AppDesignSystem.secondary,
+                onSelected: () {
+                  setState(() {
+                    _roleFilter = UserRoleFilter.seller;
+                    _paymentFilter = BuyerPaymentFilter.all;
+                  });
+                },
+              ),
+              _buildRoleChip(
+                label: 'Buyer',
+                icon: Icons.shopping_bag_outlined,
+                selected: _roleFilter == UserRoleFilter.buyer,
+                color: AppDesignSystem.calm,
+                onSelected: () {
+                  setState(() {
+                    _roleFilter = UserRoleFilter.buyer;
+                  });
+                },
+              ),
+            ],
+          ),
+          if (_roleFilter == UserRoleFilter.buyer) ...[
             const SizedBox(height: AppDesignSystem.spaceMD),
             Text(
-              'Role',
+              'Buyer payment status',
               style: AppDesignSystem.labelLarge.copyWith(
                 fontWeight: FontWeight.w700,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -601,95 +652,43 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               spacing: AppDesignSystem.spaceSM,
               runSpacing: AppDesignSystem.spaceSM,
               children: [
-                _buildRoleChip(
+                _buildPaymentChip(
                   label: 'All',
-                  icon: Icons.all_inclusive_rounded,
-                  selected: _roleFilter == UserRoleFilter.all,
+                  icon: Icons.layers_rounded,
+                  selected: _paymentFilter == BuyerPaymentFilter.all,
                   color: AppDesignSystem.primary,
                   onSelected: () {
                     setState(() {
-                      _roleFilter = UserRoleFilter.all;
                       _paymentFilter = BuyerPaymentFilter.all;
                     });
                   },
                 ),
-                _buildRoleChip(
-                  label: 'Seller',
-                  icon: Icons.storefront_rounded,
-                  selected: _roleFilter == UserRoleFilter.seller,
-                  color: AppDesignSystem.secondary,
+                _buildPaymentChip(
+                  label: 'Paid',
+                  icon: Icons.verified_rounded,
+                  selected: _paymentFilter == BuyerPaymentFilter.paid,
+                  color: AppDesignSystem.success,
                   onSelected: () {
                     setState(() {
-                      _roleFilter = UserRoleFilter.seller;
-                      _paymentFilter = BuyerPaymentFilter.all;
+                      _paymentFilter = BuyerPaymentFilter.paid;
                     });
                   },
                 ),
-                _buildRoleChip(
-                  label: 'Buyer',
-                  icon: Icons.shopping_bag_outlined,
-                  selected: _roleFilter == UserRoleFilter.buyer,
-                  color: AppDesignSystem.calm,
+                _buildPaymentChip(
+                  label: 'Not paid',
+                  icon: Icons.hourglass_bottom_rounded,
+                  selected: _paymentFilter == BuyerPaymentFilter.unpaid,
+                  color: AppDesignSystem.warning,
                   onSelected: () {
                     setState(() {
-                      _roleFilter = UserRoleFilter.buyer;
+                      _paymentFilter = BuyerPaymentFilter.unpaid;
                     });
                   },
                 ),
               ],
             ),
-            if (_roleFilter == UserRoleFilter.buyer) ...[
-              const SizedBox(height: AppDesignSystem.spaceMD),
-              Text(
-                'Buyer payment status',
-                style: AppDesignSystem.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppDesignSystem.spaceSM),
-              Wrap(
-                spacing: AppDesignSystem.spaceSM,
-                runSpacing: AppDesignSystem.spaceSM,
-                children: [
-                  _buildPaymentChip(
-                    label: 'All',
-                    icon: Icons.layers_rounded,
-                    selected: _paymentFilter == BuyerPaymentFilter.all,
-                    color: AppDesignSystem.primary,
-                    onSelected: () {
-                      setState(() {
-                        _paymentFilter = BuyerPaymentFilter.all;
-                      });
-                    },
-                  ),
-                  _buildPaymentChip(
-                    label: 'Paid',
-                    icon: Icons.verified_rounded,
-                    selected: _paymentFilter == BuyerPaymentFilter.paid,
-                    color: AppDesignSystem.success,
-                    onSelected: () {
-                      setState(() {
-                        _paymentFilter = BuyerPaymentFilter.paid;
-                      });
-                    },
-                  ),
-                  _buildPaymentChip(
-                    label: 'Not paid',
-                    icon: Icons.hourglass_bottom_rounded,
-                    selected: _paymentFilter == BuyerPaymentFilter.unpaid,
-                    color: AppDesignSystem.warning,
-                    onSelected: () {
-                      setState(() {
-                        _paymentFilter = BuyerPaymentFilter.unpaid;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
