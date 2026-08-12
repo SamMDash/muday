@@ -156,6 +156,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         currentImageIndex: _currentImageIndex,
                         isLimitedAccess: isLimitedAccess,
                         onRestrictedTap: () => _openRegistrationFeeGate(context),
+                          onSharePressed: () => _shareProduct(product),
                         onPageChanged: (index) =>
                             setState(() => _currentImageIndex = index),
                       ),
@@ -316,6 +317,7 @@ class _ImageGallery extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
   final bool isLimitedAccess;
   final VoidCallback onRestrictedTap;
+  final VoidCallback onSharePressed;
 
   const _ImageGallery({
     required this.product,
@@ -323,6 +325,7 @@ class _ImageGallery extends StatelessWidget {
     required this.onPageChanged,
     required this.isLimitedAccess,
     required this.onRestrictedTap,
+    required this.onSharePressed,
   });
 
   @override
@@ -377,7 +380,7 @@ class _ImageGallery extends StatelessWidget {
           onPressed:
               isLimitedAccess
                   ? onRestrictedTap
-                  : () => _shareProduct(product),
+                    : onSharePressed,
         ),
         const SizedBox(width: 8),
       ],
