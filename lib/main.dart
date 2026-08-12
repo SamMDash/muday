@@ -59,6 +59,7 @@ import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/offline_first_initializer.dart';
 import 'package:zemen/core/sync/sync_scheduler.dart';
 import 'package:zemen/shared/widgets/cache_management_widget.dart';
+import 'shared/presentation/screens/screen_capture_protection_demo_screen.dart';
 
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
@@ -837,6 +838,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/screen-capture-protection-demo',
+        name: 'screenCaptureProtectionDemo',
+        builder: (context, state) => const ScreenCaptureProtectionDemoScreen(),
       ),
       GoRoute(
         path: '/cache-management',

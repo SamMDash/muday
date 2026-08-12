@@ -176,6 +176,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         subtitle: 'Set your country, language, and currency',
                         onTap: () => context.push('/country-region'),
                       ),
+                      _buildSettingItem(
+                        icon: Icons.screen_lock_portrait_outlined,
+                        title: 'Screen Capture Demo',
+                        subtitle: 'Verify iPhone screen-capture protection',
+                        onTap: () => context.push('/screen-capture-protection-demo'),
+                      ),
                       _buildSectionLabel(context, 'Offline Data & Cache'),
                       _buildOfflineCacheSection(),
 
