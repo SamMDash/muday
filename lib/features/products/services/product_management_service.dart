@@ -28,6 +28,43 @@ class ProductManagementService {
     ProductService? productService,
   }) : _client = client ?? Supabase.instance.client;
 
+  Future<bool> _isCurrentUserAdmin() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return false;
+
+    final profile = await _client
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    return profile != null && profile['role'] == 'admin';
+  }
+
+  Future<void> _ensureCanManageProduct(String productId) async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw Exception('Not authenticated');
+    }
+
+    final product = await _client
+        .from('products')
+        .select('seller_id')
+        .eq('id', productId)
+        .maybeSingle();
+
+    if (product == null) {
+      throw Exception('Product not found');
+    }
+
+    final sellerId = product['seller_id'] as String?;
+    if (sellerId == user.id) return;
+
+    if (await _isCurrentUserAdmin()) return;
+
+    throw Exception('You can only manage your own products');
+  }
+
   /// Prepares product data by mapping camelCase keys to snake_case and filtering
   /// to only include columns that exist in the database table to prevent insertion failures.
   /// Also ensures array fields are properly formatted for Postgres.
@@ -140,6 +177,7 @@ class ProductManagementService {
     Map<String, dynamic> productData,
   ) async {
     try {
+      await _ensureCanManageProduct(productId);
       final preparedData = _prepareProductData(productData);
       final response =
           await _client
@@ -158,6 +196,7 @@ class ProductManagementService {
   /// Delete a product
   Future<bool> deleteProduct(String productId) async {
     try {
+      await _ensureCanManageProduct(productId);
       await _client.from('products').delete().eq('id', productId);
       return true;
     } catch (e) {
@@ -173,6 +212,10 @@ class ProductManagementService {
     String? rejectionReason,
   ]) async {
     try {
+      if (!await _isCurrentUserAdmin()) {
+        throw Exception('Only admins can approve or reject products');
+      }
+
       final data = {
         'status': status,
         if (rejectionReason != null) 'rejection_reason': rejectionReason,
@@ -195,6 +238,13 @@ class ProductManagementService {
   /// Get seller products
   Future<List<Product>> getSellerProducts(String sellerId) async {
     try {
+      final user = _client.auth.currentUser;
+      if (user == null) throw Exception('Not authenticated');
+
+      if (user.id != sellerId && !await _isCurrentUserAdmin()) {
+        throw Exception('You can only view your own products');
+      }
+
       final response = await _client
           .from('products')
           .select()

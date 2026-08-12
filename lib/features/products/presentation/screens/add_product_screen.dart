@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_service.dart';
@@ -115,6 +116,25 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         productId,
         useCache: false,
       );
+
+      final currentUser = ref.read(authServiceProvider).user;
+      final canManageProduct =
+          currentUser?.isAdmin == true ||
+          (currentUser?.isSeller == true && currentUser?.id == product.sellerId);
+
+      if (!canManageProduct) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('You can only edit your own products'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          Navigator.of(context).pop();
+        }
+        return;
+      }
+
       // Prefill all fields
       setState(() {
         _nameController.text = product.name;
