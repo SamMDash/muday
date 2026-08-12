@@ -163,6 +163,90 @@ class ProductCardState extends ConsumerState<ProductCard>
     return widget.price / (1 - (d / 100));
   }
 
+  double _calculateHotScoreFromCardData() {
+    if (widget.countInStock == 0) return 0;
+
+    double score = 0;
+    score += (widget.rating.clamp(0.0, 5.0) / 5.0) * 35.0;
+
+    if (widget.numReviews > 0) {
+      final reviewMomentum = widget.numReviews >= 50 ? 1.0 : (widget.numReviews / 50.0);
+      score += reviewMomentum * 20.0;
+    }
+
+    if (widget.product?.isBestseller == true) {
+      score += 20.0;
+    }
+
+    if (widget.product?.createdAt != null) {
+      final ageDays = DateTime.now().difference(widget.product!.createdAt!).inDays;
+      if (ageDays <= 7) {
+        score += 15.0;
+      } else if (ageDays <= 30) {
+        score += 10.0;
+      } else if (ageDays <= 90) {
+        score += 5.0;
+      }
+    } else if (widget.isNew) {
+      score += 8.0;
+    }
+
+    if (widget.product?.isOnSale == true || (widget.discount ?? 0) > 0) {
+      score += 6.0;
+    }
+
+    if (widget.countInStock <= 5) {
+      score += 6.0;
+    }
+
+    return score;
+  }
+
+  bool get _showHotBadge {
+    final product = widget.product;
+    if (product != null) {
+      return product.isHot;
+    }
+
+    return _calculateHotScoreFromCardData() >= 55.0;
+  }
+
+  String _hotBadgeTooltip() {
+    final product = widget.product;
+    final reasons = product?.hotSignals ?? _hotSignalsFromCardData();
+
+    if (reasons.isEmpty) {
+      return 'Hot product';
+    }
+
+    return 'Hot because: ${reasons.join(', ')}';
+  }
+
+  List<String> _hotSignalsFromCardData() {
+    final signals = <String>[];
+
+    if (widget.product?.isBestseller == true) {
+      signals.add('bestseller');
+    }
+    if (widget.rating >= 4.5 && widget.numReviews >= 5) {
+      signals.add('highly rated');
+    }
+    if (widget.numReviews >= 20) {
+      signals.add('popular');
+    }
+    if (widget.isNew) {
+      signals.add('new arrival');
+    }
+    if (widget.product?.isOnSale == true || (widget.discount ?? 0) > 0) {
+      signals.add('on sale');
+    }
+    if (widget.countInStock > 0 && widget.countInStock <= 5) {
+      signals.add('limited stock');
+    }
+
+    return signals;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -344,6 +428,11 @@ class ProductCardState extends ConsumerState<ProductCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (_showHotBadge)
+                Tooltip(
+                  message: _hotBadgeTooltip(),
+                  child: _buildBadge('HOT', AppDesignSystem.warning),
+                ),
               if (widget.isNew) _buildBadge('NEW', AppDesignSystem.primary),
             ],
           ),

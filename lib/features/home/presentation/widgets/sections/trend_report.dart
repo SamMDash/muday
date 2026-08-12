@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
@@ -238,6 +239,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     final rating = (product.rating ?? 0.0).toStringAsFixed(1);
     final reviewCount = product.numReviews ?? 0;
     final hasDiscount = (product.discount ?? 0) > 0;
+    final isHotProduct = product is Product && product.isHot;
 
     return GestureDetector(
       onTap: () {
@@ -299,41 +301,41 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                       ),
                     ),
 
-                    // Trending badge
-                    Positioned(
-                      top: AppDesignSystem.spaceSM,
-                      right: AppDesignSystem.spaceSM,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDesignSystem.spaceSM,
-                          vertical: AppDesignSystem.spaceXS,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppDesignSystem.warning.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.radiusSM,
+                    if (isHotProduct)
+                      Positioned(
+                        top: AppDesignSystem.spaceSM,
+                        right: AppDesignSystem.spaceSM,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppDesignSystem.spaceSM,
+                            vertical: AppDesignSystem.spaceXS,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warning.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(
+                              AppDesignSystem.radiusSM,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.trending_up,
+                                size: 12,
+                                color: Colors.white,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'HOT',
+                                style: AppDesignSystem.labelSmall.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.trending_up,
-                              size: 12,
-                              color: Colors.white,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'HOT',
-                              style: AppDesignSystem.labelSmall.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
-                    ),
 
                     // Discount badge if applicable
                     if (hasDiscount)

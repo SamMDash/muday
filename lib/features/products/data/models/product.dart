@@ -56,6 +56,78 @@ class Product {
   /// Backwards-compatible `isNew` (maps to `isNewArrival`)
   bool get isNew => isNewArrival;
 
+  int? get _ageInDays {
+    if (createdAt == null) return null;
+    return DateTime.now().difference(createdAt!).inDays;
+  }
+
+  /// Score used to decide whether a product should be labeled as HOT.
+  ///
+  /// The app does not track direct sales velocity, so this combines the
+  /// strongest signals available in the current schema: ratings, review
+  /// volume, bestseller status, recency, promotions, and stock pressure.
+  double get hotScore {
+    if (status.toLowerCase() != 'approved') return 0.0;
+    if (countInStock == 0) return 0.0;
+
+    double score = 0.0;
+
+    // Strong social proof matters most.
+    score += (rating.clamp(0.0, 5.0) / 5.0) * 35.0;
+
+    if (numReviews > 0) {
+      final reviewMomentum = numReviews >= 50 ? 1.0 : (numReviews / 50.0);
+      score += reviewMomentum * 20.0;
+    }
+
+    if (isBestseller) {
+      score += 20.0;
+    }
+
+    final ageDays = _ageInDays;
+    if (ageDays != null) {
+      if (ageDays <= 7) {
+        score += 15.0;
+      } else if (ageDays <= 30) {
+        score += 10.0;
+      } else if (ageDays <= 90) {
+        score += 5.0;
+      }
+    }
+
+    if (isNewArrival) {
+      score += 8.0;
+    }
+
+    if (isOnSale || (discount ?? 0) > 0) {
+      score += 6.0;
+    }
+
+    if (countInStock <= 5) {
+      score += 6.0;
+    }
+
+    return score.clamp(0.0, 100.0);
+  }
+
+  /// Returns whether the product should show a HOT badge.
+  bool get isHot => hotScore >= 55.0;
+
+  /// Human-readable reasons that explain why the product is hot.
+  List<String> get hotSignals {
+    final signals = <String>[];
+    final ageDays = _ageInDays;
+
+    if (isBestseller) signals.add('bestseller');
+    if (rating >= 4.5 && numReviews >= 5) signals.add('highly rated');
+    if (numReviews >= 20) signals.add('popular');
+    if (ageDays != null && ageDays <= 30) signals.add('recent launch');
+    if (isOnSale || (discount ?? 0) > 0) signals.add('on sale');
+    if (countInStock > 0 && countInStock <= 5) signals.add('limited stock');
+
+    return signals;
+  }
+
   /// Returns discount percentage if discount is available
   double get discountPercentage =>
       // server stores `discount` as a percentage (e.g. 20 means 20%)

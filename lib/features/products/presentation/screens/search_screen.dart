@@ -704,6 +704,35 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                               fontWeight: FontWeight.w800,
                             ),
                           ),
+                          if (product.isHot) ...[
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppDesignSystem.warning.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.trending_up,
+                                    size: 10,
+                                    color: AppDesignSystem.warning,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'HOT',
+                                    style: AppDesignSystem.labelSmall.copyWith(
+                                      color: AppDesignSystem.warning,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Row(
                             children: [
