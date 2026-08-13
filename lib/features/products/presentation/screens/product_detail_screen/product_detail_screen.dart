@@ -91,20 +91,25 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     await showRegistrationFeeModalSheet(context);
   }
 
-  String _buildProductShareUrl(Product product) {
+  String _buildProductAppShareUrl(Product product) {
+    return 'zemen://product/${product.id}';
+  }
+
+  String _buildProductWebShareUrl(Product product) {
     return 'https://muday.com/product/${product.id}';
   }
 
   Future<void> _shareProduct(Product product) async {
-    final shareUrl = _buildProductShareUrl(product);
+    final appShareUrl = _buildProductAppShareUrl(product);
+    final webShareUrl = _buildProductWebShareUrl(product);
     final shareText =
-        'Check out ${product.name} on Muday.\n\n$shareUrl\n\nOpen in the app if installed, or on the web if not.';
+        'Check out ${product.name} on Zemen.\n\nOpen in the app: $appShareUrl\n\nWeb: $webShareUrl';
 
     await SharePlus.instance.share(
       ShareParams(
         text: shareText,
-        subject: 'Check out ${product.name} on Muday',
-        uri: Uri.parse(shareUrl),
+        subject: 'Check out ${product.name} on Zemen',
+        uri: Uri.parse(appShareUrl),
       ),
     );
   }
