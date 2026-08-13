@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
@@ -73,6 +75,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void _handleHistoryTap() {
     if (!mounted) return;
     context.push('/orders');
+  }
+
+  Future<void> _shareApp() async {
+    const appDescription =
+        'Discover Zemen for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
+
+    await SharePlus.instance.share(
+      ShareParams(
+        text: '$appDescription\n\nDownload the app: ${SupabaseConfig.playStoreUrl}',
+        subject: 'Discover Zemen',
+        uri: Uri.parse(SupabaseConfig.playStoreUrl),
+      ),
+    );
   }
 
   Future<void> _openRegistrationFeeGate() async {
@@ -557,6 +572,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           // Handle tab change if needed
                         },
                         onHistoryTap: _handleHistoryTap,
+                        onShareTap: _shareApp,
                         showHistoryButton: false,
                         isScrolled: innerBoxIsScrolled, // Pass scroll state
                       ),
@@ -570,6 +586,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   CustomSliverAppBar(
                     onScroll: _handleScrollChange,
                     onHistoryTap: _handleHistoryTap,
+                    onShareTap: _shareApp,
                     isScrolled: innerBoxIsScrolled, // Pass scroll state
                   ),
                   // Search bar that will stick below the app bar (mobile only)

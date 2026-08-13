@@ -118,6 +118,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onHistoryTap;
+  final VoidCallback? onShareTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -127,6 +128,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
     this.onTabChanged,
     this.onNotificationTap,
     this.onHistoryTap,
+    this.onShareTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -140,6 +142,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
         onTabChanged: onTabChanged,
         onNotificationTap: onNotificationTap,
         onHistoryTap: onHistoryTap,
+        onShareTap: onShareTap,
         showHistoryButton: showHistoryButton,
         isScrolled: isScrolled,
       );
@@ -195,6 +198,7 @@ class StickyResponsiveNavigationDelegate
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onHistoryTap;
+  final VoidCallback? onShareTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -203,6 +207,7 @@ class StickyResponsiveNavigationDelegate
     this.onTabChanged,
     this.onNotificationTap,
     this.onHistoryTap,
+    this.onShareTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -221,6 +226,7 @@ class StickyResponsiveNavigationDelegate
         onTabChanged: onTabChanged,
         onNotificationTap: onNotificationTap,
         onHistoryTap: onHistoryTap,
+        onShareTap: onShareTap,
         showHistoryButton: showHistoryButton,
         isScrolled: currentlyScrolled,
       ),
@@ -253,6 +259,7 @@ class StickyResponsiveNavigationDelegate
 class CustomSliverAppBar extends StatelessWidget {
   final ValueChanged<bool> onScroll;
   final VoidCallback? onHistoryTap;
+  final VoidCallback? onShareTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -260,6 +267,7 @@ class CustomSliverAppBar extends StatelessWidget {
     super.key,
     required this.onScroll,
     this.onHistoryTap,
+    this.onShareTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -287,6 +295,42 @@ class CustomSliverAppBar extends StatelessWidget {
         ),
       ),
       actions: [
+        AnimatedOpacity(
+          opacity: isScrolled ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 400),
+          curve: isScrolled ? Curves.easeInBack : Curves.easeOut,
+          child: AnimatedScale(
+            scale: isScrolled ? 0.8 : 1.0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOutCubic,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  if (onShareTap != null) {
+                    onShareTap!();
+                  }
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: onSurfaceColor.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.share_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         AnimatedOpacity(
           opacity: isScrolled ? 0.0 : 1.0,
           duration: const Duration(milliseconds: 400),
@@ -517,6 +561,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onHistoryTap;
+  final VoidCallback? onShareTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -526,6 +571,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     this.onTabChanged,
     this.onNotificationTap,
     this.onHistoryTap,
+    this.onShareTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -652,6 +698,11 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                   child: Wrap(
                     spacing: 2,
                     children: [
+                      _buildCoolIconButton(
+                        context,
+                        Icons.share_outlined,
+                        onTap: onShareTap ?? () {},
+                      ),
                       _buildCoolIconButton(
                         context,
                         Icons.history_outlined,

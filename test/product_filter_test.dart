@@ -74,5 +74,43 @@ void main() {
 
       expect(matches, isTrue);
     });
+
+    test('captures product motion media fields without breaking image-only products', () {
+      final product = Product.fromJson({
+        '_id': 'prod-video',
+        'name': 'Motion product',
+        'description': 'A product with video',
+        'price': 150.0,
+        'currency': 'ETB',
+        'category': 'DRESSES',
+        'brand': 'Zemen',
+        'manufacturer': '',
+        'pricingStrategy': 'fixed',
+        'section': 'MAXI DRESSES',
+        'material': '',
+        'style': '',
+        'occasion': [],
+        'specifications': [],
+        'careInstructions': [],
+        'features': [],
+        'images': ['https://example.com/image.jpg'],
+        'videoUrl': 'https://example.com/video.mp4',
+        'video_urls': ['https://example.com/video.mp4'],
+        'gifUrl': 'https://example.com/loop.gif',
+        'countInStock': 7,
+        'rating': 4.8,
+        'numReviews': 20,
+        'tags': ['dress'],
+        'discount': 10.0,
+        'reviews': [],
+        'status': 'approved',
+        'isNewArrival': true,
+        'isOnSale': true,
+      });
+
+      expect(product.primaryVideoUrl, 'https://example.com/video.mp4');
+      expect(product.primaryMotionMediaUrl, 'https://example.com/video.mp4');
+      expect(product.imageUrl, 'https://example.com/image.jpg');
+    });
   });
 }

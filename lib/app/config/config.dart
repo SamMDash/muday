@@ -106,6 +106,9 @@ class SupabaseConfig {
   static String get androidPackageNameDebug =>
       dotenv.env['ANDROID_DEBUG_PACKAGE_NAME'] ?? 'com.hibir.zemen.debug';
 
+  static String get playStoreUrl =>
+      'https://play.google.com/store/apps/details?id=${androidPackageNameRelease}';
+
   // Web origin for OAuth redirect
   static String get webOrigin =>
       dotenv.env['GOOGLE_WEB_ORIGIN'] ?? 'https://zemen.com';

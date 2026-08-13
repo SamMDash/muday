@@ -24,6 +24,9 @@ class Product {
   final List<String> careInstructions;
   final List<String> features;
   final List<String> images;
+  final List<String> motionMedia;
+  final String? videoUrl;
+  final String? gifUrl;
   final int countInStock;
   final double rating;
   final int numReviews;
@@ -136,6 +139,40 @@ class Product {
   /// Returns the first image URL or empty string if no images
   String get imageUrl => images.isNotEmpty ? images.first : '';
 
+  /// Returns the first available video URL 
+  String get primaryVideoUrl {
+    final candidates = [
+      videoUrl,
+      ...motionMedia.where((media) => _looksLikeVideo(media)),
+    ];
+    for (final candidate in candidates) {
+      final normalized = candidate?.trim();
+      if (normalized != null && normalized.isNotEmpty) {
+        return normalizeImageUrlForDisplay(normalized);
+      }
+    }
+    return '';
+  }
+
+  /// Returns the first available motion media URL (video, gif, animation), falling back to the primary image.
+  String get primaryMotionMediaUrl {
+    final candidates = [
+      primaryVideoUrl,
+      gifUrl,
+      ...motionMedia,
+      imageUrl,
+    ];
+    for (final candidate in candidates) {
+      final normalized = candidate.trim();
+      if (normalized.isNotEmpty) {
+        return normalizeImageUrlForDisplay(normalized);
+      }
+    }
+    return '';
+  }
+
+  bool get hasVideo => primaryVideoUrl.isNotEmpty;
+
   /// Returns number of reviews
   int get reviewCount => numReviews;
 
@@ -169,6 +206,9 @@ class Product {
     this.careInstructions = const [],
     this.features = const [],
     required this.images,
+    this.motionMedia = const [],
+    this.videoUrl,
+    this.gifUrl,
     required this.countInStock,
     required this.rating,
     required this.numReviews,
@@ -200,6 +240,9 @@ class Product {
     try {
       final parsedImages = _resolveProductImages(json);
       final parsedThumbnail = _resolveThumbnail(json, parsedImages);
+      final parsedVideoUrl = _resolveVideoUrl(json);
+      final parsedGifUrl = _resolveGifUrl(json);
+      final parsedMotionMedia = _resolveMotionMedia(json);
 
       final sellerJson = json['seller'];
       final sellerIdFromField =
@@ -267,6 +310,9 @@ class Product {
         careInstructions: _toStringList(json['careInstructions'] ?? json['care_instructions']),
         features: _toStringList(json['features']),
         images: parsedImages,
+        motionMedia: parsedMotionMedia,
+        videoUrl: parsedVideoUrl,
+        gifUrl: parsedGifUrl,
         countInStock: _toInt(json['countInStock'] ?? json['count_in_stock']),
         rating: _toDouble(json['rating']),
         numReviews: _toInt(json['numReviews'] ?? json['num_reviews']),
@@ -359,6 +405,9 @@ class Product {
       'careInstructions': careInstructions,
       'features': features,
       'images': images,
+      'motionMedia': motionMedia,
+      'videoUrl': videoUrl,
+      'gifUrl': gifUrl,
       'countInStock': countInStock,
       'rating': rating,
       'numReviews': numReviews,
@@ -405,6 +454,9 @@ class Product {
     List<String>? specifications,
     List<String>? careInstructions,
     List<String>? features,
+    List<String>? motionMedia,
+    String? videoUrl,
+    String? gifUrl,
     List<String>? tags,
     double? discount,
     List<Review>? reviews,
@@ -443,6 +495,9 @@ class Product {
       specifications: specifications ?? this.specifications,
       careInstructions: careInstructions ?? this.careInstructions,
       features: features ?? this.features,
+      motionMedia: motionMedia ?? this.motionMedia,
+      videoUrl: videoUrl ?? this.videoUrl,
+      gifUrl: gifUrl ?? this.gifUrl,
       tags: tags ?? this.tags,
       discount: discount ?? this.discount,
       reviews: reviews ?? this.reviews,
@@ -493,6 +548,68 @@ class Product {
     return [];
   }
 
+  static bool _looksLikeVideo(String value) {
+    final normalized = value.toLowerCase();
+    return normalized.endsWith('.mp4') ||
+        normalized.endsWith('.mov') ||
+        normalized.endsWith('.webm') ||
+        normalized.contains('video') ||
+        normalized.contains('mp4');
+  }
+
+  static String? _resolveVideoUrl(Map<String, dynamic> json) {
+    final rawVideo = json['videoUrl'] ??
+        json['video_url'] ??
+        json['video'] ??
+        json['video_url'] ??
+        json['mediaUrl'] ??
+        json['media_url'];
+    if (rawVideo is List && rawVideo.isNotEmpty) {
+      final first = rawVideo.first?.toString() ?? '';
+      if (first.isNotEmpty && _looksLikeVideo(first)) return normalizeImageUrlForDisplay(first);
+    }
+    if (rawVideo is String && rawVideo.isNotEmpty && _looksLikeVideo(rawVideo)) {
+      return normalizeImageUrlForDisplay(rawVideo);
+    }
+    final rawVideoList = json['videoUrls'] ?? json['video_urls'];
+    if (rawVideoList is List) {
+      for (final item in rawVideoList) {
+        final value = item?.toString() ?? '';
+        if (value.isNotEmpty && _looksLikeVideo(value)) {
+          return normalizeImageUrlForDisplay(value);
+        }
+      }
+    }
+    return null;
+  }
+
+  static String? _resolveGifUrl(Map<String, dynamic> json) {
+    final rawGif = json['gifUrl'] ?? json['gif_url'] ?? json['gif'];
+    if (rawGif is List && rawGif.isNotEmpty) {
+      final value = rawGif.first?.toString() ?? '';
+      if (value.isNotEmpty) return normalizeImageUrlForDisplay(value);
+    }
+    if (rawGif is String && rawGif.isNotEmpty) {
+      return normalizeImageUrlForDisplay(rawGif);
+    }
+    return null;
+  }
+
+  static List<String> _resolveMotionMedia(Map<String, dynamic> json) {
+    final rawMotionMedia = json['motionMedia'] ??
+        json['motion_media'] ??
+        json['motionMediaUrls'] ??
+        json['motion_media_urls'] ??
+        json['media'];
+    if (rawMotionMedia is List) {
+      return rawMotionMedia
+          .map((item) => item?.toString() ?? '')
+          .where((value) => value.isNotEmpty)
+          .map(normalizeImageUrlForDisplay)
+          .toList();
+    }
+    return [];
+  }
 
   /// Helper to resolve product images with full URLs
   static List<String> _resolveProductImages(Map<String, dynamic> json) {
