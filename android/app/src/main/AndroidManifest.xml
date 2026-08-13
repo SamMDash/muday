@@ -1,13 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Queries for url_launcher to find the Telebirr app -->
-    <queries>
-        <package android:name="cn.tydic.ethiopia.pay" />
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="telebirr" />
-        </intent>
-    </queries>
-
     <!-- Permissions for image picker -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />

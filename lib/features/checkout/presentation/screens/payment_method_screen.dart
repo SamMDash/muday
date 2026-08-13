@@ -9,7 +9,6 @@ import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/core/constants/app_constants.dart';
 import 'package:zemen/core/utils/app_logger.dart';
-import 'package:zemen/core/services/payment/telebirr_service.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
@@ -35,12 +34,6 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   String? _errorMessage;
 
   final List<Map<String, dynamic>> _paymentMethods = [
-    {
-      'id': 'telebirr',
-      'name': 'Telebirr',
-      'icon': Icons.phone_android,
-      'description': 'Pay using Telebirr mobile money',
-    },
     {
       'id': 'card',
       'name': 'Credit/Debit Card',
@@ -108,30 +101,6 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
     Navigator.of(context).pushNamed(OrderReviewScreen.routeName);
   }
 
-  Future<bool> _showTelebirrConfirmationDialog() async {
-    final result = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Text('Telebirr Payment'),
-        content: const Text(
-          'Please complete the payment in the Telebirr app/page. Have you finished the payment?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Yes, Payment Completed'),
-          ),
-        ],
-      ),
-    );
-    return result ?? false;
-  }
-
   Future<void> _processPayment() async {
     if (_selectedMethod == null) {
       setState(() {
@@ -149,31 +118,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       final amount = widget.amount!;
       String? transactionId;
 
-      if (_selectedMethod == 'telebirr') {
-        final result = await TelebirrService.instance.processZemenPayment(
-          orderId: 'ORD-${DateTime.now().millisecondsSinceEpoch}',
-          amount: amount,
-          subject: 'Zemen Order Payment',
-        );
-
-        if (result == TelebirrPayResult.success && mounted) {
-          // Show confirmation dialog for Telebirr
-          final confirmed = await _showTelebirrConfirmationDialog();
-          if (!confirmed) {
-            setState(() => _isLoading = false);
-            return;
-          }
-          transactionId = 'TB-${DateTime.now().millisecondsSinceEpoch}';
-        } else if (result == TelebirrPayResult.appNotInstalled && mounted) {
-          throw Exception('Telebirr app is not installed on your device.');
-        } else if (result == TelebirrPayResult.cancel && mounted) {
-          throw Exception('Payment was cancelled.');
-        } else {
-          throw Exception('Failed to initiate Telebirr payment');
-        }
-      } else {
-        await Future.delayed(const Duration(seconds: 2));
-      }
+      await Future.delayed(const Duration(seconds: 2));
 
       final cartState = ref.read(cartProviderNotifier);
       final cartItems = cartState.items;

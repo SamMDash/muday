@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/services/payment/telebirr_service.dart';
 import '../../../../shared/presentation/screens/legal_document_screen.dart';
 import '../../services/auth_service.dart';
 
@@ -39,85 +38,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
   static const Color _outlineVariant = Color(0xFFE1BFBB);
 
   bool _isProcessing = false;
-  bool _isTelebirrLoading = false;
   String? _errorMessage;
-
-  Future<void> _processTelebirrPayment() async {
-    setState(() {
-      _isTelebirrLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final authState = ref.read(authServiceProvider);
-      final userId = authState.user?.id;
-      if (userId == null) throw Exception('User not found');
-
-      final result = await TelebirrService.instance.processZemenPayment(
-        orderId: 'REG-$userId',
-        amount: widget.feeAmount,
-        subject: 'Zemen Registration Fee',
-      );
-
-      if (result == TelebirrPayResult.success) {
-        if (mounted) {
-          _showPaymentConfirmationDialog();
-        }
-      } else if (result == TelebirrPayResult.appNotInstalled) {
-        if (mounted) {
-          setState(() {
-            _errorMessage = 'Telebirr app is not installed on your device.';
-          });
-        }
-      } else if (result == TelebirrPayResult.cancel) {
-        if (mounted) {
-          setState(() {
-            _errorMessage = 'Payment was cancelled.';
-          });
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = e.toString().contains('Exception:') 
-              ? e.toString().replaceAll('Exception:', '').trim()
-              : 'Failed to create Telebirr payment request. Please check your internet connection or server settings.';
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isTelebirrLoading = false;
-        });
-      }
-    }
-  }
-
-  void _showPaymentConfirmationDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Text('Payment Initiated'),
-        content: const Text(
-          'Please complete the payment in the Telebirr app/page. Once done, click confirm to verify your payment status.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _processPayment(paymentMethod: 'telebirr'); // Pass payment method
-            },
-            child: const Text('Confirm Payment'),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _processPayment({String? paymentMethod}) async {
     setState(() {
@@ -287,6 +208,14 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 ),
                 const SizedBox(height: 8),
                 _benefitTile(
+                  borderColor: _tertiary,
+                  icon: Icons.share_outlined,
+                  iconColor: _tertiary,
+                  title: 'Share Items via Link',
+                  description: 'Send product links to friends and family instantly.',
+                ),
+                const SizedBox(height: 8),
+                _benefitTile(
                   borderColor: _primary,
                   icon: Icons.forum_outlined,
                   iconColor: _tertiary,
@@ -394,8 +323,6 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _telebirrButton(),
-                      const SizedBox(height: 12),
                       _unlockButton(),
                       const SizedBox(height: 10),
                       const Text(
@@ -601,48 +528,6 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _telebirrButton() {
-    return SizedBox(
-      height: 50,
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: _isTelebirrLoading ? null : _processTelebirrPayment,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF00AEEF), // Telebirr blue
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFF00AEEF).withValues(alpha: 0.6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          elevation: 2,
-        ),
-        child: _isTelebirrLoading
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.phone_android),
-                  SizedBox(width: 12),
-                  Text(
-                    'Pay with Telebirr',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
       ),
     );
   }
