@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/reviews/presentation/review_service.dart';
+import 'package:zemen/features/reviews/presentation/rating_summary.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_summary.dart';
 import 'package:zemen/features/products/data/models/review.dart';
 import 'package:zemen/features/reviews/presentation/review_card.dart';
@@ -273,6 +275,17 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                     ),
               ),
 
+              SizedBox(height: AppDesignSystem.spaceMD),
+
+              // A distribution gives shoppers the context behind the average.
+              // It prevents a few recently displayed reviews from skewing their
+              // impression of the product.
+              RatingSummary(
+                averageRating: rating,
+                reviewCount: reviewCount,
+                ratingCounts: _ratingCountsFrom(stats['ratingCounts']),
+              ),
+
               SizedBox(height: AppDesignSystem.spaceLG),
 
               // Reviews list
@@ -427,7 +440,22 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
     bool isAuthenticated,
     String? authToken,
   ) async {
-    if (!isAuthenticated) {
+    // Supabase is the source of truth for a valid review session. The
+    // Riverpod profile state can briefly be loading after app restoration,
+    // even though the authenticated Supabase session is already available.
+    final session = Supabase.instance.client.auth.currentSession;
+    final token =
+        session?.accessToken ??
+        authToken ??
+        await TokenStorage.getAccessToken();
+    final hasValidSession =
+        token != null &&
+        token.isNotEmpty &&
+        (isAuthenticated || session != null);
+
+    if (!context.mounted) return;
+
+    if (!hasValidSession) {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -436,22 +464,6 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
       );
       return;
     }
-
-    // Get token from TokenStorage since authState.token might be null
-    final token = await TokenStorage.getAccessToken();
-    if (token == null || token.isEmpty) {
-      if (context.mounted) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) => const LoginPromotionalSheet(),
-        );
-      }
-      return;
-    }
-
-    if (!context.mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -553,5 +565,19 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                 ),
           ),
     );
+  }
+
+  Map<String, int> _ratingCountsFrom(dynamic rawCounts) {
+    final counts = <String, int>{
+      for (var rating = 1; rating <= 5; rating++) '$rating': 0,
+    };
+    if (rawCounts is Map) {
+      for (final entry in rawCounts.entries) {
+        final value = entry.value;
+        counts[entry.key.toString()] =
+            value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+      }
+    }
+    return counts;
   }
 }

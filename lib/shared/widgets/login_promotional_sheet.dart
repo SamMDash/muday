@@ -45,7 +45,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
 
           // Title
           Text(
-            "We're glad you like it!",
+            'Sign in to continue',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -57,7 +57,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
 
           // Subtitle
           Text(
-            'Join our community of authentic Ethiopian product lovers and unlock exclusive member benefits.',
+            'Sign in or create an account to continue securely.',
             style: TextStyle(
               fontSize: 14,
               color: AppDesignSystem.onSurfaceVariant,
