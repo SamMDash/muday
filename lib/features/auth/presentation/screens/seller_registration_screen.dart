@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/services/security/security_service.dart';
 import '../../services/auth_service.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
@@ -368,15 +369,20 @@ class _SellerRegistrationScreenState
           _showError('Please enter your full name');
           return false;
         }
-        if (_emailController.text.trim().isEmpty ||
-            !_isValidEmail(_emailController.text)) {
-          _showError('Please enter a valid email address');
+        final emailError = SecurityService.validateEmail(_emailController.text);
+        if (emailError != null) {
+          _showError(emailError);
           return false;
         }
-        if (_passwordController.text.length < 6) {
-          _showError('Password must be at least 6 characters');
+
+        final passwordError = SecurityService.validatePassword(
+          _passwordController.text,
+        );
+        if (passwordError != null) {
+          _showError(passwordError);
           return false;
         }
+
         if (_passwordController.text != _confirmPasswordController.text) {
           _showError('Passwords do not match');
           return false;
@@ -879,6 +885,7 @@ class _SellerRegistrationScreenState
           ),
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
+          validator: (value) => SecurityService.validateEmail(value),
         ),
         SizedBox(height: AppDesignSystem.spaceMD),
 
@@ -902,6 +909,7 @@ class _SellerRegistrationScreenState
           ),
           obscureText: _obscurePassword,
           textInputAction: TextInputAction.next,
+          validator: (value) => SecurityService.validatePassword(value),
         ),
         SizedBox(height: AppDesignSystem.spaceMD),
 
@@ -929,6 +937,15 @@ class _SellerRegistrationScreenState
           ),
           obscureText: _obscureConfirmPassword,
           textInputAction: TextInputAction.done,
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please confirm your password';
+            }
+            if (value != _passwordController.text) {
+              return 'Passwords do not match';
+            }
+            return null;
+          },
         ),
       ],
     );
