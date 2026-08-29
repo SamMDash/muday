@@ -177,6 +177,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onTap: () => context.push('/country-region'),
                       ),
                       _buildSettingItem(
+                        icon: Icons.straighten_rounded,
+                        title: 'Size Guide',
+                        subtitle: 'Measure and share your size with sellers',
+                        onTap: () => context.push('/size-guide'),
+                      ),
+                      _buildSettingItem(
                         icon: Icons.screen_lock_portrait_outlined,
                         title: 'Screen Capture Demo',
                         subtitle: 'Verify iPhone screen-capture protection',
