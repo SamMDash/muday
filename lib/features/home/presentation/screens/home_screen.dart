@@ -81,13 +81,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     const appDescription =
         'Discover MUDAY for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
 
-    await SharePlus.instance.share(
-      ShareParams(
-        text: '$appDescription\n\nDownload the app: ${SupabaseConfig.playStoreUrl}',
-        subject: 'Discover MUDAY',
-        uri: Uri.parse(SupabaseConfig.playStoreUrl),
-      ),
-    );
+    final shareUri = Uri.tryParse(SupabaseConfig.playStoreUrl);
+    final shareText =
+        '$appDescription\n\nDownload the app: ${SupabaseConfig.playStoreUrl}';
+
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: 'Discover MUDAY',
+          uri: shareUri,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to share the app right now. Please try again.'),
+        ),
+      );
+    }
   }
 
   Future<void> _openRegistrationFeeGate() async {

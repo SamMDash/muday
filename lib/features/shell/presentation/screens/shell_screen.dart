@@ -133,17 +133,25 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       shareUrls.add(SupabaseConfig.appStoreUrl);
     }
 
+    final shareUri = Uri.tryParse(shareUrls.first);
     final shareText = shareUrls.length > 1
         ? 'Download MUDAY on the App Store and Google Play:\n${shareUrls.join('\n')}'
         : 'Download MUDAY: ${shareUrls.first}';
 
-    await SharePlus.instance.share(
-      ShareParams(
-        text: shareText,
-        subject: 'Download MUDAY',
-        uri: Uri.parse(shareUrls.first),
-      ),
-    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: 'Download MUDAY',
+          uri: shareUri,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to share the app right now. Please try again.')),
+      );
+    }
   }
 
   Widget? _buildFloatingActionButton() {

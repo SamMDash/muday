@@ -102,16 +102,25 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Future<void> _shareProduct(Product product) async {
     final appShareUrl = _buildProductAppShareUrl(product);
     final webShareUrl = _buildProductWebShareUrl(product);
+    final appUri = Uri.tryParse(appShareUrl);
+    final webUri = Uri.tryParse(webShareUrl);
     final shareText =
         'Check out ${product.name} on MUDAY.\n\nOpen in the app: $appShareUrl\n\nWeb: $webShareUrl';
 
-    await SharePlus.instance.share(
-      ShareParams(
-        text: shareText,
-        subject: 'Check out ${product.name} on MUDAY',
-        uri: Uri.parse(appShareUrl),
-      ),
-    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: 'Check out ${product.name} on MUDAY',
+          uri: (appUri != null && appUri.scheme == 'https') ? appUri : webUri,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to share this product right now. Please try again.')),
+      );
+    }
   }
 
   @override
