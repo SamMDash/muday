@@ -163,8 +163,8 @@ class Product {
       imageUrl,
     ];
     for (final candidate in candidates) {
-      final normalized = candidate.trim();
-      if (normalized.isNotEmpty) {
+      final normalized = candidate?.trim();
+      if (normalized != null && normalized.isNotEmpty) {
         return normalizeImageUrlForDisplay(normalized);
       }
     }
