@@ -130,6 +130,10 @@ class _ProfessionalAnalyticsDashboardState
         paymentMethods: paymentM,
       );
 
+      final userEngagementList = (data['engagementData'] as List? ?? [])
+          .map((e) => UserEngagement.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+
       final userAnalytics = UserAnalytics(
         totalUsers: summary['totalUsers'] is int ? summary['totalUsers'] : 0,
         activeUsers: summary['activeUsers'] is int ? summary['activeUsers'] : 0,
@@ -142,7 +146,7 @@ class _ProfessionalAnalyticsDashboardState
         userGrowth: 14.2,
         bounceRate: 26.4,
         averageSessionDuration: const Duration(minutes: 4, seconds: 35),
-        engagementData: [],
+        engagementData: userEngagementList,
         trafficSources: trafficSources,
       );
 
@@ -1379,6 +1383,12 @@ class _ProfessionalAnalyticsDashboardState
             ),
             const SizedBox(height: 20),
 
+            // User Registration Growth Chart
+            if (user.engagementData.isNotEmpty) ...[
+              _buildUserGrowthChart(user),
+              const SizedBox(height: 20),
+            ],
+
             // User Role Distribution Card
             _buildUserRolesCard(user),
             const SizedBox(height: 20),
@@ -1387,6 +1397,63 @@ class _ProfessionalAnalyticsDashboardState
             _buildTrafficSourcesCard(user),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildUserGrowthChart(UserAnalytics user) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade100),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'New User Registrations',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Daily customer onboarding and platform adoption',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 200,
+            child: SfCartesianChart(
+              margin: EdgeInsets.zero,
+              plotAreaBorderWidth: 0,
+              primaryXAxis: DateTimeAxis(
+                majorGridLines: const MajorGridLines(width: 0),
+                dateFormat: DateFormat('MM/dd'),
+              ),
+              primaryYAxis: NumericAxis(
+                interval: 1,
+                axisLine: const AxisLine(width: 0),
+                majorTickLines: const MajorTickLines(size: 0),
+                majorGridLines: MajorGridLines(
+                  color: Colors.grey.shade100,
+                  dashArray: const <double>[4, 4],
+                ),
+              ),
+              tooltipBehavior: TooltipBehavior(enable: true),
+              series: <CartesianSeries>[
+                ColumnSeries<UserEngagement, DateTime>(
+                  name: 'Signups',
+                  dataSource: user.engagementData,
+                  xValueMapper: (UserEngagement e, _) => e.date,
+                  yValueMapper: (UserEngagement e, _) => e.uniqueUsers,
+                  color: Colors.purple.shade400,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
