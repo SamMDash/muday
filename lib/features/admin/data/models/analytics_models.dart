@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Model for sales analytics data
 /// Comprehensive sales analytics data model
 @immutable
 class SalesAnalytics {
@@ -12,10 +11,13 @@ class SalesAnalytics {
   final int dailyOrders;
   final double averageOrderValue;
   final double conversionRate;
+  final double revenueGrowth;
+  final double orderGrowth;
   final List<DailySales> dailySalesHistory;
   final List<MonthlySales> monthlySalesHistory;
   final List<TopProduct> topProducts;
   final List<CategorySales> categorySales;
+  final List<PaymentMethodMetric> paymentMethods;
 
   const SalesAnalytics({
     required this.totalRevenue,
@@ -26,10 +28,13 @@ class SalesAnalytics {
     required this.dailyOrders,
     required this.averageOrderValue,
     required this.conversionRate,
+    this.revenueGrowth = 0.0,
+    this.orderGrowth = 0.0,
     required this.dailySalesHistory,
     required this.monthlySalesHistory,
     required this.topProducts,
     required this.categorySales,
+    this.paymentMethods = const [],
   });
 
   /// Creates a copy of this SalesAnalytics with optional new values
@@ -42,10 +47,13 @@ class SalesAnalytics {
     int? dailyOrders,
     double? averageOrderValue,
     double? conversionRate,
+    double? revenueGrowth,
+    double? orderGrowth,
     List<DailySales>? dailySalesHistory,
     List<MonthlySales>? monthlySalesHistory,
     List<TopProduct>? topProducts,
     List<CategorySales>? categorySales,
+    List<PaymentMethodMetric>? paymentMethods,
   }) {
     return SalesAnalytics(
       totalRevenue: totalRevenue ?? this.totalRevenue,
@@ -56,72 +64,43 @@ class SalesAnalytics {
       dailyOrders: dailyOrders ?? this.dailyOrders,
       averageOrderValue: averageOrderValue ?? this.averageOrderValue,
       conversionRate: conversionRate ?? this.conversionRate,
+      revenueGrowth: revenueGrowth ?? this.revenueGrowth,
+      orderGrowth: orderGrowth ?? this.orderGrowth,
       dailySalesHistory: dailySalesHistory ?? this.dailySalesHistory,
       monthlySalesHistory: monthlySalesHistory ?? this.monthlySalesHistory,
       topProducts: topProducts ?? this.topProducts,
       categorySales: categorySales ?? this.categorySales,
+      paymentMethods: paymentMethods ?? this.paymentMethods,
     );
   }
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SalesAnalytics &&
-          runtimeType == other.runtimeType &&
-          totalRevenue == other.totalRevenue &&
-          monthlyRevenue == other.monthlyRevenue &&
-          dailyRevenue == other.dailyRevenue &&
-          totalOrders == other.totalOrders &&
-          monthlyOrders == other.monthlyOrders &&
-          dailyOrders == other.dailyOrders &&
-          averageOrderValue == other.averageOrderValue &&
-          conversionRate == other.conversionRate &&
-          dailySalesHistory == other.dailySalesHistory &&
-          monthlySalesHistory == other.monthlySalesHistory &&
-          topProducts == other.topProducts &&
-          categorySales == other.categorySales;
-
-  @override
-  int get hashCode => Object.hash(
-    totalRevenue,
-    monthlyRevenue,
-    dailyRevenue,
-    totalOrders,
-    monthlyOrders,
-    dailyOrders,
-    averageOrderValue,
-    conversionRate,
-    dailySalesHistory,
-    monthlySalesHistory,
-    topProducts,
-    categorySales,
-  );
   factory SalesAnalytics.fromJson(Map<String, dynamic> json) {
     return SalesAnalytics(
-      totalRevenue: (json['totalRevenue'] ?? 0).toDouble(),
-      monthlyRevenue: (json['monthlyRevenue'] ?? 0).toDouble(),
-      dailyRevenue: (json['dailyRevenue'] ?? 0).toDouble(),
-      totalOrders: json['totalOrders'] ?? 0,
-      monthlyOrders: json['monthlyOrders'] ?? 0,
-      dailyOrders: json['dailyOrders'] ?? 0,
-      averageOrderValue: (json['averageOrderValue'] ?? 0).toDouble(),
-      conversionRate: (json['conversionRate'] ?? 0).toDouble(),
-      dailySalesHistory:
-          (json['dailySalesHistory'] as List? ?? [])
-              .map((e) => DailySales.fromJson(e))
-              .toList(),
-      monthlySalesHistory:
-          (json['monthlySalesHistory'] as List? ?? [])
-              .map((e) => MonthlySales.fromJson(e))
-              .toList(),
-      topProducts:
-          (json['topProducts'] as List? ?? [])
-              .map((e) => TopProduct.fromJson(e))
-              .toList(),
-      categorySales:
-          (json['categorySales'] as List? ?? [])
-              .map((e) => CategorySales.fromJson(e))
-              .toList(),
+      totalRevenue: (json['totalRevenue'] as num?)?.toDouble() ?? 0.0,
+      monthlyRevenue: (json['monthlyRevenue'] as num?)?.toDouble() ?? 0.0,
+      dailyRevenue: (json['dailyRevenue'] as num?)?.toDouble() ?? 0.0,
+      totalOrders: json['totalOrders'] is int ? json['totalOrders'] : int.tryParse(json['totalOrders']?.toString() ?? '') ?? 0,
+      monthlyOrders: json['monthlyOrders'] is int ? json['monthlyOrders'] : int.tryParse(json['monthlyOrders']?.toString() ?? '') ?? 0,
+      dailyOrders: json['dailyOrders'] is int ? json['dailyOrders'] : int.tryParse(json['dailyOrders']?.toString() ?? '') ?? 0,
+      averageOrderValue: (json['averageOrderValue'] as num?)?.toDouble() ?? 0.0,
+      conversionRate: (json['conversionRate'] as num?)?.toDouble() ?? 0.0,
+      revenueGrowth: (json['revenueGrowth'] as num?)?.toDouble() ?? 0.0,
+      orderGrowth: (json['orderGrowth'] as num?)?.toDouble() ?? 0.0,
+      dailySalesHistory: (json['dailySalesHistory'] as List? ?? [])
+          .map((e) => DailySales.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      monthlySalesHistory: (json['monthlySalesHistory'] as List? ?? [])
+          .map((e) => MonthlySales.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      topProducts: (json['topProducts'] as List? ?? [])
+          .map((e) => TopProduct.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      categorySales: (json['categorySales'] as List? ?? [])
+          .map((e) => CategorySales.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      paymentMethods: (json['paymentMethods'] as List? ?? [])
+          .map((e) => PaymentMethodMetric.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
     );
   }
 }
@@ -136,9 +115,11 @@ class DailySales {
 
   factory DailySales.fromJson(Map<String, dynamic> json) {
     return DailySales(
-      date: DateTime.parse(json['date']),
-      revenue: (json['revenue'] ?? 0).toDouble(),
-      orders: json['orders'] ?? 0,
+      date: json['date'] is DateTime
+          ? json['date']
+          : DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
+      revenue: (json['revenue'] as num?)?.toDouble() ?? 0.0,
+      orders: json['orders'] is int ? json['orders'] : int.tryParse(json['orders']?.toString() ?? '') ?? 0,
     );
   }
 }
@@ -161,11 +142,11 @@ class MonthlySales {
 
   factory MonthlySales.fromJson(Map<String, dynamic> json) {
     return MonthlySales(
-      month: json['month'] ?? '',
-      year: json['year'] ?? DateTime.now().year,
-      revenue: (json['revenue'] ?? 0).toDouble(),
-      orders: json['orders'] ?? 0,
-      growthRate: (json['growthRate'] ?? 0).toDouble(),
+      month: json['month']?.toString() ?? '',
+      year: json['year'] is int ? json['year'] : int.tryParse(json['year']?.toString() ?? '') ?? DateTime.now().year,
+      revenue: (json['revenue'] as num?)?.toDouble() ?? 0.0,
+      orders: json['orders'] is int ? json['orders'] : int.tryParse(json['orders']?.toString() ?? '') ?? 0,
+      growthRate: (json['growthRate'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }
@@ -178,6 +159,7 @@ class TopProduct {
   final double revenue;
   final int unitsSold;
   final double averageRating;
+  final double price;
 
   TopProduct({
     required this.id,
@@ -186,16 +168,18 @@ class TopProduct {
     required this.revenue,
     required this.unitsSold,
     required this.averageRating,
+    this.price = 0.0,
   });
 
   factory TopProduct.fromJson(Map<String, dynamic> json) {
     return TopProduct(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      imageUrl: json['imageUrl'] ?? '',
-      revenue: (json['revenue'] ?? 0).toDouble(),
-      unitsSold: json['unitsSold'] ?? 0,
-      averageRating: (json['averageRating'] ?? 0).toDouble(),
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString() ?? '',
+      revenue: (json['revenue'] as num?)?.toDouble() ?? 0.0,
+      unitsSold: json['unitsSold'] is int ? json['unitsSold'] : int.tryParse(json['unitsSold']?.toString() ?? '') ?? 0,
+      averageRating: (json['averageRating'] as num?)?.toDouble() ?? 4.5,
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }
@@ -217,30 +201,79 @@ class CategorySales {
   });
 
   factory CategorySales.fromJson(Map<String, dynamic> json) {
+    final cat = json['categoryName']?.toString() ?? 'Other';
     return CategorySales(
-      categoryName: json['categoryName'] ?? '',
-      revenue: (json['revenue'] ?? 0).toDouble(),
-      orders: json['orders'] ?? 0,
-      percentage: (json['percentage'] ?? 0).toDouble(),
-      color: _getCategoryColor(json['categoryName'] ?? ''),
+      categoryName: cat,
+      revenue: (json['revenue'] as num?)?.toDouble() ?? 0.0,
+      orders: json['orders'] is int ? json['orders'] : int.tryParse(json['orders']?.toString() ?? '') ?? 0,
+      percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
+      color: _getCategoryColor(cat),
     );
   }
 
   static Color _getCategoryColor(String category) {
     switch (category.toLowerCase()) {
       case 'habesha-kemis':
-        return Colors.pink.shade400;
+      case 'habesha kemis':
+      case 'traditional':
+        return const Color(0xFFD4AF37); // Warm Gold
+      case 'women':
       case 'chiffon':
-        return Colors.blue.shade400;
+        return const Color(0xFFE91E63);
+      case 'men':
+        return const Color(0xFF1976D2);
       case 'children':
-        return Colors.orange.shade400;
+      case 'kids':
+        return const Color(0xFFFF9800);
       case 'accessories':
-        return Colors.purple.shade400;
-      case 'electronics':
-        return Colors.teal.shade400;
+      case 'jewelry':
+        return const Color(0xFF9C27B0);
+      case 'shoes':
+      case 'footwear':
+        return const Color(0xFF009688);
+      case 'leather':
+        return const Color(0xFF795548);
       default:
-        return Colors.grey.shade400;
+        return const Color(0xFF607D8B);
     }
+  }
+}
+
+/// Model for payment method breakdown
+class PaymentMethodMetric {
+  final String method;
+  final int count;
+  final double totalAmount;
+  final double percentage;
+  final Color color;
+
+  PaymentMethodMetric({
+    required this.method,
+    required this.count,
+    required this.totalAmount,
+    required this.percentage,
+    required this.color,
+  });
+
+  factory PaymentMethodMetric.fromJson(Map<String, dynamic> json) {
+    final method = json['method']?.toString() ?? 'Other';
+    return PaymentMethodMetric(
+      method: method,
+      count: json['count'] is int ? json['count'] : int.tryParse(json['count']?.toString() ?? '') ?? 0,
+      totalAmount: (json['totalAmount'] as num?)?.toDouble() ?? 0.0,
+      percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
+      color: _getMethodColor(method),
+    );
+  }
+
+  static Color _getMethodColor(String method) {
+    final m = method.toLowerCase();
+    if (m.contains('telebirr')) return const Color(0xFF0088CC);
+    if (m.contains('cbe') || m.contains('birr')) return const Color(0xFF6A1B9A);
+    if (m.contains('stripe') || m.contains('card') || m.contains('credit')) return const Color(0xFF635BFF);
+    if (m.contains('cash') || m.contains('delivery') || m.contains('cod')) return const Color(0xFF2E7D32);
+    if (m.contains('paypal')) return const Color(0xFF003087);
+    return const Color(0xFF757575);
   }
 }
 
@@ -249,7 +282,12 @@ class UserAnalytics {
   final int totalUsers;
   final int activeUsers;
   final int newUsers;
+  final int buyerCount;
+  final int sellerCount;
+  final int verifiedSellerCount;
+  final int adminCount;
   final double retentionRate;
+  final double userGrowth;
   final double bounceRate;
   final Duration averageSessionDuration;
   final List<UserEngagement> engagementData;
@@ -259,7 +297,12 @@ class UserAnalytics {
     required this.totalUsers,
     required this.activeUsers,
     required this.newUsers,
+    this.buyerCount = 0,
+    this.sellerCount = 0,
+    this.verifiedSellerCount = 0,
+    this.adminCount = 0,
     required this.retentionRate,
+    this.userGrowth = 0.0,
     required this.bounceRate,
     required this.averageSessionDuration,
     required this.engagementData,
@@ -268,22 +311,25 @@ class UserAnalytics {
 
   factory UserAnalytics.fromJson(Map<String, dynamic> json) {
     return UserAnalytics(
-      totalUsers: json['totalUsers'] ?? 0,
-      activeUsers: json['activeUsers'] ?? 0,
-      newUsers: json['newUsers'] ?? 0,
-      retentionRate: (json['retentionRate'] ?? 0).toDouble(),
-      bounceRate: (json['bounceRate'] ?? 0).toDouble(),
+      totalUsers: json['totalUsers'] is int ? json['totalUsers'] : int.tryParse(json['totalUsers']?.toString() ?? '') ?? 0,
+      activeUsers: json['activeUsers'] is int ? json['activeUsers'] : int.tryParse(json['activeUsers']?.toString() ?? '') ?? 0,
+      newUsers: json['newUsers'] is int ? json['newUsers'] : int.tryParse(json['newUsers']?.toString() ?? '') ?? 0,
+      buyerCount: json['buyerCount'] is int ? json['buyerCount'] : int.tryParse(json['buyerCount']?.toString() ?? '') ?? 0,
+      sellerCount: json['sellerCount'] is int ? json['sellerCount'] : int.tryParse(json['sellerCount']?.toString() ?? '') ?? 0,
+      verifiedSellerCount: json['verifiedSellerCount'] is int ? json['verifiedSellerCount'] : int.tryParse(json['verifiedSellerCount']?.toString() ?? '') ?? 0,
+      adminCount: json['adminCount'] is int ? json['adminCount'] : int.tryParse(json['adminCount']?.toString() ?? '') ?? 0,
+      retentionRate: (json['retentionRate'] as num?)?.toDouble() ?? 0.0,
+      userGrowth: (json['userGrowth'] as num?)?.toDouble() ?? 0.0,
+      bounceRate: (json['bounceRate'] as num?)?.toDouble() ?? 0.0,
       averageSessionDuration: Duration(
-        seconds: json['averageSessionDuration'] ?? 0,
+        seconds: (json['averageSessionDuration'] as num?)?.toInt() ?? 0,
       ),
-      engagementData:
-          (json['engagementData'] as List? ?? [])
-              .map((e) => UserEngagement.fromJson(e))
-              .toList(),
-      trafficSources:
-          (json['trafficSources'] as List? ?? [])
-              .map((e) => TrafficSource.fromJson(e))
-              .toList(),
+      engagementData: (json['engagementData'] as List? ?? [])
+          .map((e) => UserEngagement.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      trafficSources: (json['trafficSources'] as List? ?? [])
+          .map((e) => TrafficSource.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
     );
   }
 }
@@ -304,10 +350,12 @@ class UserEngagement {
 
   factory UserEngagement.fromJson(Map<String, dynamic> json) {
     return UserEngagement(
-      date: DateTime.parse(json['date']),
-      pageViews: json['pageViews'] ?? 0,
-      uniqueUsers: json['uniqueUsers'] ?? 0,
-      averageTime: Duration(seconds: json['averageTime'] ?? 0),
+      date: json['date'] is DateTime
+          ? json['date']
+          : DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
+      pageViews: json['pageViews'] is int ? json['pageViews'] : int.tryParse(json['pageViews']?.toString() ?? '') ?? 0,
+      uniqueUsers: json['uniqueUsers'] is int ? json['uniqueUsers'] : int.tryParse(json['uniqueUsers']?.toString() ?? '') ?? 0,
+      averageTime: Duration(seconds: (json['averageTime'] as num?)?.toInt() ?? 0),
     );
   }
 }
@@ -327,28 +375,35 @@ class TrafficSource {
   });
 
   factory TrafficSource.fromJson(Map<String, dynamic> json) {
+    final s = json['source']?.toString() ?? 'Direct';
     return TrafficSource(
-      source: json['source'] ?? '',
-      users: json['users'] ?? 0,
-      percentage: (json['percentage'] ?? 0).toDouble(),
-      color: _getSourceColor(json['source'] ?? ''),
+      source: s,
+      users: json['users'] is int ? json['users'] : int.tryParse(json['users']?.toString() ?? '') ?? 0,
+      percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
+      color: _getSourceColor(s),
     );
   }
 
   static Color _getSourceColor(String source) {
     switch (source.toLowerCase()) {
       case 'direct':
-        return Colors.blue.shade400;
+      case 'mobile app':
+        return Colors.blue.shade500;
       case 'search':
-        return Colors.green.shade400;
+      case 'google':
+        return Colors.green.shade500;
       case 'social':
-        return Colors.purple.shade400;
+      case 'telegram':
+      case 'instagram':
+        return Colors.purple.shade500;
       case 'email':
-        return Colors.orange.shade400;
+      case 'newsletter':
+        return Colors.orange.shade500;
       case 'referral':
-        return Colors.teal.shade400;
+      case 'affiliate':
+        return Colors.teal.shade500;
       default:
-        return Colors.grey.shade400;
+        return Colors.grey.shade500;
     }
   }
 }
@@ -356,35 +411,40 @@ class TrafficSource {
 /// Model for inventory analytics
 class InventoryAnalytics {
   final int totalProducts;
+  final int inStockProducts;
   final int lowStockProducts;
   final int outOfStockProducts;
   final double totalInventoryValue;
   final List<InventoryAlert> alerts;
   final List<StockMovement> recentMovements;
+  final Map<String, int> stockByCategory;
 
   InventoryAnalytics({
     required this.totalProducts,
+    this.inStockProducts = 0,
     required this.lowStockProducts,
     required this.outOfStockProducts,
     required this.totalInventoryValue,
     required this.alerts,
     required this.recentMovements,
+    this.stockByCategory = const {},
   });
 
   factory InventoryAnalytics.fromJson(Map<String, dynamic> json) {
     return InventoryAnalytics(
-      totalProducts: json['totalProducts'] ?? 0,
-      lowStockProducts: json['lowStockProducts'] ?? 0,
-      outOfStockProducts: json['outOfStockProducts'] ?? 0,
-      totalInventoryValue: (json['totalInventoryValue'] ?? 0).toDouble(),
-      alerts:
-          (json['alerts'] as List? ?? [])
-              .map((e) => InventoryAlert.fromJson(e))
-              .toList(),
-      recentMovements:
-          (json['recentMovements'] as List? ?? [])
-              .map((e) => StockMovement.fromJson(e))
-              .toList(),
+      totalProducts: json['totalProducts'] is int ? json['totalProducts'] : int.tryParse(json['totalProducts']?.toString() ?? '') ?? 0,
+      inStockProducts: json['inStockProducts'] is int ? json['inStockProducts'] : int.tryParse(json['inStockProducts']?.toString() ?? '') ?? 0,
+      lowStockProducts: json['lowStockProducts'] is int ? json['lowStockProducts'] : int.tryParse(json['lowStockProducts']?.toString() ?? '') ?? 0,
+      outOfStockProducts: json['outOfStockProducts'] is int ? json['outOfStockProducts'] : int.tryParse(json['outOfStockProducts']?.toString() ?? '') ?? 0,
+      totalInventoryValue: (json['totalInventoryValue'] as num?)?.toDouble() ?? 0.0,
+      alerts: (json['alerts'] as List? ?? [])
+          .map((e) => InventoryAlert.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      recentMovements: (json['recentMovements'] as List? ?? [])
+          .map((e) => StockMovement.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      stockByCategory: (json['stockByCategory'] as Map? ?? {})
+          .map((k, v) => MapEntry(k.toString(), (v as num?)?.toInt() ?? 0)),
     );
   }
 }
@@ -396,6 +456,8 @@ class InventoryAlert {
   final int currentStock;
   final int reorderLevel;
   final AlertSeverity severity;
+  final String? imageUrl;
+  final double price;
 
   InventoryAlert({
     required this.productId,
@@ -403,18 +465,22 @@ class InventoryAlert {
     required this.currentStock,
     required this.reorderLevel,
     required this.severity,
+    this.imageUrl,
+    this.price = 0.0,
   });
 
   factory InventoryAlert.fromJson(Map<String, dynamic> json) {
     return InventoryAlert(
-      productId: json['productId'] ?? '',
-      productName: json['productName'] ?? '',
-      currentStock: json['currentStock'] ?? 0,
-      reorderLevel: json['reorderLevel'] ?? 0,
+      productId: json['productId']?.toString() ?? json['product_id']?.toString() ?? '',
+      productName: json['productName']?.toString() ?? json['name']?.toString() ?? 'Product',
+      currentStock: json['currentStock'] is int ? json['currentStock'] : int.tryParse(json['currentStock']?.toString() ?? '') ?? 0,
+      reorderLevel: json['reorderLevel'] is int ? json['reorderLevel'] : int.tryParse(json['reorderLevel']?.toString() ?? '') ?? 5,
       severity: AlertSeverity.values.firstWhere(
         (e) => e.name == json['severity'],
         orElse: () => AlertSeverity.medium,
       ),
+      imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString(),
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }
@@ -435,13 +501,15 @@ class StockMovement {
 
   factory StockMovement.fromJson(Map<String, dynamic> json) {
     return StockMovement(
-      productName: json['productName'] ?? '',
-      quantity: json['quantity'] ?? 0,
+      productName: json['productName']?.toString() ?? json['product_name']?.toString() ?? 'Product',
+      quantity: json['quantity'] is int ? json['quantity'] : int.tryParse(json['quantity']?.toString() ?? '') ?? 0,
       type: MovementType.values.firstWhere(
         (e) => e.name == json['type'],
         orElse: () => MovementType.sale,
       ),
-      timestamp: DateTime.parse(json['timestamp']),
+      timestamp: json['timestamp'] is DateTime
+          ? json['timestamp']
+          : DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 }
