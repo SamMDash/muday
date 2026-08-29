@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/features/auth/services/auth_service.dart';
 
 final logger = Logger();
 
-class EmailConfirmationScreen extends ConsumerStatefulWidget {
+class EmailConfirmationScreen extends StatefulWidget {
   final String email;
   final bool isSeller;
 
@@ -18,12 +16,12 @@ class EmailConfirmationScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<EmailConfirmationScreen> createState() =>
+  State<EmailConfirmationScreen> createState() =>
       _EmailConfirmationScreenState();
 }
 
 class _EmailConfirmationScreenState
-    extends ConsumerState<EmailConfirmationScreen> {
+    extends State<EmailConfirmationScreen> {
   @override
   void initState() {
     super.initState();
@@ -35,7 +33,6 @@ class _EmailConfirmationScreenState
   @override
   void dispose() {
     logger.i('EmailConfirmationScreen disposing');
-    ref.read(authServiceProvider.notifier).resetWaitingForEmailConfirmation();
     super.dispose();
   }
 
@@ -119,9 +116,6 @@ class _EmailConfirmationScreenState
                     height: 52,
                     child: FilledButton(
                       onPressed: () {
-                        ref
-                            .read(authServiceProvider.notifier)
-                            .resetWaitingForEmailConfirmation();
                         context.goNamed('login');
                       },
                       style: FilledButton.styleFrom(
@@ -143,9 +137,6 @@ class _EmailConfirmationScreenState
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () {
-                      ref
-                          .read(authServiceProvider.notifier)
-                          .resetWaitingForEmailConfirmation();
                       context.pop();
                     },
                     child: Text(
