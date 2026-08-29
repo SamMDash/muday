@@ -1,17 +1,14 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
-import 'package:zemen/features/auth/utils/token_storage.dart';
-import 'package:zemen/app/config/config.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:zemen/features/orders/services/order_service.dart';
 
 class Order {
-  final int id;
+  final String id;
   final String date;
   final double total;
   final List<Map<String, dynamic>> items;
-  final String originalId; // Stores the original MongoDB ID
   final String? status; // Added status field
 
   Order({
@@ -19,7 +16,6 @@ class Order {
     required this.date,
     required this.total,
     required this.items,
-    required this.originalId,
     this.status,
   });
 
@@ -29,7 +25,6 @@ class Order {
       'date': date,
       'total': total,
       'items': items,
-      'originalId': originalId,
       'status': status,
     };
   }
@@ -40,7 +35,6 @@ class Order {
       date: json['date'],
       total: json['total'],
       items: List<Map<String, dynamic>>.from(json['items']),
-      originalId: json['originalId'],
       status: json['status'],
     );
   }
@@ -149,74 +143,27 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   }
 
   Future<void> fetchFromApi() async {
-    final token = await TokenStorage.getToken();
-
-    if (token == null) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Authentication required',
-      );
-      return;
-    }
-
-    final response = await http
-        .get(
-          Uri.parse('${ApiConfig.ordersUrl}/my/orders'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-        )
-        .timeout(
-          const Duration(seconds: ApiConfig.timeoutSeconds),
-          onTimeout: () {
-            throw Exception('Connection timeout. Please try again.');
-          },
-        );
-    if (response.statusCode == 200) {
-      final responseData = json.decode(response.body);
-      final List<dynamic> ordersData = responseData['orders'] ?? responseData;
-
-      // Convert API response to Order objects
-      final orders =
-          ordersData.map((orderData) {
-            // Store the original MongoDB ID as a string for navigation to order details
-            final originalId = orderData['_id'].toString();
-
-            // Convert server data format to our Order model
-            return Order(
-              id: int.parse(
-                orderData['_id'].toString().substring(0, 8),
-                radix: 16,
+    final supabaseOrders = await OrderService().getMyOrders();
+    final orders =
+        supabaseOrders
+            .map(
+              (order) => Order(
+                id: order.id,
+                date: order.createdAt.toIso8601String(),
+                total: order.totalPrice,
+                items: order.orderItems.map((item) => item.toJson()).toList(),
+                status: order.status,
               ),
-              date: orderData['createdAt'] ?? DateTime.now().toIso8601String(),
-              total: (orderData['totalPrice'] as num?)?.toDouble() ?? 0.0,
-              items:
-                  (orderData['orderItems'] as List<dynamic>)
-                      .map((item) => item as Map<String, dynamic>)
-                      .toList(),
-              originalId: originalId,
-              status: orderData['status']?.toString(),
-            );
-          }).toList();
+            )
+            .toList();
 
-      state = state.copyWith(
-        orders: orders,
-        isLoading: false,
-        lastFetched: DateTime.now(),
-        error: null,
-      );
-
-      // Save to local storage for offline access
-      _saveToLocalStorage(orders);
-    } else if (response.statusCode == 401) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Session expired temporarily. Retrying automatically.',
-      );
-    } else {
-      throw Exception('Failed to fetch order history: ${response.statusCode}');
-    }
+    state = state.copyWith(
+      orders: orders,
+      isLoading: false,
+      lastFetched: DateTime.now(),
+      error: null,
+    );
+    await _saveToLocalStorage(orders);
   }
 
   Future<void> _loadFromLocalStorage() async {
@@ -281,26 +228,17 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     }
   }
 
-  Future<void> removeOrder(int orderId) async {
+  Future<void> removeOrder(String orderId) async {
     final updatedOrders = [...state.orders];
     updatedOrders.removeWhere((order) => order.id == orderId);
     state = state.copyWith(orders: updatedOrders);
     await _saveToLocalStorage(updatedOrders);
   }
 
-  // Get a specific order by its ID
-  Order? getOrderById(int orderId) {
+  // Get a specific order by its Supabase UUID.
+  Order? getOrderById(String orderId) {
     try {
       return state.orders.firstWhere((order) => order.id == orderId);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  // Get a specific order by its original MongoDB ID
-  Order? getOrderByOriginalId(String originalId) {
-    try {
-      return state.orders.firstWhere((order) => order.originalId == originalId);
     } catch (e) {
       return null;
     }

@@ -68,9 +68,7 @@ class OrderModel {
       final rawItems = json['orderItems'] ?? json['order_items'];
       if (rawItems != null && rawItems is List) {
         items =
-            rawItems
-                .map((itemJson) => OrderItem.fromJson(itemJson))
-                .toList();
+            rawItems.map((itemJson) => OrderItem.fromJson(itemJson)).toList();
       }
 
       // Parse dates - handle various formats safely
@@ -123,29 +121,36 @@ class OrderModel {
       }
 
       return OrderModel(
-        id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+        id: json['id']?.toString() ?? '',
         orderItems: items,
-        paymentMethod: json['paymentMethod'] ?? json['payment_method'] ?? 'Not specified',
+        paymentMethod:
+            json['paymentMethod'] ?? json['payment_method'] ?? 'Not specified',
         paymentResult:
             (json['paymentResult'] ?? json['payment_result']) != null
-                ? PaymentResult.fromJson(json['paymentResult'] ?? json['payment_result'])
+                ? PaymentResult.fromJson(
+                  json['paymentResult'] ?? json['payment_result'],
+                )
                 : null,
         taxPrice: _parseDouble(json['taxPrice'] ?? json['tax_price'], 0.0),
-        totalPrice: _parseDouble(json['totalPrice'] ?? json['total_price'], 0.0),
+        totalPrice: _parseDouble(
+          json['totalPrice'] ?? json['total_price'],
+          0.0,
+        ),
         isPaid: json['isPaid'] ?? json['is_paid'] ?? false,
         paidAt: paidAt,
         isDelivered: json['isDelivered'] ?? json['is_delivered'] ?? false,
         deliveredAt: deliveredAt,
         createdAt: createdAt,
         status: status,
-        trackingNumber: (json['trackingNumber'] ?? json['tracking_number'])?.toString(),
+        trackingNumber:
+            (json['trackingNumber'] ?? json['tracking_number'])?.toString(),
       );
     } catch (e) {
       // Log the error for debugging but return a valid object
       _logger.warning('Error parsing OrderModel: $e');
       // Return a minimal valid object
       return OrderModel(
-        id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+        id: json['id']?.toString() ?? '',
         orderItems: [],
         paymentMethod: 'Not specified',
         taxPrice: 0.0,
@@ -175,7 +180,7 @@ class OrderModel {
   // Method to convert OrderModel to JSON
   Map<String, dynamic> toJson() {
     return {
-      '_id': id,
+      'id': id,
       'orderItems': orderItems.map((item) => item.toJson()).toList(),
       'paymentMethod': paymentMethod,
       'paymentResult': paymentResult?.toJson(),
@@ -249,7 +254,7 @@ class OrderItem {
   factory OrderItem.fromJson(Map<String, dynamic> json) {
     try {
       return OrderItem(
-        id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
+        id: json['id']?.toString() ?? '',
         name: json['name']?.toString() ?? 'Unknown Item',
         qty: int.tryParse(json['qty']?.toString() ?? '') ?? 1,
         image: json['image']?.toString() ?? '',
@@ -272,7 +277,7 @@ class OrderItem {
   // Method to convert OrderItem to JSON
   Map<String, dynamic> toJson() {
     return {
-      '_id': id,
+      'id': id,
       'name': name,
       'qty': qty,
       'image': image,

@@ -9,8 +9,6 @@ import 'package:zemen/features/orders/presentation/screens/order_details_screen.
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class OrderTrackingScreen extends ConsumerStatefulWidget {
@@ -29,17 +27,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   StreamSubscription<OrderModel>? _orderSubscription;
-  final MapController _mapController = MapController();
-
-  // Mock delivery location - would be replaced with real tracking data in production
-  final LatLng _deliveryLocation = LatLng(37.7749, -122.4194); // San Francisco
-  final LatLng _warehouseLocation = LatLng(37.3382, -121.8863); // San Jose
-  LatLng? _courierLocation;
-
-  // Estimated delivery times - would come from backend in real app
-  DateTime? _estimatedDeliveryDate;
-  String _deliveryTimeRemaining = '';
-
   // Order tracking statuses (would be synced with backend in real app)
   final List<OrderTrackingStatus> _trackingStatuses = [
     OrderTrackingStatus(
@@ -91,19 +78,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     _loadOrderDetails();
     _startOrderTracking();
 
-    // Set up mock delivery data
-    _estimatedDeliveryDate = DateTime.now().add(const Duration(hours: 2));
-    _updateDeliveryTimeRemaining();
-    _simulateDelivery();
-
-    // Update countdown timer every minute
-    Timer.periodic(const Duration(minutes: 1), (timer) {
-      if (mounted) {
-        _updateDeliveryTimeRemaining();
-      } else {
-        timer.cancel();
-      }
-    });
   }
 
   @override
@@ -117,13 +91,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     try {
       final orderNotifier = ref.read(orderProvider.notifier);
 
-      // Check if the orderId is numeric (timestamp) and needs to be converted
-      final String orderIdToUse =
-          _isNumericId(widget.orderId)
-              ? _convertToValidObjectId(widget.orderId)
-              : widget.orderId;
-
-      final order = await orderNotifier.getOrderDetails(orderIdToUse);
+      final order = await orderNotifier.getOrderDetails(widget.orderId);
 
       if (order != null) {
         setState(() {
@@ -143,26 +111,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         _errorMessage = 'An error occurred: $error';
       });
     }
-  }
-
-  // Check if the ID is numeric (like a timestamp)
-  bool _isNumericId(String id) {
-    return int.tryParse(id) != null;
-  }
-
-  // Convert numeric IDs to a valid ObjectId format
-  String _convertToValidObjectId(String numericId) {
-    // If ID is already 24 characters, just return it
-    if (numericId.length == 24) {
-      return numericId;
-    }
-
-    // Convert to hex to match MongoDB ObjectId format
-    // MongoDB ObjectIds are 24 character hex strings
-    final String hexId = int.parse(
-      numericId,
-    ).toRadixString(16).padLeft(24, '0');
-    return hexId;
   }
 
   // Start listening for real-time order updates
@@ -212,92 +160,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       }
       _trackingStatuses.last.time = order.deliveredAt ?? DateTime.now();
     }
-  }
-
-  // Calculate and update the time remaining until delivery
-  void _updateDeliveryTimeRemaining() {
-    if (_estimatedDeliveryDate != null) {
-      final now = DateTime.now();
-      final difference = _estimatedDeliveryDate!.difference(now);
-
-      if (difference.isNegative) {
-        setState(() {
-          _deliveryTimeRemaining = 'Delivery expected soon';
-        });
-      } else {
-        final hours = difference.inHours;
-        final minutes = difference.inMinutes % 60;
-
-        setState(() {
-          _deliveryTimeRemaining = '$hours h $minutes min';
-        });
-      }
-    }
-  }
-
-  // Simulate courier movement for demo purposes
-  void _simulateDelivery() {
-    // Start at warehouse location
-    setState(() {
-      _courierLocation = _warehouseLocation;
-    });
-
-    // Update courier location every few seconds to simulate movement
-    Timer.periodic(const Duration(seconds: 3), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-
-      // If already delivered, stop updating
-      if (_order?.isDelivered == true) {
-        timer.cancel();
-        setState(() {
-          _courierLocation = _deliveryLocation;
-        });
-        return;
-      }
-
-      // Move courier location slightly closer to delivery location
-      if (_courierLocation != null) {
-        final lat =
-            _courierLocation!.latitude +
-            (_deliveryLocation.latitude - _courierLocation!.latitude) * 0.05;
-        final lng =
-            _courierLocation!.longitude +
-            (_deliveryLocation.longitude - _courierLocation!.longitude) * 0.05;
-
-        setState(() {
-          _courierLocation = LatLng(lat, lng);
-        });
-
-        // If courier is close to delivery location, mark as "out for delivery"
-        final distanceToDestination = _calculateDistance(
-          _courierLocation!,
-          _deliveryLocation,
-        );
-
-        if (distanceToDestination < 0.05) {
-          // Courier has arrived
-          timer.cancel();
-
-          // In a real app, this would be triggered by a server event
-          if (_trackingStatuses[4].isCompleted &&
-              !_trackingStatuses[5].isCompleted) {
-            setState(() {
-              _trackingStatuses[5].isCompleted = true;
-              _trackingStatuses[5].time = DateTime.now();
-            });
-          }
-        }
-      }
-    });
-  }
-
-  // Simple distance calculation for demo
-  double _calculateDistance(LatLng point1, LatLng point2) {
-    return (point1.latitude - point2.latitude).abs() +
-        (point1.longitude - point2.longitude).abs();
   }
 
   // Contact support
@@ -352,11 +214,16 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             children: [
               _buildAppBar(),
               Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
-                    : _errorMessage != null
-                    ? _buildErrorView()
-                    : _buildTrackingView(),
+                child:
+                    _isLoading
+                        ? const Center(
+                          child: CircularProgressIndicator(
+                            color: AppDesignSystem.warmGold,
+                          ),
+                        )
+                        : _errorMessage != null
+                        ? _buildErrorView()
+                        : _buildTrackingView(),
               ),
               _buildSupportSection(),
             ],
@@ -392,7 +259,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               ),
             ),
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: AppDesignSystem.warmBrown,
+                size: 20,
+              ),
               onPressed: () => Navigator.pop(context),
             ),
           ),
@@ -406,12 +277,18 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
+          const Icon(
+            Icons.error_outline,
+            color: AppDesignSystem.error,
+            size: 60,
+          ),
           const SizedBox(height: 16),
           Text(
             _errorMessage ?? 'Failed to load tracking information',
             textAlign: TextAlign.center,
-            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.error),
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.error,
+            ),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
@@ -419,7 +296,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppDesignSystem.warmGold,
               foregroundColor: Colors.black87,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             child: const Text('Try Again'),
           ),
@@ -435,9 +314,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         children: [
           // Delivery estimate card
           _buildDeliveryEstimateCard(),
-
-          // Map view
-          _buildMapView(),
 
           // Detailed tracking timeline
           _buildDetailedTrackingTimeline(),
@@ -471,7 +347,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,76 +359,45 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   children: [
                     Text(
                       'Live Status',
-                      style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: AppDesignSystem.warmBrown,
+                      ),
                     ),
                     _buildStatusBadge(currentStatus, isDelivered),
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (!isDelivered && _estimatedDeliveryDate != null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Estimated Arrival',
-                        style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Text(
-                            DateFormat('EEEE, MMM d').format(_estimatedDeliveryDate!),
-                            style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            DateFormat('h:mm a').format(_estimatedDeliveryDate!),
-                            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.7)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (_deliveryTimeRemaining.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.timer_outlined, size: 16, color: AppDesignSystem.warmBrown),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Approximately $_deliveryTimeRemaining away',
-                                style: AppDesignSystem.labelMedium.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
                 if (isDelivered && _order?.deliveredAt != null)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Completed On',
-                        style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+                        style: AppDesignSystem.labelSmall.copyWith(
+                          color: AppDesignSystem.warmBrown.withValues(
+                            alpha: 0.6,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
                           Text(
-                            DateFormat('EEEE, MMM d').format(_order!.deliveredAt!),
-                            style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w900, color: Colors.green),
+                            DateFormat(
+                              'EEEE, MMM d',
+                            ).format(_order!.deliveredAt!),
+                            style: AppDesignSystem.bodyLarge.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: Colors.green,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             DateFormat('h:mm a').format(_order!.deliveredAt!),
-                            style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green.withValues(alpha: 0.7)),
+                            style: AppDesignSystem.bodyMedium.copyWith(
+                              color: Colors.green.withValues(alpha: 0.7),
+                            ),
                           ),
                         ],
                       ),
@@ -568,10 +415,16 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isDelivered ? Colors.green.withValues(alpha: 0.1) : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+        color:
+            isDelivered
+                ? Colors.green.withValues(alpha: 0.1)
+                : AppDesignSystem.warmGold.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDelivered ? Colors.green.withValues(alpha: 0.3) : AppDesignSystem.warmGold.withValues(alpha: 0.3),
+          color:
+              isDelivered
+                  ? Colors.green.withValues(alpha: 0.3)
+                  : AppDesignSystem.warmGold.withValues(alpha: 0.3),
         ),
       ),
       child: Text(
@@ -581,90 +434,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           fontWeight: FontWeight.w900,
           fontSize: 11,
           letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMapView() {
-    if (_courierLocation == null) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      height: 220,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.3), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-            blurRadius: 15,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            FlutterMap(
-              mapController: _mapController,
-              options: MapOptions(
-                initialCenter: _courierLocation ?? const LatLng(0, 0),
-                initialZoom: 12.0,
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  subdomains: const ['a', 'b', 'c'],
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: _warehouseLocation,
-                      child: const _MapMarker(icon: Icons.inventory_2_rounded, color: AppDesignSystem.warmBrown),
-                    ),
-                    Marker(
-                      point: _deliveryLocation,
-                      child: const _MapMarker(icon: Icons.home_rounded, color: Colors.green),
-                    ),
-                    Marker(
-                      point: _courierLocation!,
-                      width: 45,
-                      height: 45,
-                      child: _CourierMarker(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Positioned(
-              bottom: 12,
-              right: 12,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.my_location_rounded, color: AppDesignSystem.warmBrown, size: 20),
-                      onPressed: () {
-                        if (_courierLocation != null) {
-                          _mapController.move(_courierLocation!, 13.0);
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -682,14 +451,19 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Tracking Ledger',
-                  style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: AppDesignSystem.warmBrown,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 ListView.builder(
@@ -699,7 +473,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   itemBuilder: (ctx, i) {
                     final status = _trackingStatuses[i];
                     final isLast = i == _trackingStatuses.length - 1;
-                    final bool isLead = status.isCompleted && (isLast || !_trackingStatuses[i+1].isCompleted);
+                    final bool isLead =
+                        status.isCompleted &&
+                        (isLast || !_trackingStatuses[i + 1].isCompleted);
 
                     return TimelineTile(
                       isFirst: i == 0,
@@ -709,31 +485,60 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                         height: 32,
                         indicator: Container(
                           decoration: BoxDecoration(
-                            color: status.isCompleted ? AppDesignSystem.warmGold : Colors.white.withValues(alpha: 0.2),
+                            color:
+                                status.isCompleted
+                                    ? AppDesignSystem.warmGold
+                                    : Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: status.isCompleted ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                              color:
+                                  status.isCompleted
+                                      ? AppDesignSystem.warmGold
+                                      : AppDesignSystem.warmGold.withValues(
+                                        alpha: 0.2,
+                                      ),
                               width: 2,
                             ),
-                            boxShadow: isLead ? [
-                              BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.4), blurRadius: 10)
-                            ] : null,
+                            boxShadow:
+                                isLead
+                                    ? [
+                                      BoxShadow(
+                                        color: AppDesignSystem.warmGold
+                                            .withValues(alpha: 0.4),
+                                        blurRadius: 10,
+                                      ),
+                                    ]
+                                    : null,
                           ),
                           child: Icon(
-                            status.icon, 
-                            color: status.isCompleted ? Colors.black87 : AppDesignSystem.warmBrown.withValues(alpha: 0.3), 
-                            size: 14
+                            status.icon,
+                            color:
+                                status.isCompleted
+                                    ? Colors.black87
+                                    : AppDesignSystem.warmBrown.withValues(
+                                      alpha: 0.3,
+                                    ),
+                            size: 14,
                           ),
                         ),
                       ),
                       beforeLineStyle: LineStyle(
-                        color: status.isCompleted ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                        color:
+                            status.isCompleted
+                                ? AppDesignSystem.warmGold
+                                : AppDesignSystem.warmGold.withValues(
+                                  alpha: 0.1,
+                                ),
                         thickness: 2,
                       ),
                       afterLineStyle: LineStyle(
-                        color: i < _trackingStatuses.length - 1 && _trackingStatuses[i + 1].isCompleted
-                            ? AppDesignSystem.warmGold
-                            : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                        color:
+                            i < _trackingStatuses.length - 1 &&
+                                    _trackingStatuses[i + 1].isCompleted
+                                ? AppDesignSystem.warmGold
+                                : AppDesignSystem.warmGold.withValues(
+                                  alpha: 0.1,
+                                ),
                         thickness: 2,
                       ),
                       endChild: Container(
@@ -748,14 +553,23 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                                 Text(
                                   status.status,
                                   style: AppDesignSystem.bodyMedium.copyWith(
-                                    fontWeight: status.isCompleted ? FontWeight.w900 : FontWeight.w600,
-                                    color: status.isCompleted ? AppDesignSystem.warmBrown : AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                                    fontWeight:
+                                        status.isCompleted
+                                            ? FontWeight.w900
+                                            : FontWeight.w600,
+                                    color:
+                                        status.isCompleted
+                                            ? AppDesignSystem.warmBrown
+                                            : AppDesignSystem.warmBrown
+                                                .withValues(alpha: 0.4),
                                   ),
                                 ),
                                 if (status.time != null)
                                   Text(
                                     DateFormat('h:mm a').format(status.time!),
-                                    style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold),
+                                    style: AppDesignSystem.labelSmall.copyWith(
+                                      color: AppDesignSystem.warmGold,
+                                    ),
                                   ),
                               ],
                             ),
@@ -763,7 +577,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                             Text(
                               status.description,
                               style: AppDesignSystem.bodySmall.copyWith(
-                                color: status.isCompleted ? AppDesignSystem.warmBrown.withValues(alpha: 0.7) : AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                                color:
+                                    status.isCompleted
+                                        ? AppDesignSystem.warmBrown.withValues(
+                                          alpha: 0.7,
+                                        )
+                                        : AppDesignSystem.warmBrown.withValues(
+                                          alpha: 0.3,
+                                        ),
                               ),
                             ),
                           ],
@@ -796,37 +617,57 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Order Recap',
-                  style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: AppDesignSystem.warmBrown,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    _buildSummaryItem('Placed', DateFormat('MMM d').format(_order!.createdAt)),
-                    _buildSummaryItem('Items', '${_order!.orderItems.length} Vol'),
+                    _buildSummaryItem(
+                      'Placed',
+                      DateFormat('MMM d').format(_order!.createdAt),
+                    ),
+                    _buildSummaryItem(
+                      'Items',
+                      '${_order!.orderItems.length} Vol',
+                    ),
                     _buildSummaryItem(
                       'Grand Total',
                       PriceDisplay(
                         _order!.totalPrice,
                         sourceCurrency: 'ETB',
-                        style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmGold),
+                        style: AppDesignSystem.labelLarge.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: AppDesignSystem.warmGold,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+                const Divider(
+                  height: 32,
+                  color: AppDesignSystem.warmGold,
+                  thickness: 0.2,
+                ),
                 InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => OrderDetailsScreen(orderId: widget.orderId),
+                        builder:
+                            (context) =>
+                                OrderDetailsScreen(orderId: widget.orderId),
                       ),
                     );
                   },
@@ -834,7 +675,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -842,10 +685,17 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       children: [
                         Text(
                           'Inspect Manifest',
-                          style: AppDesignSystem.labelLarge.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w800),
+                          style: AppDesignSystem.labelLarge.copyWith(
+                            color: AppDesignSystem.warmBrown,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.receipt_long_rounded, size: 16, color: AppDesignSystem.warmBrown),
+                        const Icon(
+                          Icons.receipt_long_rounded,
+                          size: 16,
+                          color: AppDesignSystem.warmBrown,
+                        ),
                       ],
                     ),
                   ),
@@ -863,12 +713,23 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6))),
-          const SizedBox(height: 4),
-          if (value is Widget) value else Text(
-            value.toString(),
-            style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+          Text(
+            label,
+            style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+            ),
           ),
+          const SizedBox(height: 4),
+          if (value is Widget)
+            value
+          else
+            Text(
+              value.toString(),
+              style: AppDesignSystem.bodyMedium.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppDesignSystem.warmBrown,
+              ),
+            ),
         ],
       ),
     );
@@ -879,19 +740,34 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            16 + MediaQuery.of(context).padding.bottom,
+          ),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.6),
-            border: Border(top: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2))),
+            border: Border(
+              top: BorderSide(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+              ),
+            ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.support_agent_rounded, color: AppDesignSystem.warmBrown),
+              const Icon(
+                Icons.support_agent_rounded,
+                color: AppDesignSystem.warmBrown,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Assistance required?',
-                  style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.warmBrown,
+                  ),
                 ),
               ),
               TextButton(
@@ -899,63 +775,23 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 style: TextButton.styleFrom(
                   backgroundColor: AppDesignSystem.warmGold,
                   foregroundColor: Colors.black87,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                child: const Text('Connect Support', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                child: const Text(
+                  'Connect Support',
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MapMarker extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  const _MapMarker({required this.icon, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 8)],
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Icon(icon, color: color, size: 16),
-    );
-  }
-}
-
-class _CourierMarker extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Container(
-          width: 45,
-          height: 45,
-          decoration: BoxDecoration(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-            shape: BoxShape.circle,
-          ),
-        ),
-        Container(
-          width: 30,
-          height: 30,
-          decoration: const BoxDecoration(
-            color: AppDesignSystem.warmGold,
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
-          ),
-          child: const Icon(Icons.delivery_dining_rounded, color: Colors.black, size: 18),
-        ),
-      ],
     );
   }
 }

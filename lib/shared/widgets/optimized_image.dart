@@ -49,11 +49,7 @@ class OptimizedImage extends StatelessWidget {
     }
 
     final resolvedImageUrl = normalizeImageUrlForDisplay(imageUrl);
-    final isS3Url =
-        resolvedImageUrl.contains('amazonaws.com') ||
-        resolvedImageUrl.contains('idrivee2.com');
-
-    logger.i('Loading image: $resolvedImageUrl (object-storage: $isS3Url)');
+    logger.i('Loading image: $resolvedImageUrl');
 
     Widget imageWidget = CachedNetworkImage(
       imageUrl: resolvedImageUrl,
@@ -87,28 +83,6 @@ class OptimizedImage extends StatelessWidget {
         logger.e('Image load failed: $url');
         logger.e('Error type: ${error.runtimeType}');
         logger.e('Error details: $error');
-
-        // Enhanced error logging for S3 URLs
-        if (isS3Url) {
-          if (error.toString().contains('certificate') ||
-              error.toString().contains('ssl') ||
-              error.toString().contains('tls')) {
-            logger.e('SSL/TLS certificate error for S3 URL');
-          } else if (error.toString().contains('timeout')) {
-            logger.e('Request timeout for S3 URL');
-          } else if (error.toString().contains('cors') ||
-              error.toString().contains('cross-origin')) {
-            logger.e('CORS error for S3 URL');
-          } else if (error.toString().contains('403')) {
-            logger.e(
-              'Access denied (403) for S3 URL - check bucket permissions',
-            );
-          } else if (error.toString().contains('404')) {
-            logger.e('S3 object not found (404)');
-          } else if (error.toString().contains('SocketException')) {
-            logger.e('Network error - check internet connection');
-          }
-        }
 
         return errorWidget ??
             _buildErrorWidget('Failed to load image: ${error.toString()}');

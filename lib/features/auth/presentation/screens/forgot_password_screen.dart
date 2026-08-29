@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:io';
-import 'package:http/http.dart' as http;
-import '../../../../app/config/config.dart';
 import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final logger = Logger();
 
@@ -39,36 +37,17 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
 
     try {
-      // Make request to your server's password reset endpoint
-      final response = await http.post(
-        Uri.parse('${ApiConfig.authUrl}/forgot-password'),
-        headers: {'Content-Type': 'application/json'},
-        body: '{"email": "${_emailController.text}"}',
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        _emailController.text.trim(),
+        redirectTo: 'zemen://auth',
       );
-
-      if (response.statusCode == 200) {
-        setState(() {
-          _successMessage =
-              'Password reset link sent to ${_emailController.text}. Please check your inbox.';
-        });
-      } else {
-        // Handle error based on response
-        setState(() {
-          _errorMessage =
-              'Failed to send reset link. Please check your email and try again.';
-        });
-      }
+      setState(() {
+        _successMessage =
+            'Password reset link sent to ${_emailController.text}. Please check your inbox.';
+      });
     } catch (e) {
       setState(() {
-        // Provide more specific error messages based on exception type
-        if (e is SocketException) {
-          _errorMessage =
-              "No internet connection. Please try again when you're online.";
-        } else if (e is http.ClientException) {
-          _errorMessage = "Connection problem. Please try again later.";
-        } else {
-          _errorMessage = "An unexpected error occurred. Please try again.";
-        }
+        _errorMessage = 'Unable to send a reset link. Please try again.';
       });
       logger.e('Password reset error: $e');
     } finally {

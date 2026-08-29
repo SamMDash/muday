@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import '../../../../app/config/config.dart';
+import 'package:zemen/features/products/services/product_service.dart';
 
 class CategoryFilterBar extends StatefulWidget {
   final TextStyle? selectedStyle;
@@ -39,19 +37,12 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
     });
 
     try {
-      final response = await http.get(
-        Uri.parse('${ApiConfig.productsUrl}/categories'),
-      );
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          categories = List<String>.from(data);
-          if (categories.isNotEmpty) _selectedCategory = categories.first;
-        });
-      } else {
-        throw Exception('Failed to load categories');
-      }
+      final loadedCategories = await ProductService().getCategories();
+      if (!mounted) return;
+      setState(() {
+        categories = loadedCategories;
+        if (categories.isNotEmpty) _selectedCategory = categories.first;
+      });
     } catch (e) {
       setState(() {
         _errorMessage = 'Failed to load categories. Tap to retry.';

@@ -43,10 +43,6 @@
 -dontwarn io.github.jan.supabase.**
 -dontwarn com.supabase.**
 
-# Cloudinary
--keep class com.cloudinary.** { *; }
--dontwarn com.cloudinary.**
-
 # Environment Variables
 -keep class com.flutter_dotenv.** { *; }
 
@@ -58,7 +54,6 @@
 # Keep Riverpod and Provider classes
 -keep class ** extends com.riverpod.** { *; }
 -keep class com.riverpod.** { *; }
--keep class com.google.firebase.** { *; }
 
 # Prevent shrinking of important data models
 -keep class com.hibir.zemen.features.**.data.models.** { *; }
