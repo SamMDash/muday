@@ -12,6 +12,7 @@ import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
+import 'package:zemen/shared/utils/app_snackbar.dart';
 
 class ProductGridScreen extends ConsumerStatefulWidget {
   final String brand;
@@ -217,9 +218,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
     if (isInWishlist) {
       wishlistNotifier.removeFromWishlist(product.id);
-      ScaffoldMessenger.of(
+      AppSnackBar.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Removed from wishlist')));
+        message: 'Removed from wishlist',
+      );
       return;
     }
 
@@ -230,9 +232,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       LoginPromotionalSheet.show(context);
     }
 
-    ScaffoldMessenger.of(
+    AppSnackBar.show(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Added to wishlist')));
+      message: 'Added to wishlist',
+    );
   }
 
   void _addToCart(Product product) {

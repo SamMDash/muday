@@ -15,6 +15,7 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/widgets/custom_error_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
@@ -102,25 +103,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Future<void> _shareProduct(Product product) async {
     final appShareUrl = _buildProductAppShareUrl(product);
     final webShareUrl = _buildProductWebShareUrl(product);
-    final appUri = Uri.tryParse(appShareUrl);
-    final webUri = Uri.tryParse(webShareUrl);
     final shareText =
         'Check out ${product.name} on MUDAY.\n\nOpen in the app: $appShareUrl\n\nWeb: $webShareUrl';
 
-    try {
-      await SharePlus.instance.share(
-        ShareParams(
-          text: shareText,
-          subject: 'Check out ${product.name} on MUDAY',
-          uri: (appUri != null && appUri.scheme == 'https') ? appUri : webUri,
-        ),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to share this product right now. Please try again.')),
-      );
-    }
+    await ShareHelper.shareText(
+      context: context,
+      text: shareText,
+      subject: 'Check out ${product.name} on MUDAY',
+      title: 'Share ${product.name}',
+      copiedMessage: 'Product link copied to clipboard!',
+      failureMessage: 'Unable to share this product right now. Please try again.',
+    );
   }
 
   @override

@@ -703,6 +703,19 @@ class AppDesignSystem {
     ),
   );
 
+  static SnackBarThemeData get _lightSnackBarTheme => SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: onSurface,
+    contentTextStyle: bodyMedium.copyWith(color: surface),
+    actionTextColor: warmGold,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radiusMD),
+    ),
+    elevation: 6,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    dismissDirection: DismissDirection.horizontal,
+  );
+
   /// Generate light theme data
   static ThemeData get lightTheme {
     return ThemeData(
@@ -717,6 +730,7 @@ class AppDesignSystem {
       iconTheme: _lightIconTheme,
       primaryIconTheme: _lightPrimaryIconTheme,
       cardTheme: _lightCardTheme,
+      snackBarTheme: _lightSnackBarTheme,
     );
   }
 
@@ -866,6 +880,19 @@ class AppDesignSystem {
     ),
   );
 
+  static SnackBarThemeData get _darkSnackBarTheme => SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: const Color(0xFF2C2C2C),
+    contentTextStyle: bodyMedium.copyWith(color: Colors.white),
+    actionTextColor: warmGold,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radiusMD),
+    ),
+    elevation: 6,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    dismissDirection: DismissDirection.horizontal,
+  );
+
   /// Generate dark theme data with proper Material 3 dark colors
   static ThemeData get darkTheme {
     return ThemeData(
@@ -880,6 +907,7 @@ class AppDesignSystem {
       iconTheme: _darkIconTheme,
       primaryIconTheme: _darkPrimaryIconTheme,
       cardTheme: _darkCardTheme,
+      snackBarTheme: _darkSnackBarTheme,
       scaffoldBackgroundColor: const Color(0xFF0F0F0F),
       dividerColor: const Color(0xFF2A2A2A),
       dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF1E1E1E)),

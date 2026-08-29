@@ -9,6 +9,7 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'dart:math' as math;
 
@@ -83,7 +84,14 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         '\nTotal: \$$orderTotal'
         '\n\nThank you for shopping with Zemen!';
 
-    await SharePlus.instance.share(ShareParams(text: shareText));
+    await ShareHelper.shareText(
+      context: context,
+      text: shareText,
+      subject: 'Order #${widget.orderId.substring(0, math.min(8, widget.orderId.length))}',
+      title: 'Share Order Details',
+      copiedMessage: 'Order details copied to clipboard!',
+      failureMessage: 'Unable to share order details right now. Please try again.',
+    );
   }
 
   @override

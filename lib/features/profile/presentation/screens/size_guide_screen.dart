@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
 class SizeGuideScreen extends ConsumerStatefulWidget {
@@ -52,11 +53,13 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         ? 'Hi, I would like to confirm my size before ordering.\n\n${measurementParts.join('\n')}'
         : 'Hi, I would like to confirm my size before ordering. Please help me choose the best fit.';
 
-    await SharePlus.instance.share(
-      ShareParams(
-        text: shareText,
-        subject: 'My measurement details',
-      ),
+    await ShareHelper.shareText(
+      context: context,
+      text: shareText,
+      subject: 'My measurement details',
+      title: 'Share Measurements',
+      copiedMessage: 'Measurements copied to clipboard!',
+      failureMessage: 'Unable to share measurements right now. Please try again.',
     );
   }
 

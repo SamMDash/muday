@@ -10,6 +10,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/cart/services/cart_validation_service.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
+import 'package:zemen/shared/utils/app_snackbar.dart';
 
 /// Individual cart item widget that displays product information,
 /// quantity controls, and actions like "Move to Wishlist"
@@ -326,17 +327,11 @@ class CartItemWidget extends ConsumerWidget {
     // Then remove from cart
     cartNotifier.removeFromCart(item.productId);
     
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Moved to Wishlist',
-          style: AppDesignSystem.labelMedium.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppDesignSystem.warmBrown,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    AppSnackBar.show(
+      context,
+      message: 'Moved to Wishlist',
+      backgroundColor: AppDesignSystem.warmBrown,
+      duration: const Duration(seconds: 2),
     );
   }
 
@@ -791,11 +786,10 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                               );
                               cartNotifier.addToCart(updatedItem);
                               Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Item updated successfully'),
-                                  duration: Duration(seconds: 2),
-                                ),
+                              AppSnackBar.show(
+                                context,
+                                message: 'Item updated successfully',
+                                duration: const Duration(seconds: 2),
                               );
                             }
                             : null,

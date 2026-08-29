@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zemen/app/config/config.dart';
+import 'package:zemen/shared/utils/share_helper.dart';
+import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
@@ -81,26 +83,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     const appDescription =
         'Discover MUDAY for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
 
-    final shareUri = Uri.tryParse(SupabaseConfig.playStoreUrl);
     final shareText =
         '$appDescription\n\nDownload the app: ${SupabaseConfig.playStoreUrl}';
 
-    try {
-      await SharePlus.instance.share(
-        ShareParams(
-          text: shareText,
-          subject: 'Discover MUDAY',
-          uri: shareUri,
-        ),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to share the app right now. Please try again.'),
-        ),
-      );
-    }
+    await ShareHelper.shareText(
+      context: context,
+      text: shareText,
+      subject: 'Discover MUDAY',
+      title: 'Share MUDAY',
+    );
   }
 
   Future<void> _openRegistrationFeeGate() async {
@@ -1051,10 +1042,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     wishlistNotifier.removeFromWishlist(
                                       product.id,
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Removed from wishlist'),
-                                      ),
+                                    AppSnackBar.show(
+                                      context,
+                                      message: 'Removed from wishlist',
                                     );
                                   } else {
                                     wishlistNotifier.addToWishlist(
@@ -1062,10 +1052,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         product,
                                       ),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Added to wishlist'),
-                                      ),
+                                    AppSnackBar.show(
+                                      context,
+                                      message: 'Added to wishlist',
                                     );
                                   }
                                 },

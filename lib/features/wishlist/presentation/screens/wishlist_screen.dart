@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zemen/shared/utils/share_helper.dart';
+import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
@@ -527,11 +529,10 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     }
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${items.length} item(s) moved to bag'),
-        duration: const Duration(seconds: 2),
-      ),
+    AppSnackBar.show(
+      context,
+      message: '${items.length} item(s) moved to bag',
+      duration: const Duration(seconds: 2),
     );
   }
 
@@ -544,7 +545,14 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
         items.length > 8 ? '\n...and ${items.length - 8} more item(s)' : '';
 
     final text = 'My Zemen wishlist:\n\n$names$suffix';
-    await SharePlus.instance.share(ShareParams(text: text));
+    await ShareHelper.shareText(
+      context: context,
+      text: text,
+      subject: 'My Zemen Wishlist',
+      title: 'Share Wishlist',
+      copiedMessage: 'Wishlist copied to clipboard!',
+      failureMessage: 'Unable to share wishlist right now. Please try again.',
+    );
   }
 
   void _removeWithUndo(CartItem item) {
@@ -553,26 +561,21 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     // Remove from wishlist
     notifier.removeFromWishlist(item.productId);
 
-    // Show snackbar with undo
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Removed "${item.name}" from wishlist'),
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () async {
-            await notifier.addToWishlist(item);
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('"${item.name}" added back to wishlist'),
-                  duration: const Duration(seconds: 2),
-                ),
-              );
-            }
-          },
-        ),
-      ),
+    // Show non-stacking snackbar with undo
+    AppSnackBar.showUndo(
+      context,
+      message: 'Removed "${item.name}" from wishlist',
+      duration: const Duration(seconds: 3),
+      onUndo: () async {
+        await notifier.addToWishlist(item);
+        if (mounted) {
+          AppSnackBar.show(
+            context,
+            message: '"${item.name}" added back to wishlist',
+            duration: const Duration(seconds: 2),
+          );
+        }
+      },
     );
   }
 }

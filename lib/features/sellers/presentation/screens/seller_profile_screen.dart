@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import '../../../../core/design/app_design_system.dart';
@@ -350,8 +351,13 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           ),
           onPressed: () async {
             final link = '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
-            await SharePlus.instance.share(
-              ShareParams(text: 'Explore ${seller.businessName} on MUDAY Heritage: $link'),
+            await ShareHelper.shareText(
+              context: context,
+              text: 'Explore ${seller.businessName} on MUDAY Heritage: $link',
+              subject: seller.businessName,
+              title: 'Share ${seller.businessName}',
+              copiedMessage: 'Seller link copied to clipboard!',
+              failureMessage: 'Unable to share seller profile right now. Please try again.',
             );
           },
         ),

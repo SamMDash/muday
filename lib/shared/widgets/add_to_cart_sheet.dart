@@ -9,6 +9,7 @@ import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/utils/app_snackbar.dart';
 
 /// Reusable bottom sheet for selecting quantity before adding to cart.
 class AddToCartBottomSheet extends ConsumerStatefulWidget {
@@ -394,11 +395,10 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
 
     cartNotifier.addToCart(cartItem);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Added to cart'),
-        duration: Duration(seconds: 2),
-      ),
+    AppSnackBar.show(
+      context,
+      message: 'Added to cart',
+      duration: const Duration(seconds: 2),
     );
   }
 }

@@ -18,6 +18,7 @@ import '../../../products/data/models/product.dart';
 import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/cart/services/cart_validation_service.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
+import 'package:zemen/shared/utils/app_snackbar.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -229,32 +230,17 @@ class _CartScreenState extends ConsumerState<CartScreen>
                         // Navigate to checkout payment screen
                         GoRouter.of(context).push('/checkout/payment');
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text(
+                        AppSnackBar.showError(
+                          context,
+                          message:
                               'Please resolve stock warnings in your bag before checking out.',
-                            ),
-                            backgroundColor: AppDesignSystem.error,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
                         );
                       }
                     },
                     loading: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text(
-                            'Validating stock, please wait...',
-                          ),
-                          backgroundColor: AppDesignSystem.warmBrown,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
+                      AppSnackBar.showInfo(
+                        context,
+                        message: 'Validating stock, please wait...',
                       );
                     },
                     error: (err, stack) {
