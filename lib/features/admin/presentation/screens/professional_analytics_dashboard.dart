@@ -1065,7 +1065,7 @@ class _ProfessionalAnalyticsDashboardState
                         yValueMapper: (DailySales s, _) => s.revenue,
                         color: AppDesignSystem.warmGold,
                         width: 3,
-                        markerSettings: const MarkerSettings(isVisible: true, radius: 3),
+                        markerSettings: const MarkerSettings(isVisible: true, width: 6, height: 6),
                       ),
                     ],
                   ),
