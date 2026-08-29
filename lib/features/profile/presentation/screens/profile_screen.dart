@@ -85,7 +85,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             centerTitle: true,
             automaticallyImplyLeading: false,
             title: Text(
-              authState.isAuthenticated ? 'ADEY' : 'JOIN ADEY',
+              authState.isAuthenticated ? 'MUDAY' : 'JOIN MUDAY',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.warmBrown,
                 fontWeight: FontWeight.w900,
@@ -233,7 +233,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
                             ),
                             child: Text(
-                              'SIGN IN TO ADEY',
+                              'SIGN IN TO MUDAY',
                               style: AppDesignSystem.labelLarge.copyWith(
                                 fontWeight: FontWeight.w900,
                                 color: Colors.black87,
@@ -557,7 +557,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _buildMenuItem(
               context,
               icon: Icons.card_giftcard_outlined,
-              title: 'Adey Gift Cards',
+              title: 'MUDAY Gift Cards',
               onTap: () {
                 if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
                   _openRegistrationFeeGate();
@@ -600,7 +600,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _buildMenuItem(
                 context,
                 icon: authState.user?.isAdmin == true ? Icons.admin_panel_settings_outlined : Icons.store_outlined,
-                title: authState.user?.isAdmin == true ? 'Admin Management' : 'Adey Studio',
+                title: authState.user?.isAdmin == true ? 'Admin Management' : 'MUDAY Studio',
                 onTap: () => context.push('/admin-tools'),
                 badge: 'ADMIN ONLY',
               ),
@@ -658,7 +658,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               icon: const Icon(Icons.logout_rounded, color: AppDesignSystem.error, size: 20),
               label: Text(
-                'SIGN OUT OF ADEY',
+                'SIGN OUT OF MUDAY',
                 style: AppDesignSystem.labelLarge.copyWith(
                   fontWeight: FontWeight.w900,
                   color: AppDesignSystem.error,
@@ -846,7 +846,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           backgroundColor: AppDesignSystem.warmCream,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Text(
-            'ADEY LOGOUT',
+            'MUDAY LOGOUT',
             style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.0),
           ),
           content: Text(
