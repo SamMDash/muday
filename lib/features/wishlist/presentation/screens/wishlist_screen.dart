@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';

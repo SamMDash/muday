@@ -8,7 +8,6 @@ import 'package:zemen/features/orders/presentation/screens/order_tracking_screen
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'dart:math' as math;

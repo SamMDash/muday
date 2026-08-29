@@ -16,7 +16,6 @@ import 'package:zemen/shared/widgets/custom_error_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';

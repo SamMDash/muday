@@ -18,6 +18,14 @@ analyzer:
     unused_element: warning
     dead_null_aware_expression: warning
     use_build_context_synchronously: warning
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   # The lint rules applied to this project can be customized in the
