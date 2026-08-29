@@ -103,12 +103,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final appShareUrl = _buildProductAppShareUrl(product);
     final webShareUrl = _buildProductWebShareUrl(product);
     final shareText =
-        'Check out ${product.name} on Zemen.\n\nOpen in the app: $appShareUrl\n\nWeb: $webShareUrl';
+        'Check out ${product.name} on MUDAY.\n\nOpen in the app: $appShareUrl\n\nWeb: $webShareUrl';
 
     await SharePlus.instance.share(
       ShareParams(
         text: shareText,
-        subject: 'Check out ${product.name} on Zemen',
+        subject: 'Check out ${product.name} on MUDAY',
         uri: Uri.parse(appShareUrl),
       ),
     );

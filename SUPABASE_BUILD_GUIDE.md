@@ -1,6 +1,6 @@
-# Supabase & Zemen Build Guide
+# Supabase & MUDAY Build Guide
 
-This document provides detailed build instructions for the Zemen Flutter app with full Supabase integration across Android (debug/release), iOS, and web.
+This document provides detailed build instructions for the MUDAY Flutter app with full Supabase integration across Android (debug/release), iOS, and web.
 
 ## Table of Contents
 1. [Prerequisites](#prerequisites)

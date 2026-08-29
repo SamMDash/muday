@@ -105,7 +105,7 @@ class _EmailConfirmationScreenState
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      "Please click the link in the email to verify your ${widget.isSeller ? 'seller' : 'Zemen'} account. If you don't see it in your inbox, be sure to check your spam or junk folder.",
+                      "Please click the link in the email to verify your ${widget.isSeller ? 'seller' : 'MUDAY'} account. If you don't see it in your inbox, be sure to check your spam or junk folder.",
                       style: AppDesignSystem.bodyMedium.copyWith(
                         color: AppDesignSystem.onSurfaceVariant,
                         height: 1.5,

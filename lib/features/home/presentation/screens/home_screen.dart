@@ -79,12 +79,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Future<void> _shareApp() async {
     const appDescription =
-        'Discover Zemen for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
+        'Discover MUDAY for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
 
     await SharePlus.instance.share(
       ShareParams(
         text: '$appDescription\n\nDownload the app: ${SupabaseConfig.playStoreUrl}',
-        subject: 'Discover Zemen',
+        subject: 'Discover MUDAY',
         uri: Uri.parse(SupabaseConfig.playStoreUrl),
       ),
     );

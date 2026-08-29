@@ -134,13 +134,13 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     }
 
     final shareText = shareUrls.length > 1
-        ? 'Download Zemen on the App Store and Google Play:\n${shareUrls.join('\n')}'
-        : 'Download Zemen: ${shareUrls.first}';
+        ? 'Download MUDAY on the App Store and Google Play:\n${shareUrls.join('\n')}'
+        : 'Download MUDAY: ${shareUrls.first}';
 
     await SharePlus.instance.share(
       ShareParams(
         text: shareText,
-        subject: 'Download Zemen',
+        subject: 'Download MUDAY',
         uri: Uri.parse(shareUrls.first),
       ),
     );

@@ -149,7 +149,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ),
                     child: const Text(
-                      'ZEMENAY',
+                      'MUDAY',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,

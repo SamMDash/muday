@@ -163,7 +163,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Please click the link in the email to verify your Zemen account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
+                          'Please click the link in the email to verify your MUDAY account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
                           style: TextStyle(
                             color: _warmBrown.withValues(alpha: 0.75),
                             height: 1.5,
@@ -205,7 +205,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
             // Auto-login case - show success and navigate
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Welcome to Zemen!'),
+                content: Text('Welcome to MUDAY!'),
                 backgroundColor: Colors.green,
                 duration: Duration(seconds: 3),
               ),
@@ -452,7 +452,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'Join Zemen',
+                                'Join MUDAY',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: _warmBrown,

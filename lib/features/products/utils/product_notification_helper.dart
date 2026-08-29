@@ -60,8 +60,8 @@ class ProductNotificationHelper {
       final AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
         channelId ?? 'zemen_notifications',
-        channelName ?? 'Zemen Notifications',
-        channelDescription: channelDescription ?? 'Notifications from Zemen app',
+        channelName ?? 'MUDAY Notifications',
+        channelDescription: channelDescription ?? 'Notifications from MUDAY app',
         importance: Importance.high,
         priority: Priority.high,
         color: color ?? const Color(0xFFD4AF37), // AppDesignSystem.warmGold

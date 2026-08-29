@@ -176,7 +176,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Direct Access to Zemen',
+                  'Direct Access to MUDAY',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.notoSerif(
                     fontSize: 30,
@@ -465,7 +465,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        '© 2024 Zemen'.toUpperCase(),
+                        '© 2024 MUDAY'.toUpperCase(),
                         style: TextStyle(
                           fontSize: 8,
                           color: _tertiary.withValues(alpha: 0.6),

@@ -351,7 +351,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           onPressed: () async {
             final link = '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
             await SharePlus.instance.share(
-              ShareParams(text: 'Explore ${seller.businessName} on Zemen Heritage: $link'),
+              ShareParams(text: 'Explore ${seller.businessName} on MUDAY Heritage: $link'),
             );
           },
         ),

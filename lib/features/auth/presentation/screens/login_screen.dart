@@ -312,7 +312,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Sign in to your Zemen account',
+                                'Sign in to your MUDAY account',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: _warmBrown.withValues(alpha: 0.72),

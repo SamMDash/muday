@@ -247,7 +247,7 @@ class _SellerRegistrationScreenState
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Please click the link in the email to verify your Zemen seller account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
+                          'Please click the link in the email to verify your MUDAY seller account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
                           style: TextStyle(
                             color: AppDesignSystem.onBackground
                                 .withValues(alpha: 0.75),
@@ -290,7 +290,7 @@ class _SellerRegistrationScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'Registration successful! Welcome to Zemen Marketplace',
+                'Registration successful! Welcome to MUDAY Marketplace',
               ),
               backgroundColor: Colors.green,
               duration: Duration(seconds: 3),
@@ -1703,7 +1703,7 @@ class _SellerRegistrationScreenState
                 SizedBox(width: AppDesignSystem.spaceSM),
                 Expanded(
                   child: Text(
-                    'Everything looks good! Click "Complete Registration" to join the Zemen marketplace.',
+                    'Everything looks good! Click "Complete Registration" to join the MUDAY marketplace.',
                     style: AppDesignSystem.bodySmall.copyWith(
                       color: AppDesignSystem.success,
                     ),

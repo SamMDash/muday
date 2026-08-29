@@ -304,7 +304,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   Future<void> _contactSupport() async {
     final Uri emailUri = Uri(
       scheme: 'mailto',
-      path: 'support@zemen.com',
+      path: 'support@MUDAY.com',
       query: 'subject=Order ${widget.orderId} Support Request',
     );
 
