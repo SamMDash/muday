@@ -1,12 +1,10 @@
 import java.io.FileInputStream
 import org.gradle.api.GradleException
 import java.util.Properties
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -92,12 +90,6 @@ android {
             resValue("string", "app_name", "Zemen")
             resValue("string", "api_base_url", "https://api.zemen.com")
         }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_17
     }
 }
 
