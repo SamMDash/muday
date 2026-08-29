@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/home/presentation/screens/home_screen.dart';
@@ -125,11 +127,29 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     );
   }
 
+  Future<void> _shareAppLink() async {
+    final shareUrls = <String>{SupabaseConfig.playStoreUrl};
+    if (SupabaseConfig.appStoreUrl.isNotEmpty) {
+      shareUrls.add(SupabaseConfig.appStoreUrl);
+    }
+
+    final shareText = shareUrls.length > 1
+        ? 'Download Zemen on the App Store and Google Play:\n${shareUrls.join('\n')}'
+        : 'Download Zemen: ${shareUrls.first}';
+
+    await SharePlus.instance.share(
+      ShareParams(
+        text: shareText,
+        subject: 'Download Zemen',
+        uri: Uri.parse(shareUrls.first),
+      ),
+    );
+  }
+
   Widget? _buildFloatingActionButton() {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
 
-    // Only show FloatingActionButton for sellers and admins
     if (user?.isSeller == true || user?.isAdmin == true) {
       return FloatingActionButton(
         onPressed: () {
@@ -142,6 +162,16 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       );
     }
 
-    return null; // Return null to hide the button
+    if (user?.isBuyer == true) {
+      return FloatingActionButton(
+        onPressed: _shareAppLink,
+        tooltip: 'Share app',
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        child: const Icon(Icons.share_rounded),
+      );
+    }
+
+    return null;
   }
 }

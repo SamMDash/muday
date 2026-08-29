@@ -109,6 +109,10 @@ class SupabaseConfig {
   static String get playStoreUrl =>
       'https://play.google.com/store/apps/details?id=${androidPackageNameRelease}';
 
+  static String get appStoreUrl =>
+      dotenv.env['APP_STORE_URL'] ??
+      const String.fromEnvironment('APP_STORE_URL', defaultValue: '');
+
   // Web origin for OAuth redirect
   static String get webOrigin =>
       dotenv.env['GOOGLE_WEB_ORIGIN'] ?? 'https://zemen.com';
