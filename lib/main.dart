@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/auth/presentation/screens/email_confirmation_screen.dart';
 import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
@@ -647,6 +648,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final email = state.extra as String?;
           return RegisterScreen(initialEmail: email);
+        },
+      ),
+      GoRoute(
+        path: '/email-confirmation',
+        name: 'emailConfirmation',
+        builder: (context, state) {
+          final email = state.extra as String? ?? '';
+          return EmailConfirmationScreen(email: email);
         },
       ),
       GoRoute(
