@@ -303,7 +303,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 15 | Minimal accessibility | 🟡 Medium | Both | ✅ Fixed |
 | 16 | Deprecated `requestLegacyExternalStorage` | 🟡 Medium | Android | ✅ Fixed |
 | 17 | Low test coverage | 🟡 Medium | Both | ✅ Fixed |
-| 18 | iOS deployment target 13.0 | 🟡 Medium | iOS | ⚠️ |
+| 18 | iOS deployment target 13.0 | 🟡 Medium | iOS | ✅ Fixed |
 | 19 | Inconsistent app naming | 🟡 Medium | Both | ❌ |
 | 20 | No code obfuscation | 🔵 Recommended | Both | ❌ |
 | 21 | ProGuard cleanup | 🔵 Recommended | Android | ⚠️ |
