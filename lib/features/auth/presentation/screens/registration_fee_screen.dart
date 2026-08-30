@@ -230,7 +230,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'Chat, negotiate, and buy directly from trusted Zemen sellers.',
+                    'Chat, negotiate, and buy directly from trusted MUDAY sellers.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.manrope(
                       fontSize: 16,

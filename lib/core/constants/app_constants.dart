@@ -59,7 +59,7 @@ class ApiConstants {
 /// Application-wide constants
 class AppConstants {
   // App-wide constants
-  static const String appName = 'Zemen';
+  static const String appName = 'MUDAY';
   static const String appVersion = '1.0.0';
   // Local storage keys (new unified naming convention)
   static const String accessTokenKey = 'access_token';

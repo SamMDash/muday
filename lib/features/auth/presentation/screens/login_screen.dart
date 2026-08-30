@@ -476,7 +476,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                       horizontal: 16,
                                     ),
                                     child: Text(
-                                      "New to Zemen?",
+                                      "New to MUDAY?",
                                       style: TextStyle(
                                         color: _warmBrown.withValues(
                                           alpha: 0.70,

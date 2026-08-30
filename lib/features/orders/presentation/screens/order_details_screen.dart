@@ -81,7 +81,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         '\nDate: $orderDate'
         '\nStatus: $orderStatus'
         '\nTotal: \$$orderTotal'
-        '\n\nThank you for shopping with Zemen!';
+        '\n\nThank you for shopping with MUDAY!';
 
     await ShareHelper.shareText(
       context: context,

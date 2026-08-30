@@ -7,7 +7,7 @@ void main() {
     test('English translations return valid non-empty strings', () {
       final l10n = AppLocalization(const Locale('en', 'US'));
 
-      expect(l10n.appTitle, equals('Zemen (MUDAY)'));
+      expect(l10n.appTitle, equals('MUDAY'));
       expect(l10n.home, equals('Home'));
       expect(l10n.deleteAccount, equals('Delete Account'));
       expect(l10n.reportContent, equals('Report Content'));
@@ -19,7 +19,7 @@ void main() {
     test('Amharic translations return valid Amharic strings', () {
       final l10n = AppLocalization(const Locale('am', 'ET'));
 
-      expect(l10n.appTitle, equals('ዘመን (ሙዳይ)'));
+      expect(l10n.appTitle, equals('ሙዳይ'));
       expect(l10n.home, equals('ዋና ገጽ'));
       expect(l10n.deleteAccount, equals('መለያ ሰርዝ'));
       expect(l10n.reportContent, equals('ይዘት ሪፖርት ያድርጉ'));

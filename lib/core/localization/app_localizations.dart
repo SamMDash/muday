@@ -26,7 +26,7 @@ class AppLocalization {
 
   static final Map<String, Map<String, String>> _localizedValues = {
     'en': {
-      'appTitle': 'Zemen (MUDAY)',
+      'appTitle': 'MUDAY',
       'home': 'Home',
       'shop': 'Shop',
       'cart': 'Cart',
@@ -49,7 +49,7 @@ class AppLocalization {
       'restorePurchases': 'Restore Purchases',
     },
     'am': {
-      'appTitle': 'ዘመን (ሙዳይ)',
+      'appTitle': 'ሙዳይ',
       'home': 'ዋና ገጽ',
       'shop': 'ሱቅ',
       'cart': 'ጋሪ',

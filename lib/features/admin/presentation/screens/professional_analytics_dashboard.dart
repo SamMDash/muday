@@ -2047,7 +2047,7 @@ class _ProfessionalAnalyticsDashboardState
                         await ShareHelper.shareText(
                           context: context,
                           text: reportContent.toString(),
-                          subject: 'Zemen E-Commerce Business Report',
+                          subject: 'MUDAY E-Commerce Business Report',
                           title: 'Export Business Report',
                           copiedMessage: 'Report copied to clipboard!',
                         );

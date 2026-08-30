@@ -134,7 +134,7 @@ class OptimizedImage extends StatelessWidget {
   /// Get default HTTP headers for image requests
   Map<String, String> _getDefaultHeaders() {
     return {
-      'User-Agent': 'ZemenApp/1.0.0 Flutter',
+      'User-Agent': 'MudayApp/1.0.0 Flutter',
       'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8',
       'Accept-Encoding': 'gzip, deflate, br',
       'Cache-Control': 'no-cache',

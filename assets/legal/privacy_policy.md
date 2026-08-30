@@ -1,4 +1,4 @@
-# Privacy Policy — Zemen (MUDAY)
+# Privacy Policy — MUDAY
 
 **Effective Date**: August 30, 2026  
 **Last Updated**: August 30, 2026
@@ -7,7 +7,7 @@
 
 ## 1. Introduction
 
-Welcome to **Zemen (MUDAY)** ("we," "our," or "us"), a cultural marketplace platform connecting Ethiopian creators, artisans, designers, and sellers with buyers globally who value culture, authenticity, and handcrafted goods.
+Welcome to **MUDAY** ("we," "our," or "us"), a cultural marketplace platform connecting Ethiopian creators, artisans, designers, and sellers with buyers globally who value culture, authenticity, and handcrafted goods.
 
 This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use our mobile application and associated services.
 
@@ -108,4 +108,4 @@ If you have questions, concerns, or requests regarding this Privacy Policy or ou
 
 - **Email**: [support@muday.com](mailto:support@muday.com)
 - **Legal Inquiries**: [legal@muday.com](mailto:legal@muday.com)
-- **App**: Zemen (MUDAY)
+- **App**: MUDAY

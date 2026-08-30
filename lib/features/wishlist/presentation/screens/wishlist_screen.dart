@@ -543,11 +543,11 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     final suffix =
         items.length > 8 ? '\n...and ${items.length - 8} more item(s)' : '';
 
-    final text = 'My Zemen wishlist:\n\n$names$suffix';
+    final text = 'My MUDAY wishlist:\n\n$names$suffix';
     await ShareHelper.shareText(
       context: context,
       text: text,
-      subject: 'My Zemen Wishlist',
+      subject: 'My MUDAY Wishlist',
       title: 'Share Wishlist',
       copiedMessage: 'Wishlist copied to clipboard!',
       failureMessage: 'Unable to share wishlist right now. Please try again.',

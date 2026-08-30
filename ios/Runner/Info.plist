@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Zemen</string>
+	<string>MUDAY</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>zemen</string>
+	<string>muday</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -66,15 +66,15 @@
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Zemen requires camera access to allow you to take photos of products, profile pictures, and upload verification documents.</string>
+	<string>MUDAY requires camera access to allow you to take photos of products, profile pictures, and upload verification documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Zemen requires photo library access to allow you to select and upload photos of products, profile pictures, and verification documents.</string>
+	<string>MUDAY requires photo library access to allow you to select and upload photos of products, profile pictures, and verification documents.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Zemen requires permission to save photos and receipts to your photo library.</string>
+	<string>MUDAY requires permission to save photos and receipts to your photo library.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Zemen requires microphone access for recording audio when capturing videos for product listings or customer support.</string>
+	<string>MUDAY requires microphone access for recording audio when capturing videos for product listings or customer support.</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Zemen uses tracking data to improve app performance, identify bugs, and personalize your marketplace experience.</string>
+	<string>MUDAY uses tracking data to improve app performance, identify bugs, and personalize your marketplace experience.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

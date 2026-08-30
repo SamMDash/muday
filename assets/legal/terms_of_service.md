@@ -1,4 +1,4 @@
-# Terms of Service — Zemen (MUDAY)
+# Terms of Service — MUDAY
 
 **Last Updated**: August 30, 2026  
 **Effective Date**: August 30, 2026
@@ -7,13 +7,13 @@
 
 ## 1. Acceptance of Terms
 
-Welcome to **Zemen (MUDAY)** ("we," "our," or "us"). By creating an account, downloading, or using our mobile application and services, you agree to be bound by these Terms of Service ("Terms"). If you do not agree with any part of these Terms, you must not access or use the application.
+Welcome to **MUDAY** ("we," "our," or "us"). By creating an account, downloading, or using our mobile application and services, you agree to be bound by these Terms of Service ("Terms"). If you do not agree with any part of these Terms, you must not access or use the application.
 
 ---
 
 ## 2. Description of the Platform
 
-Zemen (MUDAY) is a multi-vendor e-commerce marketplace platform that connects Ethiopian artisans, designers, sellers, and creators with buyers worldwide. 
+MUDAY is a multi-vendor e-commerce marketplace platform that connects Ethiopian artisans, designers, sellers, and creators with buyers worldwide. 
 
 - **Our Services Include**: Providing product listing catalog tools, search and discovery features, buyer-seller messaging, order management, and digital marketplace infrastructure.
 - **Transactions**: For marketplace purchases, sellers are independent third parties responsible for product quality, inventory, and fulfillment.
@@ -35,7 +35,7 @@ You are responsible for all activities occurring under your account.
 ## 4. Memberships, Fees, and In-App Purchases
 
 ### 4.1 Buyer Membership
-Zemen (MUDAY) offers an optional yearly membership ($9.99/year) providing full access to unlimited product browsing, direct seller messaging, custom item requests, and exclusive member features.
+MUDAY offers an optional yearly membership ($9.99/year) providing full access to unlimited product browsing, direct seller messaging, custom item requests, and exclusive member features.
 
 ### 4.2 Billing and Auto-Renewal
 - Membership fees are billed and processed through **Apple In-App Purchases (App Store)** for iOS devices or **Google Play Billing** for Android devices.
@@ -62,7 +62,7 @@ We reserve the right to suspend or terminate any account that violates these sta
 
 ## 6. User-Generated Content (UGC)
 
-Users and sellers retain ownership of photos, product listings, reviews, and text they upload. By submitting content to the app, you grant Zemen (MUDAY) a worldwide, non-exclusive, royalty-free license to use, display, and distribute such content for the operation of the marketplace.
+Users and sellers retain ownership of photos, product listings, reviews, and text they upload. By submitting content to the app, you grant MUDAY a worldwide, non-exclusive, royalty-free license to use, display, and distribute such content for the operation of the marketplace.
 
 We maintain a zero-tolerance policy for abusive or illegal content and provide in-app tools to flag and report inappropriate content.
 
@@ -80,7 +80,7 @@ We may suspend or terminate your access immediately if you breach these Terms or
 
 The application and services are provided **"AS IS"** and **"AS AVAILABLE"** without warranties of any kind, whether express or implied.
 
-To the fullest extent permitted by applicable law, Zemen (MUDAY), its founders, employees, and affiliates shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of your access to or inability to use the platform.
+To the fullest extent permitted by applicable law, MUDAY, its founders, employees, and affiliates shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of your access to or inability to use the platform.
 
 ---
 
@@ -102,4 +102,4 @@ If you have questions about these Terms of Service, please reach out to:
 
 - **Support**: [support@muday.com](mailto:support@muday.com)
 - **Legal Inquiries**: [legal@muday.com](mailto:legal@muday.com)
-- **App**: Zemen (MUDAY)
+- **App**: MUDAY

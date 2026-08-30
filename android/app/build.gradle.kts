@@ -67,7 +67,7 @@ android {
             isDebuggable = true
             
             // Environment specific strings for Debug
-            resValue("string", "app_name", "Zemen (Debug)")
+            resValue("string", "app_name", "MUDAY (Debug)")
             resValue("string", "api_base_url", "https://api.zemen.com")
         }
 
@@ -87,7 +87,7 @@ android {
             )
             
             // Environment specific strings for Production
-            resValue("string", "app_name", "Zemen")
+            resValue("string", "app_name", "MUDAY")
             resValue("string", "api_base_url", "https://api.zemen.com")
         }
     }
