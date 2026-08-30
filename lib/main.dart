@@ -1032,6 +1032,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         darkTheme: AppDesignSystem.darkTheme,
         themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
         routerConfig: router,
+        localizationsDelegates: AppLocalization.localizationsDelegates,
+        supportedLocales: AppLocalization.supportedLocales,
         // Add error handling for the entire app
         builder: (context, child) {
           // Handle any uncaught errors in the widget tree

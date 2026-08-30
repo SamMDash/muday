@@ -351,8 +351,9 @@ class ProductCardState extends ConsumerState<ProductCard>
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildImageSection(
     double imageHeight,
