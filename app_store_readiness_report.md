@@ -287,7 +287,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | # | Issue | Severity | Platform | Status |
 |---|-------|----------|----------|--------|
 | 1 | Secrets & keystores committed to git | 🔴 Critical | Both | ✅ Fixed |
-| 2 | No iOS Privacy Manifest | 🔴 Critical | iOS | ❌ |
+| 2 | No iOS Privacy Manifest | 🔴 Critical | iOS | ✅ Fixed |
 | 3 | Missing iOS permission descriptions | 🔴 Critical | iOS | ❌ |
 | 4 | Stripe used for digital goods (no IAP) | 🔴 Critical | Both | ❌ |
 | 5 | No account deletion feature | 🔴 Critical | Both | ❌ |
