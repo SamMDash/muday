@@ -114,40 +114,46 @@ class _NavItem extends StatelessWidget {
     final textColor = isSelected ? AppDesignSystem.primary : Colors.white;
 
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isSelected ? Colors.transparent : (isDark ? Colors.black.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.2)),
-                    borderRadius: BorderRadius.circular(20),
+      child: Semantics(
+        label: '$label tab${badgeCount != null && badgeCount! > 0 ? ", $badgeCount items" : ""}',
+        selected: isSelected,
+        button: true,
+        hint: 'Double tap to open $label tab',
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.transparent : (isDark ? Colors.black.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.2)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: _buildIconWithBadge(iconColor),
                   ),
-                  child: _buildIconWithBadge(iconColor),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    color: textColor,
-                    shadows: [
-                      Shadow(
-                        color: textColor == Colors.white ? Colors.black : Colors.white,
-                        offset: const Offset(0.5, 0.5),
-                        blurRadius: 1.0,
-                      ),
-                    ],
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      color: textColor,
+                      shadows: [
+                        Shadow(
+                          color: textColor == Colors.white ? Colors.black : Colors.white,
+                          offset: const Offset(0.5, 0.5),
+                          blurRadius: 1.0,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+          ),
         ),
       ),
     );

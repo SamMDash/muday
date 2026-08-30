@@ -300,7 +300,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 12 | No crash reporting | 🟠 High | Both | ✅ Fixed |
 | 13 | No localization support | 🟠 High | Both | ✅ Fixed |
 | 14 | Version number management | 🟠 High | Both | ✅ Fixed |
-| 15 | Minimal accessibility | 🟡 Medium | Both | ⚠️ |
+| 15 | Minimal accessibility | 🟡 Medium | Both | ✅ Fixed |
 | 16 | Deprecated `requestLegacyExternalStorage` | 🟡 Medium | Android | ❌ |
 | 17 | Low test coverage | 🟡 Medium | Both | ⚠️ |
 | 18 | iOS deployment target 13.0 | 🟡 Medium | iOS | ⚠️ |

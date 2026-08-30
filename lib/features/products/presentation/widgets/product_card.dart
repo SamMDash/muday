@@ -1,4 +1,4 @@
-﻿import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -273,11 +273,15 @@ class ProductCardState extends ConsumerState<ProductCard>
             setState(() => _isHovered = false);
           }
         },
-        child: GestureDetector(
-          onTap: widget.onPress,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: Card(
+        child: Semantics(
+          label: '${widget.brand}, ${widget.name}, Price: \$${widget.price.toStringAsFixed(2)}${hasDiscount ? ", On Sale" : ""}',
+          button: true,
+          hint: 'Double tap to open product details',
+          child: GestureDetector(
+            onTap: widget.onPress,
+            child: ScaleTransition(
+              scale: _scaleAnimation,
+              child: Card(
               elevation: 3,
               shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
               shape: const RoundedRectangleBorder(
@@ -520,6 +524,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                   icon: Icons.shopping_bag_outlined,
                   onPressed: widget.onAddToCart,
                   color: AppDesignSystem.primary,
+                  semanticLabel: 'Add ${widget.name} to cart',
                 )
               else
                 const SizedBox(width: 28),
@@ -534,6 +539,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                       widget.isFavorite
                           ? AppDesignSystem.error
                           : AppDesignSystem.onSurfaceVariant,
+                  semanticLabel: widget.isFavorite
+                      ? 'Remove ${widget.name} from wishlist'
+                      : 'Add ${widget.name} to wishlist',
                 )
               else
                 const SizedBox(width: 28),
@@ -548,6 +556,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     required IconData icon,
     required VoidCallback? onPressed,
     required Color color,
+    String? semanticLabel,
   }) {
     return SizedBox(
       width: 28,
@@ -555,6 +564,7 @@ class ProductCardState extends ConsumerState<ProductCard>
       child: IconButton(
         onPressed: onPressed,
         icon: Icon(icon, color: color, size: 16),
+        tooltip: semanticLabel,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         style: IconButton.styleFrom(
