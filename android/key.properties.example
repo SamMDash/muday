@@ -1,5 +1,5 @@
-# Copy this file to key.properties (do NOT commit key.properties)
-storePassword=samuel@16
-keyPassword=samuel@16
-keyAlias=zemen_release_alias
-storeFile=zemen_release.keystore
+# Copy this file to key.properties in the android/ directory (key.properties is git-ignored)
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=YOUR_KEY_ALIAS
+storeFile=/path/to/your/keystore.keystore

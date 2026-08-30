@@ -34,9 +34,21 @@ migrate_working_dir/
 /build/
 
 # Environment variables (contains sensitive credentials)
-
+.env
+.env.*
+!.env.example
 
 # Android signing credentials (NEVER commit these)
+*.keystore
+*.jks
+key.properties
+android/key.properties
+android/keystore.txt
+
+# iOS signing and certificates
+*.mobileprovision
+*.p12
+*.cer
 
 # Flutter folder
 flutter/

@@ -33,7 +33,7 @@ cp .env.example .env
 # Supabase
 SUPABASE_URL=https://rqyudnsguyrelbgznaot.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT
-SUPABASE_SERVICE_ROLE_KEY=sb_secret_LzMSmXCGtPnSnEQ_Zc1Qrg_AqXCqm_5
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key_backend_only
 
 # Google OAuth
 GOOGLE_WEB_CLIENT_ID=22249591320-emkoltn6jo8ivusiqrg0q2dkmv53h1at.apps.googleusercontent.com

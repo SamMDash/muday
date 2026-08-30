@@ -90,12 +90,6 @@ class SupabaseConfig {
       const String.fromEnvironment('SUPABASE_ANON_KEY',
           defaultValue: '');
 
-  // Service role key - BACKEND ONLY, never share with client
-  static String get serviceRoleKey =>
-      dotenv.env['SUPABASE_SERVICE_ROLE_KEY'] ??
-      const String.fromEnvironment('SUPABASE_SERVICE_ROLE_KEY',
-          defaultValue: '');
-
   // Platform and package identifiers for auth callback verification
   static String get iosBundleIdentifier =>
       dotenv.env['IOS_BUNDLE_ID'] ?? 'com.hibir.zemen';

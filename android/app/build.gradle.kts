@@ -55,12 +55,6 @@ android {
                 val storePath = keystoreProperties["storeFile"] as String?
                 storeFile = if (storePath.isNullOrBlank()) null else rootProject.file(storePath)
                 storePassword = keystoreProperties["storePassword"] as String?
-            } else {
-                // Fallback for local builds if key.properties doesn't exist
-                storeFile = file("zemen_release.keystore")
-                storePassword = "samuel@16"
-                keyAlias = "zemen_release"
-                keyPassword = "samuel@16"
             }
         }
     }
@@ -78,7 +72,11 @@ android {
         }
 
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
 
             // Security and Optimization
             isMinifyEnabled = true
