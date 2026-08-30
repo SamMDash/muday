@@ -475,8 +475,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   ),
                 ),
               ),
-            ],
-          );
+            ),
+          ],
+        );
         },
       ),
     );
