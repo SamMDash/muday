@@ -56,6 +56,7 @@ import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
+import 'package:zemen/core/services/analytics/tracking_transparency_service.dart';
 import 'package:zemen/core/services/database/database_service.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/offline_first_initializer.dart';
@@ -432,8 +433,10 @@ Future<void> _initializeNotifications() async {
 }
 
 /// Initialize authentication state
+/// Initialize analytics and App Tracking Transparency (ATT)
 Future<void> _initializeAnalytics() async {
   try {
+    await TrackingTransparencyService.requestTrackingPermission();
     await AnalyticsService.getInstance();
     log('AnalyticsService initialized successfully');
   } catch (e) {

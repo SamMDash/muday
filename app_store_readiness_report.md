@@ -296,6 +296,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 8 | `.env` shipped as app asset | 🔴 Critical | Both | ✅ Fixed |
 | 9 | No content moderation / reporting | 🟠 High | Both | ✅ Fixed |
 | 10 | No App Tracking Transparency | 🟠 High | iOS | ❌ |
+| 10 | No App Tracking Transparency | 🟠 High | iOS | ✅ Fixed |
 | 11 | Placeholder "Coming Soon" screens | 🟠 High | Both | ❌ |
 | 12 | No crash reporting | 🟠 High | Both | ❌ |
 | 13 | No localization support | 🟠 High | Both | ❌ |

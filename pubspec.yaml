@@ -54,6 +54,7 @@ dependencies:
   # Device information and analytics
   device_info_plus: ^12.1.0
   package_info_plus: ^9.0.0
+  app_tracking_transparency: ^2.0.6
 
   # Messaging for push notifications
   flutter_local_notifications: ^19.4.1
