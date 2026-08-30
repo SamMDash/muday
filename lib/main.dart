@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'core/design/app_design_system.dart';
+import 'core/localization/app_localizations.dart';
 import 'features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
