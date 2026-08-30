@@ -299,7 +299,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 11 | Placeholder "Coming Soon" screens | 🟠 High | Both | ✅ Fixed |
 | 12 | No crash reporting | 🟠 High | Both | ✅ Fixed |
 | 13 | No localization support | 🟠 High | Both | ✅ Fixed |
-| 14 | Version number management | 🟠 High | Both | ⚠️ |
+| 14 | Version number management | 🟠 High | Both | ✅ Fixed |
 | 15 | Minimal accessibility | 🟡 Medium | Both | ⚠️ |
 | 16 | Deprecated `requestLegacyExternalStorage` | 🟡 Medium | Android | ❌ |
 | 17 | Low test coverage | 🟡 Medium | Both | ⚠️ |
