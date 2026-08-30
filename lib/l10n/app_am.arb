@@ -1,0 +1,25 @@
+{
+  "@@locale": "am",
+  "appTitle": "ዘመን (ሙዳይ)",
+  "home": "ዋና ገጽ",
+  "shop": "ሱቅ",
+  "cart": "ጋሪ",
+  "wishlist": "የተወደዱ",
+  "profile": "መገለጫ",
+  "settings": "ቅንብሮች",
+  "newArrivals": "አዳዲስ ዕቃዎች",
+  "flashSales": "ልዩ ቅናሾች",
+  "recommended": "የተመረጡ",
+  "trending": "ተወዳጅ",
+  "search": "ዕቃዎችን፣ ጥበቦችን ይፈልጉ...",
+  "addToCart": "ወደ ጋሪ ጨምር",
+  "buyNow": "አሁን ይግዙ",
+  "deleteAccount": "መለያ ሰርዝ",
+  "termsOfService": "የአገልግሎት ውል",
+  "privacyPolicy": "የግላዊነት ፖሊሲ",
+  "reportContent": "ይዘት ሪፖርት ያድርጉ",
+  "blockUser": "ተጠቃሚ አግድ",
+  "membershipFee": "ዓመታዊ የአባልነት ክፍያ",
+  "restorePurchases": "ግዢዎችን መልስ"
+}
+

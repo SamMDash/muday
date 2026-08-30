@@ -1,0 +1,28 @@
+{
+  "@@locale": "en",
+  "appTitle": "Zemen (MUDAY)",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "home": "Home",
+  "shop": "Shop",
+  "cart": "Cart",
+  "wishlist": "Wishlist",
+  "profile": "Profile",
+  "settings": "Settings",
+  "newArrivals": "New Arrivals",
+  "flashSales": "Flash Sales",
+  "recommended": "Recommended",
+  "trending": "Trending",
+  "search": "Search products, artisans, crafts...",
+  "addToCart": "Add to Cart",
+  "buyNow": "Buy Now",
+  "deleteAccount": "Delete Account",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
+  "reportContent": "Report Content",
+  "blockUser": "Block User",
+  "membershipFee": "Yearly Membership",
+  "restorePurchases": "Restore Purchases"
+}
+

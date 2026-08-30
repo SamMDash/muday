@@ -298,7 +298,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 10 | No App Tracking Transparency | 🟠 High | iOS | ✅ Fixed |
 | 11 | Placeholder "Coming Soon" screens | 🟠 High | Both | ✅ Fixed |
 | 12 | No crash reporting | 🟠 High | Both | ✅ Fixed |
-| 13 | No localization support | 🟠 High | Both | ❌ |
+| 13 | No localization support | 🟠 High | Both | ✅ Fixed |
 | 14 | Version number management | 🟠 High | Both | ⚠️ |
 | 15 | Minimal accessibility | 🟡 Medium | Both | ⚠️ |
 | 16 | Deprecated `requestLegacyExternalStorage` | 🟡 Medium | Android | ❌ |
