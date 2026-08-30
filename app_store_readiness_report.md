@@ -293,8 +293,8 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 5 | No account deletion feature | 🔴 Critical | Both | ✅ Fixed |
 | 6 | Incomplete legal documents (placeholders) | 🔴 Critical | Both | ✅ Fixed |
 | 7 | No iOS entitlements file | 🔴 Critical | iOS | ✅ Fixed |
-| 8 | `.env` shipped as app asset | 🔴 Critical | Both | ❌ |
-| 9 | No content moderation / reporting | 🟠 High | Both | ❌ |
+| 8 | `.env` shipped as app asset | 🔴 Critical | Both | ✅ Fixed |
+| 9 | No content moderation / reporting | 🟠 High | Both | ✅ Fixed |
 | 10 | No App Tracking Transparency | 🟠 High | iOS | ❌ |
 | 11 | Placeholder "Coming Soon" screens | 🟠 High | Both | ❌ |
 | 12 | No crash reporting | 🟠 High | Both | ❌ |

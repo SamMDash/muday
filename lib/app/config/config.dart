@@ -65,13 +65,19 @@ class OAuthConfig {
 
 class CloudinaryConfig {
   static String get cloudName =>
-      dotenv.env['CLOUDINARY_CLOUD_NAME'] ?? '';
+      dotenv.env['CLOUDINARY_CLOUD_NAME'] ??
+      const String.fromEnvironment('CLOUDINARY_CLOUD_NAME',
+          defaultValue: 'djqujq4oj');
 
   static String get productUploadPreset =>
-      dotenv.env['CLOUDINARY_UPLOAD_PRESET'] ?? 'zemen_products';
+      dotenv.env['CLOUDINARY_UPLOAD_PRESET'] ??
+      const String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET',
+          defaultValue: 'zemen_products');
 
   static String get avatarUploadPreset =>
-      dotenv.env['CLOUDINARY_AVATAR_PRESET'] ?? 'zemen_avatars';
+      dotenv.env['CLOUDINARY_AVATAR_PRESET'] ??
+      const String.fromEnvironment('CLOUDINARY_AVATAR_PRESET',
+          defaultValue: 'zemen_avatars');
 
   static String get baseUrl =>
       'https://res.cloudinary.com/$cloudName/image/upload';
@@ -88,7 +94,7 @@ class SupabaseConfig {
   static String get anonKey =>
       dotenv.env['SUPABASE_ANON_KEY'] ??
       const String.fromEnvironment('SUPABASE_ANON_KEY',
-          defaultValue: '');
+          defaultValue: 'sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT');
 
   // Platform and package identifiers for auth callback verification
   static String get iosBundleIdentifier =>

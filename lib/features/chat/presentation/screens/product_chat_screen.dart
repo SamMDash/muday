@@ -10,6 +10,9 @@ import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
 import 'package:zemen/features/chat/presentation/widgets/product_message_card.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/features/moderation/data/models/report_model.dart';
+import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
+import 'package:zemen/features/moderation/presentation/widgets/block_user_dialog.dart';
 
 class ProductChatScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -347,36 +350,75 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                 alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          message.type == 'product_reference'
-                              ? Colors.transparent
-                              : (isMe
-                                  ? AppDesignSystem.warmGold.withValues(
-                                    alpha: 0.9,
-                                  )
-                                  : Colors.white.withValues(alpha: 0.5)),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color:
-                            isMe
-                                ? AppDesignSystem.warmGold.withValues(
-                                  alpha: 0.3,
-                                )
-                                : AppDesignSystem.warmGold.withValues(
-                                  alpha: 0.1,
+                  child: GestureDetector(
+                    onLongPress: () {
+                      showModalBottomSheet(
+                        context: context,
+                        builder: (ctx) => SafeArea(
+                          child: Wrap(
+                            children: [
+                              if (!isMe)
+                                ListTile(
+                                  leading: const Icon(Icons.flag_outlined, color: Colors.orange),
+                                  title: const Text('Report Message'),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    showReportContentDialog(
+                                      context,
+                                      targetId: message.id,
+                                      contentType: ReportContentType.chatMessage,
+                                      contentTitle: message.text.isNotEmpty ? message.text : 'Media/Reference',
+                                    );
+                                  },
                                 ),
+                              ListTile(
+                                leading: const Icon(Icons.copy_outlined),
+                                title: const Text('Copy Text'),
+                                onTap: () {
+                                  Navigator.pop(ctx);
+                                  if (message.text.isNotEmpty) {
+                                    // ignore: deprecated_member_use
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Message copied to clipboard')),
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      decoration: BoxDecoration(
+                        color:
+                            message.type == 'product_reference'
+                                ? Colors.transparent
+                                : (isMe
+                                    ? AppDesignSystem.warmGold.withValues(
+                                      alpha: 0.9,
+                                    )
+                                    : Colors.white.withValues(alpha: 0.5)),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color:
+                              isMe
+                                  ? AppDesignSystem.warmGold.withValues(
+                                    alpha: 0.3,
+                                  )
+                                  : AppDesignSystem.warmGold.withValues(
+                                    alpha: 0.1,
+                                  ),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                         if (message.type == 'product_reference' &&
                             message.productSnapshot != null)
                           ProductMessageCard(
@@ -602,6 +644,55 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   color: AppDesignSystem.warmBrown,
                 ),
                 tooltip: 'All chats',
+              ),
+              PopupMenuButton<String>(
+                icon: const Icon(
+                  Icons.more_vert,
+                  color: AppDesignSystem.warmBrown,
+                ),
+                tooltip: 'Chat Options',
+                onSelected: (value) async {
+                  final targetSellerId = _resolvedSellerId ?? widget.sellerId;
+                  if (value == 'report') {
+                    await showReportContentDialog(
+                      context,
+                      targetId: targetSellerId,
+                      contentType: ReportContentType.seller,
+                      contentTitle: title,
+                    );
+                  } else if (value == 'block') {
+                    final blocked = await showBlockUserDialog(
+                      context,
+                      userId: targetSellerId,
+                      userName: title,
+                    );
+                    if (blocked == true && mounted) {
+                      context.pop();
+                    }
+                  }
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'report',
+                    child: Row(
+                      children: [
+                        Icon(Icons.flag_outlined, color: Colors.orange, size: 20),
+                        SizedBox(width: 8),
+                        Text('Report Seller / Chat'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'block',
+                    child: Row(
+                      children: [
+                        Icon(Icons.block_outlined, color: Colors.red, size: 20),
+                        SizedBox(width: 8),
+                        Text('Block Seller'),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

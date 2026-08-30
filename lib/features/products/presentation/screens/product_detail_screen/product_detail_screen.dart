@@ -23,6 +23,8 @@ import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/features/moderation/data/models/report_model.dart';
+import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
 
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -162,7 +164,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         currentImageIndex: _currentImageIndex,
                         isLimitedAccess: isLimitedAccess,
                         onRestrictedTap: () => _openRegistrationFeeGate(context),
-                          onSharePressed: () => _shareProduct(product),
+                        onSharePressed: () => _shareProduct(product),
+                        onReportPressed: () => showReportContentDialog(
+                          context,
+                          targetId: product.id,
+                          contentType: ReportContentType.product,
+                          contentTitle: product.name,
+                        ),
                         onPageChanged: (index) =>
                             setState(() => _currentImageIndex = index),
                       ),
@@ -324,6 +332,7 @@ class _ImageGallery extends StatelessWidget {
   final bool isLimitedAccess;
   final VoidCallback onRestrictedTap;
   final VoidCallback onSharePressed;
+  final VoidCallback? onReportPressed;
 
   const _ImageGallery({
     required this.product,
@@ -332,6 +341,7 @@ class _ImageGallery extends StatelessWidget {
     required this.isLimitedAccess,
     required this.onRestrictedTap,
     required this.onSharePressed,
+    this.onReportPressed,
   });
 
   @override
@@ -386,8 +396,17 @@ class _ImageGallery extends StatelessWidget {
           onPressed:
               isLimitedAccess
                   ? onRestrictedTap
-                    : onSharePressed,
+                  : onSharePressed,
         ),
+        if (onReportPressed != null)
+          IconButton(
+            icon: const CircleAvatar(
+              backgroundColor: Colors.white70,
+              child: Icon(Icons.flag_outlined, color: Colors.black, size: 20),
+            ),
+            tooltip: 'Report Product',
+            onPressed: onReportPressed,
+          ),
         const SizedBox(width: 8),
       ],
       flexibleSpace: FlexibleSpaceBar(

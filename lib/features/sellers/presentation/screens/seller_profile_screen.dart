@@ -10,6 +10,9 @@ import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
 import '../../../home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/moderation/data/models/report_model.dart';
+import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
+import 'package:zemen/features/moderation/presentation/widgets/block_user_dialog.dart';
 
 /// Enhanced Seller Profile Screen with comprehensive trust indicators
 class SellerProfileScreen extends ConsumerStatefulWidget {
@@ -359,6 +362,61 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               failureMessage: 'Unable to share seller profile right now. Please try again.',
             );
           },
+        ),
+        PopupMenuButton<String>(
+          icon: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                color: Colors.white.withValues(alpha: 0.3),
+                child: const Icon(Icons.more_vert_rounded, color: AppDesignSystem.warmBrown, size: 18),
+              ),
+            ),
+          ),
+          tooltip: 'More options',
+          onSelected: (value) async {
+            if (value == 'report') {
+              await showReportContentDialog(
+                context,
+                targetId: seller.id,
+                contentType: ReportContentType.seller,
+                contentTitle: seller.businessName,
+              );
+            } else if (value == 'block') {
+              final blocked = await showBlockUserDialog(
+                context,
+                userId: seller.id,
+                userName: seller.businessName,
+              );
+              if (blocked == true && mounted) {
+                context.pop();
+              }
+            }
+          },
+          itemBuilder: (context) => [
+            const PopupMenuItem(
+              value: 'report',
+              child: Row(
+                children: [
+                  Icon(Icons.flag_outlined, color: Colors.orange, size: 20),
+                  SizedBox(width: 8),
+                  Text('Report Seller'),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'block',
+              child: Row(
+                children: [
+                  Icon(Icons.block_outlined, color: Colors.red, size: 20),
+                  SizedBox(width: 8),
+                  Text('Block Seller'),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(width: 16),
       ],
