@@ -179,7 +179,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 'View product and sales analytics',
                 Icons.analytics,
                 Colors.purple,
-                () => _showComingSoonDialog(context, 'Analytics'),
+                () => setState(() => _selectedIndex = 3),
               ),
             ],
           ),
@@ -747,16 +747,19 @@ Widget _buildProductsTable() {
                                       tooltip: 'More Actions',
                                       onSelected: (value) {
                                         if (value == 0) {
-                                          _showComingSoonDialog(
-                                            context,
-                                            'Product Details',
-                                          );
+                                          context.push('/product/${product.id}');
                                         } else if (value == 1) {
-                                          _showComingSoonDialog(
-                                            context,
-                                            product.isActive
-                                                ? 'Deactivate Product'
-                                                : 'Activate Product',
+                                          setState(() {
+                                            product.isActive = !product.isActive;
+                                          });
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                product.isActive
+                                                    ? 'Product activated'
+                                                    : 'Product deactivated',
+                                              ),
+                                            ),
                                           );
                                         } else if (value == 2) {
                                           _showInventoryAdjustmentDialog(
@@ -833,25 +836,6 @@ Widget _buildBrandSection(String brand) {
         );
       },
     ),
-  );
-}
-
-void _showComingSoonDialog(BuildContext context, String feature) {
-  showDialog(
-    context: context,
-    builder:
-        (context) => AlertDialog(
-          title: Text('$feature Coming Soon'),
-          content: Text(
-            '$feature functionality will be available in a future update.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
   );
 }
 

@@ -29,6 +29,7 @@ import 'features/chat/presentation/screens/product_chat_screen.dart';
 import 'features/chat/presentation/screens/chat_inbox_screen.dart';
 import 'features/products/presentation/screens/manage_products_screen.dart'; // Added import for ManageProductsScreen
 import 'features/products/presentation/screens/add_product_screen.dart'; // Main add product screen with enhanced attributes
+import 'features/shop/presentation/screens/product_grid_screen.dart';
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
 import 'features/profile/presentation/screens/size_guide_screen.dart'; // Added import for SizeGuideScreen
@@ -432,7 +433,6 @@ Future<void> _initializeNotifications() async {
   }
 }
 
-/// Initialize authentication state
 /// Initialize analytics and App Tracking Transparency (ATT)
 Future<void> _initializeAnalytics() async {
   try {
@@ -707,26 +707,38 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/products/:type',
         name: 'products',
         builder: (context, state) {
-          final type = state.pathParameters['type'];
+          final type = state.pathParameters['type'] ?? 'all';
+          String categoryTitle = 'All Products';
+          String? subcategory;
+
           switch (type) {
             case 'new-arrivals':
-              // Temporary placeholder for missing screens
-              return Scaffold(
-                appBar: AppBar(title: Text('New Arrivals')),
-                body: Center(child: Text('New Arrivals Screen - Coming Soon')),
-              );
+              categoryTitle = 'New Arrivals';
+              break;
             case 'flash-sales':
-              // Temporary placeholder for missing screens
-              return Scaffold(
-                appBar: AppBar(title: Text('Flash Sales')),
-                body: Center(child: Text('Flash Sales Screen - Coming Soon')),
-              );
+              categoryTitle = 'Flash Sales';
+              break;
+            case 'recommended':
+              categoryTitle = 'Recommended';
+              break;
+            case 'trending':
+              categoryTitle = 'Trending';
+              break;
             default:
-              return Scaffold(
-                appBar: AppBar(title: Text('Products')),
-                body: Center(child: Text('Unknown product type: $type')),
-              );
+              categoryTitle = type
+                  .split('-')
+                  .map((word) => word.isNotEmpty
+                      ? '${word[0].toUpperCase()}${word.substring(1)}'
+                      : '')
+                  .join(' ');
+              break;
           }
+
+          return ProductGridScreen(
+            brand: '',
+            category: categoryTitle,
+            subcategory: subcategory,
+          );
         },
       ), // Product Detail Route
       GoRoute(
