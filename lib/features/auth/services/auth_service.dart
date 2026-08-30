@@ -462,6 +462,41 @@ class AuthService extends StateNotifier<AuthState> {
     await _authApiService.deleteUser(userId);
   }
 
+  /// Permanently deletes the current user's account and all associated data.
+  /// Complies with Apple App Store Guideline 5.1.1(v) and Google Play account deletion requirements.
+  Future<bool> deleteAccount() async {
+    final user = state.user;
+    if (user == null) return false;
+
+    state = state.withLoading();
+    try {
+      _logger.i('Initiating account deletion for user: ${user.id}');
+
+      // 1. Delete account records on the backend
+      await _authApiService.deleteAccount(user.id);
+
+      // 2. Clear all local storage, SQLite database, and caches
+      await _localStorageService.clearLocalData();
+
+      // 3. Sign out of identity provider & Supabase
+      try {
+        await _identityProvider.signOut();
+      } catch (_) {}
+      try {
+        await _client.auth.signOut();
+      } catch (_) {}
+
+      // 4. Reset state to unauthenticated
+      state = AuthState.initial;
+      _logEvent('delete_account', {'user_id': user.id, 'status': 'success'});
+      return true;
+    } catch (e, st) {
+      _logger.e('Account deletion failed', error: e, stackTrace: st);
+      state = state.withError('Failed to delete account. Please try again.');
+      return false;
+    }
+  }
+
   Future<bool> markRegistrationFeePaid({
     String? userId,
     String? paymentMethod,

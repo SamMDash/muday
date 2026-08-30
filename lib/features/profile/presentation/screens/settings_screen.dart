@@ -85,6 +85,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _handleDeleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Account?'),
+        content: const Text(
+          'This action is permanent and cannot be undone. All your personal data, saved addresses, orders, cart items, and chat history will be permanently deleted from our servers.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppDesignSystem.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete My Account'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      final success = await ref.read(authServiceProvider.notifier).deleteAccount();
+      if (!mounted) return;
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Your account has been deleted successfully.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        context.go('/');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to delete account. Please try again later.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error deleting account: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
@@ -162,6 +223,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           context.push('/payment-methods');
                         },
                       ),
+                      if (authState.isAuthenticated) ...[
+                        _buildSettingItem(
+                          icon: Icons.delete_forever_outlined,
+                          title: 'Delete Account',
+                          subtitle: 'Permanently remove your account and all data',
+                          iconColor: AppDesignSystem.error,
+                          iconBgColor: AppDesignSystem.error.withValues(alpha: 0.1),
+                          titleColor: AppDesignSystem.error,
+                          onTap: _isProcessing ? () {} : _handleDeleteAccount,
+                          trailing: _isProcessing
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: AppDesignSystem.error.withValues(alpha: 0.5),
+                                  size: 16,
+                                ),
+                        ),
+                      ],
 
                       _buildSectionLabel(context, 'Preferences'),
                       _buildSettingItem(
@@ -439,7 +522,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String subtitle,
     required VoidCallback onTap,
     Widget? trailing,
+    Color? iconColor,
+    Color? iconBgColor,
+    Color? titleColor,
   }) {
+    final effectiveIconColor = iconColor ?? AppDesignSystem.warmGold;
+    final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.warmGold.withValues(alpha: 0.05);
+    final effectiveTitleColor = titleColor ?? AppDesignSystem.warmBrown;
+
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -457,10 +547,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.05),
+                color: effectiveIconBgColor,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppDesignSystem.warmGold, size: 20),
+              child: Icon(icon, color: effectiveIconColor, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -472,7 +562,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppDesignSystem.warmBrown,
+                      color: effectiveTitleColor,
                     ),
                   ),
                   const SizedBox(height: 2),

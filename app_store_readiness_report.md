@@ -290,7 +290,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 2 | No iOS Privacy Manifest | 🔴 Critical | iOS | ✅ Fixed |
 | 3 | Missing iOS permission descriptions | 🔴 Critical | iOS | ✅ Fixed |
 | 4 | Stripe used for digital goods (no IAP) | 🔴 Critical | Both | ✅ Fixed |
-| 5 | No account deletion feature | 🔴 Critical | Both | ❌ |
+| 5 | No account deletion feature | 🔴 Critical | Both | ✅ Fixed |
 | 6 | Incomplete legal documents (placeholders) | 🔴 Critical | Both | ❌ |
 | 7 | No iOS entitlements file | 🔴 Critical | iOS | ❌ |
 | 8 | `.env` shipped as app asset | 🔴 Critical | Both | ❌ |
