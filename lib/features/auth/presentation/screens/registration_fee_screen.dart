@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../shared/presentation/screens/legal_document_screen.dart';
 import '../../services/auth_service.dart';
+import '../../../subscription/services/iap_service.dart';
 
 class RegistrationFeeScreen extends ConsumerStatefulWidget {
   final double feeAmount;
@@ -39,6 +40,29 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
 
   bool _isProcessing = false;
   String? _errorMessage;
+
+  Future<void> _handleUnlockTap() async {
+    final iapState = ref.read(iapServiceProvider);
+    if (iapState.isAvailable && iapState.yearlyProduct != null) {
+      await ref.read(iapServiceProvider.notifier).buyMembership();
+    } else {
+      await _processPayment(paymentMethod: 'in_app_purchase_store');
+    }
+  }
+
+  Future<void> _handleRestorePurchases() async {
+    setState(() {
+      _errorMessage = null;
+    });
+    await ref.read(iapServiceProvider.notifier).restorePurchases();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Checking for previous purchases...'),
+        ),
+      );
+    }
+  }
 
   Future<void> _processPayment({String? paymentMethod}) async {
     setState(() {
@@ -90,15 +114,6 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     }
   }
 
-  /* Future<void> _openLink(String url) async {
-    final uri = Uri.parse(url);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to open link right now.')),
-      );
-    }
-  } */
-
   Future<void> _continueWithoutPayment() async {
     final shouldContinue = await showDialog<bool>(
       context: context,
@@ -146,6 +161,32 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<IAPState>(iapServiceProvider, (previous, next) {
+      if (next.purchaseSuccess && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Membership unlocked successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        if (widget.isModalBottomSheet) {
+          Navigator.of(context).pop(true);
+        } else {
+          context.go('/');
+        }
+      }
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage &&
+          mounted) {
+        setState(() {
+          _errorMessage = next.errorMessage;
+        });
+      }
+    });
+
+    final iapState = ref.watch(iapServiceProvider);
+    final isBusy = _isProcessing || iapState.isPurchasing;
+    final displayPrice = iapState.yearlyProduct?.price ?? '\$9.99';
     return Scaffold(
       backgroundColor: _surface,
       body: SafeArea(
@@ -293,9 +334,9 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text(
-                            '\$9.99',
-                            style: TextStyle(
+                          Text(
+                            displayPrice,
+                            style: const TextStyle(
                               fontSize: 34,
                               fontWeight: FontWeight.w700,
                               color: _onSurface,
@@ -323,8 +364,27 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _unlockButton(),
-                      const SizedBox(height: 10),
+                      _unlockButton(isBusy: isBusy),
+                      const SizedBox(height: 6),
+                      Center(
+                        child: TextButton(
+                          onPressed: isBusy ? null : _handleRestorePurchases,
+                          style: TextButton.styleFrom(
+                            foregroundColor: _onSurfaceVariant,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          child: Text(
+                            'Restore Purchases',
+                            style: GoogleFonts.manrope(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       const Text(
                         'JOIN 12,400+ MEMBERS',
                         textAlign: TextAlign.center,
@@ -532,7 +592,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     );
   }
 
-  Widget _unlockButton() {
+  Widget _unlockButton({bool isBusy = false}) {
     return SizedBox(
       height: 50,
       width: double.infinity,
@@ -555,12 +615,10 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: _isProcessing
-                ? null
-                : () => _processPayment(paymentMethod: 'test_unlock'),
+            onTap: isBusy ? null : _handleUnlockTap,
             borderRadius: BorderRadius.circular(8),
             child: Center(
-              child: _isProcessing
+              child: isBusy
                   ? const SizedBox(
                       width: 18,
                       height: 18,

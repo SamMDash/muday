@@ -70,6 +70,14 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Zemen requires camera access to allow you to take photos of products, profile pictures, and upload verification documents.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Zemen requires photo library access to allow you to select and upload photos of products, profile pictures, and verification documents.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Zemen requires permission to save photos and receipts to your photo library.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Zemen requires microphone access for recording audio when capturing videos for product listings or customer support.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
