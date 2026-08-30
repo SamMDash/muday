@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/core/services/crash/crash_reporting_service.dart';
 
 /// A service for tracking analytics, events, and crashes
 /// Refactored to remove Firebase dependencies.
@@ -217,6 +218,7 @@ class AnalyticsService {
   /// Track a screen view
   Future<void> logScreenView(String screenName, {String? screenClass}) async {
     try {
+      CrashReportingService.addBreadcrumb('Screen: $screenName', category: 'navigation');
       if (!_analyticsEnabled) return;
 
       AppLogger.debug('Screen View: $screenName, Class: $screenClass');
@@ -231,6 +233,7 @@ class AnalyticsService {
     Map<String, dynamic>? parameters,
   }) async {
     try {
+      CrashReportingService.addBreadcrumb('Event: $eventName', category: 'action');
       if (!_analyticsEnabled) return;
 
       // Check if we're online
@@ -303,6 +306,12 @@ class AnalyticsService {
       if (!_crashReportingEnabled) return;
 
       AppLogger.error('Error Tracked: $error', error, stackTrace);
+      CrashReportingService.recordError(
+        error,
+        stackTrace: stackTrace,
+        reason: reason,
+        fatal: false,
+      );
     } catch (e) {
       AppLogger.debug('Error logging error event: $e');
     }

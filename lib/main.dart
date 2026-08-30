@@ -68,6 +68,7 @@ import 'shared/presentation/screens/screen_capture_protection_demo_screen.dart';
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
 import 'core/services/analytics/analytics_service.dart';
+import 'core/services/crash/crash_reporting_service.dart';
 
 // ProviderContainer will be created at app launch so preload runs in same container
 
@@ -300,6 +301,7 @@ class ManualSplashScreen extends StatelessWidget {
 /// Initialize all app services and configurations
 Future<void> _initializeApp() async {
   _configureSilentLogging();
+  await CrashReportingService.initialize();
 
   // Load environment variables first
   if (!kIsWeb) {

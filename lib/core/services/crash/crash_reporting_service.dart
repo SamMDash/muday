@@ -1,0 +1,154 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+
+/// Production Crash Reporting and Error Monitoring Service.
+/// Catches unhandled framework errors, async exceptions, and records
+/// diagnostic crash reports with device metadata.
+class CrashReportingService {
+  static const String _crashReportsKey = 'offline_crash_reports_queue';
+  static bool _initialized = false;
+  static bool _crashReportingEnabled = true;
+
+  static String _appVersion = 'unknown';
+  static String _buildNumber = '0';
+  static final List<String> _breadcrumbs = [];
+
+  /// Initialize global crash reporting handlers
+  static Future<void> initialize({
+    String? sentryDsn,
+    bool enableReporting = true,
+  }) async {
+    if (_initialized) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _crashReportingEnabled =
+          prefs.getBool('crash_reporting_enabled') ?? enableReporting;
+
+      final packageInfo = await PackageInfo.fromPlatform();
+      _appVersion = packageInfo.version;
+      _buildNumber = packageInfo.buildNumber;
+    } catch (e) {
+      AppLogger.warning('Could not load package info for crash reporting: $e');
+    }
+
+    // 1. Hook Flutter UI & Framework errors
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      recordFlutterError(details);
+      originalOnError?.call(details);
+    };
+
+    // 2. Hook PlatformDispatcher for uncaught async root errors
+    PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+      recordError(
+        error,
+        stackTrace: stack,
+        reason: 'Uncaught PlatformDispatcher Error',
+        fatal: true,
+      );
+      return true;
+    };
+
+    _initialized = true;
+    AppLogger.info('CrashReportingService initialized successfully');
+
+    // Flush any pending offline crash reports
+    unawaited(_flushOfflineCrashReports());
+  }
+
+  /// Add a breadcrumb for diagnosing crash contexts
+  static void addBreadcrumb(String message, {String? category}) {
+    final timestamp = DateTime.now().toIso8601String();
+    final breadcrumb = '[$timestamp] ${category != null ? "[$category] " : ""}$message';
+    _breadcrumbs.add(breadcrumb);
+    if (_breadcrumbs.length > 50) {
+      _breadcrumbs.removeAt(0);
+    }
+  }
+
+  /// Record a FlutterErrorDetails object (from Flutter framework)
+  static void recordFlutterError(FlutterErrorDetails details) {
+    if (!_crashReportingEnabled) return;
+
+    recordError(
+      details.exception,
+      stackTrace: details.stack,
+      reason: details.context?.toDescription() ?? 'Flutter Framework Error',
+      fatal: false,
+    );
+  }
+
+  /// Record any non-fatal or fatal error with stacktrace
+  static void recordError(
+    dynamic error, {
+    StackTrace? stackTrace,
+    String? reason,
+    bool fatal = false,
+  }) {
+    if (!_crashReportingEnabled) return;
+
+    final report = {
+      'timestamp': DateTime.now().toIso8601String(),
+      'error': error.toString(),
+      'reason': reason ?? 'Unknown error',
+      'fatal': fatal,
+      'stack_trace': stackTrace?.toString() ?? StackTrace.current.toString(),
+      'app_version': '$_appVersion ($_buildNumber)',
+      'platform': kIsWeb ? 'web' : Platform.operatingSystem,
+      'breadcrumbs': List<String>.from(_breadcrumbs),
+    };
+
+    AppLogger.error('Recorded Crash/Error [Fatal: $fatal]: $reason - $error', error, stackTrace);
+
+    _sendOrQueueCrashReport(report);
+  }
+
+  /// Send report to remote backend or save to offline queue
+  static Future<void> _sendOrQueueCrashReport(Map<String, dynamic> report) async {
+    try {
+      // Attempt sending to Supabase error telemetry table if available
+      final supabase = Supabase.instance.client;
+      await supabase.from('app_crash_logs').insert(report).timeout(const Duration(seconds: 5));
+    } catch (e) {
+      // If offline or table not configured yet, persist locally
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final queue = prefs.getStringList(_crashReportsKey) ?? [];
+        queue.add(jsonEncode(report));
+        if (queue.length > 50) queue.removeAt(0);
+        await prefs.setStringList(_crashReportsKey, queue);
+      } catch (_) {}
+    }
+  }
+
+  /// Flush saved offline reports when connectivity is restored
+  static Future<void> _flushOfflineCrashReports() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final queue = prefs.getStringList(_crashReportsKey);
+      if (queue == null || queue.isEmpty) return;
+
+      final supabase = Supabase.instance.client;
+      final remaining = <String>[];
+
+      for (final reportStr in queue) {
+        try {
+          final reportMap = jsonDecode(reportStr);
+          await supabase.from('app_crash_logs').insert(reportMap).timeout(const Duration(seconds: 3));
+        } catch (_) {
+          remaining.add(reportStr);
+        }
+      }
+
+      await prefs.setStringList(_crashReportsKey, remaining);
+    } catch (_) {}
+  }
+}
+

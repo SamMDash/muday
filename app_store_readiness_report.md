@@ -297,7 +297,7 @@ No in-app review mechanism found. Add `in_app_review` package to prompt satisfie
 | 9 | No content moderation / reporting | 🟠 High | Both | ✅ Fixed |
 | 10 | No App Tracking Transparency | 🟠 High | iOS | ✅ Fixed |
 | 11 | Placeholder "Coming Soon" screens | 🟠 High | Both | ✅ Fixed |
-| 12 | No crash reporting | 🟠 High | Both | ❌ |
+| 12 | No crash reporting | 🟠 High | Both | ✅ Fixed |
 | 13 | No localization support | 🟠 High | Both | ❌ |
 | 14 | Version number management | 🟠 High | Both | ⚠️ |
 | 15 | Minimal accessibility | 🟡 Medium | Both | ⚠️ |
