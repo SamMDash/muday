@@ -1,181 +1,111 @@
-Privacy Policy
+# Privacy Policy — Zemen (MUDAY)
 
-MAY 4 2026
+**Effective Date**: August 30, 2026  
+**Last Updated**: August 30, 2026
 
-1. Introduction
+---
 
-Welcome to MUDAY, a marketplace platform that connects Ethiopian creators, artisans and designers with buyers abroad who value culture, authenticity and unique styles
+## 1. Introduction
 
-This Privacy Policy explains how we collect, use, and protect your information when you use our mobile application and services.
+Welcome to **Zemen (MUDAY)** ("we," "our," or "us"), a cultural marketplace platform connecting Ethiopian creators, artisans, designers, and sellers with buyers globally who value culture, authenticity, and handcrafted goods.
 
-2. Information We Collect
+This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use our mobile application and associated services.
 
-2.1 Personal Information
+---
 
-When you create an account or use our app, we may collect:
+## 2. Information We Collect
 
-Full name
+### 2.1 Personal Information
+When you create an account, register as a seller or buyer, or update your profile, we collect:
+- Full name and display name
+- Email address
+- Phone number (optional)
+- Profile picture / avatar (optional)
+- Shipping and delivery addresses (for product orders)
 
-Email address
+### 2.2 Account & Usage Data
+We automatically collect certain technical and usage information:
+- Device identifiers and operating system details
+- App interaction data and performance metrics
+- IP address and general location data (country/region)
+- Log data and crash reports (when enabled)
 
-Phone number (optional)
+### 2.3 Seller Information
+If you register as a seller, we collect:
+- Business / shop name and description
+- Product catalog listings (photos, descriptions, categories, prices)
+- Verification documentation (for seller badge validation)
+- Contact details provided for buyer inquiries
 
-Profile information (such as profile picture)
+### 2.4 Payment & Transaction Information
+- **Memberships & Digital Subscriptions**: Processed directly and securely through Apple In-App Purchases (iOS) or Google Play Billing (Android). We receive receipt verification data but never store your credit card or banking details.
+- **Physical Marketplace Orders**: Processed securely via PCI-compliant payment gateways (e.g., Stripe). Payment card credentials are tokenized directly with the payment processor.
 
-2.2 Account & Usage Data
+---
 
-We may collect:
+## 3. How We Use Your Information
 
-Login activity
+We use the information we collect to:
+- Create, authenticate, and maintain your account
+- Facilitate communication and transactions between buyers and sellers
+- Process orders and calculate shipping/delivery estimates
+- Manage membership benefits and access controls
+- Maintain platform security, prevent fraud, and enforce our Terms of Service
+- Provide customer support and respond to user requests
+- Deliver relevant service notifications and updates
 
-App usage behavior
+---
 
-Device information (device type, operating system)
+## 4. How We Share Information
 
-2.3 Seller Information
+We **never sell** your personal information. We only share information in the following limited circumstances:
+- **Between Buyers and Sellers**: Relevant order and delivery information is shared between the parties to fulfill transactions and communicate via in-app chat.
+- **Service Providers**: Trusted third-party vendors who provide infrastructure, cloud hosting, analytics, customer support, and payment processing services.
+- **Legal Compliance**: When required by law, regulation, subpoena, or lawful government request, or to protect the safety and property of our users.
 
-If you are a seller, we may collect:
+---
 
-Business name
+## 5. Data Security & Storage
 
-Product listings (images, descriptions, prices)
+We implement industry-standard administrative, technical, and physical safeguards to protect your personal data, including:
+- Encrypted data transmission (TLS/HTTPS)
+- Encrypted database storage and secure access tokens
+- Role-based access control and principle of least privilege
 
-Contact details shared with buyers
+---
 
-2.4 Payment Information
+## 6. Your Rights & Account Deletion
 
-We do not directly store or process payment details.
+You have complete control over your personal data. Depending on your jurisdiction (including GDPR, CCPA/CPRA), your rights include:
+- **Access & Portability**: View and export your personal information.
+- **Correction**: Update or correct inaccurate account details at any time via your profile.
+- **Account Deletion**: You can permanently delete your account and all associated data directly in the app at any time by navigating to **Settings → Account → Delete Account**. You may also email us at [support@muday.com](mailto:support@muday.com) with the subject "Account Deletion Request".
+- **Opt-Out**: Disable optional analytics tracking directly in **Settings → Your Privacy Choices**.
 
-Membership payments are processed securely through:
+---
 
-Apple In-App Purchases
+## 7. Data Retention
 
-Google Play Billing
+We retain your personal data only as long as your account remains active or as needed to provide you with services, resolve disputes, and comply with applicable legal obligations. Upon account deletion, all personal profile records, addresses, and chat history are permanently deleted or anonymized.
 
-We only receive confirmation of payment status.
+---
 
-3. How We Use Your Information
+## 8. Children's Privacy
 
-We use your information to:
+Our services are not intended for individuals under the age of 13. We do not knowingly collect personal information from children under 13. If we discover that a child under 13 has provided us with personal information, we will delete it immediately.
 
-Create and manage your account
+---
 
-Provide access to membership features
+## 9. International Data Transfers
 
-Connect buyers with sellers
+Your data may be transferred to, and maintained on, servers located outside your country of residence. By using our application, you consent to the transfer and storage of your information in accordance with this Privacy Policy.
 
-Improve app performance and user experience
+---
 
-Communicate important updates (e.g., policy changes)
+## 10. Contact Us
 
-Ensure platform safety and prevent misuse
+If you have questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us at:
 
-4. Membership and Payments
-
-Buyers pay a $10 yearly membership fee to access full features.
-
-Payments are handled by Apple and Google.
-
-We do not store your credit card or payment details.
-
-5. How We Share Information
-
-We do not sell your personal data.
-
-We may share limited information:
-
-Between buyers and sellers (e.g., contact info when you choose to connect)
-
-With service providers (for hosting, analytics, app functionality)
-
-When required by law or legal request
-
-6. Data Storage and Security
-
-We take reasonable steps to protect your data:
-
-Secure servers and encryption where applicable
-
-Restricted access to personal data
-
-Regular monitoring for security issues
-
-However, no system is 100% secure.
-
-7. Your Rights
-
-Depending on your location, you may have the right to:
-
-Access your personal data
-
-Request correction of your data
-
-Request deletion of your account
-
-Withdraw consent
-
-To make a request, contact us at:
-
-📧 [Insert Your Email]
-
-8. Data Retention
-
-We keep your information:
-
-As long as your account is active
-
-As needed to provide services
-
-As required by law
-
-You can request deletion at any time.
-
-9. Children's Privacy
-
-Our app is not intended for users under 13 years old.
-
-We do not knowingly collect data from children.
-
-10. Third-Party Services
-
-Our app may rely on third-party services such as:
-
-Apple App Store
-
-Google Play Store
-
-These services have their own privacy policies.
-
-11. International Users
-
-Your data may be stored and processed outside your country.
-
-By using our app, you agree to this transfer.
-
-12. Changes to This Policy
-
-We may update this Privacy Policy at any time.
-
-We will notify users of significant changes through the app.
-
-13. Contact Us
-
-If you have any questions, contact us:
-
-📧 Email: [Insert Your Email]
-
-
-
-14. Summary (Plain Language)
-
-We collect basic account info
-
-We don’t handle product payments
-
-We don’t sell your data
-
-Membership payments go through Apple/Google
-
-You control your data
-
-By using MUDAY, you agree to this Privacy Policy.
+- **Email**: [support@muday.com](mailto:support@muday.com)
+- **Legal Inquiries**: [legal@muday.com](mailto:legal@muday.com)
+- **App**: Zemen (MUDAY)
