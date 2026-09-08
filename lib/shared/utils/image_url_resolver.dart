@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:zemen/app/config/config.dart';
 
 String normalizeImageUrlForDisplay(String rawUrl) {
@@ -68,27 +70,51 @@ List<String> resolveSellerImageList(
 }) {
   final rawImages = <dynamic>[];
 
+  void addImageValue(dynamic value) {
+    if (value is List) {
+      rawImages.addAll(value);
+      return;
+    }
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is List) {
+            rawImages.addAll(decoded);
+            return;
+          }
+        } on FormatException {
+          // Treat malformed serialized values as a single image path.
+        }
+      }
+      if (trimmed.isNotEmpty) rawImages.add(trimmed);
+    }
+  }
+
+  const imageKeys = [
+    'businessImages',
+    'business_images',
+    'images',
+    'logo_url',
+    'logoUrl',
+    'photo_url',
+    'photoUrl',
+    'avatar_url',
+    'avatarUrl',
+    'profile_image_url',
+    'profileImageUrl',
+  ];
+
   if (json != null) {
-    if (json['businessImages'] is List) {
-      rawImages.addAll(json['businessImages']);
-    }
-    if (json['business_images'] is List) {
-      rawImages.addAll(json['business_images']);
-    }
-    if (json['images'] is List) {
-      rawImages.addAll(json['images']);
+    for (final key in imageKeys) {
+      addImageValue(json[key]);
     }
   }
 
   if (profile != null) {
-    if (profile['businessImages'] is List) {
-      rawImages.addAll(profile['businessImages']);
-    }
-    if (profile['business_images'] is List) {
-      rawImages.addAll(profile['business_images']);
-    }
-    if (profile['images'] is List) {
-      rawImages.addAll(profile['images']);
+    for (final key in imageKeys) {
+      addImageValue(profile[key]);
     }
   }
 

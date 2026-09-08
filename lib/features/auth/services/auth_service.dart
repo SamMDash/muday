@@ -442,6 +442,10 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  Future<String> uploadSellerImage(XFile file) {
+    return _authApiService.uploadSellerImage(file.path);
+  }
+
   Future<List<model.User>> getAllUsers() async {
     return await _authApiService.getAllUsers();
   }

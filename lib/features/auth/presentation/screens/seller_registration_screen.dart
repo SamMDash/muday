@@ -16,8 +16,13 @@ import '../../../../shared/services/seller_service.dart';
 /// Collects all information needed for seller profile as defined in User model
 class SellerRegistrationScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
+  final bool isAdminCreated;
 
-  const SellerRegistrationScreen({super.key, this.initialEmail});
+  const SellerRegistrationScreen({
+    super.key,
+    this.initialEmail,
+    this.isAdminCreated = false,
+  });
 
   @override
   ConsumerState<SellerRegistrationScreen> createState() =>
@@ -145,6 +150,13 @@ class _SellerRegistrationScreenState
 
     try {
       final authService = ref.read(authServiceProvider.notifier);
+      final canMarkAsAdminCreated =
+          widget.isAdminCreated &&
+          ref.read(authServiceProvider).user?.isAdmin == true;
+      final businessImageUrls = <String>[];
+      for (final image in _businessImages) {
+        businessImageUrls.add(await authService.uploadSellerImage(image));
+      }
 
       // Prepare seller profile data
       final sellerProfileData = {
@@ -160,9 +172,11 @@ class _SellerRegistrationScreenState
         'businessLicense': _businessLicenseController.text.trim(),
         'establishedYear': _establishedYear,
         'specialties': _specialties,
-        'registrationType': 'self-registered',
-        'approvalStatus': 'pending',
-        'isVerified': false,
+        'businessImages': businessImageUrls,
+        'registrationType':
+            canMarkAsAdminCreated ? 'admin-created' : 'self-registered',
+        'approvalStatus': canMarkAsAdminCreated ? 'approved' : 'pending',
+        'isVerified': canMarkAsAdminCreated,
         'socialMedia': {
           'instagram': _instagramController.text.trim(),
           'facebook': _facebookController.text.trim(),

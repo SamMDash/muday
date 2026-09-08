@@ -171,7 +171,10 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 Icons.store,
                 Colors.teal,
                 () {
-                  context.pushNamed('sellerRegistration');
+                  context.pushNamed(
+                    'sellerRegistration',
+                    queryParameters: {'adminCreated': 'true'},
+                  );
                 },
               ),
               _buildActionCard(

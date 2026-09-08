@@ -531,6 +531,31 @@ class AuthApiService {
     }
   }
 
+  Future<String> uploadSellerImage(String filePath) async {
+    final cloudName = CloudinaryConfig.cloudName;
+    final uploadPreset = CloudinaryConfig.avatarUploadPreset;
+    final request =
+        http.MultipartRequest(
+            'POST',
+            Uri.parse(
+              'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
+            ),
+          )
+          ..fields['upload_preset'] = uploadPreset
+          ..fields['public_id'] = 'seller_${DateTime.now().microsecondsSinceEpoch}'
+          ..files.add(await http.MultipartFile.fromPath('file', filePath));
+
+    final response = await request.send();
+    final responseData = await response.stream.toBytes();
+    final jsonResponse = jsonDecode(String.fromCharCodes(responseData));
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Seller image upload failed: ${jsonResponse['error']?['message'] ?? response.reasonPhrase}',
+      );
+    }
+    return jsonResponse['secure_url'].toString();
+  }
+
   Future<void> updateSellerVerification({
     required String userId,
     required bool isVerified,
@@ -591,12 +616,11 @@ class AuthApiService {
     await _client.from('profiles').update({'role': role}).eq('id', userId);
 
     if (role.toLowerCase() == 'seller') {
-      final verified = markVerified ?? true;
       await updateSellerVerification(
         userId: userId,
-        isVerified: verified,
-        approvalStatus: verified ? 'approved' : 'pending',
-        registrationType: verified ? 'admin-created' : 'promoted',
+        isVerified: true,
+        approvalStatus: 'approved',
+        registrationType: 'admin-promoted',
       );
     }
   }

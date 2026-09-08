@@ -1380,7 +1380,6 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   void _showRoleChangeDialog(User user) {
     final roles = ['buyer', 'seller', 'admin'];
     String selectedRole = user.role;
-    bool markSellerVerified = true;
 
     showDialog(
       context: context,
@@ -1407,22 +1406,6 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                       ),
                     ),
                   ),
-                  if (selectedRole == 'seller') ...[
-                    const SizedBox(height: AppDesignSystem.spaceSM),
-                    CheckboxListTile(
-                      value: markSellerVerified,
-                      onChanged: (value) {
-                        setState(() {
-                          markSellerVerified = value ?? true;
-                        });
-                      },
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Mark as verified immediately'),
-                      subtitle: const Text(
-                        'Admin-created sellers can be verified right away; others can stay pending for review.',
-                      ),
-                    ),
-                  ],
                 ],
               ),
               actions: [
@@ -1436,7 +1419,6 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                     await _updateUserRole(
                       user.id,
                       selectedRole,
-                      markVerified: markSellerVerified,
                     );
                   },
                   child: const Text('Save'),

@@ -260,8 +260,8 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   borderColor: _primary,
                   icon: Icons.forum_outlined,
                   iconColor: _tertiary,
-                  title: 'Direct Chat',
-                  description: 'Chat directly with sellers of any product.',
+                  title: 'Direct Chat & Calls',
+                  description: 'Chat or call directly with sellers of any product.',
                 ),
                 const SizedBox(height: 8),
                 _benefitTile(

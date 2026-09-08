@@ -682,7 +682,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'sellerRegistration',
         builder: (context, state) {
           final email = state.extra as String?;
-          return SellerRegistrationScreen(initialEmail: email);
+          final isAdminCreated =
+              state.uri.queryParameters['adminCreated'] == 'true';
+          return SellerRegistrationScreen(
+            initialEmail: email,
+            isAdminCreated: isAdminCreated,
+          );
         },
       ),
       // Search route
