@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:go_router/go_router.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
 import '../widgets/sticky_checkout_bar.dart';
@@ -227,8 +226,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                   validationAsync.when(
                     data: (result) {
                       if (result.isValid) {
-                        // Navigate to checkout payment screen
-                        GoRouter.of(context).push('/checkout/payment');
+                        _showSellerContactNotice(context);
                       } else {
                         AppSnackBar.showError(
                           context,
@@ -244,13 +242,30 @@ class _CartScreenState extends ConsumerState<CartScreen>
                       );
                     },
                     error: (err, stack) {
-                      // Fallback: assume ok but warn
-                      GoRouter.of(context).push('/checkout/payment');
+                      _showSellerContactNotice(context);
                     },
                   );
                 },
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _showSellerContactNotice(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Purchase directly from the seller'),
+        content: const Text(
+          'MUDAY does not support in-app purchases. Please contact each seller directly to confirm availability, agree on the price, arrange payment, and organize delivery.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Got it'),
+          ),
         ],
       ),
     );
@@ -324,58 +339,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             ),
                             textAlign: TextAlign.center,
                           ),
-                            if (authState.hasLimitedAccess) ...[
-                              const SizedBox(height: AppDesignSystem.spaceLG),
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: Colors.black.withValues(alpha: 0.08),
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Icon(
-                                          Icons.lock_outline,
-                                          size: 18,
-                                          color: Colors.black,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          'Checkout is locked',
-                                          style: AppDesignSystem.labelLarge.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      'You can keep browsing, but payment is required to place orders.',
-                                      style: AppDesignSystem.bodySmall.copyWith(
-                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: FilledButton(
-                                        onPressed: () async {
-                                          await showRegistrationFeeModalSheet(context);
-                                        },
-                                        child: const Text('Unlock Checkout'),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
                           const SizedBox(height: AppDesignSystem.space2XL),
                           SizedBox(
                             width: double.infinity,

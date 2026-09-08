@@ -58,41 +58,19 @@ class HelpCenterScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        Row(
-                          children: [
-                            const Icon(Icons.location_on_outlined, size: 20, color: AppDesignSystem.warmGold),
-                            const SizedBox(width: 12),
-                            Text(
-                              'Get help with a recent order',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppDesignSystem.warmBrown,
-                              ),
-                            ),
-                          ],
+                        const Text(
+                          'Need help with a product? Open its seller profile and contact the seller directly about availability, payment, and delivery.',
+                          style: TextStyle(height: 1.4),
                         ),
                         const SizedBox(height: 40),
                         _sectionHeader('SHORTCUTS'),
                         const SizedBox(height: 16),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: const [
-                              _ShortcutCard(title: 'Returns & Refunds', icon: Icons.assignment_return_outlined),
-                              SizedBox(width: 16),
-                              _ShortcutCard(title: 'Payments', icon: Icons.payment_outlined),
-                              SizedBox(width: 16),
-                              _ShortcutCard(title: 'Check Gift Card', icon: Icons.card_giftcard_outlined),
-                            ],
-                          ),
+                        const Text(
+                          'MUDAY does not process purchases or payments in the app.',
                         ),
                         const SizedBox(height: 40),
                         _sectionHeader('FAQS'),
                         const SizedBox(height: 12),
-                        const _FAQItem(title: 'Returns & Refunds', articles: 5),
-                        const _FAQItem(title: 'Order Tracking', articles: 3),
-                        const _FAQItem(title: 'Payments & Pricing', articles: 6),
                         const SizedBox(height: 40),
                         _sectionHeader('LEGAL'),
                         const SizedBox(height: 12),

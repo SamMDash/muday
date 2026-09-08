@@ -211,18 +211,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           context.push('/addresses');
                         },
                       ),
-                      _buildSettingItem(
-                        icon: Icons.payment_outlined,
-                        title: 'Payment Methods',
-                        subtitle: 'Manage your saved cards',
-                        onTap: () {
-                          if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                            showRegistrationFeeModalSheet(context);
-                            return;
-                          }
-                          context.push('/payment-methods');
-                        },
-                      ),
                       if (authState.isAuthenticated) ...[
                         _buildSettingItem(
                           icon: Icons.delete_forever_outlined,

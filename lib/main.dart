@@ -19,12 +19,6 @@ import 'features/auth/services/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
-import 'features/checkout/presentation/screens/payment_method_screen.dart';
-import 'features/checkout/presentation/screens/order_review_screen.dart';
-import 'features/checkout/presentation/screens/order_success_screen.dart';
-import 'features/orders/presentation/screens/order_details_screen.dart'; // Updated import path
-import 'features/orders/presentation/screens/order_history_screen.dart'; // Updated import path
-import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'features/chat/presentation/screens/product_chat_screen.dart';
 import 'features/chat/presentation/screens/chat_inbox_screen.dart';
@@ -39,7 +33,6 @@ import 'features/profile/presentation/screens/reset_password_screen.dart'; // Ad
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
 import 'features/profile/presentation/screens/saved_addresses_screen.dart'; // Added import for SavedAddressesScreen
-import 'features/profile/presentation/screens/payment_methods_screen.dart'; // Added import for PaymentMethodsScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
@@ -568,7 +561,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           _globalSharedPreferences.getBool('seenOnboarding') ?? false;
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
-      final isCheckoutRoute = path.startsWith('/checkout/');
 
       if (authState.isLoading) {
         return null;
@@ -590,10 +582,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           return null; // Allow browsing products
         }
         return isPendingFeeRoute ? null : '/registration-fee';
-      }
-
-      if (authState.hasLimitedAccess && isCheckoutRoute) {
-        return '/registration-fee';
       }
 
       if (isPendingFeeRoute) {
@@ -804,50 +792,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return SellerProfileScreen(sellerId: sellerId);
         },
       ),
-      // Order Management Routes
-      GoRoute(
-        path: '/orders',
-        name: 'orders',
-        builder: (context, state) => const OrderHistoryScreen(),
-      ),
-      GoRoute(
-        path: '/orders/:id',
-        name: 'orderDetails',
-        builder: (context, state) {
-          final orderId = state.pathParameters['id']!;
-          return OrderDetailsScreen(
-            orderId: orderId,
-          ); // Updated class reference
-        },
-      ),
-      // Order Tracking Route
-      GoRoute(
-        path: '/orders/:id/track',
-        name: 'orderTracking',
-        builder: (context, state) {
-          final orderId = state.pathParameters['id']!;
-          return OrderTrackingScreen(orderId: orderId);
-        },
-      ),
-      // Checkout Flow Routes
-      GoRoute(
-        path: '/checkout/payment',
-        name: 'payment',
-        builder: (context, state) => const PaymentMethodScreen(),
-      ),
-      GoRoute(
-        path: '/checkout/review',
-        name: 'review',
-        builder: (context, state) => const OrderReviewScreen(),
-      ),
-      GoRoute(
-        path: '/checkout/success',
-        name: 'orderSuccess',
-        builder: (context, state) {
-          final orderId = state.uri.queryParameters['orderId'];
-          return OrderSuccessScreen(orderId: orderId);
-        },
-      ), // Product Management Routes
+      // Product Management Routes
       GoRoute(
         path: '/manage/products',
         name: 'manageProducts',
@@ -917,12 +862,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/addresses',
         name: 'addresses',
         builder: (context, state) => const SavedAddressesScreen(),
-      ),
-      // Payment Methods Route
-      GoRoute(
-        path: '/payment-methods',
-        name: 'paymentMethods',
-        builder: (context, state) => const PaymentMethodsScreen(),
       ),
       // Notifications Route
       GoRoute(

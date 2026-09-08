@@ -285,9 +285,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildBenefitsSection(BuildContext context) {
     final benefits = [
-      ('track', 'Track Orders', 'Monitor your purchases in real-time'),
       ('save', 'Save Favorites', 'Keep your favorite items handy'),
-      ('faster', 'Faster Checkout', 'Quick and secure payments'),
+      ('contact', 'Contact Sellers', 'Arrange payment and delivery directly'),
     ];
 
     return Column(
@@ -315,11 +314,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                   ),
                   child: Icon(
-                    benefit.$1 == 'track'
-                        ? Icons.assignment_outlined
-                        : benefit.$1 == 'save'
+                    benefit.$1 == 'save'
                         ? Icons.favorite_border
-                        : Icons.flash_on,
+                      : Icons.chat_bubble_outline,
                     color: AppDesignSystem.warmGold,
                     size: 16,
                   ),
@@ -515,12 +512,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildMenuSection([
             _buildMenuItem(
               context,
-              icon: Icons.assignment_outlined,
-              title: 'Orders & History',
-              onTap: () => context.push('/orders'),
-            ),
-            _buildMenuItem(
-              context,
               icon: Icons.location_on_outlined,
               title: 'Saved Addresses',
               onTap: () {
@@ -529,18 +520,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   return;
                 }
                 context.push('/addresses');
-              },
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.payment_outlined,
-              title: 'Payment Methods',
-              onTap: () {
-                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                  _openRegistrationFeeGate();
-                  return;
-                }
-                context.push('/payment-methods');
               },
             ),
           ]),

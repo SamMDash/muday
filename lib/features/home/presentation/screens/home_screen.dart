@@ -73,11 +73,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  void _handleHistoryTap() {
-    if (!mounted) return;
-    context.push('/orders');
-  }
-
   Future<void> _shareApp() async {
     const appDescription =
         'Discover MUDAY for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
@@ -574,7 +569,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         onTabChanged: (index) {
                           // Handle tab change if needed
                         },
-                        onHistoryTap: _handleHistoryTap,
                         onShareTap: _shareApp,
                         showHistoryButton: false,
                         isScrolled: innerBoxIsScrolled, // Pass scroll state
@@ -588,7 +582,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   // Custom App Bar that stays at the top (mobile only)
                   CustomSliverAppBar(
                     onScroll: _handleScrollChange,
-                    onHistoryTap: _handleHistoryTap,
                     onShareTap: _shareApp,
                     isScrolled: innerBoxIsScrolled, // Pass scroll state
                   ),
@@ -596,7 +589,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   SliverPersistentHeader(
                     delegate: StickySearchBarDelegate(
                       isScrolled: innerBoxIsScrolled, // Pass scroll state
-                      onHistoryTap: _handleHistoryTap,
                       child:
                           SizedBox(), // Empty as we build it in the delegate now
                     ),

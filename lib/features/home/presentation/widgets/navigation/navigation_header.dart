@@ -83,7 +83,7 @@ class CustomSearchBar extends StatelessWidget {
                             ),
                             icon: const Icon(Icons.history_outlined, size: 18),
                             color: onSurfaceColor,
-                            onPressed: () => context.push('/orders'),
+                            onPressed: onHistoryTap,
                           ),
                         ],
                         if (onNotificationTap != null) ...[
@@ -702,11 +702,6 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                         context,
                         Icons.share_outlined,
                         onTap: onShareTap ?? () {},
-                      ),
-                      _buildCoolIconButton(
-                        context,
-                        Icons.history_outlined,
-                        onTap: onHistoryTap ?? () => context.push('/orders'),
                       ),
                       _buildCoolIconButton(context, Icons.person_outline),
                       _buildCoolIconButton(context, Icons.favorite_border),

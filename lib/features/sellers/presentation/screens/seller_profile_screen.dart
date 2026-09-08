@@ -583,8 +583,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                       rating: seller.rating,
                       reviewCount: seller.totalSales,
                       completedOrders: seller.totalSales,
-                      hasReturnPolicy: true,
-                      hasSecurePayment: true,
                       yearsInBusiness: DateTime.now().year - seller.establishedYear,
                       showDetailed: false,
                     ),

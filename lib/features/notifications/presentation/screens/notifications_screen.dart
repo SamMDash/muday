@@ -228,12 +228,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return;
     }
 
-    final orderId = item.data['orderId']?.toString();
-    if (orderId != null && orderId.isNotEmpty) {
-      context.push('/orders/$orderId');
-      return;
-    }
-
     final productId = item.data['productId']?.toString();
     if (productId != null && productId.isNotEmpty) {
       context.push('/product/$productId');

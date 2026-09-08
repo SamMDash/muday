@@ -49,8 +49,6 @@ class TrustIndicators extends StatelessWidget {
   final int reviewCount;
   final int completedOrders;
   final String? verificationBadge;
-  final bool hasReturnPolicy;
-  final bool hasSecurePayment;
   final String? businessLicense;
   final int yearsInBusiness;
   final bool showDetailed;
@@ -62,8 +60,6 @@ class TrustIndicators extends StatelessWidget {
     required this.reviewCount,
     required this.completedOrders,
     this.verificationBadge,
-    this.hasReturnPolicy = false,
-    this.hasSecurePayment = true,
     this.businessLicense,
     this.yearsInBusiness = 0,
     this.showDetailed = false,
@@ -97,14 +93,6 @@ class TrustIndicators extends StatelessWidget {
             Icons.shopping_bag,
             AppDesignSystem.info,
           ),
-        if (hasReturnPolicy)
-          _buildTrustBadge(
-            'Returns',
-            Icons.assignment_return,
-            AppDesignSystem.primary,
-          ),
-        if (hasSecurePayment)
-          _buildTrustBadge('Secure', Icons.security, AppDesignSystem.success),
       ],
     );
   }
@@ -166,27 +154,6 @@ class TrustIndicators extends StatelessWidget {
           ),
 
           SizedBox(height: AppDesignSystem.spaceMD),
-
-          // Policies
-          Row(
-            children: [
-              Expanded(
-                child: _buildPolicyBadge(
-                  'Return Policy',
-                  hasReturnPolicy,
-                  Icons.assignment_return,
-                ),
-              ),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: _buildPolicyBadge(
-                  'Secure Payment',
-                  hasSecurePayment,
-                  Icons.security,
-                ),
-              ),
-            ],
-          ),
 
           if (businessLicense != null) ...[
             SizedBox(height: AppDesignSystem.spaceMD),
@@ -283,46 +250,6 @@ class TrustIndicators extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildPolicyBadge(String title, bool hasPolicy, IconData icon) {
-    final color = hasPolicy ? AppDesignSystem.success : AppDesignSystem.outline;
-
-    return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-      decoration: BoxDecoration(
-        color:
-            hasPolicy
-                ? color.withValues(alpha: 0.1)
-                : AppDesignSystem.surfaceVariant,
-        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-        border: Border.all(color: color),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            color: hasPolicy ? color : AppDesignSystem.onSurfaceVariant,
-            size: AppDesignSystem.iconSizeMD,
-          ),
-          SizedBox(height: AppDesignSystem.spaceXS),
-          Text(
-            title,
-            style: AppDesignSystem.labelSmall.copyWith(
-              color: hasPolicy ? color : AppDesignSystem.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppDesignSystem.spaceXS),
-          Icon(
-            hasPolicy ? Icons.check_circle : Icons.cancel,
-            color: hasPolicy ? color : AppDesignSystem.onSurfaceVariant,
-            size: AppDesignSystem.iconSizeSM,
-          ),
-        ],
-      ),
     );
   }
 
