@@ -737,7 +737,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         isLimitedAccess
             ? categoryProducts.take(3).toList()
             : (isPreview
-                ? categoryProducts.take(6).toList()
+                ? categoryProducts.take(7).toList()
                 : categoryProducts);
     final allowedLimitedProductIds =
         shopDisplayProducts.map((product) => product.id.toString()).toSet();

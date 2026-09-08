@@ -8,6 +8,7 @@ import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/presentation/screens/legal_document_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -585,6 +586,47 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
           ]),
 
+          const SizedBox(height: 16),
+
+          _buildMenuSection([
+            _buildMenuItem(
+              context,
+              icon: Icons.straighten_rounded,
+              title: 'Size Guide',
+              onTap: () => context.push('/size-guide'),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.privacy_tip_outlined,
+              title: 'Privacy Policy',
+              onTap: () => _openLegalDocument(
+                context,
+                'assets/legal/privacy_policy.md',
+                'Privacy Policy',
+              ),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.info_outline_rounded,
+              title: 'About MUDAY',
+              onTap: () => _openLegalDocument(
+                context,
+                'assets/legal/about.md',
+                'About MUDAY',
+              ),
+            ),
+            _buildMenuItem(
+              context,
+              icon: Icons.description_outlined,
+              title: 'Terms of Service',
+              onTap: () => _openLegalDocument(
+                context,
+                'assets/legal/terms_of_service.md',
+                'Terms of Service',
+              ),
+            ),
+          ]),
+
           const SizedBox(height: 24),
 
           // Currency & Region Section
@@ -649,6 +691,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           const SizedBox(height: 48),
         ],
+      ),
+    );
+  }
+
+  void _openLegalDocument(
+    BuildContext context,
+    String assetPath,
+    String title,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => LegalDocumentScreen(
+          assetPath: assetPath,
+          title: title,
+        ),
       ),
     );
   }

@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/shared/presentation/screens/legal_document_screen.dart';
 
 class HelpCenterScreen extends StatelessWidget {
   const HelpCenterScreen({super.key});
@@ -71,29 +70,6 @@ class HelpCenterScreen extends StatelessWidget {
                         const SizedBox(height: 40),
                         _sectionHeader('FAQS'),
                         const SizedBox(height: 12),
-                        const SizedBox(height: 40),
-                        _sectionHeader('LEGAL'),
-                        const SizedBox(height: 12),
-                        _buildAccountTile(
-                          context,
-                          title: 'Privacy Policy',
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => const LegalDocumentScreen(assetPath: 'assets/legal/privacy_policy.md', title: 'Privacy Policy'))),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildAccountTile(
-                          context,
-                          title: 'About',
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => const LegalDocumentScreen(assetPath: 'assets/legal/about.md', title: 'About'))),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildAccountTile(
-                          context,
-                          title: 'Terms of Service',
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => const LegalDocumentScreen(assetPath: 'assets/legal/terms_of_service.md', title: 'Terms of Service'))),
-                        ),
                         const SizedBox(height: 40),
                         _sectionHeader('ACCOUNT'),
                         const SizedBox(height: 12),
