@@ -94,6 +94,11 @@ class AuthApiService {
         _logger.i(
           'SignUp successful, but email confirmation required (session is null)',
         );
+        try {
+          await resendSignupConfirmation(cleanEmail);
+        } catch (e) {
+          _logger.e('Initial buyer confirmation email request failed: $e');
+        }
       }
 
       return (true, needsEmailConfirmation);
@@ -142,7 +147,10 @@ class AuthApiService {
 
       if (response.user == null) {
         _logger.e('Seller registration failed: response.user is null');
-        throw supabase.AuthException('Seller registration failed', statusCode: '400');
+        throw supabase.AuthException(
+          'Seller registration failed',
+          statusCode: '400',
+        );
       }
 
       final needsEmailConfirmation = response.session == null;
@@ -150,6 +158,11 @@ class AuthApiService {
         _logger.i(
           'Seller signUp successful, but email confirmation required (session is null)',
         );
+        try {
+          await resendSignupConfirmation(cleanEmail);
+        } catch (e) {
+          _logger.e('Initial seller confirmation email request failed: $e');
+        }
       }
 
       return (true, needsEmailConfirmation);
@@ -555,7 +568,8 @@ class AuthApiService {
             ),
           )
           ..fields['upload_preset'] = uploadPreset
-          ..fields['public_id'] = 'seller_${DateTime.now().microsecondsSinceEpoch}'
+          ..fields['public_id'] =
+              'seller_${DateTime.now().microsecondsSinceEpoch}'
           ..files.add(await http.MultipartFile.fromPath('file', filePath));
 
     final response = await request.send();

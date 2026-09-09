@@ -966,18 +966,6 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // Check initial state
-    final authState = ref.watch(authServiceProvider);
-
-    // If auth state is still loading, keep showing the manual splash screen.
-    if (authState.isLoading) {
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppDesignSystem.lightTheme,
-        home: const ManualSplashScreen(),
-      );
-    }
-
     try {
       final isDarkMode = ref.watch(isDarkModeProvider);
       final router = ref.watch(routerProvider);
