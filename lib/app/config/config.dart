@@ -107,7 +107,7 @@ class SupabaseConfig {
       dotenv.env['ANDROID_DEBUG_PACKAGE_NAME'] ?? 'com.hibir.zemen.debug';
 
   static String get playStoreUrl =>
-      'https://play.google.com/store/apps/details?id=${androidPackageNameRelease}';
+      'https://play.google.com/store/apps/details?id=$androidPackageNameRelease';
 
   static String get appStoreUrl =>
       dotenv.env['APP_STORE_URL'] ??

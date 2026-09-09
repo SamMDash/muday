@@ -1108,7 +1108,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 1100),
             child: DataTable(
-              headingRowColor: MaterialStatePropertyAll(
+              headingRowColor: WidgetStatePropertyAll(
                 AppDesignSystem.surfaceContainer,
               ),
               dataRowMinHeight: 76,

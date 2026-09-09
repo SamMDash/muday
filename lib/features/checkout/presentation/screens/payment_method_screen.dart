@@ -144,7 +144,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       final totalPrice = amount;
 
       final Map<String, dynamic>? paymentResult =
-          transactionId != null ? {'id': transactionId} : null;
+          null;
 
       final orderResult = await ref
           .read(orderProvider.notifier)

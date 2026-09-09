@@ -307,15 +307,15 @@ Future<void> _initializeApp() async {
     }
   }
 
-  // Initialize Supabase for backend services (optional migration target)
+  // Supabase is required by the auth and data providers before MyApp renders.
   try {
     await Supabase.initialize(
       url: SupabaseConfig.url,
-      anonKey: SupabaseConfig.anonKey,
+      publishableKey: SupabaseConfig.anonKey,
     ).timeout(const Duration(seconds: 10));
     log('Supabase initialized successfully');
   } catch (e) {
-    log('Supabase initialization failed or timed out: $e');
+    throw StateError('Supabase initialization failed or timed out: $e');
   }
 
   // Initialize SharedPreferences first (needed by other services)

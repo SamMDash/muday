@@ -6,7 +6,6 @@ import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
 import '../widgets/sticky_checkout_bar.dart';
 import '../../../auth/services/auth_service.dart';
-import '../../../auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import '../../data/models/cart_item.dart';
 import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import '../../../shell/presentation/screens/tabs_screen.dart';
