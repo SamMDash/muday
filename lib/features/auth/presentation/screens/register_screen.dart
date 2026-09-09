@@ -9,7 +9,6 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
 import '../../services/auth_service.dart';
-import 'package:zemen/shared/widgets/app_logo.dart';
 import 'package:zemen/shared/widgets/social_sign_in_buttons.dart';
 import 'package:zemen/core/services/security/security_service.dart';
 
@@ -298,7 +297,34 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                           ],
                         ),
-                        child: AppLogo(height: 54),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'MUDAY',
+                              style: TextStyle(
+                                color: _warmBrown,
+                                fontFamily: 'serif',
+                                fontSize: 30,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 4.5,
+                                height: 0.95,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              'ROOTED IN CULTURE, WORN WITH PRIDE',
+                              style: TextStyle(
+                                color: _warmGold,
+                                fontSize: 8,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1.1,
+                                height: 1,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
