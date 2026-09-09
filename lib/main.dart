@@ -1012,7 +1012,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
             );
           };
 
-          return child ?? const SizedBox.shrink();
+          return child ?? const ManualSplashScreen();
         },
       );
     } catch (e) {

@@ -61,6 +61,7 @@
 				<string>zemen</string>
 			</array>
 		</dict>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
