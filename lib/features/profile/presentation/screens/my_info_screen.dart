@@ -271,7 +271,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           SafeArea(
             child: Column(
               children: [
-                _buildAppBar(context),
+                _buildAppBar(context, user.isSeller),
                 Expanded(
                   child: Form(
                     key: _formKey,
@@ -450,7 +450,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
+  Widget _buildAppBar(BuildContext context, bool isSeller) {
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
@@ -467,7 +467,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             ),
             centerTitle: true,
             title: Text(
-              'MY INFO',
+              isSeller ? 'EDIT SELLER PROFILE' : 'MY INFO',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.warmBrown,
                 fontWeight: FontWeight.w900,

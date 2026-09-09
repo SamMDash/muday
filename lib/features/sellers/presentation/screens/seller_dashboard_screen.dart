@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../auth/services/auth_service.dart';
 
@@ -177,7 +178,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               title: 'Edit Profile',
               subtitle: 'Update your seller profile information',
               onTap: () {
-                // Navigate to edit seller profile screen
+                context.pushNamed('myInfo');
               },
             ),
 
