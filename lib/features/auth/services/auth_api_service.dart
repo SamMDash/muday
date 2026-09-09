@@ -653,42 +653,17 @@ class AuthApiService {
   }
 
   Future<void> deleteUser(String userId) async {
-    await _client.from('profiles').delete().eq('id', userId);
+    final response = await _client.functions.invoke(
+      'delete-account',
+      body: {'userId': userId},
+    );
+    if (response.status < 200 || response.status >= 300) {
+      throw Exception('Account deletion failed: ${response.data}');
+    }
   }
 
   Future<void> deleteAccount(String userId) async {
-    // 1. Attempt edge function deletion if available
-    try {
-      await _client.functions.invoke(
-        'delete-account',
-        body: {'userId': userId},
-      );
-    } catch (_) {
-      // Continue to direct database cleanup
-    }
-
-    // 2. Cascade delete records in user-associated tables
-    try {
-      await _client.from('notifications').delete().eq('user_id', userId);
-    } catch (_) {}
-    try {
-      await _client.from('cart_items').delete().eq('user_id', userId);
-    } catch (_) {}
-    try {
-      await _client.from('wishlists').delete().eq('user_id', userId);
-    } catch (_) {}
-    try {
-      await _client.from('user_addresses').delete().eq('user_id', userId);
-    } catch (_) {}
-    try {
-      await _client.from('buyer_profiles').delete().eq('id', userId);
-    } catch (_) {}
-    try {
-      await _client.from('seller_profiles').delete().eq('id', userId);
-    } catch (_) {}
-    try {
-      await _client.from('profiles').delete().eq('id', userId);
-    } catch (_) {}
+    await deleteUser(userId);
   }
 
   Future<void> markRegistrationFeePaid(

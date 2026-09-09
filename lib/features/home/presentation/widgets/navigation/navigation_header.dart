@@ -276,10 +276,13 @@ class CustomSliverAppBar extends StatelessWidget {
         'assets/images/ethiopattern.png',
         fit: BoxFit.cover,
       ),
-      centerTitle: true,
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      centerTitle: false,
+      title: Align(
+        alignment: Alignment.centerLeft,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Text(
             'MUDAY',
             style: TextStyle(
@@ -317,7 +320,8 @@ class CustomSliverAppBar extends StatelessWidget {
               ],
             ),
           ),
-        ],
+          ],
+        ),
       ),
       titleSpacing: 0,
       leadingWidth: 0,
