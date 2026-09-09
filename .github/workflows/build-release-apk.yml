@@ -108,6 +108,12 @@ jobs:
                     # --split-debug-info=build/android-debug-info
                     flutter build apk --release \
                       --split-per-abi \
+                      --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+                      --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+                      --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
+                      --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
+                      --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
+                      --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }} \
                       --build-name="$BUILD_NAME" \
                       --build-number="${{ github.run_number }}"
                   else

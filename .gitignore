@@ -68,3 +68,5 @@ server/
 supabase/node_modules/
 /ET_DEMO_NODE
 /ET_DEMO_PYTHON
+# Widget Preview related
+.widget_preview/
