@@ -31,9 +31,14 @@ class CrashReportingService {
       _crashReportingEnabled =
           prefs.getBool('crash_reporting_enabled') ?? enableReporting;
 
-      final packageInfo = await PackageInfo.fromPlatform();
-      _appVersion = packageInfo.version;
-      _buildNumber = packageInfo.buildNumber;
+      if (!kIsWeb) {
+        final packageInfo = await PackageInfo.fromPlatform();
+        _appVersion = packageInfo.version;
+        _buildNumber = packageInfo.buildNumber;
+      } else {
+        _appVersion = 'web';
+        _buildNumber = 'web';
+      }
     } catch (e) {
       AppLogger.warning('Could not load package info for crash reporting: $e');
     }

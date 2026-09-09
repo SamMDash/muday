@@ -295,7 +295,6 @@ class ManualSplashScreen extends StatelessWidget {
 /// Initialize all app services and configurations
 Future<void> _initializeApp() async {
   _configureSilentLogging();
-  await CrashReportingService.initialize();
 
   // Load environment variables first
   if (!kIsWeb) {
@@ -315,8 +314,12 @@ Future<void> _initializeApp() async {
     ).timeout(const Duration(seconds: 10));
     log('Supabase initialized successfully');
   } catch (e) {
-    throw StateError('Supabase initialization failed or timed out: $e');
+    throw StateError(
+      'Supabase initialization failed for ${SupabaseConfig.url}: $e',
+    );
   }
+
+  await CrashReportingService.initialize();
 
   // Initialize SharedPreferences first (needed by other services)
   await _initializeSharedPreferences().timeout(const Duration(seconds: 5));
