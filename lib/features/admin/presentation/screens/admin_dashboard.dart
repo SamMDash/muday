@@ -297,7 +297,13 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           const SizedBox(height: 24),
 
           // Products Table/Grid
-          Expanded(child: _buildProductsTable()),
+          Expanded(
+            child: _buildProductsTable(
+              onChanged: () {
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -545,7 +551,7 @@ Widget _buildActionCard(
   );
 }
 
-Widget _buildProductsTable() {
+Widget _buildProductsTable({required VoidCallback onChanged}) {
   return ValueListenableBuilder<int>(
     valueListenable: _productsRefreshTick,
     builder: (context, tick, _) {
@@ -752,9 +758,8 @@ Widget _buildProductsTable() {
                                         if (value == 0) {
                                           context.push('/product/${product.id}');
                                         } else if (value == 1) {
-                                          setState(() {
-                                            product.isActive = !product.isActive;
-                                          });
+                                          product.isActive = !product.isActive;
+                                          onChanged();
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(
                                               content: Text(
@@ -1940,7 +1945,7 @@ class _SampleProduct {
   final String section;
   final double price;
   final int stock;
-  final bool isActive;
+  bool isActive;
   final String status;
   final DateTime? approvedAt;
   final String? rejectionReason;

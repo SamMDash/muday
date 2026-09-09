@@ -1,4 +1,4 @@
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:zemen/shared/services/seller_service.dart';
 
 void main() {

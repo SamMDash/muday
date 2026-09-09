@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class ListDisplay<T> extends StatelessWidget {
   final List<T> items;
@@ -38,7 +39,8 @@ class ListDisplay<T> extends StatelessWidget {
     // Create appropriate list based on scrollability
     return scrollable
         ? ListView.builder(
-          scrollCacheExtent: ScrollCacheExtent.pixels(500.0), shrinkWrap: true,
+          scrollCacheExtent: ScrollCacheExtent.pixels(500.0),
+          shrinkWrap: true,
           physics: const ClampingScrollPhysics(),
           itemCount: displayItems.length,
           addAutomaticKeepAlives: true,
