@@ -25,6 +25,16 @@ on:
                 type: boolean
                 required: true
                 default: true
+            web_base_href:
+                description: "Base path for the web app (use / for a custom domain)"
+                type: string
+                required: false
+                default: "/zemen-flutter/"
+            web_app_origin:
+                description: "Public web-app URL for OAuth (include trailing /; leave empty for GitHub Pages)"
+                type: string
+                required: false
+                default: ""
 
 jobs:
     # ==========================================================
@@ -238,7 +248,26 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.build_web == true }}
         runs-on: ubuntu-latest
         permissions:
-            contents: write
+            contents: read
+            pages: write
+            id-token: write
+        concurrency:
+            group: "pages"
+            cancel-in-progress: false
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        env:
+            # Repository Pages are served below /<repository>/; a custom domain
+            # must use / instead and be supplied through workflow_dispatch.
+            WEB_BASE_HREF: ${{ inputs.web_base_href || format('/{0}/', github.event.repository.name) }}
+            WEB_APP_ORIGIN: ${{ inputs.web_app_origin || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+            SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+            SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+            GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+            CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+            CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+            CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
@@ -249,40 +278,39 @@ jobs:
                   channel: stable
                   cache: true
 
-            - name: Create .env from secrets
-              run: |
-                  cat > .env << 'EOF'
-                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
-                  EOF
-
             - name: Get Flutter dependencies
               run: flutter pub get
+
+            - name: Configure GitHub Pages
+              uses: actions/configure-pages@v5
 
             - name: Build Web Application
               run: |
                   flutter build web --release \
-                    --base-href /zemen-flutter/ \
-                    --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-                    --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-                    --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }} \
-                    --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
-                    --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
-                    --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+                    --base-href "$WEB_BASE_HREF" \
+                    --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+                    --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+                    --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+                    --dart-define=GOOGLE_WEB_ORIGIN="$WEB_APP_ORIGIN" \
+                    --dart-define=ENVIRONMENT=production \
+                    --dart-define=CLOUDINARY_CLOUD_NAME="$CLOUDINARY_CLOUD_NAME" \
+                    --dart-define=CLOUDINARY_UPLOAD_PRESET="$CLOUDINARY_UPLOAD_PRESET" \
+                    --dart-define=CLOUDINARY_AVATAR_PRESET="$CLOUDINARY_AVATAR_PRESET"
 
-            - name: Deploy to GitHub Pages Branch
-              uses: JamesIves/github-pages-deploy-action@v4
+            - name: Verify web bundle
+              run: |
+                  test -s build/web/index.html
+                  test -s build/web/flutter_bootstrap.js
+                  test -d build/web/assets
+
+            - name: Upload GitHub Pages artifact
+              uses: actions/upload-pages-artifact@v4
               with:
-                  branch: gh-pages
-                  folder: build/web
-                  clean: true
+                  path: build/web
+
+            - name: Deploy to GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v4
 
     # ==========================================================
     # JOB 4: PUBLISH GITHUB RELEASE

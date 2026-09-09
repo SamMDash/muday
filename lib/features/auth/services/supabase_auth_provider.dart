@@ -129,6 +129,10 @@ class SupabaseAuthProvider implements IdentityProvider {
       // OAuth flow which opens a popup and writes the session back to the app.
       final oAuthResponse = await supabase.auth.getOAuthSignInUrl(
         provider: OAuthProvider.google,
+        // GitHub Pages is served from a repository subpath.  Explicitly
+        // returning to the configured app URL prevents Supabase from falling
+        // back to a different default Site URL after OAuth completes.
+        redirectTo: SupabaseConfig.webOrigin,
       );
 
       await launchUrl(

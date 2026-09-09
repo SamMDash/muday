@@ -126,9 +126,13 @@ class SupabaseConfig {
       _dotenvValue('APP_STORE_URL') ??
       const String.fromEnvironment('APP_STORE_URL', defaultValue: '');
 
-  // Web origin for OAuth redirect
+  // Web-app URL used as the OAuth redirect destination.
   static String get webOrigin =>
-      _dotenvValue('GOOGLE_WEB_ORIGIN') ?? 'https://zemen.com';
+      _dotenvValue('GOOGLE_WEB_ORIGIN') ??
+      const String.fromEnvironment(
+        'GOOGLE_WEB_ORIGIN',
+        defaultValue: 'https://zemen.com',
+      );
 
   // Auth callback URL scheme
   static const String authCallbackScheme = 'zemen';
