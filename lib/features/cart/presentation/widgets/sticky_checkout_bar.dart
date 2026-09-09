@@ -41,12 +41,9 @@ class StickyCheckoutBar extends ConsumerWidget {
             ],
           ),
           child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -73,13 +70,10 @@ class StickyCheckoutBar extends ConsumerWidget {
                   ],
                 ),
               ),
-
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 }
 

@@ -72,20 +72,6 @@ class CustomSearchBar extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (showHistoryButton) ...[
-                          const SizedBox(width: 8),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints.tightFor(
-                              width: 32,
-                              height: 32,
-                            ),
-                            icon: const Icon(Icons.history_outlined, size: 18),
-                            color: onSurfaceColor,
-                            onPressed: onHistoryTap,
-                          ),
-                        ],
                         if (onNotificationTap != null) ...[
                           const SizedBox(width: 4),
                           IconButton(
