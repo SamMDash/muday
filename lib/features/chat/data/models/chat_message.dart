@@ -4,6 +4,7 @@ class ChatMessage {
   final String buyerId;
   final String sellerId;
   final String senderId;
+  final String receiverId;
   final String? senderName;
   final String? senderPhotoUrl;
   final String text;
@@ -21,6 +22,7 @@ class ChatMessage {
     required this.buyerId,
     required this.sellerId,
     required this.senderId,
+    required this.receiverId,
     this.senderName,
     this.senderPhotoUrl,
     required this.text,
@@ -35,22 +37,33 @@ class ChatMessage {
     return ChatMessage(
       id: json['id']?.toString() ?? '',
       productId: (json['productId'] ?? json['product_id'])?.toString() ?? '',
-      productSnapshot: (json['productSnapshot'] ?? json['product_snapshot']) != null
-          ? ProductSnapshot.fromJson(Map<String, dynamic>.from((json['productSnapshot'] ?? json['product_snapshot']) as Map))
-          : null,
+      productSnapshot:
+          (json['productSnapshot'] ?? json['product_snapshot']) != null
+              ? ProductSnapshot.fromJson(
+                Map<String, dynamic>.from(
+                  (json['productSnapshot'] ?? json['product_snapshot']) as Map,
+                ),
+              )
+              : null,
       buyerId: (json['buyerId'] ?? json['buyer_id'])?.toString() ?? '',
       sellerId: (json['sellerId'] ?? json['seller_id'])?.toString() ?? '',
       senderId: (json['senderId'] ?? json['sender_id'])?.toString() ?? '',
+      receiverId: (json['receiverId'] ?? json['receiver_id'])?.toString() ?? '',
       senderName: (json['senderName'] ?? json['sender_name'])?.toString(),
-      senderPhotoUrl: (json['senderPhotoUrl'] ?? json['sender_photo_url'])?.toString(),
+      senderPhotoUrl:
+          (json['senderPhotoUrl'] ?? json['sender_photo_url'])?.toString(),
       text: json['message']?.toString() ?? json['text']?.toString() ?? '',
       type: json['type']?.toString() ?? 'text',
       isRead: (json['isRead'] ?? json['is_read']) == true,
       isMine: json['isMine'] == true,
       createdAt:
-          DateTime.tryParse((json['createdAt'] ?? json['created_at'])?.toString() ?? '') ??
+          DateTime.tryParse(
+            (json['createdAt'] ?? json['created_at'])?.toString() ?? '',
+          ) ??
           DateTime.now(),
-      readAt: DateTime.tryParse((json['readAt'] ?? json['read_at'])?.toString() ?? ''),
+      readAt: DateTime.tryParse(
+        (json['readAt'] ?? json['read_at'])?.toString() ?? '',
+      ),
     );
   }
 }
@@ -78,12 +91,7 @@ class ProductSnapshot {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'imageUrl': imageUrl,
-      'price': price,
-    };
+    return {'id': id, 'name': name, 'imageUrl': imageUrl, 'price': price};
   }
 }
 
@@ -141,34 +149,49 @@ class ChatConversationSummary {
         (json['buyer'] is Map<String, dynamic>)
             ? json['buyer'] as Map<String, dynamic>
             : const <String, dynamic>{};
+    final rawLastMessage = json['lastMessage'] ?? json['last_message'];
     final lastMessage =
-        (json['lastMessage'] ?? json['last_message'] is Map<String, dynamic>)
-            ? (json['lastMessage'] ?? json['last_message']) as Map<String, dynamic>
+        rawLastMessage is Map
+            ? Map<String, dynamic>.from(rawLastMessage)
             : const <String, dynamic>{};
     final productId = (product['id'] ?? json['product_id'])?.toString() ?? '';
-    final buyerId = (participants['buyerId'] ?? json['buyer_id'])?.toString() ?? '';
-    final sellerId = (participants['sellerId'] ?? json['seller_id'])?.toString() ?? '';
+    final buyerId =
+        (participants['buyerId'] ?? json['buyer_id'])?.toString() ?? '';
+    final sellerId =
+        (participants['sellerId'] ?? json['seller_id'])?.toString() ?? '';
 
     return ChatConversationSummary(
       conversationId:
-          (json['conversationId'] ?? json['conversation_id'])?.toString() ?? '$productId:$buyerId:$sellerId',
+          (json['conversationId'] ?? json['conversation_id'])?.toString() ??
+          '$productId:$buyerId:$sellerId',
       productId: productId,
       productName: product['name']?.toString() ?? 'Product',
-      productThumbnailUrl: (product['thumbnailUrl'] ?? product['thumbnail_url'])?.toString(),
+      productThumbnailUrl:
+          (product['thumbnailUrl'] ?? product['thumbnail_url'])?.toString(),
       buyerId: buyerId,
       sellerId: sellerId,
-      isCurrentUserSeller: (participants['isCurrentUserSeller'] ?? json['is_current_user_seller']) == true,
+      isCurrentUserSeller:
+          (participants['isCurrentUserSeller'] ??
+              json['is_current_user_seller']) ==
+          true,
       sellerName: (seller['name'] ?? json['seller_name'])?.toString(),
       buyerName: (buyer['name'] ?? json['buyer_name'])?.toString(),
-      unreadCount: int.tryParse('${json['unreadCount'] ?? json['unread_count'] ?? 0}') ?? 0,
+      unreadCount:
+          int.tryParse('${json['unreadCount'] ?? json['unread_count'] ?? 0}') ??
+          0,
       lastMessageId: (lastMessage['id'])?.toString(),
-      lastMessageText: (lastMessage['text'] ?? lastMessage['message'])?.toString(),
-      lastMessageSenderId: (lastMessage['senderId'] ?? lastMessage['sender_id'])?.toString(),
-      lastMessageSenderName: (lastMessage['senderName'] ?? lastMessage['sender_name'])?.toString(),
+      lastMessageText:
+          (lastMessage['text'] ?? lastMessage['message'])?.toString(),
+      lastMessageSenderId:
+          (lastMessage['senderId'] ?? lastMessage['sender_id'])?.toString(),
+      lastMessageSenderName:
+          (lastMessage['senderName'] ?? lastMessage['sender_name'])?.toString(),
       lastMessageCreatedAt: DateTime.tryParse(
-        (lastMessage['createdAt'] ?? lastMessage['created_at'])?.toString() ?? '',
+        (lastMessage['createdAt'] ?? lastMessage['created_at'])?.toString() ??
+            '',
       ),
-      lastMessageRead: (lastMessage['isRead'] ?? lastMessage['is_read']) == true,
+      lastMessageRead:
+          (lastMessage['isRead'] ?? lastMessage['is_read']) == true,
     );
   }
 }

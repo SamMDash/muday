@@ -909,7 +909,9 @@ class _BottomBar extends ConsumerWidget {
                     child: Icon(Icons.call, color: Colors.white),
                   ),
                   title: const Text('WhatsApp Call'),
-                  subtitle: const Text('Open WhatsApp directly with the seller'),
+                  subtitle: const Text(
+                    'Open the seller in WhatsApp, then tap the call button',
+                  ),
                   onTap: () => Navigator.pop(sheetContext, _CallChannel.whatsapp),
                 ),
               ],
@@ -1086,9 +1088,24 @@ class _BottomBar extends ConsumerWidget {
     }
 
     final formattedPhone = _formatPhoneNumber(phone).replaceAll('+', '');
+    if (formattedPhone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seller WhatsApp number is unavailable')),
+      );
+      return;
+    }
+
     final uri = Uri.parse('https://wa.me/$formattedPhone');
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && context.mounted) {
+    if (launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'WhatsApp opened. Tap the phone icon to call the seller.',
+          ),
+        ),
+      );
+    } else if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not open WhatsApp')),
       );

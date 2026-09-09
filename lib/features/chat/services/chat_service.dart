@@ -18,26 +18,110 @@ class ChatService {
     final user = _client.auth.currentUser;
     if (user == null) return const [];
 
-    // This is a complex query that might need a custom RPC or a View in Supabase
-    // For now, we'll try to fetch messages and group them manually or use a simplified approach
-    // In a real app, you'd probably have a 'conversations' view
     try {
-      final response = await _client.rpc(
-        'get_user_conversations',
-        params: {'user_id': user.id},
-      );
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+      final response = await _client
+          .from('chat_messages')
+          .select()
+          .or('sender_id.eq.${user.id},receiver_id.eq.${user.id}')
+          .order('created_at', ascending: false)
+          .range(from, to);
 
-      final List<dynamic> data = response;
-      return data
-          .map(
-            (item) => ChatConversationSummary.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
-          )
-          .toList();
+      final messages =
+          (response as List)
+              .map((item) => Map<String, dynamic>.from(item as Map))
+              .toList();
+      if (messages.isEmpty) return const [];
+
+      final productIds =
+          messages.map((m) => m['product_id']).whereType<String>().toSet();
+      final otherUserIds =
+          messages
+              .map(
+                (m) =>
+                    m['sender_id'] == user.id
+                        ? m['receiver_id']
+                        : m['sender_id'],
+              )
+              .whereType<String>()
+              .toSet();
+      final products = await _client
+          .from('products')
+          .select('id,name,image_url')
+          .inFilter('id', productIds.toList());
+      final profiles = await _client
+          .from('profiles')
+          .select('id,name,display_name,role')
+          .inFilter('id', otherUserIds.toList());
+
+      final productsById = <String, Map<String, dynamic>>{
+        for (final product in products)
+          '${product['id']}': Map<String, dynamic>.from(product),
+      };
+      final profilesById = <String, Map<String, dynamic>>{
+        for (final profile in profiles)
+          '${profile['id']}': Map<String, dynamic>.from(profile),
+      };
+      final grouped = <String, List<Map<String, dynamic>>>{};
+      for (final message in messages) {
+        final otherId =
+            message['sender_id'] == user.id
+                ? message['receiver_id']
+                : message['sender_id'];
+        grouped['${message['product_id']}:$otherId'] ??= [];
+        grouped['${message['product_id']}:$otherId']!.add(message);
+      }
+
+      final summaries =
+          grouped.entries.map((entry) {
+            final latest = entry.value.first;
+            final productId = '${latest['product_id']}';
+            final otherId =
+                latest['sender_id'] == user.id
+                    ? '${latest['receiver_id']}'
+                    : '${latest['sender_id']}';
+            final profile = profilesById[otherId] ?? const <String, dynamic>{};
+            final otherIsSeller =
+                profile['role']?.toString().toLowerCase() == 'seller';
+            final product =
+                productsById[productId] ?? const <String, dynamic>{};
+            final unread =
+                entry.value
+                    .where(
+                      (message) =>
+                          message['receiver_id'] == user.id &&
+                          message['is_read'] != true,
+                    )
+                    .length;
+            return ChatConversationSummary.fromJson({
+              'conversation_id': entry.key,
+              'product_id': productId,
+              'product': product,
+              'buyer_id': otherIsSeller ? user.id : otherId,
+              'seller_id': otherIsSeller ? otherId : user.id,
+              'seller_name':
+                  otherIsSeller
+                      ? (profile['display_name'] ?? profile['name'])
+                      : null,
+              'buyer_name':
+                  otherIsSeller
+                      ? null
+                      : (profile['display_name'] ?? profile['name']),
+              'unread_count': unread,
+              'last_message': latest,
+              'is_current_user_seller': !otherIsSeller,
+            });
+          }).toList();
+
+      summaries.sort(
+        (a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+          a.lastMessageCreatedAt ?? DateTime(0),
+        ),
+      );
+      return summaries;
     } catch (e) {
-      // If RPC doesn't exist yet, return empty
-      return const [];
+      rethrow;
     }
   }
 
@@ -164,20 +248,31 @@ class ChatService {
     final user = _client.auth.currentUser;
     if (user == null) return null;
 
-    try {
-      final response = await _client.rpc(
-        'get_conversation_summary',
-        params: {
-          'p_id': productId,
-          'u_id': user.id,
-          'other_u_id': sellerId ?? buyerId,
-        },
-      );
-      return ChatConversationSummary.fromJson(
-        Map<String, dynamic>.from(response),
-      );
-    } catch (e) {
-      return null;
-    }
+    final messages = await getMessages(
+      productId: productId,
+      sellerId: sellerId,
+      buyerId: buyerId,
+      limit: 1,
+    );
+    if (messages.isEmpty) return null;
+    final latest = messages.last;
+    return ChatConversationSummary.fromJson({
+      'conversation_id': '$productId:${sellerId ?? buyerId ?? ''}',
+      'product_id': productId,
+      'product': {'id': productId, 'name': 'Product'},
+      'buyer_id':
+          buyerId ?? (latest.senderId == user.id ? user.id : latest.senderId),
+      'seller_id':
+          sellerId ??
+          (latest.senderId == user.id ? latest.receiverId : user.id),
+      'unread_count': 0,
+      'last_message': {
+        'id': latest.id,
+        'message': latest.text,
+        'sender_id': latest.senderId,
+        'created_at': latest.createdAt.toIso8601String(),
+        'is_read': latest.isRead,
+      },
+    });
   }
 }
