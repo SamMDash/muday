@@ -79,8 +79,9 @@ android {
             }
 
             // Security and Optimization
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // Temporarily disabled while diagnosing the Android post-splash blank screen.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
