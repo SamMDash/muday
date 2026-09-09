@@ -9,7 +9,6 @@ import 'package:device_info_plus/device_info_plus.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../core/services/security/security_service.dart';
 import '../../services/auth_service.dart';
-import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
 
 /// Comprehensive Seller Registration Screen
@@ -187,7 +186,7 @@ class _SellerRegistrationScreenState
         if (_includeBusinessHours) 'businessHours': _businessHours,
       };
 
-      final (success, needsEmailConfirmation) = await authService
+      final (success, _) = await authService
           .registerSeller(
             name: _nameController.text.trim(),
             email: _emailController.text.trim(),
@@ -196,125 +195,14 @@ class _SellerRegistrationScreenState
           );
 
       if (success && mounted) {
-        // First, stop loading
         setState(() {
           _isLoading = false;
         });
-        if (needsEmailConfirmation) {
-          // Show dialog after the frame completes
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => AlertDialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    title: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.primary
-                                .withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.email_outlined,
-                            color: AppDesignSystem.primary,
-                            size: 28),
-                        ),
-                        const SizedBox(width: 16),
-                        Text(
-                          'Check Your Email',
-                          style: TextStyle(
-                            color: AppDesignSystem.onBackground,
-                            fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                    content: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'We\'ve sent a confirmation email to:',
-                          style: TextStyle(
-                            color: AppDesignSystem.onBackground
-                                .withValues(alpha: 0.8)),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.primary
-                                .withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12)),
-                          child: Text(
-                            _emailController.text.trim(),
-                            style: TextStyle(
-                              color: AppDesignSystem.onBackground,
-                              fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Please click the link in the email to verify your MUDAY seller account. If you don\'t see it in your inbox, be sure to check your spam or junk folder.',
-                          style: TextStyle(
-                            color: AppDesignSystem.onBackground
-                                .withValues(alpha: 0.75),
-                            height: 1.5),
-                        ),
-                      ],
-                    ),
-                    actions: [
-                      FilledButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          context.goNamed('login');
-                        },
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppDesignSystem.primary,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 32,
-                            vertical: 14),
-                        ),
-                        child: const Text(
-                          'Got it',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16),
-                        ),
-                      ),
-                    ],
-                  ),
-              );
-            }
-          });
-        } else {
-          // Invalidate the top sellers provider to refresh the shop by brand section
-          ref.invalidate(topSellersProvider);
-
-          // Show success message
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Registration successful! Welcome to MUDAY Marketplace',
-              ),
-              backgroundColor: Colors.green,
-              duration: Duration(seconds: 3),
-            ),
-          );
-
-          // Navigate to home or dashboard
-          GoRouter.of(context).goNamed('home');
-        }
+        context.pushNamed(
+          'emailConfirmation',
+          queryParameters: const {'seller': 'true'},
+          extra: _emailController.text.trim(),
+        );
       } else if (mounted) {
         final error = ref.read(authServiceProvider).errorMessage;
         _showError(error ?? 'Registration failed. Please try again.');

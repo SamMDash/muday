@@ -519,6 +519,7 @@ const Set<String> publicRoutes = {
   '/onboarding',
   '/login',
   '/register',
+  '/email-confirmation',
   '/seller-registration',
 };
 
@@ -652,7 +653,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'emailConfirmation',
         builder: (context, state) {
           final email = state.extra as String? ?? '';
-          return EmailConfirmationScreen(email: email);
+          final isSeller = state.uri.queryParameters['seller'] == 'true';
+          return EmailConfirmationScreen(email: email, isSeller: isSeller);
         },
       ),
       GoRoute(

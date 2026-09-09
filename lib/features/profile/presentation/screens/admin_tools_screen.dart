@@ -107,7 +107,10 @@ class AdminToolsScreen extends ConsumerWidget {
                               title: 'Seller Registration',
                               description: 'Approve and manage seller accounts',
                               color: Colors.teal,
-                              onTap: () => context.pushNamed('sellerRegistration'),
+                              onTap: () => context.pushNamed(
+                                'sellerRegistration',
+                                queryParameters: const {'adminCreated': 'true'},
+                              ),
                             ),
                             const SizedBox(height: 12),
                             _buildToolCard(

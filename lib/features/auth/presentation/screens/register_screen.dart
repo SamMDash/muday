@@ -82,14 +82,14 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         'Calling authService.register with email: ${_emailController.text}',
       );
       final authService = ref.read(authServiceProvider.notifier);
-      final (success, needsEmailConfirmation) = await authService.register(
+      final (success, _) = await authService.register(
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
         role: 'buyer', // All registrations through this screen are buyers
       );
       logger.i(
-        'authService.register returned: success=$success, needsEmailConfirmation=$needsEmailConfirmation',
+        'authService.register returned: success=$success',
       );
 
       if (success) {
@@ -98,22 +98,10 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
           setState(() {
             _isLoading = false;
           });
-          if (needsEmailConfirmation) {
-            context.pushNamed(
-              'emailConfirmation',
-              extra: _emailController.text.trim(),
-            );
-          } else {
-            // Auto-login case - show success and navigate
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Welcome to MUDAY!'),
-                backgroundColor: Colors.green,
-                duration: Duration(seconds: 3),
-              ),
-            );
-            // Navigate to home (handled by auth state listener)
-          }
+          context.pushNamed(
+            'emailConfirmation',
+            extra: _emailController.text.trim(),
+          );
         }
       } else {
         if (mounted) {

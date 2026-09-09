@@ -28,6 +28,12 @@ class SupabaseAuthProvider implements IdentityProvider {
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
 
+    if (OAuthConfig.googleWebClientId.isEmpty) {
+      throw StateError(
+        'Google Sign-In is not configured. Provide GOOGLE_WEB_CLIENT_ID.',
+      );
+    }
+
     if (kIsWeb) {
       await _googleSignIn.initialize(clientId: OAuthConfig.googleWebClientId);
     } else if (Platform.isIOS || Platform.isMacOS) {

@@ -37,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     ),
     _OnboardPage(
       image: 'assets/images/onboarding_4.jpg',
-      title: 'Join Zemanay Members',
+      title: 'Join MUDAY',
       subtitle:
           'Exclusive access to new collections, member-only pricing, and unique pieces',
       buttonLabel: 'Get Started',

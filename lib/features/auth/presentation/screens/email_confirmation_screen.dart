@@ -62,7 +62,7 @@ class _EmailConfirmationScreenState
                   ),
                   const SizedBox(height: 32),
                   Text(
-                    'Check Your Email',
+                    'Verify Your Email Address',
                     style: AppDesignSystem.headlineMedium.copyWith(
                       color: AppDesignSystem.onBackground,
                       fontWeight: FontWeight.bold,
@@ -71,7 +71,7 @@ class _EmailConfirmationScreenState
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "We've sent a confirmation email to",
+                    "We've sent a verification link to",
                     style: AppDesignSystem.bodyMedium.copyWith(
                       color: AppDesignSystem.onSurfaceVariant,
                     ),
@@ -102,7 +102,7 @@ class _EmailConfirmationScreenState
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      "Please click the link in the email to verify your ${widget.isSeller ? 'seller' : 'MUDAY'} account. If you don't see it in your inbox, be sure to check your spam or junk folder.",
+                      "To complete your ${widget.isSeller ? 'seller' : 'MUDAY'} account setup, open the email and select the verification link. If you don't see the message, please check your spam or junk folder.",
                       style: AppDesignSystem.bodyMedium.copyWith(
                         color: AppDesignSystem.onSurfaceVariant,
                         height: 1.5,

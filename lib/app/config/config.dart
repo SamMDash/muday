@@ -40,11 +40,16 @@ class ApiConfig {
 
 // OAuth configuration for social authentication
 class OAuthConfig {
+    // OAuth client IDs are public identifiers and are safe to embed in the app.
+    // Environment values still take precedence for other Firebase/Supabase projects.
+    static const String _defaultGoogleWebClientId =
+            '1081265455818-4uf4jkd5klvdleivfhohmtj9tq7p43en.apps.googleusercontent.com';
+
   // Use the Web Client ID for native Google Sign-In as the 'serverClientId'
   static String get googleWebClientId =>
       _dotenvValue('GOOGLE_WEB_CLIENT_ID') ??
       const String.fromEnvironment('GOOGLE_WEB_CLIENT_ID',
-          defaultValue: '');
+                    defaultValue: _defaultGoogleWebClientId);
 
   static String get googleAndroidClientId =>
       _dotenvValue('GOOGLE_ANDROID_RELEASE_CLIENT_ID') ??
