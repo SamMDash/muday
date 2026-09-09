@@ -31,8 +31,10 @@ class CustomSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurfaceColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
-    final surfaceColor = isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
+    final onSurfaceColor =
+        isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final surfaceColor =
+        isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
 
     return FractionallySizedBox(
       widthFactor: widthFactor,
@@ -49,18 +51,15 @@ class CustomSearchBar extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Container(
-                    color: onSurfaceColor.withValues(alpha: 0.05),
-                  ),
+                  Container(color: onSurfaceColor.withValues(alpha: 0.05)),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.search,
-                          size: 18,
-                          color: onSurfaceColor,
-                        ),
+                        Icon(Icons.search, size: 18, color: onSurfaceColor),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -81,7 +80,10 @@ class CustomSearchBar extends StatelessWidget {
                               width: 32,
                               height: 32,
                             ),
-                            icon: const Icon(Icons.notifications_none, size: 18),
+                            icon: const Icon(
+                              Icons.notifications_none,
+                              size: 18,
+                            ),
                             color: onSurfaceColor,
                             onPressed: onNotificationTap,
                           ),
@@ -165,7 +167,10 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
             // The brand category text section below uses its natural background tint
             Container(
               height: 40,
-              color: isDark ? AppDesignSystem.darkSurface : AppDesignSystem.warmCream,
+              color:
+                  isDark
+                      ? AppDesignSystem.darkSurface
+                      : AppDesignSystem.warmCream,
               child: NavigationSection(
                 tabController: tabController,
                 onTabChanged: onTabChanged,
@@ -224,9 +229,7 @@ class StickyResponsiveNavigationDelegate
     final view = PlatformDispatcher.instance.views.first;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
     final topPadding = view.padding.top / view.devicePixelRatio;
-    return screenWidth > 1024
-        ? 55.0 + topPadding
-        : 85.0 + topPadding;
+    return screenWidth > 1024 ? 55.0 + topPadding : 85.0 + topPadding;
   }
 
   @override
@@ -261,25 +264,65 @@ class CustomSliverAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurfaceColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final onSurfaceColor =
+        isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
 
     return SliverAppBar(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      toolbarHeight: 48,
-      flexibleSpace: Image.asset('assets/images/ethiopattern.png', fit: BoxFit.cover),
-      title: Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-          decoration: BoxDecoration(
-            color: onSurfaceColor.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: SizedBox(height: 40, child: AppLogo(height: 40, color: Colors.white)),
-        ),
+      toolbarHeight: 86,
+      flexibleSpace: Image.asset(
+        'assets/images/ethiopattern.png',
+        fit: BoxFit.cover,
       ),
+      centerTitle: true,
+      title: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'MUDAY',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'serif',
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 4.5,
+              height: 0.95,
+              shadows: const [
+                Shadow(
+                  color: Colors.black54,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            'ROOTED IN CULTURE, WORN WITH PRIDE',
+            style: TextStyle(
+              color: AppDesignSystem.primary,
+              fontFamily: 'sans-serif',
+              fontSize: 8,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+              height: 1,
+              shadows: const [
+                Shadow(
+                  color: Colors.black45,
+                  blurRadius: 3,
+                  offset: Offset(0, 1),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      titleSpacing: 0,
+      leadingWidth: 0,
+      leading: const SizedBox.shrink(),
+      actionsPadding: const EdgeInsets.only(right: 8),
       actions: [
         AnimatedOpacity(
           opacity: isScrolled ? 0.0 : 1.0,
@@ -342,11 +385,7 @@ class CustomSliverAppBar extends StatelessWidget {
                       color: onSurfaceColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
-                      Icons.history,
-                      color: Colors.white,
-                      size: 22,
-                    ),
+                    child: Icon(Icons.history, color: Colors.white, size: 22),
                   ),
                 ),
               ),
@@ -391,9 +430,7 @@ class _AnimatedSearchBarWithHistoryState
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 450),
             curve: Curves.easeInOutQuart,
-            margin: EdgeInsets.only(
-              right: widget.isScrolled ? 12.0 : 0.0,
-            ),
+            margin: EdgeInsets.only(right: widget.isScrolled ? 12.0 : 0.0),
             child: widget.child,
           ),
         ),
@@ -405,9 +442,10 @@ class _AnimatedSearchBarWithHistoryState
             opacity: widget.isScrolled ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 350),
             curve: widget.isScrolled ? Curves.elasticOut : Curves.easeInCubic,
-            child: widget.isScrolled
-                ? _buildSlidingHistoryButton()
-                : const SizedBox.shrink(),
+            child:
+                widget.isScrolled
+                    ? _buildSlidingHistoryButton()
+                    : const SizedBox.shrink(),
           ),
         ),
       ],
@@ -428,11 +466,7 @@ class _AnimatedSearchBarWithHistoryState
             width: 36,
             height: 36,
             alignment: Alignment.center,
-            child: Icon(
-              Icons.history,
-              size: 18,
-              color: Colors.white,
-            ),
+            child: Icon(Icons.history, size: 18, color: Colors.white),
           ),
         ),
       ),
@@ -447,8 +481,10 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
 
   static const double _inputHeight = 44.0;
   static const double _verticalPadding = 2.0;
-  static const double _extraBottomSpace = 25.0; // Added for extra space below search bar
-  static const double _totalHeight = _inputHeight + (_verticalPadding * 2) + _extraBottomSpace;
+  static const double _extraBottomSpace =
+      25.0; // Added for extra space below search bar
+  static const double _totalHeight =
+      _inputHeight + (_verticalPadding * 2) + _extraBottomSpace;
 
   StickySearchBarDelegate({
     required this.child,
@@ -480,7 +516,8 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
             padding: EdgeInsets.only(
               left: 16.0,
               right: 16.0,
-              top: isScrolled ? topPadding + _verticalPadding : _verticalPadding,
+              top:
+                  isScrolled ? topPadding + _verticalPadding : _verticalPadding,
               bottom: _verticalPadding + _extraBottomSpace,
             ),
             child: AnimatedSearchBarWithHistory(
@@ -539,7 +576,8 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => 40.0;
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => true;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      true;
 }
 
 class LargeScreenNavigationHeader extends ConsumerWidget {
@@ -568,16 +606,18 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
 
     return brandsAsync.when(
       data: (brands) => _buildHeader(context, ref, brands),
-      loading: () => Container(
-        height: 55,
-        color: AppDesignSystem.surface,
-        child: const Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, _) => Container(
-        height: 55,
-        color: AppDesignSystem.surface,
-        child: Center(child: Text('Error: $error')),
-      ),
+      loading:
+          () => Container(
+            height: 55,
+            color: AppDesignSystem.surface,
+            child: const Center(child: CircularProgressIndicator()),
+          ),
+      error:
+          (error, _) => Container(
+            height: 55,
+            color: AppDesignSystem.surface,
+            child: Center(child: Text('Error: $error')),
+          ),
     );
   }
 
@@ -605,15 +645,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               fit: BoxFit.cover,
             ),
           ),
-          Positioned.fill(
-            child: Container(
-              color: Colors.transparent,
-            ),
-          ),
+          Positioned.fill(child: Container(color: Colors.transparent)),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceXL,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -623,7 +657,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     horizontal: AppDesignSystem.spaceSM,
                     vertical: AppDesignSystem.spaceXS,
                   ),
-                  child: SizedBox(height: 28, child: AppLogo(height: 28, color: Colors.white)),
+                  child: SizedBox(
+                    height: 28,
+                    child: AppLogo(height: 28, color: Colors.white),
+                  ),
                 ),
                 SizedBox(width: AppDesignSystem.spaceLG),
                 Expanded(
@@ -633,9 +670,13 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                       Expanded(
                         child: TabBar(
                           controller: tabController,
-                          tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
+                          tabs:
+                              brands
+                                  .map((brand) => Tab(text: brand.name))
+                                  .toList(),
                           labelColor: AppDesignSystem.onSurface,
-                          unselectedLabelColor: AppDesignSystem.onSurfaceVariant,
+                          unselectedLabelColor:
+                              AppDesignSystem.onSurfaceVariant,
                           indicatorColor: AppDesignSystem.primary,
                           dividerColor: Colors.transparent,
                           indicatorSize: TabBarIndicatorSize.label,
@@ -647,11 +688,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.8,
                           ),
-                          unselectedLabelStyle: AppDesignSystem.labelMedium.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.6,
-                          ),
+                          unselectedLabelStyle: AppDesignSystem.labelMedium
+                              .copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.6,
+                              ),
                           onTap: (index) {
                             if (onTabChanged != null) onTabChanged!(index);
                             ref
@@ -691,7 +733,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                       ),
                       _buildCoolIconButton(context, Icons.person_outline),
                       _buildCoolIconButton(context, Icons.favorite_border),
-                      _buildCoolIconButton(context, Icons.shopping_bag_outlined),
+                      _buildCoolIconButton(
+                        context,
+                        Icons.shopping_bag_outlined,
+                      ),
                     ],
                   ),
                 ),
@@ -703,11 +748,18 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     );
   }
 
-  Widget _buildCoolIconButton(BuildContext context, IconData icon, {VoidCallback? onTap}) {
+  Widget _buildCoolIconButton(
+    BuildContext context,
+    IconData icon, {
+    VoidCallback? onTap,
+  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
-    final borderCol = isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border;
-    final iconColor = isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final surfaceColor =
+        isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
+    final borderCol =
+        isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border;
+    final iconColor =
+        isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
@@ -716,18 +768,21 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
           onTap: onTap,
-          hoverColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
-          focusColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+          hoverColor:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
+          focusColor:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
           splashColor: AppDesignSystem.primary.withValues(alpha: 0.08),
           child: Container(
             padding: EdgeInsets.all(AppDesignSystem.spaceSM),
             decoration: BoxDecoration(
               color: surfaceColor,
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-              border: Border.all(
-                color: borderCol,
-                width: 0.5,
-              ),
+              border: Border.all(color: borderCol, width: 0.5),
             ),
             child: Icon(
               icon,
@@ -828,14 +883,16 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
         _syncWithSelectedPrimaryCategory(brands);
         return _buildTabBar(brands);
       },
-      loading: () => const SizedBox(
-        height: 50,
-        child: Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, _) => SizedBox(
-        height: 50,
-        child: Center(child: Text('Error loading brands: $error')),
-      ),
+      loading:
+          () => const SizedBox(
+            height: 50,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+      error:
+          (error, _) => SizedBox(
+            height: 50,
+            child: Center(child: Text('Error loading brands: $error')),
+          ),
     );
   }
 
@@ -855,9 +912,11 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
   void _syncWithSelectedPrimaryCategory(List<CatalogItem> brands) {
     final selectedPrimaryCategory = ref.watch(selectedPrimaryCategoryProvider);
     final selectedBrandIndex = brands.indexWhere(
-      (brand) => brand.name.toLowerCase() == selectedPrimaryCategory.toLowerCase(),
+      (brand) =>
+          brand.name.toLowerCase() == selectedPrimaryCategory.toLowerCase(),
     );
-    if (selectedBrandIndex != -1 && _tabController.index != selectedBrandIndex) {
+    if (selectedBrandIndex != -1 &&
+        _tabController.index != selectedBrandIndex) {
       _tabController.index = selectedBrandIndex;
       _selectedTabIndex = selectedBrandIndex;
     }
@@ -867,14 +926,22 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
     return TabBar(
       controller: _tabController,
       tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-      labelColor: Theme.of(context).brightness == Brightness.dark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface,
-      unselectedLabelColor: Theme.of(context).brightness == Brightness.dark ? AppDesignSystem.darkOnSurfaceVariant : AppDesignSystem.onSurfaceVariant,
+      labelColor:
+          Theme.of(context).brightness == Brightness.dark
+              ? AppDesignSystem.darkOnSurface
+              : AppDesignSystem.onSurface,
+      unselectedLabelColor:
+          Theme.of(context).brightness == Brightness.dark
+              ? AppDesignSystem.darkOnSurfaceVariant
+              : AppDesignSystem.onSurfaceVariant,
       indicatorColor: AppDesignSystem.primary,
       dividerColor: Colors.transparent,
       indicatorSize: TabBarIndicatorSize.label,
       isScrollable: true,
       tabAlignment: TabAlignment.start,
-      labelStyle: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.bold),
+      labelStyle: AppDesignSystem.labelLarge.copyWith(
+        fontWeight: FontWeight.bold,
+      ),
       unselectedLabelStyle: AppDesignSystem.labelMedium,
     );
   }

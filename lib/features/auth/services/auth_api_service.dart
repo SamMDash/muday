@@ -42,6 +42,19 @@ class AuthApiService {
     }
   }
 
+  Future<void> resendSignupConfirmation(String email) async {
+    final cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail.isEmpty) {
+      throw const supabase.AuthException('Email is required');
+    }
+
+    await _client.auth.resend(
+      type: OtpType.signup,
+      email: cleanEmail,
+      emailRedirectTo: 'zemen://auth',
+    );
+  }
+
   /// Registers a new buyer account. Profile loading is handled by the
   /// [AuthService] stream listener once the session is established.
   /// Returns (success, needsEmailConfirmation)

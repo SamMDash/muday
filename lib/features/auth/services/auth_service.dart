@@ -197,6 +197,16 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  Future<bool> resendSignupConfirmation(String email) async {
+    try {
+      await _authApiService.resendSignupConfirmation(email);
+      return true;
+    } catch (e) {
+      _logger.e('Resend signup confirmation error: $e');
+      return false;
+    }
+  }
+
   Future<(bool, bool)> register({
     required String name,
     required String email,

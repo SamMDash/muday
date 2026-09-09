@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 
 final logger = Logger();
 
-class EmailConfirmationScreen extends StatefulWidget {
+class EmailConfirmationScreen extends ConsumerStatefulWidget {
   final String email;
   final bool isSeller;
 
@@ -16,12 +18,13 @@ class EmailConfirmationScreen extends StatefulWidget {
   });
 
   @override
-  State<EmailConfirmationScreen> createState() =>
+  ConsumerState<EmailConfirmationScreen> createState() =>
       _EmailConfirmationScreenState();
 }
 
 class _EmailConfirmationScreenState
-    extends State<EmailConfirmationScreen> {
+    extends ConsumerState<EmailConfirmationScreen> {
+  bool _isResending = false;
   @override
   void initState() {
     super.initState();
@@ -34,6 +37,24 @@ class _EmailConfirmationScreenState
   void dispose() {
     logger.i('EmailConfirmationScreen disposing');
     super.dispose();
+  }
+
+  Future<void> _resendConfirmation() async {
+    setState(() => _isResending = true);
+    final sent = await ref
+        .read(authServiceProvider.notifier)
+        .resendSignupConfirmation(widget.email);
+    if (!mounted) return;
+    setState(() => _isResending = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          sent
+              ? 'A new verification email has been sent.'
+              : 'We could not resend the email. Please try again shortly.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -111,6 +132,20 @@ class _EmailConfirmationScreenState
                     ),
                   ),
                   const SizedBox(height: 48),
+                  TextButton.icon(
+                    onPressed: _isResending ? null : _resendConfirmation,
+                    icon: _isResending
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh_rounded),
+                    label: Text(
+                      _isResending ? 'Sending...' : 'Resend verification email',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     height: 52,

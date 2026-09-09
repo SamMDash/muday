@@ -198,7 +198,7 @@ class _SellerRegistrationScreenState
         setState(() {
           _isLoading = false;
         });
-        context.pushNamed(
+        context.goNamed(
           'emailConfirmation',
           queryParameters: const {'seller': 'true'},
           extra: _emailController.text.trim(),

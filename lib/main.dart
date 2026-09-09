@@ -566,6 +566,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
 
+      // Signup confirmation must remain visible while AuthState settles back
+      // to unauthenticated after Supabase creates the account.
+      if (path == '/email-confirmation') {
+        return null;
+      }
+
       if (authState.isLoading) {
         return null;
       }

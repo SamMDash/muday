@@ -98,7 +98,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
           setState(() {
             _isLoading = false;
           });
-          context.pushNamed(
+          context.goNamed(
             'emailConfirmation',
             extra: _emailController.text.trim(),
           );
