@@ -258,22 +258,31 @@ class CategorySpotlightSection extends ConsumerWidget {
     final crossAxisCount = isMobile ? 2 : 4;
     final spacing = AppDesignSystem.spaceMD;
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
-        childAspectRatio: 0.8,
-      ),
-      itemCount: categories.length,
-      itemBuilder: (context, index) {
-        return _buildCategoryCard(
-          context,
-          categories[index],
-          isMobile,
-          allProducts,
+    // A Wrap lets each card take the height needed by its source image. A
+    // regular GridView uses one fixed aspect ratio for every child, which
+    // forces differently shaped images to crop or leave unused space.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth =
+            (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+            crossAxisCount;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: categories
+              .map(
+                (category) => SizedBox(
+                  width: cardWidth,
+                  child: _buildCategoryCard(
+                    context,
+                    category,
+                    isMobile,
+                    allProducts,
+                  ),
+                ),
+              )
+              .toList(),
         );
       },
     );
@@ -373,6 +382,69 @@ class _CategoryCardWidget extends StatefulWidget {
 
 class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
   bool _isHovered = false;
+  double? _imageAspectRatio;
+  String? _resolvedImageUrl;
+  ImageStream? _imageStream;
+  ImageStreamListener? _imageListener;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadImageAspectRatio();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CategoryCardWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageUrl != widget.imageUrl) {
+      _removeImageListener();
+      _resolvedImageUrl = null;
+      _imageAspectRatio = null;
+      _loadImageAspectRatio();
+    }
+  }
+
+  @override
+  void dispose() {
+    _removeImageListener();
+    super.dispose();
+  }
+
+  void _removeImageListener() {
+    if (_imageStream != null && _imageListener != null) {
+      _imageStream!.removeListener(_imageListener!);
+    }
+    _imageStream = null;
+    _imageListener = null;
+  }
+
+  void _loadImageAspectRatio() {
+    final rawImageUrl = widget.imageUrl;
+    if (rawImageUrl == null || rawImageUrl.isEmpty) return;
+
+    final imageUrl = normalizeImageUrlForDisplay(rawImageUrl);
+    if (imageUrl == _resolvedImageUrl) return;
+
+    _removeImageListener();
+    _resolvedImageUrl = imageUrl;
+    final stream = NetworkImage(
+      imageUrl,
+    ).resolve(createLocalImageConfiguration(context));
+    final listener = ImageStreamListener(
+      (imageInfo, _) {
+        final image = imageInfo.image;
+        if (!mounted || image.height == 0) return;
+        setState(() {
+          _imageAspectRatio = image.width / image.height;
+        });
+      },
+      onError: (_, __) {},
+    );
+
+    _imageStream = stream;
+    _imageListener = listener;
+    stream.addListener(listener);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -415,9 +487,12 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Category image with overlay
-                Expanded(
-                  flex: 3,
+                AspectRatio(
+                  // Until the image loads, use a stable square placeholder.
+                  // Once decoded, the card matches the image's own dimensions.
+                  aspectRatio: _imageAspectRatio ?? 1,
                   child: Stack(
+                    fit: StackFit.expand,
                     children: [
                       // Use error boundary image for graceful fallback
                       if (widget.imageUrl != null &&
@@ -426,16 +501,11 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                           borderRadius: BorderRadius.vertical(
                             top: Radius.circular(AppDesignSystem.radiusMD),
                           ),
-                          child: AnimatedScale(
-                            scale: _isHovered ? 1.05 : 1.0,
-                            duration: AppDesignSystem.animationMedium,
-                            curve: Curves.easeOutCubic,
-                            child: ErrorBoundaryImage(
-                              imageUrl: normalizeImageUrlForDisplay(
-                                widget.imageUrl!,
-                              ),
-                              fit: BoxFit.cover,
+                          child: ErrorBoundaryImage(
+                            imageUrl: normalizeImageUrlForDisplay(
+                              widget.imageUrl!,
                             ),
+                            fit: BoxFit.contain,
                           ),
                         )
                       else
@@ -530,14 +600,13 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                 ),
 
                 // Category details
-                Expanded(
-                  flex: 1,
-                  child: Padding(
-                    padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                Padding(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                         Row(
                           children: [
                             Icon(
@@ -556,7 +625,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                           ],
                         ),
 
-                        Spacer(),
+                        SizedBox(height: AppDesignSystem.spaceSM),
 
                         // "View" CTA with arrow
                         Row(
@@ -580,8 +649,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ],
