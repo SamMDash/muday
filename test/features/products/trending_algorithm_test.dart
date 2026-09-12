@@ -15,9 +15,12 @@ void main() {
           currency: 'USD',
           category: 'Clothing',
           brand: 'Brand $i',
+          images: const [],
           rating: 4.0 + (i % 5) * 0.2,
           numReviews: i * 5,
+          reviews: const [],
           countInStock: 20,
+          status: 'approved',
           originalPrice: 60.0,
         ),
       );
@@ -35,9 +38,12 @@ void main() {
         currency: 'USD',
         category: 'Accessories',
         brand: 'Muday',
+        images: const [],
         rating: 4.0,
         numReviews: 2,
+        reviews: const [],
         countInStock: 10,
+        status: 'approved',
         originalPrice: 30.0,
       );
 
@@ -49,10 +55,13 @@ void main() {
         currency: 'USD',
         category: 'Accessories',
         brand: 'Muday',
+        images: const [],
         rating: 4.9,
         numReviews: 85,
+        reviews: const [],
         isBestseller: true,
         countInStock: 5,
+        status: 'approved',
         originalPrice: 60.0,
         discount: 25.0,
       );
@@ -75,9 +84,12 @@ void main() {
         currency: 'USD',
         category: 'Home',
         brand: 'Muday',
+        images: const [],
         rating: 5.0,
         numReviews: 100,
+        reviews: const [],
         countInStock: 0,
+        status: 'approved',
         originalPrice: 10.0,
       );
 
@@ -85,4 +97,3 @@ void main() {
     });
   });
 }
-

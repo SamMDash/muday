@@ -990,6 +990,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 rating: product.rating.toDouble(),
                                 numReviews: product.numReviews,
                                 manufacturer: product.manufacturer,
+                                product: product,
                                 discount: (product.discount ?? 0.0).toDouble(),
                                 isNew: product.isNew,
                                 isFavorite: wishlistState.isInWishlist(

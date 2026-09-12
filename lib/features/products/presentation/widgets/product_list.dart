@@ -95,6 +95,7 @@ class ProductListScreen extends ConsumerWidget {
                       numReviews: product.numReviews,
                       rating: product.rating,
                       manufacturer: product.manufacturer,
+                      product: product,
                       onPress: () {
                         // Navigate to product details
                         Navigator.push(

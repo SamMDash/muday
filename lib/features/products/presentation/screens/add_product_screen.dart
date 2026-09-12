@@ -90,7 +90,16 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Initialize draft ID
     _draftId = const Uuid().v4();
 
+    // Auth restoration can finish after this screen is created. Populate the
+    // seller-owned fields as soon as that state becomes available.
+    ref.listenManual<AuthState>(authServiceProvider, (_, next) {
+      if (next.user != null) {
+        _syncSellerOwnedFields();
+      }
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncSellerOwnedFields();
       // Check if we're editing an existing product
       if (widget.productId != null) {
         _loadExistingProduct(widget.productId!);
@@ -103,6 +112,40 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Initialize auto-save functionality
     _initializeAutoSave();
+  }
+
+  /// Products created from this form are always attributed to the signed-in
+  /// seller. Prefer the seller's business name, then fall back to their public
+  /// account name when a business name has not been configured.
+  String _currentSellerName() {
+    final user = ref.read(authServiceProvider).user;
+    if (user == null) return '';
+
+    final sellerProfile = user.sellerProfile;
+    final businessName =
+        (sellerProfile?['businessName'] ?? sellerProfile?['shopName'])
+            ?.toString()
+            .trim();
+    if (businessName != null && businessName.isNotEmpty) {
+      return businessName;
+    }
+
+    if (user.displayName.trim().isNotEmpty) return user.displayName.trim();
+    if (user.name.trim().isNotEmpty) return user.name.trim();
+    return user.email.split('@').first.trim();
+  }
+
+  /// Keep the displayed product name and hidden manufacturer in sync with the
+  /// authenticated seller. Existing products retain their saved values while
+  /// being edited.
+  void _syncSellerOwnedFields() {
+    if (widget.productId != null) return;
+
+    final sellerName = _currentSellerName();
+    if (sellerName.isEmpty) return;
+
+    _nameController.text = sellerName;
+    _manufacturerController.text = sellerName;
   }
 
   Future<void> _loadExistingProduct(String productId) async {
@@ -316,8 +359,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     final lastDraft = await _draftService.getLastDraft();
     if (lastDraft == null || !mounted) return;
 
-    // Don't show dialog if form already has data
-    if (_nameController.text.isNotEmpty) return;
+    // The name is prefilled from the seller, so use the remaining form fields
+    // to determine whether the seller has already started a new listing.
+    if (_descriptionController.text.isNotEmpty ||
+        _priceController.text.isNotEmpty) {
+      return;
+    }
 
     final recover = await showDialog<bool>(
       context: context,
@@ -413,7 +460,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     setState(() {
       _draftId = draft.id;
-      _nameController.text = draft.name;
+      // Draft names and manufacturers are seller-owned values, not editable
+      // product inputs. They are restored from the currently signed-in seller.
+      _syncSellerOwnedFields();
       _descriptionController.text = draft.description;
       _priceController.text = draft.price ?? '';
       if (normalizedDraftBrand.isNotEmpty &&
@@ -422,7 +471,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       } else if (normalizedDraftBrand.isNotEmpty) {
         _selectedBrand = 'OTHERS';
       }
-      _manufacturerController.text = draft.manufacturer ?? '';
       _skuController.text = draft.sku ?? '';
       _stockController.text = draft.stock ?? '';
       _discountController.text = draft.discount ?? '';
@@ -1480,26 +1528,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Product Name
+                  // Seller business name
                   EnhancedTextFormField(
                     controller: _nameController,
-                    label: 'Product Name',
-                    hint: 'Enter product name',
-                    helperText: ProductFormValidators.getValidationHint('name'),
+                    label: 'Business Name',
+                    hint: 'Current seller business name',
+                    helperText: 'Set automatically from the signed-in seller',
                     prefixIcon: const Icon(Icons.label_outline),
                     keyboardType: TextInputType.text,
                     maxLength: 200,
                     textCapitalization: TextCapitalization.sentences,
                     validator: ProductFormValidators.validateProductName,
                     required: true,
+                    readOnly: true,
                   ),
                   const SizedBox(height: 16),
 
-                  // Brand and Manufacturer Row
-                  _buildResponsiveFormPair(
-                    first: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                  // Brand and category stay as seller-provided product details.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                         DropdownButtonFormField<String>(
                           initialValue: _selectedBrand,
                           decoration: InputDecoration(
@@ -1588,26 +1636,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             return null;
                           },
                         ),
-                      ],
-                    ),
-                    second: TextFormField(
-                      controller: _manufacturerController,
-                      decoration: const InputDecoration(
-                        labelText: 'Manufacturer *',
-                        hintText: 'Manufacturer name',
-                        prefixIcon: Icon(Icons.factory_outlined),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Manufacturer is required';
-                        }
-                        return null;
-                      },
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 16),
 
@@ -2062,7 +2091,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _buildValidationItem(
             'Basic Information',
             hasBasicInfo,
-            'Name, manufacturer, and description required',
+            'Seller name and description required',
             step: 0,
           ),
           _buildValidationItem(
@@ -2207,6 +2236,20 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Future<void> _submitProduct() async {
     if (kDebugMode) {
       AppLogger.debug('🚀 _submitProduct called');
+    }
+
+    // Do this immediately before validation and posting so the hidden
+    // manufacturer value cannot become stale while the form is open.
+    _syncSellerOwnedFields();
+
+    if (widget.productId == null && _manufacturerController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Your seller profile is still loading. Please try again.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
     }
 
     if (!_formKey.currentState!.validate()) {
@@ -2430,6 +2473,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Clear form after successful submission
   void _clearForm() {
     _nameController.clear();
+    _manufacturerController.clear();
     _descriptionController.clear();
     _priceController.clear();
     _styleController.clear();
@@ -2446,6 +2490,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isOnSale = false;
       _selectedImages.clear();
     });
+    _syncSellerOwnedFields();
     _loadBrandCategoryOptions();
   }
 

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
@@ -267,60 +268,95 @@ class CustomSliverAppBar extends StatelessWidget {
     final onSurfaceColor =
         isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
 
+    final statusBarHeight = MediaQuery.of(context).padding.top;
+
     return SliverAppBar(
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light, // Android: white icons/text
+        statusBarBrightness: Brightness.dark, // iOS: white text/icons
+      ),
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      toolbarHeight: 86,
-      flexibleSpace: Image.asset(
-        'assets/images/ethiopattern.png',
-        fit: BoxFit.cover,
+      toolbarHeight: 52,
+      flexibleSpace: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/ethiopattern.png',
+            fit: BoxFit.cover,
+          ),
+          // Dimmer overlay exclusively on the status bar area
+          if (statusBarHeight > 0)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: statusBarHeight,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.65),
+                      Colors.black.withValues(alpha: 0.40),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       centerTitle: false,
       title: Align(
         alignment: Alignment.centerLeft,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-          Text(
-            'MUDAY',
-            style: TextStyle(
-              color: Colors.white,
-              fontFamily: 'serif',
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 4.5,
-              height: 0.95,
-              shadows: const [
-                Shadow(
-                  color: Colors.black54,
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'MUDAY',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'serif',
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 4.5,
+                  height: 0.95,
+                  shadows: const [
+                    Shadow(
+                      color: Colors.black54,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            'ROOTED IN CULTURE, WORN WITH PRIDE',
-            style: TextStyle(
-              color: AppDesignSystem.primary,
-              fontFamily: 'sans-serif',
-              fontSize: 8,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.1,
-              height: 1,
-              shadows: const [
-                Shadow(
-                  color: Colors.black45,
-                  blurRadius: 3,
-                  offset: Offset(0, 1),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                'ROOTED IN CULTURE, WORN WITH PRIDE',
+                style: TextStyle(
+                  color: AppDesignSystem.primary,
+                  fontFamily: 'sans-serif',
+                  fontSize: 8,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                  height: 1,
+                  shadows: const [
+                    Shadow(
+                      color: Colors.black45,
+                      blurRadius: 3,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          ],
         ),
       ),
       titleSpacing: 0,
@@ -516,6 +552,25 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
               fit: BoxFit.cover,
             ),
           ),
+          if (isScrolled && topPadding > 0)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topPadding,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.65),
+                      Colors.black.withValues(alpha: 0.40),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           Padding(
             padding: EdgeInsets.only(
               left: 16.0,

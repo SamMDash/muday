@@ -173,6 +173,7 @@ class EnhancedTextFormField extends StatefulWidget {
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final bool obscureText;
+  final bool readOnly;
   final void Function(String)? onChanged;
   final bool required;
   final List<TextInputFormatter>? inputFormatters;
@@ -192,6 +193,7 @@ class EnhancedTextFormField extends StatefulWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText = false,
+    this.readOnly = false,
     this.onChanged,
     this.required = false,
     this.inputFormatters,
@@ -278,6 +280,7 @@ class _EnhancedTextFormFieldState extends State<EnhancedTextFormField> {
           onFocusChange: _handleFocusChange,
           child: TextFormField(
             controller: widget.controller,
+            readOnly: widget.readOnly,
             decoration: InputDecoration(
               hintText: widget.hint ?? widget.helperText,
               hintStyle: AppDesignSystem.bodyMedium.copyWith(

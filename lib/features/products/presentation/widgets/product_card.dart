@@ -211,6 +211,16 @@ class ProductCardState extends ConsumerState<ProductCard>
     return _calculateHotScoreFromCardData() >= 55.0;
   }
 
+  String get _businessName {
+    final sellerName = widget.product?.sellerName?.trim();
+    if (sellerName != null && sellerName.isNotEmpty) return sellerName;
+
+    final manufacturer = widget.manufacturer.trim();
+    if (manufacturer.isNotEmpty) return manufacturer;
+
+    return 'Seller';
+  }
+
   String _hotBadgeTooltip() {
     final product = widget.product;
     final reasons = product?.hotSignals ?? _hotSignalsFromCardData();
@@ -254,6 +264,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     final hasMouse = RendererBinding.instance.mouseTracker.mouseIsConnected;
     final showQuickActions = !hasMouse || _isHovered;
     final hasDiscount = (widget.discount ?? 0) > 0;
+    final businessName = _businessName;
 
     final availableWidth = screenSize.width / (isSmallScreen ? 2 : 3);
     final calculatedCardHeight = availableWidth / 0.48;
@@ -274,7 +285,7 @@ class ProductCardState extends ConsumerState<ProductCard>
           }
         },
         child: Semantics(
-          label: '${widget.brand}, ${widget.name}, Price: \$${widget.price.toStringAsFixed(2)}${hasDiscount ? ", On Sale" : ""}',
+          label: '$businessName, ${widget.name}, Price: \$${widget.price.toStringAsFixed(2)}${hasDiscount ? ", On Sale" : ""}',
           button: true,
           hint: 'Double tap to open product details',
           child: GestureDetector(
@@ -304,7 +315,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            widget.brand.toUpperCase(),
+                            businessName,
                             style: AppDesignSystem.titleSmall.copyWith(
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
@@ -314,17 +325,16 @@ class ProductCardState extends ConsumerState<ProductCard>
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
+                          _buildPriceSection(hasDiscount),
+                          const SizedBox(height: 4),
                           Text(
-                            widget.name,
-                            style: AppDesignSystem.titleMedium.copyWith(
-                              fontWeight: FontWeight.w700,
+                            widget.description,
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: AppDesignSystem.onSurfaceVariant,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 4),
-                          const SizedBox(height: 2),
-                          _buildPriceSection(hasDiscount),
                           if (!isSmallScreen &&
                               widget.showTrustIndicators &&
                               widget.product != null) ...[
