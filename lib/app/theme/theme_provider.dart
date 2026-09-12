@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/design/app_design_system.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/app_logger.dart';
 
 /// Centralized theme management for the application
 /// Handles theme state, persistence, and provides access to current theme
@@ -117,9 +118,9 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(AppConstants.themeKey, mode.name);
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle save error silently for now
-      debugPrint('Failed to save theme mode: $e');
+      AppLogger.error('Failed to save theme mode', e, stackTrace);
     }
   }
 
@@ -147,8 +148,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(AppConstants.themeKey);
       state = ThemeMode.light; // Reset to default
-    } catch (e) {
-      debugPrint('Failed to clear theme preference: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Failed to clear theme preference', e, stackTrace);
     }
   }
 

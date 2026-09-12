@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
+import '../../../../shared/utils/image_url_resolver.dart';
 
 /// Seller List Screen - displays all sellers in a specific category
 class SellerListScreen extends ConsumerWidget {
@@ -31,71 +32,70 @@ class SellerListScreen extends ConsumerWidget {
           style: AppDesignSystem.headlineSmall,
         ),
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: AppDesignSystem.onBackground,
-          ),
+          icon: Icon(Icons.arrow_back_ios, color: AppDesignSystem.onBackground),
           onPressed: () => context.pop(),
         ),
       ),
       body: sellersAsync.when(
-        loading: () => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(
-                color: AppDesignSystem.primary,
-                strokeWidth: 2,
-              ),
-              SizedBox(height: AppDesignSystem.spaceMD),
-              Text(
-                'Loading sellers...',
-                style: AppDesignSystem.bodyMedium,
-              ),
-            ],
-          ),
-        ),
-        error: (error, stack) => Center(
-          child: Card(
-            elevation: AppDesignSystem.cardElevation,
-            margin: EdgeInsets.all(AppDesignSystem.spaceLG),
-            child: Padding(
-              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+        loading:
+            () => Center(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    size: AppDesignSystem.iconSizeLG * 2,
-                    color: AppDesignSystem.error,
+                  CircularProgressIndicator(
+                    color: AppDesignSystem.primary,
+                    strokeWidth: 2,
                   ),
                   SizedBox(height: AppDesignSystem.spaceMD),
-                  Text(
-                    'Error loading sellers',
-                    style: AppDesignSystem.headlineSmall,
-                  ),
-                  SizedBox(height: AppDesignSystem.spaceSM),
-                  Text(
-                    error.toString(),
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: AppDesignSystem.spaceLG),
-                  FilledButton(
-                    onPressed: () => ref.refresh(sellersByCategoryProvider(category)),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppDesignSystem.primary,
-                      foregroundColor: AppDesignSystem.onPrimary,
-                    ),
-                    child: const Text('Retry'),
-                  ),
+                  Text('Loading sellers...', style: AppDesignSystem.bodyMedium),
                 ],
               ),
             ),
-          ),
-        ),
+        error:
+            (error, stack) => Center(
+              child: Card(
+                elevation: AppDesignSystem.cardElevation,
+                margin: EdgeInsets.all(AppDesignSystem.spaceLG),
+                child: Padding(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: AppDesignSystem.iconSizeLG * 2,
+                        color: AppDesignSystem.error,
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceMD),
+                      Text(
+                        'Error loading sellers',
+                        style: AppDesignSystem.headlineSmall,
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceSM),
+                      Text(
+                        error.toString(),
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceLG),
+                      FilledButton(
+                        onPressed:
+                            () => ref.refresh(
+                              sellersByCategoryProvider(category),
+                            ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: AppDesignSystem.onPrimary,
+                        ),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         data: (sellers) {
           if (sellers.isEmpty) {
             return Center(
@@ -163,13 +163,14 @@ class SellerListScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              
+
               // Sellers grid
               Expanded(
                 child: GridView.builder(
                   padding: EdgeInsets.all(AppDesignSystem.spaceMD),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
+                    crossAxisCount:
+                        MediaQuery.of(context).size.width > 600 ? 3 : 2,
                     childAspectRatio: 0.75,
                     crossAxisSpacing: AppDesignSystem.spaceMD,
                     mainAxisSpacing: AppDesignSystem.spaceMD,
@@ -213,36 +214,41 @@ class SellerListScreen extends ConsumerWidget {
                   ),
                   color: AppDesignSystem.surfaceVariant,
                 ),
-                child: seller.businessImages.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: seller.businessImages.first,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
-                          color: AppDesignSystem.surfaceVariant,
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppDesignSystem.primary,
-                              strokeWidth: 2,
-                            ),
+                child:
+                    seller.businessImages.isNotEmpty
+                        ? CachedNetworkImage(
+                          imageUrl: normalizeImageUrlForDisplay(
+                            seller.businessImages.first,
                           ),
+                          fit: BoxFit.cover,
+                          placeholder:
+                              (context, url) => Container(
+                                color: AppDesignSystem.surfaceVariant,
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppDesignSystem.primary,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                          errorWidget:
+                              (context, url, error) => Container(
+                                color: AppDesignSystem.surfaceVariant,
+                                child: Icon(
+                                  Icons.store_outlined,
+                                  size: AppDesignSystem.iconSizeLG,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
+                              ),
+                        )
+                        : Icon(
+                          Icons.store_outlined,
+                          size: AppDesignSystem.iconSizeLG,
+                          color: AppDesignSystem.onSurfaceVariant,
                         ),
-                        errorWidget: (context, url, error) => Container(
-                          color: AppDesignSystem.surfaceVariant,
-                          child: Icon(
-                            Icons.store_outlined,
-                            size: AppDesignSystem.iconSizeLG,
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                        ),
-                      )
-                    : Icon(
-                        Icons.store_outlined,
-                        size: AppDesignSystem.iconSizeLG,
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
               ),
             ),
-            
+
             // Seller info
             Expanded(
               flex: 2,
@@ -285,7 +291,7 @@ class SellerListScreen extends ConsumerWidget {
                       ],
                     ),
                     SizedBox(height: AppDesignSystem.spaceXS),
-                    
+
                     // Rating and sales
                     Row(
                       children: [
@@ -308,9 +314,9 @@ class SellerListScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    
+
                     SizedBox(height: AppDesignSystem.spaceXS),
-                    
+
                     // Specialties
                     if (seller.specialties.isNotEmpty)
                       Text(

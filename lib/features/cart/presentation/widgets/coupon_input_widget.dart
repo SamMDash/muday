@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/cart_provider.dart';
 import '../../data/models/discount.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 /// Widget for entering and applying discount coupons
 class CouponInputWidget extends ConsumerStatefulWidget {
@@ -117,13 +118,27 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
                   appliedDiscount.discount.description,
                   style: TextStyle(fontSize: 14, color: Colors.green[700]),
                 ),
-                Text(
-                  'You saved: ${appliedDiscount.discountAmount.toStringAsFixed(2)} Birr',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.green,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'You saved: ',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.green,
+                      ),
+                    ),
+                    PriceDisplay(
+                      appliedDiscount.discountAmount,
+                      sourceCurrency: 'ETB',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.green,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -19,17 +19,88 @@ class AttributeService {
         final data = json.decode(response.body);
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> colorsJson = data['data'];
-          return colorsJson
-              .map((json) => AttributeValue.fromJson(json))
-              .toList();
+          final colors =
+              colorsJson.map((json) => AttributeValue.fromJson(json)).toList();
+
+          if (colors.isNotEmpty) {
+            return colors;
+          }
+
+          _logger.w('Colors endpoint returned empty data, using defaults');
+          return _getDefaultColors();
         }
       }
       throw Exception('Failed to load colors: ${response.statusCode}');
     } catch (e) {
       _logger.e('Error loading colors from API: $e');
-      // Fallback to empty list instead of mock data
-      return [];
+      // Keep add-product usable even when backend is unavailable.
+      return _getDefaultColors();
     }
+  }
+
+  List<AttributeValue> _getDefaultColors() {
+    return [
+      AttributeValue(
+        id: 'default-red',
+        value: 'red',
+        displayName: 'Red',
+        hexCode: '#F44336',
+      ),
+      AttributeValue(
+        id: 'default-green',
+        value: 'green',
+        displayName: 'Green',
+        hexCode: '#4CAF50',
+      ),
+      AttributeValue(
+        id: 'default-blue',
+        value: 'blue',
+        displayName: 'Blue',
+        hexCode: '#2196F3',
+      ),
+      AttributeValue(
+        id: 'default-black',
+        value: 'black',
+        displayName: 'Black',
+        hexCode: '#212121',
+      ),
+      AttributeValue(
+        id: 'default-white',
+        value: 'white',
+        displayName: 'White',
+        hexCode: '#FFFFFF',
+      ),
+      AttributeValue(
+        id: 'default-yellow',
+        value: 'yellow',
+        displayName: 'Yellow',
+        hexCode: '#FFEB3B',
+      ),
+      AttributeValue(
+        id: 'default-orange',
+        value: 'orange',
+        displayName: 'Orange',
+        hexCode: '#FF9800',
+      ),
+      AttributeValue(
+        id: 'default-purple',
+        value: 'purple',
+        displayName: 'Purple',
+        hexCode: '#9C27B0',
+      ),
+      AttributeValue(
+        id: 'default-brown',
+        value: 'brown',
+        displayName: 'Brown',
+        hexCode: '#795548',
+      ),
+      AttributeValue(
+        id: 'default-gray',
+        value: 'gray',
+        displayName: 'Gray',
+        hexCode: '#9E9E9E',
+      ),
+    ];
   }
 
   /// Get sizes for a specific category
@@ -196,6 +267,14 @@ class AttributeService {
         final data = json.decode(response.body);
         return AttributeValue.fromJson(data['data']);
       }
+
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        _logger.e(
+          'Custom color rejected as unauthorized (${response.statusCode})',
+        );
+        throw Exception('AUTH_REQUIRED:${response.statusCode}');
+      }
+
       throw Exception('Failed to add custom color: ${response.statusCode}');
     } catch (e) {
       _logger.e('Error adding custom color: $e');

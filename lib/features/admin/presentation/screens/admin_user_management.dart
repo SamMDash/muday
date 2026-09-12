@@ -6,6 +6,8 @@ import '../../../auth/services/auth_service.dart'; // Updated import
 import '../../../auth/presentation/widgets/auth_gate.dart';
 import 'package:logger/logger.dart';
 import 'professional_analytics_dashboard.dart';
+import 'package:zemen/shared/providers/navigation_providers.dart';
+import 'package:zemen/core/services/data_preloader.dart';
 
 final logger = Logger();
 
@@ -565,6 +567,14 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
       // Refresh the user list
       await _loadUsers();
+
+      // Invalidate the sellers cache and providers when a user's seller status changes
+      // This ensures both Shop by Brand section (topSellersProvider)
+      // and All Sellers screen (allSellersProvider) refresh immediately
+      await DataPreloader.clearTopSellersCache();
+      await DataPreloader.clearAllSellersCache();
+      ref.invalidate(topSellersProvider);
+      ref.invalidate(allSellersProvider);
 
       if (mounted) {
         ScaffoldMessenger.of(

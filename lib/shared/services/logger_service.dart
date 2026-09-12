@@ -1,20 +1,23 @@
 /// LoggerService provides centralized logging for errors and events.
 /// Use this instead of print statements for production code.
 library;
-import 'package:flutter/foundation.dart';
+
+import 'package:zemen/core/utils/app_logger.dart';
 
 class LoggerService {
-  static void logError(String message, {Object? error, StackTrace? stackTrace}) {
-    debugPrint('[ERROR] $message');
-    if (error != null) debugPrint('Error: $error');
-    if (stackTrace != null) debugPrint('StackTrace: $stackTrace');
+  static void logError(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
+    AppLogger.error(message, error, stackTrace);
   }
 
   static void logInfo(String message) {
-    debugPrint('[INFO] $message');
+    AppLogger.info(message);
   }
 
   static void logEvent(String message) {
-    debugPrint('[EVENT] $message');
+    AppLogger.debug(message);
   }
 }

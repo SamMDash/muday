@@ -47,17 +47,19 @@ class OrderModel {
   }
 
   bool get isInProgress => isPaid && !isDelivered;
-  
+
   String get formattedDate => DateFormat('MMM d, yyyy').format(createdAt);
-  
-  String get formattedTotal => '\$${totalPrice.toStringAsFixed(2)}';
+
+  // Note: Use PriceDisplay widget for currency conversion instead of this getter
+  String get formattedTotal => totalPrice.toStringAsFixed(2);
 
   // Returns true if the status values match any of the shipping statuses
-  bool get isShipped => status.toLowerCase() == 'shipped' || 
-                       trackingNumber != null;
+  bool get isShipped =>
+      status.toLowerCase() == 'shipped' || trackingNumber != null;
 
   // Returns a user-friendly order ID (first 8 chars)
-  String get shortId => id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
+  String get shortId =>
+      id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
 
   // Check if order has been completed (either delivered or cancelled)
   bool get isCompleted => isDelivered || status.toLowerCase() == 'cancelled';
@@ -68,9 +70,10 @@ class OrderModel {
       // Convert orderItems from JSON
       List<OrderItem> items = [];
       if (json['orderItems'] != null && json['orderItems'] is List) {
-        items = (json['orderItems'] as List)
-            .map((itemJson) => OrderItem.fromJson(itemJson))
-            .toList();
+        items =
+            (json['orderItems'] as List)
+                .map((itemJson) => OrderItem.fromJson(itemJson))
+                .toList();
       }
 
       // Parse dates - handle various formats safely
@@ -83,7 +86,7 @@ class OrderModel {
           paidAt = null;
         }
       }
-      
+
       DateTime? deliveredAt;
       if (json['deliveredAt'] != null) {
         try {
@@ -93,7 +96,7 @@ class OrderModel {
           deliveredAt = null;
         }
       }
-      
+
       DateTime createdAt;
       if (json['createdAt'] != null) {
         try {
@@ -122,11 +125,14 @@ class OrderModel {
       return OrderModel(
         id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
         orderItems: items,
-        shippingAddress: ShippingAddress.fromJson(json['shippingAddress'] ?? {}),
+        shippingAddress: ShippingAddress.fromJson(
+          json['shippingAddress'] ?? {},
+        ),
         paymentMethod: json['paymentMethod'] ?? 'Not specified',
-        paymentResult: json['paymentResult'] != null
-            ? PaymentResult.fromJson(json['paymentResult'])
-            : null,
+        paymentResult:
+            json['paymentResult'] != null
+                ? PaymentResult.fromJson(json['paymentResult'])
+                : null,
         taxPrice: _parseDouble(json['taxPrice'], 0.0),
         shippingPrice: _parseDouble(json['shippingPrice'], 0.0),
         totalPrice: _parseDouble(json['totalPrice'], 0.0),
@@ -161,10 +167,10 @@ class OrderModel {
   // Helper method to safely parse doubles
   static double _parseDouble(dynamic value, double defaultValue) {
     if (value == null) return defaultValue;
-    
+
     if (value is double) return value;
     if (value is int) return value.toDouble();
-    
+
     try {
       return double.tryParse(value.toString()) ?? defaultValue;
     } catch (e) {
@@ -328,23 +334,23 @@ class ShippingAddress {
   String get fullAddress {
     final buffer = StringBuffer();
     buffer.write(address);
-    
+
     if (city.isNotEmpty) {
       buffer.write(', $city');
     }
-    
+
     if (state != null && state!.isNotEmpty) {
       buffer.write(', $state');
     }
-    
+
     if (postalCode.isNotEmpty) {
       buffer.write(', $postalCode');
     }
-    
+
     if (country.isNotEmpty) {
       buffer.write(', $country');
     }
-    
+
     return buffer.toString();
   }
 

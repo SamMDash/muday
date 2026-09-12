@@ -1,260 +1,108 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/services/product_service.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
-import '../../../../../features/products/presentation/providers/product_provider.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/widgets/error_boundary_image.dart';
 
-class TrendReport extends ConsumerWidget {
-  /// Image configuration utility for trend categories
-  static String _getImageForCategory(String name) {
-    final n = name.toLowerCase();
-    if (n.contains('habesha')) {
-      return 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg';
-    }
-    if (n.contains('chiffon')) {
-      return 'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg';
-    }
-    if (n.contains('leather') || n.contains('lether')) {
-      return 'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg';
-    }
-    return '';
-  }
+class TrendReport extends ConsumerStatefulWidget {
+  /// Real trending products to display
+  final List<dynamic> trendingProducts;
+  final String? activePrimaryCategory;
+  final Function(dynamic product)? onProductTap;
 
-  /// Curated trend data configurations (Ethiopian-focused)
-  static Map<String, List<Map<String, String>>> get curatedTrends => {
-    'Habesha Kemis': [
-      {
-        'title': 'Habesha Chic',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
-        'category': 'Habesha Kemis',
-      },
-      {
-        'title': 'Ceremonial Colors',
-        'imagePath':
-            'assets/images/habesha_kemis/selam_design/selam_design_3.jpg',
-        'category': 'Traditional',
-      },
-      {
-        'title': 'Cultural Accessories',
-        'imagePath':
-            'assets/images/habesha_kemis/queens_closet/queens_closet_2.jpg',
-        'category': 'Jewellery',
-      },
-    ],
-    'Chiffon': [
-      {
-        'title': 'Chiffon Elegance',
-        'imagePath':
-            'assets/images/chiffon/chiffon_by_messi/chiffon_by_messi_1.jpg',
-        'category': 'Chiffon',
-      },
-      {
-        'title': 'Soft Drapes',
-        'imagePath': 'assets/images/chiffon/lewam_chiffon/lewam_chiffon_1.jpg',
-        'category': 'Chiffon Dresses',
-      },
-    ],
-    'Leather': [
-      {
-        'title': 'Crafted Leather',
-        'imagePath':
-            'assets/images/leather/abyssinia_lether/abyssinia_lether_1.jpg',
-        'category': 'Leather',
-      },
-    ],
-  };
+  const TrendReport({
+    super.key,
+    this.trendingProducts = const [],
+    this.activePrimaryCategory,
+    this.onProductTap,
+  });
 
-  /// Generate filtered trends based on brand/category name
-  static List<Map<String, String>> generateTrendsForCategory(
-    String brandName,
-    List<dynamic> categories, {
-    List<Map<String, String>>? baseTrends,
-  }) {
-    final brandNameLower = brandName.toLowerCase().trim();
+  @override
+  ConsumerState<TrendReport> createState() => _TrendReportState();
+}
 
-    // Start with base trends or create from curated data
-    List<Map<String, String>> workingTrends =
-        baseTrends != null && baseTrends.isNotEmpty
-            ? List<Map<String, String>>.from(baseTrends)
-            : _buildBaseTrends(brandNameLower, categories);
+class _TrendReportState extends ConsumerState<TrendReport> {
+  final ProductService _productService = ProductService();
+  bool _isLoadingTrends = false;
+  List<dynamic> _fetchedTrendingProducts = [];
 
-    // Filter trends by brand name
-    List<Map<String, String>> filteredTrends =
-        workingTrends.where((trend) {
-          final cat = (trend['category'] ?? '').toLowerCase();
-          return cat.contains(brandNameLower) || brandNameLower.contains(cat);
-        }).toList();
-
-    // If no direct matches, try matching by categories
-    if (filteredTrends.isEmpty && categories.isNotEmpty) {
-      final categoryNames =
-          categories
-              .map((c) {
-                // Safely extract name from category object
-                if (c is Map) {
-                  return (c['name'] ?? '').toString().toLowerCase();
-                } else if (c != null && c.toString().isNotEmpty) {
-                  // Try to access name property if it exists
-                  try {
-                    return (c as dynamic).name?.toString().toLowerCase() ?? '';
-                  } catch (e) {
-                    return c.toString().toLowerCase();
-                  }
-                }
-                return '';
-              })
-              .where((name) => name.isNotEmpty)
-              .toList();
-
-      filteredTrends =
-          workingTrends.where((trend) {
-            final cat = (trend['category'] ?? '').toLowerCase();
-            return categoryNames.any(
-              (cn) => cn.contains(cat) || cat.contains(cn),
-            );
-          }).toList();
-    }
-
-    // Fallback with aliases
-    if (filteredTrends.isEmpty) {
-      final Map<String, List<String>> trendAliases = {
-        'Habesha Kemis': ['habesha', 'habesha kemis', 'traditional'],
-        'Chiffon': ['chiffon', 'chiffon dresses'],
-        'Leather': ['leather', 'lether'],
-      };
-
-      String? matchedAliasKey;
-      for (final entry in trendAliases.entries) {
-        for (final alias in entry.value) {
-          final a = alias.toLowerCase();
-          if (brandNameLower.contains(a) || a.contains(brandNameLower)) {
-            matchedAliasKey = entry.key;
-            break;
-          }
-        }
-        if (matchedAliasKey != null) break;
-      }
-
-      if (matchedAliasKey != null) {
-        filteredTrends =
-            workingTrends
-                .where(
-                  (t) => (t['category'] ?? '').toLowerCase().contains(
-                    matchedAliasKey!.toLowerCase(),
-                  ),
-                )
-                .toList();
-      }
-    }
-
-    // Final fallback to prevent empty UI
-    if (filteredTrends.isEmpty) {
-      filteredTrends = List<Map<String, String>>.from(workingTrends);
-    }
-
-    return filteredTrends;
-  }
-
-  static List<Map<String, String>> _buildBaseTrends(
-    String brandNameLower,
-    List<dynamic> categories,
-  ) {
-    // Try to find curated match
-    String? curatedKey;
-    for (final key in curatedTrends.keys) {
-      final kl = key.toLowerCase();
-      if (brandNameLower.contains(kl) || kl.contains(brandNameLower)) {
-        curatedKey = key;
-        break;
-      }
-    }
-
-    if (curatedKey != null) {
-      return curatedTrends[curatedKey]!;
-    }
-
-    // Build from categories if available
-    if (categories.isNotEmpty) {
-      return categories
-          .map((c) {
-            String categoryName = '';
-
-            // Safely extract name from category object
-            if (c is Map) {
-              categoryName = (c['name'] ?? '').toString();
-            } else if (c != null) {
-              // Try to access name property if it exists
-              try {
-                categoryName = (c as dynamic).name?.toString() ?? c.toString();
-              } catch (e) {
-                categoryName = c.toString();
-              }
-            }
-
-            return {
-              'title': categoryName,
-              'imagePath': _getImageForCategory(categoryName),
-              'category': categoryName,
-            };
-          })
-          .toList()
-          .cast<Map<String, String>>();
-    }
-
-    // Default fallback
-    return [
-      {
-        'title': 'New Arrivals',
-        'imagePath': 'assets/images/habesha_kemis/weg_design/weg_design_2.jpg',
-        'category': 'Fashion',
-      },
-    ];
-  }
-
-  final List<Map<String, String>> trends;
-  final Function(String title, String category, String imageUrl)? onTrendTap;
-
-  const TrendReport({super.key, required this.trends, this.onTrendTap});
-
-  Map<String, dynamic> _getTrendStats(List<dynamic> products, String category) {
-    final categoryProducts =
-        products.where((product) {
-          final productCategory = product.category?.toLowerCase() ?? '';
-          final productName = product.name?.toLowerCase() ?? '';
-          final trendCategory = category.toLowerCase();
-
-          return productCategory.contains(trendCategory) ||
-              productName.contains(trendCategory) ||
-              trendCategory.contains(productCategory);
-        }).toList();
-
-    if (categoryProducts.isEmpty) {
-      return {'rating': 0.0, 'reviewCount': 0, 'productCount': 0};
-    }
-
-    double totalRating = 0.0;
-    int totalReviews = 0;
-
-    for (final product in categoryProducts) {
-      totalRating += product.rating?.toDouble() ?? 0.0;
-      totalReviews += (product.numReviews?.toInt() ?? 0) as int;
-    }
-
-    return {
-      'rating': totalRating / categoryProducts.length,
-      'reviewCount': totalReviews,
-      'productCount': categoryProducts.length,
-    };
+  @override
+  void initState() {
+    super.initState();
+    _loadTrendingProducts();
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final productState = ref.watch(productProvider);
+  void didUpdateWidget(covariant TrendReport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activePrimaryCategory != widget.activePrimaryCategory) {
+      _loadTrendingProducts();
+    }
+  }
+
+  Future<void> _loadTrendingProducts() async {
+    setState(() => _isLoadingTrends = true);
+    try {
+      // If products are provided, use them; otherwise fetch from API
+      if (widget.trendingProducts.isNotEmpty) {
+        setState(() {
+          _fetchedTrendingProducts = widget.trendingProducts;
+          _isLoadingTrends = false;
+        });
+      } else {
+        // Fetch top-rated products (trending) from the category
+        final products = await _productService.fetchOnSaleProducts(limit: 12);
+
+        // Filter by active category if specified
+        List<dynamic> filtered = products;
+        final activeCat = widget.activePrimaryCategory;
+        if (activeCat != null && activeCat.isNotEmpty) {
+          final category = activeCat.toLowerCase();
+          filtered =
+              products.where((p) {
+                final productCat = (p.category as String?)?.toLowerCase() ?? '';
+                final productBrand = (p.brand as String?)?.toLowerCase() ?? '';
+                return productCat.contains(category) ||
+                    productBrand.contains(category) ||
+                    category.contains(productCat);
+              }).toList();
+        }
+
+        // Sort by rating and review count for real trending products
+        filtered.sort((a, b) {
+          final scoreA = (a.rating ?? 0.0) * (a.numReviews ?? 0).toDouble();
+          final scoreB = (b.rating ?? 0.0) * (b.numReviews ?? 0).toDouble();
+          return scoreB.compareTo(scoreA);
+        });
+
+        setState(() {
+          _fetchedTrendingProducts = filtered.take(6).toList();
+          _isLoadingTrends = false;
+        });
+      }
+    } catch (e) {
+      LoggerService.logError(
+        'TrendReport: Failed to load trending products',
+        error: e,
+      );
+      setState(() => _isLoadingTrends = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = AppDesignSystem.isDesktop(context);
     final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
+
+    final displayProducts =
+        _fetchedTrendingProducts.isNotEmpty
+            ? _fetchedTrendingProducts
+            : widget.trendingProducts;
 
     return Container(
       color: AppDesignSystem.surface,
@@ -291,84 +139,114 @@ class TrendReport extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                // Social proof stats
-                Row(
-                  children: [
-                    Icon(Icons.star, size: 14, color: AppDesignSystem.warning),
-                    SizedBox(width: 2),
-                    Text(
-                      '4.8',
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppDesignSystem.onSurface,
+                // Loading indicator
+                if (_isLoadingTrends)
+                  SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(
+                        AppDesignSystem.warning,
                       ),
                     ),
-                    SizedBox(width: AppDesignSystem.spaceSM),
-                    Text(
-                      '2.1K reviews',
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ),
-          SizedBox(height: AppDesignSystem.spaceSM),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                mainAxisSpacing: spacing,
-                crossAxisSpacing: spacing,
-                childAspectRatio: 0.9,
+          SizedBox(height: AppDesignSystem.spaceMD),
+
+          // Trending products grid
+          if (_isLoadingTrends)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
               ),
-              itemCount: trends.length,
-              itemBuilder: (context, index) {
-                final trend = trends[index];
-                final title = trend['title'] ?? '';
-                final imagePath = trend['imagePath'] ?? '';
-                final category = trend['category'] ?? '';
-
-                // Get social proof data for this trend
-                final trendStats = _getTrendStats(
-                  productState.products,
-                  category,
-                );
-
-                return _buildTrendItem(
-                  context,
-                  title,
-                  imagePath,
-                  category,
-                  trendStats,
-                );
-              },
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing: spacing,
+                  crossAxisSpacing: spacing,
+                  childAspectRatio: 0.9,
+                ),
+                itemCount: 6,
+                itemBuilder: (context, index) {
+                  return Shimmer.fromColors(
+                    baseColor: AppDesignSystem.surfaceVariant,
+                    highlightColor: AppDesignSystem.outline.withValues(
+                      alpha: 0.2,
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surfaceVariant,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMD,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            )
+          else if (displayProducts.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
+              ),
+              child: Center(
+                child: Text(
+                  'No trending products available',
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            )
+          else
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceLG,
+              ),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing: spacing,
+                  crossAxisSpacing: spacing,
+                  childAspectRatio: 0.9,
+                ),
+                itemCount: displayProducts.length,
+                itemBuilder: (context, index) {
+                  final product = displayProducts[index];
+                  return _buildProductTrendCard(context, product);
+                },
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildTrendItem(
-    BuildContext context,
-    String title,
-    String imagePath,
-    String category,
-    Map<String, dynamic> trendStats,
-  ) {
+  Widget _buildProductTrendCard(BuildContext context, dynamic product) {
+    final imageUrl =
+        (product.images as List?)?.isNotEmpty == true
+            ? product.images.first
+            : null;
+    final title = product.name ?? 'Trending Product';
+    final rating = (product.rating ?? 0.0).toStringAsFixed(1);
+    final reviewCount = product.numReviews ?? 0;
+    final hasDiscount = (product.discount ?? 0) > 0;
+
     return GestureDetector(
       onTap: () {
         try {
-          if (onTrendTap != null) onTrendTap!(title, category, imagePath);
+          widget.onProductTap?.call(product);
         } catch (e, stack) {
           LoggerService.logError(
-            'TrendReport: Error on trend tap',
+            'TrendReport: Error on product tap',
             error: e,
             stackTrace: stack,
           );
@@ -381,41 +259,50 @@ class TrendReport extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Product image
               Expanded(
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Positioned.fill(
-                      child: Builder(
-                        builder: (context) {
-                          if (imagePath.isEmpty) {
-                            return Shimmer.fromColors(
-                              baseColor: AppDesignSystem.surfaceVariant,
-                              highlightColor: AppDesignSystem.outline
-                                  .withValues(alpha: 0.2),
-                              child: Container(
-                                color: AppDesignSystem.surfaceVariant,
-                              ),
-                            );
-                          }
-                          return Image.asset(
-                            imagePath,
+                    // Image
+                    if (imageUrl != null && imageUrl.toString().isNotEmpty)
+                      imageUrl.toString().startsWith('assets/')
+                          ? Image.asset(
+                            imageUrl.toString(),
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: AppDesignSystem.surfaceVariant,
-                                child: Icon(
-                                  Icons.broken_image,
-                                  color: AppDesignSystem.onSurfaceVariant,
-                                  size: 40,
-                                ),
-                              );
-                            },
-                          );
-                        },
+                            errorBuilder:
+                                (_, __, ___) => _buildImagePlaceholder(),
+                          )
+                          : ErrorBoundaryImage(
+                            imageUrl: normalizeImageUrlForDisplay(
+                              imageUrl.toString(),
+                            ),
+                            fit: BoxFit.cover,
+                          )
+                    else
+                      _buildImagePlaceholder(),
+
+                    // Overlay gradient
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.7, 1.0],
+                            colors: [
+                              Colors.transparent,
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.4),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
+
+                    // Trending badge
                     Positioned(
-                      bottom: AppDesignSystem.spaceSM,
+                      top: AppDesignSystem.spaceSM,
                       right: AppDesignSystem.spaceSM,
                       child: Container(
                         padding: EdgeInsets.symmetric(
@@ -423,41 +310,120 @@ class TrendReport extends ConsumerWidget {
                           vertical: AppDesignSystem.spaceXS,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
+                          color: AppDesignSystem.warning.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(
                             AppDesignSystem.radiusSM,
                           ),
                         ),
-                        child: Text(
-                          'NEW',
-                          style: AppDesignSystem.labelSmall.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.trending_up,
+                              size: 12,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'HOT',
+                              style: AppDesignSystem.labelSmall.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
+
+                    // Discount badge if applicable
+                    if (hasDiscount)
+                      Positioned(
+                        bottom: AppDesignSystem.spaceSM,
+                        left: AppDesignSystem.spaceSM,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppDesignSystem.spaceSM,
+                            vertical: AppDesignSystem.spaceXS,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.error.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(
+                              AppDesignSystem.radiusSM,
+                            ),
+                          ),
+                          child: Text(
+                            '${product.discount}% OFF',
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
+
+              // Product info
               Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppDesignSystem.spaceSM,
-                ),
+                padding: EdgeInsets.all(AppDesignSystem.spaceSM),
                 color: AppDesignSystem.surface,
-                child: Text(
-                  title.toUpperCase(),
-                  style: AppDesignSystem.labelMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.labelMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    // Rating and reviews
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.star,
+                          size: 12,
+                          color: AppDesignSystem.warning,
+                        ),
+                        SizedBox(width: 2),
+                        Text(
+                          rating,
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          '($reviewCount)',
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      color: AppDesignSystem.surfaceVariant,
+      child: Icon(
+        Icons.shopping_bag_outlined,
+        color: AppDesignSystem.onSurfaceVariant,
+        size: 40,
       ),
     );
   }

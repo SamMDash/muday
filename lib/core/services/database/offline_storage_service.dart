@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as path;
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 
@@ -47,15 +48,10 @@ class OfflineStorageService {
     if (_database != null) return;
 
     try {
-      // Check if we're on web platform - use in-memory database
+      // Check if we're on web platform - skip database entirely (sqflite doesn't work on web)
       if (kIsWeb) {
-        _database = await openDatabase(
-          inMemoryDatabasePath,
-          version: dbVersion,
-          onCreate: _createTables,
-        );
         if (kDebugMode) {
-          debugPrint('Initialized in-memory database for web platform');
+          debugPrint('Skipping database initialization on web platform');
         }
         return;
       }
@@ -87,7 +83,7 @@ class OfflineStorageService {
         );
       }
     } catch (e) {
-      debugPrint('Database initialization error: $e');
+      AppLogger.error('Database initialization error: $e');
       // Create a minimal in-memory database as final fallback
       try {
         _database = await openDatabase(
@@ -101,7 +97,10 @@ class OfflineStorageService {
           );
         }
       } catch (fallbackError) {
-        debugPrint('Failed to initialize fallback database: $fallbackError');
+        AppLogger.error(
+          'Failed to initialize fallback database',
+          fallbackError,
+        );
       }
     }
   }
@@ -209,7 +208,7 @@ class OfflineStorageService {
           whereArgs: [operation['id']],
         );
       } catch (e) {
-        debugPrint('Error syncing operation ${operation['id']}: $e');
+        AppLogger.error('Error syncing operation ${operation['id']}: $e');
         // Keep the operation in queue for retry
       }
     }
@@ -275,7 +274,7 @@ class OfflineStorageService {
         offset: offset,
       );
     } catch (e) {
-      debugPrint('Query error: $e');
+      AppLogger.error('Query error: $e');
       return [];
     }
   }
@@ -298,7 +297,7 @@ class OfflineStorageService {
         conflictAlgorithm: conflictAlgorithm,
       );
     } catch (e) {
-      debugPrint('Insert error: $e');
+      AppLogger.error('Insert error: $e');
       return -1;
     }
   }
@@ -323,7 +322,7 @@ class OfflineStorageService {
         conflictAlgorithm: conflictAlgorithm,
       );
     } catch (e) {
-      debugPrint('Update error: $e');
+      AppLogger.error('Update error: $e');
       return 0;
     }
   }
@@ -340,7 +339,7 @@ class OfflineStorageService {
     try {
       return await db.delete(table, where: where, whereArgs: whereArgs);
     } catch (e) {
-      debugPrint('Delete error: $e');
+      AppLogger.error('Delete error: $e');
       return 0;
     }
   }
@@ -356,7 +355,7 @@ class OfflineStorageService {
     try {
       return await db.rawQuery(sql, arguments);
     } catch (e) {
-      debugPrint('Raw query error: $e');
+      AppLogger.error('Raw query error: $e');
       return [];
     }
   }
@@ -369,7 +368,7 @@ class OfflineStorageService {
     try {
       await db.execute(sql, arguments);
     } catch (e) {
-      debugPrint('Raw execute error: $e');
+      AppLogger.error('Raw execute error: $e');
     }
   }
 

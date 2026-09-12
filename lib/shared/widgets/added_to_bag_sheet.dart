@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 
 /// Reusable "Added To Bag" bottom sheet that appears when items are added to cart
 /// Shows confirmation with product details and "View Bag" button
@@ -13,6 +14,7 @@ class AddedToBagSheet extends ConsumerWidget {
   final String? color;
   final int cartItemCount;
   final VoidCallback? onViewBag;
+  final String currency; // Currency code for the product price
 
   const AddedToBagSheet({
     super.key,
@@ -24,6 +26,7 @@ class AddedToBagSheet extends ConsumerWidget {
     this.color,
     required this.cartItemCount,
     this.onViewBag,
+    this.currency = 'ETB', // Default to ETB
   });
 
   /// Static method to show the bottom sheet
@@ -37,6 +40,7 @@ class AddedToBagSheet extends ConsumerWidget {
     String? color,
     required int cartItemCount,
     VoidCallback? onViewBag,
+    String currency = 'ETB', // Default to ETB
   }) {
     showModalBottomSheet(
       context: context,
@@ -54,6 +58,7 @@ class AddedToBagSheet extends ConsumerWidget {
           color: color,
           cartItemCount: cartItemCount,
           onViewBag: onViewBag,
+          currency: currency,
         );
       },
     );
@@ -162,8 +167,9 @@ class AddedToBagSheet extends ConsumerWidget {
                     // Price
                     Row(
                       children: [
-                        Text(
-                          '${price.toStringAsFixed(2)} Birr',
+                        PriceDisplay(
+                          price,
+                          sourceCurrency: currency,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -172,8 +178,9 @@ class AddedToBagSheet extends ConsumerWidget {
                         ),
                         if (hasDiscount) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            '${originalPrice!.toStringAsFixed(2)} Birr',
+                          PriceDisplay(
+                            originalPrice!,
+                            sourceCurrency: currency,
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[600],

@@ -227,7 +227,9 @@ class SortOptionsWidget extends ConsumerWidget {
                     color:
                         isSelected
                             ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            : theme.colorScheme.onSurface.withValues(
+                              alpha: 0.6,
+                            ),
                   ),
                 ),
               ),

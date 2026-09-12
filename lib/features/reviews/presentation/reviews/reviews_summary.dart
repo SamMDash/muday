@@ -17,7 +17,7 @@ class ReviewsSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,15 +51,12 @@ class ReviewsSummary extends StatelessWidget {
                 ),
                 side: BorderSide(color: theme.colorScheme.outline),
               ),
-              child: Text(
-                'Write a review',
-                style: theme.textTheme.bodyMedium,
-              ),
+              child: Text('Write a review', style: theme.textTheme.bodyMedium),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        
+
         // Star rating
         Row(
           children: [
@@ -74,13 +71,13 @@ class ReviewsSummary extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        
+
         // Size fit indicator
         _buildSizeFitIndicator(theme, fitValue),
       ],
     );
   }
-  
+
   Widget _buildStarRating(double rating) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -95,12 +92,13 @@ class ReviewsSummary extends StatelessWidget {
       }),
     );
   }
-  
+
   Widget _buildSizeFitIndicator(ThemeData theme, double fitValue) {
     // Convert the fitValue (0 to 1.0) to a segment index (0 to 4)
     // For this example, we're highlighting the second segment (index 1) as shown in the image
-    int highlightedSegment = 1; // This makes the second segment bold/highlighted
-    
+    int highlightedSegment =
+        1; // This makes the second segment bold/highlighted
+
     return LayoutBuilder(
       builder: (context, constraints) {
         return Column(
@@ -109,18 +107,9 @@ class ReviewsSummary extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Small',
-                  style: theme.textTheme.bodySmall,
-                ),
-                Text(
-                  'True To Size',
-                  style: theme.textTheme.bodySmall,
-                ),
-                Text(
-                  'Large',
-                  style: theme.textTheme.bodySmall,
-                ),
+                Text('Small', style: theme.textTheme.bodySmall),
+                Text('True To Size', style: theme.textTheme.bodySmall),
+                Text('Large', style: theme.textTheme.bodySmall),
               ],
             ),
             const SizedBox(height: 8),
@@ -132,9 +121,11 @@ class ReviewsSummary extends StatelessWidget {
                     height: 8,
                     margin: EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color: index == highlightedSegment 
-                          ? Colors.black // Highlighted segment is black
-                          : Colors.grey.shade300,
+                      color:
+                          index == highlightedSegment
+                              ? Colors
+                                  .black // Highlighted segment is black
+                              : Colors.grey.shade300,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -143,7 +134,7 @@ class ReviewsSummary extends StatelessWidget {
             ),
           ],
         );
-      }
+      },
     );
   }
 }

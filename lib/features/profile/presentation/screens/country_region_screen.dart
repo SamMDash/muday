@@ -1,38 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/shared/providers/currency_provider.dart';
 
-class CountryRegionScreen extends StatefulWidget {
+class CountryRegionScreen extends ConsumerStatefulWidget {
   const CountryRegionScreen({super.key});
 
   @override
-  State<CountryRegionScreen> createState() => _CountryRegionScreenState();
+  ConsumerState<CountryRegionScreen> createState() =>
+      _CountryRegionScreenState();
 }
 
-class _CountryRegionScreenState extends State<CountryRegionScreen> {
-  String selectedCountry = 'European Union';
-  String selectedCurrency = 'EUR €';
-  final TextEditingController _searchController = TextEditingController();
-  
-  final List<Map<String, String>> countries = [
-    {'name': 'European Union', 'currency': 'EUR €', 'flag': '🇪🇺'},
-    {'name': 'United Arab Emirates', 'currency': 'AED د.إ', 'flag': '🇦🇪'},
-    {'name': 'Albania', 'currency': 'ALL L', 'flag': '🇦🇱'},
-    {'name': 'Angola', 'currency': 'AOA Kz', 'flag': '🇦🇴'},
-    {'name': 'Australia', 'currency': 'AUD \$', 'flag': '🇦🇺'},
-    {'name': 'Canada', 'currency': 'CAD \$', 'flag': '🇨🇦'},
-    {'name': 'Switzerland', 'currency': 'CHF CHF', 'flag': '🇨🇭'},
-    {'name': 'Chile', 'currency': 'CLP \$', 'flag': '🇨🇱'},
-    {'name': 'Czech Republic', 'currency': 'CZK Kč', 'flag': '🇨🇿'},
-    {'name': 'Denmark', 'currency': 'DKK kr.', 'flag': '🇩🇰'},
-  ];
-
-  List<Map<String, String>> filteredCountries = [];
+class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
+  late TextEditingController _searchController;
+  List<Currency> filteredCurrencies = [];
 
   @override
   void initState() {
     super.initState();
-    filteredCountries = countries;
-    _searchController.addListener(_filterCountries);
+    _searchController = TextEditingController();
+    filteredCurrencies = supportedCurrencies;
+    _searchController.addListener(_filterCurrencies);
   }
 
   @override
@@ -41,26 +29,29 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
     super.dispose();
   }
 
-  void _filterCountries() {
+  void _filterCurrencies() {
     setState(() {
       if (_searchController.text.isEmpty) {
-        filteredCountries = countries;
+        filteredCurrencies = supportedCurrencies;
       } else {
-        filteredCountries = countries
-            .where((country) =>
-                country['name']!
-                    .toLowerCase()
-                    .contains(_searchController.text.toLowerCase()) ||
-                country['currency']!
-                    .toLowerCase()
-                    .contains(_searchController.text.toLowerCase()))
-            .toList();
+        final query = _searchController.text.toLowerCase();
+        filteredCurrencies =
+            supportedCurrencies
+                .where(
+                  (currency) =>
+                      currency.countryName.toLowerCase().contains(query) ||
+                      currency.code.toLowerCase().contains(query) ||
+                      currency.displayName.toLowerCase().contains(query),
+                )
+                .toList();
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final selectedCurrency = ref.watch(currencyProvider);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -71,46 +62,13 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
         ),
         title: const Text(
-          'Country + Region',
+          'Currency & Region',
           style: TextStyle(
             color: Colors.black,
             fontSize: 18,
             fontWeight: FontWeight.w500,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/cart'),
-            icon: Stack(
-              children: [
-                const Icon(Icons.shopping_bag_outlined, color: Colors.black),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: const Text(
-                      '2',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +80,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'YOUR CURRENCY AND REGION',
+                  'SELECT YOUR CURRENCY',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -130,7 +88,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Current selection
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -140,23 +98,39 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Text('🇪🇺', style: TextStyle(fontSize: 24)),
+                      Text(
+                        selectedCurrency.flag,
+                        style: const TextStyle(fontSize: 24),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          selectedCountry,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              selectedCurrency.countryName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black,
+                              ),
+                            ),
+                            Text(
+                              selectedCurrency.displayName,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Text(
-                        '($selectedCurrency)',
+                        selectedCurrency.code,
                         style: const TextStyle(
                           fontSize: 14,
-                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
                         ),
                       ),
                     ],
@@ -164,14 +138,11 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Your order will be billed in $selectedCurrency.',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
+                  'Prices will be displayed in ${selectedCurrency.symbol}',
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Search field
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -182,7 +153,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   child: TextField(
                     controller: _searchController,
                     decoration: const InputDecoration(
-                      hintText: 'Search for currency or region',
+                      hintText: 'Search currency or country',
                       hintStyle: TextStyle(color: Colors.grey),
                       border: InputBorder.none,
                       icon: Icon(Icons.search, color: Colors.grey),
@@ -192,8 +163,8 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
               ],
             ),
           ),
-          
-          // Countries list
+
+          // Currencies list
           Expanded(
             child: ListView(
               children: [
@@ -202,28 +173,55 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Text(
-                      'Recommended based on your current location.',
+                      'Popular currencies',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  _buildCountryTile(
-                    flag: '🇪🇺',
-                    name: 'European Union',
-                    currency: 'EUR €',
-                    isRecommended: true,
-                  ),
+                  ...supportedCurrencies
+                      .where(
+                        (c) => ['USD', 'EUR', 'GBP', 'CAD'].contains(c.code),
+                      )
+                      .map(
+                        (currency) => _buildCurrencyTile(
+                          currency: currency,
+                          isSelected: currency.code == selectedCurrency.code,
+                          onTap: () {
+                            ref
+                                .read(currencyProvider.notifier)
+                                .setCurrency(currency);
+                            context.pop();
+                          },
+                        ),
+                      ),
                   const Divider(),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(
+                      'All currencies',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
-                
-                // All countries
-                ...filteredCountries.map((country) => _buildCountryTile(
-                  flag: country['flag']!,
-                  name: country['name']!,
-                  currency: country['currency']!,
-                )),
+
+                // All currencies
+                ...filteredCurrencies.map(
+                  (currency) => _buildCurrencyTile(
+                    currency: currency,
+                    isSelected: currency.code == selectedCurrency.code,
+                    onTap: () {
+                      ref.read(currencyProvider.notifier).setCurrency(currency);
+                      context.pop();
+                    },
+                  ),
+                ),
               ],
             ),
           ),
@@ -232,46 +230,61 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
     );
   }
 
-  Widget _buildCountryTile({
-    required String flag,
-    required String name,
-    required String currency,
-    bool isRecommended = false,
+  Widget _buildCurrencyTile({
+    required Currency currency,
+    required bool isSelected,
+    required VoidCallback onTap,
   }) {
-    final isSelected = name == selectedCountry;
-    
     return InkWell(
-      onTap: () {
-        setState(() {
-          selectedCountry = name;
-          selectedCurrency = currency;
-        });
-      },
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         color: isSelected ? Colors.blue.shade50 : Colors.white,
         child: Row(
           children: [
-            Text(flag, style: const TextStyle(fontSize: 24)),
+            Text(currency.flag, style: const TextStyle(fontSize: 24)),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
-                name,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    currency.countryName,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.black,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                  ),
+                  Text(
+                    currency.displayName,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  currency.code,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? Colors.blue : Colors.black,
+                  ),
                 ),
-              ),
+                Text(
+                  currency.symbol,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
             ),
-            Text(
-              currency,
-              style: TextStyle(
-                fontSize: 14,
-                color: isSelected ? Colors.blue : Colors.grey,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
+            if (isSelected) ...[
+              const SizedBox(width: 12),
+              Icon(Icons.check_circle, color: Colors.blue.shade600, size: 24),
+            ],
           ],
         ),
       ),

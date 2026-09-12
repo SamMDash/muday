@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
-import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -57,9 +61,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               tooltip: 'Clear wishlist',
             ),
           IconButton(
-            onPressed: () {
-              // Share functionality could be added here
-            },
+            onPressed: wishlistState.items.isEmpty ? null : _shareWishlist,
             icon: Icon(Icons.share_outlined, color: AppDesignSystem.primary),
             tooltip: 'Share wishlist',
           ),
@@ -118,159 +120,197 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
 
   Widget _buildErrorView(String error) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppDesignSystem.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
-              ),
-              child: Icon(
-                Icons.error_outline,
-                size: 40,
-                color: AppDesignSystem.error,
+    return RefreshIndicator(
+      onRefresh: () async {
+        await ref.read(wishlistProvider.notifier).fetchWishlist();
+      },
+      child: ListView(
+        children: [
+          SizedBox(height: 100),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.spaceMD,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 40,
+                      color: AppDesignSystem.error,
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'Unable to load wishlist',
+                    style: AppDesignSystem.headlineSmall.copyWith(
+                      color: AppDesignSystem.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceSM),
+                  Text(
+                    error,
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceLG),
+                  ElevatedButton.icon(
+                    onPressed:
+                        () =>
+                            ref.read(wishlistProvider.notifier).fetchWishlist(),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Try Again'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceLG,
+                        vertical: AppDesignSystem.spaceMD,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.spaceMD,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            Text(
-              'Unable to load wishlist',
-              style: AppDesignSystem.headlineSmall.copyWith(
-                color: AppDesignSystem.error,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppDesignSystem.spaceSM),
-            Text(
-              error,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDesignSystem.spaceLG),
-            ElevatedButton.icon(
-              onPressed:
-                  () => ref.read(wishlistProvider.notifier).fetchWishlist(),
-              icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppDesignSystem.primary,
-                foregroundColor: AppDesignSystem.onPrimary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceLG,
-                  vertical: AppDesignSystem.spaceMD,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildEmptyWishlistView() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surface,
-                borderRadius: BorderRadius.circular(AppDesignSystem.spaceLG),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
+    return RefreshIndicator(
+      onRefresh: () async {
+        await ref.read(wishlistProvider.notifier).fetchWishlist();
+      },
+      child: ListView(
+        children: [
+          SizedBox(height: 100),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.surface,
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.spaceLG,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppDesignSystem.shadow.withValues(alpha: 0.1),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.favorite_border,
+                      size: 60,
+                      color: AppDesignSystem.primary.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceLG),
+                  Text(
+                    'Your wishlist is empty',
+                    style: AppDesignSystem.headlineMedium.copyWith(
+                      color: AppDesignSystem.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  Text(
+                    'Save items you love for later and never miss out on your favorite pieces',
+                    style: AppDesignSystem.bodyLarge.copyWith(
+                      color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceXL),
+                  Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: ElevatedButton.icon(
+                      onPressed: () => TabsScreen.navigateToTab(context, 0),
+                      icon: const Icon(Icons.shopping_bag_outlined),
+                      label: const Text('Start Shopping'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppDesignSystem.primary,
+                        foregroundColor: AppDesignSystem.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spaceLG,
+                          vertical: AppDesignSystem.spaceMD,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.spaceMD,
+                          ),
+                        ),
+                        elevation: 2,
+                        shadowColor: AppDesignSystem.primary.withValues(
+                          alpha: 0.3,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
+                  TextButton.icon(
+                    onPressed:
+                        () => TabsScreen.navigateToTab(
+                          context,
+                          1,
+                        ), // Navigate to categories
+                    icon: const Icon(Icons.category_outlined),
+                    label: const Text('Browse Categories'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppDesignSystem.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceLG,
+                        vertical: AppDesignSystem.spaceMD,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.favorite_border,
-                size: 60,
-                color: AppDesignSystem.primary.withValues(alpha: 0.3),
-              ),
             ),
-            const SizedBox(height: AppDesignSystem.spaceLG),
-            Text(
-              'Your wishlist is empty',
-              style: AppDesignSystem.headlineMedium.copyWith(
-                color: AppDesignSystem.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            Text(
-              'Save items you love for later and never miss out on your favorite pieces',
-              style: AppDesignSystem.bodyLarge.copyWith(
-                color: AppDesignSystem.onSurface.withValues(alpha: 0.7),
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDesignSystem.spaceXL),
-            Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(maxWidth: 280),
-              child: ElevatedButton.icon(
-                onPressed: () => TabsScreen.navigateToTab(context, 0),
-                icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('Start Shopping'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.primary,
-                  foregroundColor: AppDesignSystem.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceLG,
-                    vertical: AppDesignSystem.spaceMD,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppDesignSystem.spaceMD,
-                    ),
-                  ),
-                  elevation: 2,
-                  shadowColor: AppDesignSystem.primary.withValues(alpha: 0.3),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            TextButton.icon(
-              onPressed:
-                  () => TabsScreen.navigateToTab(
-                    context,
-                    1,
-                  ), // Navigate to categories
-              icon: const Icon(Icons.category_outlined),
-              label: const Text('Browse Categories'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppDesignSystem.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDesignSystem.spaceLG,
-                  vertical: AppDesignSystem.spaceMD,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildWishlistContent(WishlistState wishlistState) {
+    // Check preview mode
+    final authState = ref.watch(authServiceProvider);
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
+
+    // Limit items in preview mode
+    final displayItems =
+        isPreview ? wishlistState.items.take(6).toList() : wishlistState.items;
+
     return RefreshIndicator(
       onRefresh: () async {
         await ref.read(wishlistProvider.notifier).fetchWishlist();
@@ -278,20 +318,54 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       color: AppDesignSystem.primary,
       child: CustomScrollView(
         slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppDesignSystem.spaceMD,
+                AppDesignSystem.spaceMD,
+                AppDesignSystem.spaceMD,
+                0,
+              ),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: displayItems.isEmpty ? null : _moveAllToCart,
+                  icon: const Icon(Icons.shopping_bag_outlined),
+                  label: const Text('Move All To Bag'),
+                ),
+              ),
+            ),
+          ),
+
           // Product grid
           SliverPadding(
             padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
             sliver: SliverToBoxAdapter(
-              child: ProductGrid(
-                products: wishlistState.items,
+              child: ProductSection(
+                products: displayItems,
                 isLoading: false,
+                maxItems: displayItems.length,
                 createCartItemCallback: (item) => item as CartItem,
-                physics: const NeverScrollableScrollPhysics(),
                 heroTagPrefix: 'wishlist',
-                padding: EdgeInsets.zero,
+                onRemoveFavorite: (product) {
+                  _removeWithUndo(product as CartItem);
+                },
               ),
             ),
           ),
+
+          // Subscription Banner for Preview Mode
+          if (isPreview && wishlistState.items.length > 6)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+                child: const SubscriptionBanner(
+                  title: 'View All Wishlist Items',
+                  message:
+                      'Subscribe to view all your saved items and never miss out on your favorites.',
+                ),
+              ),
+            ),
 
           // Bottom spacing
           const SliverToBoxAdapter(
@@ -306,7 +380,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     showDialog(
       context: context,
       builder:
-          (context) => AlertDialog(
+          (dialogContext) => AlertDialog(
             title: Text(
               'Clear Wishlist',
               style: AppDesignSystem.headlineSmall.copyWith(
@@ -319,7 +393,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Navigator.of(dialogContext).pop(),
                 child: Text(
                   'Cancel',
                   style: TextStyle(
@@ -329,11 +403,12 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               ),
               TextButton(
                 onPressed: () {
-                  // TODO: Implement clear wishlist functionality
-                  Navigator.of(context).pop();
+                  Navigator.of(dialogContext).pop();
+                  ref.read(wishlistProvider.notifier).clearWishlist();
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Clear wishlist feature coming soon'),
+                      content: Text('Wishlist cleared'),
+                      duration: Duration(seconds: 2),
                     ),
                   );
                 },
@@ -344,6 +419,68 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               ),
             ],
           ),
+    );
+  }
+
+  Future<void> _moveAllToCart() async {
+    final notifier = ref.read(wishlistProvider.notifier);
+    final cartNotifier = ref.read(cartProviderNotifier.notifier);
+    final items = List<CartItem>.from(ref.read(wishlistProvider).items);
+
+    if (items.isEmpty) return;
+
+    for (final item in items) {
+      await cartNotifier.addToCart(item.copyWith(quantity: 1));
+      await notifier.removeFromWishlist(item.productId);
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${items.length} item(s) moved to bag'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _shareWishlist() async {
+    final items = ref.read(wishlistProvider).items;
+    if (items.isEmpty) return;
+
+    final names = items.take(8).map((item) => '- ${item.name}').join('\n');
+    final suffix =
+        items.length > 8 ? '\n...and ${items.length - 8} more item(s)' : '';
+
+    final text = 'My Zemen wishlist:\n\n$names$suffix';
+    await SharePlus.instance.share(ShareParams(text: text));
+  }
+
+  void _removeWithUndo(CartItem item) {
+    final notifier = ref.read(wishlistProvider.notifier);
+
+    // Remove from wishlist
+    notifier.removeFromWishlist(item.productId);
+
+    // Show snackbar with undo
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Removed "${item.name}" from wishlist'),
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            await notifier.addToWishlist(item);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('"${item.name}" added back to wishlist'),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            }
+          },
+        ),
+      ),
     );
   }
 }

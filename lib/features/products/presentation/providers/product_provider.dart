@@ -9,14 +9,24 @@ class ProductState {
   final List<Product> products;
   final String? error;
 
+  /// Current page in pagination (1-based)
+  final int currentPage;
+
+  /// Whether more pages are available
+  final bool hasMore;
+
   ProductState({
     this.isLoading = false,
     this.products = const [],
     this.error,
+    this.currentPage = 1,
+    this.hasMore = true,
   });
 }
 
-final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((ref) {
+final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
+  ref,
+) {
   final productService = ProductService();
   return ProductNotifier(productService, ref);
 });
@@ -25,10 +35,29 @@ class ProductNotifier extends StateNotifier<ProductState> {
   final ProductService _productService;
   final Ref _ref;
 
+  // Track internal page for pagination
+  int _currentPage = 1;
+
   ProductNotifier(this._productService, this._ref) : super(ProductState());
 
-  Future<void> fetchProducts({ProductFilter? filter}) async {
-    state = ProductState(isLoading: true);
+  /// Fetch products. Supports pagination via [page] and [append].
+  /// If [append] is true, fetched products are appended to existing list.
+  Future<void> fetchProducts({
+    ProductFilter? filter,
+    int page = 1,
+    int limit = 20,
+    bool append = false,
+  }) async {
+    // If appending, use next page by default
+    final fetchPage = append ? (_currentPage + 1) : page;
+
+    // Update loading state while preserving current products when appending
+    state = ProductState(
+      isLoading: true,
+      products: append ? state.products : const [],
+      currentPage: state.currentPage,
+      hasMore: state.hasMore,
+    );
 
     try {
       // Get the current user to determine what products to show
@@ -43,14 +72,53 @@ class ProductNotifier extends StateNotifier<ProductState> {
         effectiveFilter = effectiveFilter.copyWith(status: 'approved');
       }
 
-      final result = await _productService.fetchProducts(filter: effectiveFilter, limit: 50);
-      final productsList = (result['products'] as List<dynamic>?)
-          ?.map((item) => Product.fromJson(item))
-          .toList() ?? [];
+      final result = await _productService.fetchProducts(
+        filter: effectiveFilter,
+        page: fetchPage,
+        limit: limit,
+      );
 
-      state = ProductState(products: productsList);
+      final productsList =
+          (result['products'] as List<dynamic>?)
+              ?.map((item) => Product.fromJson(item))
+              .toList() ??
+          [];
+
+      // Determine whether more pages are available
+      bool hasMore = true;
+      try {
+        final total = result['total'] as int?;
+        if (total != null) {
+          final fetchedSoFar =
+              (append ? state.products.length : 0) + productsList.length;
+          hasMore = fetchedSoFar < total;
+        } else {
+          // If server didn't return total, infer from result length
+          hasMore = productsList.length >= limit;
+        }
+      } catch (_) {
+        hasMore = productsList.length >= limit;
+      }
+
+      final newProducts =
+          append ? [...state.products, ...productsList] : productsList;
+
+      _currentPage = fetchPage;
+
+      state = ProductState(
+        isLoading: false,
+        products: newProducts,
+        currentPage: _currentPage,
+        hasMore: hasMore,
+      );
     } catch (e) {
-      state = ProductState(error: e.toString());
+      state = ProductState(
+        isLoading: false,
+        products: append ? state.products : const [],
+        error: e.toString(),
+        currentPage: state.currentPage,
+        hasMore: state.hasMore,
+      );
     }
   }
 }

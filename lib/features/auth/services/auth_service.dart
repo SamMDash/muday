@@ -42,8 +42,8 @@ class AuthService extends StateNotifier<AuthState> {
     if (kIsWeb) return false;
     try {
       return !kIsWeb && Platform.isIOS;
-    } catch (e) {
-      debugPrint('Platform check (iOS) failed: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Platform check (iOS) failed', e, stackTrace);
       return false;
     }
   }
@@ -53,8 +53,8 @@ class AuthService extends StateNotifier<AuthState> {
     if (kIsWeb) return false;
     try {
       return !kIsWeb && Platform.isAndroid;
-    } catch (e) {
-      debugPrint('Platform check (Android) failed: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Platform check (Android) failed', e, stackTrace);
       return false;
     }
   }
@@ -64,40 +64,69 @@ class AuthService extends StateNotifier<AuthState> {
     _initFromStorage();
   }
 
+  bool _requiresRegistrationFee(User user) =>
+      user.role.toLowerCase() == 'buyer';
+
   /// Initialize the authentication state from local storage
   Future<void> _initFromStorage() async {
     state = AuthState.loading;
 
     try {
-      // First try to restore from SharedPreferences for quick startup
       final prefs = await SharedPreferences.getInstance();
       final userDataString = prefs.getString(_userDataKey);
+      final accessToken = await TokenStorage.getAccessToken();
       final tokenExpiry = await TokenStorage.getStoredTokenExpiry();
+
+      if (accessToken == null) {
+        await _clearLocalSession();
+        state = AuthState.initial;
+        return;
+      }
 
       if (userDataString != null) {
         final userData = json.decode(userDataString);
-
-        // Temporarily set the state with stored data
+        final cachedUser = User.fromJson(userData);
         state = AuthState(
+          isLoading: true,
           isAuthenticated: true,
-          user: User.fromJson(userData),
+          user: cachedUser,
           tokenExpiry: tokenExpiry,
+          pendingRegistrationFee:
+              _requiresRegistrationFee(cachedUser) &&
+              !cachedUser.registrationFeePaid,
         );
+      }
 
-        // Verify the token in the background
-        _verifyTokenAndUpdateUser();
-      } else {
-        // Check if we have a token but no saved user data
-        final token = await TokenStorage.getAccessToken();
-        if (token != null) {
-          await _fetchUserProfile(token);
-        } else {
-          state = AuthState.initial;
+      if (await TokenStorage.isTokenExpired()) {
+        final refreshed = await refreshToken();
+        if (!refreshed) {
+          // Keep existing session state and retry refresh later.
+          state = state.update(AuthStateUpdate(isLoading: false));
+          return;
         }
       }
+
+      final verifiedToken = await TokenStorage.getAccessToken();
+      if (verifiedToken == null) {
+        state = state.update(
+          AuthStateUpdate(
+            isLoading: false,
+            isAuthenticated: state.user != null,
+          ),
+        );
+        return;
+      }
+
+      await _fetchUserProfile(verifiedToken);
     } catch (e) {
       _logger.e('Error initializing auth state: $e');
-      state = AuthState.error('Failed to initialize authentication');
+      state = state.update(
+        AuthStateUpdate(
+          isLoading: false,
+          isAuthenticated: state.user != null,
+          errorMessage: 'Session verification failed. Retrying in background.',
+        ),
+      );
     }
   }
 
@@ -109,8 +138,7 @@ class AuthService extends StateNotifier<AuthState> {
         // Try to refresh the token
         final refreshed = await refreshToken();
         if (!refreshed) {
-          // If refresh failed, log out
-          await logout();
+          // Keep user signed in; refresh can retry on the next request.
           return;
         }
       }
@@ -119,8 +147,6 @@ class AuthService extends StateNotifier<AuthState> {
       final token = await TokenStorage.getAccessToken();
       if (token != null) {
         await _fetchUserProfile(token);
-      } else {
-        await logout();
       }
     } catch (e) {
       _logger.e('Error verifying token: $e');
@@ -138,13 +164,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       if (response.statusCode == 200) {
         final userData = response.data;
-        final user = User(
-          id: userData['_id'] ?? userData['id'],
-          name: userData['name'],
-          email: userData['email'],
-          displayName: userData['name'],
-          role: userData['role'] ?? 'buyer',
-        );
+        final user = User.fromJson(Map<String, dynamic>.from(userData));
 
         // Save user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
@@ -158,6 +178,9 @@ class AuthService extends StateNotifier<AuthState> {
           isAuthenticated: true,
           user: user,
           tokenExpiry: tokenExpiry,
+          token: token,
+          pendingRegistrationFee:
+              _requiresRegistrationFee(user) && !user.registrationFeePaid,
         );
 
         // Setup token refresh
@@ -170,13 +193,29 @@ class AuthService extends StateNotifier<AuthState> {
         _logAnalyticsEvent('profile_fetch_failed', {
           'status_code': response.statusCode,
         });
-        await logout();
+        state = state.update(
+          AuthStateUpdate(
+            isLoading: false,
+            errorMessage: 'Profile sync failed. Retrying in background.',
+          ),
+        );
       }
     } catch (e) {
       _logger.e('Error fetching user profile: $e');
       _logAnalyticsEvent('profile_fetch_error', {'error': e.toString()});
       // Don't log out automatically on network errors
     }
+  }
+
+  Future<void> _persistUser(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userDataKey, json.encode(user.toJson()));
+  }
+
+  Future<void> _clearLocalSession() async {
+    await TokenStorage.deleteTokens();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_userDataKey);
   }
 
   /// Setup automatic token refresh before it expires
@@ -407,6 +446,7 @@ class AuthService extends StateNotifier<AuthState> {
           'method': 'email',
           'success': 'true', // Changed from boolean true to string 'true'
         });
+        // Return true regardless of fee status - fee payment will be handled separately
         return true;
       } else {
         // Handle specific status codes with better error messages
@@ -512,29 +552,50 @@ class AuthService extends StateNotifier<AuthState> {
       await TokenStorage.saveRefreshToken(refreshToken);
     }
 
-    // Create user object
+    // Create user object with registration fee status
     final user = User(
       id: data['_id'] ?? data['id'],
       name: data['name'],
       email: data['email'],
       displayName: data['name'],
       role: data['role'] ?? 'buyer',
+      registrationFeePaid: data['registrationFeePaid'] as bool? ?? false,
     );
+
+    final normalizedUser =
+        _requiresRegistrationFee(user)
+            ? user
+            : User(
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              displayName: user.displayName,
+              role: user.role,
+              photoUrl: user.photoUrl,
+              sellerProfile: user.sellerProfile,
+              registrationFeePaid: true,
+            );
 
     // Save user data to SharedPreferences
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userDataKey, json.encode(user.toJson()));
+    await prefs.setString(_userDataKey, json.encode(normalizedUser.toJson()));
 
     // Get token expiry
     final tokenExpiry =
         TokenStorage.getTokenExpiry(accessToken) ??
         DateTime.now().add(const Duration(minutes: 15));
 
-    // Update state
+    // Check if registration fee is pending
+    final pendingFee =
+        _requiresRegistrationFee(normalizedUser) &&
+        !normalizedUser.registrationFeePaid;
+
+    // Update state - if fee is pending, don't set isAuthenticated to true yet
     state = AuthState(
-      isAuthenticated: true,
-      user: user,
+      isAuthenticated: !pendingFee,
+      user: normalizedUser,
       tokenExpiry: tokenExpiry,
+      pendingRegistrationFee: pendingFee,
     );
 
     // Setup token refresh
@@ -572,7 +633,7 @@ class AuthService extends StateNotifier<AuthState> {
 
       try {
         final response = await _httpClient.post(
-          '$_baseUrl/auth/refresh-token', // Updated endpoint path to include '/auth' prefix
+          '$_baseUrl/refresh',
           data: {'refreshToken': refreshToken},
         );
 
@@ -607,7 +668,9 @@ class AuthService extends StateNotifier<AuthState> {
           // Update state but keep user data
           state = state.update(
             AuthStateUpdate(
+              isAuthenticated: true,
               tokenExpiry: tokenExpiry,
+              token: accessToken,
               isLoading: false,
               // Clear any previous error messages since refresh succeeded
               errorMessage: null,
@@ -678,6 +741,12 @@ class AuthService extends StateNotifier<AuthState> {
     // Cancel refresh timer
     _autoRefreshTimer?.cancel();
 
+    try {
+      await _googleSignInWrapper.signOut();
+    } catch (e) {
+      _logger.w('Error signing out Google session: $e');
+    }
+
     // Try to tell the server (but continue even if it fails)
     try {
       final refreshToken = await TokenStorage.getRefreshToken();
@@ -692,12 +761,7 @@ class AuthService extends StateNotifier<AuthState> {
       _logger.w('Error during logout: $e');
     }
 
-    // Clear tokens and user data
-    await TokenStorage.deleteTokens();
-
-    // Clear user data from SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_userDataKey);
+    await _clearLocalSession();
 
     // Reset state
     state = AuthState.initial;
@@ -705,6 +769,54 @@ class AuthService extends StateNotifier<AuthState> {
     // Log analytics event
     _logAnalyticsEvent('logout', {'reason': 'user_initiated'});
   }
+
+  /// Mark registration fee as paid and update user state
+  Future<bool> markRegistrationFeePaid() async {
+    try {
+      final currentUser = state.user;
+      if (currentUser == null) {
+        state = AuthState.error('No user logged in');
+        return false;
+      }
+
+      // Update the user object with paid status
+      final updatedUser = User(
+        id: currentUser.id,
+        name: currentUser.name,
+        email: currentUser.email,
+        displayName: currentUser.displayName,
+        role: currentUser.role,
+        photoUrl: currentUser.photoUrl,
+        sellerProfile: currentUser.sellerProfile,
+        registrationFeePaid: true,
+      );
+
+      // Save updated user data to SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_userDataKey, json.encode(updatedUser.toJson()));
+
+      // Update state - now fully authenticated
+      state = AuthState(
+        isAuthenticated: true,
+        user: updatedUser,
+        tokenExpiry: state.tokenExpiry,
+        token: state.token,
+        pendingRegistrationFee: false,
+      );
+
+      return true;
+    } catch (e) {
+      _logger.e('Error marking registration fee as paid: $e');
+      state = AuthState.error('Failed to update payment status');
+      return false;
+    }
+  }
+
+  /// Check if user has pending registration fee
+  bool get hasPendingRegistrationFee => state.pendingRegistrationFee;
+
+  /// Check if user has paid registration fee
+  bool get hasRegistrationFeePaid => state.user?.registrationFeePaid ?? false;
 
   /// Check if user has admin privileges
   bool get isAdmin {
@@ -885,7 +997,11 @@ class AuthService extends StateNotifier<AuthState> {
 
       if (response.statusCode == 200) {
         final userData = response.data['user'];
-        final updatedUser = User.fromJson(userData);
+        final updatedUser = User.fromJson(
+          Map<String, dynamic>.from(userData as Map),
+        );
+
+        await _persistUser(updatedUser);
 
         // Update local state
         state = state.withAuth(
@@ -948,7 +1064,11 @@ class AuthService extends StateNotifier<AuthState> {
         final userData = response.data['user'];
 
         if (userData != null) {
-          final updatedUser = User.fromJson(userData);
+          final updatedUser = User.fromJson(
+            Map<String, dynamic>.from(userData as Map),
+          );
+
+          await _persistUser(updatedUser);
 
           // Update local state
           state = state.withAuth(
@@ -1092,11 +1212,30 @@ class AuthService extends StateNotifier<AuthState> {
           displayName: responseData['user']?['name'] ?? name,
           role: responseData['user']?['role'] ?? 'buyer',
           photoUrl: responseData['user']?['photoUrl'] ?? photoUrl,
+          registrationFeePaid:
+              responseData['user']?['registrationFeePaid'] as bool? ?? false,
         );
+
+        final normalizedUser =
+            _requiresRegistrationFee(user)
+                ? user
+                : User(
+                  id: user.id,
+                  name: user.name,
+                  email: user.email,
+                  displayName: user.displayName,
+                  role: user.role,
+                  photoUrl: user.photoUrl,
+                  sellerProfile: user.sellerProfile,
+                  registrationFeePaid: true,
+                );
 
         // Save user data to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_userDataKey, json.encode(user.toJson()));
+        await prefs.setString(
+          _userDataKey,
+          json.encode(normalizedUser.toJson()),
+        );
 
         // Get token expiry
         final tokenExpiry =
@@ -1104,10 +1243,15 @@ class AuthService extends StateNotifier<AuthState> {
             DateTime.now().add(const Duration(minutes: 15));
 
         // Update state
+        final pendingFee =
+            _requiresRegistrationFee(normalizedUser) &&
+            !normalizedUser.registrationFeePaid;
+
         state = AuthState(
-          isAuthenticated: true,
-          user: user,
+          isAuthenticated: !pendingFee,
+          user: normalizedUser,
           tokenExpiry: tokenExpiry,
+          pendingRegistrationFee: pendingFee,
         );
 
         // Setup token refresh
@@ -1212,8 +1356,8 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString('auth_token');
-    } catch (e) {
-      debugPrint('Error retrieving auth token: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error retrieving auth token', e, stackTrace);
       return null;
     }
   }

@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'core/design/app_design_system.dart';
+import 'features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
 import 'features/auth/services/auth_service.dart';
+import 'features/auth/services/auth_state.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
@@ -19,14 +23,18 @@ import 'features/orders/presentation/screens/order_details_screen.dart'; // Upda
 import 'features/orders/presentation/screens/order_history_screen.dart'; // Updated import path
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
+import 'features/chat/presentation/screens/product_chat_screen.dart';
+import 'features/chat/presentation/screens/chat_inbox_screen.dart';
 import 'features/products/presentation/screens/manage_products_screen.dart'; // Added import for ManageProductsScreen
 import 'features/products/presentation/screens/add_product_screen.dart'; // Main add product screen with enhanced attributes
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
+import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
-import 'features/profile/presentation/screens/edit_profile_screen.dart'; // Added import for EditProfileScreen
-import 'features/profile/presentation/screens/edit_seller_profile_screen.dart'; // Added import for EditSellerProfileScreen
+import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
+import 'features/profile/presentation/screens/saved_addresses_screen.dart'; // Added import for SavedAddressesScreen
+import 'features/profile/presentation/screens/payment_methods_screen.dart'; // Added import for PaymentMethodsScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
@@ -41,9 +49,13 @@ import 'features/help/presentation/screens/help_center_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 import 'core/services/data_preloader.dart'; // Added for background data preloading
+import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
 
 // Create a global ProviderContainer to persist state during hot reloads
 final providerContainer = ProviderContainer();
+
+// Global SharedPreferences instance (initialized in _initializeApp)
+late SharedPreferences _globalSharedPreferences;
 
 // Helper functions to reduce complexity in logging filter
 bool _isLoggerBoxOutput(String message) {
@@ -111,11 +123,27 @@ Future<void> _initializeApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   _configureSilentLogging();
 
+  // Initialize SharedPreferences first (needed by other services)
+  await _initializeSharedPreferences();
+
   await _initializePathProvider();
   final firebaseInitialized = await _initializeFirebase();
   await _initializeNotifications(firebaseInitialized);
   await _initializeAuth();
+  // Strict auth-first startup: app always opens on login until auth state redirects.
+  appInitialLocation = '/login';
   await _initializeDataPreloading();
+}
+
+/// Initialize SharedPreferences globally for use by providers
+Future<void> _initializeSharedPreferences() async {
+  try {
+    _globalSharedPreferences = await SharedPreferences.getInstance();
+    log('SharedPreferences initialized successfully');
+  } catch (e) {
+    log('SharedPreferences initialization failed: $e');
+    rethrow;
+  }
 }
 
 /// Initialize path provider for persistent storage
@@ -180,7 +208,15 @@ Future<void> _initializeDataPreloading() async {
 
 /// Launch the main application
 void _launchApp() {
-  runApp(ProviderScope(child: MyApp()));
+  runApp(
+    ProviderScope(
+      overrides: [
+        // Override the SharedPreferences provider with the initialized instance
+        sharedPreferencesProvider.overrideWithValue(_globalSharedPreferences),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
 
 /// Launch minimal app as fallback
@@ -213,15 +249,95 @@ Future<void> _preloadAuthState() async {
   }
 }
 
+// App initial route - can be changed during initialization (onboarding)
+String appInitialLocation = '/';
+
+/// Routes that don't require authentication
+const Set<String> publicRoutes = {
+  '/login',
+  '/register',
+  '/seller-registration',
+};
+
+/// Routes that can be accessed with pending registration fee (logged in but fee not paid)
+const Set<String> routesForPendingFee = {'/registration-fee'};
+
+/// Check if a route is protected (requires full authentication)
+bool _isProtectedRoute(String path) {
+  // Check if the path is in the public routes list
+  if (publicRoutes.contains(path)) {
+    return false;
+  }
+
+  // Routes with path parameters - check the base path
+  final basePath = path.split('/').take(2).join('/');
+  if (publicRoutes.contains(basePath)) {
+    return false;
+  }
+
+  return true;
+}
+
 // Create a router provider to make the router accessible throughout the app
+final authRouterRefreshProvider = Provider<ValueNotifier<int>>((ref) {
+  final notifier = ValueNotifier<int>(0);
+  ref.listen<AuthState>(authServiceProvider, (_, __) {
+    notifier.value++;
+  });
+  ref.onDispose(notifier.dispose);
+  return notifier;
+});
+
 final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = ref.watch(authRouterRefreshProvider);
+
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: appInitialLocation,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final authState = ref.read(authServiceProvider);
+      final path = state.uri.path;
+      final isPublicRoute = !_isProtectedRoute(path);
+      final isPendingFeeRoute = routesForPendingFee.contains(path);
+
+      if (authState.isLoading) {
+        return isPublicRoute || isPendingFeeRoute ? null : '/login';
+      }
+
+      if (authState.pendingRegistrationFee) {
+        return isPendingFeeRoute ? null : '/registration-fee';
+      }
+
+      if (isPendingFeeRoute) {
+        return authState.isAuthenticated ? '/' : '/login';
+      }
+
+      if (authState.isAuthenticated && isPublicRoute) {
+        return '/';
+      }
+
+      // Public routes - always accessible
+      if (isPublicRoute) {
+        return null;
+      }
+
+      // Protected routes - require full authentication and paid fee
+      if (!authState.isAuthenticated) {
+        return '/login';
+      }
+
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
         name: 'home',
         builder: (context, state) => TabsScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/login',
@@ -237,6 +353,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final email = state.extra as String?;
           return RegisterScreen(initialEmail: email);
+        },
+      ),
+      GoRoute(
+        path: '/registration-fee',
+        name: 'registrationFee',
+        builder: (context, state) {
+          final feeAmount = state.extra as double? ?? 9.99;
+          final fromRegister =
+              state.uri.queryParameters['fromRegister'] == 'true';
+          return RegistrationFeeScreen(
+            feeAmount: feeAmount,
+            showRegistrationSuccess: fromRegister,
+          );
         },
       ),
       GoRoute(
@@ -301,6 +430,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           final productId = state.pathParameters['id']!;
           return ProductDetailScreen(productId: productId);
         },
+      ),
+      GoRoute(
+        path: '/product/:id/chat',
+        name: 'productChat',
+        builder: (context, state) {
+          final productId = state.pathParameters['id']!;
+          final extra =
+              (state.extra is Map)
+                  ? Map<String, dynamic>.from(state.extra as Map)
+                  : const <String, dynamic>{};
+          return ProductChatScreen(
+            productId: productId,
+            sellerId: '${extra['sellerId'] ?? ''}',
+            buyerId: extra['buyerId']?.toString(),
+            productName: '${extra['productName'] ?? 'this product'}',
+            sellerName: extra['sellerName']?.toString(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/chats',
+        name: 'chatInbox',
+        builder: (context, state) => const ChatInboxScreen(),
       ),
       // All Sellers Route
       GoRoute(
@@ -383,6 +535,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
+        path: '/my-info',
+        name: 'myInfo',
+        builder: (context, state) => const MyInfoScreen(),
+      ),
+      GoRoute(
         path: '/reset-password',
         name: 'resetPassword',
         builder: (context, state) => const ResetPasswordScreen(),
@@ -397,16 +554,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'countryRegion',
         builder: (context, state) => const CountryRegionScreen(),
       ),
-      // Edit Profile Routes
       GoRoute(
-        path: '/edit-profile',
-        name: 'editProfile',
-        builder: (context, state) => const EditProfileScreen(),
+        path: '/admin-tools',
+        name: 'adminTools',
+        builder: (context, state) => const AdminToolsScreen(),
       ),
+      // Saved Addresses Route
       GoRoute(
-        path: '/edit-seller-profile',
-        name: 'editSellerProfile',
-        builder: (context, state) => const EditSellerProfileScreen(),
+        path: '/addresses',
+        name: 'addresses',
+        builder: (context, state) => const SavedAddressesScreen(),
+      ),
+      // Payment Methods Route
+      GoRoute(
+        path: '/payment-methods',
+        name: 'paymentMethods',
+        builder: (context, state) => const PaymentMethodsScreen(),
       ),
       // Notifications Route
       GoRoute(

@@ -33,6 +33,11 @@ migrate_working_dir/
 .pub/
 /build/
 
+# Environment variables (contains sensitive credentials)
+.env
+.env.local
+.env.*.local
+
 # Flutter folder
 flutter/
 

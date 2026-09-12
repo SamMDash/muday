@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/app/config/config.dart';
 import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
 
@@ -133,6 +135,37 @@ class NavigationService {
         },
       ],
     },
+    'others': {
+      'name': 'Others',
+      'description': 'Miscellaneous products and items',
+      'subcategories': [
+        {
+          'id': 'home-decor',
+          'name': 'Home Decor',
+          'description': 'Home accessories and decorative items',
+        },
+        {
+          'id': 'beauty-wellness',
+          'name': 'Beauty & Wellness',
+          'description': 'Skincare, cosmetics, and wellness products',
+        },
+        {
+          'id': 'electronics',
+          'name': 'Electronics',
+          'description': 'Gadgets and electronic items',
+        },
+        {
+          'id': 'gifts-special',
+          'name': 'Gifts & Special Items',
+          'description': 'Gift items and unique products',
+        },
+        {
+          'id': 'miscellaneous',
+          'name': 'Miscellaneous',
+          'description': 'Other products and items',
+        },
+      ],
+    },
   };
 
   // Legacy fallback mappings for backward compatibility
@@ -141,6 +174,7 @@ class NavigationService {
     'CHIFFON': 'contemporary-fashion',
     'LEATHER': 'luxury-collection',
     'JEWELLERY': 'accessories',
+    'OTHERS': 'others',
   };
 
   // Cache for navigation data
@@ -160,13 +194,50 @@ class NavigationService {
       return _cachedBrands!;
     }
 
+    try {
+      final response = await _apiService.get(
+        ApiConfig.getUrl('/products/brands'),
+      );
+      final responseData = response.data;
+
+      List<String> brands = [];
+      if (responseData is List) {
+        brands =
+            responseData
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+      } else if (responseData is Map<String, dynamic>) {
+        final data = responseData['data'];
+        if (data is List) {
+          brands =
+              data
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+        }
+      }
+
+      if (brands.isNotEmpty) {
+        _cachedBrands = brands;
+        _lastFetched = DateTime.now();
+        return brands;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.debug(
+          'NavigationService: Falling back to local brands due to API error: $e',
+        );
+      }
+    }
+
     // Use simplified category structure as primary source (local data)
     final categories = _simplifiedCategories.keys.toList();
     _cachedBrands = categories;
     _lastFetched = DateTime.now();
 
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: Loaded ${categories.length} primary categories from local data',
       );
     }
@@ -194,6 +265,56 @@ class NavigationService {
   static Future<List<CatalogItem>> getSecondaryCategories(
     String primaryCategory,
   ) async {
+    try {
+      final response = await _apiService.get(
+        ApiConfig.getUrl('/products/categories'),
+        queryParameters: {'brand': primaryCategory},
+      );
+
+      final responseData = response.data;
+      List<String> categories = [];
+
+      if (responseData is List) {
+        categories =
+            responseData
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+      } else if (responseData is Map<String, dynamic>) {
+        final data = responseData['data'];
+        if (data is List) {
+          categories =
+              data
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+        }
+      }
+
+      if (categories.isNotEmpty) {
+        return categories
+            .asMap()
+            .entries
+            .map(
+              (entry) => CatalogItem(
+                id:
+                    '${primaryCategory.toLowerCase().replaceAll(' ', '-')}-${entry.value.toLowerCase().replaceAll(' ', '-')}',
+                name: entry.value,
+                brand: primaryCategory,
+                categoryType: 'secondary',
+                isSelected: entry.key == 0,
+              ),
+            )
+            .toList();
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.debug(
+          'NavigationService: Falling back to local categories due to API error: $e',
+        );
+      }
+    }
+
     // Use simplified category structure as primary source (local data)
     final categoryData = _simplifiedCategories[primaryCategory];
     if (categoryData != null) {
@@ -240,20 +361,24 @@ class NavigationService {
             }).toList();
 
         if (kDebugMode) {
-          debugPrint(
+          AppLogger.debug(
             'NavigationService: Loaded ${results.length} secondary categories from server (fallback)',
           );
         }
         return results;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (kDebugMode) {
-        debugPrint('NavigationService: Server fallback also failed. Error: $e');
+        AppLogger.error(
+          'NavigationService: Server fallback also failed',
+          e,
+          stackTrace,
+        );
       }
     }
 
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: No data found for $primaryCategory, returning empty list',
       );
     }
@@ -427,7 +552,7 @@ class NavigationService {
     // For local data, the simplified 2-level structure doesn't include tertiary categories
     // Return empty list to indicate no tertiary categories available locally
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: Tertiary categories not available in local data structure for $primaryCategory -> $secondaryCategoryName',
       );
     }
@@ -562,7 +687,7 @@ class NavigationService {
   static Future<List<CatalogItem>> getPrimaryCategoryNavigationItems() async {
     final primaryCategories = await getAllPrimaryCategories();
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'NavigationService: Loading ${primaryCategories.length} primary categories',
       );
     }

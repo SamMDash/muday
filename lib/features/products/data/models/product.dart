@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'attribute_models.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// A model class representing a product in the e-commerce application.
 ///
@@ -10,6 +11,7 @@ class Product {
   final String name;
   final String description;
   final double price;
+  final String currency; // Currency code (e.g., 'USD', 'ETB', 'EUR')
   final String category; // Unified category name from the catalog structure
   final String brand;
   final String section; // Section within the category
@@ -34,6 +36,7 @@ class Product {
   final String? selectedSize; // For tracking selected size
   final String status; // Product approval status
   final String? sellerId; // Seller who created the product
+  final String? sellerPhone; // Seller phone number for direct contact
   final String? rejectionReason; // Reason for rejection if rejected
   final String? sku; // NEW: Product SKU
   final String? metaDescription; // NEW: SEO meta description
@@ -172,7 +175,7 @@ class Product {
           attributeLabels: attributeLabels,
           images:
               (v['images'] as List<dynamic>?)
-                  ?.map((e) => e.toString())
+                  ?.map((e) => _normalizeImageUrl(e.toString()))
                   .toList() ??
               [],
           stock: v['stock'] ?? 0,
@@ -197,6 +200,7 @@ class Product {
     required this.name,
     required this.description,
     required this.price,
+    this.currency = 'ETB', // Default to ETB (Ethiopian Birr)
     required this.category,
     required this.brand,
     this.section = '',
@@ -217,6 +221,7 @@ class Product {
     this.selectedSize,
     required this.status,
     this.sellerId,
+    this.sellerPhone,
     this.rejectionReason,
     this.sku,
     this.metaDescription,
@@ -245,17 +250,54 @@ class Product {
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
     try {
+      final rawVariants =
+          (json['variants'] as List<dynamic>?)
+              ?.map((v) => Map<String, dynamic>.from(v as Map))
+              .toList() ??
+          [];
+      final parsedImages = _resolveProductImages(json, rawVariants);
+      final parsedThumbnail = _resolveThumbnail(json, parsedImages);
+
+      final sellerJson = json['seller'];
+      final sellerIdFromField =
+          sellerJson is String || sellerJson is num
+              ? sellerJson.toString()
+              : null;
+      final sellerMap =
+          sellerJson is Map<String, dynamic>
+              ? sellerJson
+              : (sellerJson is Map
+                  ? Map<String, dynamic>.from(sellerJson)
+                  : null);
+      final sellerProfile = sellerMap?['sellerProfile'];
+      final sellerProfileMap =
+          sellerProfile is Map<String, dynamic>
+              ? sellerProfile
+              : (sellerProfile is Map
+                  ? Map<String, dynamic>.from(sellerProfile)
+                  : null);
+      final businessAddress = sellerProfileMap?['businessAddress'];
+      final businessAddressMap =
+          businessAddress is Map<String, dynamic>
+              ? businessAddress
+              : (businessAddress is Map
+                  ? Map<String, dynamic>.from(businessAddress)
+                  : null);
+
       return Product(
         id: json['_id']?.toString() ?? '',
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         price: _toDouble(json['price']),
+        currency:
+            json['currency']?.toString() ??
+            'ETB', // Default to ETB if not provided
         category: json['category']?.toString() ?? '',
         brand: json['brand']?.toString() ?? '',
         section: json['section']?.toString() ?? '',
         colors: _toStringList(json['color'] ?? json['colors']),
-        sizes: _toStringList(json['size']),
-        images: _toStringList(json['images']),
+        sizes: _toStringList(json['size'] ?? json['sizes']),
+        images: parsedImages,
         countInStock: _toInt(json['countInStock']),
         rating: _toDouble(json['rating']),
         numReviews: _toInt(json['numReviews']),
@@ -269,7 +311,7 @@ class Product {
                 ?.map((reviewJson) => Review.fromJson(reviewJson))
                 .toList() ??
             [],
-        thumbnailUrl: json['thumbnailUrl']?.toString(),
+        thumbnailUrl: parsedThumbnail,
         // map server `isNewArrival` directly
         occasion: _toStringList(json['occasion']),
         originalPrice: _toDouble(json['originalPrice']),
@@ -279,7 +321,14 @@ class Product {
         selectedColor: json['selectedColor']?.toString(),
         selectedSize: json['selectedSize']?.toString(),
         status: json['status']?.toString() ?? 'active',
-        sellerId: json['sellerId']?.toString(),
+        sellerId:
+            json['sellerId']?.toString() ??
+            sellerIdFromField ??
+            sellerMap?['_id']?.toString() ??
+            sellerMap?['id']?.toString(),
+        sellerPhone:
+            json['sellerPhone']?.toString() ??
+            businessAddressMap?['phone']?.toString(),
         rejectionReason: json['rejectionReason']?.toString(),
         sku: json['sku']?.toString(),
         metaDescription: json['metaDescription']?.toString(),
@@ -293,11 +342,11 @@ class Product {
             json['updatedAt'] != null
                 ? DateTime.tryParse(json['updatedAt'].toString())
                 : null,
-        variants:
-            (json['variants'] as List<dynamic>?)
-                ?.map((v) => Map<String, dynamic>.from(v as Map))
-                .toList() ??
-            [],
+        variants: rawVariants,
+        sellerName:
+            json['sellerName']?.toString() ??
+            sellerMap?['name']?.toString() ??
+            sellerMap?['shopName']?.toString(),
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');
@@ -313,6 +362,7 @@ class Product {
       'name': name,
       'description': description,
       'price': price,
+      'currency': currency,
       'originalPrice': originalPrice,
       'category': category,
       'brand': brand,
@@ -338,6 +388,7 @@ class Product {
       'selectedSize': selectedSize,
       'status': status,
       'sellerId': sellerId,
+      'sellerPhone': sellerPhone,
       'rejectionReason': rejectionReason,
       'sku': sku,
       'metaDescription': metaDescription,
@@ -355,6 +406,7 @@ class Product {
     String? name,
     String? description,
     double? price,
+    String? currency,
     String? category,
     String? brand,
     String? section,
@@ -376,6 +428,7 @@ class Product {
     String? selectedSize,
     String? status,
     String? sellerId,
+    String? sellerPhone,
     String? rejectionReason,
     String? sku,
     String? metaDescription,
@@ -389,6 +442,7 @@ class Product {
       name: name ?? this.name,
       description: description ?? this.description,
       price: price ?? this.price,
+      currency: currency ?? this.currency,
       category: category ?? this.category,
       brand: brand ?? this.brand,
       section: section ?? this.section,
@@ -411,6 +465,7 @@ class Product {
       selectedSize: selectedSize ?? this.selectedSize,
       status: status ?? this.status,
       sellerId: sellerId ?? this.sellerId,
+      sellerPhone: sellerPhone ?? this.sellerPhone,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       sku: sku ?? this.sku,
       metaDescription: metaDescription ?? this.metaDescription,
@@ -445,6 +500,56 @@ class Product {
     }
     if (value is String) return [value];
     return [];
+  }
+
+  static String? _normalizeNullableImageUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    return _normalizeImageUrl(url);
+  }
+
+  static String _normalizeImageUrl(String url) {
+    return normalizeImageUrlForDisplay(url);
+  }
+
+  static List<String> _resolveProductImages(
+    Map<String, dynamic> json,
+    List<Map<String, dynamic>> variants,
+  ) {
+    final orderedUnique = <String>[];
+    final seen = <String>{};
+    void addUrl(String? candidate) {
+      if (candidate == null || candidate.trim().isEmpty) return;
+      final normalized = _normalizeImageUrl(candidate);
+      if (seen.add(normalized)) {
+        orderedUnique.add(normalized);
+      }
+    }
+
+    for (final image in _toStringList(json['images'])) {
+      addUrl(image);
+    }
+
+    addUrl(json['image']?.toString());
+    addUrl(json['thumbnailUrl']?.toString());
+
+    for (final variant in variants) {
+      addUrl(variant['primaryImage']?.toString());
+      for (final variantImage in _toStringList(variant['images'])) {
+        addUrl(variantImage);
+      }
+    }
+
+    return orderedUnique;
+  }
+
+  static String? _resolveThumbnail(
+    Map<String, dynamic> json,
+    List<String> parsedImages,
+  ) {
+    final thumb = _normalizeNullableImageUrl(json['thumbnailUrl']?.toString());
+    if (thumb != null && thumb.isNotEmpty) return thumb;
+    if (parsedImages.isNotEmpty) return parsedImages.first;
+    return null;
   }
 }
 

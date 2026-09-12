@@ -13,26 +13,29 @@ class ShellNavigation extends ConsumerWidget {
     final navigationState = ref.watch(navigationStateProvider);
     final selectedIndex = navigationState.selectedTabIndex;
     final theme = Theme.of(context);
-    
+
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
 
     return Material(
       elevation: 8.0,
-      color: theme.scaffoldBackgroundColor,      child: SafeArea(
+      color: theme.scaffoldBackgroundColor,
+      child: SafeArea(
         child: SizedBox(
           height: 72.0,
-          child: Row(            children: [
+          child: Row(
+            children: [
               _NavItem(
                 activeIcon: Icons.home,
                 inactiveIcon: Icons.home_outlined,
                 label: 'Home',
                 isSelected: selectedIndex == 0,
                 onTap: () => _selectTab(ref, 0),
-              ),              _NavItem(
-                activeIcon: Icons.search,
-                inactiveIcon: Icons.search_outlined,
-                label: 'Search',
+              ),
+              _NavItem(
+                activeIcon: Icons.storefront,
+                inactiveIcon: Icons.storefront_outlined,
+                label: 'Shop',
                 isSelected: selectedIndex == 1,
                 onTap: () => _selectTab(ref, 1),
               ),
@@ -63,7 +66,8 @@ class ShellNavigation extends ConsumerWidget {
           ),
         ),
       ),
-    );  }
+    );
+  }
 
   void _selectTab(WidgetRef ref, int index) {
     ref.read(navigationStateProvider.notifier).setSelectedTab(index);
@@ -92,19 +96,22 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    
-    final iconColor = isSelected 
-        ? Colors.black 
-        : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
-    
-    final textColor = isSelected 
-        ? Colors.black 
-        : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
+
+    final iconColor =
+        isSelected
+            ? Colors.black
+            : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
+
+    final textColor =
+        isSelected
+            ? Colors.black
+            : (isDark ? Colors.grey.shade400 : Colors.grey.shade600);
 
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),        child: Padding(
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -126,7 +133,8 @@ class _NavItem extends StatelessWidget {
     );
   }
 
-  Widget _buildIconWithBadge(Color iconColor) {    final icon = Icon(
+  Widget _buildIconWithBadge(Color iconColor) {
+    final icon = Icon(
       isSelected ? activeIcon : inactiveIcon,
       color: iconColor,
       size: 22,
@@ -149,10 +157,7 @@ class _NavItem extends StatelessWidget {
               color: Colors.red,
               shape: BoxShape.circle,
             ),
-            constraints: const BoxConstraints(
-              minWidth: 16,
-              minHeight: 16,
-            ),
+            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
             child: Text(
               badgeCount! > 99 ? '99+' : badgeCount.toString(),
               style: const TextStyle(

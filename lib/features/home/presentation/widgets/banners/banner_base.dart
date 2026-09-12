@@ -4,6 +4,8 @@ import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/shared/widgets/error_boundary_image.dart';
 
 /// BannerBase is a reusable base widget for promotional banners.
 /// Uses AppDesignSystem for design and LoggerService for error handling.
@@ -31,39 +33,70 @@ class BannerBase extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
+    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+
+    // Calculate responsive height to ensure visibility
+    double bannerHeight;
+    if (isMobile) {
+      bannerHeight = screenWidth * 1.1; // Mobile: taller aspect ratio
+    } else if (isTablet) {
+      bannerHeight = screenWidth * 0.6; // Tablet: medium aspect ratio
+    } else {
+      bannerHeight = screenWidth * 0.4; // Desktop: wider aspect ratio
+    }
 
     // isMobile handled inside _BannerContent where needed
     return Container(
       margin:
           isMobile
-              ? EdgeInsets
-                  .zero // No edges on mobile
+              ? EdgeInsets.symmetric(
+                horizontal: 0,
+                vertical: AppDesignSystem.spaceMD,
+              )
               : AppDesignSystem.getResponsivePadding(context).copyWith(
                 top: AppDesignSystem.spaceMD,
                 bottom: AppDesignSystem.spaceMD,
               ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            try {
-              onTap();
-            } catch (e, stack) {
-              LoggerService.logError(
-                'BannerBase: Error on banner tap',
-                error: e,
-                stackTrace: stack,
-              );
-            }
-          },
-          borderRadius: BorderRadius.zero,
-          child: _BannerContent(
-            title: title,
-            subtitle: subtitle,
-            buttonBuilder: _buildButton,
-            imageUrl: imageUrl,
-            backgroundColor: backgroundColor,
-            isDark: isDark,
+      height: bannerHeight, // Fixed height for proper rendering
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          isMobile ? 0 : AppDesignSystem.radiusLG,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          isMobile ? 0 : AppDesignSystem.radiusLG,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              try {
+                onTap();
+              } catch (e, stack) {
+                LoggerService.logError(
+                  'BannerBase: Error on banner tap',
+                  error: e,
+                  stackTrace: stack,
+                );
+              }
+            },
+            child: _BannerContent(
+              title: title,
+              subtitle: subtitle,
+              buttonBuilder: _buildButton,
+              onTap: onTap,
+              imageUrl: imageUrl,
+              backgroundColor: backgroundColor,
+              isDark: isDark,
+            ),
           ),
         ),
       ),
@@ -79,9 +112,15 @@ class BannerBase extends StatelessWidget {
               ? AppDesignSystem.buttonHeightSM
               : AppDesignSystem.buttonHeight,
       decoration: BoxDecoration(
-        color: isDark ? AppDesignSystem.background : AppDesignSystem.primary,
+        color: AppDesignSystem.warmGold,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        boxShadow: AppDesignSystem.shadowSM,
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.4),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -114,10 +153,7 @@ class BannerBase extends StatelessWidget {
                         ? AppDesignSystem.labelMedium
                         : AppDesignSystem.labelLarge)
                     .copyWith(
-                      color:
-                          isDark
-                              ? AppDesignSystem.onSurface
-                              : AppDesignSystem.onPrimary,
+                      color: AppDesignSystem.onSurface,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1.0,
                     ),
@@ -138,11 +174,13 @@ class _BannerContent extends StatefulWidget {
   final String? imageUrl;
   final Color? backgroundColor;
   final bool isDark;
+  final VoidCallback onTap;
 
   const _BannerContent({
     required this.title,
     required this.subtitle,
     required this.buttonBuilder,
+    required this.onTap,
     this.imageUrl,
     this.backgroundColor,
     this.isDark = false,
@@ -163,115 +201,122 @@ class _BannerContentState extends State<_BannerContent> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
-
-    // Calculate height based on width with different ratios for different screen sizes
-    double height;
-    if (isMobile) {
-      // Small screens: increased height for better visual impact
-      height = screenWidth * 1.6;
-    } else if (isTablet) {
-      // Medium screens: height = 0.8 × width (between mobile and desktop)
-      height = screenWidth * 0.8;
-    } else {
-      // Large screens: height = 0.5 × width
-      height = screenWidth * 0.5;
-    }
 
     return AnimatedScale(
       scale: _pressed ? 0.995 : 1.0,
       duration: AppDesignSystem.animationFast,
-      child: Container(
-        width: double.infinity,
-        height: height,
-        decoration: BoxDecoration(
-          color:
-              widget.backgroundColor ??
-              (widget.isDark
-                  ? AppDesignSystem.primary
-                  : AppDesignSystem.surface),
-          borderRadius: BorderRadius.zero,
-          boxShadow: AppDesignSystem.shadowMD,
-          image:
-              widget.imageUrl != null
-                  ? DecorationImage(
-                    image:
-                        widget.imageUrl!.startsWith('assets/')
-                            ? AssetImage(widget.imageUrl!)
-                            : NetworkImage(widget.imageUrl!),
-                    fit: BoxFit.cover,
-                  )
-                  : null,
-        ),
-        child: GestureDetector(
-          onTapDown: (_) => _setPressed(true),
-          onTapCancel: () => _setPressed(false),
-          onTapUp: (_) => _setPressed(false),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.zero,
-              gradient:
-                  widget.imageUrl != null
-                      ? LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: const [0.0, 0.6, 1.0],
-                        colors: [
-                          Colors.transparent,
-                          (widget.isDark ? Colors.black : Colors.white)
-                              .withValues(alpha: 0.32),
-                          (widget.isDark ? Colors.black : Colors.white)
-                              .withValues(alpha: 0.85),
-                        ],
-                      )
-                      : null,
-            ),
-            padding: EdgeInsets.all(
-              AppDesignSystem.getResponsiveValue(
-                context,
-                mobile: AppDesignSystem.spaceLG,
-                tablet: AppDesignSystem.spaceXL,
-                desktop: AppDesignSystem.space2XL,
+      child: GestureDetector(
+        onTap: () {
+          try {
+            widget.onTap();
+          } catch (e, stack) {
+            LoggerService.logError(
+              'BannerContent: Error on tap',
+              error: e,
+              stackTrace: stack,
+            );
+          }
+        },
+        onTapDown: (_) => _setPressed(true),
+        onTapCancel: () => _setPressed(false),
+        onTapUp: (_) => _setPressed(false),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Background image with error boundary
+            if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
+              Positioned.fill(
+                child:
+                    widget.imageUrl!.startsWith('assets/')
+                        ? Image.asset(widget.imageUrl!, fit: BoxFit.cover)
+                        : ErrorBoundaryImage(
+                          imageUrl: normalizeImageUrlForDisplay(
+                            widget.imageUrl!,
+                          ),
+                          fit: BoxFit.cover,
+                        ),
+              )
+            else
+              Positioned.fill(
+                child: Container(
+                  color:
+                      widget.backgroundColor ??
+                      (widget.isDark
+                          ? AppDesignSystem.primary
+                          : AppDesignSystem.surface),
+                ),
+              ),
+            // Gradient overlay
+            if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.6, 1.0],
+                      colors: [
+                        Colors.transparent,
+                        (widget.isDark ? Colors.black : Colors.white)
+                            .withValues(alpha: 0.32),
+                        (widget.isDark ? Colors.black : Colors.white)
+                            .withValues(alpha: 0.85),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            // Content overlay
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.all(
+                  AppDesignSystem.getResponsiveValue(
+                    context,
+                    mobile: AppDesignSystem.spaceLG,
+                    tablet: AppDesignSystem.spaceXL,
+                    desktop: AppDesignSystem.space2XL,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      widget.title,
+                      textAlign: TextAlign.center,
+                      style: (isMobile
+                              ? AppDesignSystem.headlineMedium
+                              : AppDesignSystem.displaySmall)
+                          .copyWith(
+                            color:
+                                widget.isDark
+                                    ? AppDesignSystem.onPrimary
+                                    : AppDesignSystem.onSurface,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceSM),
+                    Text(
+                      widget.subtitle,
+                      textAlign: TextAlign.center,
+                      style: (isMobile
+                              ? AppDesignSystem.bodyMedium
+                              : AppDesignSystem.bodyLarge)
+                          .copyWith(
+                            color: (widget.isDark
+                                    ? AppDesignSystem.onPrimary
+                                    : AppDesignSystem.onSurface)
+                                .withValues(alpha: 0.85),
+                          ),
+                    ),
+                    SizedBox(height: AppDesignSystem.spaceLG),
+                    widget.buttonBuilder(context),
+                  ],
+                ),
               ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  widget.title,
-                  textAlign: TextAlign.center,
-                  style: (isMobile
-                          ? AppDesignSystem.headlineMedium
-                          : AppDesignSystem.displaySmall)
-                      .copyWith(
-                        color:
-                            widget.isDark
-                                ? AppDesignSystem.onPrimary
-                                : AppDesignSystem.onSurface,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
-                ),
-                SizedBox(height: AppDesignSystem.spaceSM),
-                Text(
-                  widget.subtitle,
-                  textAlign: TextAlign.center,
-                  style: (isMobile
-                          ? AppDesignSystem.bodyMedium
-                          : AppDesignSystem.bodyLarge)
-                      .copyWith(
-                        color: (widget.isDark
-                                ? AppDesignSystem.onPrimary
-                                : AppDesignSystem.onSurface)
-                            .withValues(alpha: 0.85),
-                      ),
-                ),
-                SizedBox(height: AppDesignSystem.spaceLG),
-                widget.buttonBuilder(context),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );
@@ -322,9 +367,44 @@ Future<BannerSelection> fetchDailySelection(
   ProductService productService,
   String cacheKeyPrefix, {
   int limit = 20,
+  String? activePrimaryCategory,
 }) async {
   try {
-    final pool = await productService.fetchOnSaleProducts(limit: limit);
+    final sourcePool = await productService.fetchOnSaleProducts(limit: limit);
+    final pool =
+        activePrimaryCategory == null
+            ? sourcePool
+            : sourcePool.where((product) {
+              final value =
+                  '${product.category} ${product.brand}'.toLowerCase();
+              final category = activePrimaryCategory.toLowerCase();
+
+              if (category.contains('habesha') || category.contains('kemis')) {
+                return value.contains('habesha') || value.contains('kemis');
+              }
+              if (category.contains('chiffon')) {
+                return value.contains('chiffon');
+              }
+              if (category.contains('leather')) {
+                return value.contains('leather');
+              }
+              if (category.contains('jewell') ||
+                  category.contains('jewel') ||
+                  category.contains('jewelry')) {
+                return value.contains('jewell') ||
+                    value.contains('jewel') ||
+                    value.contains('jewelry');
+              }
+
+              return !value.contains('habesha') &&
+                  !value.contains('kemis') &&
+                  !value.contains('chiffon') &&
+                  !value.contains('leather') &&
+                  !value.contains('jewell') &&
+                  !value.contains('jewel') &&
+                  !value.contains('jewelry');
+            }).toList();
+
     if (pool.isEmpty) return BannerSelection(pool: pool, product: null);
 
     final sel = _selectDailySlice(pool, 1);
@@ -438,13 +518,17 @@ class _BannerCarouselState extends State<BannerCarousel> {
               itemCount: widget.images.length,
               onPageChanged: (idx) => setState(() => _currentPage = idx),
               itemBuilder: (context, index) {
-                final url = widget.images[index];
-                return Image.network(
-                  url,
+                final url = widget.images[index].trim();
+                if (url.isEmpty) {
+                  return Container(
+                    color: AppDesignSystem.surface,
+                    width: double.infinity,
+                    height: double.infinity,
+                  );
+                }
+                return ErrorBoundaryImage(
+                  imageUrl: normalizeImageUrlForDisplay(url),
                   fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                  key: ValueKey(url),
                 );
               },
             ),
@@ -586,6 +670,69 @@ class BannerOverlay extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Animated shine effect that sweeps across the image
+class _ShineEffect extends StatefulWidget {
+  final bool isDark;
+
+  const _ShineEffect({required this.isDark});
+
+  @override
+  State<_ShineEffect> createState() => _ShineEffectState();
+}
+
+class _ShineEffectState extends State<_ShineEffect>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 3),
+      vsync: this,
+    )..repeat(period: const Duration(seconds: 4));
+
+    _animation = Tween<double>(
+      begin: -1.0,
+      end: 2.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: [
+                (_animation.value - 0.3).clamp(0.0, 1.0),
+                _animation.value.clamp(0.0, 1.0),
+                (_animation.value + 0.3).clamp(0.0, 1.0),
+              ],
+              colors: [
+                Colors.transparent,
+                Colors.white.withValues(alpha: widget.isDark ? 0.15 : 0.25),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

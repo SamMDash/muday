@@ -3,17 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:logger/logger.dart';
-import 'package:zemen/features/checkout/presentation/screens/payment_method_screen.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_info_section.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
@@ -26,6 +27,7 @@ import 'package:zemen/features/reviews/presentation/review_card.dart';
 import 'package:zemen/shared/models/review.dart' as shared_review;
 import 'package:zemen/features/products/data/models/review.dart'
     as product_review;
+import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -225,7 +227,7 @@ class _EnhancedProductDetailScreenState
               },
               itemBuilder: (context, index) {
                 return CachedNetworkImage(
-                  imageUrl: product.images[index],
+                  imageUrl: normalizeImageUrlForDisplay(product.images[index]),
                   fit: BoxFit.cover,
                   placeholder:
                       (context, url) =>
@@ -342,14 +344,16 @@ class _EnhancedProductDetailScreenState
           // Price
           Row(
             children: [
-              Text(
-                '${product.finalPrice.toStringAsFixed(2)} Birr',
+              PriceDisplay(
+                product.finalPrice,
+                sourceCurrency: product.currency,
                 style: AppDesignSystem.headlineMedium.copyWith(),
               ),
               if (product.discountPercentage > 0) ...[
                 SizedBox(width: AppDesignSystem.spaceSM),
-                Text(
-                  '${product.originalPrice.toStringAsFixed(2)} Birr',
+                PriceDisplay(
+                  product.originalPrice,
+                  sourceCurrency: product.currency,
                   style: AppDesignSystem.bodyMedium.copyWith(
                     decoration: TextDecoration.lineThrough,
                     color: AppDesignSystem.onSurfaceVariant,
@@ -968,6 +972,7 @@ class _EnhancedProductDetailScreenState
       isFreeShipping: true,
       isFastDelivery: true,
       sellerName: 'Premium Electronics Store',
+      sellerPhone: '+1-555-0100',
       isVerifiedSeller: true,
       sellerRating: 4.8,
       sellerReviewCount: 2847,
@@ -1133,6 +1138,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     final isDesktop = screenWidth > 1024;
     final isTablet = screenWidth > 768 && screenWidth <= 1024;
 
+    // Check preview mode
+    final authState = ref.watch(authServiceProvider);
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
+
     return Scaffold(
       body: Padding(
         padding:
@@ -1153,7 +1163,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             final product = snapshot.data!;
 
             return isDesktop
-                ? _buildDesktopLayout(context, product)
+                ? _buildDesktopLayout(context, product, isPreview)
                 : _buildMobileTabletLayout(context, product, isTablet);
           },
         ),
@@ -1173,7 +1183,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
-  Widget _buildDesktopLayout(BuildContext context, Product product) {
+  Widget _buildDesktopLayout(
+    BuildContext context,
+    Product product,
+    bool isPreview,
+  ) {
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -1210,6 +1224,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                         product,
                       ).copyWith(quantity: quantity),
                   shareProductCallback: _shareProduct,
+                  onCallSeller: () => _callSeller(context, product.sellerPhone),
+                  onChatSeller: () => _openChat(context, product),
                 ),
               ),
             ],
@@ -1217,6 +1233,19 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
           const SizedBox(height: 24),
           // "You May Also Like" section
           _buildRelatedProductsSection(Theme.of(context)),
+
+          // Subscription Banner for Preview Mode
+          if (isPreview) ...[
+            const SizedBox(height: 24),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: SubscriptionBanner(
+                title: 'Unlock Full Access',
+                message:
+                    'Subscribe to unlock all features including checkout, wishlist, and personalized recommendations.',
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1244,6 +1273,8 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                     product,
                   ).copyWith(quantity: quantity),
               shareProductCallback: _shareProduct,
+              onCallSeller: () => _callSeller(context, product.sellerPhone),
+              onChatSeller: () => _openChat(context, product),
             ),
             const SizedBox(height: 24),
             _buildRelatedProductsSection(Theme.of(context)),
@@ -1478,7 +1509,9 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                           AppDesignSystem.radiusLG,
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: product.images[index],
+                          imageUrl: normalizeImageUrlForDisplay(
+                            product.images[index],
+                          ),
                           fit: BoxFit.cover,
                           width: double.infinity,
                           placeholder:
@@ -1541,7 +1574,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
               // Modern page indicators
               if (product.images.length > 1)
                 Positioned(
-                  bottom: 20,
+                  bottom: 56,
                   left: 0,
                   right: 0,
                   child: Container(
@@ -1550,7 +1583,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                       vertical: AppDesignSystem.spaceXS,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(
                         AppDesignSystem.radiusFull,
                       ),
@@ -1572,7 +1605,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                             color:
                                 _currentImageIndex == index
                                     ? AppDesignSystem.primary
-                                    : Colors.white.withOpacity(0.5),
+                                    : Colors.white.withValues(alpha: 0.5),
                           ),
                         ),
                       ),
@@ -1582,36 +1615,40 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
 
               // Image counter badge
               Positioned(
-                top: 16,
-                right: 16,
+                bottom: 16,
+                left: 0,
+                right: 0,
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceSM,
-                    vertical: AppDesignSystem.spaceXS,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.7),
-                    borderRadius: BorderRadius.circular(
-                      AppDesignSystem.radiusFull,
+                  alignment: Alignment.center,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDesignSystem.spaceSM,
+                      vertical: AppDesignSystem.spaceXS,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.photo_library,
-                        color: Colors.white,
-                        size: 16,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusFull,
                       ),
-                      SizedBox(width: AppDesignSystem.spaceXS),
-                      Text(
-                        '${_currentImageIndex + 1}/${product.images.length}',
-                        style: AppDesignSystem.labelMedium.copyWith(
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.photo_library,
                           color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                          size: 16,
                         ),
-                      ),
-                    ],
+                        SizedBox(width: AppDesignSystem.spaceXS),
+                        Text(
+                          '${_currentImageIndex + 1}/${product.images.length}',
+                          style: AppDesignSystem.labelMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1625,7 +1662,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   bottom: 0,
                   child: Center(
                     child: Material(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(
                         AppDesignSystem.radiusFull,
                       ),
@@ -1659,7 +1696,7 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                   bottom: 0,
                   child: Center(
                     child: Material(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(
                         AppDesignSystem.radiusFull,
                       ),
@@ -1688,12 +1725,12 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                 ),
               ],
 
-              // Fullscreen button
+              // Back button
               Positioned(
                 top: 16,
                 left: 16,
                 child: Material(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(
                     AppDesignSystem.radiusFull,
                   ),
@@ -1701,15 +1738,11 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
                     borderRadius: BorderRadius.circular(
                       AppDesignSystem.radiusFull,
                     ),
-                    onTap:
-                        () => _openImageGallery(
-                          product.images,
-                          _currentImageIndex,
-                        ),
+                    onTap: () => context.pop(),
                     child: Container(
                       padding: EdgeInsets.all(AppDesignSystem.spaceSM),
                       child: const Icon(
-                        Icons.fullscreen,
+                        Icons.arrow_back,
                         color: Colors.white,
                         size: 20,
                       ),
@@ -2174,6 +2207,58 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     );
   }
 
+  Future<void> _callSeller(BuildContext context, String? phone) async {
+    final authState = ref.read(authServiceProvider);
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
+    if (isPreview) {
+      LoginPromotionalSheet.show(context);
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final trimmed = phone?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Seller phone not available')),
+      );
+      return;
+    }
+    final uri = Uri.parse('tel:$trimmed');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+      return;
+    }
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Could not open phone dialer')),
+    );
+  }
+
+  void _openChat(BuildContext context, Product product) {
+    final authState = ref.read(authServiceProvider);
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
+    if (isPreview) {
+      LoginPromotionalSheet.show(context);
+      return;
+    }
+    final sellerId = product.sellerId?.trim() ?? '';
+    if (sellerId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seller info not available')),
+      );
+      return;
+    }
+    final extra = <String, String>{
+      'sellerId': sellerId,
+      'productName': product.name,
+    };
+    if (product.sellerName?.isNotEmpty == true) {
+      extra['sellerName'] = product.sellerName!;
+    }
+    context.push('/product/${product.id}/chat', extra: extra);
+  }
+
   Widget _buildBottomActionBar(
     BuildContext context,
     ColorScheme colorScheme,
@@ -2183,6 +2268,10 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
     if (MediaQuery.of(context).size.width > 1024) {
       return const SizedBox.shrink();
     }
+
+    final authState = ref.watch(authServiceProvider);
+    final isPreview =
+        !authState.isAuthenticated || authState.pendingRegistrationFee;
 
     return SafeArea(
       child: Container(
@@ -2197,68 +2286,66 @@ ${product.description.length > 100 ? '${product.description.substring(0, 100)}..
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+            if (isPreview) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.lock_outline,
+                      size: 16,
+                      color: AppDesignSystem.warmBrown,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Contact Seller - Members Only',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppDesignSystem.warmBrown,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                icon: const Icon(Icons.shopping_cart),
-                label: const Text('Add to Cart'),
-                onPressed:
-                    product.countInStock > 0
-                        ? () {
-                          final cartItem = ProductGrid.createDefaultCartItem(
-                            product,
-                          ).copyWith(quantity: quantity);
-                          ref
-                              .read(cartProviderNotifier.notifier)
-                              .addToCart(cartItem);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Added to cart')),
-                          );
-                        }
-                        : null,
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.secondary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        isPreview
+                            ? null
+                            : () => _callSeller(context, product.sellerPhone),
+                    icon: Icon(isPreview ? Icons.lock_outline : Icons.call),
+                    label: Text(isPreview ? 'Call - Locked' : 'Call'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppDesignSystem.warmBrown,
+                    ),
+                  ),
                 ),
-                icon: const Icon(Icons.flash_on),
-                label: const Text('Buy Now'),
-                onPressed:
-                    product.countInStock > 0
-                        ? () {
-                          // Create the cart item
-                          final item = ProductGrid.createDefaultCartItem(
-                            product,
-                          ).copyWith(quantity: quantity);
-
-                          // Add to cart
-                          ref
-                              .read(cartProviderNotifier.notifier)
-                              .addToCart(item);
-
-                          // Navigate directly to payment screen
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => PaymentMethodScreen(
-                                    amount: product.price * quantity,
-                                    directCheckout: true,
-                                  ),
-                            ),
-                          );
-                        }
-                        : null,
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        isPreview ? null : () => _openChat(context, product),
+                    icon: Icon(
+                      isPreview
+                          ? Icons.lock_outline
+                          : Icons.chat_bubble_outline,
+                    ),
+                    label: Text(isPreview ? 'Chat - Locked' : 'Chat'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppDesignSystem.warmBrown,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -2358,7 +2445,9 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
               }
 
               return PhotoViewGalleryPageOptions(
-                imageProvider: NetworkImage(widget.images[index]),
+                imageProvider: NetworkImage(
+                  normalizeImageUrlForDisplay(widget.images[index]),
+                ),
                 initialScale: PhotoViewComputedScale.contained,
                 minScale: PhotoViewComputedScale.contained * 0.8,
                 maxScale: PhotoViewComputedScale.covered * 2,

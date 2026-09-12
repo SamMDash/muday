@@ -6,7 +6,7 @@ import '../../../../../shared/services/logger_service.dart';
 
 /// CatalogNavigation displays hierarchical category navigation for products.
 /// Uses LoggerService for error handling.
-class CatalogNavigation extends ConsumerWidget {
+class CatalogNavigation extends ConsumerStatefulWidget {
   final List<CatalogItem> categories;
   final bool showTertiaryCategories;
 
@@ -15,20 +15,71 @@ class CatalogNavigation extends ConsumerWidget {
     required this.categories,
     this.showTertiaryCategories = true,
   });
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CatalogNavigation> createState() => _CatalogNavigationState();
+}
+
+class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
+  final ScrollController _scrollController = ScrollController();
+  final Map<String, GlobalKey> _itemKeys = {};
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in widget.categories) {
+      _itemKeys[c.name] = GlobalKey();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant CatalogNavigation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Ensure keys exist for any new categories
+    for (final c in widget.categories) {
+      _itemKeys.putIfAbsent(c.name, () => GlobalKey());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToSelected(String? name) {
+    if (name == null) return;
+    final key = _itemKeys[name];
+    if (key == null) return;
+    final ctx = key.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 300),
+      alignment: 0.5,
+      curve: Curves.easeOutQuart,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedSecondaryCategory = ref.watch(
       selectedSecondaryCategoryProvider,
     );
 
+    // Keep the selected item centered when it changes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToSelected(selectedSecondaryCategory);
+    });
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Secondary Categories (Current Implementation)
+        // Secondary Categories (modernized)
         _buildSecondaryCategories(context, ref),
 
         // Tertiary Categories
-        if (showTertiaryCategories && selectedSecondaryCategory != null)
+        if (widget.showTertiaryCategories && selectedSecondaryCategory != null)
           _buildTertiaryCategories(context, ref),
       ],
     );
@@ -36,19 +87,16 @@ class CatalogNavigation extends ConsumerWidget {
 
   Widget _buildSecondaryCategories(BuildContext context, WidgetRef ref) {
     return Container(
-      height: 32, // Further reduced height for tighter spacing
-      margin: const EdgeInsets.symmetric(
-        vertical: 4,
-      ), // Reduced vertical margin
+      height: 48,
+      margin: const EdgeInsets.symmetric(vertical: 8),
       child: SingleChildScrollView(
+        controller: _scrollController,
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-        ), // Reduced horizontal padding
-        physics: const BouncingScrollPhysics(), // Smoother scrolling
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        physics: const BouncingScrollPhysics(),
         child: Row(
           children:
-              categories.asMap().entries.map((entry) {
+              widget.categories.asMap().entries.map((entry) {
                 final category = entry.value;
                 final selectedSecondaryCategory = ref.watch(
                   selectedSecondaryCategoryProvider,
@@ -58,30 +106,36 @@ class CatalogNavigation extends ConsumerWidget {
                     category.name.toLowerCase();
 
                 return Padding(
-                  padding: const EdgeInsets.only(
-                    right: 8,
-                  ), // Reduced gap between items
-                  child: _buildModernCategoryChip(
-                    context,
-                    category,
-                    isSelected,
-                    () {
-                      try {
-                        ref
-                            .read(selectedSecondaryCategoryProvider.notifier)
-                            .selectSecondaryCategory(category.name);
-                        // Clear tertiary selection when secondary changes
-                        ref
-                            .read(selectedTertiaryCategoryProvider.notifier)
-                            .clearSelection();
-                      } catch (e, stack) {
-                        LoggerService.logError(
-                          'CatalogNavigation: Error selecting secondary category',
-                          error: e,
-                          stackTrace: stack,
-                        );
-                      }
-                    },
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Container(
+                    key: _itemKeys[category.name],
+                    child: _buildModernCategoryChip(
+                      context,
+                      category,
+                      isSelected,
+                      () {
+                        try {
+                          ref
+                              .read(selectedSecondaryCategoryProvider.notifier)
+                              .selectSecondaryCategory(category.name);
+                          // Clear tertiary selection when secondary changes
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .clearSelection();
+
+                          // After selecting, bring it into view
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            _scrollToSelected(category.name);
+                          });
+                        } catch (e, stack) {
+                          LoggerService.logError(
+                            'CatalogNavigation: Error selecting secondary category',
+                            error: e,
+                            stackTrace: stack,
+                          );
+                        }
+                      },
+                    ),
                   ),
                 );
               }).toList(),
@@ -113,21 +167,28 @@ class CatalogNavigation extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(24), // More rounded
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ), // Reduced padding for tighter spacing
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
-                    color:
+                    color: isSelected ? Colors.black : Colors.transparent,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow:
                         isSelected
-                            ? Colors.black.withValues(alpha: 0.05)
-                            : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24),
+                            ? [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                            : null,
                     border: Border.all(
                       color:
                           isSelected
-                              ? Colors.black.withValues(alpha: 0.2)
+                              ? Colors.black.withValues(alpha: 0.12)
                               : (hasFocus
-                                  ? Colors.black.withValues(alpha: 0.1)
+                                  ? Colors.black.withValues(alpha: 0.06)
                                   : Colors.transparent),
                       width: 1,
                     ),
@@ -138,15 +199,15 @@ class CatalogNavigation extends ConsumerWidget {
                     style: TextStyle(
                       color:
                           isSelected
-                              ? Colors.black
+                              ? Colors.white
                               : (hasFocus
-                                  ? Colors.black.withValues(alpha: 0.8)
-                                  : Colors.black.withValues(alpha: 0.6)),
+                                  ? Colors.black.withValues(alpha: 0.85)
+                                  : Colors.black.withValues(alpha: 0.7)),
                       fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w500,
-                      fontSize: 14, // Slightly larger
-                      letterSpacing: 0.25, // Better letter spacing
-                      height: 1.2, // Better line height
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 14,
+                      letterSpacing: 0.25,
+                      height: 1.2,
                     ),
                     child: Text(
                       category.name,

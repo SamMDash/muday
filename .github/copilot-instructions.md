@@ -1,10 +1,56 @@
+## AI Agent Instructions — Zemen (concise)
+
+Purpose: get an AI coding agent productive fast. Keep edits small, precise, and repository-aware.
+
+**Project snapshot**
+- Flutter app with feature-first, clean architecture: `lib/features/*`, `lib/core/*`, `lib/shared/*`.
+- Key stacks: Riverpod, GoRouter, Firebase, Stripe.
+
+**Critical editing rules (must follow)**
+- Make only small, atomic edits (<= 100 lines). Prefer updating existing files over creating new ones.
+- Run `flutter analyze lib/shared/ --fatal-infos` before/after changes.
+- Preserve `AppDesignSystem` usage (see `lib/core/design/app_design_system.dart`).
+- Replace `DesignSystem` if encountered; use `AppDesignSystem` APIs.
+
+**Where to look first (examples)**
+- Auth: `lib/features/auth/services/auth_service.dart` (auth provider patterns).
+- Routing: `main.dart` + GoRouter route definitions.
+- Shared navigation helper: `lib/shared/services/navigation_service.dart`.
+- Tests: `test/` and `integration_test/user_flow_test.dart` (tests often need `TestWidgetsFlutterBinding.ensureInitialized()`).
+
+**Build / test / run commands**
+- Static analysis: `flutter analyze lib/shared/ --fatal-infos` (VS Code task provided).
+- Unit tests: `flutter test` (ensure test bindings are initialized).
+- Local run: `flutter run` or `flutter run -d chrome` for web development.
+
+**Repository conventions**
+- Feature module layout: `data/`, `presentation/`, `services/`, `utils/` under each feature.
+- State via Riverpod: prefer `Provider`/`StateNotifierProvider` and `ref.watch()` in `ConsumerWidget`.
+- No `print()` in production code — use the project's `Logger`/`LoggerConfig`.
+- Step edits: list intended files & rationale in a short PR body.
+
+**Integration & infra notes**
+- Firebase initialized in `main.dart` — be careful changing boot sequence.
+- Payment flow uses Stripe; routes live under `features/checkout` and `/checkout/*` paths.
+
+**When you must change tests or CI**
+- If tests fail due to missing bindings, add `TestWidgetsFlutterBinding.ensureInitialized()` at test top.
+- Do not modify CI workflows unless explicitly asked; document changes in PR.
+
+**Safety & scope**
+- Do not attempt large refactors across many files in one patch. Break into sequenced PRs.
+- If a fix requires updating many packages or major refactors, create an RFC issue and request human approval.
+
+If anything above is unclear or you want the more verbose original doc re-included, say which sections to expand.
+
+Last updated: Nov 2025
 # AI Agent Instructions for Zemen Flutter E-commerce App
 
 ## 🎯 Project Identity & Context
 
 **Zemen** is a production-grade Flutter e-commerce application featuring:
 - **Architecture**: Clean architecture with feature-based organization
-- **Scale**: Enterprise-level with 130+ packages and comprehensive Docker infrastructure  
+- **Scale**: Enterprise-level with 130+ packages
 - **Stack**: Flutter + Riverpod + GoRouter + Firebase + Stripe
 - **Platform**: Cross-platform (iOS, Android, Web) with responsive Material 3 design
 
@@ -159,30 +205,6 @@ Routes defined in `main.dart` using GoRouter with these key patterns:
 - **API Caching**: 1-hour expiration for product data
 - **Performance**: Lazy loading with pagination (defaultPageSize: 10)
 
-## 🐳 Docker Development Environment
-
-**CRITICAL**: This project requires Docker for full functionality
-
-### Essential Commands (PowerShell)
-```powershell
-# Development workflow
-.\scripts\build.sh && .\scripts\run.sh
-
-# Container management  
-.\scripts\logs.sh      # View container logs
-.\scripts\stop.sh      # Stop all services
-.\scripts\restart.sh   # Restart services
-
-# Production deployment
-docker-compose -f docker-compose.prod.yml up -d
-```
-
-### Multi-Service Architecture
-- **Profiles**: Use `--profile with-database` and `--profile with-redis` for full stack
-- **Services**: App container + PostgreSQL + Redis + Nginx + Traefik
-- **Security**: Production-grade security headers and SSL termination
-- **Monitoring**: Integrated logging and health checks
-
 ## ✅ Code Quality & Standards
 
 ### Mandatory Pre-Commit Checks
@@ -264,7 +286,6 @@ docker-compose -f docker-compose.prod.yml up -d
 - [ ] Includes unit/widget tests
 - [ ] No print() statements in production code
 - [ ] Passes all lint checks
-- [ ] Compatible with Docker environment
 
 ### Performance Considerations
 - **Image Loading**: Use cached_network_image with proper error handling

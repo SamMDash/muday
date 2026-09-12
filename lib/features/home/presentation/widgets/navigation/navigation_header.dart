@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../products/presentation/screens/search_screen.dart';
@@ -185,6 +186,9 @@ class CustomSliverAppBar extends StatelessWidget {
   /// Callback to notify when scroll state changes
   final ValueChanged<bool> onScroll;
 
+  /// Callback when history is tapped
+  final VoidCallback? onHistoryTap;
+
   /// Whether to show the history button
   final bool showHistoryButton;
 
@@ -194,6 +198,7 @@ class CustomSliverAppBar extends StatelessWidget {
   const CustomSliverAppBar({
     super.key,
     required this.onScroll,
+    this.onHistoryTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -238,7 +243,9 @@ class CustomSliverAppBar extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: () {
-                // History functionality
+                if (onHistoryTap != null) {
+                  onHistoryTap!();
+                }
               },
               borderRadius: BorderRadius.circular(8),
               child: Padding(
@@ -262,6 +269,7 @@ class StickyResponsiveNavigationDelegate
   final TabController tabController;
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
+  final VoidCallback? onHistoryTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -269,6 +277,7 @@ class StickyResponsiveNavigationDelegate
     required this.tabController,
     this.onTabChanged,
     this.onNotificationTap,
+    this.onHistoryTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -287,6 +296,7 @@ class StickyResponsiveNavigationDelegate
         tabController: tabController,
         onTabChanged: onTabChanged,
         onNotificationTap: onNotificationTap,
+        onHistoryTap: onHistoryTap,
         showHistoryButton: showHistoryButton,
         isScrolled: currentlyScrolled, // Pass the scroll state
       ),
@@ -525,6 +535,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
   final TabController tabController;
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
+  final VoidCallback? onHistoryTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -533,6 +544,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
     required this.tabController,
     this.onTabChanged,
     this.onNotificationTap,
+    this.onHistoryTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -547,6 +559,7 @@ class ResponsiveNavigationHeader extends StatelessWidget {
         tabController: tabController,
         onTabChanged: onTabChanged,
         onNotificationTap: onNotificationTap,
+        onHistoryTap: onHistoryTap,
         showHistoryButton: showHistoryButton,
         isScrolled: isScrolled,
       );
@@ -565,14 +578,12 @@ class ResponsiveNavigationHeader extends StatelessWidget {
                 ), // Reduced vertical padding
                 child: AnimatedSearchBarWithHistory(
                   isScrolled: isScrolled,
+                  onHistoryTap: onHistoryTap,
                   child: CustomSearchBar(
                     onNotificationTap: onNotificationTap,
                     showHistoryButton: showHistoryButton,
                     isScrolled: isScrolled,
                   ),
-                  onHistoryTap: () {
-                    // Handle history tap
-                  },
                 ),
               ),
             ),
@@ -595,6 +606,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   final TabController tabController;
   final Function(int)? onTabChanged;
   final VoidCallback? onNotificationTap;
+  final VoidCallback? onHistoryTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -603,6 +615,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     required this.tabController,
     this.onTabChanged,
     this.onNotificationTap,
+    this.onHistoryTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -719,14 +732,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               ), // Reduced padding
               child: AnimatedSearchBarWithHistory(
                 isScrolled: isScrolled,
+                onHistoryTap: onHistoryTap,
                 child: CustomSearchBar(
                   onNotificationTap: onNotificationTap,
                   showHistoryButton: showHistoryButton,
                   isScrolled: isScrolled,
                 ),
-                onHistoryTap: () {
-                  // Handle history tap
-                },
               ),
             ),
           ),
@@ -738,7 +749,14 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
             child: Wrap(
               spacing: 2, // Reduced horizontal space between icons
               children: [
-                _buildCoolIconButton(Icons.history_outlined),
+                _buildCoolIconButton(
+                  Icons.history_outlined,
+                  onTap:
+                      onHistoryTap ??
+                      () {
+                        context.push('/orders');
+                      },
+                ),
                 _buildCoolIconButton(Icons.person_outline),
                 _buildCoolIconButton(Icons.favorite_border),
                 _buildCoolIconButton(Icons.shopping_bag_outlined),
@@ -751,16 +769,14 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
   }
 
   // Helper method to create cool styled icon buttons
-  Widget _buildCoolIconButton(IconData icon) {
+  Widget _buildCoolIconButton(IconData icon, {VoidCallback? onTap}) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
       child: Material(
         color: AppDesignSystem.surface, // Ensure white background
         child: InkWell(
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-          onTap: () {
-            // Handle icon action based on icon type
-          },
+          onTap: onTap,
           hoverColor: AppDesignSystem.surfaceVariant,
           focusColor: AppDesignSystem.surfaceVariant,
           splashColor: AppDesignSystem.primary.withValues(alpha: 0.08),

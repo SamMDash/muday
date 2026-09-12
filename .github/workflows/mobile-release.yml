@@ -25,16 +25,32 @@ on:
         - production
 
 env:
-  FLUTTER_VERSION: '3.24.3'
+  FLUTTER_VERSION: '3.41.3'
   JAVA_VERSION: '17'
   XCODE_VERSION: '15.2'
 
 jobs:
+  release-readiness:
+    name: Release Readiness Check
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Validate release inputs
+      run: |
+        PLATFORM="${{ github.event.inputs.platform || 'both' }}"
+        RELEASE_TYPE="${{ github.event.inputs.release_type || 'internal' }}"
+        echo "Platform: ${PLATFORM}"
+        echo "Release type: ${RELEASE_TYPE}"
+
   # Android Release
   android-release:
     name: Android Release
     runs-on: ubuntu-latest
-    if: github.event.inputs.platform == 'android' || github.event.inputs.platform == 'both' || github.event_name == 'release'
+    needs: release-readiness
+    if: github.event_name == 'release' || github.event.inputs.platform == 'android' || github.event.inputs.platform == 'both' || github.event.inputs.platform == ''
     
     steps:
     - name: Checkout code
@@ -152,7 +168,8 @@ jobs:
   ios-release:
     name: iOS Release
     runs-on: macos-latest
-    if: github.event.inputs.platform == 'ios' || github.event.inputs.platform == 'both' || github.event_name == 'release'
+    needs: release-readiness
+    if: github.event_name == 'release' || github.event.inputs.platform == 'ios' || github.event.inputs.platform == 'both' || github.event.inputs.platform == ''
     
     steps:
     - name: Checkout code
@@ -262,6 +279,8 @@ jobs:
     
     steps:
     - name: Send release notification
+      if: vars.SLACK_WEBHOOK != ''
+      continue-on-error: true
       uses: 8398a7/action-slack@v3
       with:
         status: custom
@@ -304,8 +323,8 @@ jobs:
           });
           
           const updatedBody = release.data.body + '\n\n## Mobile App Status\n' +
-            '- Android: ${{ needs.android-release.result || "Skipped" }}\n' +
-            '- iOS: ${{ needs.ios-release.result || "Skipped" }}';
+            '- Android: ${{ needs.android-release.result || 'Skipped' }}\n' +
+            '- iOS: ${{ needs.ios-release.result || 'Skipped' }}';
             
           await github.rest.repos.updateRelease({
             owner: context.repo.owner,

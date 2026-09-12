@@ -93,6 +93,12 @@ class ProductService {
   ) async {
     final queryParams = params.toQueryParameters();
 
+    // Add a cache-busting query value when cache is disabled.
+    // This avoids stale server-side cached list responses.
+    if (!params.useCache) {
+      queryParams['_ts'] = DateTime.now().millisecondsSinceEpoch.toString();
+    }
+
     return await _httpHelper.performGetRequest(
       endpoint: '/products',
       queryParameters: queryParams,
@@ -1092,7 +1098,7 @@ class ProductService {
   /// Get all available main categories
   Future<List<String>> getMainCategories({bool useCache = true}) async {
     try {
-      final uri = Uri.parse('$baseUrl/products/main-categories');
+      final uri = Uri.parse('$baseUrl/products/brands');
 
       if (useCache) {
         final cachedData = await _getCachedData(uri.toString());
@@ -1111,7 +1117,14 @@ class ProductService {
         if (useCache) {
           await _cacheData(uri.toString(), data);
         }
-        return (data as List).map((item) => item.toString()).toList();
+
+        if (data is List) {
+          return data.map((item) => item.toString()).toList();
+        }
+        if (data is Map<String, dynamic> && data['data'] is List) {
+          return (data['data'] as List).map((item) => item.toString()).toList();
+        }
+        return [];
       } else {
         logger.e('Failed to load main categories: ${response.statusCode}');
         throw Exception('Failed to load main categories');
@@ -1122,33 +1135,103 @@ class ProductService {
     }
   }
 
+  /// Get brand to categories map.
+  Future<Map<String, List<String>>> getBrandCategoryMap({
+    bool useCache = true,
+  }) async {
+    try {
+      final uri = Uri.parse('$baseUrl/products/brand-category-map');
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData is Map<String, dynamic>) {
+          return cachedData.map(
+            (key, value) => MapEntry(
+              key,
+              (value as List<dynamic>).map((e) => e.toString()).toList(),
+            ),
+          );
+        }
+      }
+
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
+        }
+
+        if (data is Map<String, dynamic>) {
+          return data.map(
+            (key, value) => MapEntry(
+              key,
+              (value as List<dynamic>).map((e) => e.toString()).toList(),
+            ),
+          );
+        }
+      }
+
+      return {};
+    } catch (e) {
+      logger.e('Error fetching brand-category map: $e');
+      return {};
+    }
+  }
+
   /// Get all available categories for a specific brand from the catalog service
   Future<List<String>> getSubCategories({
     String? brand,
     bool useCache = true,
   }) async {
     try {
-      // Use NavigationService to get categories for the brand
-      if (brand != null && brand.isNotEmpty) {
-        final categories = await NavigationService.getSecondaryCategories(
-          brand,
-        );
-        return categories.map((cat) => cat.name).toList();
-      } else {
-        // If no brand specified, get all brands' categories
-        final brands =
-            await NavigationService.getPrimaryCategoryNavigationItems();
-        final allCategories = <String>{};
+      if (brand == null || brand.trim().isEmpty) {
+        return [];
+      }
 
-        for (final brandItem in brands) {
-          final categories = await NavigationService.getSecondaryCategories(
-            brandItem.name,
-          );
-          allCategories.addAll(categories.map((cat) => cat.name));
+      final uri = Uri.parse(
+        '$baseUrl/products/categories',
+      ).replace(queryParameters: {'brand': brand});
+
+      if (useCache) {
+        final cachedData = await _getCachedData(uri.toString());
+        if (cachedData != null) {
+          if (cachedData is List) {
+            return cachedData.map((item) => item.toString()).toList();
+          }
+          if (cachedData is Map<String, dynamic> &&
+              cachedData['data'] is List) {
+            return (cachedData['data'] as List)
+                .map((item) => item.toString())
+                .toList();
+          }
+        }
+      }
+
+      final response = await _client.get(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (useCache) {
+          await _cacheData(uri.toString(), data);
         }
 
-        return allCategories.toList();
+        if (data is List) {
+          return data.map((item) => item.toString()).toList();
+        }
+        if (data is Map<String, dynamic> && data['data'] is List) {
+          return (data['data'] as List).map((item) => item.toString()).toList();
+        }
+        return [];
       }
+
+      throw Exception('Failed to load categories for brand');
     } catch (e) {
       logger.e('Error fetching categories: $e');
       rethrow;

@@ -75,18 +75,19 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
       child: ChoiceChip(
         label: Text(
           category,
-          style: isSelected
-              ? widget.selectedStyle?.copyWith(color: Colors.white) ??
-                  TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  )
-              : widget.unselectedStyle ??
-                  TextStyle(
-                    fontSize: 14,
-                    color: theme.textTheme.bodyLarge?.color,
-                  ),
+          style:
+              isSelected
+                  ? widget.selectedStyle?.copyWith(color: Colors.white) ??
+                      TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      )
+                  : widget.unselectedStyle ??
+                      TextStyle(
+                        fontSize: 14,
+                        color: theme.textTheme.bodyLarge?.color,
+                      ),
         ),
         selected: isSelected,
         onSelected: (_) => _handleCategorySelect(category),
@@ -94,9 +95,10 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
         selectedColor: theme.primaryColor,
         shape: StadiumBorder(
           side: BorderSide(
-            color: isSelected
-                ? theme.primaryColor
-                : theme.dividerColor.withAlpha((0.5 * 255).toInt()),
+            color:
+                isSelected
+                    ? theme.primaryColor
+                    : theme.dividerColor.withAlpha((0.5 * 255).toInt()),
           ),
         ),
       ),
@@ -123,11 +125,12 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
             ),
             child: Icon(Icons.chevron_left, color: theme.primaryColor),
           ),
-          onPressed: () => _scrollController.animateTo(
-            _scrollController.offset - 100,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          ),
+          onPressed:
+              () => _scrollController.animateTo(
+                _scrollController.offset - 100,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              ),
           tooltip: 'Scroll left',
         ),
         const SizedBox(width: 4),
@@ -146,11 +149,12 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
             ),
             child: Icon(Icons.chevron_right, color: theme.primaryColor),
           ),
-          onPressed: () => _scrollController.animateTo(
-            _scrollController.offset + 100,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          ),
+          onPressed:
+              () => _scrollController.animateTo(
+                _scrollController.offset + 100,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              ),
           tooltip: 'Scroll right',
         ),
       ],
@@ -165,49 +169,49 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
         ],
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: _isLoading
-          ? Center(child: CircularProgressIndicator())
-          : _errorMessage != null
+      child:
+          _isLoading
+              ? Center(child: CircularProgressIndicator())
+              : _errorMessage != null
               ? GestureDetector(
-                  onTap: _loadCategories,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
+                onTap: _loadCategories,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      _errorMessage!,
+                      style: TextStyle(color: theme.colorScheme.error),
                     ),
                   ),
-                )
+                ),
+              )
               : Row(
-                  children: [
-                    _buildScrollControls(),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        scrollDirection: Axis.horizontal,
-                        physics: BouncingScrollPhysics(),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Row(
-                            children: categories
-                                .map((category) => _buildCategoryChip(category))
-                                .toList(),
-                          ),
+                children: [
+                  _buildScrollControls(),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      scrollDirection: Axis.horizontal,
+                      physics: BouncingScrollPhysics(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Row(
+                          children:
+                              categories
+                                  .map(
+                                    (category) => _buildCategoryChip(category),
+                                  )
+                                  .toList(),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
     );
   }
 }

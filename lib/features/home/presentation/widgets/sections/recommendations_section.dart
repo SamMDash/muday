@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/cart/services/recommendations_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 
 /// RecommendationsSection displays personalized product recommendations
 class RecommendationsSection extends ConsumerStatefulWidget {
@@ -60,29 +60,6 @@ class _RecommendationsSectionState
     }
 
     final isMobile = AppDesignSystem.isMobile(context);
-
-    if (_isLoading) {
-      return Container(
-        margin: EdgeInsets.symmetric(
-          horizontal: AppDesignSystem.getResponsiveValue(
-            context,
-            mobile: AppDesignSystem.spaceLG,
-            tablet: AppDesignSystem.spaceXL,
-            desktop: AppDesignSystem.space2XL,
-          ),
-          vertical: AppDesignSystem.spaceMD,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context, isMobile),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            _buildLoadingGrid(context, isMobile),
-          ],
-        ),
-      );
-    }
-
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: AppDesignSystem.getResponsiveValue(
@@ -101,8 +78,14 @@ class _RecommendationsSectionState
 
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Recommendations grid
-          _buildRecommendationsGrid(context, recommendedProducts, isMobile),
+          // Recommendations grid (centralized responsive system)
+          ProductSection(
+            products: recommendedProducts,
+            isLoading: _isLoading,
+            heroTagPrefix: 'recommended_home',
+            maxItems: recommendedProducts.length,
+            emptyMessage: 'No recommendations available',
+          ),
         ],
       ),
     );
@@ -128,71 +111,6 @@ class _RecommendationsSectionState
     recommended.addAll(recent.take(4));
 
     return recommended.take(8).toList();
-  }
-
-  Widget _buildLoadingGrid(BuildContext context, bool isMobile) {
-    final crossAxisCount = isMobile ? 2 : 4;
-    final spacing = AppDesignSystem.spaceMD;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
-        childAspectRatio: 0.75,
-      ),
-      itemCount: 8, // Show 8 loading placeholders
-      itemBuilder: (context, index) {
-        return Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(
-              color: AppDesignSystem.outline.withValues(alpha: 0.1),
-            ),
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                flex: 3,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surfaceVariant,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppDesignSystem.radiusMD),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        height: 12,
-                        width: double.infinity,
-                        color: AppDesignSystem.surfaceVariant,
-                      ),
-                      SizedBox(height: AppDesignSystem.spaceXS),
-                      Container(
-                        height: 10,
-                        width: 60,
-                        color: AppDesignSystem.surfaceVariant,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   Widget _buildHeader(BuildContext context, bool isMobile) {
@@ -259,136 +177,5 @@ class _RecommendationsSectionState
         ),
       ],
     );
-  }
-
-  Widget _buildRecommendationsGrid(
-    BuildContext context,
-    List<dynamic> products,
-    bool isMobile,
-  ) {
-    final crossAxisCount = isMobile ? 2 : 4;
-    final spacing = AppDesignSystem.spaceMD;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
-        childAspectRatio:
-            0.6, // Reduced to match product grid for consistent card heights
-      ),
-      itemCount: products.length,
-      itemBuilder: (context, index) {
-        return _buildProductCard(context, products[index], isMobile);
-      },
-    );
-  }
-
-  Widget _buildProductCard(
-    BuildContext context,
-    dynamic product,
-    bool isMobile,
-  ) {
-    return Stack(
-      children: [
-        // Use ProductCard as the base
-        ProductCard.fromProduct(
-          product: product,
-          onPress: () {
-            try {
-              if (product.id != null) {
-                context.go('/product/${product.id}');
-              }
-            } catch (e, stack) {
-              LoggerService.logError(
-                'RecommendationsSection: Error navigating to product',
-                error: e,
-                stackTrace: stack,
-              );
-            }
-          },
-          showTrustIndicators: true,
-          showSellerInfo: false,
-        ),
-
-        // Recommendation badge overlay
-        Positioned(
-          top: AppDesignSystem.spaceXS,
-          left: AppDesignSystem.spaceXS,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceXS,
-              vertical: 2,
-            ),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.tertiary,
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.thumb_up,
-                  size: 12,
-                  color: AppDesignSystem.onPrimary,
-                ),
-                SizedBox(width: 2),
-                Text(
-                  'Recommended',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.onPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // Recommendation reason overlay at bottom
-        Positioned(
-          bottom: AppDesignSystem.spaceXS,
-          left: AppDesignSystem.spaceXS,
-          right: AppDesignSystem.spaceXS,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceXS,
-              vertical: 2,
-            ),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-            ),
-            child: Text(
-              _getRecommendationReason(product),
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.tertiary,
-                fontStyle: FontStyle.italic,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  String _getRecommendationReason(dynamic product) {
-    final rating = product.rating ?? 0;
-    final numReviews = product.numReviews ?? 0;
-
-    if (rating >= 4.8 && numReviews >= 50) {
-      return 'Highly rated by customers';
-    } else if (rating >= 4.5) {
-      return 'Popular choice';
-    } else if (numReviews >= 20) {
-      return 'Trending now';
-    } else {
-      return 'New arrival';
-    }
   }
 }

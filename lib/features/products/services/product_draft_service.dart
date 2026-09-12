@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/foundation.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
 /// Service for managing product drafts with local storage
 class ProductDraftService {
@@ -37,8 +37,8 @@ class ProductDraftService {
       await prefs.setString(_lastDraftKey, jsonEncode(draft.toJson()));
 
       return true;
-    } catch (e) {
-      debugPrint('Error saving draft: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error saving draft', e, stackTrace);
       return false;
     }
   }
@@ -55,8 +55,8 @@ class ProductDraftService {
       return draftList
           .map((json) => ProductDraft.fromJson(json as Map<String, dynamic>))
           .toList();
-    } catch (e) {
-      debugPrint('Error loading drafts: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error loading drafts', e, stackTrace);
       return [];
     }
   }
@@ -80,8 +80,8 @@ class ProductDraftService {
       if (draftJson == null) return null;
 
       return ProductDraft.fromJson(jsonDecode(draftJson));
-    } catch (e) {
-      debugPrint('Error loading last draft: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error loading last draft', e, stackTrace);
       return null;
     }
   }
@@ -97,8 +97,8 @@ class ProductDraftService {
       await prefs.setString(_draftKey, jsonEncode(draftJsonList));
 
       return true;
-    } catch (e) {
-      debugPrint('Error deleting draft: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error deleting draft', e, stackTrace);
       return false;
     }
   }
@@ -110,8 +110,8 @@ class ProductDraftService {
       await prefs.remove(_draftKey);
       await prefs.remove(_lastDraftKey);
       return true;
-    } catch (e) {
-      debugPrint('Error clearing drafts: $e');
+    } catch (e, stackTrace) {
+      AppLogger.error('Error clearing drafts', e, stackTrace);
       return false;
     }
   }

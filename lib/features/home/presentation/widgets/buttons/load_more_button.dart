@@ -22,12 +22,12 @@ class LoadMoreButton extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: isDesktop ? 600 : (isTablet ? 400 : double.infinity),
+          maxWidth: isDesktop ? 480 : (isTablet ? 360 : 300),
         ),
         child: Container(
           padding: EdgeInsets.symmetric(
             horizontal:
-                isMobile ? AppDesignSystem.spaceMD : AppDesignSystem.spaceLG,
+                isMobile ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
             vertical: AppDesignSystem.spaceXS,
           ),
           child: Semantics(
@@ -36,7 +36,7 @@ class LoadMoreButton extends StatelessWidget {
             label: 'Load more products',
             child: AnimatedSwitcher(
               duration: AppDesignSystem.animationFast,
-              child: ElevatedButton(
+              child: OutlinedButton(
                 key: ValueKey<bool>(isLoading),
                 onPressed:
                     isLoading
@@ -52,10 +52,12 @@ class LoadMoreButton extends StatelessWidget {
                             );
                           }
                         },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.primary,
-                  disabledBackgroundColor: AppDesignSystem.surfaceVariant,
-                  foregroundColor: AppDesignSystem.onPrimary,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppDesignSystem.surfaceVariant,
+                  foregroundColor: AppDesignSystem.primary,
+                  side: BorderSide(
+                    color: AppDesignSystem.primary.withValues(alpha: 0.12),
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(
                       AppDesignSystem.radiusFull,
@@ -63,8 +65,9 @@ class LoadMoreButton extends StatelessWidget {
                   ),
                   padding: EdgeInsets.symmetric(
                     vertical: AppDesignSystem.spaceXS,
+                    horizontal: AppDesignSystem.spaceMD,
                   ),
-                  minimumSize: Size(double.infinity, isMobile ? 36 : 40),
+                  minimumSize: Size(double.infinity, isMobile ? 34 : 36),
                 ),
                 child:
                     isLoading
@@ -72,15 +75,15 @@ class LoadMoreButton extends StatelessWidget {
                           width: isMobile ? 14 : 16,
                           height: isMobile ? 14 : 16,
                           child: CircularProgressIndicator(
-                            color: AppDesignSystem.onPrimary,
+                            color: AppDesignSystem.primary,
                             strokeWidth: 2,
                           ),
                         )
                         : Text(
                           "Load more",
-                          style: AppDesignSystem.bodyLarge.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.onPrimary,
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppDesignSystem.primary,
                           ),
                         ),
               ),

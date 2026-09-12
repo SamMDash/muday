@@ -147,6 +147,8 @@ class _ReviewCardState extends State<ReviewCard> {
       return;
     }
 
+    if (!mounted) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder:

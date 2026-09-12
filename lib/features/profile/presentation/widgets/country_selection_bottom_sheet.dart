@@ -9,10 +9,12 @@ class CountrySelectionBottomSheet extends StatefulWidget {
   });
 
   @override
-  CountrySelectionBottomSheetState createState() => CountrySelectionBottomSheetState();
+  CountrySelectionBottomSheetState createState() =>
+      CountrySelectionBottomSheetState();
 }
 
-class CountrySelectionBottomSheetState extends State<CountrySelectionBottomSheet> {
+class CountrySelectionBottomSheetState
+    extends State<CountrySelectionBottomSheet> {
   final List<String> _countries = [
     'Afghanistan',
     'Åland Islands',
@@ -36,9 +38,13 @@ class CountrySelectionBottomSheetState extends State<CountrySelectionBottomSheet
 
   void _filterCountries(String query) {
     setState(() {
-      _filteredCountries = _countries
-          .where((country) => country.toLowerCase().contains(query.toLowerCase()))
-          .toList();
+      _filteredCountries =
+          _countries
+              .where(
+                (country) =>
+                    country.toLowerCase().contains(query.toLowerCase()),
+              )
+              .toList();
     });
   }
 
@@ -71,13 +77,15 @@ class CountrySelectionBottomSheetState extends State<CountrySelectionBottomSheet
             ),
           ),
           const SizedBox(height: 16),
-          Expanded( // Ensures the list is scrollable
+          Expanded(
+            // Ensures the list is scrollable
             child: ListView.builder(
               itemCount: _filteredCountries.length,
               itemBuilder: (context, index) {
                 return ListTile(
                   title: Text(_filteredCountries[index]),
-                  onTap: () => widget.onCountrySelected(_filteredCountries[index]),
+                  onTap:
+                      () => widget.onCountrySelected(_filteredCountries[index]),
                 );
               },
             ),

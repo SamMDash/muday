@@ -42,31 +42,28 @@ class TrustIndicators extends StatelessWidget {
       spacing: AppDesignSystem.spaceSM,
       runSpacing: AppDesignSystem.spaceXS,
       children: [
-        if (isVerified) _buildTrustBadge(
-          'Verified',
-          Icons.verified,
-          AppDesignSystem.success,
-        ),
-        if (rating >= 4.0) _buildTrustBadge(
-          '${rating.toStringAsFixed(1)}★',
-          Icons.star,
-          AppDesignSystem.warning,
-        ),
-        if (completedOrders >= 100) _buildTrustBadge(
-          '${_formatNumber(completedOrders)} orders',
-          Icons.shopping_bag,
-          AppDesignSystem.info,
-        ),
-        if (hasReturnPolicy) _buildTrustBadge(
-          'Returns',
-          Icons.assignment_return,
-          AppDesignSystem.primary,
-        ),
-        if (hasSecurePayment) _buildTrustBadge(
-          'Secure',
-          Icons.security,
-          AppDesignSystem.success,
-        ),
+        if (isVerified)
+          _buildTrustBadge('Verified', Icons.verified, AppDesignSystem.success),
+        if (rating >= 4.0)
+          _buildTrustBadge(
+            '${rating.toStringAsFixed(1)}★',
+            Icons.star,
+            AppDesignSystem.warning,
+          ),
+        if (completedOrders >= 100)
+          _buildTrustBadge(
+            '${_formatNumber(completedOrders)} orders',
+            Icons.shopping_bag,
+            AppDesignSystem.info,
+          ),
+        if (hasReturnPolicy)
+          _buildTrustBadge(
+            'Returns',
+            Icons.assignment_return,
+            AppDesignSystem.primary,
+          ),
+        if (hasSecurePayment)
+          _buildTrustBadge('Secure', Icons.security, AppDesignSystem.success),
       ],
     );
   }
@@ -89,18 +86,21 @@ class TrustIndicators extends StatelessWidget {
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           // Verification status
           _buildDetailedTrustItem(
             icon: isVerified ? Icons.verified : Icons.cancel,
             title: 'Business Verification',
             value: isVerified ? 'Verified' : 'Not Verified',
             color: isVerified ? AppDesignSystem.success : AppDesignSystem.error,
-            subtitle: isVerified ? 'Identity and business documents confirmed' : 'Verification pending',
+            subtitle:
+                isVerified
+                    ? 'Identity and business documents confirmed'
+                    : 'Verification pending',
           ),
-          
+
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           // Rating and reviews
           _buildDetailedTrustItem(
             icon: Icons.star_rate,
@@ -109,20 +109,23 @@ class TrustIndicators extends StatelessWidget {
             color: _getRatingColor(rating),
             subtitle: '$reviewCount customer reviews',
           ),
-          
+
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           // Order history
           _buildDetailedTrustItem(
             icon: Icons.history,
             title: 'Order History',
             value: '${_formatNumber(completedOrders)} completed',
             color: AppDesignSystem.info,
-            subtitle: yearsInBusiness > 0 ? '$yearsInBusiness years in business' : 'New seller',
+            subtitle:
+                yearsInBusiness > 0
+                    ? '$yearsInBusiness years in business'
+                    : 'New seller',
           ),
-          
+
           SizedBox(height: AppDesignSystem.spaceMD),
-          
+
           // Policies
           Row(
             children: [
@@ -143,7 +146,7 @@ class TrustIndicators extends StatelessWidget {
               ),
             ],
           ),
-          
+
           if (businessLicense != null) ...[
             SizedBox(height: AppDesignSystem.spaceMD),
             _buildDetailedTrustItem(
@@ -173,11 +176,7 @@ class TrustIndicators extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: AppDesignSystem.iconSizeSM,
-            color: color,
-          ),
+          Icon(icon, size: AppDesignSystem.iconSizeSM, color: color),
           SizedBox(width: AppDesignSystem.spaceXS),
           Text(
             text,
@@ -207,11 +206,7 @@ class TrustIndicators extends StatelessWidget {
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(AppDesignSystem.space2),
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: AppDesignSystem.iconSizeMD,
-          ),
+          child: Icon(icon, color: color, size: AppDesignSystem.iconSizeMD),
         ),
         SizedBox(width: AppDesignSystem.spaceMD),
         Expanded(
@@ -252,11 +247,14 @@ class TrustIndicators extends StatelessWidget {
 
   Widget _buildPolicyBadge(String title, bool hasPolicy, IconData icon) {
     final color = hasPolicy ? AppDesignSystem.success : AppDesignSystem.outline;
-    
+
     return Container(
       padding: EdgeInsets.all(AppDesignSystem.spaceSM),
       decoration: BoxDecoration(
-        color: hasPolicy ? color.withValues(alpha: 0.1) : AppDesignSystem.surfaceVariant,
+        color:
+            hasPolicy
+                ? color.withValues(alpha: 0.1)
+                : AppDesignSystem.surfaceVariant,
         borderRadius: BorderRadius.circular(AppDesignSystem.space2),
         border: Border.all(color: color),
       ),
@@ -333,41 +331,40 @@ class ProductTrustIndicators extends StatelessWidget {
       spacing: AppDesignSystem.spaceXS,
       runSpacing: AppDesignSystem.spaceXS,
       children: [
-        if (isAuthentic) _buildProductBadge(
-          'Authentic',
-          Icons.verified_user,
-          AppDesignSystem.success,
-        ),
-        if (hasWarranty) _buildProductBadge(
-          'Warranty',
-          Icons.security,
-          AppDesignSystem.info,
-        ),
-        if (isFreeShipping) _buildProductBadge(
-          'Free Shipping',
-          Icons.local_shipping,
-          AppDesignSystem.primary,
-        ),
-        if (isFastDelivery) _buildProductBadge(
-          'Fast Delivery',
-          Icons.speed,
-          AppDesignSystem.warning,
-        ),
-        if (rating >= 4.0) _buildProductBadge(
-          '${rating.toStringAsFixed(1)}★ ($reviewCount)',
-          Icons.star,
-          AppDesignSystem.warning,
-        ),
-        if (isNewArrival) _buildProductBadge(
-          'New',
-          Icons.fiber_new,
-          AppDesignSystem.info,
-        ),
-        if (isBestseller) _buildProductBadge(
-          'Bestseller',
-          Icons.trending_up,
-          AppDesignSystem.success,
-        ),
+        if (isAuthentic)
+          _buildProductBadge(
+            'Authentic',
+            Icons.verified_user,
+            AppDesignSystem.success,
+          ),
+        if (hasWarranty)
+          _buildProductBadge('Warranty', Icons.security, AppDesignSystem.info),
+        if (isFreeShipping)
+          _buildProductBadge(
+            'Free Shipping',
+            Icons.local_shipping,
+            AppDesignSystem.primary,
+          ),
+        if (isFastDelivery)
+          _buildProductBadge(
+            'Fast Delivery',
+            Icons.speed,
+            AppDesignSystem.warning,
+          ),
+        if (rating >= 4.0)
+          _buildProductBadge(
+            '${rating.toStringAsFixed(1)}★ ($reviewCount)',
+            Icons.star,
+            AppDesignSystem.warning,
+          ),
+        if (isNewArrival)
+          _buildProductBadge('New', Icons.fiber_new, AppDesignSystem.info),
+        if (isBestseller)
+          _buildProductBadge(
+            'Bestseller',
+            Icons.trending_up,
+            AppDesignSystem.success,
+          ),
       ],
     );
   }
@@ -386,11 +383,7 @@ class ProductTrustIndicators extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: AppDesignSystem.iconSizeSM,
-            color: color,
-          ),
+          Icon(icon, size: AppDesignSystem.iconSizeSM, color: color),
           SizedBox(width: AppDesignSystem.spaceXS / 2),
           Text(
             text,

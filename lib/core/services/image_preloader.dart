@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 /// Service for preloading images based on viewport and user interaction patterns
 class ImagePreloader {
@@ -85,8 +86,8 @@ class ImagePreloader {
       if (context != null && context.mounted) {
         // Use precacheImage with ResizeImage for memory efficiency
         final imageProvider = ResizeImage(
-          NetworkImage(imageUrl),
-          width: 800,  // Limit width to reduce memory usage
+          NetworkImage(normalizeImageUrlForDisplay(imageUrl)),
+          width: 800, // Limit width to reduce memory usage
           height: 1000, // Limit height to reduce memory usage
         );
         await precacheImage(imageProvider, context);

@@ -24,6 +24,7 @@ class NavigationStateNotifier extends StateNotifier<NavigationState> {
 }
 
 /// Provider for navigation state
-final navigationStateProvider = StateNotifierProvider<NavigationStateNotifier, NavigationState>((ref) {
-  return NavigationStateNotifier();
-});
+final navigationStateProvider =
+    StateNotifierProvider<NavigationStateNotifier, NavigationState>((ref) {
+      return NavigationStateNotifier();
+    });

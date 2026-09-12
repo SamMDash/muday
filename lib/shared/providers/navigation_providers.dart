@@ -19,6 +19,13 @@ final topSellersProvider = FutureProvider<List<SellerItem>>((ref) async {
   return await SellerService.getTopSellers(limit: 6);
 });
 
+/// All Sellers Provider - provides all sellers with categories for sellers screen
+final allSellersProvider = FutureProvider<Map<String, List<SellerItem>>>((
+  ref,
+) async {
+  return await SellerService.getAllSellers();
+});
+
 /// Seller Profile Provider - provides detailed seller profile by ID with products
 final sellerProfileProvider = FutureProvider.family<SellerProfile?, String>((
   ref,
@@ -42,6 +49,15 @@ final secondaryCategoryProvider = FutureProvider<List<CatalogItem>>((
     selectedPrimaryCategory,
   );
 });
+
+/// Secondary categories for a specific primary category.
+final secondaryCategoriesByPrimaryProvider =
+    FutureProvider.family<List<CatalogItem>, String>((
+      ref,
+      primaryCategory,
+    ) async {
+      return await NavigationService.getSecondaryCategories(primaryCategory);
+    });
 
 /// Current Selected Secondary Category Provider - manages secondary category selection state
 final selectedSecondaryCategoryProvider =

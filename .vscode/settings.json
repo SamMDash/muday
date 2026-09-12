@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows"
+    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows",
+    "dart.showTodos": false
 }

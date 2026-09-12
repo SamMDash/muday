@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../services/search_service.dart';
 import '../../models/search_filters.dart';
-import '../../../products/presentation/widgets/product_card.dart';
-import '../../../products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import '../../../products/services/product_service.dart';
+import '../../../cart/data/models/cart_item.dart';
+import '../../../shell/presentation/screens/tabs_screen.dart';
+import '../../../home/presentation/widgets/product_grid.dart';
 import '../widgets/search_bar_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../widgets/sort_bottom_sheet.dart';
@@ -32,6 +34,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   bool _isLoadingMore = false;
   String _query = '';
   int _currentPage = 1;
+  bool _isLoadingBrandCategory = false;
+  List<String> _brands = const [];
+  List<String> _categoriesForBrand = const [];
+  Map<String, List<String>> _brandCategoryMap = const {};
+  String? _selectedBrand;
+  String? _selectedCategory;
 
   @override
   void initState() {
@@ -52,6 +60,63 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     // Perform initial search if query provided
     if (_query.isNotEmpty) {
       _performSearch();
+    }
+
+    _loadBrandCategoryOptions();
+  }
+
+  Future<void> _loadBrandCategoryOptions() async {
+    setState(() {
+      _isLoadingBrandCategory = true;
+    });
+
+    try {
+      final service = ProductService();
+      final brands = await service.getMainCategories(useCache: false);
+      final map = await service.getBrandCategoryMap(useCache: false);
+
+      if (!mounted) return;
+
+      setState(() {
+        _brands = brands;
+        _brandCategoryMap = map;
+      });
+
+      if (_selectedBrand != null && _selectedBrand!.isNotEmpty) {
+        await _loadCategoriesForBrand(_selectedBrand!);
+      }
+    } catch (e) {
+      LoggerService.logError(
+        'SearchScreen: Failed to load brand/category options',
+        error: e,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingBrandCategory = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadCategoriesForBrand(String brand) async {
+    try {
+      final categories = _brandCategoryMap[brand] ?? const <String>[];
+
+      if (!mounted) return;
+
+      setState(() {
+        _categoriesForBrand = categories;
+        if (_selectedCategory != null &&
+            !_categoriesForBrand.contains(_selectedCategory)) {
+          _selectedCategory = null;
+        }
+      });
+    } catch (e) {
+      LoggerService.logError(
+        'SearchScreen: Failed to load categories for brand',
+        error: e,
+      );
     }
   }
 
@@ -171,6 +236,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _performSearch();
   }
 
+  // Helper method to convert search result product to CartItem for standardized handling
+  CartItem _createCartItemFromProduct(dynamic product) {
+    return CartItem(
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      imageUrl: product.imageUrl,
+      description: product.description ?? '',
+      category: product.category ?? '',
+      color: product.colors ?? [],
+      images: product.images ?? [],
+      brand: product.brand ?? '',
+      countInStock: product.countInStock ?? 0,
+      numReviews: product.numReviews ?? 0,
+      rating: product.rating ?? 0.0,
+      material: product.material ?? '',
+      discount: product.discount ?? 0.0,
+      isNew: false,
+    );
+  }
+
   void _showFilters() {
     showModalBottomSheet(
       context: context,
@@ -179,6 +267,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       builder:
           (context) => FilterBottomSheet(
             currentFilters: _filters,
+            availableBrands: _brands,
+            availableCategories:
+                _selectedBrand != null
+                    ? (_brandCategoryMap[_selectedBrand!] ?? const <String>[])
+                    : _brandCategoryMap.values
+                        .expand((e) => e)
+                        .toSet()
+                        .toList(),
             onFiltersApplied: _onFiltersChanged,
           ),
     );
@@ -229,6 +325,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onSubmitted: _onSearchSubmitted,
                   hintText: 'Search for products...',
                 ),
+
+                SizedBox(height: AppDesignSystem.spaceSM),
+
+                _buildBrandCategorySelectors(),
 
                 SizedBox(height: AppDesignSystem.spaceSM),
 
@@ -321,9 +421,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     if (_currentResult == null && _query.isEmpty) {
       return _buildEmptyState(
-        icon: Icons.search,
-        title: 'Search Products',
-        message: 'Enter a search term to find products',
+        icon: Icons.menu_book_outlined,
+        title: 'Browse Catalog Or Search',
+        message:
+            'Use the Shop tab to browse the full category tree, or enter a search term here.',
+        showBrowseCatalogAction: true,
       );
     }
 
@@ -336,56 +438,87 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       );
     }
 
-    return GridView.builder(
-      controller: _scrollController,
+    return Padding(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: AppDesignSystem.spaceMD,
-        mainAxisSpacing: AppDesignSystem.spaceMD,
-        childAspectRatio:
-            0.6, // Reduced to match product grid for consistent card heights
+      child: ProductGrid(
+        products: _currentResult!.products,
+        isLoading: false,
+        createCartItemCallback: _createCartItemFromProduct,
+        heroTagPrefix: 'search',
       ),
-      itemCount: _currentResult!.products.length + (_isLoadingMore ? 2 : 0),
-      itemBuilder: (context, index) {
-        if (index >= _currentResult!.products.length) {
-          // Loading indicator for pagination
-          return Center(
-            child: CircularProgressIndicator(
-              color: AppDesignSystem.primary,
-              strokeWidth: 2,
-            ),
-          );
-        }
+    );
+  }
 
-        final product = _currentResult!.products[index];
-        return ProductCard(
-          id: product.id,
-          name: product.name,
-          description: product.description,
-          price: product.price,
-          imageUrl: product.imageUrl,
-          category: product.category,
-          color: product.colors,
-          images: product.images,
-          brand: product.brand,
-          countInStock: product.countInStock,
-          rating: product.rating,
-          numReviews: product.numReviews,
-          material: product.material,
-          discount: product.discount,
-          onPress: () {
-            // Navigate to product detail
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder:
-                    (context) => ProductDetailScreen(productId: product.id),
-              ),
-            );
-          },
-        );
-      },
+  Widget _buildBrandCategorySelectors() {
+    if (_isLoadingBrandCategory) {
+      return const LinearProgressIndicator(minHeight: 2);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_brands.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children:
+                  _brands.map((brand) {
+                    final selected = _selectedBrand == brand;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(brand),
+                        selected: selected,
+                        onSelected: (value) async {
+                          setState(() {
+                            _selectedBrand = value ? brand : null;
+                            _selectedCategory = null;
+                            _categoriesForBrand = const [];
+                            _filters = _filters.copyWith(
+                              brands: value ? [brand] : const [],
+                              categories: const [],
+                            );
+                          });
+
+                          if (value) {
+                            await _loadCategoriesForBrand(brand);
+                          }
+                          _performSearch();
+                        },
+                      ),
+                    );
+                  }).toList(),
+            ),
+          ),
+        if (_selectedBrand != null && _categoriesForBrand.isNotEmpty) ...[
+          SizedBox(height: AppDesignSystem.spaceSM),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children:
+                  _categoriesForBrand.map((category) {
+                    final selected = _selectedCategory == category;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: selected,
+                        onSelected: (value) {
+                          setState(() {
+                            _selectedCategory = value ? category : null;
+                            _filters = _filters.copyWith(
+                              categories: value ? [category] : const [],
+                            );
+                          });
+                          _performSearch();
+                        },
+                      ),
+                    );
+                  }).toList(),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -394,6 +527,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     required String title,
     required String message,
     bool showClearFilters = false,
+    bool showBrowseCatalogAction = false,
   }) {
     return Center(
       child: Padding(
@@ -430,6 +564,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   _performSearch();
                 },
                 child: const Text('Clear Filters'),
+              ),
+            ],
+            if (showBrowseCatalogAction) ...[
+              SizedBox(height: AppDesignSystem.spaceMD),
+              OutlinedButton.icon(
+                onPressed: () {
+                  TabsScreen.navigateToTab(context, 1);
+                  Navigator.of(context).maybePop();
+                },
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('Browse Shop Catalog'),
               ),
             ],
           ],

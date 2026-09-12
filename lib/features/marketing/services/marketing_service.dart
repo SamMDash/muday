@@ -28,11 +28,13 @@ class MarketingService {
         'page': page.toString(),
         'limit': limit.toString(),
       };
-      
+
       if (isActive != null) queryParams['isActive'] = isActive.toString();
       if (isPublic != null) queryParams['isPublic'] = isPublic.toString();
 
-      final uri = Uri.parse('$_baseUrl/coupons').replace(queryParameters: queryParams);
+      final uri = Uri.parse(
+        '$_baseUrl/coupons',
+      ).replace(queryParameters: queryParams);
       final response = await http.get(
         uri,
         headers: {
@@ -43,9 +45,10 @@ class MarketingService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        final coupons = (data['coupons'] as List? ?? [])
-            .map((c) => Coupon.fromJson(c))
-            .toList();
+        final coupons =
+            (data['coupons'] as List? ?? [])
+                .map((c) => Coupon.fromJson(c))
+                .toList();
         return coupons;
       } else if (response.statusCode == 404) {
         // Return mock data if API endpoint doesn't exist yet
@@ -98,7 +101,7 @@ class MarketingService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true) {
           final coupon = Coupon.fromJson(data['coupon']);
           return CouponApplication.success(
@@ -120,16 +123,19 @@ class MarketingService {
       }
     } catch (e) {
       _logger.e('Error applying coupon: $e');
-      
+
       // Try to get coupon info for mock validation
       final mockCoupons = _getMockCoupons();
       final coupon = mockCoupons.firstWhere(
         (c) => c.code.toLowerCase() == couponCode.toLowerCase(),
         orElse: () => _createErrorCoupon(couponCode),
       );
-      
+
       if (coupon.id.isNotEmpty && coupon.isValid) {
-        final discount = coupon.calculateDiscount(orderValue, productIds: productIds);
+        final discount = coupon.calculateDiscount(
+          orderValue,
+          productIds: productIds,
+        );
         return CouponApplication.success(
           coupon: coupon,
           discountAmount: discount,
@@ -150,9 +156,7 @@ class MarketingService {
     try {
       final response = await http.get(
         Uri.parse('$_baseUrl/coupons/code/$code'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: {'Content-Type': 'application/json'},
       );
 
       if (response.statusCode == 200) {
@@ -256,11 +260,13 @@ class MarketingService {
     try {
       final token = await TokenStorage.getToken();
       final queryParams = <String, String>{};
-      
+
       if (isActive != null) queryParams['isActive'] = isActive.toString();
       if (type != null) queryParams['type'] = type.name;
 
-      final uri = Uri.parse('$_baseUrl/campaigns').replace(queryParameters: queryParams);
+      final uri = Uri.parse(
+        '$_baseUrl/campaigns',
+      ).replace(queryParameters: queryParams);
       final response = await http.get(
         uri,
         headers: {
@@ -317,7 +323,7 @@ class MarketingService {
 
   List<Coupon> _getMockCoupons() {
     final now = DateTime.now();
-    
+
     return [
       Coupon(
         id: 'coupon_1',
@@ -405,7 +411,7 @@ class MarketingService {
 
   List<PromotionalCampaign> _getMockCampaigns() {
     final now = DateTime.now();
-    
+
     return [
       PromotionalCampaign(
         id: 'campaign_1',
@@ -438,9 +444,7 @@ class MarketingService {
         coupons: [_getMockCoupons().first],
         isActive: true,
         targetAudience: 1000,
-        rules: {
-          'firstTimeOnly': true,
-        },
+        rules: {'firstTimeOnly': true},
         analytics: {
           'impressions': 3200,
           'clicks': 456,

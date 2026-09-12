@@ -3,6 +3,7 @@ import '../../core/services/api/api_service.dart';
 import 'package:zemen/app/config/config.dart';
 import '../../features/products/data/models/product.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
 /// Helper to construct full image URLs from relative paths
 String _getFullImageUrl(String imageUrl) {
@@ -19,6 +20,13 @@ String _getFullImageUrl(String imageUrl) {
 /// Handles API calls to fetch sellers by category for the marketplace navigation
 class SellerService {
   static final ApiService _apiService = ApiService();
+  static const List<String> _preferredCategories = [
+    'HABESHA KEMIS',
+    'CHIFFON',
+    'LEATHER',
+    'JEWELLERY',
+    'OTHERS',
+  ];
 
   // Cache for seller data
   static Map<String, List<SellerItem>>? _cachedSellers;
@@ -88,7 +96,13 @@ class SellerService {
       return _cachedSellers!;
     }
 
-    final categories = ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY'];
+    final categories = [
+      'HABESHA KEMIS',
+      'CHIFFON',
+      'LEATHER',
+      'JEWELLERY',
+      'OTHERS',
+    ];
     final Map<String, List<SellerItem>> allSellers = {};
 
     for (final category in categories) {
@@ -225,31 +239,53 @@ class SellerService {
 
   /// Get categories with seller counts (now using local static data)
   static Future<List<CatalogItem>> getCategoriesWithSellerCounts() async {
-    // Static categories with predefined seller counts (no API calls needed)
-    const categories = [
-      {'name': 'HABESHA KEMIS', 'id': 'habesha-kemis', 'sellerCount': 25},
-      {'name': 'CHIFFON', 'id': 'chiffon', 'sellerCount': 18},
-      {'name': 'LEATHER', 'id': 'leather', 'sellerCount': 12},
-      {'name': 'JEWELLERY', 'id': 'jewellery', 'sellerCount': 30},
-    ];
-
-    final catalogItems = <CatalogItem>[];
-
-    for (int i = 0; i < categories.length; i++) {
-      final category = categories[i];
-
-      catalogItems.add(
-        CatalogItem(
-          id: category['id']! as String,
-          name: category['name']! as String,
-          isSelected: i == 0, // First category selected by default
-          categoryType: 'primary',
-          sellerCount: category['sellerCount']! as int,
-        ),
+    try {
+      final response = await _apiService.get(
+        ApiConfig.getUrl('/products/brands'),
       );
+      final dynamic responseData = response.data;
+
+      List<String> rawBrands = [];
+      if (responseData is List) {
+        rawBrands = responseData.map((e) => e.toString()).toList();
+      } else if (responseData is Map<String, dynamic>) {
+        final data = responseData['data'];
+        if (data is List) {
+          rawBrands = data.map((e) => e.toString()).toList();
+        }
+      }
+
+      final brands =
+          rawBrands.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+
+      if (brands.isNotEmpty) {
+        return _buildCatalogItems(brands);
+      }
+    } catch (e, stackTrace) {
+      if (kDebugMode) {
+        AppLogger.error(
+          'SellerService: failed to fetch categories from server, using fallback',
+          e,
+          stackTrace,
+        );
+      }
     }
 
-    return catalogItems;
+    return _buildCatalogItems(_preferredCategories);
+  }
+
+  static List<CatalogItem> _buildCatalogItems(List<String> categories) {
+    return categories.asMap().entries.map((entry) {
+      final index = entry.key;
+      final category = entry.value;
+
+      return CatalogItem(
+        id: category.toLowerCase().replaceAll(' ', '-'),
+        name: category,
+        isSelected: index == 0,
+        categoryType: 'primary',
+      );
+    }).toList();
   }
 }
 
@@ -337,10 +373,12 @@ class SellerItem {
 
     // Debug: Log raw image data
     if (kDebugMode) {
-      debugPrint(
+      AppLogger.debug(
         'SellerItem.fromJson: businessImages raw = ${json['businessImages']}',
       );
-      debugPrint('SellerItem.fromJson: processedImages = $processedImages');
+      AppLogger.debug(
+        'SellerItem.fromJson: processedImages = $processedImages',
+      );
     }
 
     // Extract business address info

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/services/logger_service.dart';
+import 'package:zemen/shared/widgets/product_section.dart';
 import '../../../../core/design/app_design_system.dart';
 
 /// SectionDetailScreen displays a product section with search, filtering, and cart integration.
@@ -117,7 +116,6 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     // Use static members directly from AppDesignSystem
     final cartState = ref.watch(cartProviderNotifier);
     final cartItemCount = cartState.items.length;
-    final wishlistState = ref.watch(wishlistProvider);
 
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? AppDesignSystem.background,
@@ -346,98 +344,21 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
               ),
             ),
 
-            // Product grid
-            if (_isLoading)
-              SliverFillRemaining(
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppDesignSystem.primary,
-                  ),
-                ),
-              )
-            else
-              SliverPadding(
+            // Product grid — uses centralized ProductSection for consistent
+            // responsive layout (2 cols mobile / 3 tablet / 4 desktop, 0.48
+            // aspect ratio, skeleton-matched loading state)
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.65, // Taller cards for product images
-                    crossAxisSpacing: AppDesignSystem.spaceSM,
-                    mainAxisSpacing: AppDesignSystem.spaceMD,
-                  ),
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    if (index >= _filteredProducts.length) return null;
-                    final product = _filteredProducts[index];
-
-                    return ProductCard(
-                      id: product.id?.toString() ?? '',
-                      name: product.name ?? 'Unknown Product',
-                      description: product.description ?? '',
-                      price: (product.price ?? 0.0).toDouble(),
-                      imageUrl:
-                          (product.images != null && product.images.isNotEmpty)
-                              ? product.images.first
-                              : '',
-                      category: product.category ?? '',
-                      color: product.colors?.cast<String>() ?? [],
-                      images: product.images ?? [],
-                      brand: product.brand ?? '',
-                      countInStock: product.countInStock ?? 0,
-                      rating: (product.rating ?? 0.0).toDouble(),
-                      numReviews: product.numReviews ?? 0,
-                      material: product.material ?? '',
-                      discount: (product.discount ?? 0.0).toDouble(),
-                      isNew: product.isNew ?? false,
-                      isFavorite: wishlistState.isInWishlist(product.id),
-                      heroTag: 'section_detail_$index',
-                      onPress: () {
-                        // Navigate to product detail
-                      },
-                      onFavorite: () {
-                        // Handle favorite toggle
-                        final wishlistNotifier = ref.read(
-                          wishlistProvider.notifier,
-                        );
-                        if (wishlistState.isInWishlist(product.id)) {
-                          wishlistNotifier.removeFromWishlist(product.id);
-                        } else {
-                          // Create CartItem from product for wishlist
-                          final cartItem = CartItem(
-                            id: product.id ?? '',
-                            productId: product.id ?? '',
-                            name: product.name ?? '',
-                            price: (product.price ?? 0.0).toDouble(),
-                            quantity: 1,
-                            imageUrl:
-                                (product.images != null &&
-                                        product.images.isNotEmpty)
-                                    ? product.images.first
-                                    : '',
-                            description: product.description ?? '',
-                            category: product.category ?? '',
-                            color: product.colors?.cast<String>() ?? [],
-                            images: product.images ?? [],
-                            brand: product.brand ?? '',
-                            countInStock: product.countInStock ?? 0,
-                            numReviews: product.numReviews ?? 0,
-                            rating: (product.rating ?? 0.0).toDouble(),
-                            material: product.material ?? '',
-                            discount: (product.discount ?? 0.0).toDouble(),
-                            isNew: product.isNew ?? false,
-                          );
-                          wishlistNotifier.addToWishlist(cartItem);
-                        }
-                      },
-                      onAddToCart: () {
-                        // Handle add to cart
-                        ref
-                            .read(cartProviderNotifier.notifier)
-                            .addItem(product, 1);
-                      },
-                    );
-                  }, childCount: _filteredProducts.length),
+                child: ProductSection(
+                  products: _filteredProducts,
+                  isLoading: _isLoading,
+                  heroTagPrefix: 'section_detail',
+                  createCartItemCallback: widget.createCartItemCallback,
+                  emptyMessage: 'No products found in "${widget.title}"',
                 ),
               ),
+            ),
           ],
         ),
       ),

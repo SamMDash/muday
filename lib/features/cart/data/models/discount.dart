@@ -46,8 +46,7 @@ class Discount {
       ),
       value: (json['value'] ?? 0).toDouble(),
       minimumOrderValue: (json['minimumOrderValue'] ?? 0).toDouble(),
-      maximumDiscount:
-          json['maximumDiscount']?.toDouble(),
+      maximumDiscount: json['maximumDiscount']?.toDouble(),
       usageLimit: json['usageLimit'],
       usedCount: json['usedCount'] ?? 0,
       userUsageLimit: json['userUsageLimit'] ?? 1,

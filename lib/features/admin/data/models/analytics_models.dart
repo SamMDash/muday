@@ -106,18 +106,22 @@ class SalesAnalytics {
       dailyOrders: json['dailyOrders'] ?? 0,
       averageOrderValue: (json['averageOrderValue'] ?? 0).toDouble(),
       conversionRate: (json['conversionRate'] ?? 0).toDouble(),
-      dailySalesHistory: (json['dailySalesHistory'] as List? ?? [])
-          .map((e) => DailySales.fromJson(e))
-          .toList(),
-      monthlySalesHistory: (json['monthlySalesHistory'] as List? ?? [])
-          .map((e) => MonthlySales.fromJson(e))
-          .toList(),
-      topProducts: (json['topProducts'] as List? ?? [])
-          .map((e) => TopProduct.fromJson(e))
-          .toList(),
-      categorySales: (json['categorySales'] as List? ?? [])
-          .map((e) => CategorySales.fromJson(e))
-          .toList(),
+      dailySalesHistory:
+          (json['dailySalesHistory'] as List? ?? [])
+              .map((e) => DailySales.fromJson(e))
+              .toList(),
+      monthlySalesHistory:
+          (json['monthlySalesHistory'] as List? ?? [])
+              .map((e) => MonthlySales.fromJson(e))
+              .toList(),
+      topProducts:
+          (json['topProducts'] as List? ?? [])
+              .map((e) => TopProduct.fromJson(e))
+              .toList(),
+      categorySales:
+          (json['categorySales'] as List? ?? [])
+              .map((e) => CategorySales.fromJson(e))
+              .toList(),
     );
   }
 }
@@ -128,11 +132,7 @@ class DailySales {
   final double revenue;
   final int orders;
 
-  DailySales({
-    required this.date,
-    required this.revenue,
-    required this.orders,
-  });
+  DailySales({required this.date, required this.revenue, required this.orders});
 
   factory DailySales.fromJson(Map<String, dynamic> json) {
     return DailySales(
@@ -276,12 +276,14 @@ class UserAnalytics {
       averageSessionDuration: Duration(
         seconds: json['averageSessionDuration'] ?? 0,
       ),
-      engagementData: (json['engagementData'] as List? ?? [])
-          .map((e) => UserEngagement.fromJson(e))
-          .toList(),
-      trafficSources: (json['trafficSources'] as List? ?? [])
-          .map((e) => TrafficSource.fromJson(e))
-          .toList(),
+      engagementData:
+          (json['engagementData'] as List? ?? [])
+              .map((e) => UserEngagement.fromJson(e))
+              .toList(),
+      trafficSources:
+          (json['trafficSources'] as List? ?? [])
+              .map((e) => TrafficSource.fromJson(e))
+              .toList(),
     );
   }
 }
@@ -375,12 +377,14 @@ class InventoryAnalytics {
       lowStockProducts: json['lowStockProducts'] ?? 0,
       outOfStockProducts: json['outOfStockProducts'] ?? 0,
       totalInventoryValue: (json['totalInventoryValue'] ?? 0).toDouble(),
-      alerts: (json['alerts'] as List? ?? [])
-          .map((e) => InventoryAlert.fromJson(e))
-          .toList(),
-      recentMovements: (json['recentMovements'] as List? ?? [])
-          .map((e) => StockMovement.fromJson(e))
-          .toList(),
+      alerts:
+          (json['alerts'] as List? ?? [])
+              .map((e) => InventoryAlert.fromJson(e))
+              .toList(),
+      recentMovements:
+          (json['recentMovements'] as List? ?? [])
+              .map((e) => StockMovement.fromJson(e))
+              .toList(),
     );
   }
 }

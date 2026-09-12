@@ -4,168 +4,101 @@ A centered logo for GitHub markdown: use an image and a short caption.
 
 ![Zemen Nova logo](assets/images/zemen_nova_logo.svg)
 
-A modern Flutter web application with complete Docker development and production environment.
+A modern Flutter e-commerce application built with clean architecture and feature-first organization.
 
 ## 🚀 Quick Start
 
-### Development Environment (VS Code Dev Container)
+### Prerequisites
 
-The easiest way to get started is using the VS Code Dev Container:
+- Flutter SDK (latest stable version)
+- Dart SDK (included with Flutter)
+- Android Studio / Xcode (for mobile development)
+- Chrome / Edge (for web development)
 
-1. Open the project in VS Code
-2. When prompted, click "Reopen in Container"
-3. Wait for the container to build and start
-4. Run `flutter pub get` to install dependencies
-5. Start development with `flutter run -d web-server`
-
-### Production Docker Deployment
-
-#### Using Scripts (Recommended)
-
-```bash
-# Build the application
-./scripts/build.sh
-
-# Start all services
-./scripts/run.sh
-
-# View logs
-./scripts/logs.sh
-
-# Stop services
-./scripts/stop.sh
-
-# Restart services
-./scripts/restart.sh
-```
-
-#### Manual Docker Commands
-
-```bash
-# Build and run with basic setup
-docker-compose up -d
-
-# Build and run with database and Redis
-docker-compose --profile with-database --profile with-redis up -d
-
-# Build and run with reverse proxy
-docker-compose --profile with-proxy up -d
-
-# Production deployment
-docker-compose -f docker-compose.prod.yml up -d
-```
-
-## 🏗️ Architecture
-
-### Development Environment
-- **VS Code Dev Container**: Complete Flutter development environment
-- **Ubuntu 22.04**: Base operating system
-- **Flutter 3.35.2**: Latest stable Flutter SDK
-- **Docker-in-Docker**: Ability to build and run containers from within the dev container
-
-### Production Environment
-- **Multi-stage Docker build**: Optimized production images
-- **Nginx**: High-performance web server for serving Flutter web app
-- **Traefik**: Reverse proxy and load balancer (optional)
-- **PostgreSQL**: Database for persistent data (optional)
-- **Redis**: Caching layer (optional)
-
-## 📁 Project Structure
-
-```
-├── .devcontainer/          # VS Code dev container configuration
-├── docker/                 # Docker configuration files
-├── scripts/                # Build and deployment scripts
-├── lib/                    # Flutter source code
-├── web/                    # Web-specific Flutter files
-├── Dockerfile              # Production Docker image
-├── docker-compose.yml      # Multi-service orchestration
-├── docker-compose.prod.yml # Production deployment
-└── .dockerignore          # Docker ignore patterns
-```
-
-## 🌐 Access Points
-
-After starting the services:
-
-- **Web Application**: http://localhost:3000
-- **Traefik Dashboard**: http://localhost:8080 (if using proxy profile)
-- **Database**: localhost:5432 (if using database profile)
-- **Redis**: localhost:6379 (if using redis profile)
-
-## ⚙️ Configuration
-
-### Environment Variables
-
-Copy `.env.example` to `.env` and update with your configuration:
-
-```env
-NODE_ENV=production
-API_URL=http://localhost:3000
-DATABASE_URL=postgresql://zemen_user:zemen_password@database:5432/zemen
-REDIS_URL=redis://redis:6379
-FLUTTER_WEB_AUTO_DETECT=true
-```
-
-### Docker Profiles
-
-Use different profiles for different setups:
-
-- **Default**: Just the Flutter web app
-- **with-database**: Include PostgreSQL database
-- **with-redis**: Include Redis caching
-- **with-proxy**: Include Traefik reverse proxy
-
-## 🛠️ Development
-
-### Local Development
+### Setup
 
 ```bash
 # Install dependencies
 flutter pub get
 
-# Run in development mode
-flutter run -d web-server
+# Run the application
+flutter run
 
-# Build for production
-flutter build web --release
+# For web development
+flutter run -d chrome
+
+# For mobile development
+flutter run -d <device_id>
 ```
 
-### Docker Development
+## 🏗️ Architecture
+
+### Clean Architecture with Feature-First Organization
+- **Feature Modules**: Domain-driven feature organization
+- **State Management**: Riverpod for reactive state management
+- **Routing**: GoRouter for type-safe navigation
+- **Backend**: Firebase (Auth, Analytics, Messaging, Crashlytics)
+- **Payments**: Stripe integration
+
+## 📁 Project Structure
+
+```
+├── lib/
+│   ├── app/                # App-level configuration
+│   ├── core/               # Core infrastructure
+│   ├── features/           # Feature modules
+│   ├── shared/             # Shared components
+│   └── main.dart          # Application entry point
+├── assets/                 # Images, fonts, etc.
+├── test/                   # Unit and widget tests
+├── integration_test/       # Integration tests
+└── scripts/                # Utility scripts
+```
+
+## 🎯 Available Commands
+
+### Development
 
 ```bash
-# Build development image
-docker build -f .devcontainer/Dockerfile -t zemen-dev .
+# Run the app
+flutter run
 
-# Run development container
-docker run -it -v $(pwd):/workspace zemen-dev
+# Run tests
+flutter test
+
+# Run integration tests
+flutter test integration_test/
+
+# Analyze code
+flutter analyze lib/shared/ --fatal-infos
+
+# Clean and rebuild
+flutter clean && flutter pub get
 ```
 
-## 📋 Available Services
+### Build
 
-| Service | Description | Port | Profile |
-|---------|-------------|------|---------|
-| zemen-app | Flutter web application | 3000 | default |
-| reverse-proxy | Traefik reverse proxy | 80, 8080 | with-proxy |
-| database | PostgreSQL database | 5432 | with-database |
-| redis | Redis cache | 6379 | with-redis |
+```bash
+# Build for Android
+flutter build apk
+flutter build appbundle
+
+# Build for iOS
+flutter build ios
+
+# Build for Web
+flutter build web
+
+# Build for Desktop
+flutter build windows
+flutter build macos
+flutter build linux
+```
+
 
 ## 🔧 Troubleshooting
 
-### Container Issues
-
-```bash
-# View logs
-docker-compose logs -f
-
-# Rebuild containers
-docker-compose down && docker-compose up --build
-
-# Clean up everything
-docker system prune -a
-```
-
-### Flutter Issues
+### Common Issues
 
 ```bash
 # Clean Flutter cache
@@ -173,10 +106,42 @@ flutter clean && flutter pub get
 
 # Update Flutter
 flutter upgrade
+
+# Fix dependencies
+flutter pub upgrade --major-versions
+
+# Clear build cache
+rm -rf build/
+```
+
+## 🧪 Testing
+
+```bash
+# Run all tests
+flutter test
+
+# Run with coverage
+flutter test --coverage
+
+# Run integration tests
+flutter test integration_test/
+
+# Run specific test file
+flutter test test/product_service_test.dart
 ```
 
 ## 📖 Resources
 
 - [Flutter Documentation](https://docs.flutter.dev/)
-- [Docker Documentation](https://docs.docker.com/)
-- [VS Code Dev Containers](https://code.visualstudio.com/docs/remote/containers)
+- [Riverpod Documentation](https://riverpod.dev/)
+- [GoRouter Documentation](https://pub.dev/packages/go_router)
+- [Firebase Documentation](https://firebase.google.com/docs)
+
+## 🏗️ Key Technologies
+
+- **Flutter**: Cross-platform UI framework
+- **Riverpod**: State management
+- **GoRouter**: Declarative routing
+- **Firebase**: Backend services (Auth, Analytics, Crashlytics)
+- **Stripe**: Payment processing
+- **Material 3**: Modern design system

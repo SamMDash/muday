@@ -1,7 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../core/utils/image_fallback_service.dart';
 import '../../../../shared/services/logger_service.dart';
@@ -128,6 +131,7 @@ class ProductCard extends ConsumerStatefulWidget {
 class ProductCardState extends ConsumerState<ProductCard>
     with SingleTickerProviderStateMixin {
   int selectedColorIndex = 0;
+  bool _isHovered = false;
   String? _selectedColorId;
   String? _selectedSizeId;
   String _currentImageUrl = '';
@@ -137,7 +141,7 @@ class ProductCardState extends ConsumerState<ProductCard>
   late Animation<double> _scaleAnimation;
   List<AttributeValue> _categoryColors =
       []; // Store category colors for color mapping
-  
+
   // Cache for color mapping to avoid repeated expensive computations
   final Map<String, Color> _colorCache = {};
 
@@ -180,8 +184,12 @@ class ProductCardState extends ConsumerState<ProductCard>
               });
             }
           }
-        } catch (e) {
-          debugPrint('ProductCard: Error loading category attributes: $e');
+        } catch (e, stackTrace) {
+          LoggerService.logError(
+            'ProductCard: Error loading category attributes',
+            error: e,
+            stackTrace: stackTrace,
+          );
         }
       }
     });
@@ -211,6 +219,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     setState(() {
       selectedColorIndex = index;
       _selectedColorId = colorId;
+      _selectedSizeId = null;
       _updateImageForVariant();
     });
   }
@@ -219,35 +228,46 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (widget.variants == null || widget.variants!.isEmpty) {
       // Fallback to legacy images array
       if (widget.images.isNotEmpty) {
-        setState(() {
-          _currentVariantImages = widget.images;
-          _currentImageIndex =
-              selectedColorIndex < widget.images.length
-                  ? selectedColorIndex
-                  : 0;
-          _currentImageUrl = widget.images[_currentImageIndex];
-        });
+        _currentVariantImages = widget.images;
+        _currentImageIndex =
+            selectedColorIndex < widget.images.length ? selectedColorIndex : 0;
+        _currentImageUrl = widget.images[_currentImageIndex];
       }
       return;
     }
 
-    // Find variant matching the selected color (and size if selected)
-    final matchingVariant = widget.variants!.firstWhere((variant) {
-      final colorMatches =
-          _selectedColorId == null ||
-          variant.attributes['color'] == _selectedColorId;
-      final sizeMatches =
-          _selectedSizeId == null ||
-          variant.attributes['size'] == _selectedSizeId;
-      return colorMatches && sizeMatches;
-    }, orElse: () => widget.variants!.first);
+    // Try exact color + size ID match first.
+    final exactMatch =
+        widget.variants!.where((variant) {
+          final colorMatches =
+              _selectedColorId == null ||
+              variant.attributes['color'] == _selectedColorId;
+          final sizeMatches =
+              _selectedSizeId == null ||
+              variant.attributes['size'] == _selectedSizeId ||
+              variant.attributeLabels['size'] == _selectedSizeId;
+          return colorMatches && sizeMatches;
+        }).toList();
+
+    ProductVariant matchingVariant;
+    if (exactMatch.isNotEmpty) {
+      matchingVariant = exactMatch.first;
+    } else {
+      // If size did not match, still switch to a variant that matches selected color.
+      final colorOnly =
+          widget.variants!.where((variant) {
+            return _selectedColorId == null ||
+                variant.attributes['color'] == _selectedColorId;
+          }).toList();
+      matchingVariant =
+          colorOnly.isNotEmpty ? colorOnly.first : widget.variants!.first;
+    }
 
     if (matchingVariant.images.isNotEmpty) {
-      setState(() {
-        _currentVariantImages = matchingVariant.images;
-        _currentImageIndex = 0; // Reset to first image of new variant
-        _currentImageUrl = matchingVariant.images.first;
-      });
+      _currentVariantImages = matchingVariant.images;
+      _currentImageIndex = 0; // Reset to first image of new variant
+      _currentImageUrl = matchingVariant.images.first;
+      _selectedSizeId = matchingVariant.attributes['size'] ?? _selectedSizeId;
     }
   }
 
@@ -284,7 +304,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (_colorCache.containsKey(colorName)) {
       return _colorCache[colorName]!;
     }
-    
+
     // First, try to find the color in category colors from provider
     for (final colorAttr in categoryColors) {
       // Match by id (for when product.colors contains IDs), display name, or value
@@ -299,7 +319,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                     ? colorAttr.hexCode!.substring(1)
                     : colorAttr.hexCode!;
             final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
-            _colorCache[colorName] = color;  // Cache the result
+            _colorCache[colorName] = color; // Cache the result
             return color;
           } catch (e) {
             // If parsing fails, continue to fallback
@@ -322,8 +342,10 @@ class ProductCardState extends ConsumerState<ProductCard>
                       value.hexCode!.startsWith('#')
                           ? value.hexCode!.substring(1)
                           : value.hexCode!;
-                  final color = Color(int.parse(hexCode, radix: 16) + 0xFF000000);
-                  _colorCache[colorName] = color;  // Cache the result
+                  final color = Color(
+                    int.parse(hexCode, radix: 16) + 0xFF000000,
+                  );
+                  _colorCache[colorName] = color; // Cache the result
                   return color;
                 } catch (e) {
                   // If parsing fails, continue to fallback
@@ -338,8 +360,10 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Check if it's a direct hex color code
     if (colorName.startsWith('#') && colorName.length == 7) {
       try {
-        final color = Color(int.parse(colorName.substring(1), radix: 16) + 0xFF000000);
-        _colorCache[colorName] = color;  // Cache the result
+        final color = Color(
+          int.parse(colorName.substring(1), radix: 16) + 0xFF000000,
+        );
+        _colorCache[colorName] = color; // Cache the result
         return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
@@ -350,7 +374,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     if (colorName.length == 6 && !colorName.contains(' ')) {
       try {
         final color = Color(int.parse(colorName, radix: 16) + 0xFF000000);
-        _colorCache[colorName] = color;  // Cache the result
+        _colorCache[colorName] = color; // Cache the result
         return color;
       } catch (e) {
         // If parsing fails, fall back to name mapping
@@ -413,7 +437,7 @@ class ProductCardState extends ConsumerState<ProductCard>
         final hash = colorName.hashCode;
         final hue = (hash % 360).toDouble();
         final color = HSVColor.fromAHSV(1.0, hue, 0.7, 0.8).toColor();
-        _colorCache[colorName] = color;  // Cache the result
+        _colorCache[colorName] = color; // Cache the result
         return color;
     }
   }
@@ -423,56 +447,58 @@ class ProductCardState extends ConsumerState<ProductCard>
     final theme = Theme.of(context);
     final screenSize = MediaQuery.of(context).size;
     final isSmallScreen = screenSize.width < 768;
+    final hasMouse = RendererBinding.instance.mouseTracker.mouseIsConnected;
+    final showQuickActions = !hasMouse || _isHovered;
     final bool hasDiscount = widget.discount != null && widget.discount! > 0;
 
-    // Calculate image height dynamically based on available width
-    // Use aspect ratio of 0.55 (width:height) from grid, so height = width / 0.55
-    // Use 65% of calculated height for image, leaving 35% for content
-    final availableWidth =
-        screenSize.width /
-        (isSmallScreen ? 2 : 3); // Approximate grid cell width
-    final calculatedCardHeight =
-        availableWidth / 0.55; // Based on grid aspect ratio
-    final imageHeight =
-        calculatedCardHeight * 0.65; // 65% for image, 35% for content
+    final availableWidth = screenSize.width / (isSmallScreen ? 2 : 3);
+    final calculatedCardHeight = availableWidth / 0.55;
+    final imageHeight = calculatedCardHeight * 0.65;
 
-    // Wrap entire card in RepaintBoundary to prevent unnecessary repaints
     return RepaintBoundary(
       child: Consumer(
         builder: (context, ref, child) {
-          // Get category colors from provider (loaded asynchronously in initState)
           _categoryColors = ref.watch(categoryColorsProvider);
 
           return MouseRegion(
-          onEnter: (_) => _controller.forward(),
-          onExit: (_) => _controller.reverse(),
-          child: GestureDetector(
-            onTap: widget.onPress,
-            child: ScaleTransition(
-              scale: _scaleAnimation,
-              child: Card(
-                elevation: 2,
-                shadowColor: AppDesignSystem.shadow.withValues(alpha: 0.1),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Image Section with Stacked Elements
-                      _buildImageSection(imageHeight, hasDiscount),
-
-                      // Product Info - Wrapped in Flexible to prevent overflow
-                      Flexible(
-                        child: Padding(
-                          padding: EdgeInsets.all(
-                            AppDesignSystem.spaceXS,
-                          ), // Reduced padding
+            onEnter: (_) {
+              _controller.forward();
+              if (!_isHovered) {
+                setState(() => _isHovered = true);
+              }
+            },
+            onExit: (_) {
+              _controller.reverse();
+              if (_isHovered) {
+                setState(() => _isHovered = false);
+              }
+            },
+            child: GestureDetector(
+              onTap: widget.onPress,
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: Card(
+                  elevation: 3,
+                  shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildImageSection(
+                          imageHeight,
+                          hasDiscount,
+                          showQuickActions,
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceXS),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Brand with Favorite Icon
                               Row(
                                 children: [
                                   Expanded(
@@ -482,54 +508,25 @@ class ProductCardState extends ConsumerState<ProductCard>
                                           .copyWith(
                                             fontWeight: FontWeight.w600,
                                             letterSpacing: 0.5,
-                                            color: AppDesignSystem.primary,
+                                            color: AppDesignSystem.warmBrown,
                                           ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  if (widget.onFavorite != null)
-                                    IconButton(
-                                      onPressed: widget.onFavorite,
-                                      icon: Icon(
-                                        widget.isFavorite
-                                            ? Icons.favorite
-                                            : Icons.favorite_border,
-                                        color:
-                                            widget.isFavorite
-                                                ? AppDesignSystem.error
-                                                : AppDesignSystem
-                                                    .onSurfaceVariant,
-                                      ),
-                                      iconSize:
-                                          AppDesignSystem
-                                              .iconSizeSM, // Smaller icon
-                                      padding: EdgeInsets.zero, // No padding
-                                      constraints: BoxConstraints(
-                                        minWidth: 24, // Smaller constraints
-                                        minHeight: 24,
-                                      ),
-                                    ),
                                 ],
                               ),
-
-                              SizedBox(height: 2), // Fixed small spacing
-                              // Title
+                              SizedBox(height: 2),
                               Text(
                                 widget.name,
                                 style: AppDesignSystem.bodySmall.copyWith(
-                                  // Smaller text
                                   fontWeight: FontWeight.w600,
                                 ),
-                                maxLines: 1, // Always 1 line to save space
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-
-                              SizedBox(height: 2), // Fixed small spacing
-                              // Price Section
+                              SizedBox(height: 2),
                               _buildPriceSection(hasDiscount),
-
-                              // Trust indicators only on larger screens or when there's space
                               if (!isSmallScreen &&
                                   widget.showTrustIndicators &&
                                   widget.product != null) ...[
@@ -547,38 +544,49 @@ class ProductCardState extends ConsumerState<ProductCard>
                                   isBestseller: widget.product!.isBestseller,
                                 ),
                               ],
-
-                              // Color and Size Options - Interactive selectors like preview
                               if (widget.variants != null &&
                                   widget.variants!.isNotEmpty) ...[
-                                SizedBox(height: 2), // Reduced spacing
+                                SizedBox(height: 2),
                                 _buildInteractiveColorSizeSelectors(),
                               ] else if (widget.color.isNotEmpty) ...[
-                                // Fallback to legacy color options
-                                SizedBox(height: 2), // Reduced spacing
+                                SizedBox(height: 2),
                                 _buildColorOptions(theme, isSmallScreen),
                               ],
                             ],
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
         },
       ),
     );
   }
 
-  Widget _buildImageSection(double imageHeight, bool hasDiscount) {
+  Widget _buildImageSection(
+    double imageHeight,
+    bool hasDiscount,
+    bool showQuickActions,
+  ) {
     return Stack(
       children: [
-        // Product Image
-        _buildProductImage(imageHeight),
+        // Product Image with swipe navigation
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity < -120) {
+              _nextImage();
+            } else if (velocity > 120) {
+              _previousImage();
+            }
+          },
+          child: _buildProductImage(imageHeight),
+        ),
 
         // Image navigation arrows (show when multiple images)
         if (_currentVariantImages.length > 1)
@@ -612,7 +620,7 @@ class ProductCardState extends ConsumerState<ProductCard>
         // Image indicators
         if (_currentVariantImages.length > 1)
           Positioned(
-            bottom: AppDesignSystem.spaceXS,
+            bottom: showQuickActions ? 36 : AppDesignSystem.spaceXS,
             left: 0,
             right: 0,
             child: Row(
@@ -664,7 +672,7 @@ class ProductCardState extends ConsumerState<ProductCard>
             widget.product!.stock <= 5 &&
             widget.product!.stock > 0)
           Positioned(
-            bottom: AppDesignSystem.spaceXS,
+            bottom: showQuickActions ? 34 : AppDesignSystem.spaceXS,
             left: AppDesignSystem.spaceXS,
             child: Container(
               padding: EdgeInsets.symmetric(
@@ -685,27 +693,13 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
           ),
 
-        // Add to Cart button (bottom right)
-        if (widget.onAddToCart != null)
+        // Bottom quick actions: add to cart (left) and wishlist (right)
+        if (widget.onAddToCart != null || widget.onFavorite != null)
           Positioned(
-            bottom: AppDesignSystem.spaceXS,
+            left: AppDesignSystem.spaceXS,
             right: AppDesignSystem.spaceXS,
-            child: IconButton(
-              onPressed: widget.onAddToCart,
-              icon: Icon(
-                Icons.shopping_bag_outlined,
-                color: AppDesignSystem.primary,
-              ),
-              iconSize: AppDesignSystem.iconSizeMD,
-              padding: EdgeInsets.all(AppDesignSystem.spaceXS),
-              constraints: BoxConstraints(minWidth: 32, minHeight: 32),
-              style: IconButton.styleFrom(
-                backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.9),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.space1),
-                ),
-              ),
-            ),
+            bottom: AppDesignSystem.spaceXS,
+            child: _buildQuickActionsRow(showQuickActions),
           ),
 
         // Out of stock overlay
@@ -744,6 +738,75 @@ class ProductCardState extends ConsumerState<ProductCard>
     );
   }
 
+  Widget _buildQuickActionsRow(bool visible) {
+    return AnimatedSlide(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      offset: visible ? Offset.zero : const Offset(0, 0.15),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        opacity: visible ? 1.0 : 0.0,
+        child: IgnorePointer(
+          ignoring: !visible,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (widget.onAddToCart != null)
+                _buildActionButton(
+                  icon: Icons.shopping_bag_outlined,
+                  onPressed: widget.onAddToCart,
+                  color: AppDesignSystem.primary,
+                )
+              else
+                const SizedBox(width: 28),
+              if (widget.onFavorite != null)
+                _buildActionButton(
+                  icon:
+                      widget.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                  onPressed: widget.onFavorite,
+                  color:
+                      widget.isFavorite
+                          ? AppDesignSystem.error
+                          : AppDesignSystem.onSurfaceVariant,
+                )
+              else
+                const SizedBox(width: 28),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required Color color,
+  }) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(icon, color: color, size: 16),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+        style: IconButton.styleFrom(
+          backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.95),
+          side: BorderSide(
+            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDesignSystem.space1),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPriceSection(bool hasDiscount) {
     if (widget.product != null) {
       // Enhanced pricing using Product model
@@ -757,8 +820,9 @@ class ProductCardState extends ConsumerState<ProductCard>
       return Row(
         children: [
           // Current price
-          Text(
-            '${discountedPrice.toStringAsFixed(2)} Birr',
+          PriceDisplay(
+            discountedPrice,
+            sourceCurrency: widget.product!.currency,
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color:
@@ -771,8 +835,9 @@ class ProductCardState extends ConsumerState<ProductCard>
           // Original price (if discounted)
           if (hasDiscount) ...[
             SizedBox(width: AppDesignSystem.spaceXS),
-            Text(
-              '${originalPrice.toStringAsFixed(2)} Birr',
+            PriceDisplay(
+              originalPrice,
+              sourceCurrency: widget.product!.currency,
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -808,12 +873,13 @@ class ProductCardState extends ConsumerState<ProductCard>
         ],
       );
     } else {
-      // Legacy pricing
+      // Legacy pricing (defaults to ETB as most products are in ETB)
       return Row(
         children: [
           if (hasDiscount) ...[
-            Text(
-              '${_calculateOriginalPrice().toStringAsFixed(2)} Birr',
+            PriceDisplay(
+              _calculateOriginalPrice(),
+              sourceCurrency: 'ETB',
               style: AppDesignSystem.bodySmall.copyWith(
                 decoration: TextDecoration.lineThrough,
                 color: AppDesignSystem.onSurfaceVariant,
@@ -821,8 +887,9 @@ class ProductCardState extends ConsumerState<ProductCard>
             ),
             SizedBox(width: AppDesignSystem.spaceXS),
           ],
-          Text(
-            '${widget.price.toStringAsFixed(2)} Birr',
+          PriceDisplay(
+            widget.price,
+            sourceCurrency: 'ETB',
             style: AppDesignSystem.bodyLarge.copyWith(
               fontWeight: FontWeight.bold,
               color: AppDesignSystem.primary,
@@ -1074,10 +1141,29 @@ class ProductCardState extends ConsumerState<ProductCard>
   }
 
   void _onSizeSelected(String sizeLabel) {
+    final resolvedSizeId = _resolveSizeIdFromLabel(sizeLabel);
+
     setState(() {
-      _selectedSizeId = sizeLabel;
+      _selectedSizeId = resolvedSizeId ?? sizeLabel;
       _updateImageForVariant();
     });
+  }
+
+  String? _resolveSizeIdFromLabel(String sizeLabel) {
+    if (widget.variants == null || widget.variants!.isEmpty) return null;
+
+    for (final variant in widget.variants!) {
+      final colorMatches =
+          _selectedColorId == null ||
+          variant.attributes['color'] == _selectedColorId;
+      if (!colorMatches) continue;
+
+      if (variant.attributeLabels['size'] == sizeLabel) {
+        return variant.attributes['size'];
+      }
+    }
+
+    return null;
   }
 
   bool _isLightColor(Color color) {
@@ -1092,9 +1178,11 @@ class ProductCardState extends ConsumerState<ProductCard>
     // Use original URL if valid, only fallback if it's unreliable
     final imageUrl =
         hasImage
-            ? ImageFallbackService.getReliableImageUrl(
-              _currentImageUrl,
-              productId: widget.id,
+            ? normalizeImageUrlForDisplay(
+              ImageFallbackService.getReliableImageUrl(
+                _currentImageUrl,
+                productId: widget.id,
+              ),
             )
             : '';
 

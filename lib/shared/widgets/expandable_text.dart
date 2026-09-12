@@ -80,10 +80,7 @@ class _ExpandableTextState extends State<ExpandableText>
 
   void _checkIfExpandable() {
     // Create a TextPainter to check if the text overflows
-    final textSpan = TextSpan(
-      text: widget.text,
-      style: widget.style,
-    );
+    final textSpan = TextSpan(text: widget.text, style: widget.style);
 
     _textPainter = TextPainter(
       text: textSpan,
@@ -128,9 +125,10 @@ class _ExpandableTextState extends State<ExpandableText>
           duration: widget.animationDuration,
           curve: Curves.easeInOut,
           child: ConstrainedBox(
-            constraints: _isExpanded
-                ? const BoxConstraints()
-                : BoxConstraints(maxHeight: _textPainter.height),
+            constraints:
+                _isExpanded
+                    ? const BoxConstraints()
+                    : BoxConstraints(maxHeight: _textPainter.height),
             child: Text(
               widget.text,
               style: widget.style,

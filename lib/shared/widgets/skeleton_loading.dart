@@ -94,21 +94,23 @@ class SkeletonLoading {
     double aspectRatio = 0.8,
     EdgeInsetsGeometry padding = const EdgeInsets.all(8.0),
   }) {
-    return SizedBox(
-      height: 400, // Set a fixed height to constrain the GridView
-      child: GridView.builder(
-        padding: padding,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          childAspectRatio: aspectRatio,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-        ),
-        itemCount: itemCount,
-        itemBuilder: (context, index) {
-          return productCard();
-        },
+    // Use a non-scrollable GridView so the parent (home screen) controls scrolling.
+    // `shrinkWrap: true` lets the GridView size itself to its children and
+    // `NeverScrollableScrollPhysics` prevents inner scrolling.
+    return GridView.builder(
+      padding: padding,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: aspectRatio,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
       ),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        return productCard();
+      },
     );
   }
 

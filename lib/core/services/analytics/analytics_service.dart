@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 
 /// A service for tracking analytics, events, and crashes
 class AnalyticsService {
@@ -98,7 +99,7 @@ class AnalyticsService {
         _offlineEventQueue = decodedList.cast<Map<String, dynamic>>();
       }
     } catch (e) {
-      debugPrint('Error loading analytics preferences: $e');
+      AppLogger.error('Error loading analytics preferences', e);
     }
   }
 
@@ -128,7 +129,7 @@ class AnalyticsService {
       _setAppVersionInfo();
       await _setPlatformSpecificDeviceInfo();
     } catch (e) {
-      debugPrint('Error setting device info: $e');
+      AppLogger.debug('Error setting device info: $e');
     }
   }
 
@@ -225,7 +226,7 @@ class AnalyticsService {
         json.encode(_offlineEventQueue),
       );
     } catch (e) {
-      debugPrint('Error saving offline analytics queue: $e');
+      AppLogger.debug('Error saving offline analytics queue: $e');
     }
   }
 
@@ -241,7 +242,7 @@ class AnalyticsService {
         screenClass: screenClass ?? 'Flutter',
       );
     } catch (e) {
-      debugPrint('Error logging screen view: $e');
+      AppLogger.debug('Error logging screen view: $e');
     }
   }
 
@@ -278,7 +279,7 @@ class AnalyticsService {
         _saveOfflineEventQueue();
       }
     } catch (e) {
-      debugPrint('Error logging event: $e');
+      AppLogger.debug('Error logging event: $e');
 
       // If logging fails, add to offline queue
       _offlineEventQueue.add({
@@ -468,7 +469,7 @@ class AnalyticsService {
         );
       }
     } catch (e) {
-      debugPrint('Error recording error to crashlytics: $e');
+      AppLogger.debug('Error recording error to crashlytics: $e');
 
       // Fallback to a simpler error reporting if the above fails
       try {
@@ -477,7 +478,7 @@ class AnalyticsService {
         );
       } catch (_) {
         // Last resort - print to console
-        debugPrint('Fatal error in error reporting: $exception');
+        AppLogger.debug('Fatal error in error reporting: $exception');
       }
     }
   }
@@ -492,7 +493,7 @@ class AnalyticsService {
     try {
       await _analytics.setUserProperty(name: name, value: value);
     } catch (e) {
-      debugPrint('Error setting user property: $e');
+      AppLogger.debug('Error setting user property: $e');
     }
   }
 
