@@ -131,6 +131,66 @@ class Product {
     return signals;
   }
 
+  /// E-commerce Trending Momentum Score.
+  ///
+  /// Combines Bayesian weighted ratings, review velocity, bestseller demand,
+  /// promotional discount impact, stock urgency, and time-decay freshness.
+  double get trendingScore {
+    if (status.isNotEmpty && status.toLowerCase() != 'approved') return 0.0;
+    if (countInStock == 0) return 0.0;
+
+    // 1. Bayesian weighted rating
+    const double priorRating = 4.0;
+    const double priorCount = 5.0;
+    final double safeRating = rating.clamp(0.0, 5.0);
+    final double weightedRating =
+        ((numReviews * safeRating) + (priorCount * priorRating)) /
+        (numReviews + priorCount);
+    double baseScore = (weightedRating / 5.0) * 35.0;
+
+    // 2. Sales velocity & demand
+    if (isBestseller) {
+      baseScore += 25.0;
+    }
+    if (numReviews > 0) {
+      final double reviewVolume = numReviews >= 40 ? 1.0 : (numReviews / 40.0);
+      baseScore += reviewVolume * 15.0;
+    }
+
+    // 3. Promotional lift & scarcity urgency
+    if (isOnSale || (discount != null && discount! > 0)) {
+      final double discPct = discountPercentage.clamp(0.0, 50.0);
+      baseScore += (discPct / 50.0) * 12.0;
+    }
+    if (countInStock > 0 && countInStock <= 8) {
+      baseScore += 8.0;
+    }
+
+    // 4. Time decay freshness multiplier
+    double recencyMultiplier = 1.0;
+    final int? age = _ageInDays;
+    if (age != null) {
+      if (age <= 7) {
+        recencyMultiplier = 1.40;
+      } else if (age <= 14) {
+        recencyMultiplier = 1.30;
+      } else if (age <= 30) {
+        recencyMultiplier = 1.20;
+      } else if (age <= 60) {
+        recencyMultiplier = 1.10;
+      } else if (age <= 90) {
+        recencyMultiplier = 1.05;
+      }
+    } else if (isNewArrival) {
+      recencyMultiplier = 1.30;
+    }
+
+    // 5. Merchant trust factor
+    final double trustMultiplier = isVerifiedSeller ? 1.10 : 1.00;
+
+    return baseScore * recencyMultiplier * trustMultiplier;
+  }
+
   /// Returns discount percentage if discount is available
   double get discountPercentage =>
       // server stores `discount` as a percentage (e.g. 20 means 20%)

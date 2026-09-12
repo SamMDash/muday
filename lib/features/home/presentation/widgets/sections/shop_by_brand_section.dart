@@ -524,7 +524,7 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                           ),
                           margin: const EdgeInsets.only(bottom: 8),
                           decoration: BoxDecoration(
-                            color: AppDesignSystem.warmGold,
+                            color: const Color(0xFF1DA1F2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Icon(

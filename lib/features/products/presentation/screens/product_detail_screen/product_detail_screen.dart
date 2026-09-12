@@ -25,6 +25,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
+import 'package:zemen/features/products/presentation/widgets/full_screen_image_viewer.dart';
 
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -416,7 +417,15 @@ class _ImageGallery extends StatelessWidget {
               itemCount: product.images.length,
               onPageChanged: onPageChanged,
               itemBuilder: (context, index) {
-                return InteractiveViewer(
+                return GestureDetector(
+                  onTap: () {
+                    FullScreenImageViewer.open(
+                      context,
+                      images: product.images,
+                      initialIndex: index,
+                      title: product.name,
+                    );
+                  },
                   child: CachedNetworkImage(
                     imageUrl: normalizeImageUrlForDisplay(product.images[index]),
                     fit: BoxFit.cover,
@@ -447,6 +456,45 @@ class _ImageGallery extends StatelessWidget {
                         color: currentImageIndex == index ? Colors.black : Colors.black38,
                         borderRadius: BorderRadius.circular(2),
                       ),
+                    ),
+                  ),
+                ),
+              ),
+            // Tap to expand / zoom badge
+            if (product.images.isNotEmpty)
+              Positioned(
+                bottom: 16,
+                right: 16,
+                child: GestureDetector(
+                  onTap: () {
+                    FullScreenImageViewer.open(
+                      context,
+                      images: product.images,
+                      initialIndex: currentImageIndex,
+                      title: product.name,
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.zoom_in_rounded, color: Colors.white, size: 16),
+                        SizedBox(width: 4),
+                        Text(
+                          'Tap to zoom',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

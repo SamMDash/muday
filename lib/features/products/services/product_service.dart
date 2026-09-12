@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/data/models/fetch_parameters.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
+import 'package:zemen/features/products/utils/trending_algorithm.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/features/products/data/repositories/product_repository.dart';
 
@@ -319,6 +320,33 @@ class ProductService {
     } catch (e) {
       logger.w('fetchOnSaleProducts failed, returning empty list: $e');
       return [];
+    }
+  }
+
+  /// Fetch trending products using e-commerce momentum & Bayesian ranking (strictly 6 items)
+  Future<List<Product>> fetchTrendingProducts({
+    int limit = TrendingAlgorithm.defaultLimit,
+    String? category,
+  }) async {
+    try {
+      final candidates = await getProducts(page: 1, limit: 30);
+      return TrendingAlgorithm.rankTrending(
+        candidates,
+        limit: limit,
+        category: category,
+      );
+    } catch (e) {
+      logger.w('fetchTrendingProducts failed, falling back to cache: $e');
+      try {
+        final cached = await getCachedProducts();
+        return TrendingAlgorithm.rankTrending(
+          cached,
+          limit: limit,
+          category: category,
+        );
+      } catch (_) {
+        return [];
+      }
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/products/utils/trending_algorithm.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
@@ -39,7 +40,8 @@ class _TrendReportState extends ConsumerState<TrendReport> {
   @override
   void didUpdateWidget(covariant TrendReport oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.activePrimaryCategory != widget.activePrimaryCategory) {
+    if (oldWidget.activePrimaryCategory != widget.activePrimaryCategory ||
+        oldWidget.trendingProducts != widget.trendingProducts) {
       _loadTrendingProducts();
     }
   }
@@ -47,43 +49,31 @@ class _TrendReportState extends ConsumerState<TrendReport> {
   Future<void> _loadTrendingProducts() async {
     setState(() => _isLoadingTrends = true);
     try {
-      // If products are provided, use them; otherwise fetch from API
+      List<dynamic> candidates = [];
       if (widget.trendingProducts.isNotEmpty) {
-        setState(() {
-          _fetchedTrendingProducts = widget.trendingProducts;
-          _isLoadingTrends = false;
-        });
+        candidates = widget.trendingProducts;
       } else {
-        // Fetch top-rated products (trending) from the category
-        final products = await _productService.fetchOnSaleProducts(limit: 12);
-
-        // Filter by active category if specified
-        List<dynamic> filtered = products;
-        final activeCat = widget.activePrimaryCategory;
-        if (activeCat != null && activeCat.isNotEmpty) {
-          final category = activeCat.toLowerCase();
-          filtered =
-              products.where((p) {
-                final productCat = (p.category as String?)?.toLowerCase() ?? '';
-                final productBrand = (p.brand as String?)?.toLowerCase() ?? '';
-                return productCat.contains(category) ||
-                    productBrand.contains(category) ||
-                    category.contains(productCat);
-              }).toList();
+        // Fetch candidates using ProductService
+        candidates = await _productService.fetchTrendingProducts(
+          limit: 18,
+          category: widget.activePrimaryCategory,
+        );
+        if (candidates.isEmpty) {
+          candidates = await _productService.fetchOnSaleProducts(limit: 18);
         }
-
-        // Sort by rating and review count for real trending products
-        filtered.sort((a, b) {
-          final scoreA = (a.rating ?? 0.0) * (a.numReviews ?? 0).toDouble();
-          final scoreB = (b.rating ?? 0.0) * (b.numReviews ?? 0).toDouble();
-          return scoreB.compareTo(scoreA);
-        });
-
-        setState(() {
-          _fetchedTrendingProducts = filtered.take(6).toList();
-          _isLoadingTrends = false;
-        });
       }
+
+      // Rank products using e-commerce momentum & Bayesian ranking (strictly 6)
+      final ranked = TrendingAlgorithm.rankTrending(
+        candidates,
+        limit: 6,
+        category: widget.activePrimaryCategory,
+      );
+
+      setState(() {
+        _fetchedTrendingProducts = ranked;
+        _isLoadingTrends = false;
+      });
     } catch (e) {
       LoggerService.logError(
         'TrendReport: Failed to load trending products',
@@ -100,10 +90,15 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
 
-    final displayProducts =
-        _fetchedTrendingProducts.isNotEmpty
-            ? _fetchedTrendingProducts
-            : widget.trendingProducts;
+    final rawSource = _fetchedTrendingProducts.isNotEmpty
+        ? _fetchedTrendingProducts
+        : widget.trendingProducts;
+
+    final displayProducts = TrendingAlgorithm.rankTrending(
+      rawSource,
+      limit: 6,
+      category: widget.activePrimaryCategory,
+    );
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
@@ -218,10 +213,10 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                   crossAxisSpacing: spacing,
                   childAspectRatio: 0.9,
                 ),
-                itemCount: displayProducts.length,
+                itemCount: displayProducts.length > 6 ? 6 : displayProducts.length,
                 itemBuilder: (context, index) {
                   final product = displayProducts[index];
-                  return _buildProductTrendCard(context, product);
+                  return _buildProductTrendCard(context, product, rank: index + 1);
                 },
               ),
             ),
@@ -230,7 +225,11 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     );
 }
 
-  Widget _buildProductTrendCard(BuildContext context, dynamic product) {
+  Widget _buildProductTrendCard(
+    BuildContext context,
+    dynamic product, {
+    int? rank,
+  }) {
     final imageUrl =
         (product.images as List?)?.isNotEmpty == true
             ? product.images.first
@@ -300,6 +299,54 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                         ),
                       ),
                     ),
+
+                    // Rank badge (#1 - #6)
+                    if (rank != null)
+                      Positioned(
+                        top: AppDesignSystem.spaceSM,
+                        left: AppDesignSystem.spaceSM,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.75),
+                            borderRadius: BorderRadius.circular(
+                              AppDesignSystem.radiusSM,
+                            ),
+                            border: Border.all(
+                              color: rank == 1
+                                  ? AppDesignSystem.warmGold
+                                  : Colors.white24,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.trending_up,
+                                size: 11,
+                                color: rank == 1
+                                    ? AppDesignSystem.warmGold
+                                    : Colors.white,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '#$rank',
+                                style: AppDesignSystem.labelSmall.copyWith(
+                                  color: rank == 1
+                                      ? AppDesignSystem.warmGold
+                                      : Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
 
                     if (isHotProduct)
                       Positioned(

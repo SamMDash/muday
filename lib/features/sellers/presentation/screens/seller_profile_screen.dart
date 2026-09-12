@@ -462,7 +462,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.3),
-                        border: Border.all(color: AppDesignSystem.success.withValues(alpha: 0.4)),
+                        border: Border.all(color: const Color(0xFF1DA1F2).withValues(alpha: 0.4)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const SellerVerificationBadge(),

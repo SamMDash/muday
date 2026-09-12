@@ -566,6 +566,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildMenuSection([
             _buildMenuItem(
               context,
+              icon: Icons.public_outlined,
+              title: 'Currency & Region',
+              onTap: () => context.push('/country-region'),
+            ),
+            _buildMenuItem(
+              context,
               icon: Icons.settings_outlined,
               title: 'Settings',
               onTap: () => context.push('/settings'),
@@ -627,40 +633,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ]),
 
-          const SizedBox(height: 24),
-
-          // Currency & Region Section
-          // COMMENTED OUT: Only default currency (ETB) is displayed to users
-          // Padding(
-          //   padding: const EdgeInsets.symmetric(horizontal: 16),
-          //   child: Column(
-          //     crossAxisAlignment: CrossAxisAlignment.start,
-          //     children: [
-          //       const Divider(color: AppDesignSystem.outline),
-          //       const SizedBox(height: 16),
-          //       Text(
-          //         'Preferences',
-          //         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          //               fontWeight: FontWeight.w600,
-          //               color: AppDesignSystem.primary,
-          //             ),
-          //       ),
-          //       const SizedBox(height: 12),
-          //       _buildMenuItem(
-          //         context,
-          //         icon: Icons.public_outlined,
-          //         title: 'Currency & Region',
-          //         trailing: Text(
-          //           '${currency.flag} ${currency.symbol}',
-          //           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          //                 color: AppDesignSystem.onSurfaceVariant,
-          //               ),
-          //         ),
-          //         onTap: () => context.push('/country-region'),
-          //       ),
-          //     ],
-          //   ),
-          // ),
           const SizedBox(height: 32),
 
           // Sign Out Button

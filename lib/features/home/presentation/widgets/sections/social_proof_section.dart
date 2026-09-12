@@ -376,7 +376,7 @@ class _TestimonialCardWidgetState extends State<_TestimonialCardWidget> {
                             Icon(
                               Icons.verified,
                               size: 14,
-                              color: AppDesignSystem.success,
+                              color: const Color(0xFF1DA1F2),
                             ),
                           ],
                         ],
