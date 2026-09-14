@@ -45,8 +45,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   bool _isLoadingMore = false;
   bool _isScrolled = false; // Track scroll state
   // Home screen load-more behaviour
-  static const int _homeLoadBatchSize = 12; // how many items to load per "Load more"
-  static const int _homeMaxItems = 48; // maximum items to keep in home before opening full list
+  static const int _homeLoadBatchSize =
+      12; // how many items to load per "Load more"
+  static const int _homeMaxItems =
+      48; // maximum items to keep in home before opening full list
   // Create persistent maps to store keys for each tab
   final Map<String, GlobalKey> _tabKeys = {};
   @override
@@ -251,7 +253,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
 
     // If we've already loaded enough items for home, open the full list instead
-    final brandProducts = _filterProductsForPrimaryCategory(state.products, brandName);
+    final brandProducts = _filterProductsForPrimaryCategory(
+      state.products,
+      brandName,
+    );
     if (brandProducts.length >= _homeMaxItems) {
       SectionNavigator.navigateToSection(
         context,
@@ -270,8 +275,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           filter: ProductFilter(brandIds: [brandName], status: 'approved'),
         )
         .whenComplete(() {
-      if (mounted) setState(() => _isLoadingMore = false);
-    });
+          if (mounted) setState(() => _isLoadingMore = false);
+        });
   }
 
   String _normalizePrimaryCategory(String raw) {
@@ -331,10 +336,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   List<dynamic> _filterProductsForActiveContext(
     List<dynamic> products, {
-      required String primaryCategory,
-      String? secondaryCategory,
-      String? tertiaryCategory,
-    }) {
+    required String primaryCategory,
+    String? secondaryCategory,
+    String? tertiaryCategory,
+  }) {
     return products.where((product) {
       if (product is! Product) {
         return false;
@@ -554,137 +559,140 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           // Main content
           NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) {
-                // Update scroll state directly - don't schedule it for later
-                _isScrolled = innerBoxIsScrolled;
+              // Update scroll state directly - don't schedule it for later
+              _isScrolled = innerBoxIsScrolled;
 
-                final screenWidth = MediaQuery.of(context).size.width;
-                final isLargeScreen = screenWidth > 1024;
+              final screenWidth = MediaQuery.of(context).size.width;
+              final isLargeScreen = screenWidth > 1024;
 
-                if (isLargeScreen) {
-                  return [
-                    // Combined responsive navigation header for large screens
-                    SliverPersistentHeader(
-                      delegate: StickyResponsiveNavigationDelegate(
-                        tabController: _tabController,
-                        onTabChanged: (index) {
-                          // Handle tab change if needed
-                        },
-                        onShareTap: _shareApp,
-                        showHistoryButton: false,
-                        isScrolled: innerBoxIsScrolled, // Pass scroll state
-                      ),
-                      pinned: true,
-                    ),
-                  ];
-                }
-
+              if (isLargeScreen) {
                 return [
-                  // Custom App Bar that stays at the top (mobile only)
-                  CustomSliverAppBar(
-                    onScroll: _handleScrollChange,
-                    onShareTap: _shareApp,
-                    isScrolled: innerBoxIsScrolled, // Pass scroll state
-                  ),
-                  // Search bar that will stick below the app bar (mobile only)
+                  // Combined responsive navigation header for large screens
                   SliverPersistentHeader(
-                    delegate: StickySearchBarDelegate(
+                    delegate: StickyResponsiveNavigationDelegate(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                      onShareTap: _shareApp,
+                      showHistoryButton: false,
                       isScrolled: innerBoxIsScrolled, // Pass scroll state
-                      child:
-                          SizedBox(), // Empty as we build it in the delegate now
                     ),
                     pinned: true,
                   ),
-
-                  // Navigation section with brand tabs and categories (mobile only)
-                  SliverPersistentHeader(
-                    delegate: StickyNavigationDelegate(
-                      child: NavigationSection(
-                        tabController: _tabController,
-                        onTabChanged: (index) {
-                          // Handle tab change if needed
-                        },
-                      ),
-                    ),
-                    pinned: true, // Pinned so it stays at top when scrolled
-                  ),
                 ];
-              },
-              body: TabBarView(
-                controller: _tabController,
-                physics: const AlwaysScrollableScrollPhysics(),
-                children:
-                    brands.map<Widget>((brand) {
-                      // Use the categoryProvider to get categories for the selected brand
-                      final categoriesAsync = ref.watch(
-                        secondaryCategoriesByPrimaryProvider(brand.name),
-                      );
+              }
 
-                      return categoriesAsync.when(
-                        loading:
-                            () => const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                        error:
-                            (error, stack) => Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(
-                                  AppDesignSystem.spaceLG,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.category_outlined,
-                                      size: 48,
+              return [
+                // Custom App Bar that stays at the top (mobile only)
+                CustomSliverAppBar(
+                  onScroll: _handleScrollChange,
+                  onShareTap: _shareApp,
+                  isScrolled: innerBoxIsScrolled, // Pass scroll state
+                ),
+                // Search bar that will stick below the app bar (mobile only)
+                SliverPersistentHeader(
+                  delegate: StickySearchBarDelegate(
+                    isScrolled: innerBoxIsScrolled, // Pass scroll state
+                    child:
+                        SizedBox(), // Empty as we build it in the delegate now
+                  ),
+                  pinned: true,
+                ),
+
+                // Navigation section with brand tabs and categories (mobile only)
+                SliverPersistentHeader(
+                  delegate: StickyNavigationDelegate(
+                    child: NavigationSection(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                    ),
+                  ),
+                  pinned: true, // Pinned so it stays at top when scrolled
+                ),
+              ];
+            },
+            body: TabBarView(
+              controller: _tabController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              children:
+                  brands.map<Widget>((brand) {
+                    // Use the categoryProvider to get categories for the selected brand
+                    final categoriesAsync = ref.watch(
+                      secondaryCategoriesByPrimaryProvider(brand.name),
+                    );
+
+                    return categoriesAsync.when(
+                      loading:
+                          () =>
+                              const Center(child: CircularProgressIndicator()),
+                      error:
+                          (error, stack) => Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.category_outlined,
+                                    size: 48,
+                                    color: AppDesignSystem.error,
+                                  ),
+                                  SizedBox(height: AppDesignSystem.spaceMD),
+                                  Text(
+                                    'Categories for ${brand.name} unavailable',
+                                    style: AppDesignSystem.titleMedium.copyWith(
                                       color: AppDesignSystem.error,
                                     ),
-                                    SizedBox(height: AppDesignSystem.spaceMD),
-                                    Text(
-                                      'Categories for ${brand.name} unavailable',
-                                      style: AppDesignSystem.titleMedium
-                                          .copyWith(
-                                            color: AppDesignSystem.error,
-                                          ),
+                                  ),
+                                  SizedBox(height: AppDesignSystem.spaceSM),
+                                  Text(
+                                    'Please try again',
+                                    style: AppDesignSystem.bodyMedium.copyWith(
+                                      color: AppDesignSystem.onSurfaceVariant,
                                     ),
-                                    SizedBox(height: AppDesignSystem.spaceSM),
-                                    Text(
-                                      'Please try again',
-                                      style: AppDesignSystem.bodyMedium
-                                          .copyWith(
-                                            color:
-                                                AppDesignSystem
-                                                    .onSurfaceVariant,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: AppDesignSystem.spaceLG),
+                                  FilledButton(
+                                    onPressed:
+                                        () => ref.refresh(
+                                          secondaryCategoriesByPrimaryProvider(
+                                            brand.name,
                                           ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: AppDesignSystem.spaceLG),
-                                    FilledButton(
-                                      onPressed:
-                                          () => ref.refresh(
-                                            secondaryCategoriesByPrimaryProvider(
-                                              brand.name,
-                                            ),
-                                          ),
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
-                                ),
+                                        ),
+                                    child: const Text('Retry'),
+                                  ),
+                                ],
                               ),
                             ),
-                        data:
-                            (categories) => _buildTabContent(
-                              context,
-                              brand,
-                              categories,
-                              [], // trendMaps
-                              isMobile,
-                              isPreview,
-                              isLimitedAccess,
-                            ),
-                      );
-                    }).toList(),
-              ),
+                          ),
+                      data:
+                          (categories) => _buildTabContent(
+                            context,
+                            brand,
+                            categories,
+                            [], // trendMaps
+                            isMobile,
+                            isPreview,
+                            isLimitedAccess,
+                          ),
+                    );
+                  }).toList(),
             ),
+          ),
         ],
       ),
       bottomNavigationBar:
@@ -724,8 +732,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     // Precompute Shop The Latest section state (used by subsequent slivers)
     final shopProductState = ref.watch(productProvider);
-    final selectedSecondaryCategory = ref.watch(selectedSecondaryCategoryProvider);
-    final selectedTertiaryCategory = ref.watch(selectedTertiaryCategoryProvider);
+    final selectedSecondaryCategory = ref.watch(
+      selectedSecondaryCategoryProvider,
+    );
+    final selectedTertiaryCategory = ref.watch(
+      selectedTertiaryCategoryProvider,
+    );
 
     final categoryProducts = _filterProductsForActiveContext(
       shopProductState.products,
@@ -752,6 +764,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         // Wrap with RefreshIndicator for pull-to-refresh functionality
         RefreshIndicator(
           onRefresh: () async {
+            ref
+                .read(selectedSecondaryCategoryProvider.notifier)
+                .clearSelection();
+            ref
+                .read(selectedTertiaryCategoryProvider.notifier)
+                .clearSelection();
             // Refresh product data
             await ref.read(productProvider.notifier).fetchProducts();
             // Refresh categories
@@ -764,11 +782,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // Add category navigation at the top of the content
-              SliverToBoxAdapter(
-                child: CatalogNavigation(categories: categories),
-              ),
-
               // Main Content Sections
               SliverToBoxAdapter(
                 child: Column(
@@ -931,6 +944,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                     ],
                   ),
+                ),
+              ),
+
+              // The category navigation enters below Shop the Latest and
+              // stays pinned beneath the fixed brand navigation while scrolling.
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _StickyCatalogNavigationDelegate(
+                  categories: categories,
                 ),
               ),
 
@@ -1106,5 +1128,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       ],
     );
+  }
+}
+
+class _StickyCatalogNavigationDelegate extends SliverPersistentHeaderDelegate {
+  final List<CatalogItem> categories;
+
+  const _StickyCatalogNavigationDelegate({required this.categories});
+
+  static const double _navigationHeight = 110;
+
+  @override
+  double get minExtent => _navigationHeight;
+
+  @override
+  double get maxExtent => _navigationHeight;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(
+      color: AppDesignSystem.warmCream.withValues(alpha: 0.97),
+      child: CatalogNavigation(categories: categories),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _StickyCatalogNavigationDelegate oldDelegate) {
+    return oldDelegate.categories != categories;
   }
 }

@@ -308,34 +308,37 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                   }
 
                   if (_allReviews.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 28),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.rate_review_outlined,
-                            size: 48,
-                            color: AppDesignSystem.warmBrown.withValues(
-                              alpha: 0.55,
+                    return SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 28),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.rate_review_outlined,
+                              size: 48,
+                              color: AppDesignSystem.warmBrown.withValues(
+                                alpha: 0.55,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'No reviews yet',
-                            style: AppDesignSystem.titleSmall.copyWith(
-                              color: AppDesignSystem.onSurface,
-                              fontWeight: FontWeight.w700,
+                            const SizedBox(height: 12),
+                            Text(
+                              'No reviews yet',
+                              style: AppDesignSystem.titleSmall.copyWith(
+                                color: AppDesignSystem.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Be the first to review this product!',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
+                            const SizedBox(height: 4),
+                            Text(
+                              'Be the first to review this product!',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     );
                   }

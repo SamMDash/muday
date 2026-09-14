@@ -542,20 +542,19 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Expanded(
-                              child: Text(
-                                seller.businessName,
-                                style: AppDesignSystem.headlineSmall.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  color: AppDesignSystem.warmBrown,
-                                ),
+                            Text(
+                              seller.businessName,
+                              style: AppDesignSystem.headlineSmall.copyWith(
+                                fontWeight: FontWeight.w900,
+                                color: AppDesignSystem.warmBrown,
                               ),
                             ),
                             if (seller.isVerified) ...[
-                              const SizedBox(width: 8),
                               const Icon(
                                 Icons.verified,
                                 color: Color(0xFF1DA1F2),

@@ -206,7 +206,8 @@ class ShopByBrandSection extends ConsumerWidget {
                 .toList();
 
     // If filtered list is empty, use global top sellers as fallback
-    final displaySellersList = filteredSellers.isEmpty ? sellers : filteredSellers;
+    final displaySellersList =
+        filteredSellers.isEmpty ? sellers : filteredSellers;
 
     if (displaySellersList.isEmpty) {
       return Padding(
@@ -226,8 +227,7 @@ class ShopByBrandSection extends ConsumerWidget {
     }
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final crossAxisCount =
-        screenWidth > 1200 ? 6 : (screenWidth > 800 ? 4 : 2);
+    final crossAxisCount = screenWidth > 1200 ? 6 : (screenWidth > 800 ? 4 : 2);
     final spacing = AppDesignSystem.spaceMD;
     final displaySellers =
         maxItems != null
@@ -271,7 +271,7 @@ class ShopByBrandSection extends ConsumerWidget {
         ],
       ),
     );
-}
+  }
 
   Widget _buildSectionHeader(BuildContext context) {
     return Row(
@@ -406,9 +406,10 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
       vsync: this,
       duration: const Duration(milliseconds: 200),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
   }
 
   @override
@@ -515,25 +516,24 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                     mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text(
-                              seller.businessName.toUpperCase(),
-                              style: AppDesignSystem.labelLarge.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 13,
-                                letterSpacing: 0.8,
-                                height: 1.2,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                          Text(
+                            seller.businessName.toUpperCase(),
+                            style: AppDesignSystem.labelLarge.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13,
+                              letterSpacing: 0.8,
+                              height: 1.2,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           if (seller.isVerified) ...[
-                            const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
