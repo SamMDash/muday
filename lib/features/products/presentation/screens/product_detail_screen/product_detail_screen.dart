@@ -192,18 +192,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 onRestrictedTap:
                                     () => _openRegistrationFeeGate(context),
                               ),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: TextButton.icon(
-                                  onPressed: () => context.push('/size-guide'),
-                                  icon: const Icon(Icons.straighten_rounded),
-                                  label: const Text('View size guide'),
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    foregroundColor: AppDesignSystem.primary,
-                                  ),
-                                ),
-                              ),
                               if (isLimitedAccess) const SizedBox(height: 10),
                               if (isLimitedAccess)
                                 Text(
@@ -624,64 +612,81 @@ class _ProductInfo extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            PriceDisplay(
-              product.finalPrice,
-              sourceCurrency: product.currency,
-              style: AppDesignSystem.titleLarge.copyWith(
-                fontWeight: FontWeight.w800,
-                color: Colors.black,
-                fontSize: 22,
+            Expanded(
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  PriceDisplay(
+                    product.finalPrice,
+                    sourceCurrency: product.currency,
+                    style: AppDesignSystem.titleLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black,
+                      fontSize: 22,
+                    ),
+                  ),
+                  if (product.discountPercentage > 0)
+                    PriceDisplay(
+                      product.price,
+                      sourceCurrency: product.currency,
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        decoration: TextDecoration.lineThrough,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  if (product.discountPercentage > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '-${product.discountPercentage.toInt()}%',
+                        style: AppDesignSystem.labelSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (product.discountPercentage > 0) ...[
-              const SizedBox(width: 12),
-              PriceDisplay(
-                product.price,
-                sourceCurrency: product.currency,
-                style: AppDesignSystem.bodyLarge.copyWith(
-                  decoration: TextDecoration.lineThrough,
-                  color: Colors.grey,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.star_rounded,
+                  color: AppDesignSystem.primary,
+                  size: 17,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  '-${product.discountPercentage.toInt()}%',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                const SizedBox(width: 3),
+                Text(
+                  product.rating.toStringAsFixed(1),
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            const Icon(
-              Icons.star_rounded,
-              color: AppDesignSystem.primary,
-              size: 18,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              product.rating.toStringAsFixed(1),
-              style: AppDesignSystem.labelLarge.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              ],
             ),
             const SizedBox(width: 8),
-            Text(
-              '(${product.numReviews} Reviews)',
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: Colors.grey[600],
+            TextButton.icon(
+              onPressed: () => context.push('/size-guide'),
+              icon: const Icon(Icons.straighten_rounded, size: 16),
+              label: const Text('Size guide'),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: AppDesignSystem.warmBrown,
+                textStyle: AppDesignSystem.labelSmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

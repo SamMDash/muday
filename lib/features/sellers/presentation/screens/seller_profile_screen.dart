@@ -556,7 +556,11 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                             ),
                             if (seller.isVerified) ...[
                               const SizedBox(width: 8),
-                              const SellerVerificationBadge(compact: true),
+                              const Icon(
+                                Icons.verified,
+                                color: Color(0xFF1DA1F2),
+                                size: 18,
+                              ),
                             ],
                           ],
                         ),
@@ -660,7 +664,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 children: [
                   Expanded(
                     child: TrustIndicators(
-                      isVerified: seller.isVerified,
+                      isVerified: false,
                       rating: seller.rating,
                       reviewCount: seller.totalSales,
                       completedOrders: seller.totalSales,

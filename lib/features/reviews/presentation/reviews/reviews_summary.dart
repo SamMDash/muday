@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class ReviewsSummary extends StatelessWidget {
   final double rating;
@@ -29,14 +30,15 @@ class ReviewsSummary extends StatelessWidget {
               children: [
                 Text(
                   'REVIEWS',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
                   ),
                 ),
                 Text(
                   '(${reviewCount.toString()} reviews)',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey.shade600,
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -46,12 +48,22 @@ class ReviewsSummary extends StatelessWidget {
             OutlinedButton(
               onPressed: onWriteReviewPressed,
               style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
-                side: BorderSide(color: theme.colorScheme.outline),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                side: BorderSide(color: Colors.black.withValues(alpha: 0.2)),
+                foregroundColor: Colors.black,
               ),
-              child: Text('Write a review', style: theme.textTheme.bodyMedium),
+              child: Text(
+                'Write a review',
+                style: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -62,8 +74,8 @@ class ReviewsSummary extends StatelessWidget {
           children: [
             Text(
               rating.toStringAsFixed(1),
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: AppDesignSystem.headlineSmall.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 8),

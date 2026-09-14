@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Widget for displaying a summary of product ratings
 class RatingSummary extends StatelessWidget {
@@ -41,17 +42,11 @@ class RatingSummary extends StatelessWidget {
             );
 
     return Container(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.05 * 255).toInt()),
-            blurRadius: 8.0,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: Colors.white.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,16 +61,18 @@ class RatingSummary extends StatelessWidget {
                 children: [
                   Text(
                     averageRating.toStringAsFixed(1),
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onSurface,
+                    style: AppDesignSystem.headlineMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
                     ),
                   ),
                   Row(
                     children: [
                       for (int i = 1; i <= 5; i++)
                         Icon(
-                          i <= averageRating ? Icons.star : Icons.star_border,
+                          i <= averageRating
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
                           color:
                               i <= averageRating
                                   ? Colors.amber
@@ -94,10 +91,8 @@ class RatingSummary extends StatelessWidget {
               // Right side - review count
               Text(
                 '$reviewCount ${reviewCount == 1 ? 'review' : 'reviews'}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withAlpha(
-                    (0.7 * 255).toInt(),
-                  ),
+                style: AppDesignSystem.bodySmall.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
                 ),
               ),
             ],
@@ -119,7 +114,9 @@ class RatingSummary extends StatelessWidget {
                         width: 24.0,
                         child: Text(
                           '$rating',
-                          style: theme.textTheme.bodyMedium,
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
 
@@ -172,10 +169,8 @@ class RatingSummary extends StatelessWidget {
                         child: Text(
                           '${ratingCounts['$rating'] ?? 0}',
                           textAlign: TextAlign.end,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withAlpha(
-                              (0.7 * 255).toInt(),
-                            ),
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
                           ),
                         ),
                       ),

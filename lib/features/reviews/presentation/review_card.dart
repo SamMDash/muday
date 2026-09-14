@@ -391,10 +391,13 @@ class _ReviewCardState extends State<ReviewCard> {
       final isPending = _review.id.startsWith('pending_');
 
       return Card(
-        margin: EdgeInsets.symmetric(vertical: AppDesignSystem.space2),
-        elevation: 1,
+        margin: EdgeInsets.zero,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+          ),
         ),
         child: Padding(
           padding: EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -410,7 +413,7 @@ class _ReviewCardState extends State<ReviewCard> {
                                 _review.userImage!.isNotEmpty
                             ? NetworkImage(_review.userImage!)
                             : null,
-                    radius: 20,
+                    radius: 18,
                     child:
                         _review.userImage == null || _review.userImage!.isEmpty
                             ? Text(
@@ -429,8 +432,8 @@ class _ReviewCardState extends State<ReviewCard> {
                           children: [
                             Text(
                               _review.userName,
-                              style: AppDesignSystem.titleMedium.copyWith(
-                                fontWeight: FontWeight.w600,
+                              style: AppDesignSystem.titleSmall.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             if (widget.showVerifiedBadge &&
@@ -486,13 +489,13 @@ class _ReviewCardState extends State<ReviewCard> {
                               : AppDesignSystem.onSurface.withValues(
                                 alpha: 0.3,
                               ),
-                      size: 18,
+                      size: 16,
                     ),
                   SizedBox(width: AppDesignSystem.spaceXS),
                   Text(
                     _review.rating.toString(),
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: AppDesignSystem.labelLarge.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -518,7 +521,8 @@ class _ReviewCardState extends State<ReviewCard> {
                 ),
               ),
 
-              if (_review.sellerReply != null && _review.sellerReply!.trim().isNotEmpty) ...[
+              if (_review.sellerReply != null &&
+                  _review.sellerReply!.trim().isNotEmpty) ...[
                 SizedBox(height: AppDesignSystem.spaceMD),
                 Container(
                   width: double.infinity,
@@ -526,7 +530,9 @@ class _ReviewCardState extends State<ReviewCard> {
                   decoration: BoxDecoration(
                     color: AppDesignSystem.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                    border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: AppDesignSystem.outline.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
