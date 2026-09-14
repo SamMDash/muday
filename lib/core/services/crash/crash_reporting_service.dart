@@ -115,7 +115,9 @@ class CrashReportingService {
     _sendOrQueueCrashReport(report);
   }
 
-  static bool _remoteCrashTableAvailable = true;
+  // Debug builds keep reports local so an unfinished development database cannot
+  // add noisy failed network requests to the browser console.
+  static bool _remoteCrashTableAvailable = !kDebugMode;
 
   /// Send report to remote backend or save to offline queue
   static Future<void> _sendOrQueueCrashReport(Map<String, dynamic> report) async {
@@ -173,4 +175,3 @@ class CrashReportingService {
     } catch (_) {}
   }
 }
-
