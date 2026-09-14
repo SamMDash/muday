@@ -506,75 +506,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               if (isLargeScreen) {
                 return [
                   // Combined responsive navigation header for large screens
-                  SliverOverlapAbsorber(
-                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                      context,
+                  SliverPersistentHeader(
+                    delegate: StickyResponsiveNavigationDelegate(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                      onShareTap: _shareApp,
+                      showHistoryButton: false,
+                      isScrolled: innerBoxIsScrolled,
                     ),
-                    sliver: SliverPersistentHeader(
-                      delegate: StickyResponsiveNavigationDelegate(
-                        tabController: _tabController,
-                        onTabChanged: (index) {
-                          ref
-                              .read(selectedSecondaryCategoryProvider.notifier)
-                              .clearSelection();
-                          ref
-                              .read(selectedTertiaryCategoryProvider.notifier)
-                              .clearSelection();
-                        },
-                        onShareTap: _shareApp,
-                        showHistoryButton: false,
-                        isScrolled: innerBoxIsScrolled,
-                      ),
-                      pinned: true,
-                    ),
+                    pinned: true,
                   ),
                 ];
               }
 
               return [
-                SliverOverlapAbsorber(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                    context,
+                CustomSliverAppBar(
+                  onScroll: _handleScrollChange,
+                  onShareTap: _shareApp,
+                  isScrolled: innerBoxIsScrolled,
+                ),
+                SliverPersistentHeader(
+                  delegate: StickySearchBarDelegate(
+                    isScrolled: innerBoxIsScrolled,
+                    child: SizedBox(),
                   ),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      // Custom App Bar that stays at the top (mobile only)
-                      CustomSliverAppBar(
-                        onScroll: _handleScrollChange,
-                        onShareTap: _shareApp,
-                        isScrolled: innerBoxIsScrolled,
-                      ),
-                      // Search bar that will stick below the app bar (mobile only)
-                      SliverPersistentHeader(
-                        delegate: StickySearchBarDelegate(
-                          isScrolled: innerBoxIsScrolled,
-                          child: SizedBox(),
-                        ),
-                        pinned: true,
-                      ),
-                      // Navigation section with brand tabs and categories (mobile only)
-                      SliverPersistentHeader(
-                        delegate: StickyNavigationDelegate(
-                          child: NavigationSection(
-                            tabController: _tabController,
-                            onTabChanged: (index) {
-                              ref
-                                  .read(
-                                    selectedSecondaryCategoryProvider.notifier,
-                                  )
-                                  .clearSelection();
-                              ref
-                                  .read(
-                                    selectedTertiaryCategoryProvider.notifier,
-                                  )
-                                  .clearSelection();
-                            },
-                          ),
-                        ),
-                        pinned: true,
-                      ),
-                    ],
+                  pinned: true,
+                ),
+                SliverPersistentHeader(
+                  delegate: StickyNavigationDelegate(
+                    child: NavigationSection(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                    ),
                   ),
+                  pinned: true,
                 ),
               ];
             },
@@ -674,9 +653,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (_tabController.length == targetLength) return;
 
       final oldController = _tabController;
-      final initialIndex = oldController.index < targetLength
-          ? oldController.index
-          : 0;
+      final initialIndex =
+          oldController.index < targetLength ? oldController.index : 0;
 
       // The mismatch frame renders no tab widgets, so it is now safe to tear
       // down the old controller before the next frame builds the replacement.
@@ -771,11 +749,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverOverlapInjector(
-                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                  context,
-                ),
-              ),
               // Main Content Sections
               SliverToBoxAdapter(
                 child: Column(
