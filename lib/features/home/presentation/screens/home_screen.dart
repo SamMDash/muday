@@ -739,8 +739,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       selectedTertiaryCategoryProvider,
     );
 
-    final categoryProducts = _filterProductsForActiveContext(
+    final brandProducts = _filterProductsForActiveContext(
       shopProductState.products,
+      primaryCategory: brand.name,
+    );
+    final categoryProducts = _filterProductsForActiveContext(
+      brandProducts,
       primaryCategory: brand.name,
       secondaryCategory: selectedSecondaryCategory,
       tertiaryCategory: selectedTertiaryCategory,
@@ -796,7 +800,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       title: 'Trending',
                       isLimitedAccess: isLimitedAccess,
                       child: TrendReport(
-                        trendingProducts: categoryProducts,
+                        trendingProducts: brandProducts,
                         activePrimaryCategory: brand.name,
                         onProductTap: (product) {
                           if (isLimitedAccess) {
@@ -816,7 +820,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       title: 'Categories',
                       isLimitedAccess: isLimitedAccess,
                       child: CategorySpotlightSection(
-                        products: categoryProducts,
+                        products: brandProducts,
                         activePrimaryCategory: brand.name,
                         isRestrictedAccess: isLimitedAccess,
                         onRestrictedTap: () {
@@ -826,7 +830,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
 
                     // Social Proof Section
-                    SocialProofSection(products: categoryProducts),
+                    SocialProofSection(products: brandProducts),
 
                     _buildTeaserSection(
                       title: 'Hero deal',
@@ -886,7 +890,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         isMobileShop
                             ? AppDesignSystem.spaceMD
                             : AppDesignSystem.space2XL,
-                    vertical: AppDesignSystem.spaceLG,
+                    vertical: AppDesignSystem.spaceSM,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1136,7 +1140,7 @@ class _StickyCatalogNavigationDelegate extends SliverPersistentHeaderDelegate {
 
   const _StickyCatalogNavigationDelegate({required this.categories});
 
-  static const double _navigationHeight = 110;
+  static const double _navigationHeight = 71;
 
   @override
   double get minExtent => _navigationHeight;

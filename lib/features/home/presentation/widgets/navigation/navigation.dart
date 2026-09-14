@@ -51,10 +51,10 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
     if (name == null) return;
     final key = _itemKeys[name];
     if (key == null) return;
-    final ctx = key.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
+    final renderObject = key.currentContext?.findRenderObject();
+    if (renderObject == null || !_scrollController.hasClients) return;
+    _scrollController.position.ensureVisible(
+      renderObject,
       duration: const Duration(milliseconds: 300),
       alignment: 0.5,
       curve: Curves.easeOutQuart,
@@ -79,8 +79,7 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
         _buildSecondaryCategories(context, ref),
 
         // Tertiary Categories
-        if (widget.showTertiaryCategories &&
-            selectedSecondaryCategory != null)
+        if (widget.showTertiaryCategories && selectedSecondaryCategory != null)
           _buildTertiaryCategories(context, ref),
       ],
     );
@@ -88,8 +87,8 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
 
   Widget _buildSecondaryCategories(BuildContext context, WidgetRef ref) {
     return Container(
-      height: 48,
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      height: 36,
+      margin: const EdgeInsets.symmetric(vertical: 2),
       child: SingleChildScrollView(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
@@ -125,9 +124,6 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                               .clearSelection();
 
                           // After selecting, bring it into view
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            _scrollToSelected(category.name);
-                          });
                         } catch (e, stack) {
                           LoggerService.logError(
                             'CatalogNavigation: Error selecting secondary category',
@@ -169,7 +165,7 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 10,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.black : Colors.transparent,
@@ -231,11 +227,8 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
           data: (tertiaryCategories) {
             if (tertiaryCategories.isEmpty) return const SizedBox.shrink();
             return Container(
-              height: 36, // Reduced height for tighter spacing
-              margin: const EdgeInsets.only(
-                top: 8,
-                bottom: 2,
-              ), // Reduced margins
+              height: 28,
+              margin: const EdgeInsets.only(top: 2, bottom: 1),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(), // Smoother scrolling
@@ -279,11 +272,8 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
           },
           loading:
               () => Container(
-                height: 36, // Match the reduced tertiary container height
-                margin: const EdgeInsets.only(
-                  top: 8,
-                  bottom: 2,
-                ), // Match margins
+                height: 28,
+                margin: const EdgeInsets.only(top: 2, bottom: 1),
                 child: const Center(
                   child: SizedBox(
                     width: 24,
