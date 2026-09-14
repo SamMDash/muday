@@ -47,7 +47,13 @@ class CrashReportingService {
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       recordFlutterError(details);
-      originalOnError?.call(details);
+      if (originalOnError != null) {
+        originalOnError(details);
+      } else {
+        // Preserve Flutter's diagnostic output, including the widget that
+        // failed to build, when no handler was registered before ours.
+        FlutterError.presentError(details);
+      }
     };
 
     // 2. Hook PlatformDispatcher for uncaught async root errors

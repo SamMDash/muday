@@ -915,13 +915,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ),
 
-              // The category navigation enters below Shop the Latest and
-              // stays pinned beneath the fixed brand navigation while scrolling.
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _StickyCatalogNavigationDelegate(
-                  categories: categories,
-                ),
+              // Keep category navigation with Shop the Latest. Its height can
+              // change when tertiary categories resolve, so it must not use a
+              // fixed-height persistent sliver.
+              SliverToBoxAdapter(
+                child: CatalogNavigation(categories: categories),
               ),
 
               // Grid (as a Sliver)
@@ -1096,36 +1094,5 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       ],
     );
-  }
-}
-
-class _StickyCatalogNavigationDelegate extends SliverPersistentHeaderDelegate {
-  final List<CatalogItem> categories;
-
-  const _StickyCatalogNavigationDelegate({required this.categories});
-
-  static const double _navigationHeight = 71;
-
-  @override
-  double get minExtent => _navigationHeight;
-
-  @override
-  double get maxExtent => _navigationHeight;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Container(
-      color: AppDesignSystem.warmCream.withValues(alpha: 0.97),
-      child: CatalogNavigation(categories: categories),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _StickyCatalogNavigationDelegate oldDelegate) {
-    return oldDelegate.categories != categories;
   }
 }
