@@ -90,9 +90,10 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
     final spacing = AppDesignSystem.spaceSM;
 
-    final rawSource = _fetchedTrendingProducts.isNotEmpty
-        ? _fetchedTrendingProducts
-        : widget.trendingProducts;
+    final rawSource =
+        _fetchedTrendingProducts.isNotEmpty
+            ? _fetchedTrendingProducts
+            : widget.trendingProducts;
 
     final displayProducts = TrendingAlgorithm.rankTrending(
       rawSource,
@@ -213,17 +214,22 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                   crossAxisSpacing: spacing,
                   childAspectRatio: 0.9,
                 ),
-                itemCount: displayProducts.length > 6 ? 6 : displayProducts.length,
+                itemCount:
+                    displayProducts.length > 6 ? 6 : displayProducts.length,
                 itemBuilder: (context, index) {
                   final product = displayProducts[index];
-                  return _buildProductTrendCard(context, product, rank: index + 1);
+                  return _buildProductTrendCard(
+                    context,
+                    product,
+                    rank: index + 1,
+                  );
                 },
               ),
             ),
         ],
       ),
     );
-}
+  }
 
   Widget _buildProductTrendCard(
     BuildContext context,
@@ -316,9 +322,10 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                               AppDesignSystem.radiusSM,
                             ),
                             border: Border.all(
-                              color: rank == 1
-                                  ? AppDesignSystem.warmGold
-                                  : Colors.white24,
+                              color:
+                                  rank == 1
+                                      ? AppDesignSystem.warmGold
+                                      : Colors.white24,
                               width: 1,
                             ),
                           ),
@@ -328,17 +335,19 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                               Icon(
                                 Icons.trending_up,
                                 size: 11,
-                                color: rank == 1
-                                    ? AppDesignSystem.warmGold
-                                    : Colors.white,
+                                color:
+                                    rank == 1
+                                        ? AppDesignSystem.warmGold
+                                        : Colors.white,
                               ),
                               const SizedBox(width: 3),
                               Text(
                                 '#$rank',
                                 style: AppDesignSystem.labelSmall.copyWith(
-                                  color: rank == 1
-                                      ? AppDesignSystem.warmGold
-                                      : Colors.white,
+                                  color:
+                                      rank == 1
+                                          ? AppDesignSystem.warmGold
+                                          : Colors.white,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 10,
                                 ),
@@ -358,7 +367,9 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                             vertical: AppDesignSystem.spaceXS,
                           ),
                           decoration: BoxDecoration(
-                            color: AppDesignSystem.warning.withValues(alpha: 0.9),
+                            color: AppDesignSystem.warning.withValues(
+                              alpha: 0.9,
+                            ),
                             borderRadius: BorderRadius.circular(
                               AppDesignSystem.radiusSM,
                             ),
@@ -417,6 +428,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
               Container(
                 padding: EdgeInsets.all(AppDesignSystem.spaceSM),
                 decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.72),
                   border: Border(
                     top: BorderSide(
                       color: AppDesignSystem.warmGold.withValues(alpha: 0.2),

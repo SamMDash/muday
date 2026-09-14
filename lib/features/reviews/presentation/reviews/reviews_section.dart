@@ -258,10 +258,11 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
         final reviewCount = (stats['totalReviews'] ?? 0) as int;
 
         return Container(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.45),
+            color: Colors.white.withValues(alpha: 0.64),
             borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.black.withValues(alpha: 0.07)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,32 +308,30 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                   }
 
                   if (_allReviews.isEmpty) {
-                    return Container(
-                      padding: EdgeInsets.all(AppDesignSystem.spaceXL),
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.surfaceContainer,
-                        borderRadius: BorderRadius.circular(
-                          AppDesignSystem.radiusMD,
-                        ),
-                      ),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Icon(
                             Icons.rate_review_outlined,
-                            size: 64,
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                          SizedBox(height: AppDesignSystem.spaceMD),
-                          Text(
-                            'No reviews yet',
-                            style: AppDesignSystem.titleMedium.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
+                            size: 48,
+                            color: AppDesignSystem.warmBrown.withValues(
+                              alpha: 0.55,
                             ),
                           ),
-                          SizedBox(height: AppDesignSystem.spaceXS),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No reviews yet',
+                            style: AppDesignSystem.titleSmall.copyWith(
+                              color: AppDesignSystem.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
                           Text(
                             'Be the first to review this product!',
-                            style: AppDesignSystem.bodyMedium.copyWith(
+                            style: AppDesignSystem.bodySmall.copyWith(
                               color: AppDesignSystem.onSurfaceVariant,
                             ),
                           ),

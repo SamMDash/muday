@@ -42,12 +42,7 @@ class RatingSummary extends StatelessWidget {
             );
 
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
-      ),
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,7 +93,7 @@ class RatingSummary extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 20.0),
+          const SizedBox(height: 16.0),
 
           // Rating distribution bars
           Column(

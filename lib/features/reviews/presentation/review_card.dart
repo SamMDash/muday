@@ -390,17 +390,17 @@ class _ReviewCardState extends State<ReviewCard> {
 
       final isPending = _review.id.startsWith('pending_');
 
-      return Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: AppDesignSystem.outline.withValues(alpha: 0.35),
+      return Container(
+        padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceMD),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: AppDesignSystem.outline.withValues(alpha: 0.35),
+            ),
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+          padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
