@@ -734,9 +734,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             default:
               categoryTitle = type
                   .split('-')
-                  .map((word) => word.isNotEmpty
-                      ? '${word[0].toUpperCase()}${word.substring(1)}'
-                      : '')
+                  .map(
+                    (word) =>
+                        word.isNotEmpty
+                            ? '${word[0].toUpperCase()}${word.substring(1)}'
+                            : '',
+                  )
                   .join(' ');
               break;
           }
@@ -780,6 +783,24 @@ final routerProvider = Provider<GoRouter>((ref) {
             productName: '${extra['productName'] ?? 'this product'}',
             sellerName: extra['sellerName']?.toString(),
             initialProduct: extra['initialProduct'] as ProductSnapshot?,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/seller/:id/chat',
+        name: 'sellerChat',
+        builder: (context, state) {
+          final sellerId = state.pathParameters['id']!;
+          final extra =
+              (state.extra is Map)
+                  ? Map<String, dynamic>.from(state.extra as Map)
+                  : const <String, dynamic>{};
+          return ProductChatScreen(
+            productId: null,
+            sellerId: sellerId,
+            buyerId: extra['buyerId']?.toString(),
+            productName: 'this seller',
+            sellerName: extra['sellerName']?.toString(),
           );
         },
       ),

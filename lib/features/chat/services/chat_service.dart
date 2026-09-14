@@ -35,7 +35,11 @@ class ChatService {
       if (messages.isEmpty) return const [];
 
       final productIds =
-          messages.map((m) => m['product_id']).whereType<String>().toSet();
+          messages
+              .map((m) => m['product_id'])
+              .whereType<String>()
+              .where((id) => id.trim().isNotEmpty)
+              .toSet();
       final otherUserIds =
           messages
               .map(
@@ -46,14 +50,20 @@ class ChatService {
               )
               .whereType<String>()
               .toSet();
-      final products = await _client
-          .from('products')
-          .select('id,name,image_url')
-          .inFilter('id', productIds.toList());
-      final profiles = await _client
-          .from('profiles')
-          .select('id,name,display_name,role')
-          .inFilter('id', otherUserIds.toList());
+      final List<dynamic> products =
+          productIds.isEmpty
+              ? const []
+              : await _client
+                  .from('products')
+                  .select('id,name,thumbnail_url')
+                  .inFilter('id', productIds.toList());
+      final List<dynamic> profiles =
+          otherUserIds.isEmpty
+              ? const []
+              : await _client
+                  .from('profiles')
+                  .select('id,name,display_name,role')
+                  .inFilter('id', otherUserIds.toList());
 
       final productsById = <String, Map<String, dynamic>>{
         for (final product in products)
@@ -126,7 +136,7 @@ class ChatService {
   }
 
   Future<List<ChatMessage>> getMessages({
-    required String productId,
+    required String? productId,
     String? sellerId,
     String? buyerId,
     int limit = 50,
@@ -138,10 +148,11 @@ class ChatService {
     final bId = buyerId ?? (user.id); // Default to current user if not provided
     final sId = sellerId;
 
-    var query = _client
-        .from('chat_messages')
-        .select()
-        .eq('product_id', productId);
+    var query = _client.from('chat_messages').select();
+    query =
+        productId == null
+            ? query.isFilter('product_id', null)
+            : query.eq('product_id', productId);
 
     if (sId != null) {
       query = query.or('sender_id.eq.$bId,receiver_id.eq.$bId');
@@ -168,7 +179,7 @@ class ChatService {
   }
 
   Future<ChatMessage> sendMessage({
-    required String productId,
+    required String? productId,
     String? text,
     String? receiverId,
     String? sellerId,
@@ -200,29 +211,37 @@ class ChatService {
   }
 
   Stream<List<ChatMessage>> subscribeToMessages(
-    String productId, {
+    String? productId, {
     String? sellerId,
     String? buyerId,
   }) {
     final user = _client.auth.currentUser;
     if (user == null) return Stream.value([]);
 
-    return _client
-        .from('chat_messages')
-        .stream(primaryKey: ['id'])
-        .eq('product_id', productId)
-        .order('created_at')
-        .map((data) {
-          return data.map((item) {
-            final msg = Map<String, dynamic>.from(item);
-            msg['isMine'] = msg['sender_id'] == user.id;
-            return ChatMessage.fromJson(msg);
-          }).toList();
-        });
+    final query = _client.from('chat_messages').stream(primaryKey: ['id']);
+    if (productId == null) {
+      return query.order('created_at').map((data) {
+        final visibleData = data.where((item) => item['product_id'] == null);
+        return visibleData.map((item) {
+          final msg = Map<String, dynamic>.from(item);
+          msg['isMine'] = msg['sender_id'] == user.id;
+          return ChatMessage.fromJson(msg);
+        }).toList();
+      });
+    }
+
+    return query.eq('product_id', productId).order('created_at').map((data) {
+      final visibleData = data;
+      return visibleData.map((item) {
+        final msg = Map<String, dynamic>.from(item);
+        msg['isMine'] = msg['sender_id'] == user.id;
+        return ChatMessage.fromJson(msg);
+      }).toList();
+    });
   }
 
   Future<void> markMessagesRead({
-    required String productId,
+    required String? productId,
     String? sellerId,
     String? buyerId,
   }) async {
@@ -232,16 +251,16 @@ class ChatService {
     final otherUserId = sellerId ?? buyerId;
     if (otherUserId == null) return;
 
-    await _client
-        .from('chat_messages')
-        .update({'is_read': true})
-        .eq('product_id', productId)
-        .eq('sender_id', otherUserId)
-        .eq('receiver_id', user.id);
+    var query = _client.from('chat_messages').update({'is_read': true});
+    query =
+        productId == null
+            ? query.isFilter('product_id', null)
+            : query.eq('product_id', productId);
+    await query.eq('sender_id', otherUserId).eq('receiver_id', user.id);
   }
 
   Future<ChatConversationSummary?> getConversationSummary({
-    required String productId,
+    required String? productId,
     String? sellerId,
     String? buyerId,
   }) async {

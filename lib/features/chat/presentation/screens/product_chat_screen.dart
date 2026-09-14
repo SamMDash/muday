@@ -15,7 +15,7 @@ import 'package:zemen/features/moderation/presentation/widgets/report_content_di
 import 'package:zemen/features/moderation/presentation/widgets/block_user_dialog.dart';
 
 class ProductChatScreen extends ConsumerStatefulWidget {
-  final String productId;
+  final String? productId;
   final String sellerId;
   final String? buyerId;
   final String productName;
@@ -24,7 +24,7 @@ class ProductChatScreen extends ConsumerStatefulWidget {
 
   const ProductChatScreen({
     super.key,
-    required this.productId,
+    this.productId,
     required this.sellerId,
     this.buyerId,
     required this.productName,
@@ -354,39 +354,53 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                     onLongPress: () {
                       showModalBottomSheet(
                         context: context,
-                        builder: (ctx) => SafeArea(
-                          child: Wrap(
-                            children: [
-                              if (!isMe)
-                                ListTile(
-                                  leading: const Icon(Icons.flag_outlined, color: Colors.orange),
-                                  title: const Text('Report Message'),
-                                  onTap: () {
-                                    Navigator.pop(ctx);
-                                    showReportContentDialog(
-                                      context,
-                                      targetId: message.id,
-                                      contentType: ReportContentType.chatMessage,
-                                      contentTitle: message.text.isNotEmpty ? message.text : 'Media/Reference',
-                                    );
-                                  },
-                                ),
-                              ListTile(
-                                leading: const Icon(Icons.copy_outlined),
-                                title: const Text('Copy Text'),
-                                onTap: () {
-                                  Navigator.pop(ctx);
-                                  if (message.text.isNotEmpty) {
-                                    // ignore: deprecated_member_use
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Message copied to clipboard')),
-                                    );
-                                  }
-                                },
+                        builder:
+                            (ctx) => SafeArea(
+                              child: Wrap(
+                                children: [
+                                  if (!isMe)
+                                    ListTile(
+                                      leading: const Icon(
+                                        Icons.flag_outlined,
+                                        color: Colors.orange,
+                                      ),
+                                      title: const Text('Report Message'),
+                                      onTap: () {
+                                        Navigator.pop(ctx);
+                                        showReportContentDialog(
+                                          context,
+                                          targetId: message.id,
+                                          contentType:
+                                              ReportContentType.chatMessage,
+                                          contentTitle:
+                                              message.text.isNotEmpty
+                                                  ? message.text
+                                                  : 'Media/Reference',
+                                        );
+                                      },
+                                    ),
+                                  ListTile(
+                                    leading: const Icon(Icons.copy_outlined),
+                                    title: const Text('Copy Text'),
+                                    onTap: () {
+                                      Navigator.pop(ctx);
+                                      if (message.text.isNotEmpty) {
+                                        // ignore: deprecated_member_use
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Message copied to clipboard',
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
                       );
                     },
                     child: Container(
@@ -419,65 +433,64 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                        if (message.type == 'product_reference' &&
-                            message.productSnapshot != null)
-                          ProductMessageCard(
-                            product: message.productSnapshot!,
-                            onTap:
-                                () => context.push(
-                                  '/product/${message.productSnapshot!.id}',
-                                ),
-                          )
-                        else
-                          Text(
-                            message.text,
-                            style: AppDesignSystem.bodyMedium.copyWith(
-                              color:
-                                  isMe
-                                      ? Colors.black87
-                                      : AppDesignSystem.warmBrown,
-                              fontWeight:
-                                  isMe ? FontWeight.w600 : FontWeight.normal,
-                            ),
-                          ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                          if (message.type == 'product_reference' &&
+                              message.productSnapshot != null)
+                            ProductMessageCard(
+                              product: message.productSnapshot!,
+                              onTap:
+                                  () => context.push(
+                                    '/product/${message.productSnapshot!.id}',
+                                  ),
+                            )
+                          else
                             Text(
-                              _formatTime(message.createdAt),
-                              style: AppDesignSystem.bodySmall.copyWith(
+                              message.text,
+                              style: AppDesignSystem.bodyMedium.copyWith(
                                 color:
                                     isMe
-                                        ? AppDesignSystem.onPrimary.withValues(
-                                          alpha: 0.82,
-                                        )
-                                        : AppDesignSystem.onSurfaceVariant,
+                                        ? Colors.black87
+                                        : AppDesignSystem.warmBrown,
+                                fontWeight:
+                                    isMe ? FontWeight.w600 : FontWeight.normal,
                               ),
                             ),
-                            if (isMe) ...[
-                              const SizedBox(width: 8),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Text(
-                                message.isRead || message.readAt != null
-                                    ? 'Seen'
-                                    : 'Delivered',
+                                _formatTime(message.createdAt),
                                 style: AppDesignSystem.bodySmall.copyWith(
-                                  color: AppDesignSystem.onPrimary.withValues(
-                                    alpha: 0.82,
-                                  ),
+                                  color:
+                                      isMe
+                                          ? AppDesignSystem.onPrimary
+                                              .withValues(alpha: 0.82)
+                                          : AppDesignSystem.onSurfaceVariant,
                                 ),
                               ),
+                              if (isMe) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  message.isRead || message.readAt != null
+                                      ? 'Seen'
+                                      : 'Delivered',
+                                  style: AppDesignSystem.bodySmall.copyWith(
+                                    color: AppDesignSystem.onPrimary.withValues(
+                                      alpha: 0.82,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        );
+            ],
+          );
         },
       ),
     );
@@ -672,28 +685,37 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                     }
                   }
                 },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'report',
-                    child: Row(
-                      children: [
-                        Icon(Icons.flag_outlined, color: Colors.orange, size: 20),
-                        SizedBox(width: 8),
-                        Text('Report Seller / Chat'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'block',
-                    child: Row(
-                      children: [
-                        Icon(Icons.block_outlined, color: Colors.red, size: 20),
-                        SizedBox(width: 8),
-                        Text('Block Seller'),
-                      ],
-                    ),
-                  ),
-                ],
+                itemBuilder:
+                    (context) => [
+                      const PopupMenuItem(
+                        value: 'report',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.flag_outlined,
+                              color: Colors.orange,
+                              size: 20,
+                            ),
+                            SizedBox(width: 8),
+                            Text('Report Seller / Chat'),
+                          ],
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'block',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.block_outlined,
+                              color: Colors.red,
+                              size: 20,
+                            ),
+                            SizedBox(width: 8),
+                            Text('Block Seller'),
+                          ],
+                        ),
+                      ),
+                    ],
               ),
             ],
           ),

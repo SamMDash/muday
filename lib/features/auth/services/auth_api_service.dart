@@ -657,8 +657,13 @@ class AuthApiService {
       'delete-account',
       body: {'userId': userId},
     );
-    if (response.status < 200 || response.status >= 300) {
-      throw Exception('Account deletion failed: ${response.data}');
+    final payload = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    if (response.status < 200 || response.status >= 300 ||
+        payload['success'] != true) {
+      final error = payload['error'] ?? response.data;
+      throw Exception('Account deletion failed: $error');
     }
   }
 

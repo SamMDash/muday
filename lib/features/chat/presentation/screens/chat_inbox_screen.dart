@@ -90,6 +90,18 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   }
 
   void _openConversation(ChatConversationSummary item) {
+    if (item.productId.isEmpty) {
+      context.push(
+        '/seller/${item.sellerId}/chat',
+        extra: {
+          'sellerId': item.sellerId,
+          'buyerId': item.buyerId,
+          'sellerName': item.sellerName ?? item.buyerName,
+        },
+      );
+      return;
+    }
+
     context.push(
       '/product/${item.productId}/chat',
       extra: {
@@ -136,9 +148,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             children: [
               _buildAppBar(),
               Expanded(
-                child: !authState.isAuthenticated
-                    ? _buildUnauthenticatedView()
-                    : _buildInboxContent(),
+                child:
+                    !authState.isAuthenticated
+                        ? _buildUnauthenticatedView()
+                        : _buildInboxContent(),
               ),
             ],
           ),
@@ -234,7 +247,9 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                            color: AppDesignSystem.warmGold.withValues(
+                              alpha: 0.2,
+                            ),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -270,7 +285,9 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
 
   Widget _buildInboxContent() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold));
+      return const Center(
+        child: CircularProgressIndicator(color: AppDesignSystem.warmGold),
+      );
     }
 
     if (_error != null) {
@@ -278,12 +295,22 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_error!, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown)),
+            Text(
+              _error!,
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.warmBrown,
+              ),
+            ),
             const SizedBox(height: 10),
             OutlinedButton(
               onPressed: () => _loadConversations(initial: true),
-              style: OutlinedButton.styleFrom(side: const BorderSide(color: AppDesignSystem.warmGold)),
-              child: Text('Retry', style: TextStyle(color: AppDesignSystem.warmBrown)),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppDesignSystem.warmGold),
+              ),
+              child: Text(
+                'Retry',
+                style: TextStyle(color: AppDesignSystem.warmBrown),
+              ),
             ),
           ],
         ),
@@ -295,7 +322,11 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.forum_outlined, size: 64, color: AppDesignSystem.warmGold.withValues(alpha: 0.3)),
+            Icon(
+              Icons.forum_outlined,
+              size: 64,
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+            ),
             const SizedBox(height: 16),
             Text(
               'No conversations yet',
@@ -329,7 +360,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               return const Padding(
                 padding: EdgeInsets.all(16),
                 child: Center(
-                  child: CircularProgressIndicator(color: AppDesignSystem.warmGold, strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    color: AppDesignSystem.warmGold,
+                    strokeWidth: 2,
+                  ),
                 ),
               );
             }
@@ -363,9 +397,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               color: Colors.white.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: item.unreadCount > 0 
-                  ? AppDesignSystem.warmGold.withValues(alpha: 0.3)
-                  : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                color:
+                    item.unreadCount > 0
+                        ? AppDesignSystem.warmGold.withValues(alpha: 0.3)
+                        : AppDesignSystem.warmGold.withValues(alpha: 0.1),
                 width: item.unreadCount > 0 ? 1.5 : 1,
               ),
             ),
@@ -384,7 +419,9 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       AppDesignSystem.warmGold.withValues(alpha: 0.1),
                     ],
                   ),
-                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: CircleAvatar(
                   backgroundColor: Colors.transparent,
@@ -405,7 +442,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppDesignSystem.bodyLarge.copyWith(
-                        fontWeight: item.unreadCount > 0 ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight:
+                            item.unreadCount > 0
+                                ? FontWeight.w800
+                                : FontWeight.w600,
                         color: AppDesignSystem.warmBrown,
                       ),
                     ),
@@ -444,8 +484,13 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppDesignSystem.bodyMedium.copyWith(
-                            color: AppDesignSystem.warmBrown.withValues(alpha: item.unreadCount > 0 ? 0.9 : 0.6),
-                            fontWeight: item.unreadCount > 0 ? FontWeight.w600 : FontWeight.normal,
+                            color: AppDesignSystem.warmBrown.withValues(
+                              alpha: item.unreadCount > 0 ? 0.9 : 0.6,
+                            ),
+                            fontWeight:
+                                item.unreadCount > 0
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                           ),
                         ),
                       ),
@@ -458,12 +503,17 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                           ),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                              colors: [
+                                AppDesignSystem.warmGold,
+                                Color(0xFFE5C158),
+                              ],
                             ),
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: [
                               BoxShadow(
-                                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                color: AppDesignSystem.warmGold.withValues(
+                                  alpha: 0.2,
+                                ),
                                 blurRadius: 4,
                                 offset: const Offset(0, 2),
                               ),

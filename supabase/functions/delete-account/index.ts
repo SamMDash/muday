@@ -22,9 +22,14 @@ serve(async (req) => {
   }
 
   try {
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!serviceRoleKey) {
+      return json({ success: false, error: "Account deletion is not configured" }, 500);
+    }
+
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      serviceRoleKey,
       { auth: { autoRefreshToken: false, persistSession: false } },
     );
     const userClient = createClient(
@@ -61,7 +66,10 @@ serve(async (req) => {
       }
     }
 
-    // Remove application rows before deleting the Auth identity.
+    const { error: deleteAuthError } =
+      await serviceClient.auth.admin.deleteUser(targetUserId);
+    if (deleteAuthError) throw deleteAuthError;
+
     const cleanupTables = [
       ["notifications", "user_id"],
       ["cart_items", "user_id"],
@@ -75,13 +83,9 @@ serve(async (req) => {
     for (const [table, column] of cleanupTables) {
       const { error } = await serviceClient.from(table).delete().eq(column, targetUserId);
       if (error && !error.message.toLowerCase().includes("does not exist")) {
-        throw error;
+        console.error(`Cleanup failed for ${table}`, error);
       }
     }
-
-    const { error: deleteAuthError } =
-      await serviceClient.auth.admin.deleteUser(targetUserId);
-    if (deleteAuthError) throw deleteAuthError;
 
     return json({ success: true, userId: targetUserId });
   } catch (error) {

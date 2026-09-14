@@ -27,7 +27,6 @@ import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
 import 'package:zemen/features/products/presentation/widgets/full_screen_image_viewer.dart';
 
-
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
   final String? heroTag;
@@ -41,7 +40,8 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
+  ConsumerState<ProductDetailScreen> createState() =>
+      _ProductDetailScreenState();
 }
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
@@ -114,7 +114,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       subject: 'Check out ${product.name} on MUDAY',
       title: 'Share ${product.name}',
       copiedMessage: 'Product link copied to clipboard!',
-      failureMessage: 'Unable to share this product right now. Please try again.',
+      failureMessage:
+          'Unable to share this product right now. Please try again.',
     );
   }
 
@@ -164,16 +165,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         product: product,
                         currentImageIndex: _currentImageIndex,
                         isLimitedAccess: isLimitedAccess,
-                        onRestrictedTap: () => _openRegistrationFeeGate(context),
+                        onRestrictedTap:
+                            () => _openRegistrationFeeGate(context),
                         onSharePressed: () => _shareProduct(product),
-                        onReportPressed: () => showReportContentDialog(
-                          context,
-                          targetId: product.id,
-                          contentType: ReportContentType.product,
-                          contentTitle: product.name,
-                        ),
-                        onPageChanged: (index) =>
-                            setState(() => _currentImageIndex = index),
+                        onReportPressed:
+                            () => showReportContentDialog(
+                              context,
+                              targetId: product.id,
+                              contentType: ReportContentType.product,
+                              contentTitle: product.name,
+                            ),
+                        onPageChanged:
+                            (index) =>
+                                setState(() => _currentImageIndex = index),
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
@@ -187,6 +191,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 isLimitedAccess: isLimitedAccess,
                                 onRestrictedTap:
                                     () => _openRegistrationFeeGate(context),
+                              ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: () => context.push('/size-guide'),
+                                  icon: const Icon(Icons.straighten_rounded),
+                                  label: const Text('View size guide'),
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    foregroundColor: AppDesignSystem.primary,
+                                  ),
+                                ),
                               ),
                               if (isLimitedAccess) const SizedBox(height: 10),
                               if (isLimitedAccess)
@@ -227,9 +243,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 onRestrictedTap:
                                     () => _openRegistrationFeeGate(context),
                               ),
-                              const SizedBox(
-                                height: 40,
-                              ),
+                              const SizedBox(height: 40),
                             ],
                           ),
                         ),
@@ -246,7 +260,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         future: _productFuture,
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const SizedBox.shrink();
-          final isLimitedAccess = ref.watch(authServiceProvider).hasLimitedAccess;
+          final isLimitedAccess =
+              ref.watch(authServiceProvider).hasLimitedAccess;
           return _BottomBar(
             product: snapshot.data!,
             isLimitedAccess: isLimitedAccess,
@@ -254,14 +269,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           );
         },
       ),
-
     );
   }
 
   Widget _buildErrorDisplay(Object? error) {
     // Log the error!
-    Logger().e('Product detail error', error: error, stackTrace: StackTrace.current);
-    
+    Logger().e(
+      'Product detail error',
+      error: error,
+      stackTrace: StackTrace.current,
+    );
+
     final isNoInternet = _isNetworkError(error);
     final message =
         isNoInternet
@@ -271,10 +289,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return CustomErrorWidget(
       message: message,
       icon: isNoInternet ? Icons.wifi_off : Icons.error_outline,
-      onRetry: () => setState(() {
-        _productFuture = _fetchProductDetails();
-        _initRelatedProducts();
-      }),
+      onRetry:
+          () => setState(() {
+            _productFuture = _fetchProductDetails();
+            _initRelatedProducts();
+          }),
     );
   }
 
@@ -354,10 +373,7 @@ class _ImageGallery extends StatelessWidget {
       elevation: 0,
       automaticallyImplyLeading: false,
       leading: IconButton(
-        icon: const CircleAvatar(
-          backgroundColor: Colors.white70,
-          child: Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
-        ),
+        icon: const _GalleryActionIcon(icon: Icons.arrow_back_ios_new),
         onPressed: () => context.pop(),
       ),
       actions: [
@@ -366,13 +382,9 @@ class _ImageGallery extends StatelessWidget {
             final wishlistState = ref.watch(wishlistProvider);
             final isInWishlist = wishlistState.isInWishlist(product.id);
             return IconButton(
-              icon: CircleAvatar(
-                backgroundColor: Colors.white70,
-                child: Icon(
-                  isInWishlist ? Icons.favorite : Icons.favorite_border,
-                  color: isInWishlist ? Colors.red : Colors.black,
-                  size: 20,
-                ),
+              icon: _GalleryActionIcon(
+                icon: isInWishlist ? Icons.favorite : Icons.favorite_border,
+                color: isInWishlist ? Colors.red : Colors.black,
               ),
               onPressed: () {
                 if (isLimitedAccess) {
@@ -383,28 +395,21 @@ class _ImageGallery extends StatelessWidget {
                 if (isInWishlist) {
                   notifier.removeFromWishlist(product.id);
                 } else {
-                  notifier.addToWishlist(ProductGrid.createDefaultCartItem(product));
+                  notifier.addToWishlist(
+                    ProductGrid.createDefaultCartItem(product),
+                  );
                 }
               },
             );
           },
         ),
         IconButton(
-          icon: const CircleAvatar(
-            backgroundColor: Colors.white70,
-            child: Icon(Icons.ios_share, color: Colors.black, size: 20),
-          ),
-          onPressed:
-              isLimitedAccess
-                  ? onRestrictedTap
-                  : onSharePressed,
+          icon: const _GalleryActionIcon(icon: Icons.ios_share),
+          onPressed: isLimitedAccess ? onRestrictedTap : onSharePressed,
         ),
         if (onReportPressed != null)
           IconButton(
-            icon: const CircleAvatar(
-              backgroundColor: Colors.white70,
-              child: Icon(Icons.flag_outlined, color: Colors.black, size: 20),
-            ),
+            icon: const _GalleryActionIcon(icon: Icons.flag_outlined),
             tooltip: 'Report Product',
             onPressed: onReportPressed,
           ),
@@ -427,13 +432,20 @@ class _ImageGallery extends StatelessWidget {
                     );
                   },
                   child: CachedNetworkImage(
-                    imageUrl: normalizeImageUrlForDisplay(product.images[index]),
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(color: Colors.grey[100]),
-                    errorWidget: (context, url, err) => Container(
-                      color: Colors.grey[100],
-                      child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                    imageUrl: normalizeImageUrlForDisplay(
+                      product.images[index],
                     ),
+                    fit: BoxFit.cover,
+                    placeholder:
+                        (context, url) => Container(color: Colors.grey[100]),
+                    errorWidget:
+                        (context, url, err) => Container(
+                          color: Colors.grey[100],
+                          child: const Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.grey,
+                          ),
+                        ),
                   ),
                 );
               },
@@ -453,7 +465,10 @@ class _ImageGallery extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
-                        color: currentImageIndex == index ? Colors.black : Colors.black38,
+                        color:
+                            currentImageIndex == index
+                                ? Colors.black
+                                : Colors.black38,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -475,7 +490,10 @@ class _ImageGallery extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(20),
@@ -484,7 +502,11 @@ class _ImageGallery extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.zoom_in_rounded, color: Colors.white, size: 16),
+                        Icon(
+                          Icons.zoom_in_rounded,
+                          color: Colors.white,
+                          size: 16,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Tap to zoom',
@@ -502,6 +524,27 @@ class _ImageGallery extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _GalleryActionIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _GalleryActionIcon({required this.icon, this.color = Colors.black});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.86),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+      ),
+      child: Icon(icon, color: color, size: 19),
     );
   }
 }
@@ -533,9 +576,10 @@ class _ProductInfo extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           product.name,
-          style: AppDesignSystem.headlineMedium.copyWith(
-            fontWeight: FontWeight.bold,
+          style: AppDesignSystem.headlineSmall.copyWith(
+            fontWeight: FontWeight.w700,
             color: Colors.black,
+            height: 1.15,
           ),
         ),
         const SizedBox(height: 12),
@@ -550,40 +594,30 @@ class _ProductInfo extends StatelessWidget {
                       'sellerProfile',
                       pathParameters: {'id': product.sellerId!.trim()},
                     ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-                border: Border.all(
-                  color: AppDesignSystem.outline.withValues(alpha: 0.1),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.storefront_outlined,
+                  size: 16,
+                  color: AppDesignSystem.warmBrown,
                 ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.storefront_outlined,
-                    size: 16,
+                const SizedBox(width: 8),
+                Text(
+                  'BY ${product.sellerName?.toUpperCase() ?? "ZENITH ARTISAN"}',
+                  style: AppDesignSystem.labelMedium.copyWith(
                     color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'BY ${product.sellerName?.toUpperCase() ?? "ZENITH ARTISAN"}',
-                    style: AppDesignSystem.labelMedium.copyWith(
-                      color: AppDesignSystem.warmBrown,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    size: 10,
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_outward_rounded,
+                  size: 13,
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                ),
+              ],
             ),
           ),
 
@@ -596,7 +630,7 @@ class _ProductInfo extends StatelessWidget {
               style: AppDesignSystem.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
                 color: Colors.black,
-                fontSize: 24,
+                fontSize: 22,
               ),
             ),
             if (product.discountPercentage > 0) ...[
@@ -631,16 +665,24 @@ class _ProductInfo extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            const Icon(Icons.star, color: Colors.black, size: 18),
+            const Icon(
+              Icons.star_rounded,
+              color: AppDesignSystem.primary,
+              size: 18,
+            ),
             const SizedBox(width: 4),
             Text(
               product.rating.toStringAsFixed(1),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: AppDesignSystem.labelLarge.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(width: 8),
             Text(
               '(${product.numReviews} Reviews)',
-              style: TextStyle(color: Colors.grey[600]),
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: Colors.grey[600],
+              ),
             ),
           ],
         ),
@@ -659,9 +701,7 @@ class _ExpandableSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey[200]!),
-        ),
+        border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
       ),
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -695,7 +735,12 @@ class ReviewSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Reviews', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(
+          'Reviews',
+          style: AppDesignSystem.headlineSmall.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         const SizedBox(height: 16),
         ReviewsSection(productId: product.id),
         const SizedBox(height: 16),
@@ -705,24 +750,28 @@ class ReviewSection extends StatelessWidget {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => Scaffold(
-                    appBar: AppBar(title: const Text('Reviews')),
-                    body: SafeArea(
-                      child: SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: ReviewsSection(productId: product.id),
+                  builder:
+                      (context) => Scaffold(
+                        appBar: AppBar(title: const Text('Reviews')),
+                        body: SafeArea(
+                          child: SingleChildScrollView(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: ReviewsSection(productId: product.id),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
                 ),
               );
             },
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.black),
+              side: BorderSide(color: Colors.black.withValues(alpha: 0.24)),
               foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              textStyle: AppDesignSystem.labelLarge.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             child: const Text('View All Reviews'),
           ),
@@ -748,15 +797,22 @@ class _RecommendationList extends StatelessWidget {
     return FutureBuilder<List<Product>>(
       future: relatedProductsFuture,
       builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.isEmpty) return const SizedBox.shrink();
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const SizedBox.shrink();
+        }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('You May Also Like', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              'You May Also Like',
+              style: AppDesignSystem.headlineSmall.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 16),
             SizedBox(
-              height: 320,
+              height: 286,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: snapshot.data!.length,
@@ -774,10 +830,12 @@ class _RecommendationList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(8),
                             child: CachedNetworkImage(
-                              imageUrl: normalizeImageUrlForDisplay(related.imageUrl),
-                              height: 220,
+                              imageUrl: normalizeImageUrlForDisplay(
+                                related.imageUrl,
+                              ),
+                              height: 190,
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -786,13 +844,17 @@ class _RecommendationList extends StatelessWidget {
                             related.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: AppDesignSystem.labelLarge.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           PriceDisplay(
                             related.finalPrice,
                             sourceCurrency: related.currency,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            style: AppDesignSystem.titleSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ],
                       ),
@@ -824,8 +886,10 @@ class _BottomBar extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey[200]!)),
+        color: Colors.white.withValues(alpha: 0.96),
+        border: Border(
+          top: BorderSide(color: Colors.black.withValues(alpha: 0.1)),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(26),
@@ -843,17 +907,18 @@ class _BottomBar extends ConsumerWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: Text(
-                  'CALL SELLER',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.call_outlined, size: 18),
+                    SizedBox(width: 8),
+                    Text('Call seller'),
+                  ],
                 ),
               ),
             ),
@@ -862,21 +927,15 @@ class _BottomBar extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _showChatChannelChooser(context, ref),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.black),
+                  side: BorderSide(color: Colors.black.withValues(alpha: 0.25)),
                   foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                label: const Text(
-                  'CHAT OPTIONS',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
+                label: const Text('Chat seller'),
               ),
             ),
           ],
@@ -888,7 +947,7 @@ class _BottomBar extends ConsumerWidget {
   String _formatPhoneNumber(String phone) {
     // Remove all non-digit characters
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    
+
     // Handle Ethiopian numbers
     if (digits.startsWith('09')) {
       // Local Ethiopian number: 09xxxxxxxx → replace 0 with +251
@@ -960,7 +1019,8 @@ class _BottomBar extends ConsumerWidget {
                   subtitle: const Text(
                     'Open the seller in WhatsApp, then tap the call button',
                   ),
-                  onTap: () => Navigator.pop(sheetContext, _CallChannel.whatsapp),
+                  onTap:
+                      () => Navigator.pop(sheetContext, _CallChannel.whatsapp),
                 ),
               ],
             ),
@@ -1002,7 +1062,10 @@ class _BottomBar extends ConsumerWidget {
     }
   }
 
-  Future<void> _showChatChannelChooser(BuildContext context, WidgetRef ref) async {
+  Future<void> _showChatChannelChooser(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     if (isLimitedAccess) {
       onRestrictedTap();
       return;
@@ -1062,7 +1125,8 @@ class _BottomBar extends ConsumerWidget {
                   ),
                   title: const Text('WhatsApp Chat'),
                   subtitle: const Text('Start the conversation on WhatsApp'),
-                  onTap: () => Navigator.pop(sheetContext, _ChatChannel.whatsapp),
+                  onTap:
+                      () => Navigator.pop(sheetContext, _ChatChannel.whatsapp),
                 ),
               ],
             ),
@@ -1120,9 +1184,9 @@ class _BottomBar extends ConsumerWidget {
     final uri = Uri.parse('https://wa.me/$formattedPhone?text=$message');
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open WhatsApp')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp')));
     }
   }
 
@@ -1154,9 +1218,9 @@ class _BottomBar extends ConsumerWidget {
         ),
       );
     } else if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open WhatsApp')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp')));
     }
   }
 }

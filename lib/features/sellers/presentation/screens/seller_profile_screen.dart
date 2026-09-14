@@ -6,6 +6,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
@@ -77,11 +79,16 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(color: AppDesignSystem.warmGold, strokeWidth: 3),
+          const CircularProgressIndicator(
+            color: AppDesignSystem.warmGold,
+            strokeWidth: 3,
+          ),
           const SizedBox(height: 16),
           Text(
             'Discovering Artisan Details...',
-            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.warmBrown,
+            ),
           ),
         ],
       ),
@@ -120,7 +127,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                   Container(
                     padding: EdgeInsets.all(AppDesignSystem.spaceXL),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.errorContainer.withValues(alpha: 0.1),
+                      color: AppDesignSystem.errorContainer.withValues(
+                        alpha: 0.1,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -162,7 +171,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                       ),
                       SizedBox(width: AppDesignSystem.spaceMD),
                       FilledButton(
-                        onPressed: () => ref.invalidate(sellerProfileProvider(widget.sellerId)),
+                        onPressed:
+                            () => ref.invalidate(
+                              sellerProfileProvider(widget.sellerId),
+                            ),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppDesignSystem.primary,
                           padding: EdgeInsets.symmetric(
@@ -215,7 +227,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                   Container(
                     padding: EdgeInsets.all(AppDesignSystem.spaceXL),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.3),
+                      color: AppDesignSystem.surfaceVariant.withValues(
+                        alpha: 0.3,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -254,7 +268,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusLG,
+                          ),
                         ),
                         textStyle: AppDesignSystem.labelLarge.copyWith(
                           fontWeight: FontWeight.w800,
@@ -332,7 +348,11 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               color: Colors.white.withValues(alpha: 0.3),
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 18),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: AppDesignSystem.warmBrown,
+                size: 18,
+              ),
             ),
           ),
         ),
@@ -347,19 +367,25 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 color: Colors.white.withValues(alpha: 0.3),
-                child: const Icon(Icons.share_rounded, color: AppDesignSystem.warmBrown, size: 18),
+                child: const Icon(
+                  Icons.share_rounded,
+                  color: AppDesignSystem.warmBrown,
+                  size: 18,
+                ),
               ),
             ),
           ),
           onPressed: () async {
-            final link = '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
+            final link =
+                '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
             await ShareHelper.shareText(
               context: context,
               text: 'Explore ${seller.businessName} on MUDAY Heritage: $link',
               subject: seller.businessName,
               title: 'Share ${seller.businessName}',
               copiedMessage: 'Seller link copied to clipboard!',
-              failureMessage: 'Unable to share seller profile right now. Please try again.',
+              failureMessage:
+                  'Unable to share seller profile right now. Please try again.',
             );
           },
         ),
@@ -371,7 +397,11 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 color: Colors.white.withValues(alpha: 0.3),
-                child: const Icon(Icons.more_vert_rounded, color: AppDesignSystem.warmBrown, size: 18),
+                child: const Icon(
+                  Icons.more_vert_rounded,
+                  color: AppDesignSystem.warmBrown,
+                  size: 18,
+                ),
               ),
             ),
           ),
@@ -395,44 +425,54 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               }
             }
           },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'report',
-              child: Row(
-                children: [
-                  Icon(Icons.flag_outlined, color: Colors.orange, size: 20),
-                  SizedBox(width: 8),
-                  Text('Report Seller'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'block',
-              child: Row(
-                children: [
-                  Icon(Icons.block_outlined, color: Colors.red, size: 20),
-                  SizedBox(width: 8),
-                  Text('Block Seller'),
-                ],
-              ),
-            ),
-          ],
+          itemBuilder:
+              (context) => [
+                const PopupMenuItem(
+                  value: 'report',
+                  child: Row(
+                    children: [
+                      Icon(Icons.flag_outlined, color: Colors.orange, size: 20),
+                      SizedBox(width: 8),
+                      Text('Report Seller'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'block',
+                  child: Row(
+                    children: [
+                      Icon(Icons.block_outlined, color: Colors.red, size: 20),
+                      SizedBox(width: 8),
+                      Text('Block Seller'),
+                    ],
+                  ),
+                ),
+              ],
         ),
         const SizedBox(width: 16),
       ],
       flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground, StretchMode.blurBackground],
+        stretchModes: const [
+          StretchMode.zoomBackground,
+          StretchMode.blurBackground,
+        ],
         background: Stack(
           fit: StackFit.expand,
           children: [
             seller.businessImages.isNotEmpty
                 ? CachedNetworkImage(
-                  imageUrl: normalizeImageUrlForDisplay(seller.businessImages.first),
+                  imageUrl: normalizeImageUrlForDisplay(
+                    seller.businessImages.first,
+                  ),
                   fit: BoxFit.cover,
                 )
                 : Container(
                   color: AppDesignSystem.warmCream,
-                  child: const Icon(Icons.store_rounded, size: 80, color: AppDesignSystem.warmGold),
+                  child: const Icon(
+                    Icons.store_rounded,
+                    size: 80,
+                    color: AppDesignSystem.warmGold,
+                  ),
                 ),
 
             // Gradient Overlays
@@ -462,7 +502,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.3),
-                        border: Border.all(color: const Color(0xFF1DA1F2).withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: const Color(0xFF1DA1F2).withValues(alpha: 0.4),
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const SellerVerificationBadge(),
@@ -486,7 +528,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,9 +542,23 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          seller.businessName,
-                          style: AppDesignSystem.headlineSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                seller.businessName,
+                                style: AppDesignSystem.headlineSmall.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  color: AppDesignSystem.warmBrown,
+                                ),
+                              ),
+                            ),
+                            if (seller.isVerified) ...[
+                              const SizedBox(width: 8),
+                              const SellerVerificationBadge(compact: true),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: 6),
                         Wrap(
@@ -508,23 +566,39 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Icon(Icons.star_rounded, size: 16, color: AppDesignSystem.warmGold),
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 16,
+                              color: AppDesignSystem.warmGold,
+                            ),
                             Text(
                               '4.8',
-                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppDesignSystem.warmBrown),
+                              style: AppDesignSystem.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppDesignSystem.warmBrown,
+                              ),
                             ),
                             Text(
                               '(Elite Collection)',
-                              style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.warmGold,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            if (seller.isVerified) const SellerVerificationBadge(compact: true),
-                            if (seller.registrationType == 'self-registered' && seller.approvalStatus != 'approved')
+                            if (seller.registrationType == 'self-registered' &&
+                                seller.approvalStatus != 'approved')
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: seller.approvalStatus == 'pending'
-                                      ? AppDesignSystem.warmGold.withValues(alpha: 0.15)
-                                      : Colors.red.withValues(alpha: 0.15),
+                                  color:
+                                      seller.approvalStatus == 'pending'
+                                          ? AppDesignSystem.warmGold.withValues(
+                                            alpha: 0.15,
+                                          )
+                                          : Colors.red.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Row(
@@ -535,21 +609,25 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                                           ? Icons.schedule_rounded
                                           : Icons.cancel_rounded,
                                       size: 12,
-                                      color: seller.approvalStatus == 'pending'
-                                          ? AppDesignSystem.warmGold
-                                          : Colors.red,
+                                      color:
+                                          seller.approvalStatus == 'pending'
+                                              ? AppDesignSystem.warmGold
+                                              : Colors.red,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       seller.approvalStatus == 'pending'
                                           ? 'Pending Verification'
                                           : 'Verification Rejected',
-                                      style: AppDesignSystem.labelSmall.copyWith(
-                                        color: seller.approvalStatus == 'pending'
-                                            ? AppDesignSystem.warmGold
-                                            : Colors.red,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      style: AppDesignSystem.labelSmall
+                                          .copyWith(
+                                            color:
+                                                seller.approvalStatus ==
+                                                        'pending'
+                                                    ? AppDesignSystem.warmGold
+                                                    : Colors.red,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -567,14 +645,17 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 const SizedBox(height: 16),
                 Text(
                   seller.businessDescription!,
-                  style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.7), height: 1.5),
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                    height: 1.5,
+                  ),
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
 
               const SizedBox(height: 20),
-              
+
               Row(
                 children: [
                   Expanded(
@@ -583,7 +664,8 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                       rating: seller.rating,
                       reviewCount: seller.totalSales,
                       completedOrders: seller.totalSales,
-                      yearsInBusiness: DateTime.now().year - seller.establishedYear,
+                      yearsInBusiness:
+                          DateTime.now().year - seller.establishedYear,
                       showDetailed: false,
                     ),
                   ),
@@ -608,19 +690,38 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-        boxShadow: [BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.1), blurRadius: 10)],
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+            blurRadius: 10,
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: displayImageUrl != null
-            ? CachedNetworkImage(
-                imageUrl: displayImageUrl,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
-                errorWidget: (context, url, error) => const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
-              )
-            : const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold),
+        child:
+            displayImageUrl != null
+                ? CachedNetworkImage(
+                  imageUrl: displayImageUrl,
+                  fit: BoxFit.cover,
+                  placeholder:
+                      (context, url) => const Icon(
+                        Icons.storefront_rounded,
+                        color: AppDesignSystem.warmGold,
+                      ),
+                  errorWidget:
+                      (context, url, error) => const Icon(
+                        Icons.storefront_rounded,
+                        color: AppDesignSystem.warmGold,
+                      ),
+                )
+                : const Icon(
+                  Icons.storefront_rounded,
+                  color: AppDesignSystem.warmGold,
+                ),
       ),
     );
   }
@@ -632,7 +733,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
         _CircleActionButton(
           icon: Icons.chat_bubble_outline_rounded,
           color: AppDesignSystem.warmGold,
-          onTap: () => _messageSeller(context, seller.id),
+          onTap: () => _openSellerChat(context, seller),
         ),
         const SizedBox(width: 8),
         _CircleActionButton(
@@ -654,19 +755,36 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Artisan Profile',
-                style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                style: AppDesignSystem.titleSmall.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: AppDesignSystem.warmBrown,
+                ),
               ),
               const SizedBox(height: 16),
-              _buildInfoRow(icon: Icons.category_rounded, title: 'Specialization', value: seller.businessType),
-              _buildInfoRow(icon: Icons.location_on_rounded, title: 'Base of Operations', value: _getFullAddress(seller)),
-              _buildInfoRow(icon: Icons.history_edu_rounded, title: 'Legacy Since', value: seller.establishedYear.toString()),
+              _buildInfoRow(
+                icon: Icons.category_rounded,
+                title: 'Specialization',
+                value: seller.businessType,
+              ),
+              _buildInfoRow(
+                icon: Icons.location_on_rounded,
+                title: 'Base of Operations',
+                value: _getFullAddress(seller),
+              ),
+              _buildInfoRow(
+                icon: Icons.history_edu_rounded,
+                title: 'Legacy Since',
+                value: seller.establishedYear.toString(),
+              ),
             ],
           ),
         ),
@@ -684,27 +802,35 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Direct Connection',
-                style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                style: AppDesignSystem.titleSmall.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: AppDesignSystem.warmBrown,
+                ),
               ),
               const SizedBox(height: 16),
               _buildContactRow(
                 icon: Icons.alternate_email_rounded,
                 title: 'Official Mail',
                 value: seller.email,
-                onTap: () => _messageSeller(context, seller.id),
+                onTap: () => _messageSeller(context, seller.email),
               ),
               _buildContactRow(
                 icon: Icons.phone_android_rounded,
                 title: 'Concierge Line',
                 value: seller.businessAddress['phone'] ?? seller.phone,
-                onTap: () => _callPhone(seller.businessAddress['phone'] ?? seller.phone),
+                onTap:
+                    () => _callPhone(
+                      seller.businessAddress['phone'] ?? seller.phone,
+                    ),
               ),
             ],
           ),
@@ -728,18 +854,28 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           children: [
             Text(
               'BOUTIQUE COLLECTION',
-              style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown, letterSpacing: 1),
+              style: AppDesignSystem.labelLarge.copyWith(
+                fontWeight: FontWeight.w900,
+                color: AppDesignSystem.warmBrown,
+                letterSpacing: 1,
+              ),
             ),
             Text(
               '${products.length} Designs',
-              style: AppDesignSystem.labelMedium.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w700),
+              style: AppDesignSystem.labelMedium.copyWith(
+                color: AppDesignSystem.warmGold,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 16),
         if (products.isEmpty)
           Center(
-            child: Text('Artisan preparing new creations...', style: AppDesignSystem.bodySmall),
+            child: Text(
+              'Artisan preparing new creations...',
+              style: AppDesignSystem.bodySmall,
+            ),
           )
         else
           ProductGrid(
@@ -772,6 +908,22 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     }
   }
 
+  void _openSellerChat(BuildContext context, SellerItem seller) {
+    final authState = ref.read(authServiceProvider);
+    if (!authState.isAuthenticated) {
+      LoginPromotionalSheet.show(context);
+      return;
+    }
+
+    context.push(
+      '/seller/${seller.id}/chat',
+      extra: {
+        'sellerId': seller.id,
+        'buyerId': authState.user?.id,
+        'sellerName': seller.businessName,
+      },
+    );
+  }
 
   Future<void> _followSeller(BuildContext context, String sellerId) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -787,56 +939,24 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     }
   }
 
-
-  // Show an in-app dialog to message the seller using server-side contact endpoint
-  Future<void> _messageSeller(BuildContext context, String sellerId) async {
-    final subjectController = TextEditingController();
-    final bodyController = TextEditingController();
-
-    final res = await showDialog<bool>(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text('Message Seller'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: subjectController,
-                  decoration: InputDecoration(hintText: 'Subject'),
-                ),
-                SizedBox(height: AppDesignSystem.spaceSM),
-                TextField(
-                  controller: bodyController,
-                  maxLines: 4,
-                  decoration: InputDecoration(hintText: 'Message'),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text('Send'),
-              ),
-            ],
-          ),
-    );
-
-    if (res == true && bodyController.text.trim().isNotEmpty) {
-      final ok = await SellerService.contactSeller(
-        sellerId,
-        subject: subjectController.text.trim(),
-        message: bodyController.text.trim(),
+  Future<void> _messageSeller(BuildContext context, String email) async {
+    final cleanEmail = email.trim();
+    if (cleanEmail.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seller email is unavailable')),
       );
-      if (!mounted || !context.mounted) return;
+      return;
+    }
 
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.showSnackBar(
-        SnackBar(content: Text(ok ? 'Message sent' : 'Failed to send message')),
+    final uri = Uri(
+      scheme: 'mailto',
+      path: cleanEmail,
+      queryParameters: {'subject': 'Message from MUDAY'},
+    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the email app')),
       );
     }
   }
@@ -935,7 +1055,11 @@ class _CircleActionButton extends StatelessWidget {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
-  const _CircleActionButton({required this.icon, required this.color, required this.onTap});
+  const _CircleActionButton({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
